@@ -20,7 +20,7 @@ export function OwnersToolbar() {
 					<span>ค้นหาเจ้าของสัตว์เลี้ยง</span>
 				</AppCardTitle>
 				<AppCardDescription>
-					ค้นหาและกรองรายชื่อเจ้าของสัตว์เลี้ยงจากฐานข้อมูลจริง
+					ค้นหาและกรองรายชื่อเจ้าของสัตว์เลี้ยงจากฐานข้อมูล
 				</AppCardDescription>
 			</AppCardHeader>
 			<AppCardContent className="flex-row">

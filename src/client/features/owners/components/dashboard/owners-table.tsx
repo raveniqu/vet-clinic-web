@@ -26,8 +26,6 @@ export function OwnersTable() {
 		isPending,
 		isFetchingPlaceholder,
 		getRowPresentation,
-		copyPhone,
-		isPhoneCopied,
 		copyTaxId,
 		isTaxIdCopied,
 	} = useOwnersTable();
@@ -73,30 +71,10 @@ export function OwnersTable() {
 				}
 
 				if (cell.column.id === "contact") {
-					const phoneCopied = isPhoneCopied(owner.ownerId);
 					return (
-						<div className="flex flex-col gap-0.5">
-							<div className="flex items-center gap-1">
-								<span className="text-base text-foreground">
-									{rowView.formattedPhone}
-								</span>
-								<Button
-									type="button"
-									size="icon-xs"
-									variant="ghost"
-									aria-label={`คัดลอกเบอร์โทรศัพท์ของ ${rowView.displayName}`}
-									onClick={() =>
-										void copyPhone(owner.ownerId, owner.phoneNumber)
-									}
-								>
-									{phoneCopied ? (
-										<Check className="text-primary" aria-hidden="true" />
-									) : (
-										<Copy aria-hidden="true" />
-									)}
-								</Button>
-							</div>
-						</div>
+						<span className="font-mono text-base text-foreground">
+							{rowView.formattedPhone}
+						</span>
 					);
 				}
 

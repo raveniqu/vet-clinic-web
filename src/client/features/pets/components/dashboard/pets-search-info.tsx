@@ -1,14 +1,4 @@
-import {
-	Cat,
-	ChevronRight,
-	Dog,
-	Dot,
-	Egg,
-	PawPrint,
-	Plus,
-	Search,
-} from "lucide-react";
-import { usePetFormShell } from "#/client/features/pets/hooks/use-pet-form-shell";
+import { Cat, ChevronRight, Dog, Dot, Egg, Search } from "lucide-react";
 import { usePetSearchResultsMock } from "#/client/features/pets/hooks/use-pet-search-results.mock";
 import { InfoBadge } from "#/client/shared/components/app-badge";
 import { AppButtonLink } from "#/client/shared/components/app-link";
@@ -27,14 +17,6 @@ import {
 	DialogTrigger,
 } from "#/client/shared/shadcn/components/ui/dialog";
 import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "#/client/shared/shadcn/components/ui/empty";
-import {
 	Item,
 	ItemActions,
 	ItemContent,
@@ -44,12 +26,12 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import { PetSearchInput } from "../form/pet-search-input";
+import { PetSearchInput } from "./pet-search-input";
+import { PetsNotFound } from "./pets-not-found";
 
 export function PetsSearchInfo() {
 	const isMobile = useIsMobile();
 	const { petSearchResultsMock } = usePetSearchResultsMock();
-	const { openCreate } = usePetFormShell();
 
 	return (
 		<>
@@ -118,28 +100,7 @@ export function PetsSearchInfo() {
 									</Item>
 								))
 							) : (
-								<Empty>
-									<EmptyHeader>
-										<EmptyMedia variant="icon">
-											<PawPrint />
-										</EmptyMedia>
-										<EmptyTitle>ไม่พบสัตว์เลี้ยง</EmptyTitle>
-										<EmptyDescription>
-											คำค้นหา "{`searchTerm`}" ไม่มีอยู่ในระบบ โปรดลองคำค้นหาอื่น
-										</EmptyDescription>
-									</EmptyHeader>
-									<EmptyContent>
-										<Button
-											onClick={(event) => {
-												event.currentTarget.blur();
-												openCreate();
-											}}
-										>
-											<Plus className="size-4" aria-hidden="true" />
-											<span>สร้างสัตว์เลี้ยงใหม่</span>
-										</Button>
-									</EmptyContent>
-								</Empty>
+								<PetsNotFound />
 							)}
 						</ItemGroup>
 					</DialogContent>

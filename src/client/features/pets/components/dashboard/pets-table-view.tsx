@@ -1,20 +1,29 @@
-import { Dot, Eye } from "lucide-react";
+import {
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	Clock,
+	Eye,
+} from "lucide-react";
 import { usePetsDataMock } from "#/client/features/pets/hooks/use-pets-data.mock";
 import {
 	GhostBadge,
 	NegativeBadge,
 	SuccessBadge,
+	WarningBadge,
 } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
 	AppCardContent,
 	AppCardFooter,
+	AppCardFooterDetails,
 } from "#/client/shared/components/app-card";
 import { AppButtonLink } from "#/client/shared/components/app-link";
 import {
 	formatPetAge,
 	formatPhoneNumber,
 } from "#/client/shared/helpers/formatters";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Table,
 	TableBody,
@@ -23,6 +32,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "#/client/shared/shadcn/components/ui/table";
+import { PetsEmpty } from "./pets-empty";
 
 export function PetsTableView() {
 	const { petsDataMock } = usePetsDataMock();
@@ -34,72 +44,116 @@ export function PetsTableView() {
 						<TableRow>
 							<TableHead>ชื่อ/รหัส</TableHead>
 							<TableHead>ชนิด/สายพันธุ์</TableHead>
-							<TableHead>อายุ/น้ำหนัก</TableHead>
+							<TableHead>อายุ</TableHead>
+							<TableHead>น้ำหนัก</TableHead>
 							<TableHead>สถานะทำหมัน</TableHead>
-							<TableHead>เจ้าของ/เบอร์โทร</TableHead>
+							<TableHead>ครบกำหนดวัคซีน</TableHead>
+							<TableHead>เจ้าของ</TableHead>
+							<TableHead>เบอร์ติดต่อ</TableHead>
 							<TableHead></TableHead>
 						</TableRow>
 					</TableHeader>
-					<TableBody>
-						{petsDataMock.map((item) => (
-							<TableRow key={item.petId}>
-								<TableCell className="min-w-12">
-									<div className="flex flex-col">
-										<span className="font-semibold">{item.petName}</span>
-										<span className="font-mono text-xs text-muted-foreground">
-											{item.petCode}
-										</span>
-									</div>
-								</TableCell>
-								<TableCell className="min-w-16">
-									<span className="text-muted-foreground">
+					<TableBody className="w-full">
+						{petsDataMock.length !== 0 ? (
+							petsDataMock.map((item) => (
+								<TableRow key={item.petId}>
+									<TableCell className="min-w-12">
+										<div className="flex flex-col">
+											<span className="font-semibold">{item.petName}</span>
+											<span className="font-mono text-xs text-muted-foreground">
+												{item.petCode}
+											</span>
+										</div>
+									</TableCell>
+									<TableCell className="min-w-16 text-muted-foreground">
 										{item.speciesName} ({item.breedName})
-									</span>
-								</TableCell>
-								<TableCell>
-									<div className="flex flex-row">
-										<span>
-											{formatPetAge(
-												item.dateOfBirth,
-												item.birthDateIsEstimated,
-											)}
-										</span>
-										<Dot />
-										<span>
-											{item.initialWeight.toFixed(1)} {item.weightUnit}
-										</span>
-									</div>
-								</TableCell>
-								<TableCell>
-									{item.reproductiveStatus === "NEUTERED" ? (
-										<SuccessBadge>ทำแล้ว</SuccessBadge>
-									) : null}
-									{item.reproductiveStatus === "INTACT" ? (
-										<NegativeBadge>ยังไม่ทำ</NegativeBadge>
-									) : null}
-									{item.reproductiveStatus === "UNKNOWN" ? (
-										<GhostBadge>ยังไม่ทราบ</GhostBadge>
-									) : null}
-								</TableCell>
-								<TableCell>
-									{item.ownerName} ({formatPhoneNumber(item.ownerContact)})
-								</TableCell>
-								<TableCell>
-									<AppButtonLink
-										to="/pets/$petId"
-										params={{ petId: item.petId.toString() }}
-										size="icon"
-										variant="ghost"
-									>
-										<Eye />
-									</AppButtonLink>
+									</TableCell>
+									<TableCell>
+										{formatPetAge(item.dateOfBirth, item.birthDateIsEstimated)}
+									</TableCell>
+									<TableCell>
+										{item.initialWeight.toFixed(1)} {item.weightUnit}
+									</TableCell>
+									<TableCell>
+										{item.reproductiveStatus === "NEUTERED" ? (
+											<SuccessBadge>ทำแล้ว</SuccessBadge>
+										) : null}
+										{item.reproductiveStatus === "INTACT" ? (
+											<NegativeBadge>ยังไม่ทำ</NegativeBadge>
+										) : null}
+										{item.reproductiveStatus === "UNKNOWN" ? (
+											<GhostBadge>ยังไม่ทราบ</GhostBadge>
+										) : null}
+									</TableCell>
+									<TableCell>
+										<WarningBadge>
+											<Clock />
+											<span>รอเชื่อม API</span>
+										</WarningBadge>
+									</TableCell>
+									<TableCell>{item.ownerName}</TableCell>
+									<TableCell>{formatPhoneNumber(item.ownerContact)}</TableCell>
+									<TableCell>
+										<AppButtonLink
+											to="/pets/$petId"
+											params={{ petId: item.petId.toString() }}
+											size="icon"
+											variant="ghost"
+										>
+											<Eye />
+										</AppButtonLink>
+									</TableCell>
+								</TableRow>
+							))
+						) : (
+							<TableRow className="hover:bg-transparent">
+								<TableCell colSpan={9} className="p-0 whitespace-normal">
+									<PetsEmpty />
 								</TableCell>
 							</TableRow>
-						))}
+						)}
 					</TableBody>
 				</Table>
 			</AppCardContent>
-			<AppCardFooter></AppCardFooter>
+			<AppCardFooter>
+				<AppCardFooterDetails className="flex items-center gap-2 text-muted-foreground">
+					<span className="text-sm">แสดงต่อหน้า</span>
+					<Button
+						variant="ghost"
+						size="sm"
+						className="border-0 shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
+					>
+						<span>10</span>
+						<ChevronDown />
+					</Button>
+					<span className="text-sm">แสดง 1-10 จาก 25 รายการ</span>
+				</AppCardFooterDetails>
+				<AppCardFooterDetails className="flex items-center gap-2 text-muted-foreground">
+					<ChevronLeft className="size-3" />
+					<Button
+						variant="ghost"
+						size="sm"
+						className="border-0 shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
+					>
+						1
+					</Button>
+					<Button
+						variant="ghost"
+						size="sm"
+						className="border-0 dark:ring dark:ring-border"
+					>
+						2
+					</Button>
+					<Button
+						variant="ghost"
+						size="sm"
+						className="border-0 dark:ring dark:ring-border"
+					>
+						3
+					</Button>
+					<ChevronRight className="size-3" />
+				</AppCardFooterDetails>
+			</AppCardFooter>
 		</AppCard>
 	);
 }

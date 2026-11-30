@@ -1,26 +1,10 @@
 import { cn } from "cn";
-import { Copy, EllipsisVertical, Eye, Pencil, Trash2 } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useOwnerRowActions } from "#/client/features/owners/hooks/use-owner-row-actions";
 import { AppButtonLink } from "#/client/shared/components/app-link";
-import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuItem,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "#/client/shared/shadcn/components/ui/dropdown-menu";
 
 export function OwnerRowActions() {
-	const {
-		ownerIdParam,
-		displayName,
-		phoneCopied,
-		handleEditProfile,
-		handleCopyPhone,
-		handleRequestDelete,
-	} = useOwnerRowActions();
+	const { ownerIdParam } = useOwnerRowActions();
 
 	return (
 		<div className="relative flex items-center justify-end">
@@ -42,42 +26,6 @@ export function OwnerRowActions() {
 					<Eye data-icon="inline-start" aria-hidden="true" />
 					<span>ดูประวัติ</span>
 				</AppButtonLink>
-				<DropdownMenu>
-					<DropdownMenuTrigger
-						render={
-							<Button
-								type="button"
-								size="icon-xs"
-								variant="ghost"
-								aria-label={`ตัวเลือกเพิ่มเติมสำหรับ ${displayName}`}
-							/>
-						}
-					>
-						<EllipsisVertical aria-hidden="true" />
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end">
-						<DropdownMenuGroup>
-							<DropdownMenuItem onClick={handleEditProfile}>
-								<Pencil aria-hidden="true" />
-								<span>แก้ไขข้อมูล</span>
-							</DropdownMenuItem>
-							<DropdownMenuItem onClick={handleCopyPhone}>
-								<Copy aria-hidden="true" />
-								<span>{phoneCopied ? "คัดลอกเบอร์โทรแล้ว" : "คัดลอกเบอร์โทร"}</span>
-							</DropdownMenuItem>
-						</DropdownMenuGroup>
-						<DropdownMenuSeparator />
-						<DropdownMenuGroup>
-							<DropdownMenuItem
-								variant="destructive"
-								onClick={handleRequestDelete}
-							>
-								<Trash2 aria-hidden="true" />
-								<span>ลบข้อมูลเจ้าของ</span>
-							</DropdownMenuItem>
-						</DropdownMenuGroup>
-					</DropdownMenuContent>
-				</DropdownMenu>
 			</div>
 		</div>
 	);

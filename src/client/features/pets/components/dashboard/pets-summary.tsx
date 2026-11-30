@@ -1,4 +1,4 @@
-import { AlertTriangle, Cat, Dog, PawPrint } from "lucide-react";
+import { Cat, Dog, PawPrint, Syringe } from "lucide-react";
 import {
 	Item,
 	ItemActions,
@@ -11,7 +11,7 @@ import {
 export function PetsSummary() {
 	const summary = [
 		{
-			title: "สัตว์เลี้ยงทั้งหมด",
+			title: "ทั้งหมด",
 			value: 5,
 			icon: <PawPrint className="size-5" />,
 			iconColor: "bg-info/10 text-info",
@@ -29,15 +29,15 @@ export function PetsSummary() {
 			iconColor: "bg-success/10 text-success",
 		},
 		{
-			title: "เฝ้าระวัง",
+			title: "ถึงกำหนดวัคซีน",
 			value: 3,
-			icon: <AlertTriangle className="size-5" />,
+			icon: <Syringe className="size-5" />,
 			iconColor: "bg-destructive/10 text-destructive",
 		},
 	];
 
 	return (
-		<ItemGroup className="col-span-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+		<ItemGroup className="col-span-full grid grid-cols-2 lg:grid-cols-4">
 			{summary.map((item) => (
 				<Item key={item.title} className={`${item.iconColor}`} size="sm">
 					<ItemContent>

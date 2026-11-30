@@ -48,7 +48,10 @@ export function formatPhoneNumber(value: string | undefined | null): string {
 
 export function formatTaxId(value: string | undefined | null): string {
 	if (!value) return "";
-	const tokens = value.toUpperCase().replace(/[^0-9]/g, "");
+	const tokens = value
+		.toUpperCase()
+		.replace(/[^0-9X]/g, "")
+		.slice(0, 13);
 
 	if (tokens.length <= 1) return tokens;
 	if (tokens.length <= 5) return `${tokens.slice(0, 1)}-${tokens.slice(1)}`;
