@@ -24,7 +24,7 @@ export function OwnersSearchInput() {
 				ref={inputRef}
 				value={searchInput}
 				onChange={handleSearchChange}
-				placeholder="ค้นหาด้วยรหัสลูกค้า, ชื่อ, เบอร์โทร หรือเลขผู้เสียภาษี 13 หลัก..."
+				placeholder="รหัสลูกค้า, ชื่อ, เบอร์โทร หรือเลขผู้เสียภาษี 13 หลัก..."
 				aria-label="ค้นหาเจ้าของสัตว์เลี้ยง"
 			/>
 			<InputGroupAddon>

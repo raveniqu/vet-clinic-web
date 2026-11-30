@@ -105,7 +105,7 @@ export function PetSpeciesBreedField() {
 							<RadioGroup
 								value={String(speciesId)}
 								onValueChange={(value) => handleSelectSpecies(Number(value))}
-								className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2"
+								className="grid grid-cols-1 md:grid-cols-2 md:gap-4"
 							>
 								<AppFieldLabel htmlFor="species-dog" className="cursor-pointer">
 									<Field
@@ -182,7 +182,7 @@ export function PetSpeciesBreedField() {
 										<Button
 											type="button"
 											variant="outline"
-											className="h-18 gap-x-3 rounded-2xl px-4.5 py-6"
+											className="h-18 gap-x-3 rounded-xl border-primary/30 bg-primary/5 px-4 py-6"
 										/>
 									}
 								>
@@ -304,11 +304,11 @@ export function PetSpeciesBreedField() {
 									variant="ghost"
 									size="sm"
 									onClick={handleLeaveExoticMode}
-									title="กลับไปเลือกสุนัข / แมว"
+									title="ย้อนกลับ"
 									className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
 								>
 									<ArrowLeft className="size-3.5" aria-hidden="true" />
-									<span>กลับไปเลือกสุนัข / แมว</span>
+									<span>ย้อนกลับ</span>
 								</Button>
 							</div>
 						</FieldContent>

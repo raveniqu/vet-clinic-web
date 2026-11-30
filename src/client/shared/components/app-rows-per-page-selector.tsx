@@ -59,7 +59,10 @@ export function AppRowsPerPageSelector({
 	return (
 		<div className="flex flex-wrap items-center gap-3">
 			<div className="flex items-center gap-2">
-				<Label htmlFor={selectId} className="text-xs text-muted-foreground">
+				<Label
+					htmlFor={selectId}
+					className="text-sm font-normal text-muted-foreground"
+				>
 					แสดงต่อหน้า
 				</Label>
 				<Select
@@ -70,7 +73,7 @@ export function AppRowsPerPageSelector({
 					<SelectTrigger
 						id={selectId}
 						size="sm"
-						className="w-fit border-0 bg-transparent shadow-md/10 inset-shadow-sm/10"
+						className="w-fit border-0 bg-transparent shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
 					>
 						<SelectValue />
 					</SelectTrigger>
@@ -90,7 +93,7 @@ export function AppRowsPerPageSelector({
 				</Select>
 			</div>
 			<span
-				className={cn("text-xs text-muted-foreground", {
+				className={cn("text-sm text-muted-foreground", {
 					"md:hidden lg:block": isSidebarOpen,
 				})}
 			>

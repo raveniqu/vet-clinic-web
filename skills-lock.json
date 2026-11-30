@@ -22,6 +22,13 @@
       "skillPath": "repo-performance-refactor/SKILL.md",
       "computedHash": "3ac7f9de8b37f71c599dab2ff3e7208e37ebee3428dd2f38eac4c0d41dcd4520"
     },
+    "shadcn": {
+      "source": "shadcn-ui/ui",
+      "commit": "0e5b2e621a9ee4cf6a604bbe6c5c0d5b70561eb4",
+      "sourceType": "github",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8"
+    },
     "solution-advisor": {
       "source": "ravenique/skills",
       "commit": "495b3d18597d2053683e2fe566ddcffe4e7b4805",

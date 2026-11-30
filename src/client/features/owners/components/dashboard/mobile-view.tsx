@@ -5,12 +5,9 @@ import {
 	Copy,
 	Eye,
 	PawPrint,
-	Pencil,
 	Phone,
-	Trash2,
 	UsersRound,
 } from "lucide-react";
-import { OwnerRowProvider } from "#/client/features/owners/contexts/owner-row.context";
 import { useOwnersMobile } from "#/client/features/owners/hooks/use-owners-mobile";
 import { AppButtonLink } from "#/client/shared/components/app-link";
 import { AppPagination } from "#/client/shared/components/app-pagination";
@@ -22,9 +19,9 @@ import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Card,
+	CardAction,
 	CardContent,
 	CardDescription,
-	CardFooter,
 	CardHeader,
 	CardTitle,
 } from "#/client/shared/shadcn/components/ui/card";
@@ -44,7 +41,6 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
-import { OwnerPdpaPopover } from "./owner-pdpa-popover";
 
 export function MobileView() {
 	const {
@@ -64,8 +60,6 @@ export function MobileView() {
 		clearFilters,
 		copyPhone,
 		isPhoneCopied,
-		openEditOwner,
-		requestDeleteOwner,
 	} = useOwnersMobile();
 
 	if (isPending) {
@@ -160,6 +154,17 @@ export function MobileView() {
 									</CardDescription>
 								</div>
 							</div>
+							<CardAction>
+								<AppButtonLink
+									to="/owners/$ownerId"
+									params={{ ownerId: String(card.ownerId) }}
+									size="xs"
+									variant="link"
+								>
+									<Eye data-icon="inline-start" aria-hidden="true" />
+									<span>ดูประวัติ</span>
+								</AppButtonLink>
+							</CardAction>
 						</CardHeader>
 
 						<CardContent className="flex flex-col gap-2.5 px-4">
@@ -206,42 +211,6 @@ export function MobileView() {
 								<span>ข้อมูลสัตว์เลี้ยง: รอเชื่อมต่อ API</span>
 							</div>
 						</CardContent>
-
-						<CardFooter className="flex-wrap gap-2 px-4 pt-1">
-							<OwnerRowProvider owner={card.raw}>
-								<OwnerPdpaPopover />
-							</OwnerRowProvider>
-
-							<div className="ml-auto flex items-center gap-1.5">
-								<Button
-									type="button"
-									size="icon-xs"
-									variant="ghost"
-									aria-label={`ลบข้อมูล ${card.displayName}`}
-									onClick={() => requestDeleteOwner(card)}
-								>
-									<Trash2 className="text-destructive" aria-hidden="true" />
-								</Button>
-								<Button
-									type="button"
-									size="xs"
-									variant="outline"
-									onClick={() => openEditOwner(card.ownerId)}
-								>
-									<Pencil data-icon="inline-start" aria-hidden="true" />
-									<span>แก้ไข</span>
-								</Button>
-								<AppButtonLink
-									to="/owners/$ownerId"
-									params={{ ownerId: String(card.ownerId) }}
-									size="xs"
-									variant="link"
-								>
-									<Eye data-icon="inline-start" aria-hidden="true" />
-									<span>ดูประวัติ</span>
-								</AppButtonLink>
-							</div>
-						</CardFooter>
 					</Card>
 				);
 			})}

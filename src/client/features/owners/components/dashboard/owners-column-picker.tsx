@@ -34,7 +34,7 @@ export function OwnersColumnPicker() {
 					<Button
 						type="button"
 						variant="ghost"
-						className="border-0 bg-transparent shadow-md/10 inset-shadow-sm/10"
+						className="border-0 bg-transparent shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
 					/>
 				}
 			>
