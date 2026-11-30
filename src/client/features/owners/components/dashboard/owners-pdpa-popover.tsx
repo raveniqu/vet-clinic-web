@@ -15,7 +15,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/popover";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
-export function OwnerPdpaPopover() {
+export function OwnersPdpaPopover() {
 	const { isOpen, setIsOpen, displayName, pdpa, handleEditConsent } =
 		useOwnerPdpaPopover();
 

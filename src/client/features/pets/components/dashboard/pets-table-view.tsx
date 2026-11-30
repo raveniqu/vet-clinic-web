@@ -1,9 +1,10 @@
+import { Link } from "@tanstack/react-router";
 import {
 	ChevronDown,
 	ChevronLeft,
 	ChevronRight,
 	Clock,
-	Eye,
+	ExternalLink,
 } from "lucide-react";
 import { usePetsDataMock } from "#/client/features/pets/hooks/use-pets-data.mock";
 import {
@@ -18,7 +19,6 @@ import {
 	AppCardFooter,
 	AppCardFooterDetails,
 } from "#/client/shared/components/app-card";
-import { AppButtonLink } from "#/client/shared/components/app-link";
 import {
 	formatPetAge,
 	formatPhoneNumber,
@@ -50,16 +50,22 @@ export function PetsTableView() {
 							<TableHead>ครบกำหนดวัคซีน</TableHead>
 							<TableHead>เจ้าของ</TableHead>
 							<TableHead>เบอร์ติดต่อ</TableHead>
-							<TableHead></TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody className="w-full">
 						{petsDataMock.length !== 0 ? (
 							petsDataMock.map((item) => (
-								<TableRow key={item.petId}>
+								<TableRow key={item.petId} className="group/row">
 									<TableCell className="min-w-12">
 										<div className="flex flex-col">
-											<span className="font-semibold">{item.petName}</span>
+											<Link
+												to="/pets/$petId"
+												params={{ petId: item.petId.toString() }}
+												className="inline-flex items-center gap-1 text-base font-semibold group-hover/row:text-primary"
+											>
+												<span>{item.petName}</span>
+												<ExternalLink className="size-3.5 stroke-1 opacity-0 transition-opacity group-hover/row:opacity-100" />
+											</Link>
 											<span className="font-mono text-xs text-muted-foreground">
 												{item.petCode}
 											</span>
@@ -93,21 +99,11 @@ export function PetsTableView() {
 									</TableCell>
 									<TableCell>{item.ownerName}</TableCell>
 									<TableCell>{formatPhoneNumber(item.ownerContact)}</TableCell>
-									<TableCell>
-										<AppButtonLink
-											to="/pets/$petId"
-											params={{ petId: item.petId.toString() }}
-											size="icon"
-											variant="ghost"
-										>
-											<Eye />
-										</AppButtonLink>
-									</TableCell>
 								</TableRow>
 							))
 						) : (
 							<TableRow className="hover:bg-transparent">
-								<TableCell colSpan={9} className="p-0 whitespace-normal">
+								<TableCell colSpan={8} className="p-0 whitespace-normal">
 									<PetsEmpty />
 								</TableCell>
 							</TableRow>

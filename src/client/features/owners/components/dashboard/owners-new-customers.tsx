@@ -16,7 +16,7 @@ import {
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
 
-export function NewCustomers() {
+export function OwnersNewCustomers() {
 	return (
 		<AppCard>
 			<AppCardHeader>

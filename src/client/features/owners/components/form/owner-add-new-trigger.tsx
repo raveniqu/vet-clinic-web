@@ -3,7 +3,7 @@ import { useOwnerFormShell } from "#/client/features/owners/hooks/use-owner-form
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
-export function AddNewOwnerTrigger() {
+export function OwnerAddNewTrigger() {
 	const isMobile = useIsMobile();
 	const { openCreate } = useOwnerFormShell();
 

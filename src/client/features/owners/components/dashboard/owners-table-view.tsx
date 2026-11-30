@@ -1,4 +1,12 @@
-import { Building2, Check, Copy, MapPin, PawPrint } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+	Building2,
+	Check,
+	Copy,
+	ExternalLink,
+	MapPin,
+	PawPrint,
+} from "lucide-react";
 import { OwnerRowProvider } from "#/client/features/owners/contexts/owner-row.context";
 import { useOwnersTable } from "#/client/features/owners/hooks/use-owners-table";
 import { AppDataTable } from "#/client/shared/components/app-data-table";
@@ -16,11 +24,10 @@ import {
 	PopoverTitle,
 	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
-import { OwnerPdpaPopover } from "./owner-pdpa-popover";
-import { OwnerRowActions } from "./owner-row-actions";
+import { OwnersPdpaPopover } from "./owners-pdpa-popover";
 import { OwnersTableEmpty } from "./owners-table-empty";
 
-export function OwnersTable() {
+export function OwnersTableView() {
 	const {
 		table,
 		isPending,
@@ -58,9 +65,14 @@ export function OwnersTable() {
 							</Avatar>
 							<div className="flex min-w-0 flex-col gap-0.5">
 								<div className="flex items-center gap-1.5">
-									<span className="truncate font-medium text-foreground">
-										{rowView.displayName}
-									</span>
+									<Link
+										to="/owners/$ownerId"
+										params={{ ownerId: owner.ownerId.toString() }}
+										className="inline-flex items-center gap-1 text-base font-semibold group-hover/row:text-primary"
+									>
+										<span>{rowView.displayName}</span>
+										<ExternalLink className="size-3.5 stroke-1 opacity-0 transition-opacity group-hover/row:opacity-100" />
+									</Link>
 								</div>
 								<span className="font-mono text-xs text-muted-foreground">
 									{owner.ownerCode}
@@ -90,7 +102,7 @@ export function OwnersTable() {
 				if (cell.column.id === "pdpaConsent") {
 					return (
 						<OwnerRowProvider owner={owner}>
-							<OwnerPdpaPopover />
+							<OwnersPdpaPopover />
 						</OwnerRowProvider>
 					);
 				}
@@ -188,14 +200,6 @@ export function OwnersTable() {
 						<span className="text-xs text-muted-foreground">
 							{rowView.createdAtLabel}
 						</span>
-					);
-				}
-
-				if (cell.column.id === "actions") {
-					return (
-						<OwnerRowProvider owner={owner}>
-							<OwnerRowActions />
-						</OwnerRowProvider>
 					);
 				}
 

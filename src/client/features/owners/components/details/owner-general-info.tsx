@@ -46,7 +46,7 @@ export function OwnerGeneralInfo() {
 	} = useOwnerDetails();
 
 	return (
-		<div className="flex flex-col gap-4 pt-4 lg:gap-6">
+		<div className="flex flex-col gap-4 pt-4">
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 				<AppCard>
 					<AppCardHeader>

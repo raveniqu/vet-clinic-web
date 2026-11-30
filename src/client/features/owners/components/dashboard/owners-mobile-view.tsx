@@ -42,7 +42,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/item";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 
-export function MobileView() {
+export function OwnersMobileView() {
 	const {
 		cards,
 		currentPage,
