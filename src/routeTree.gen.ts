@@ -16,6 +16,7 @@ import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
 import { Route as PrivateOwnersIndexRouteImport } from './routes/_private/owners/index'
 import { Route as PrivateOwnersOwnerIdRouteImport } from './routes/_private/owners/$ownerId'
 import { Route as PrivatePetsIndexRouteImport } from './routes/_private/pets/index'
+import { Route as PrivatePetsPetIdRouteImport } from './routes/_private/pets/$petId'
 
 const PrivateRouteRoute = PrivateRouteRouteImport.update({
   id: '/_private',
@@ -50,11 +51,17 @@ const PrivatePetsIndexRoute = PrivatePetsIndexRouteImport.update({
   path: '/pets/',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
+const PrivatePetsPetIdRoute = PrivatePetsPetIdRouteImport.update({
+  id: '/pets/$petId',
+  path: '/pets/$petId',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PrivateIndexRoute
   '/sign-in': typeof PublicSignInRoute
   '/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
+  '/pets/$petId': typeof PrivatePetsPetIdRoute
   '/owners/': typeof PrivateOwnersIndexRoute
   '/pets/': typeof PrivatePetsIndexRoute
 }
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/': typeof PrivateIndexRoute
   '/sign-in': typeof PublicSignInRoute
   '/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
+  '/pets/$petId': typeof PrivatePetsPetIdRoute
   '/owners': typeof PrivateOwnersIndexRoute
   '/pets': typeof PrivatePetsIndexRoute
 }
@@ -72,14 +80,22 @@ export interface FileRoutesById {
   '/_public/sign-in': typeof PublicSignInRoute
   '/_private/': typeof PrivateIndexRoute
   '/_private/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
+  '/_private/pets/$petId': typeof PrivatePetsPetIdRoute
   '/_private/owners/': typeof PrivateOwnersIndexRoute
   '/_private/pets/': typeof PrivatePetsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sign-in' | '/owners/$ownerId' | '/owners/' | '/pets/'
+  fullPaths:
+    | '/'
+    | '/sign-in'
+    | '/owners/$ownerId'
+    | '/pets/$petId'
+    | '/owners/'
+    | '/pets/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sign-in' | '/owners/$ownerId' | '/owners' | '/pets'
+  to:
+    '/' | '/sign-in' | '/owners/$ownerId' | '/pets/$petId' | '/owners' | '/pets'
   id:
     | '__root__'
     | '/_private'
@@ -87,6 +103,7 @@ export interface FileRouteTypes {
     | '/_public/sign-in'
     | '/_private/'
     | '/_private/owners/$ownerId'
+    | '/_private/pets/$petId'
     | '/_private/owners/'
     | '/_private/pets/'
   fileRoutesById: FileRoutesById
@@ -147,12 +164,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivatePetsIndexRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
+    '/_private/pets/$petId': {
+      id: '/_private/pets/$petId'
+      path: '/pets/$petId'
+      fullPath: '/pets/$petId'
+      preLoaderRoute: typeof PrivatePetsPetIdRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
   }
 }
 
 interface PrivateRouteRouteChildren {
   PrivateIndexRoute: typeof PrivateIndexRoute
   PrivateOwnersOwnerIdRoute: typeof PrivateOwnersOwnerIdRoute
+  PrivatePetsPetIdRoute: typeof PrivatePetsPetIdRoute
   PrivateOwnersIndexRoute: typeof PrivateOwnersIndexRoute
   PrivatePetsIndexRoute: typeof PrivatePetsIndexRoute
 }
@@ -160,6 +185,7 @@ interface PrivateRouteRouteChildren {
 const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateIndexRoute: PrivateIndexRoute,
   PrivateOwnersOwnerIdRoute: PrivateOwnersOwnerIdRoute,
+  PrivatePetsPetIdRoute: PrivatePetsPetIdRoute,
   PrivateOwnersIndexRoute: PrivateOwnersIndexRoute,
   PrivatePetsIndexRoute: PrivatePetsIndexRoute,
 }

@@ -87,3 +87,61 @@ export function formatRegisteredDate(
 ) {
 	return formatThaiShortDate(isoDate, invalidFallback);
 }
+
+export function formatPetSpeciesGroup(value: "CANINE" | "FELINE" | "EXOTIC") {
+	switch (value) {
+		case "CANINE":
+			return "สนัข";
+		case "FELINE":
+			return "แมว";
+		case "EXOTIC":
+			return "พิเศษ";
+	}
+}
+
+export function formatPetAge(
+	value: Date | string | null | undefined,
+	isEstimated = false,
+	invalidFallback = "_",
+): string {
+	if (!value) return invalidFallback;
+	const parsed = parseDateInput(value);
+	if (!parsed) return invalidFallback;
+
+	const now = new Date();
+	const birthDate = new Date(
+		parsed.getFullYear(),
+		parsed.getMonth(),
+		parsed.getDate(),
+	);
+	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+	if (birthDate > today) return invalidFallback;
+
+	let years = today.getFullYear() - birthDate.getFullYear();
+	let months = today.getMonth() - birthDate.getMonth();
+
+	if (today.getDate() < birthDate.getDate()) {
+		months -= 1;
+	}
+
+	if (months < 0) {
+		years -= 1;
+		months += 12;
+	}
+
+	const prefix = isEstimated ? "~" : "";
+
+	if (years === 0) {
+		if (months === 0) {
+			return `${prefix}น้อยกว่า 1 เดือน`;
+		}
+		return `${prefix}${months} เดือน`;
+	}
+
+	if (months === 0) {
+		return `${prefix}${years} ปี`;
+	}
+
+	return `${prefix}${years} ปี ${months} เดือน`;
+}
