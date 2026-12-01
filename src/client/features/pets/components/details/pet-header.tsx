@@ -12,7 +12,7 @@ import {
 } from "#/client/shared/components/app-dashboard";
 import { AppButtonLink } from "#/client/shared/components/app-link";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import { PetDetailsActions } from "./pet-details-actions";
+import { PetHeaderActions } from "./pet-header-actions";
 
 export function PetDetailsHeader() {
 	const isMobile = useIsMobile();
@@ -20,12 +20,7 @@ export function PetDetailsHeader() {
 	return (
 		<>
 			{!isMobile ? (
-				<AppButtonLink
-					to="/pets"
-					size="xs"
-					variant="outline"
-					className="w-fit"
-				>
+				<AppButtonLink to="/pets" size="xs" variant="outline" className="w-fit">
 					<Undo2 aria-hidden="true" />
 					<span>กลับไปหน้าสัตว์เลี้ยง</span>
 				</AppButtonLink>
@@ -45,7 +40,7 @@ export function PetDetailsHeader() {
 					<NegativeBadge>ทำหมันแล้ว</NegativeBadge>
 				</AppDashboardDescription>
 				<AppDashboardActions>
-					<PetDetailsActions />
+					<PetHeaderActions />
 				</AppDashboardActions>
 			</AppDashboardHeader>
 		</>

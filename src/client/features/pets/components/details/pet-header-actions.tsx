@@ -2,7 +2,7 @@ import { Edit, Trash2 } from "lucide-react";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
-export function PetDetailsActions() {
+export function PetHeaderActions() {
 	const isMobile = useIsMobile();
 
 	return (

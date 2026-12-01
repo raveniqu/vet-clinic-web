@@ -19,9 +19,10 @@ import {
 	TabsTrigger,
 } from "#/client/shared/shadcn/components/ui/tabs";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import { PetDetailsHeader } from "../components/dashboard/pet-details-header";
-import { PetWeightHistoryChart } from "../components/dashboard/pet-weight-history-chart";
-import { PetWeightRecord } from "../components/dashboard/pet-weight-record";
+import { PetDetailsHeader } from "../components/details/pet-header";
+import { PetVaccineBook } from "../components/details/pet-vaccine-book";
+import { PetWeightHistoryChart } from "../components/details/pet-weight-history-chart";
+import { PetWeightRecord } from "../components/details/pet-weight-record";
 
 export function PetDetailsScreen() {
 	const isMobile = useIsMobile();
@@ -30,7 +31,7 @@ export function PetDetailsScreen() {
 		<AppDashboardRoot>
 			<PetDetailsHeader />
 			<AppDashboardContent>
-				<Tabs defaultValue="general-info" className="col-span-full">
+				<Tabs defaultValue="vaccine-book" className="col-span-full">
 					<TabsList
 						variant="line"
 						className="w-full overflow-x-auto **:after:bg-primary **:aria-selected:text-primary md:w-fit"
@@ -52,7 +53,9 @@ export function PetDetailsScreen() {
 							<span>ข้อมูลทั่วไป</span>
 						</TabsTrigger>
 					</TabsList>
-					<TabsContent value="general-info"></TabsContent>
+					<TabsContent value="vaccine-book">
+						<PetVaccineBook />
+					</TabsContent>
 					<TabsContent
 						value="weight-history"
 						className="grid grid-cols-1 gap-4 pt-4 lg:grid-cols-2"
@@ -60,7 +63,8 @@ export function PetDetailsScreen() {
 						<PetWeightHistoryChart />
 						<PetWeightRecord />
 					</TabsContent>
-					<TabsContent value="vaccine-book"></TabsContent>
+					<TabsContent value="allergies"></TabsContent>
+					<TabsContent value="general-info"></TabsContent>
 				</Tabs>
 			</AppDashboardContent>
 			{isMobile ? (
