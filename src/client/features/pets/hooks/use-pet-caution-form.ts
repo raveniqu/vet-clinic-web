@@ -20,7 +20,7 @@ const PET_CAUTION_ERROR_KEYS = [
 ] as const;
 
 export function usePetCautionForm() {
-	const { form, setFieldValue } = usePetFormContext();
+	const { form, isEdit, setFieldValue } = usePetFormContext();
 	const values = useFormValues(form, PET_CAUTION_KEYS);
 	const stepErrors = useFormErrors(form, PET_CAUTION_ERROR_KEYS);
 
@@ -57,6 +57,7 @@ export function usePetCautionForm() {
 	);
 
 	return {
+		isEdit,
 		microchipNumber: values.microchipNumber,
 		microchipNumberError: stepErrors.microchipNumber,
 		handleMicrochipChange,

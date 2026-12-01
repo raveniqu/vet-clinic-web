@@ -18,7 +18,7 @@ import {
 	TabsTrigger,
 } from "#/client/shared/shadcn/components/ui/tabs";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import { OwnerDeleteAlertDialog } from "../components/dashboard/owner-delete-alert-dialog";
+import { OwnersDeleteAlertDialog } from "../components/dashboard/owners-delete-alert-dialog";
 import { OwnerAppointments } from "../components/details/owner-appointments";
 import { OwnerBillingRecords } from "../components/details/owner-billing-records";
 import { OwnerDetailsHeader } from "../components/details/owner-details-header";
@@ -83,7 +83,7 @@ export function OwnerDetailsScreen() {
 					) : null}
 				</AppDashboardRoot>
 				<OwnerFormSheet />
-				<OwnerDeleteAlertDialog />
+				<OwnersDeleteAlertDialog />
 			</OwnerDeleteProvider>
 		</OwnerFormProvider>
 	);

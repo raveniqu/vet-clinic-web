@@ -16,7 +16,7 @@ import {
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
 
-export function RecentVisits() {
+export function OwnersRecentVisits() {
 	return (
 		<AppCard className="flex flex-col">
 			<AppCardHeader>

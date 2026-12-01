@@ -1,7 +1,7 @@
 import { useOwnerDeleteDialog } from "#/client/features/owners/hooks/use-owner-delete-dialog";
 import { AppConfirmDialog } from "#/client/shared/components/app-confirm-dialog";
 
-export function OwnerDeleteAlertDialog() {
+export function OwnersDeleteAlertDialog() {
 	const { isOpen, isPending, title, description, onOpenChange, onConfirm } =
 		useOwnerDeleteDialog();
 

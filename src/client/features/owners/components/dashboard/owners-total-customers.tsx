@@ -18,7 +18,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/item";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 
-export function TotalCustomers() {
+export function OwnersTotalCustomers() {
 	const { totalOwnersCount, isPending } = useOwnersMetrics();
 
 	return (

@@ -1,0 +1,95 @@
+import {
+	BookOpenText,
+	Gauge,
+	PawPrint,
+	TriangleAlert,
+	Undo2,
+} from "lucide-react";
+import { PetAllergyRecordsProvider } from "#/client/features/pets/contexts/pet-allergy-records.context";
+import { PetGeneralInfoProvider } from "#/client/features/pets/contexts/pet-general-info.context";
+import { PetVaccineBookProvider } from "#/client/features/pets/contexts/pet-vaccine-book.context";
+
+import {
+	AppDashboardContent,
+	AppDashboardFooter,
+	AppDashboardRoot,
+} from "#/client/shared/components/app-dashboard";
+import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "#/client/shared/shadcn/components/ui/tabs";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
+import { PetAllergyRecords } from "../components/details/pet-allergy-records";
+import { PetGeneralInfo } from "../components/details/pet-general-info";
+import { PetDetailsHeader } from "../components/details/pet-header";
+import { PetVaccineBook } from "../components/details/pet-vaccine-book";
+import { PetWeightHistoryChart } from "../components/details/pet-weight-history-chart";
+import { PetWeightRecord } from "../components/details/pet-weight-record";
+
+export function PetDetailsScreen() {
+	const isMobile = useIsMobile();
+
+	return (
+		<PetGeneralInfoProvider>
+			<PetVaccineBookProvider>
+				<PetAllergyRecordsProvider>
+					<AppDashboardRoot>
+						<PetDetailsHeader />
+						<AppDashboardContent>
+							<Tabs defaultValue="weight-history" className="col-span-full">
+								<TabsList
+									variant="line"
+									className="w-full overflow-x-auto **:after:bg-primary **:aria-selected:text-primary md:w-fit"
+								>
+									<TabsTrigger value="weight-history">
+										<Gauge aria-hidden="true" />
+										<span>ชั่งน้ำหนัก</span>
+									</TabsTrigger>
+									<TabsTrigger value="vaccine-book">
+										<BookOpenText aria-hidden="true" />
+										<span>สมุดวัคซีน</span>
+									</TabsTrigger>
+									<TabsTrigger value="allergies">
+										<TriangleAlert aria-hidden="true" />
+										<span>แพ้ยา/โรคเรื้อรัง</span>
+									</TabsTrigger>
+									<TabsTrigger value="general-info">
+										<PawPrint aria-hidden="true" />
+										<span>ข้อมูลทั่วไป</span>
+									</TabsTrigger>
+								</TabsList>
+								<TabsContent
+									value="weight-history"
+									className="grid grid-cols-1 gap-4 pt-4 lg:grid-cols-12"
+								>
+									<PetWeightHistoryChart />
+									<PetWeightRecord />
+								</TabsContent>
+								<TabsContent value="vaccine-book">
+									<PetVaccineBook />
+								</TabsContent>
+								<TabsContent value="allergies">
+									<PetAllergyRecords />
+								</TabsContent>
+								<TabsContent value="general-info">
+									<PetGeneralInfo />
+								</TabsContent>
+							</Tabs>
+						</AppDashboardContent>
+						{isMobile ? (
+							<AppDashboardFooter className="mt-auto">
+								<AppButtonLink to="/pets" size="sm" variant="outline">
+									<Undo2 aria-hidden="true" />
+									<span>กลับไปหน้าสัตว์เลี้ยง</span>
+								</AppButtonLink>
+							</AppDashboardFooter>
+						) : null}
+					</AppDashboardRoot>
+				</PetAllergyRecordsProvider>
+			</PetVaccineBookProvider>
+		</PetGeneralInfoProvider>
+	);
+}
