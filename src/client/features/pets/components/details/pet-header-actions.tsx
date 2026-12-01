@@ -18,7 +18,8 @@ export function PetHeaderActions() {
 			<Button
 				type="button"
 				size={isMobile ? "icon-sm" : "sm"}
-				variant="outline"
+				variant="ghost"
+				className="border-0 shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
 			>
 				<Edit aria-hidden="true" />
 				<span className="sr-only md:not-sr-only">แก้ไขข้อมูล</span>

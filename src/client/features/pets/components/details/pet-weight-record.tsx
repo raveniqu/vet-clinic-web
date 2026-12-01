@@ -1,4 +1,4 @@
-import {  Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import {
 	AppCard,
 	AppCardContent,
@@ -9,9 +9,8 @@ import { PetWeightRecordForm } from "../form/pet-weight-record-form";
 import { PetWeightRecordTable } from "./pet-weight-record-table";
 
 export function PetWeightRecord() {
-
 	return (
-		<AppCard>
+		<AppCard className="col-span-5">
 			<AppCardHeader>
 				<AppCardTitle>
 					<Plus className="size-4 text-primary" aria-hidden="true" />

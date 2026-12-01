@@ -1,8 +1,10 @@
 import { Dot, Undo2 } from "lucide-react";
+import { usePetDetailsHeaderMock } from "#/client/features/pets/hooks/use-pets-data.mock";
 import {
 	GhostBadge,
 	InfoBadge,
 	NegativeBadge,
+	SuccessBadge,
 } from "#/client/shared/components/app-badge";
 import {
 	AppDashboardActions,
@@ -16,6 +18,16 @@ import { PetHeaderActions } from "./pet-header-actions";
 
 export function PetDetailsHeader() {
 	const isMobile = useIsMobile();
+	const {
+		petName,
+		speciesName,
+		breedName,
+		sexLabel,
+		weightLabel,
+		ageLabel,
+		reproductiveStatus,
+		isDeceased,
+	} = usePetDetailsHeaderMock();
 
 	return (
 		<>
@@ -26,18 +38,27 @@ export function PetDetailsHeader() {
 				</AppButtonLink>
 			) : null}
 			<AppDashboardHeader>
-				<AppDashboardTitle>มอคค่า</AppDashboardTitle>
+				<AppDashboardTitle className="flex items-center gap-2">
+					<span>{petName}</span>
+					{isDeceased ? <NegativeBadge>เสียชีวิต</NegativeBadge> : null}
+				</AppDashboardTitle>
 				<AppDashboardDescription className="flex items-center">
-					<span>สุนัข</span>
-					<Dot />
-					<span>โกลเด้น รีทรีฟเวอร์</span>
-					<Dot />
-					<span>เพศ: ผู้</span>
+					<span>{speciesName}</span>
+					<Dot aria-hidden="true" />
+					<span>{breedName}</span>
+					<Dot aria-hidden="true" />
+					<span>เพศ: {sexLabel}</span>
 				</AppDashboardDescription>
-				<AppDashboardDescription className="flex items-center gap-2 p-px">
-					<InfoBadge>29.4 kg</InfoBadge>
-					<GhostBadge>3 ปี 6 เดือน</GhostBadge>
-					<NegativeBadge>ทำหมันแล้ว</NegativeBadge>
+				<AppDashboardDescription className="flex flex-wrap items-center gap-2 p-px">
+					<InfoBadge className="tabular-nums">{weightLabel}</InfoBadge>
+					<GhostBadge>{ageLabel}</GhostBadge>
+					{reproductiveStatus === "NEUTERED" ? (
+						<SuccessBadge>ทำหมันแล้ว</SuccessBadge>
+					) : reproductiveStatus === "INTACT" ? (
+						<NegativeBadge>ยังไม่ทำหมัน</NegativeBadge>
+					) : (
+						<GhostBadge>ไม่ทราบสถานะทำหมัน</GhostBadge>
+					)}
 				</AppDashboardDescription>
 				<AppDashboardActions>
 					<PetHeaderActions />

@@ -34,7 +34,7 @@ export function PetWeightHistoryChart() {
 	} = usePetWeightHistory();
 
 	return (
-		<AppCard>
+		<AppCard className="col-span-7">
 			<AppCardHeader>
 				<AppCardTitle>
 					<TrendingUpDown className="size-4 text-primary" aria-hidden="true" />
