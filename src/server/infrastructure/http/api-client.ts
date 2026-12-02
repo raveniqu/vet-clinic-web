@@ -4,6 +4,7 @@ import {
 	ForbiddenDomainError,
 	NotFoundDomainError,
 	UnauthorizedDomainError,
+	UnprocessableEntityDomainError,
 	ValidationDomainError,
 } from "#/server/domain/common/errors";
 import { UpstreamServiceError } from "./errors";
@@ -240,8 +241,9 @@ export class ApiClient {
 
 		switch (response.status) {
 			case 400:
-			case 422:
 				return new ValidationDomainError(message);
+			case 422:
+				return new UnprocessableEntityDomainError(message);
 			case 401:
 				return new UnauthorizedDomainError(message);
 			case 403:
@@ -250,6 +252,8 @@ export class ApiClient {
 				return new NotFoundDomainError(message);
 			case 409:
 				return new ConflictDomainError(message);
+			case 499:
+				return new UpstreamServiceError("Upstream API request was cancelled.");
 			default:
 				console.error("[ApiClient] Upstream HTTP error", {
 					path,

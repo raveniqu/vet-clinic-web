@@ -8,6 +8,7 @@ import {
 	useFormValues,
 } from "#/client/shared/hooks/use-wizard-form";
 import {
+	getTodayBangkokIsoDate,
 	ownerGenderSchema,
 	ownerPrefixSchema,
 	ownerTypeSchema,
@@ -155,13 +156,21 @@ export function useOwnerIdentityContactForm() {
 	}, [values.dateOfBirth]);
 
 	const calendarStartMonth = useMemo(() => new Date(1940, 0), []);
-	const calendarEndMonth = useMemo(() => {
-		const now = new Date();
-		return new Date(now.getFullYear(), now.getMonth());
-	}, []);
+	const bangkokToday = useMemo(
+		() => parseLocalCalendarDate(getTodayBangkokIsoDate()) ?? new Date(),
+		[],
+	);
+	const calendarEndMonth = useMemo(
+		() => new Date(bangkokToday.getFullYear(), bangkokToday.getMonth()),
+		[bangkokToday],
+	);
+	const calendarDisabledMatcher = useMemo(
+		() => ({ after: bangkokToday }),
+		[bangkokToday],
+	);
 	const defaultDobMonth = useMemo(
-		() => selectedDobDate ?? new Date(new Date().getFullYear() - 25, 0),
-		[selectedDobDate],
+		() => selectedDobDate ?? new Date(bangkokToday.getFullYear() - 25, 0),
+		[selectedDobDate, bangkokToday],
 	);
 
 	const handleOwnerTypeChange = useCallback(
@@ -272,6 +281,7 @@ export function useOwnerIdentityContactForm() {
 		formattedDobLabel,
 		calendarStartMonth,
 		calendarEndMonth,
+		calendarDisabledMatcher,
 		defaultDobMonth,
 		handleOwnerTypeChange,
 		handlePrefixChange,

@@ -4,6 +4,37 @@ import {
 	paginationParamsSchema,
 } from "./pagination.schema";
 
+const BANGKOK_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+	timeZone: "Asia/Bangkok",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+});
+
+export function getTodayBangkokIsoDate(referenceDate = new Date()): string {
+	const parts = BANGKOK_DATE_FORMATTER.formatToParts(referenceDate);
+	const year = parts.find((part) => part.type === "year")?.value;
+	const month = parts.find((part) => part.type === "month")?.value;
+	const day = parts.find((part) => part.type === "day")?.value;
+	return `${year}-${month}-${day}`;
+}
+
+export function getPastDaysBangkokStartIsoDateTime(
+	daysAgo: number,
+	referenceDate = new Date(),
+): string {
+	if (!Number.isInteger(daysAgo) || daysAgo < 0) {
+		throw new RangeError("daysAgo must be a non-negative integer.");
+	}
+	const todayIso = getTodayBangkokIsoDate(referenceDate);
+	const [year, month, day] = todayIso.split("-").map(Number);
+	const targetUtc = new Date(Date.UTC(year, month - 1, day - daysAgo));
+	const y = String(targetUtc.getUTCFullYear()).padStart(4, "0");
+	const m = String(targetUtc.getUTCMonth() + 1).padStart(2, "0");
+	const d = String(targetUtc.getUTCDate()).padStart(2, "0");
+	return `${y}-${m}-${d}T00:00:00+07:00`;
+}
+
 export const ownerCodeSchema = z
 	.string()
 	.trim()
@@ -32,7 +63,7 @@ export const ownerPrefixSchema = z.enum([
 ]);
 export type OwnerPrefixDto = z.infer<typeof ownerPrefixSchema>;
 
-export const ownerGenderSchema = z.enum(["MALE", "FEMALE", "NOT_SPECIFIED"]);
+export const ownerGenderSchema = z.enum(["MALE", "FEMALE", "OTHER"]);
 export type OwnerGenderDto = z.infer<typeof ownerGenderSchema>;
 
 export const acquisitionChannelSchema = z.enum([
@@ -68,23 +99,19 @@ export type OwnerSummaryAddressDto = z.infer<typeof ownerSummaryAddressSchema>;
 
 export const ownerConsentsSchema = z.object({
 	privacyPolicy: z.boolean(),
-	marketing: z.boolean(),
 	appointment: z.boolean(),
-	media: z.boolean(),
-	research: z.boolean(),
 });
 export type OwnerConsentsDto = z.infer<typeof ownerConsentsSchema>;
 
 const ownerDetailsCommonFields = {
-	ownerId: z.int().nonnegative(),
+	ownerId: z.int().positive(),
 	ownerCode: ownerCodeSchema,
 	firstName: z.string().min(1).max(255),
-	lastName: z.string().max(150).nullable(),
 	taxId: z.string().regex(/^[0-9]{13}$/),
 	phoneNumber: z.string().min(1).max(30),
 	lineId: z.string().max(100).nullable(),
 	email: z.email().max(255).nullable(),
-	acquisitionChannel: acquisitionChannelSchema.nullable(),
+	acquisitionChannel: acquisitionChannelSchema,
 	addresses: z.object({
 		residential: ownerAddressSchema.nullable(),
 		billing: ownerAddressSchema.nullable(),
@@ -98,16 +125,18 @@ export const ownerIndividualDetailsSchema = z.object({
 	...ownerDetailsCommonFields,
 	ownerType: z.literal("INDIVIDUAL"),
 	prefix: ownerIndividualPrefixSchema,
+	lastName: z.string().max(100).nullable(),
 	dateOfBirth: z.iso.date().nullable(),
-	gender: ownerGenderSchema,
+	gender: ownerGenderSchema.nullable(),
 });
 
 export const ownerJuristicDetailsSchema = z.object({
 	...ownerDetailsCommonFields,
 	ownerType: z.literal("JURISTIC"),
 	prefix: ownerJuristicPrefixSchema,
+	lastName: z.null(),
 	dateOfBirth: z.null(),
-	gender: z.literal("NOT_SPECIFIED"),
+	gender: z.null(),
 });
 
 export const ownerDetailsResponseSchema = z.discriminatedUnion("ownerType", [
@@ -120,12 +149,11 @@ const ownerListItemCommonFields = {
 	ownerId: z.int().positive(),
 	ownerCode: ownerCodeSchema,
 	firstName: z.string().min(1).max(255),
-	lastName: z.string().max(150).nullable(),
 	phoneNumber: z.string().min(1).max(30),
 	lineId: z.string().max(100).nullable(),
 	email: z.email().max(255).nullable(),
 	taxId: z.string().regex(/^([0-9]{3}X{6}[0-9]{4}|[0-9]{13})$/),
-	acquisitionChannel: acquisitionChannelSchema.nullable(),
+	acquisitionChannel: acquisitionChannelSchema,
 	defaultAddress: ownerSummaryAddressSchema.nullable(),
 	consents: ownerConsentsSchema,
 	createdAt: z.iso.datetime({ offset: true }),
@@ -136,11 +164,13 @@ export const ownerListItemSchema = z.discriminatedUnion("ownerType", [
 		...ownerListItemCommonFields,
 		ownerType: z.literal("INDIVIDUAL"),
 		prefix: ownerIndividualPrefixSchema,
+		lastName: z.string().max(100).nullable(),
 	}),
 	z.object({
 		...ownerListItemCommonFields,
 		ownerType: z.literal("JURISTIC"),
 		prefix: ownerJuristicPrefixSchema,
+		lastName: z.null(),
 	}),
 ]);
 export type OwnerListItem = z.infer<typeof ownerListItemSchema>;
@@ -205,10 +235,7 @@ export const ownerWriteConsentsSchema = z.object({
 	privacyPolicy: z.literal(true, {
 		error: "Privacy policy consent must be accepted.",
 	}),
-	marketing: z.boolean().default(false),
 	appointment: z.boolean().default(false),
-	media: z.boolean().default(false),
-	research: z.boolean().default(false),
 });
 export type OwnerWriteConsentsDto = z.infer<typeof ownerWriteConsentsSchema>;
 
@@ -232,7 +259,11 @@ export const ownerWritePayloadSchema = z.discriminatedUnion("ownerType", [
 		ownerType: z.literal("INDIVIDUAL"),
 		prefix: ownerIndividualPrefixSchema,
 		lastName: z.string().trim().min(1).max(100),
-		dateOfBirth: z.iso.date(),
+		dateOfBirth: z.iso
+			.date()
+			.refine((value) => value <= getTodayBangkokIsoDate(), {
+				message: "Date of birth must not be in the future.",
+			}),
 		gender: ownerGenderSchema,
 	}),
 	z.object({

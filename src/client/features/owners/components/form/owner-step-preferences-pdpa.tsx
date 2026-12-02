@@ -31,9 +31,6 @@ export function OwnerStepPreferencesPdpa() {
 		errors,
 		handleAcquisitionChannelChange,
 		handleAppointmentChange,
-		handleMarketingChange,
-		handleMediaChange,
-		handleResearchChange,
 	} = useOwnerPreferencesPdpaForm();
 
 	return (
@@ -117,48 +114,6 @@ export function OwnerStepPreferencesPdpa() {
 						>
 							<AppFieldTitle>
 								ยินยอมให้แจ้งเตือนนัดหมาย การฉีดวัคซีน และผลตรวจทางห้องปฏิบัติการ
-							</AppFieldTitle>
-						</AppFieldLabel>
-					</Field>
-
-					<Field orientation="horizontal" className="items-start">
-						<Checkbox
-							id="pdpa-marketing"
-							checked={values.marketing}
-							onCheckedChange={handleMarketingChange}
-							className="mt-1"
-						/>
-						<AppFieldLabel htmlFor="pdpa-marketing" className="cursor-pointer">
-							<AppFieldTitle>
-								ยินยอมรับข่าวสาร โปรโมชัน และสิทธิพิเศษจากคลินิก
-							</AppFieldTitle>
-						</AppFieldLabel>
-					</Field>
-
-					<Field orientation="horizontal" className="items-start">
-						<Checkbox
-							id="pdpa-media"
-							checked={values.media}
-							onCheckedChange={handleMediaChange}
-							className="mt-1"
-						/>
-						<AppFieldLabel htmlFor="pdpa-media" className="cursor-pointer">
-							<AppFieldTitle>
-								ยินยอมให้บันทึกภาพถ่ายและสื่อของสัตว์เลี้ยงเพื่อการสื่อสารของคลินิก
-							</AppFieldTitle>
-						</AppFieldLabel>
-					</Field>
-
-					<Field orientation="horizontal" className="items-start">
-						<Checkbox
-							id="pdpa-research"
-							checked={values.research}
-							onCheckedChange={handleResearchChange}
-							className="mt-1"
-						/>
-						<AppFieldLabel htmlFor="pdpa-research" className="cursor-pointer">
-							<AppFieldTitle>
-								ยินยอมให้นำข้อมูลทางคลินิกแบบไม่ระบุตัวตนไปใช้เพื่อการศึกษาและวิจัยทางสัตวแพทย์
 							</AppFieldTitle>
 						</AppFieldLabel>
 					</Field>

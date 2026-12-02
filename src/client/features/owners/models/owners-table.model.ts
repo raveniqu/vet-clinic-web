@@ -80,8 +80,15 @@ export const PREFIX_LABEL_MAP: Record<OwnerPrefixDto, string> = {
 export const GENDER_LABEL_MAP: Record<OwnerGenderDto, string> = {
 	MALE: "ชาย",
 	FEMALE: "หญิง",
-	NOT_SPECIFIED: "ไม่ระบุ",
+	OTHER: "อื่น ๆ",
 };
+
+export function formatGenderLabel(
+	gender: OwnerGenderDto | null | undefined,
+): string {
+	if (!gender) return "—";
+	return GENDER_LABEL_MAP[gender];
+}
 
 export const ACQUISITION_CHANNEL_LABEL_MAP: Record<
 	AcquisitionChannelDto,
@@ -163,21 +170,6 @@ export function getPdpaConsentSummary(
 			key: "appointment",
 			label: "แจ้งเตือนนัดหมายและวัคซีน",
 			granted: consents.appointment,
-		},
-		{
-			key: "marketing",
-			label: "ข่าวสารและโปรโมชัน",
-			granted: consents.marketing,
-		},
-		{
-			key: "media",
-			label: "ภาพถ่ายและสื่อประชาสัมพันธ์",
-			granted: consents.media,
-		},
-		{
-			key: "research",
-			label: "ข้อมูลเพื่อการวิจัยทางสัตวแพทย์",
-			granted: consents.research,
 		},
 	];
 

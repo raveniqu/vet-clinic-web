@@ -37,7 +37,7 @@ export function formatPhoneNumber(value: string | undefined | null): string {
 
 	if (digits.startsWith("02")) {
 		if (digits.length <= 2) return digits;
-		if (digits.length <= 5) return `${digits.slice(0, 2)}-${digits.slice(2)}}`;
+		if (digits.length <= 5) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
 		return `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5, 9)}`;
 	}
 

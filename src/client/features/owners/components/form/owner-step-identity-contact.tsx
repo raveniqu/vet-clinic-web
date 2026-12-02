@@ -73,6 +73,7 @@ export function OwnerStepIdentityContact() {
 		formattedDobLabel,
 		calendarStartMonth,
 		calendarEndMonth,
+		calendarDisabledMatcher,
 		defaultDobMonth,
 		handleOwnerTypeChange,
 		handlePrefixChange,
@@ -334,6 +335,7 @@ export function OwnerStepIdentityContact() {
 										onSelect={handleDobSelect}
 										startMonth={calendarStartMonth}
 										endMonth={calendarEndMonth}
+										disabled={calendarDisabledMatcher}
 										defaultMonth={defaultDobMonth}
 									/>
 								</PopoverContent>

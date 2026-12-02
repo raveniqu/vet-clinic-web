@@ -13,7 +13,7 @@ import { useOwnerFormContext } from "../contexts/owner-form.context";
 import {
 	formatAcquisitionChannelLabel,
 	formatFullAddress,
-	GENDER_LABEL_MAP,
+	formatGenderLabel,
 	getOwnerDisplayName,
 	getPdpaConsentSummary,
 	OWNER_TYPE_LABEL_MAP,
@@ -93,7 +93,7 @@ export function useOwnerDetails() {
 		displayName,
 		ownerTypeLabel: OWNER_TYPE_LABEL_MAP[owner.ownerType],
 		prefixLabel: PREFIX_LABEL_MAP[owner.prefix],
-		genderLabel: GENDER_LABEL_MAP[owner.gender],
+		genderLabel: formatGenderLabel(owner.gender),
 		acquisitionChannelLabel: formatAcquisitionChannelLabel(
 			owner.acquisitionChannel,
 		),

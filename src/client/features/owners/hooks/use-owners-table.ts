@@ -2,6 +2,7 @@ import type {
 	ColumnVisibilityState,
 	OnChangeFn,
 	PaginationState,
+	SortingState,
 } from "@tanstack/react-table";
 import { functionalUpdate, useTable } from "@tanstack/react-table";
 import { useCallback, useMemo } from "react";
@@ -73,7 +74,15 @@ const ownerTableColumns = ownerColumnHelper.columns([
 	ownerColumnHelper.accessor("createdAt", {
 		id: "createdAt",
 		header: OWNER_COLUMN_LABEL_MAP.createdAt,
-		enableSorting: false,
+		enableSorting: true,
+		sortDescFirst: true,
+		meta: {
+			sortLabels: {
+				desc: "ล่าสุดก่อน — คลิกเพื่อเรียงเก่าสุดก่อน",
+				asc: "เก่าสุดก่อน — คลิกเพื่อเรียงล่าสุดก่อน",
+				unsorted: "คลิกเพื่อเรียงตามวันที่ลงทะเบียน",
+			},
+		},
 	}),
 	ownerColumnHelper.accessor("taxId", {
 		id: "taxId",
@@ -151,6 +160,11 @@ export function useOwnersTable() {
 		[visibleColumns],
 	);
 
+	const sorting = useMemo<SortingState>(
+		() => [{ id: "createdAt", desc: apiSearch.sort === "created_at:desc" }],
+		[apiSearch.sort],
+	);
+
 	const onPaginationChange: OnChangeFn<PaginationState> = useCallback(
 		(updater) => {
 			const next = functionalUpdate(updater, pagination);
@@ -164,19 +178,38 @@ export function useOwnersTable() {
 		[pagination, updateSearch],
 	);
 
+	const onSortingChange: OnChangeFn<SortingState> = useCallback(
+		(updater) => {
+			const next = functionalUpdate(updater, sorting);
+			const createdAtSort = next.find((item) => item.id === "createdAt");
+			const nextSort =
+				createdAtSort?.desc === false ? "created_at:asc" : "created_at:desc";
+
+			if (nextSort !== apiSearch.sort) {
+				updateSearch({ sort: nextSort, page: 1 });
+			}
+		},
+		[apiSearch.sort, sorting, updateSearch],
+	);
+
 	const table = useTable({
 		features: dataTableFeatures,
 		columns: ownerTableColumns,
 		data: owners,
 		manualPagination: true,
+		manualSorting: true,
+		enableSortingRemoval: false,
+		enableMultiSort: false,
 		rowCount: totalItems,
 		pageCount: Math.max(1, totalPages),
 		autoResetPageIndex: false,
 		state: {
 			pagination,
 			columnVisibility,
+			sorting,
 		},
 		onPaginationChange,
+		onSortingChange,
 		getRowId: (row) => String(row.ownerId),
 	});
 

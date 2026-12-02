@@ -53,7 +53,7 @@ function mapWriteClassification(
 			ownerType: "INDIVIDUAL",
 			prefix: payload.prefix,
 			lastName: payload.lastName,
-			dateOfBirth: CalendarDate.create(payload.dateOfBirth),
+			dateOfBirth: CalendarDate.createPastOrToday(payload.dateOfBirth),
 			gender: payload.gender,
 		};
 	}
@@ -63,7 +63,7 @@ function mapWriteClassification(
 		prefix: payload.prefix,
 		lastName: null,
 		dateOfBirth: null,
-		gender: "NOT_SPECIFIED",
+		gender: null,
 	};
 }
 
@@ -79,10 +79,7 @@ function mapToWriteParams(payload: OwnerWritePayload): CreateOwnerParams {
 		addresses: mapWriteAddresses(payload.addresses),
 		consents: OwnerConsents.create({
 			privacyPolicy: payload.consents.privacyPolicy,
-			marketing: payload.consents.marketing,
 			appointment: payload.consents.appointment,
-			media: payload.consents.media,
-			research: payload.consents.research,
 		}),
 	};
 }
@@ -109,7 +106,6 @@ export class OwnerMapper {
 			ownerId: owner.id,
 			ownerCode: owner.ownerCode.value,
 			firstName: owner.firstName,
-			lastName: owner.lastName,
 			taxId: owner.taxId.value,
 			phoneNumber: owner.phoneNumber,
 			lineId: owner.lineId,
@@ -130,6 +126,7 @@ export class OwnerMapper {
 				...base,
 				ownerType: "INDIVIDUAL",
 				prefix: classification.prefix,
+				lastName: classification.lastName,
 				dateOfBirth: classification.dateOfBirth?.isoDate ?? null,
 				gender: classification.gender,
 			};
@@ -139,8 +136,9 @@ export class OwnerMapper {
 			...base,
 			ownerType: "JURISTIC",
 			prefix: classification.prefix,
+			lastName: null,
 			dateOfBirth: null,
-			gender: "NOT_SPECIFIED",
+			gender: null,
 		};
 	}
 }

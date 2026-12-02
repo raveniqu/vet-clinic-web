@@ -20,34 +20,10 @@ const apiAcquisitionChannelSchema = z.enum([
 const apiGenderSchema = z.enum(["MALE", "FEMALE", "OTHER"]).nullable();
 const apiWriteGenderSchema = z.enum(["MALE", "FEMALE", "OTHER"]);
 
-const apiSnakeCaseConsentsSchema = z.object({
+export const ownerApiConsentsSchema = z.object({
 	privacy_policy: z.boolean(),
-	marketing: z.boolean(),
 	appointment: z.boolean(),
-	media: z.boolean(),
-	research: z.boolean(),
 });
-
-const apiUpperCaseConsentsSchema = z
-	.object({
-		PRIVACY_POLICY: z.boolean(),
-		MARKETING: z.boolean(),
-		APPOINTMENT: z.boolean(),
-		MEDIA: z.boolean(),
-		RESEARCH: z.boolean(),
-	})
-	.transform((value) => ({
-		privacy_policy: value.PRIVACY_POLICY,
-		marketing: value.MARKETING,
-		appointment: value.APPOINTMENT,
-		media: value.MEDIA,
-		research: value.RESEARCH,
-	}));
-
-export const ownerApiConsentsSchema = z.union([
-	apiSnakeCaseConsentsSchema,
-	apiUpperCaseConsentsSchema,
-]);
 export type OwnerApiConsents = z.infer<typeof ownerApiConsentsSchema>;
 
 export const ownerApiDetailAddressSchema = z.object({
@@ -65,12 +41,11 @@ const ownerApiDetailCommonFields = {
 	id: z.int().positive(),
 	owner_code: apiOwnerCodeSchema,
 	first_name: z.string().min(1).max(255),
-	last_name: z.string().nullable(),
 	tax_id: z.string().regex(/^[0-9]{13}$/),
 	phone_no: z.string().min(1).max(30),
 	email: z.email().max(255).nullable(),
 	line_id: z.string().max(100).nullable(),
-	acquisition_channel: apiAcquisitionChannelSchema.nullable(),
+	acquisition_channel: apiAcquisitionChannelSchema,
 	addresses: z.object({
 		residential: ownerApiDetailAddressSchema.nullable(),
 		billing: ownerApiDetailAddressSchema.nullable(),
@@ -85,6 +60,7 @@ export const ownerApiDetailResponseSchema = z.discriminatedUnion("type", [
 		...ownerApiDetailCommonFields,
 		type: z.literal("INDIVIDUAL"),
 		prefix: apiIndividualPrefixSchema,
+		last_name: z.string().max(100).nullable(),
 		date_of_birth: z.iso.date().nullable(),
 		gender: apiGenderSchema,
 	}),
@@ -92,22 +68,18 @@ export const ownerApiDetailResponseSchema = z.discriminatedUnion("type", [
 		...ownerApiDetailCommonFields,
 		type: z.literal("JURISTIC"),
 		prefix: apiJuristicPrefixSchema,
-		date_of_birth: z.iso.date().nullable(),
-		gender: apiGenderSchema,
+		last_name: z.null(),
+		date_of_birth: z.null(),
+		gender: z.null(),
 	}),
 ]);
 export type OwnerApiDetailResponse = z.infer<
 	typeof ownerApiDetailResponseSchema
 >;
 
-export const ownerApiCreatedMinimalResponseSchema = z.strictObject({
+export const ownerApiCreatedResponseSchema = z.strictObject({
 	id: z.int().positive(),
 });
-
-export const ownerApiCreatedResponseSchema = z.union([
-	ownerApiDetailResponseSchema,
-	ownerApiCreatedMinimalResponseSchema,
-]);
 export type OwnerApiCreatedResponse = z.infer<
 	typeof ownerApiCreatedResponseSchema
 >;
@@ -124,10 +96,7 @@ export type OwnerApiAddressInput = z.infer<typeof ownerApiAddressInputSchema>;
 
 export const ownerApiWriteConsentsSchema = z.strictObject({
 	privacy_policy: z.literal(true),
-	marketing: z.boolean(),
 	appointment: z.boolean(),
-	media: z.boolean(),
-	research: z.boolean(),
 });
 export type OwnerApiWriteConsents = z.infer<typeof ownerApiWriteConsentsSchema>;
 
@@ -178,12 +147,11 @@ const ownerApiListItemCommonFields = {
 	id: z.int().positive(),
 	owner_code: apiOwnerCodeSchema,
 	first_name: z.string().min(1).max(255),
-	last_name: z.string().nullable(),
 	phone_no: z.string().min(1).max(30),
 	line_id: z.string().max(100).nullable(),
 	email: z.email().max(255).nullable(),
 	tax_id: z.string().regex(/^([0-9]{3}X{6}[0-9]{4}|[0-9]{13})$/),
-	acquisition_channel: apiAcquisitionChannelSchema.nullable(),
+	acquisition_channel: apiAcquisitionChannelSchema,
 	created_at: z.iso.datetime({ offset: true }),
 	address: ownerApiDefaultAddressSchema.nullable(),
 	consents: ownerApiConsentsSchema,
@@ -194,11 +162,13 @@ export const ownerApiListItemSchema = z.discriminatedUnion("type", [
 		...ownerApiListItemCommonFields,
 		type: z.literal("INDIVIDUAL"),
 		prefix: apiIndividualPrefixSchema,
+		last_name: z.string().max(100).nullable(),
 	}),
 	z.object({
 		...ownerApiListItemCommonFields,
 		type: z.literal("JURISTIC"),
 		prefix: apiJuristicPrefixSchema,
+		last_name: z.null(),
 	}),
 ]);
 export type OwnerApiListItem = z.infer<typeof ownerApiListItemSchema>;
