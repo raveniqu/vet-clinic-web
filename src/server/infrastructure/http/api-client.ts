@@ -16,6 +16,11 @@ const apiErrorResponseSchema = z.object({
 
 const SAFE_COOKIE_VALUE_PATTERN = /^[^\s;]+$/;
 
+interface ParsedApiErrorDetails {
+	readonly message: string;
+	readonly isApiErrorPayload: boolean;
+}
+
 export interface ApiClientConfig {
 	readonly baseUrl: string;
 	readonly timeoutMs: number;
@@ -237,7 +242,8 @@ export class ApiClient {
 	}
 
 	private async mapHttpError(path: string, response: Response): Promise<Error> {
-		const message = await this.readErrorMessage(response);
+		const { message, isApiErrorPayload } =
+			await this.readErrorDetails(response);
 
 		switch (response.status) {
 			case 400:
@@ -247,6 +253,19 @@ export class ApiClient {
 			case 401:
 				return new UnauthorizedDomainError(message);
 			case 403:
+				if (!isApiErrorPayload) {
+					console.error("[ApiClient] Non-API 403 response from upstream", {
+						path,
+						status: response.status,
+						contentType: response.headers.get("content-type"),
+						server: response.headers.get("server"),
+						cfRay: response.headers.get("cf-ray"),
+						cfMitigated: response.headers.get("cf-mitigated"),
+					});
+					return new UpstreamServiceError(
+						"Upstream API request was blocked before reaching the service.",
+					);
+				}
 				return new ForbiddenDomainError(message);
 			case 404:
 				return new NotFoundDomainError(message);
@@ -265,17 +284,25 @@ export class ApiClient {
 		}
 	}
 
-	private async readErrorMessage(response: Response): Promise<string> {
+	private async readErrorDetails(
+		response: Response,
+	): Promise<ParsedApiErrorDetails> {
 		try {
 			const rawBody: unknown = await response.json();
 			const parsed = apiErrorResponseSchema.safeParse(rawBody);
 			if (parsed.success) {
-				return parsed.data.error_message;
+				return {
+					message: parsed.data.error_message,
+					isApiErrorPayload: true,
+				};
 			}
 		} catch {
 			// Fallback to HTTP status text when error body is not JSON.
 		}
 
-		return response.statusText || `HTTP ${response.status}`;
+		return {
+			message: response.statusText || `HTTP ${response.status}`,
+			isApiErrorPayload: false,
+		};
 	}
 }
