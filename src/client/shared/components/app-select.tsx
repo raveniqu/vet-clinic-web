@@ -4,12 +4,14 @@ import { SelectContent, SelectTrigger } from "../shadcn/components/ui/select";
 
 export function AppSelectContent({
 	className,
+	alignItemWithTrigger = false,
+	align = "end",
 	...props
 }: ComponentProps<typeof SelectContent>) {
 	return (
 		<SelectContent
-			alignItemWithTrigger={false}
-			align="end"
+			alignItemWithTrigger={alignItemWithTrigger}
+			align={align}
 			className={cn("bg-transparent backdrop-blur-md", className)}
 			{...props}
 		/>

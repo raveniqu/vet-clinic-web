@@ -12,6 +12,7 @@ import type {
 } from "#/shared/schemas/owners.schema";
 import {
 	acquisitionChannelSchema,
+	getTodayBangkokIsoDate,
 	ownerGenderSchema,
 	ownerIndividualPrefixSchema,
 	ownerJuristicPrefixSchema,
@@ -48,9 +49,6 @@ export interface OwnerFormValues extends Record<string, unknown> {
 	acquisitionChannel: AcquisitionChannelDto;
 	privacyPolicy: boolean;
 	appointment: boolean;
-	marketing: boolean;
-	media: boolean;
-	research: boolean;
 }
 
 export const INDIVIDUAL_PREFIX_SELECT_ITEMS: readonly {
@@ -75,9 +73,9 @@ export const GENDER_SELECT_ITEMS: readonly {
 	value: OwnerGenderDto;
 	label: string;
 }[] = [
-	{ value: "NOT_SPECIFIED", label: "ไม่ระบุ" },
 	{ value: "MALE", label: "ชาย" },
 	{ value: "FEMALE", label: "หญิง" },
+	{ value: "OTHER", label: "อื่น ๆ" },
 ] as const;
 
 export const ACQUISITION_CHANNEL_SELECT_ITEMS: readonly {
@@ -109,7 +107,7 @@ export const INITIAL_OWNER_FORM_VALUES: OwnerFormValues = {
 	lastName: "",
 	taxId: "",
 	dateOfBirth: "",
-	gender: "NOT_SPECIFIED",
+	gender: "OTHER",
 	phoneNumber: "",
 	lineId: "",
 	email: "",
@@ -128,9 +126,6 @@ export const INITIAL_OWNER_FORM_VALUES: OwnerFormValues = {
 	acquisitionChannel: "WALK_IN",
 	privacyPolicy: true,
 	appointment: false,
-	marketing: false,
-	media: false,
-	research: false,
 };
 
 function requireNonEmptyField(
@@ -245,6 +240,12 @@ function validateStep1Rules(
 			ctx.addIssue({
 				code: "custom",
 				message: "กรุณาเลือกวันเกิด",
+				path: ["dateOfBirth"],
+			});
+		} else if (dobResult.data > getTodayBangkokIsoDate()) {
+			ctx.addIssue({
+				code: "custom",
+				message: "วันเกิดต้องไม่เป็นวันในอนาคต",
 				path: ["dateOfBirth"],
 			});
 		}
@@ -409,9 +410,6 @@ const step3Shape = {
 	acquisitionChannel: acquisitionChannelSchema,
 	privacyPolicy: z.boolean(),
 	appointment: z.boolean(),
-	marketing: z.boolean(),
-	media: z.boolean(),
-	research: z.boolean(),
 };
 
 export const ownerStep1FormSchema = z
@@ -466,7 +464,7 @@ export function applyOwnerFormFieldSideEffects<
 		if (value === "JURISTIC") {
 			next.lastName = "";
 			next.dateOfBirth = "";
-			next.gender = "NOT_SPECIFIED";
+			next.gender = "OTHER";
 			if (!JURISTIC_PREFIX_SET.has(prev.prefix)) {
 				next.prefix = "COMMERCIAL";
 			}
@@ -498,7 +496,7 @@ export function mapOwnerDetailsToFormValues(
 		lastName: owner.lastName ?? "",
 		taxId: owner.taxId,
 		dateOfBirth: owner.dateOfBirth ?? "",
-		gender: owner.gender,
+		gender: owner.gender ?? "OTHER",
 		phoneNumber: owner.phoneNumber,
 		lineId: owner.lineId ?? "",
 		email: owner.email ?? "",
@@ -515,12 +513,9 @@ export function mapOwnerDetailsToFormValues(
 		billingPostalCode: billing?.postalCode ?? "",
 		defaultAddressType:
 			hasBillingAddress && billing?.isDefault ? "billing" : "residential",
-		acquisitionChannel: owner.acquisitionChannel ?? "WALK_IN",
+		acquisitionChannel: owner.acquisitionChannel,
 		privacyPolicy: true,
 		appointment: owner.consents.appointment,
-		marketing: owner.consents.marketing,
-		media: owner.consents.media,
-		research: owner.consents.research,
 	};
 }
 
@@ -563,10 +558,7 @@ export function mapFormValuesToWritePayload(
 		addresses,
 		consents: {
 			privacyPolicy: true as const,
-			marketing: values.marketing,
 			appointment: values.appointment,
-			media: values.media,
-			research: values.research,
 		},
 	};
 
@@ -593,6 +585,36 @@ export function mapFormValuesToWritePayload(
 export interface OwnerConflictFieldError {
 	readonly field: "taxId" | "phoneNumber" | "email" | "lineId";
 	readonly message: string;
+}
+
+export interface OwnerUnprocessableFieldError {
+	readonly field: "dateOfBirth" | "privacyPolicy";
+	readonly step: WizardStepNumber;
+	readonly message: string;
+}
+
+export function parseOwnerUnprocessableError(
+	detail: string,
+): OwnerUnprocessableFieldError | null {
+	const normalized = detail.toLowerCase();
+
+	if (normalized.includes("date_of_birth") || detail.includes("วันเกิด")) {
+		return {
+			field: "dateOfBirth",
+			step: 1,
+			message: "วันเกิดต้องไม่เป็นวันในอนาคตและต้องอยู่ในรูปแบบที่ถูกต้อง",
+		};
+	}
+
+	if (normalized.includes("privacy_policy") || detail.includes("ความเป็นส่วนตัว")) {
+		return {
+			field: "privacyPolicy",
+			step: 3,
+			message: "ต้องยอมรับนโยบายความเป็นส่วนตัวก่อนบันทึกข้อมูล",
+		};
+	}
+
+	return null;
 }
 
 export function parseOwnerConflictError(

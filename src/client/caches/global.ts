@@ -6,7 +6,10 @@ declare module "@tanstack/react-query" {
 	interface Register {
 		mutationMeta: {
 			successToast?: string | ((data: unknown) => string);
-			errorToast?: string | ((error: Error) => string) | false;
+			errorToast?:
+				| string
+				| ((error: Error) => string | false | undefined)
+				| false;
 		};
 	}
 }
@@ -37,10 +40,13 @@ export function createQueryClient() {
 				const meta = mutation.meta;
 				if (meta?.errorToast === false) return;
 
-				const message =
+				const resolvedToast =
 					typeof meta?.errorToast === "function"
 						? meta.errorToast(error)
-						: (meta?.errorToast ?? getUserFriendlyErrorMessage(error));
+						: meta?.errorToast;
+				if (resolvedToast === false) return;
+
+				const message = resolvedToast ?? getUserFriendlyErrorMessage(error);
 
 				toast.add({
 					description: message,

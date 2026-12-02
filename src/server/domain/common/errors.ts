@@ -4,7 +4,8 @@ export type DomainErrorCode =
 	| "CONFLICT"
 	| "FORBIDDEN"
 	| "UNAUTHORIZED"
-	| "INVALID_STATE_TRANSITION";
+	| "INVALID_STATE_TRANSITION"
+	| "UNPROCESSABLE_ENTITY";
 
 export abstract class DomainError extends Error {
 	readonly code: DomainErrorCode;
@@ -49,5 +50,11 @@ export class UnauthorizedDomainError extends DomainError {
 export class InvalidStateTransitionError extends DomainError {
 	constructor(message: string) {
 		super(message, "INVALID_STATE_TRANSITION");
+	}
+}
+
+export class UnprocessableEntityDomainError extends DomainError {
+	constructor(message: string) {
+		super(message, "UNPROCESSABLE_ENTITY");
 	}
 }

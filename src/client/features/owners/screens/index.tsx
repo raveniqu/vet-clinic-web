@@ -43,9 +43,9 @@ export function OwnersScreen() {
 								{isMobile ? <OwnersMobileView /> : <OwnersTableView />}
 							</div>
 							<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-4">
-								<OwnersRecentVisits />
-								<OwnersNewCustomers />
 								<OwnersTotalCustomers />
+								<OwnersNewCustomers />
+								<OwnersRecentVisits />
 							</div>
 						</AppDashboardContent>
 					</AppDashboardRoot>

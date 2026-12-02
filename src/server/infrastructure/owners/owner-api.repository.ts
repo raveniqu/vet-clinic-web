@@ -2,30 +2,65 @@ import { ValidationDomainError } from "#/server/domain/common/errors";
 import type { OwnerClassification } from "#/server/domain/owners/entities/owner.entity";
 import { Owner } from "#/server/domain/owners/entities/owner.entity";
 import type { IOwnerRepository } from "#/server/domain/owners/interfaces/owner.interface";
-import type { OwnerGender } from "#/server/domain/owners/types/owner.types";
 import { CalendarDate } from "#/server/domain/owners/value-objects/calendar-date.vo";
 import { OwnerAddress } from "#/server/domain/owners/value-objects/owner-address.vo";
 import { OwnerCode } from "#/server/domain/owners/value-objects/owner-code.vo";
 import { OwnerConsents } from "#/server/domain/owners/value-objects/owner-consents.vo";
 import { TaxId } from "#/server/domain/owners/value-objects/tax-id.vo";
+import type {
+	OwnerListItem,
+	OwnerListResponse,
+	OwnerSummaryAddressDto,
+	OwnersSearchParams,
+} from "#/shared/schemas/owners.schema";
 import type { ApiClient } from "../http/api-client";
 import { UpstreamServiceError } from "../http/errors";
+import { getApiRequestContext } from "../http/request-context";
 import type {
 	OwnerApiAddressInput,
+	OwnerApiDefaultAddress,
 	OwnerApiDetailAddress,
 	OwnerApiDetailResponse,
+	OwnerApiListItem,
 	OwnerApiWriteRequest,
 } from "./owner-api.schemas";
 import {
 	ownerApiCreatedResponseSchema,
 	ownerApiDetailResponseSchema,
-	ownerApiWriteRequestSchema,
+	ownerApiListResponseSchema,
 } from "./owner-api.schemas";
+
+const DEFAULT_POST_CREATE_RETRY_DELAYS_MS = [150, 350] as const;
 
 function assertPositiveOwnerId(ownerId: number): void {
 	if (!Number.isInteger(ownerId) || ownerId <= 0) {
 		throw new ValidationDomainError("ownerId must be a positive integer.");
 	}
+}
+
+async function sleepWithAbort(
+	delayMs: number,
+	signal?: AbortSignal,
+): Promise<void> {
+	if (signal?.aborted) {
+		throw new UpstreamServiceError("Upstream API request was cancelled.");
+	}
+	if (delayMs <= 0) {
+		return;
+	}
+
+	await new Promise<void>((resolve, reject) => {
+		const onAbort = () => {
+			clearTimeout(timer);
+			reject(new UpstreamServiceError("Upstream API request was cancelled."));
+		};
+		const timer = setTimeout(() => {
+			signal?.removeEventListener("abort", onAbort);
+			resolve();
+		}, delayMs);
+
+		signal?.addEventListener("abort", onAbort, { once: true });
+	});
 }
 
 function mapWireAddress(
@@ -45,22 +80,55 @@ function mapWireAddress(
 	});
 }
 
-function mapWireGender(
-	wireGender: "MALE" | "FEMALE" | "OTHER" | null,
-): OwnerGender {
-	if (wireGender === "MALE" || wireGender === "FEMALE") {
-		return wireGender;
+function mapWireDefaultAddress(
+	wire: OwnerApiDefaultAddress | null,
+): OwnerSummaryAddressDto | null {
+	if (!wire) {
+		return null;
 	}
-	return "NOT_SPECIFIED";
+	return {
+		addressId: wire.id,
+		addressLine: wire.address_line,
+		subdistrict: wire.subdistrict,
+		district: wire.district,
+		province: wire.province,
+		postalCode: wire.postal_code,
+	};
 }
 
-function mapDomainGenderToWire(
-	gender: OwnerGender,
-): "MALE" | "FEMALE" | "OTHER" {
-	if (gender === "MALE" || gender === "FEMALE") {
-		return gender;
+function mapWireListItem(wire: OwnerApiListItem): OwnerListItem {
+	const base = {
+		ownerId: wire.id,
+		ownerCode: wire.owner_code,
+		firstName: wire.first_name,
+		phoneNumber: wire.phone_no,
+		lineId: wire.line_id,
+		email: wire.email,
+		taxId: wire.tax_id,
+		acquisitionChannel: wire.acquisition_channel,
+		defaultAddress: mapWireDefaultAddress(wire.address),
+		consents: {
+			privacyPolicy: wire.consents.privacy_policy,
+			appointment: wire.consents.appointment,
+		},
+		createdAt: wire.created_at,
+	};
+
+	if (wire.type === "INDIVIDUAL") {
+		return {
+			...base,
+			ownerType: "INDIVIDUAL",
+			prefix: wire.prefix,
+			lastName: wire.last_name,
+		};
 	}
-	return "OTHER";
+
+	return {
+		...base,
+		ownerType: "JURISTIC",
+		prefix: wire.prefix,
+		lastName: null,
+	};
 }
 
 function mapWireClassification(
@@ -74,16 +142,16 @@ function mapWireClassification(
 			dateOfBirth: wire.date_of_birth
 				? CalendarDate.create(wire.date_of_birth)
 				: null,
-			gender: mapWireGender(wire.gender),
+			gender: wire.gender,
 		};
 	}
 
 	return {
 		ownerType: "JURISTIC",
 		prefix: wire.prefix,
-		lastName: wire.last_name,
+		lastName: null,
 		dateOfBirth: null,
-		gender: "NOT_SPECIFIED",
+		gender: null,
 	};
 }
 
@@ -101,7 +169,39 @@ function mapDomainAddressToWireInput(
 }
 
 export class ApiOwnerRepository implements IOwnerRepository {
-	constructor(private readonly apiClient: ApiClient) {}
+	constructor(
+		private readonly apiClient: ApiClient,
+		private readonly postCreateRetryDelaysMs: readonly number[] = DEFAULT_POST_CREATE_RETRY_DELAYS_MS,
+	) {}
+
+	async listOwners(query: OwnersSearchParams): Promise<OwnerListResponse> {
+		const wire = await this.apiClient.getJson(
+			"/api/v1/owners",
+			ownerApiListResponseSchema,
+			{
+				query: {
+					page: query.page,
+					limit: query.limit,
+					search: query.search,
+					type: query.ownerType,
+					acquisition_channel: query.acquisitionChannel,
+					created_from: query.createdFrom,
+					created_to: query.createdTo,
+					sort: query.sort,
+				},
+			},
+		);
+
+		return {
+			page: wire.page,
+			limit: wire.limit,
+			totalItems: wire.total_items,
+			totalPages: wire.total_pages,
+			hasNext: wire.has_next,
+			hasPrev: wire.has_prev,
+			data: wire.data.map(mapWireListItem),
+		};
+	}
 
 	async findById(ownerId: number): Promise<Owner | null> {
 		assertPositiveOwnerId(ownerId);
@@ -120,24 +220,13 @@ export class ApiOwnerRepository implements IOwnerRepository {
 
 	async create(owner: Owner): Promise<Owner> {
 		const requestBody = this.toWriteRequest(owner);
-		const wire = await this.apiClient.postJson(
+		const createdRef = await this.apiClient.postJson(
 			"/api/v1/owners",
 			requestBody,
 			ownerApiCreatedResponseSchema,
 		);
 
-		if ("owner_code" in wire) {
-			return this.toEntity(wire);
-		}
-
-		// Fallback when upstream/mock returns only { id } per current OpenAPI component schema.
-		const created = await this.findById(wire.id);
-		if (!created) {
-			throw new UpstreamServiceError(
-				`Created owner ${wire.id} could not be retrieved from upstream API.`,
-			);
-		}
-		return created;
+		return this.findCreatedByIdWithRetry(createdRef.id);
 	}
 
 	async update(owner: Owner): Promise<void> {
@@ -154,15 +243,32 @@ export class ApiOwnerRepository implements IOwnerRepository {
 		await this.apiClient.deleteNoContent(`/api/v1/owners/${ownerId}`);
 	}
 
+	private async findCreatedByIdWithRetry(ownerId: number): Promise<Owner> {
+		const signal = getApiRequestContext()?.signal;
+
+		const immediate = await this.findById(ownerId);
+		if (immediate) {
+			return immediate;
+		}
+
+		// Bounded backoff absorbs db.rw -> db.ro read-replica lag right after POST 201.
+		for (const delayMs of this.postCreateRetryDelaysMs) {
+			await sleepWithAbort(delayMs, signal);
+			const retried = await this.findById(ownerId);
+			if (retried) {
+				return retried;
+			}
+		}
+
+		throw new UpstreamServiceError(
+			`Created owner ${ownerId} could not be retrieved from upstream API.`,
+		);
+	}
+
 	private toWriteRequest(owner: Owner): OwnerApiWriteRequest {
 		if (!owner.residentialAddress) {
 			throw new ValidationDomainError(
 				"Residential address is required to persist owner.",
-			);
-		}
-		if (!owner.acquisitionChannel) {
-			throw new ValidationDomainError(
-				"Acquisition channel is required to persist owner.",
 			);
 		}
 		if (!owner.consents.privacyPolicy) {
@@ -186,36 +292,37 @@ export class ApiOwnerRepository implements IOwnerRepository {
 			},
 			consents: {
 				privacy_policy: true as const,
-				marketing: owner.consents.marketing,
 				appointment: owner.consents.appointment,
-				media: owner.consents.media,
-				research: owner.consents.research,
 			},
 		};
 
 		const classification = owner.classification;
 		if (classification.ownerType === "INDIVIDUAL") {
-			if (!classification.lastName || !classification.dateOfBirth) {
+			if (
+				!classification.lastName ||
+				!classification.dateOfBirth ||
+				!classification.gender
+			) {
 				throw new ValidationDomainError(
-					"INDIVIDUAL owner requires lastName and dateOfBirth.",
+					"INDIVIDUAL owner requires lastName, dateOfBirth, and gender.",
 				);
 			}
 
-			return ownerApiWriteRequestSchema.parse({
+			return {
 				...common,
 				type: "INDIVIDUAL",
 				prefix: classification.prefix,
 				last_name: classification.lastName,
 				date_of_birth: classification.dateOfBirth.isoDate,
-				gender: mapDomainGenderToWire(classification.gender),
-			});
+				gender: classification.gender,
+			};
 		}
 
-		return ownerApiWriteRequestSchema.parse({
+		return {
 			...common,
 			type: "JURISTIC",
 			prefix: classification.prefix,
-		});
+		};
 	}
 
 	private toEntity(wire: OwnerApiDetailResponse): Owner {
@@ -234,10 +341,7 @@ export class ApiOwnerRepository implements IOwnerRepository {
 			},
 			consents: OwnerConsents.create({
 				privacyPolicy: wire.consents.privacy_policy,
-				marketing: wire.consents.marketing,
 				appointment: wire.consents.appointment,
-				media: wire.consents.media,
-				research: wire.consents.research,
 			}),
 			createdAt: new Date(wire.created_at),
 			updatedAt: new Date(wire.updated_at),

@@ -13,7 +13,7 @@ import type {
 	OwnerPrefix,
 	OwnerType,
 } from "../types/owner.types";
-import { isIndividualPrefix, isJuristicPrefix } from "../types/owner.types";
+import { isIndividualPrefix, isJuristicPrefix, isOwnerGender } from "../types/owner.types";
 import type { CalendarDate } from "../value-objects/calendar-date.vo";
 import type { OwnerAddress } from "../value-objects/owner-address.vo";
 import type { OwnerCode } from "../value-objects/owner-code.vo";
@@ -31,14 +31,14 @@ export type OwnerClassification =
 			readonly prefix: IndividualPrefix;
 			readonly lastName: string | null;
 			readonly dateOfBirth: CalendarDate | null;
-			readonly gender: OwnerGender;
+			readonly gender: OwnerGender | null;
 	  }
 	| {
 			readonly ownerType: "JURISTIC";
 			readonly prefix: JuristicPrefix;
-			readonly lastName: string | null;
+			readonly lastName: null;
 			readonly dateOfBirth: null;
-			readonly gender: "NOT_SPECIFIED";
+			readonly gender: null;
 	  };
 
 export type OwnerWriteClassification =
@@ -54,7 +54,7 @@ export type OwnerWriteClassification =
 			readonly prefix: JuristicPrefix;
 			readonly lastName: null;
 			readonly dateOfBirth: null;
-			readonly gender: "NOT_SPECIFIED";
+			readonly gender: null;
 	  };
 
 export interface OwnerAddresses {
@@ -75,7 +75,7 @@ export interface OwnerProps {
 	readonly phoneNumber: string;
 	readonly lineId: string | null;
 	readonly email: string | null;
-	readonly acquisitionChannel: AcquisitionChannel | null;
+	readonly acquisitionChannel: AcquisitionChannel;
 	readonly addresses: OwnerAddresses;
 	readonly consents: OwnerConsents;
 	readonly createdAt: Date;
@@ -115,22 +115,28 @@ export interface UpdateOwnerContactParams {
 function normalizeAndValidateClassification(
 	classification: OwnerClassification,
 ): OwnerClassification {
-	const lastName = normalizeOptionalString(
-		classification.lastName,
-		"lastName",
-		150,
-	);
-
 	if (classification.ownerType === "INDIVIDUAL") {
 		if (!isIndividualPrefix(classification.prefix)) {
 			throw new ValidationDomainError(
 				`คำนำหน้า "${classification.prefix}" ไม่ถูกต้องสำหรับเจ้าของที่เป็นบุคคลธรรมดา`,
 			);
 		}
+		if (
+			classification.gender !== null &&
+			!isOwnerGender(classification.gender)
+		) {
+			throw new ValidationDomainError(
+				`เพศ "${classification.gender}" ไม่ถูกต้องสำหรับเจ้าของที่เป็นบุคคลธรรมดา`,
+			);
+		}
 		return {
 			ownerType: "INDIVIDUAL",
 			prefix: classification.prefix,
-			lastName,
+			lastName: normalizeOptionalString(
+				classification.lastName,
+				"lastName",
+				100,
+			),
 			dateOfBirth: classification.dateOfBirth,
 			gender: classification.gender,
 		};
@@ -141,21 +147,22 @@ function normalizeAndValidateClassification(
 			`คำนำหน้า "${classification.prefix}" ไม่ถูกต้องสำหรับเจ้าของประเภทนิติบุคคล`,
 		);
 	}
+	if (classification.lastName !== null) {
+		throw new ValidationDomainError("เจ้าของประเภทนิติบุคคลไม่สามารถมีนามสกุลได้");
+	}
 	if (classification.dateOfBirth !== null) {
 		throw new ValidationDomainError("เจ้าของประเภทนิติบุคคลไม่สามารถมีวันเกิดได้");
 	}
-	if (classification.gender !== "NOT_SPECIFIED") {
-		throw new ValidationDomainError(
-			'เจ้าของประเภทนิติบุคคลต้องระบุเพศเป็น "NOT_SPECIFIED" เท่านั้น',
-		);
+	if (classification.gender !== null) {
+		throw new ValidationDomainError("เจ้าของประเภทนิติบุคคลไม่สามารถระบุเพศได้");
 	}
 
 	return {
 		ownerType: "JURISTIC",
 		prefix: classification.prefix,
-		lastName,
+		lastName: null,
 		dateOfBirth: null,
-		gender: "NOT_SPECIFIED",
+		gender: null,
 	};
 }
 
@@ -181,8 +188,12 @@ function normalizeWriteClassification(
 		prefix: classification.prefix,
 		lastName: null,
 		dateOfBirth: null,
-		gender: "NOT_SPECIFIED",
+		gender: null,
 	};
+}
+
+function resolveMonotonicUpdatedAt(createdAt: Date): Date {
+	return new Date(Math.max(Date.now(), createdAt.getTime()));
 }
 
 function assertWriteInvariants(
@@ -295,6 +306,38 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 		return new Owner(ownerId, validateAndNormalizeProps(props));
 	}
 
+	static prepareForUpdate(
+		ownerId: number,
+		params: UpdateOwnerProfileParams,
+	): Owner {
+		if (!Number.isInteger(ownerId) || ownerId <= 0) {
+			throw new ValidationDomainError("รหัสเจ้าของสัตว์ที่ต้องการแก้ไขต้องเป็นจำนวนเต็มบวก");
+		}
+		assertWriteInvariants(params);
+		const now = new Date();
+		const validated = validateAndNormalizeProps({
+			ownerCode: null,
+			classification: normalizeWriteClassification(params.classification),
+			firstName: params.firstName,
+			taxId: params.taxId,
+			phoneNumber: params.phoneNumber,
+			lineId: params.lineId,
+			email: params.email,
+			acquisitionChannel: params.acquisitionChannel,
+			addresses: params.addresses,
+			consents: params.consents,
+			createdAt: now,
+			updatedAt: now,
+		});
+
+		const owner = new Owner(ownerId, validated);
+		owner.addDomainEvent({
+			eventName: "OwnerUpdated",
+			occurredAt: now,
+		});
+		return owner;
+	}
+
 	updateProfile(params: UpdateOwnerProfileParams): void {
 		if (
 			params.classification.ownerType !== this.props.classification.ownerType
@@ -304,7 +347,7 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 
 		assertWriteInvariants(params);
 
-		const now = new Date();
+		const now = resolveMonotonicUpdatedAt(this.props.createdAt);
 		this.props = validateAndNormalizeProps({
 			ownerCode: this.props.ownerCode,
 			classification: normalizeWriteClassification(params.classification),
@@ -332,7 +375,7 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 			phoneNumber: params.phoneNumber,
 			lineId: params.lineId,
 			email: params.email,
-			updatedAt: new Date(),
+			updatedAt: resolveMonotonicUpdatedAt(this.props.createdAt),
 		});
 	}
 
@@ -340,7 +383,7 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 		this.props = validateAndNormalizeProps({
 			...this.props,
 			addresses,
-			updatedAt: new Date(),
+			updatedAt: resolveMonotonicUpdatedAt(this.props.createdAt),
 		});
 	}
 
@@ -348,7 +391,7 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 		this.props = validateAndNormalizeProps({
 			...this.props,
 			consents: this.props.consents.withUpdates(partial),
-			updatedAt: new Date(),
+			updatedAt: resolveMonotonicUpdatedAt(this.props.createdAt),
 		});
 	}
 
@@ -384,7 +427,7 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 		return this.props.classification.dateOfBirth;
 	}
 
-	get gender(): OwnerGender {
+	get gender(): OwnerGender | null {
 		return this.props.classification.gender;
 	}
 
@@ -400,7 +443,7 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 		return this.props.email;
 	}
 
-	get acquisitionChannel(): AcquisitionChannel | null {
+	get acquisitionChannel(): AcquisitionChannel {
 		return this.props.acquisitionChannel;
 	}
 

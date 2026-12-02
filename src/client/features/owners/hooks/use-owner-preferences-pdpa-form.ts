@@ -10,9 +10,6 @@ const OWNER_STEP_3_KEYS = [
 	"acquisitionChannel",
 	"privacyPolicy",
 	"appointment",
-	"marketing",
-	"media",
-	"research",
 ] as const;
 
 export function useOwnerPreferencesPdpaForm() {
@@ -37,34 +34,10 @@ export function useOwnerPreferencesPdpaForm() {
 		[setFieldValue],
 	);
 
-	const handleMarketingChange = useCallback(
-		(checked: boolean) => {
-			setFieldValue("marketing", checked === true);
-		},
-		[setFieldValue],
-	);
-
-	const handleMediaChange = useCallback(
-		(checked: boolean) => {
-			setFieldValue("media", checked === true);
-		},
-		[setFieldValue],
-	);
-
-	const handleResearchChange = useCallback(
-		(checked: boolean) => {
-			setFieldValue("research", checked === true);
-		},
-		[setFieldValue],
-	);
-
 	return {
 		values,
 		errors,
 		handleAcquisitionChannelChange,
 		handleAppointmentChange,
-		handleMarketingChange,
-		handleMediaChange,
-		handleResearchChange,
 	};
 }

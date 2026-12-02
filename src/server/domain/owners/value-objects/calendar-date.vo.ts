@@ -1,5 +1,9 @@
-import { ValidationDomainError } from "#/server/domain/common/errors";
+import {
+	UnprocessableEntityDomainError,
+	ValidationDomainError,
+} from "#/server/domain/common/errors";
 import { ValueObject } from "#/server/domain/common/value-object.base";
+import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 
 const CALENDAR_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -31,6 +35,20 @@ export class CalendarDate extends ValueObject<{ readonly isoDate: string }> {
 		}
 
 		return new CalendarDate(normalized);
+	}
+
+	static createPastOrToday(
+		raw: string,
+		referenceDate = new Date(),
+	): CalendarDate {
+		const calendarDate = CalendarDate.create(raw);
+		const todayBangkok = getTodayBangkokIsoDate(referenceDate);
+		if (calendarDate.isoDate > todayBangkok) {
+			throw new UnprocessableEntityDomainError(
+				"วันเกิดต้องไม่เป็นวันในอนาคต",
+			);
+		}
+		return calendarDate;
 	}
 
 	get isoDate(): string {

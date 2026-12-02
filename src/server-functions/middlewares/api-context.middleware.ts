@@ -20,6 +20,7 @@ const DOMAIN_ERROR_STATUS_MAP: Record<DomainErrorCode, number> = {
 	NOT_FOUND: 404,
 	CONFLICT: 409,
 	INVALID_STATE_TRANSITION: 422,
+	UNPROCESSABLE_ENTITY: 422,
 };
 
 export const apiContextMiddleware = createMiddleware({

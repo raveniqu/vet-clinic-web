@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 import { updateOwnerFn } from "#/server-functions/owners/update-owner.fn";
 import type { UpdateOwnerInput } from "#/shared/schemas/owners.schema";
 import { ownersKeys } from "../keys";
@@ -8,7 +9,11 @@ export function useUpdateOwnerMutation() {
 
 	return useMutation({
 		mutationFn: (input: UpdateOwnerInput) => updateOwnerFn({ data: input }),
-		meta: { successToast: "บันทึกการแก้ไขเจ้าของสำเร็จ" },
+		meta: {
+			successToast: "บันทึกการแก้ไขเจ้าของสำเร็จ",
+			errorToast: (error) =>
+				parseRpcError(error)?.code === "CONFLICT" ? false : undefined,
+		},
 		onSuccess: async (_data, variables) => {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: ownersKeys.lists() }),

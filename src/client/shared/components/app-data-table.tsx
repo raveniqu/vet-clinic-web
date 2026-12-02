@@ -29,6 +29,11 @@ import {
 	TableHeader,
 	TableRow,
 } from "../shadcn/components/ui/table";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "../shadcn/components/ui/tooltip";
 import { AppCard, AppCardContent, AppCardFooter } from "./app-card";
 import type { PaginationReturn } from "./app-pagination";
 import { AppPagination } from "./app-pagination";
@@ -39,6 +44,11 @@ export interface AppDataTableColumnMeta {
 	headClassName?: string;
 	cellClassName?: string;
 	headerSrOnly?: boolean;
+	sortLabels?: {
+		asc?: string;
+		desc?: string;
+		unsorted?: string;
+	};
 }
 
 export const dataTableFeatures = tableFeatures({
@@ -176,36 +186,64 @@ export function AppDataTable<TData extends RowData>({
 
 									const canSort = header.column.getCanSort();
 									const sortedState = header.column.getIsSorted();
+									const ariaSort = canSort
+										? sortedState === "asc"
+											? "ascending"
+											: sortedState === "desc"
+												? "descending"
+												: "none"
+										: undefined;
+									const sortHint =
+										sortedState === "asc"
+											? (meta?.sortLabels?.asc ?? "เรียงจากน้อยไปมาก — คลิกเพื่อสลับ")
+											: sortedState === "desc"
+												? (meta?.sortLabels?.desc ??
+													"เรียงจากมากไปน้อย — คลิกเพื่อสลับ")
+												: (meta?.sortLabels?.unsorted ?? "คลิกเพื่อเรียงลำดับ");
 
 									return (
-										<TableHead key={header.id} className={meta?.headClassName}>
+										<TableHead
+											key={header.id}
+											aria-sort={ariaSort}
+											className={meta?.headClassName}
+										>
 											{meta?.headerSrOnly ? (
 												<span className="sr-only">
 													<table.FlexRender header={header} />
 												</span>
 											) : canSort ? (
-												<Button
-													type="button"
-													variant="ghost"
-													size="sm"
-													className="-ml-2 h-8 px-2 font-medium"
-													onClick={header.column.getToggleSortingHandler()}
-												>
-													<table.FlexRender header={header} />
-													{sortedState === "asc" ? (
-														<ArrowUp className="size-3.5" aria-hidden="true" />
-													) : sortedState === "desc" ? (
-														<ArrowDown
-															className="size-3.5"
-															aria-hidden="true"
-														/>
-													) : (
-														<ArrowUpDown
-															className="size-3.5 text-muted-foreground"
-															aria-hidden="true"
-														/>
-													)}
-												</Button>
+												<Tooltip>
+													<TooltipTrigger
+														render={
+															<Button
+																type="button"
+																variant="ghost"
+																size="sm"
+																className="-ml-2 h-8 px-2 font-medium"
+																onClick={header.column.getToggleSortingHandler()}
+															/>
+														}
+													>
+														<table.FlexRender header={header} />
+														{sortedState === "asc" ? (
+															<ArrowUp
+																className="size-3.5"
+																aria-hidden="true"
+															/>
+														) : sortedState === "desc" ? (
+															<ArrowDown
+																className="size-3.5"
+																aria-hidden="true"
+															/>
+														) : (
+															<ArrowUpDown
+																className="size-3.5 text-muted-foreground"
+																aria-hidden="true"
+															/>
+														)}
+													</TooltipTrigger>
+													<TooltipContent>{sortHint}</TooltipContent>
+												</Tooltip>
 											) : (
 												<table.FlexRender header={header} />
 											)}

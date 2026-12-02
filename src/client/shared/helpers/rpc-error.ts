@@ -7,6 +7,7 @@ export type RpcErrorCode =
 	| "NOT_FOUND"
 	| "CONFLICT"
 	| "INVALID_STATE_TRANSITION"
+	| "UNPROCESSABLE_ENTITY"
 	| "UPSTREAM_SERVICE_ERROR";
 
 export interface ParsedRpcError {

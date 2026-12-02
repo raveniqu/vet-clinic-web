@@ -16,6 +16,7 @@ import {
 	OWNER_STEP_SCHEMAS,
 	ownerFormFullSchema,
 	parseOwnerConflictError,
+	parseOwnerUnprocessableError,
 	resolveOwnerFieldStep,
 } from "../models/owner-form.model";
 import { ownersRouteSearchSchema } from "../models/owners-route-search.model";
@@ -243,27 +244,44 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 			onCreatedRef.current?.(createdOwner);
 		} catch (error) {
 			const parsed = parseRpcError(error);
+			const setFieldSubmitError = (
+				field: Extract<keyof OwnerFormValues, string>,
+				message: string,
+			) => {
+				form.setFieldMeta(field, (prev) => ({
+					isValidating: prev?.isValidating ?? false,
+					isTouched: true,
+					isBlurred: prev?.isBlurred ?? false,
+					isDirty: prev?.isDirty ?? false,
+					errorSourceMap: {
+						...prev?.errorSourceMap,
+						onSubmit: "form" as const,
+					},
+					_arrayVersion: prev?._arrayVersion ?? 0,
+					_pendingValidationsCount: prev?._pendingValidationsCount ?? 0,
+					errorMap: { ...prev?.errorMap, onSubmit: message },
+				}));
+			};
+
 			if (parsed?.code === "CONFLICT") {
 				const mapped = parseOwnerConflictError(parsed.detail);
 				if (mapped) {
-					form.setFieldMeta(mapped.field, (prev) => ({
-						isValidating: prev?.isValidating ?? false,
-						isTouched: true,
-						isBlurred: prev?.isBlurred ?? false,
-						isDirty: prev?.isDirty ?? false,
-						errorSourceMap: {
-							...prev?.errorSourceMap,
-							onSubmit: "form" as const,
-						},
-						_arrayVersion: prev?._arrayVersion ?? 0,
-						_pendingValidationsCount: prev?._pendingValidationsCount ?? 0,
-						errorMap: { ...prev?.errorMap, onSubmit: mapped.message },
-					}));
+					setFieldSubmitError(mapped.field, mapped.message);
 					setConflictBanner(mapped.message);
 					goToStep(1);
 					return;
 				}
 				setConflictBanner(parsed.detail);
+				goToStep(1);
+				return;
+			}
+
+			if (parsed?.code === "UNPROCESSABLE_ENTITY") {
+				const mapped = parseOwnerUnprocessableError(parsed.detail);
+				if (mapped) {
+					setFieldSubmitError(mapped.field, mapped.message);
+					goToStep(mapped.step);
+				}
 			}
 		}
 	};
