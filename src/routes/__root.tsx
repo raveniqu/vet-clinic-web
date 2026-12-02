@@ -2,8 +2,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { AppRootDocument } from "#/client/core/app-root";
 import { AppEntryPoint } from "#/client/core/screens/app-entry-point";
-import { AppErrorScreen } from "#/client/core/screens/app-error.screen";
 import { AppNotFoundScreen } from "#/client/core/screens/app-not-found.screen";
+import { AppRootErrorScreen } from "#/client/core/screens/app-root-error.screen";
 import appCss from "#/client/styles/global.css?url";
 
 export interface RouterContext {
@@ -33,6 +33,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	}),
 	shellComponent: AppRootDocument,
 	component: AppEntryPoint,
-	errorComponent: AppErrorScreen,
+	errorComponent: AppRootErrorScreen,
 	notFoundComponent: AppNotFoundScreen,
 });
