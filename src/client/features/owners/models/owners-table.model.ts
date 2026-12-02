@@ -235,3 +235,26 @@ export function getOwnerColumnVisibilityState(
 export function getOwnerTaxIdCopyHint(owner: OwnerListItem): boolean {
 	return !owner.taxId.includes("X");
 }
+
+/**
+ * Selects up to `limit` newest owners sorted descending by `createdAt` (then `ownerId`).
+ * Guards preview UI when upstream/mock endpoints ignore `limit` or `sort` query params.
+ */
+export function selectLatestOwners(
+	items: readonly OwnerListItem[],
+	limit: number,
+): readonly OwnerListItem[] {
+	if (limit <= 0 || items.length === 0) {
+		return [];
+	}
+
+	return [...items]
+		.sort((a, b) => {
+			const timeDiff = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+			if (Number.isFinite(timeDiff) && timeDiff !== 0) {
+				return timeDiff;
+			}
+			return b.ownerId - a.ownerId;
+		})
+		.slice(0, limit);
+}
