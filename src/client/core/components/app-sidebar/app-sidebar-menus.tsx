@@ -1,10 +1,10 @@
 import { cn } from "cn";
-import type { LucideIcon } from "lucide-react";
-import { ChevronRight, Loader2 } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import {
 	parseMenuHref,
 	useAppSidebarMenus,
 } from "#/client/core/hooks/use-app-sidebar-menus";
+import type { AppSidebarMenuItem } from "#/client/core/models/app-sidebar.model";
 import {
 	AppSidebarMenuButtonLink,
 	AppSidebarMenuSubButtonLink,
@@ -16,139 +16,121 @@ import {
 } from "#/client/shared/shadcn/components/ui/collapsible";
 import {
 	SidebarMenu,
-	SidebarMenuAction,
-	SidebarMenuBadge,
 	SidebarMenuButton,
 	SidebarMenuItem,
 	SidebarMenuSub,
 	SidebarMenuSubItem,
 } from "#/client/shared/shadcn/components/ui/sidebar";
+import { AppSidebarCollapsedMenu } from "./app-sidebar-collapsed-menu";
+import { AppSidebarMenuBadge } from "./app-sidebar-menu-badge";
 
-export type AppSidebarMenusProps = {
-	id: string;
-	title: string;
-	href: string;
-	icon: LucideIcon;
-	items: {
-		id: string;
-		title: string;
-		href: string;
-		action?: string | React.ReactNode;
-		badge?: {
-			isLoading?: boolean;
-			content: string;
-			className?: string;
-		};
-	}[];
-	action?: string | React.ReactNode;
-	badge?: {
-		isLoading?: boolean;
-		content: string;
-		className?: string;
-	};
-	status?: "new" | "beta";
-};
+const ACTIVE_MENU_CLASSES =
+	"bg-primary/10 font-medium text-primary data-[status=active]:hover:bg-primary/15 data-[status=active]:hover:text-primary dark:bg-sidebar-primary/8 dark:text-sidebar-primary dark:data-[status=active]:hover:bg-sidebar-primary/12 dark:data-[status=active]:hover:text-sidebar-primary";
 
-export function AppSidebarMenus({ menus }: { menus: AppSidebarMenusProps[] }) {
-	const { isGroupOpen, handleOpenChange } = useAppSidebarMenus(menus);
+export function AppSidebarMenus({ menus }: { menus: AppSidebarMenuItem[] }) {
+	const {
+		isCollapsedIconMode,
+		isGroupOpen,
+		hasActiveChild,
+		handleOpenChange,
+		handleNavigate,
+	} = useAppSidebarMenus(menus);
 
 	return (
 		<SidebarMenu>
 			{menus.map((menu) => {
 				const MenuIcon = menu.icon;
+				const hasSubItems = (menu.items?.length ?? 0) > 0;
+
+				if (hasSubItems && isCollapsedIconMode) {
+					return <AppSidebarCollapsedMenu key={menu.id} menu={menu} />;
+				}
+
+				if (hasSubItems) {
+					const activeChild = hasActiveChild(menu);
+
+					return (
+						<Collapsible
+							key={menu.id}
+							open={isGroupOpen(menu.id)}
+							onOpenChange={(nextOpen) => handleOpenChange(menu.id, nextOpen)}
+							className="group/collapsible"
+							render={<SidebarMenuItem />}
+						>
+							<CollapsibleTrigger
+								render={
+									<SidebarMenuButton
+										tooltip={menu.title}
+										aria-label={menu.title}
+										className={cn(
+											"justify-between max-md:min-h-11",
+											activeChild &&
+												"font-medium text-primary dark:text-sidebar-primary",
+										)}
+									/>
+								}
+							>
+								<span className="flex min-w-0 items-center gap-2">
+									<MenuIcon className="size-4 shrink-0" aria-hidden="true" />
+									<span className="truncate">{menu.title}</span>
+								</span>
+								<ChevronRight
+									className="size-4 shrink-0 transition-transform duration-200 group-data-open/collapsible:rotate-90 motion-reduce:transition-none"
+									aria-hidden="true"
+								/>
+							</CollapsibleTrigger>
+							<CollapsibleContent>
+								<SidebarMenuSub>
+									{menu.items?.map((item) => {
+										const parsedItem = parseMenuHref(item.href);
+
+										return (
+											<SidebarMenuSubItem key={item.id}>
+												<AppSidebarMenuSubButtonLink
+													to={parsedItem.to}
+													search={parsedItem.search}
+													onClick={handleNavigate}
+													className="h-auto min-h-8 py-1.5 text-[13px] leading-relaxed text-sidebar-foreground/80 data-[status=active]:bg-primary/10 data-[status=active]:font-medium data-[status=active]:text-primary data-[status=active]:hover:bg-primary/15 data-[status=active]:hover:text-primary max-md:min-h-11 dark:data-[status=active]:bg-sidebar-primary/8 dark:data-[status=active]:text-sidebar-primary dark:data-[status=active]:hover:bg-sidebar-primary/12 dark:data-[status=active]:hover:text-sidebar-primary"
+													activeOptions={{
+														exact: Boolean(item.exact),
+														includeSearch: parsedItem.hasSearch,
+													}}
+												>
+													<span className="truncate">{item.title}</span>
+												</AppSidebarMenuSubButtonLink>
+												<AppSidebarMenuBadge badge={item.badge} />
+											</SidebarMenuSubItem>
+										);
+									})}
+								</SidebarMenuSub>
+							</CollapsibleContent>
+						</Collapsible>
+					);
+				}
+
 				const parsedMenu = parseMenuHref(menu.href);
 
-				return menu.items.length > 0 ? (
-					<Collapsible
-						key={menu.id}
-						open={isGroupOpen(menu.id)}
-						onOpenChange={(nextOpen) => handleOpenChange(menu.id, nextOpen)}
-						className="group/collapsible"
-						render={<SidebarMenuItem />}
-					>
-						<CollapsibleTrigger
-							render={<SidebarMenuButton className="justify-between" />}
-						>
-							<span className="flex items-center gap-2">
-								<MenuIcon />
-								<span>{menu.title}</span>
-							</span>
-							<ChevronRight className="transition-transform duration-200 group-data-open/collapsible:rotate-90" />
-						</CollapsibleTrigger>
-						<CollapsibleContent>
-							<SidebarMenuSub>
-								{menu.items.map((item) => {
-									const parsedItem = parseMenuHref(item.href);
-
-									return (
-										<SidebarMenuSubItem key={item.id}>
-											<AppSidebarMenuSubButtonLink
-												to={parsedItem.to}
-												search={parsedItem.search}
-												className="text-xs text-muted-foreground"
-												activeProps={{
-													className: "bg-primary/3 text-primary",
-												}}
-												activeOptions={{
-													exact: true,
-													includeSearch: parsedItem.hasSearch,
-												}}
-											>
-												{item.title}
-											</AppSidebarMenuSubButtonLink>
-											{item.action ? (
-												<SidebarMenuAction>{item.action}</SidebarMenuAction>
-											) : null}
-											{item.badge !== undefined ? (
-												<SidebarMenuBadge
-													className={cn(
-														"bg-secondary px-2",
-														item.badge.className,
-													)}
-												>
-													{item.badge.isLoading ? (
-														<Loader2 className="mx-1.5 size-3 animate-spin" />
-													) : (
-														item.badge.content
-													)}
-												</SidebarMenuBadge>
-											) : null}
-										</SidebarMenuSubItem>
-									);
-								})}
-							</SidebarMenuSub>
-						</CollapsibleContent>
-					</Collapsible>
-				) : (
+				return (
 					<SidebarMenuItem key={menu.id}>
 						<AppSidebarMenuButtonLink
 							to={parsedMenu.to}
 							search={parsedMenu.search}
+							tooltip={menu.title}
+							aria-label={menu.title}
+							onClick={handleNavigate}
+							className="max-md:min-h-11"
 							activeProps={{
-								className: "bg-primary/3 text-primary",
+								className: ACTIVE_MENU_CLASSES,
 							}}
 							activeOptions={{
-								exact: true,
+								exact: Boolean(menu.exact),
 								includeSearch: parsedMenu.hasSearch,
 							}}
 						>
-							<MenuIcon />
-							{menu.title}
+							<MenuIcon aria-hidden="true" />
+							<span>{menu.title}</span>
 						</AppSidebarMenuButtonLink>
-						{menu.action ? (
-							<SidebarMenuAction>{menu.action}</SidebarMenuAction>
-						) : null}
-						{menu.badge !== undefined ? (
-							<SidebarMenuBadge
-								className={cn("bg-secondary px-2", menu.badge.className)}
-							>
-								{menu.badge.isLoading ? (
-									<Loader2 className="mx-1.5 size-3 animate-spin" />
-								) : (
-									menu.badge.content
-								)}
-							</SidebarMenuBadge>
-						) : null}
+						<AppSidebarMenuBadge badge={menu.badge} />
 					</SidebarMenuItem>
 				);
 			})}
