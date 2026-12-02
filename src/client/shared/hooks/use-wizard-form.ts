@@ -27,9 +27,12 @@ export interface UseWizardFormOptions<TValues extends Record<string, unknown>> {
 	initialValues: TValues | (() => TValues);
 	resetValues: TValues;
 	routePath: "/owners" | "/pets";
+	totalSteps?: 2 | 3;
 	isOpenControlled?: boolean;
 	onOpenChangeControlled?: (open: boolean) => void;
-	stepSchemas: Record<WizardStepNumber, ZodType>;
+	stepSchemas: Partial<Record<WizardStepNumber, ZodType>> & {
+		1: ZodType;
+	};
 	fullSchema: ZodType<TValues>;
 	resolveFieldStep?: (fieldKey: string) => WizardStepNumber;
 	onFieldChangeSideEffects?: <TField extends keyof TValues>(
@@ -37,6 +40,7 @@ export interface UseWizardFormOptions<TValues extends Record<string, unknown>> {
 		field: TField,
 		value: TValues[TField],
 	) => TValues;
+	onValidationFailed?: () => void;
 	onSubmit?: (values: TValues) => Promise<void> | void;
 }
 
@@ -95,10 +99,11 @@ function createInitialFieldMeta(
 export function resolveFirstFailedWizardStep(
 	failedFieldKeys: readonly string[],
 	resolveFieldStep?: (fieldKey: string) => WizardStepNumber,
+	maxStep: WizardStepNumber = 3,
 ): WizardStepNumber {
 	if (!resolveFieldStep) return 1;
 
-	let firstFailedStep: WizardStepNumber = 3;
+	let firstFailedStep: WizardStepNumber = maxStep;
 	for (const key of failedFieldKeys) {
 		const step = resolveFieldStep(key);
 		if (step < firstFailedStep) {
@@ -178,12 +183,14 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 	initialValues,
 	resetValues,
 	routePath,
+	totalSteps = 3,
 	isOpenControlled,
 	onOpenChangeControlled,
 	stepSchemas,
 	fullSchema,
 	resolveFieldStep,
 	onFieldChangeSideEffects,
+	onValidationFailed,
 	onSubmit,
 }: UseWizardFormOptions<TValues>): UseWizardFormReturn<TValues> {
 	const navigate = useNavigate();
@@ -264,9 +271,14 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 			const failedKeys = Object.keys(fieldsErrors);
 			if (failedKeys.length > 0 && resolveFieldStep) {
 				setCurrentStep(
-					resolveFirstFailedWizardStep(failedKeys, resolveFieldStep),
+					resolveFirstFailedWizardStep(
+						failedKeys,
+						resolveFieldStep,
+						totalSteps,
+					),
 				);
 			}
+			onValidationFailed?.();
 		},
 		onSubmit: async ({ value }) => {
 			if (!onSubmit) return;
@@ -384,6 +396,7 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 	const validateStep = useCallback(
 		(step: WizardStepNumber): boolean => {
 			const schema = stepSchemas[step];
+			if (!schema) return true;
 			const fieldErrors = createZodStepValidatorErrors(
 				schema,
 				form.state.values,
@@ -401,15 +414,24 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 
 	const nextStep = useCallback(() => {
 		const isValid = validateStep(currentStep);
-		if (!isValid) return false;
+		if (!isValid) {
+			onValidationFailed?.();
+			return false;
+		}
 
-		if (currentStep < 3) {
+		if (currentStep < totalSteps) {
 			setCurrentStep((s) => (s + 1) as WizardStepNumber);
 			clearAllSubmitErrors();
 			return true;
 		}
 		return true;
-	}, [currentStep, validateStep, clearAllSubmitErrors]);
+	}, [
+		currentStep,
+		totalSteps,
+		validateStep,
+		clearAllSubmitErrors,
+		onValidationFailed,
+	]);
 
 	const prevStep = useCallback(() => {
 		clearAllSubmitErrors();
@@ -418,10 +440,11 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 
 	const goToStep = useCallback(
 		(step: WizardStepNumber) => {
+			if (step < 1 || step > totalSteps) return;
 			clearAllSubmitErrors();
 			setCurrentStep(step);
 		},
-		[clearAllSubmitErrors],
+		[totalSteps, clearAllSubmitErrors],
 	);
 
 	const submitForm = useCallback(async () => {

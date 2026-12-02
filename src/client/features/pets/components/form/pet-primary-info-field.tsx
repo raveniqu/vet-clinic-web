@@ -1,18 +1,21 @@
 import {
 	Dot,
+	PawPrint,
 	Search,
 	UserRoundCheck,
 	UserRoundPlus,
-	UsersRound,
 } from "lucide-react";
-import { usePetOwnerSelection } from "#/client/features/pets/hooks/use-pet-owner-selection";
+import { usePetPrimaryInfo } from "#/client/features/pets/hooks/use-pet-primary-info";
 import {
 	AppFieldError,
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { AppComboboxInput } from "#/client/shared/components/app-input-group";
+import {
+	AppComboboxInput,
+	AppInput,
+} from "#/client/shared/components/app-input-group";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -36,8 +39,11 @@ import {
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import type { OwnerListItem } from "#/shared/schemas/owners.schema";
 
-export function PetOwnerField() {
+export function PetPrimaryInfoField() {
 	const {
+		petName,
+		petNameError,
+		handlePetNameChange,
 		owners,
 		isLoadingOwners,
 		isOwnersError,
@@ -50,16 +56,35 @@ export function PetOwnerField() {
 		openNewOwnerModal,
 		getOwnerLabel,
 		isOwnerEqualToValue,
-	} = usePetOwnerSelection();
+	} = usePetPrimaryInfo();
 
 	const isMobile = useIsMobile();
 
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>
-				<UsersRound aria-hidden="true" />
-				<span>ข้อมูลเจ้าของสัตว์เลี้ยง</span>
+				<PawPrint aria-hidden="true" />
+				<span>ข้อมูลสัตว์เลี้ยงและเจ้าของ</span>
 			</AppFieldLegend>
+
+			<Field data-invalid={Boolean(petNameError)}>
+				<AppFieldLabel htmlFor="pet-name">
+					<span>ชื่อสัตว์เลี้ยง</span>
+					<span className="font-bold text-destructive">*</span>
+				</AppFieldLabel>
+				<AppInput
+					id="pet-name"
+					value={petName}
+					onChange={handlePetNameChange}
+					placeholder="เช่น ลัคกี้, โมจิ, ไมโล"
+					className="placeholder:text-sm"
+					aria-invalid={Boolean(petNameError)}
+					aria-describedby={petNameError ? "pet-name-error" : undefined}
+				/>
+				{petNameError ? (
+					<AppFieldError id="pet-name-error">{petNameError}</AppFieldError>
+				) : null}
+			</Field>
 
 			<Field data-invalid={Boolean(ownerError)}>
 				<AppFieldLabel htmlFor="pet-owner-search-input">
@@ -113,6 +138,7 @@ export function PetOwnerField() {
 								showTrigger={false}
 								className="flex-1 **:placeholder:text-sm"
 								aria-invalid={Boolean(ownerError)}
+								aria-describedby={ownerError ? "pet-owner-error" : undefined}
 							>
 								<InputGroupAddon align="inline-start">
 									<Search
@@ -172,7 +198,9 @@ export function PetOwnerField() {
 					</div>
 				)}
 
-				{ownerError ? <AppFieldError>{ownerError}</AppFieldError> : null}
+				{ownerError ? (
+					<AppFieldError id="pet-owner-error">{ownerError}</AppFieldError>
+				) : null}
 			</Field>
 		</AppFieldSet>
 	);

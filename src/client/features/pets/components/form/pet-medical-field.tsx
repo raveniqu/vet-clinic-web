@@ -2,7 +2,6 @@ import { Info, Pill } from "lucide-react";
 import { usePetCautionForm } from "#/client/features/pets/hooks/use-pet-caution-form";
 import {
 	AppFieldDescription,
-	AppFieldError,
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
@@ -19,10 +18,8 @@ export function PetMedicalField() {
 	const {
 		isEdit,
 		allergies,
-		allergiesError,
 		handleAllergiesChange,
 		medicalNotes,
-		medicalNotesError,
 		handleMedicalNotesChange,
 	} = usePetCautionForm();
 
@@ -50,7 +47,7 @@ export function PetMedicalField() {
 				</Alert>
 			) : (
 				<>
-					<Field data-invalid={Boolean(allergiesError)}>
+					<Field>
 						<AppFieldLabel htmlFor="pet-allergies">
 							ประวัติแพ้ยา วัคซีน หรืออาหารเบื้องต้น (ไม่บังคับ)
 						</AppFieldLabel>
@@ -60,18 +57,15 @@ export function PetMedicalField() {
 							onChange={handleAllergiesChange}
 							placeholder="เช่น ยาเพนิซิลลิน, เซฟาเลกซิน, ไอเวอร์เมกติน, โปรตีนจากไก่"
 							className="min-h-18"
-							aria-invalid={Boolean(allergiesError)}
+							aria-describedby="pet-allergies-description"
 						/>
-						<AppFieldDescription>
+						<AppFieldDescription id="pet-allergies-description">
 							บันทึกเป็นข้อมูลเบื้องต้นในสถานะ &ldquo;เจ้าของแจ้ง (รอยืนยัน)&rdquo;
 							เพื่อให้สัตวแพทย์ตรวจสอบในเวชระเบียน
 						</AppFieldDescription>
-						{allergiesError ? (
-							<AppFieldError>{allergiesError}</AppFieldError>
-						) : null}
 					</Field>
 
-					<Field data-invalid={Boolean(medicalNotesError)}>
+					<Field>
 						<AppFieldLabel htmlFor="pet-notes">
 							โรคประจำตัวหรือภาวะสุขภาพเดิมเบื้องต้น (ไม่บังคับ)
 						</AppFieldLabel>
@@ -81,15 +75,12 @@ export function PetMedicalField() {
 							onChange={handleMedicalNotesChange}
 							placeholder="เช่น โรคไตเรื้อรัง, เคยขาหักมาก่อน, ผิวหนังแพ้ง่าย"
 							className="min-h-18"
-							aria-invalid={Boolean(medicalNotesError)}
+							aria-describedby="pet-notes-description"
 						/>
-						<AppFieldDescription>
+						<AppFieldDescription id="pet-notes-description">
 							บันทึกเป็นข้อมูลเบื้องต้นในสถานะ &ldquo;เจ้าของแจ้ง (รอยืนยัน)&rdquo;
 							หากพบเพิ่มเติมภายหลังให้บันทึกในเวชระเบียน
 						</AppFieldDescription>
-						{medicalNotesError ? (
-							<AppFieldError>{medicalNotesError}</AppFieldError>
-						) : null}
 					</Field>
 				</>
 			)}

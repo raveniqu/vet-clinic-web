@@ -61,15 +61,12 @@ export interface PetFormValues extends Record<string, unknown> {
 	ownerId: number | null;
 	petName: string;
 	speciesId: number;
-	breedId: number;
+	breedId: number | null;
 	customBreedName: string;
-	photo: string;
 	sex: PetSex;
 	reproductiveStatus: ReproductiveStatus;
 	birthDateIsEstimated: boolean;
 	dateOfBirth: string;
-	estimatedYears: number;
-	estimatedMonths: number;
 	color: string;
 	weight: string;
 	microchipNumber: string;
@@ -181,15 +178,12 @@ export const INITIAL_PET_FORM_VALUES: PetFormValues = {
 	ownerId: null,
 	petName: "",
 	speciesId: 1,
-	breedId: 101,
+	breedId: null,
 	customBreedName: "",
-	photo: "",
 	sex: "Unknown",
 	reproductiveStatus: "Unknown",
 	birthDateIsEstimated: false,
 	dateOfBirth: "",
-	estimatedYears: 0,
-	estimatedMonths: 0,
 	color: "",
 	weight: "",
 	microchipNumber: "",
@@ -197,6 +191,14 @@ export const INITIAL_PET_FORM_VALUES: PetFormValues = {
 	allergies: "",
 	medicalNotes: "",
 };
+
+function getTodayIsoDate(): string {
+	const now = new Date();
+	const year = now.getFullYear();
+	const month = String(now.getMonth() + 1).padStart(2, "0");
+	const day = String(now.getDate()).padStart(2, "0");
+	return `${year}-${month}-${day}`;
+}
 
 const step1Shape = {
 	ownerId: z
@@ -207,35 +209,48 @@ const step1Shape = {
 		.refine((val) => val !== null && val > 0, {
 			message: "กรุณาเลือกเจ้าของสัตว์เลี้ยง",
 		}),
-	petName: z.string().trim().min(1, "กรุณาระบุชื่อสัตว์เลี้ยง"),
+	petName: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุชื่อสัตว์เลี้ยง")
+		.max(150, "ชื่อสัตว์เลี้ยงต้องไม่เกิน 150 ตัวอักษร"),
 	speciesId: z.number().int().positive("กรุณาเลือกชนิดสัตว์"),
-	breedId: z.number().int().positive("กรุณาเลือกสายพันธุ์"),
+	breedId: z.number().int().positive("กรุณาเลือกสายพันธุ์ให้ถูกต้อง").nullable(),
 	customBreedName: z.string(),
-	photo: z.string(),
-};
-
-const step2Shape = {
 	sex: petSexSchema,
 	reproductiveStatus: reproductiveStatusSchema,
 	birthDateIsEstimated: z.boolean(),
-	dateOfBirth: z.iso.date({ error: "กรุณาระบุวันเกิดของสัตว์เลี้ยง" }),
-	estimatedYears: z.number().int().min(0).max(50),
-	estimatedMonths: z.number().int().min(0).max(11),
-	color: z.string(),
+	dateOfBirth: z
+		.string()
+		.trim()
+		.refine(
+			(val) => {
+				if (!val) return true;
+				const parsedDate = z.iso.date().safeParse(val);
+				if (!parsedDate.success) return false;
+				return val <= getTodayIsoDate();
+			},
+			{ message: "วันเกิดต้องเป็นวันที่ถูกต้องและไม่เกินวันปัจจุบัน" },
+		),
+	color: z.string().trim().max(100, "สีขนและตำหนิต้องไม่เกิน 100 ตัวอักษร"),
 	weight: z
 		.string()
 		.trim()
-		.min(1, "กรุณาระบุน้ำหนักเริ่มต้น")
 		.refine(
 			(val) => {
+				if (!val) return true;
+				if (!/^\d+(\.\d{1,3})?$/.test(val)) return false;
 				const num = Number.parseFloat(val);
-				return !Number.isNaN(num) && num > 0 && num < 500;
+				return Number.isFinite(num) && num > 0 && num < 500;
 			},
-			{ message: "น้ำหนักต้องเป็นตัวเลขมากกว่า 0 (หน่วยกิโลกรัม)" },
+			{
+				message:
+					"น้ำหนักต้องเป็นตัวเลขมากกว่า 0 และน้อยกว่า 500 กก. (ทศนิยมไม่เกิน 3 ตำแหน่ง)",
+			},
 		),
 };
 
-const step3Shape = {
+const step2Shape = {
 	microchipNumber: z.string().refine(
 		(val) => {
 			const trimmed = val.trim();
@@ -250,28 +265,20 @@ const step3Shape = {
 };
 
 export const petStep1FormSchema = z.object(step1Shape);
-export const petStep2FormSchema = z.object(step2Shape);
-export const petStep3FormSchema = z.object(step3Shape);
 
 export const petFormFullSchema: z.ZodType<PetFormValues> = z.object({
 	...step1Shape,
 	...step2Shape,
-	...step3Shape,
 });
 
 export const PET_STEP_SCHEMAS = {
 	1: petStep1FormSchema,
-	2: petStep2FormSchema,
-	3: petStep3FormSchema,
 } as const;
 
 const PET_STEP_1_FIELDS = new Set<string>(Object.keys(step1Shape));
-const PET_STEP_2_FIELDS = new Set<string>(Object.keys(step2Shape));
 
 export function resolvePetFieldStep(fieldKey: string): WizardStepNumber {
-	if (PET_STEP_1_FIELDS.has(fieldKey)) return 1;
-	if (PET_STEP_2_FIELDS.has(fieldKey)) return 2;
-	return 3;
+	return PET_STEP_1_FIELDS.has(fieldKey) ? 1 : 2;
 }
 
 export function mapOwnerListItemToSummary(
@@ -305,13 +312,10 @@ export function mapPetRecordToFormValues(
 		speciesId: pet.speciesId,
 		breedId: pet.breedId,
 		customBreedName: pet.customBreedName,
-		photo: pet.photo,
 		sex: pet.sex,
 		reproductiveStatus: pet.reproductiveStatus,
 		birthDateIsEstimated: pet.birthDateIsEstimated,
 		dateOfBirth: pet.dateOfBirth,
-		estimatedYears: pet.estimatedYears,
-		estimatedMonths: pet.estimatedMonths,
 		color: pet.color,
 		weight: pet.weight,
 		microchipNumber: pet.microchipNumber,

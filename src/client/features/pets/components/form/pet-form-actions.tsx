@@ -3,11 +3,18 @@ import { usePetFormShell } from "#/client/features/pets/hooks/use-pet-form-shell
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function PetFormActions() {
-	const { currentStep, nextStep, prevStep, isSubmitting, setIsOpen, isEdit } =
-		usePetFormShell();
+	const {
+		currentStep,
+		nextStep,
+		prevStep,
+		submitForm,
+		isSubmitting,
+		setIsOpen,
+		isEdit,
+	} = usePetFormShell();
 
 	return (
-		<div className="flex w-full items-center justify-between gap-3">
+		<div className="flex w-full flex-wrap items-center justify-between gap-2">
 			<div>
 				{currentStep > 1 ? (
 					<Button
@@ -35,10 +42,10 @@ export function PetFormActions() {
 				)}
 			</div>
 
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center justify-end gap-2">
 				{isEdit ? (
 					<>
-						{currentStep < 3 ? (
+						{currentStep < 2 ? (
 							<Button
 								key="pet-form-edit-next"
 								type="button"
@@ -73,17 +80,42 @@ export function PetFormActions() {
 							)}
 						</Button>
 					</>
-				) : currentStep < 3 ? (
-					<Button
-						key="pet-form-create-next"
-						type="button"
-						size="sm"
-						onClick={nextStep}
-						disabled={isSubmitting}
-					>
-						<span>ขั้นตอนถัดไป</span>
-						<ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
-					</Button>
+				) : currentStep < 2 ? (
+					<>
+						<Button
+							key="pet-form-create-quick-submit"
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => void submitForm()}
+							disabled={isSubmitting}
+						>
+							{isSubmitting ? (
+								<>
+									<Loader2
+										className="mr-1.5 size-4 animate-spin"
+										aria-hidden="true"
+									/>
+									<span>กำลังลงทะเบียน...</span>
+								</>
+							) : (
+								<>
+									<Check className="mr-1.5 size-4" aria-hidden="true" />
+									<span>ลงทะเบียนทันที</span>
+								</>
+							)}
+						</Button>
+						<Button
+							key="pet-form-create-next"
+							type="button"
+							size="sm"
+							onClick={nextStep}
+							disabled={isSubmitting}
+						>
+							<span>ขั้นตอนถัดไป</span>
+							<ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+						</Button>
+					</>
 				) : (
 					<Button
 						key="pet-form-create-submit"

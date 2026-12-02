@@ -7,6 +7,7 @@ import {
 	Dog,
 	Plus,
 	Search,
+	X,
 } from "lucide-react";
 import { usePetSpeciesBreed } from "#/client/features/pets/hooks/use-pet-species-breed";
 import {
@@ -45,6 +46,9 @@ import {
 
 export function PetSpeciesBreedField() {
 	const {
+		color,
+		colorError,
+		handleColorChange,
 		speciesId,
 		selectedSpecies,
 		isDog,
@@ -56,8 +60,9 @@ export function PetSpeciesBreedField() {
 		filteredExoticSpecies,
 		isAddingNewSpeciesInline,
 		newSpeciesName,
-		speciesError,
 		breedId,
+		breedTriggerRef,
+		hasSelectedBreed,
 		currentBreedLabel,
 		filteredBreeds,
 		isBreedPopoverOpen,
@@ -66,11 +71,11 @@ export function PetSpeciesBreedField() {
 		isAddingCustomBreedInline,
 		newCustomBreedInput,
 		isQuickAddCustomBreedVisible,
-		breedError,
 		handleSelectSpecies,
 		handleEnterExoticMode,
 		handleLeaveExoticMode,
 		handleSelectBreed,
+		handleClearBreed,
 		handleCreateCustomBreed,
 		handleCreateCustomSpecies,
 		handleStartAddNewSpecies,
@@ -91,10 +96,10 @@ export function PetSpeciesBreedField() {
 		<AppFieldSet>
 			<AppFieldLegend>
 				<Dna aria-hidden="true" />
-				<span>ชนิดสัตว์และสายพันธุ์</span>
+				<span>สายพันธุ์และลักษณะเด่น</span>
 			</AppFieldLegend>
 			<FieldContent className="gap-y-6">
-				<Field data-invalid={Boolean(speciesError)}>
+				<Field>
 					<AppFieldLabel>
 						<span>ชนิดสัตว์</span>
 						<span className="font-bold text-destructive">*</span>
@@ -182,7 +187,7 @@ export function PetSpeciesBreedField() {
 										<Button
 											type="button"
 											variant="outline"
-											className="h-18 gap-x-3 rounded-xl border-primary/30 bg-primary/5 px-4 py-6"
+											className="h-18 gap-x-3 rounded-xl bg-primary/5 px-4 py-6"
 										/>
 									}
 								>
@@ -313,157 +318,196 @@ export function PetSpeciesBreedField() {
 							</div>
 						</FieldContent>
 					)}
-
-					{speciesError ? <AppFieldError>{speciesError}</AppFieldError> : null}
 				</Field>
 
-				<Field data-invalid={Boolean(breedError)}>
+				<Field>
 					<AppFieldLabel htmlFor="breed-select-trigger">
-						<span>สายพันธุ์</span>
-						<span className="font-bold text-destructive">*</span>
+						สายพันธุ์ (ไม่บังคับ)
 					</AppFieldLabel>
-					<DropdownMenu
-						open={isBreedPopoverOpen}
-						onOpenChange={setIsBreedPopoverOpen}
-					>
-						<DropdownMenuTrigger
-							id="breed-select-trigger"
-							render={
-								<Button
-									type="button"
-									variant="outline"
-									role="combobox"
-									aria-expanded={isBreedPopoverOpen}
-									className={cn(
-										"w-full justify-between font-normal",
-										!breedId && "text-muted-foreground",
-									)}
-								/>
-							}
+					<div className="flex items-center gap-2">
+						<DropdownMenu
+							open={isBreedPopoverOpen}
+							onOpenChange={setIsBreedPopoverOpen}
 						>
-							<span className="truncate">{currentBreedLabel}</span>
-							<ChevronsUpDown
-								className="ml-2 size-4 shrink-0 opacity-50"
-								aria-hidden="true"
-							/>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent className="bg-popover/95 backdrop-blur-md">
-							<DropdownMenuGroup>
-								<AppInputGroup>
-									<AppInputGroupInput
-										placeholder="ค้นหาหรือพิมพ์สายพันธุ์ใหม่..."
-										value={breedSearchQuery}
-										onChange={handleBreedSearchChange}
-										onKeyDown={handleBreedSearchKeyDown}
-										className="text-xs"
-										autoFocus
-									/>
-									<InputGroupAddon>
-										<Search
-											className="size-4 text-muted-foreground"
-											aria-hidden="true"
-										/>
-									</InputGroupAddon>
-								</AppInputGroup>
-								<DropdownMenuSeparator />
-								<DropdownMenuRadioGroup
-									value={String(breedId)}
-									onValueChange={(value) => handleSelectBreed(Number(value))}
-								>
-									<div className="max-h-56 overflow-y-auto">
-										{filteredBreeds.length === 0 ? (
-											<div className="py-4 text-center text-xs text-muted-foreground">
-												ไม่พบสายพันธุ์ที่ตรงกับ &quot;{breedSearchQuery}&quot;
-											</div>
-										) : (
-											filteredBreeds.map((breed) => (
-												<DropdownMenuRadioItem
-													value={String(breed.id)}
-													key={breed.id}
-													closeOnClick
-												>
-													<span className="font-medium text-foreground">
-														{breed.breedName}
-													</span>
-												</DropdownMenuRadioItem>
-											))
+							<DropdownMenuTrigger
+								id="breed-select-trigger"
+								render={
+									<Button
+										ref={breedTriggerRef}
+										type="button"
+										variant="outline"
+										role="combobox"
+										aria-expanded={isBreedPopoverOpen}
+										className={cn(
+											"h-9 min-w-0 flex-1 justify-between font-normal",
+											!hasSelectedBreed && "text-muted-foreground",
 										)}
-									</div>
-								</DropdownMenuRadioGroup>
-								<DropdownMenuSeparator />
+									/>
+								}
+							>
+								<span className="truncate">{currentBreedLabel}</span>
+								<ChevronsUpDown
+									className="ml-2 size-4 shrink-0 opacity-50"
+									aria-hidden="true"
+								/>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent className="bg-popover/95 backdrop-blur-md">
 								<DropdownMenuGroup>
-									{isQuickAddCustomBreedVisible ? (
-										<Button
-											type="button"
-											size="xs"
-											variant="link"
-											className="w-full justify-end"
-											onClick={() => handleCreateCustomBreed(breedSearchQuery)}
-										>
-											<Plus aria-hidden="true" />
-											<span className="truncate">
-												เพิ่ม &quot;{breedSearchQuery.trim()}&quot; เป็นสายพันธุ์ใหม่
-											</span>
-										</Button>
-									) : !isAddingCustomBreedInline ? (
-										<Button
-											type="button"
-											size="xs"
-											onClick={handleStartAddCustomBreed}
-											className="w-full justify-end"
-											variant="link"
-										>
-											<Plus aria-hidden="true" />
-											<span>เพิ่มสายพันธุ์กำหนดเอง</span>
-										</Button>
-									) : (
-										<Field className="gap-2 p-1">
-											<AppFieldLabel
-												htmlFor="new-breed-input"
-												className="pl-2 text-xs!"
+									<AppInputGroup>
+										<AppInputGroupInput
+											placeholder="ค้นหาหรือพิมพ์สายพันธุ์ใหม่..."
+											value={breedSearchQuery}
+											onChange={handleBreedSearchChange}
+											onKeyDown={handleBreedSearchKeyDown}
+											className="text-xs"
+											autoFocus
+										/>
+										<InputGroupAddon>
+											<Search
+												className="size-4 text-muted-foreground"
+												aria-hidden="true"
+											/>
+										</InputGroupAddon>
+									</AppInputGroup>
+									<DropdownMenuSeparator />
+									<DropdownMenuRadioGroup
+										value={breedId !== null ? String(breedId) : ""}
+										onValueChange={(value) => {
+											if (!value) return;
+											handleSelectBreed(Number(value));
+										}}
+									>
+										<div className="max-h-56 overflow-y-auto">
+											{filteredBreeds.length === 0 ? (
+												<div className="py-4 text-center text-xs text-muted-foreground">
+													{breedSearchQuery.trim()
+														? `ไม่พบสายพันธุ์ที่ตรงกับ "${breedSearchQuery}"`
+														: "ยังไม่มีสายพันธุ์มาตรฐานสำหรับชนิดสัตว์นี้"}
+												</div>
+											) : (
+												filteredBreeds.map((breed) => (
+													<DropdownMenuRadioItem
+														value={String(breed.id)}
+														key={breed.id}
+														closeOnClick
+													>
+														<span className="font-medium text-foreground">
+															{breed.breedName}
+														</span>
+													</DropdownMenuRadioItem>
+												))
+											)}
+										</div>
+									</DropdownMenuRadioGroup>
+									<DropdownMenuSeparator />
+									<DropdownMenuGroup>
+										{isQuickAddCustomBreedVisible ? (
+											<Button
+												type="button"
+												size="xs"
+												variant="link"
+												className="w-full justify-end"
+												onClick={() =>
+													handleCreateCustomBreed(breedSearchQuery)
+												}
 											>
-												เพิ่มสายพันธุ์ใหม่สำหรับ{" "}
-												{selectedSpecies?.nameTh || selectedSpecies?.name}
-											</AppFieldLabel>
-											<div className="flex items-center gap-1.5">
-												<AppInput
-													id="new-breed-input"
-													placeholder="ระบุชื่อสายพันธุ์ใหม่..."
-													value={newCustomBreedInput}
-													onChange={handleNewCustomBreedInputChange}
-													onKeyDown={handleCustomBreedInputKeyDown}
-													className="h-7 flex-1 text-xs"
-													autoFocus
-												/>
-												<Button
-													type="button"
-													size="sm"
-													disabled={!newCustomBreedInput.trim()}
-													onClick={() =>
-														handleCreateCustomBreed(newCustomBreedInput)
-													}
-													className="h-7 px-2.5 text-xs"
+												<Plus aria-hidden="true" />
+												<span className="truncate">
+													เพิ่ม &quot;{breedSearchQuery.trim()}&quot; เป็นสายพันธุ์ใหม่
+												</span>
+											</Button>
+										) : !isAddingCustomBreedInline ? (
+											<Button
+												type="button"
+												size="xs"
+												onClick={handleStartAddCustomBreed}
+												className="w-full justify-end"
+												variant="link"
+											>
+												<Plus aria-hidden="true" />
+												<span>เพิ่มสายพันธุ์กำหนดเอง</span>
+											</Button>
+										) : (
+											<Field className="gap-2 p-1">
+												<AppFieldLabel
+													htmlFor="new-breed-input"
+													className="pl-2 text-xs!"
 												>
-													เพิ่ม
-												</Button>
-												<Button
-													type="button"
-													variant="ghost"
-													size="sm"
-													onClick={handleCancelCustomBreedInline}
-													className="h-7 px-2 text-xs"
-												>
-													ยกเลิก
-												</Button>
-											</div>
-										</Field>
-									)}
+													เพิ่มสายพันธุ์ใหม่สำหรับ{" "}
+													{selectedSpecies?.nameTh || selectedSpecies?.name}
+												</AppFieldLabel>
+												<div className="flex items-center gap-1.5">
+													<AppInput
+														id="new-breed-input"
+														placeholder="ระบุชื่อสายพันธุ์ใหม่..."
+														value={newCustomBreedInput}
+														onChange={handleNewCustomBreedInputChange}
+														onKeyDown={handleCustomBreedInputKeyDown}
+														className="h-7 flex-1 text-xs"
+														autoFocus
+													/>
+													<Button
+														type="button"
+														size="sm"
+														disabled={!newCustomBreedInput.trim()}
+														onClick={() =>
+															handleCreateCustomBreed(newCustomBreedInput)
+														}
+														className="h-7 px-2.5 text-xs"
+													>
+														เพิ่ม
+													</Button>
+													<Button
+														type="button"
+														variant="ghost"
+														size="sm"
+														onClick={handleCancelCustomBreedInline}
+														className="h-7 px-2 text-xs"
+													>
+														ยกเลิก
+													</Button>
+												</div>
+											</Field>
+										)}
+									</DropdownMenuGroup>
 								</DropdownMenuGroup>
-							</DropdownMenuGroup>
-						</DropdownMenuContent>
-					</DropdownMenu>
+							</DropdownMenuContent>
+						</DropdownMenu>
 
-					{breedError ? <AppFieldError>{breedError}</AppFieldError> : null}
+						{hasSelectedBreed ? (
+							<Button
+								type="button"
+								variant="outline"
+								size="icon"
+								onClick={handleClearBreed}
+								aria-label="ล้างการเลือกสายพันธุ์"
+								title="ล้างการเลือกสายพันธุ์"
+								className="shrink-0"
+							>
+								<X className="size-4" aria-hidden="true" />
+							</Button>
+						) : null}
+					</div>
+				</Field>
+
+				<Field data-invalid={Boolean(colorError)}>
+					<AppFieldLabel htmlFor="pet-color">สีขนและตำหนิ (ไม่บังคับ)</AppFieldLabel>
+					<AppInput
+						id="pet-color"
+						value={color}
+						onChange={handleColorChange}
+						placeholder="เช่น ขาว-ครีม, ดำ-น้ำตาล, ลายสลิดสีน้ำตาล"
+						aria-invalid={Boolean(colorError)}
+						aria-describedby={
+							colorError ? "pet-color-error" : "pet-color-description"
+						}
+					/>
+					<AppFieldDescription id="pet-color-description">
+						ระบุสีขนเด่นหรือลักษณะตำหนิเฉพาะตัว
+					</AppFieldDescription>
+					{colorError ? (
+						<AppFieldError id="pet-color-error">{colorError}</AppFieldError>
+					) : null}
 				</Field>
 			</FieldContent>
 		</AppFieldSet>

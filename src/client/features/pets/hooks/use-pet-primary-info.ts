@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
 import {
-	useFormField,
-	useFormFieldError,
+	useFormErrors,
+	useFormValues,
 } from "#/client/shared/hooks/use-wizard-form";
 import type { OwnerListItem } from "#/shared/schemas/owners.schema";
 import { usePetFormContext } from "../contexts/pet-form.context";
 import { mapOwnerListItemToSummary } from "../models/pet-form.model";
+
+const PET_PRIMARY_KEYS = ["petName", "ownerId"] as const;
 
 function useDebouncedValue(value: string, delayMs: number): string {
 	const [debounced, setDebounced] = useState(value);
@@ -23,7 +26,7 @@ function useDebouncedValue(value: string, delayMs: number): string {
 	return debounced;
 }
 
-export function usePetOwnerSelection() {
+export function usePetPrimaryInfo() {
 	const {
 		form,
 		isOpen,
@@ -33,8 +36,8 @@ export function usePetOwnerSelection() {
 		setIsNewOwnerModalOpen,
 	} = usePetFormContext();
 
-	const ownerId = useFormField(form, "ownerId");
-	const ownerError = useFormFieldError(form, "ownerId");
+	const values = useFormValues(form, PET_PRIMARY_KEYS);
+	const errors = useFormErrors(form, PET_PRIMARY_KEYS);
 	const [searchQuery, setSearchQuery] = useState("");
 	const debouncedSearchQuery = useDebouncedValue(searchQuery.trim(), 300);
 
@@ -52,8 +55,8 @@ export function usePetOwnerSelection() {
 	const owners = ownersQuery.data?.data ?? [];
 
 	const selectedOwner = useMemo(
-		() => owners.find((owner) => owner.ownerId === ownerId) ?? null,
-		[owners, ownerId],
+		() => owners.find((owner) => owner.ownerId === values.ownerId) ?? null,
+		[owners, values.ownerId],
 	);
 
 	useEffect(() => {
@@ -61,6 +64,13 @@ export function usePetOwnerSelection() {
 			setSearchQuery("");
 		}
 	}, [isOpen]);
+
+	const handlePetNameChange = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) => {
+			setFieldValue("petName", event.target.value);
+		},
+		[setFieldValue],
+	);
 
 	const handleSelectOwner = useCallback(
 		(owner: OwnerListItem | null) => {
@@ -93,14 +103,16 @@ export function usePetOwnerSelection() {
 	);
 
 	return {
+		petName: values.petName,
+		petNameError: errors.petName,
+		handlePetNameChange,
 		owners,
 		isLoadingOwners: ownersQuery.isFetching,
 		isOwnersError: ownersQuery.isError,
-		searchQuery,
 		setSearchQuery,
 		selectedOwner,
 		selectedOwnerSummary,
-		ownerError,
+		ownerError: errors.ownerId,
 		handleSelectOwner,
 		handleClearOwner,
 		openNewOwnerModal,

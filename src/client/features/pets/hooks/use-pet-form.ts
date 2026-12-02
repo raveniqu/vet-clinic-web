@@ -58,10 +58,32 @@ export function usePetForm(options?: UsePetFormOptions) {
 		: localOpen;
 
 	const editablePet = options?.editablePet ?? null;
+	const formRef = useRef<HTMLFormElement | null>(null);
 	const submitHandlerRef = useRef<
 		((values: PetFormValues) => Promise<void>) | null
 	>(null);
 	const hydratedKeyRef = useRef<string | null>(null);
+
+	const focusFirstInvalidControl = useCallback(() => {
+		requestAnimationFrame(() => {
+			const formEl = formRef.current;
+			if (!formEl) return;
+
+			const invalidTarget = formEl.querySelector<HTMLElement>(
+				'[aria-invalid="true"], [data-invalid="true"] input, [data-invalid="true"] textarea, [data-invalid="true"] button',
+			);
+			if (!invalidTarget) return;
+
+			const reduceMotion = window.matchMedia(
+				"(prefers-reduced-motion: reduce)",
+			).matches;
+			invalidTarget.focus({ preventScroll: true });
+			invalidTarget.scrollIntoView({
+				behavior: reduceMotion ? "auto" : "smooth",
+				block: "center",
+			});
+		});
+	}, []);
 
 	const handleControlledOpenChange = useCallback(
 		(nextOpen: boolean) => {
@@ -100,11 +122,13 @@ export function usePetForm(options?: UsePetFormOptions) {
 		initialValues: INITIAL_PET_FORM_VALUES,
 		resetValues: INITIAL_PET_FORM_VALUES,
 		routePath: "/pets",
+		totalSteps: 2,
 		isOpenControlled: isOpen,
 		onOpenChangeControlled: handleControlledOpenChange,
 		stepSchemas: PET_STEP_SCHEMAS,
 		fullSchema: petFormFullSchema,
 		resolveFieldStep: resolvePetFieldStep,
+		onValidationFailed: focusFirstInvalidControl,
 		onSubmit: async (values) => {
 			await submitHandlerRef.current?.(values);
 		},
@@ -242,7 +266,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 	return useMemo(
 		() => ({
 			form,
-			mode,
+			formRef,
 			isEdit,
 			editingPetId,
 			petCode,
@@ -270,7 +294,6 @@ export function usePetForm(options?: UsePetFormOptions) {
 		}),
 		[
 			form,
-			mode,
 			isEdit,
 			editingPetId,
 			petCode,

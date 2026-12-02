@@ -1,9 +1,8 @@
 import { cn } from "cn";
 import {
-	Activity,
 	CheckIcon,
 	ChevronRightIcon,
-	Dog,
+	PawPrint,
 	ShieldAlert,
 } from "lucide-react";
 import { Fragment } from "react";
@@ -18,20 +17,14 @@ import {
 const PET_FORM_STEPS = [
 	{
 		step: 1,
-		label: "ข้อมูลสัตว์เลี้ยงและเจ้าของ",
-		description: "เจ้าของ ชื่อ และสายพันธุ์",
-		icon: Dog,
+		label: "ข้อมูลสัตว์เลี้ยงและกายภาพ",
+		description: "ชื่อ เจ้าของ สายพันธุ์ และกายภาพ",
+		icon: PawPrint,
 	},
 	{
 		step: 2,
-		label: "ลักษณะทางกายภาพ",
-		description: "เพศ อายุ และน้ำหนัก",
-		icon: Activity,
-	},
-	{
-		step: 3,
 		label: "ข้อควรระวังและสุขภาพ",
-		description: "ไมโครชิปและประวัติแพทย์",
+		description: "นิสัย ประวัติแพทย์ และไมโครชิป",
 		icon: ShieldAlert,
 	},
 ] as const;
@@ -57,7 +50,7 @@ export function PetStepIndicator() {
 									disabled={!isClickable}
 									aria-current={isCurrent ? "step" : undefined}
 									className={cn(
-										"flex items-center gap-2.5 text-left transition-opacity",
+										"flex items-center gap-2.5 rounded-xl text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
 										isClickable
 											? "cursor-pointer hover:opacity-80"
 											: "cursor-default",
