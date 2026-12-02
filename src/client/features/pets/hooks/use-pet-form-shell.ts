@@ -4,7 +4,7 @@ import { usePetFormContext } from "../contexts/pet-form.context";
 
 export function usePetFormShell() {
 	const {
-		mode,
+		formRef,
 		isEdit,
 		petCode,
 		isOpen,
@@ -12,8 +12,6 @@ export function usePetFormShell() {
 		isLoadPetError,
 		currentStep,
 		isSubmitting,
-		isNewOwnerModalOpen,
-		setIsNewOwnerModalOpen,
 		handleOwnerCreated,
 		openCreate,
 		setIsOpen,
@@ -21,7 +19,6 @@ export function usePetFormShell() {
 		prevStep,
 		goToStep,
 		submitForm,
-		resetForm,
 		retryLoadPet,
 	} = usePetFormContext();
 
@@ -30,7 +27,7 @@ export function usePetFormShell() {
 			event.preventDefault();
 			event.stopPropagation();
 
-			if (!isEdit && currentStep < 3) {
+			if (!isEdit && currentStep < 2) {
 				nextStep();
 				return;
 			}
@@ -41,7 +38,7 @@ export function usePetFormShell() {
 	);
 
 	return {
-		mode,
+		formRef,
 		isEdit,
 		petCode,
 		isOpen,
@@ -49,8 +46,6 @@ export function usePetFormShell() {
 		isLoadPetError,
 		currentStep,
 		isSubmitting,
-		isNewOwnerModalOpen,
-		setIsNewOwnerModalOpen,
 		handleOwnerCreated,
 		openCreate,
 		setIsOpen,
@@ -58,7 +53,6 @@ export function usePetFormShell() {
 		prevStep,
 		goToStep,
 		submitForm,
-		resetForm,
 		retryLoadPet,
 		handleFormSubmit,
 	};

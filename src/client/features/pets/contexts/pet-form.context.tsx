@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { createContext, useContext, useMemo } from "react";
 import type {
 	WizardFormApi,
@@ -13,7 +13,7 @@ import type {
 
 export interface PetFormContextValue {
 	form: WizardFormApi<PetFormValues>;
-	mode: "create" | "edit";
+	formRef: RefObject<HTMLFormElement | null>;
 	isEdit: boolean;
 	editingPetId: number | null;
 	petCode: string | null;

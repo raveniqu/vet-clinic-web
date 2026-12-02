@@ -1,33 +1,19 @@
 import type { ChangeEvent } from "react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { formatPetAge } from "#/client/shared/helpers/formatters";
 import {
 	useFormErrors,
 	useFormValues,
 } from "#/client/shared/hooks/use-wizard-form";
 import { usePetFormContext } from "../contexts/pet-form.context";
-import {
-	petSexSchema,
-	reproductiveStatusSchema,
-} from "../models/pet-form.model";
 
-const PET_PHYSICAL_KEYS = [
-	"sex",
-	"reproductiveStatus",
+const PET_WEIGHT_AGE_KEYS = [
 	"weight",
 	"dateOfBirth",
 	"birthDateIsEstimated",
-	"estimatedYears",
-	"estimatedMonths",
-	"color",
 ] as const;
 
-const PET_PHYSICAL_ERROR_KEYS = [
-	"sex",
-	"reproductiveStatus",
-	"weight",
-	"dateOfBirth",
-	"color",
-] as const;
+const PET_WEIGHT_AGE_ERROR_KEYS = ["weight", "dateOfBirth"] as const;
 
 function calculateEstimatedDob(years: number, months: number): string {
 	const now = new Date();
@@ -55,23 +41,55 @@ function parseLocalCalendarDate(isoDate: string): Date | undefined {
 	return Number.isNaN(parsed.getTime()) ? undefined : parsed;
 }
 
-export function usePetPhysicalForm() {
-	const { form, setFieldValue, setMultipleFields } = usePetFormContext();
-	const values = useFormValues(form, PET_PHYSICAL_KEYS);
-	const stepErrors = useFormErrors(form, PET_PHYSICAL_ERROR_KEYS);
+function extractAgeYearsMonths(isoDate: string): {
+	years: number;
+	months: number;
+} {
+	const parsed = parseLocalCalendarDate(isoDate);
+	if (!parsed) return { years: 0, months: 0 };
 
+	const now = new Date();
+	let years = now.getFullYear() - parsed.getFullYear();
+	let months = now.getMonth() - parsed.getMonth();
+
+	if (now.getDate() < parsed.getDate()) {
+		months -= 1;
+	}
+	if (months < 0) {
+		years -= 1;
+		months += 12;
+	}
+	if (years < 0) return { years: 0, months: 0 };
+
+	return {
+		years: Math.min(50, years),
+		months: Math.max(0, Math.min(11, months)),
+	};
+}
+
+export function usePetWeightAgeForm() {
+	const { form, isEdit, setFieldValue, setMultipleFields } =
+		usePetFormContext();
+	const values = useFormValues(form, PET_WEIGHT_AGE_KEYS);
+	const stepErrors = useFormErrors(form, PET_WEIGHT_AGE_ERROR_KEYS);
+
+	const dobTriggerRef = useRef<HTMLButtonElement | null>(null);
 	const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 	const [isApproxOpen, setIsApproxOpen] = useState(false);
-	const [tempYears, setTempYears] = useState<number>(
-		values.estimatedYears || 0,
-	);
-	const [tempMonths, setTempMonths] = useState<number>(
-		values.estimatedMonths || 0,
-	);
+	const [tempYears, setTempYears] = useState(0);
+	const [tempMonths, setTempMonths] = useState(0);
 
 	const tempEstimatedDob = useMemo(
 		() => calculateEstimatedDob(tempYears, tempMonths),
 		[tempYears, tempMonths],
+	);
+
+	const estimatedAgeLabel = useMemo(
+		() =>
+			values.dateOfBirth && values.birthDateIsEstimated
+				? formatPetAge(values.dateOfBirth, true, "")
+				: "",
+		[values.dateOfBirth, values.birthDateIsEstimated],
 	);
 
 	const selectedDobDate = useMemo(
@@ -83,7 +101,7 @@ export function usePetPhysicalForm() {
 	);
 
 	const calendarStartMonth = useMemo(
-		() => new Date(new Date().getFullYear() - 30, 0),
+		() => new Date(new Date().getFullYear() - 50, 0),
 		[],
 	);
 	const calendarEndMonth = useMemo(() => new Date(), []);
@@ -92,42 +110,25 @@ export function usePetPhysicalForm() {
 		[selectedDobDate],
 	);
 
-	const handleSexChange = useCallback(
-		(nextValue: unknown) => {
-			const parsed = petSexSchema.safeParse(nextValue);
-			if (parsed.success) {
-				setFieldValue("sex", parsed.data);
-			}
-		},
-		[setFieldValue],
-	);
-
-	const handleReproductiveStatusChange = useCallback(
-		(nextValue: unknown) => {
-			const parsed = reproductiveStatusSchema.safeParse(nextValue);
-			if (parsed.success) {
-				setFieldValue("reproductiveStatus", parsed.data);
-			}
-		},
-		[setFieldValue],
-	);
-
 	const handleOpenApproxChange = useCallback(
 		(open: boolean) => {
 			if (open) {
-				setTempYears(values.estimatedYears || 0);
-				setTempMonths(values.estimatedMonths || 0);
+				const initialAge = values.dateOfBirth
+					? extractAgeYearsMonths(values.dateOfBirth)
+					: { years: 0, months: 0 };
+				setTempYears(initialAge.years);
+				setTempMonths(initialAge.months);
 			}
 			setIsApproxOpen(open);
 		},
-		[values.estimatedYears, values.estimatedMonths],
+		[values.dateOfBirth],
 	);
 
 	const handleTempYearsChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
 			const years = Math.max(
 				0,
-				Math.min(40, Number.parseInt(event.target.value, 10) || 0),
+				Math.min(50, Number.parseInt(event.target.value, 10) || 0),
 			);
 			setTempYears(years);
 		},
@@ -149,23 +150,23 @@ export function usePetPhysicalForm() {
 		const calculatedDate = calculateEstimatedDob(tempYears, tempMonths);
 		setMultipleFields({
 			birthDateIsEstimated: true,
-			estimatedYears: tempYears,
-			estimatedMonths: tempMonths,
 			dateOfBirth: calculatedDate,
 		});
 		setIsApproxOpen(false);
 	}, [tempYears, tempMonths, setMultipleFields]);
 
-	const handleClearApproxAge = useCallback(() => {
+	const handleClearDob = useCallback(() => {
 		setMultipleFields({
 			birthDateIsEstimated: false,
-			estimatedYears: 0,
-			estimatedMonths: 0,
 			dateOfBirth: "",
 		});
 		setTempYears(0);
 		setTempMonths(0);
 		setIsApproxOpen(false);
+		setIsCalendarOpen(false);
+		requestAnimationFrame(() => {
+			dobTriggerRef.current?.focus();
+		});
 	}, [setMultipleFields]);
 
 	const handleDateSelect = useCallback(
@@ -177,46 +178,33 @@ export function usePetPhysicalForm() {
 				setMultipleFields({
 					dateOfBirth: `${year}-${month}-${day}`,
 					birthDateIsEstimated: false,
-					estimatedYears: 0,
-					estimatedMonths: 0,
 				});
-			} else {
-				setFieldValue("dateOfBirth", "");
+				setIsCalendarOpen(false);
+				return;
 			}
-			setIsCalendarOpen(false);
+			handleClearDob();
 		},
-		[setFieldValue, setMultipleFields],
+		[handleClearDob, setMultipleFields],
 	);
 
 	const handleWeightChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
+			if (isEdit) return;
 			setFieldValue("weight", event.target.value);
 		},
-		[setFieldValue],
-	);
-
-	const handleColorChange = useCallback(
-		(event: ChangeEvent<HTMLInputElement>) => {
-			setFieldValue("color", event.target.value);
-		},
-		[setFieldValue],
+		[isEdit, setFieldValue],
 	);
 
 	return {
-		sex: values.sex,
-		sexError: stepErrors.sex,
-		handleSexChange,
-		reproductiveStatus: values.reproductiveStatus,
-		reproductiveStatusError: stepErrors.reproductiveStatus,
-		handleReproductiveStatusChange,
+		isEdit,
 		weight: values.weight,
 		weightError: stepErrors.weight,
 		handleWeightChange,
 		dateOfBirth: values.dateOfBirth,
 		birthDateIsEstimated: values.birthDateIsEstimated,
-		estimatedYears: values.estimatedYears,
-		estimatedMonths: values.estimatedMonths,
+		estimatedAgeLabel,
 		dateOfBirthError: stepErrors.dateOfBirth,
+		dobTriggerRef,
 		selectedDobDate,
 		calendarStartMonth,
 		calendarEndMonth,
@@ -232,9 +220,6 @@ export function usePetPhysicalForm() {
 		handleTempYearsChange,
 		handleTempMonthsChange,
 		handleApplyApproxAge,
-		handleClearApproxAge,
-		color: values.color,
-		colorError: stepErrors.color,
-		handleColorChange,
+		handleClearDob,
 	};
 }

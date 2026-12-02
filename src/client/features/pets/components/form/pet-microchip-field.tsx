@@ -46,13 +46,20 @@ export function PetMicrochipField() {
 						value={formatMicrochipNumber(microchipNumber)}
 						onChange={handleMicrochipChange}
 						aria-invalid={Boolean(microchipNumberError)}
-						className="tracking-wider placeholder:text-xs placeholder:tracking-normal"
+						aria-describedby={
+							microchipNumberError
+								? "pet-microchip-error"
+								: "pet-microchip-description"
+						}
+						className="tracking-wider tabular-nums placeholder:text-xs placeholder:tracking-normal"
 					/>
 				</AppInputGroup>
 				{microchipNumberError ? (
-					<AppFieldError>{microchipNumberError}</AppFieldError>
+					<AppFieldError id="pet-microchip-error">
+						{microchipNumberError}
+					</AppFieldError>
 				) : (
-					<AppFieldDescription>
+					<AppFieldDescription id="pet-microchip-description">
 						หมายเลขไมโครชิป RFID มาตรฐาน ISO 11784/11785 จำนวน 15 หลัก
 					</AppFieldDescription>
 				)}

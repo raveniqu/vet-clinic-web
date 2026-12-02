@@ -1,7 +1,7 @@
 import type { ChangeEvent, KeyboardEvent } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-	useFormErrors,
+	useFormFieldError,
 	useFormValues,
 } from "#/client/shared/hooks/use-wizard-form";
 import { usePetFormContext } from "../contexts/pet-form.context";
@@ -18,13 +18,15 @@ const PET_SPECIES_BREED_KEYS = [
 	"speciesId",
 	"breedId",
 	"customBreedName",
+	"color",
 ] as const;
-const PET_SPECIES_BREED_ERROR_KEYS = ["speciesId", "breedId"] as const;
 
 export function usePetSpeciesBreed() {
-	const { form, setMultipleFields } = usePetFormContext();
+	const { form, setFieldValue, setMultipleFields } = usePetFormContext();
 	const values = useFormValues(form, PET_SPECIES_BREED_KEYS);
-	const stepErrors = useFormErrors(form, PET_SPECIES_BREED_ERROR_KEYS);
+	const colorError = useFormFieldError(form, "color");
+
+	const breedTriggerRef = useRef<HTMLButtonElement | null>(null);
 
 	const [localCustomSpecies, setLocalCustomSpecies] = useState<
 		PetSpeciesOption[]
@@ -94,31 +96,38 @@ export function usePetSpeciesBreed() {
 	const isDog = values.speciesId === 1;
 	const isCat = values.speciesId === 2;
 
-	const selectedBreed = breedsForSpecies.find(
-		(breed) => breed.id === values.breedId,
+	const selectedBreed =
+		values.breedId !== null
+			? breedsForSpecies.find((breed) => breed.id === values.breedId)
+			: undefined;
+	const hasSelectedBreed = Boolean(
+		selectedBreed || values.customBreedName.trim(),
 	);
 	const currentBreedLabel =
-		selectedBreed?.breedName || values.customBreedName || "เลือกหรือค้นหาสายพันธุ์";
+		selectedBreed?.breedName ||
+		values.customBreedName.trim() ||
+		"เลือกหรือค้นหาสายพันธุ์ (ไม่บังคับ)";
+
+	const handleColorChange = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) => {
+			setFieldValue("color", event.target.value);
+		},
+		[setFieldValue],
+	);
 
 	const handleSelectSpecies = useCallback(
-		(speciesId: number, fallbackBreedId?: number) => {
-			const relevantBreeds = [
-				...INITIAL_BREED_SEEDS.filter((breed) => breed.speciesId === speciesId),
-				...localCustomBreeds.filter((breed) => breed.speciesId === speciesId),
-			];
-			const defaultBreed =
-				fallbackBreedId ??
-				relevantBreeds[0]?.id ??
-				(speciesId === 1 ? 101 : speciesId === 2 ? 201 : 301);
-
+		(speciesId: number) => {
 			setMultipleFields({
 				speciesId,
-				breedId: defaultBreed,
+				breedId: null,
 				customBreedName: "",
 			});
+			setBreedSearchQuery("");
+			setIsAddingCustomBreedInline(false);
+			setNewCustomBreedInput("");
 			setIsExoticPopoverOpen(false);
 		},
-		[localCustomBreeds, setMultipleFields],
+		[setMultipleFields],
 	);
 
 	const handleEnterExoticMode = useCallback(() => {
@@ -147,6 +156,20 @@ export function usePetSpeciesBreed() {
 		},
 		[breedsForSpecies, setMultipleFields],
 	);
+
+	const handleClearBreed = useCallback(() => {
+		setMultipleFields({
+			breedId: null,
+			customBreedName: "",
+		});
+		setBreedSearchQuery("");
+		setIsAddingCustomBreedInline(false);
+		setNewCustomBreedInput("");
+		setIsBreedPopoverOpen(false);
+		requestAnimationFrame(() => {
+			breedTriggerRef.current?.focus();
+		});
+	}, [setMultipleFields]);
 
 	const handleCreateCustomBreed = useCallback(
 		(name: string) => {
@@ -179,7 +202,6 @@ export function usePetSpeciesBreed() {
 		if (!trimmed) return;
 
 		const newSpeciesId = Date.now();
-		const defaultCustomBreedId = newSpeciesId + 1;
 		const newSpeciesItem: PetSpeciesOption = {
 			id: newSpeciesId,
 			code: trimmed.toUpperCase().replace(/\s+/g, "_"),
@@ -187,16 +209,9 @@ export function usePetSpeciesBreed() {
 			nameTh: trimmed,
 			group: "OTHER",
 		};
-		const defaultBreedItem: PetBreedOption = {
-			id: defaultCustomBreedId,
-			speciesId: newSpeciesId,
-			breedName: "ไม่ระบุ / พันธุ์ผสม",
-			isCustom: true,
-		};
 
 		setLocalCustomSpecies((prev) => [...prev, newSpeciesItem]);
-		setLocalCustomBreeds((prev) => [...prev, defaultBreedItem]);
-		handleSelectSpecies(newSpeciesId, defaultCustomBreedId);
+		handleSelectSpecies(newSpeciesId);
 		setIsAddingNewSpeciesInline(false);
 		setNewSpeciesName("");
 		setExoticSearchQuery("");
@@ -305,6 +320,9 @@ export function usePetSpeciesBreed() {
 	);
 
 	return {
+		color: values.color,
+		colorError,
+		handleColorChange,
 		speciesId: values.speciesId,
 		selectedSpecies,
 		isDog,
@@ -316,10 +334,10 @@ export function usePetSpeciesBreed() {
 		filteredExoticSpecies,
 		isAddingNewSpeciesInline,
 		newSpeciesName,
-		speciesError: stepErrors.speciesId,
 		breedId: values.breedId,
+		breedTriggerRef,
+		hasSelectedBreed,
 		currentBreedLabel,
-		breedsForSpecies,
 		filteredBreeds,
 		isBreedPopoverOpen,
 		setIsBreedPopoverOpen,
@@ -327,11 +345,11 @@ export function usePetSpeciesBreed() {
 		isAddingCustomBreedInline,
 		newCustomBreedInput,
 		isQuickAddCustomBreedVisible,
-		breedError: stepErrors.breedId,
 		handleSelectSpecies,
 		handleEnterExoticMode,
 		handleLeaveExoticMode,
 		handleSelectBreed,
+		handleClearBreed,
 		handleCreateCustomBreed,
 		handleCreateCustomSpecies,
 		handleStartAddNewSpecies,

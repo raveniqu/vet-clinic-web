@@ -1,7 +1,7 @@
 import type { ChangeEvent } from "react";
 import { useCallback } from "react";
 import {
-	useFormErrors,
+	useFormFieldError,
 	useFormValues,
 } from "#/client/shared/hooks/use-wizard-form";
 import { usePetFormContext } from "../contexts/pet-form.context";
@@ -13,16 +13,11 @@ const PET_CAUTION_KEYS = [
 	"allergies",
 	"medicalNotes",
 ] as const;
-const PET_CAUTION_ERROR_KEYS = [
-	"microchipNumber",
-	"allergies",
-	"medicalNotes",
-] as const;
 
 export function usePetCautionForm() {
 	const { form, isEdit, setFieldValue } = usePetFormContext();
 	const values = useFormValues(form, PET_CAUTION_KEYS);
-	const stepErrors = useFormErrors(form, PET_CAUTION_ERROR_KEYS);
+	const microchipNumberError = useFormFieldError(form, "microchipNumber");
 
 	const handleMicrochipChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
@@ -59,15 +54,13 @@ export function usePetCautionForm() {
 	return {
 		isEdit,
 		microchipNumber: values.microchipNumber,
-		microchipNumberError: stepErrors.microchipNumber,
+		microchipNumberError,
 		handleMicrochipChange,
 		temperament: values.temperament,
 		handleTemperamentChange,
 		allergies: values.allergies,
-		allergiesError: stepErrors.allergies,
 		handleAllergiesChange,
 		medicalNotes: values.medicalNotes,
-		medicalNotesError: stepErrors.medicalNotes,
 		handleMedicalNotesChange,
 	};
 }

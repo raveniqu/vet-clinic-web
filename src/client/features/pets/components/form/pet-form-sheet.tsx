@@ -18,12 +18,12 @@ import {
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 import { PetFormActions } from "./pet-form-actions";
 import { PetStepCaution } from "./pet-step-caution";
-import { PetStepIdentity } from "./pet-step-identity";
+import { PetStepIdentityPhysical } from "./pet-step-identity-physical";
 import { PetStepIndicator } from "./pet-step-indicator";
-import { PetStepPhysical } from "./pet-step-physical";
 
 export function PetFormSheet() {
 	const {
+		formRef,
 		isOpen,
 		setIsOpen,
 		isEdit,
@@ -38,7 +38,12 @@ export function PetFormSheet() {
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
 			<AppSheetContent className="flex h-full w-full! gap-0 bg-secondary">
-				<form className="contents" noValidate onSubmit={handleFormSubmit}>
+				<form
+					ref={formRef}
+					className="contents"
+					noValidate
+					onSubmit={handleFormSubmit}
+				>
 					<SheetHeader className="pt-6 pb-3 text-left">
 						<div className="flex flex-wrap items-center gap-2">
 							<SheetTitle className="text-base sm:text-lg">
@@ -52,8 +57,8 @@ export function PetFormSheet() {
 						</div>
 						<SheetDescription className="text-xs">
 							{isEdit
-								? "อัปเดตประวัติสัตว์เลี้ยง ข้อมูลทางกายภาพ และนิสัยการจับบังคับ"
-								: "สร้างประวัติสัตว์เลี้ยง เชื่อมโยงเจ้าของหลัก และบันทึกข้อมูลสุขภาพเบื้องต้น"}
+								? "อัปเดตประวัติสัตว์เลี้ยง ลักษณะทางกายภาพ และนิสัยการจับบังคับ"
+								: "สร้างประวัติสัตว์เลี้ยง เชื่อมโยงเจ้าของหลัก และบันทึกข้อมูลเบื้องต้น"}
 						</SheetDescription>
 					</SheetHeader>
 
@@ -88,9 +93,8 @@ export function PetFormSheet() {
 							</Alert>
 						) : (
 							<>
-								{currentStep === 1 ? <PetStepIdentity /> : null}
-								{currentStep === 2 ? <PetStepPhysical /> : null}
-								{currentStep === 3 ? <PetStepCaution /> : null}
+								{currentStep === 1 ? <PetStepIdentityPhysical /> : null}
+								{currentStep === 2 ? <PetStepCaution /> : null}
 							</>
 						)}
 					</div>
