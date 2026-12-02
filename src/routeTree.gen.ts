@@ -13,10 +13,31 @@ import { Route as PrivateRouteRouteImport } from './routes/_private/route'
 import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as PrivateIndexRouteImport } from './routes/_private/index'
 import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
+import { Route as PrivateAppointmentsIndexRouteImport } from './routes/_private/appointments/index'
+import { Route as PrivateApprovalsIndexRouteImport } from './routes/_private/approvals/index'
+import { Route as PrivateDiagnosticsIndexRouteImport } from './routes/_private/diagnostics/index'
+import { Route as PrivateDispensingIndexRouteImport } from './routes/_private/dispensing/index'
+import { Route as PrivateEncountersIndexRouteImport } from './routes/_private/encounters/index'
+import { Route as PrivateEstimatesIndexRouteImport } from './routes/_private/estimates/index'
 import { Route as PrivateOwnersIndexRouteImport } from './routes/_private/owners/index'
 import { Route as PrivateOwnersOwnerIdRouteImport } from './routes/_private/owners/$ownerId'
 import { Route as PrivatePetsIndexRouteImport } from './routes/_private/pets/index'
 import { Route as PrivatePetsPetIdRouteImport } from './routes/_private/pets/$petId'
+import { Route as PrivatePosIndexRouteImport } from './routes/_private/pos/index'
+import { Route as PrivateQueueIndexRouteImport } from './routes/_private/queue/index'
+import { Route as PrivateReportsIndexRouteImport } from './routes/_private/reports/index'
+import { Route as PrivateSettingsIndexRouteImport } from './routes/_private/settings/index'
+import { Route as PrivateSurgeriesIndexRouteImport } from './routes/_private/surgeries/index'
+import { Route as PrivateBillingDailyClosingIndexRouteImport } from './routes/_private/billing/daily-closing/index'
+import { Route as PrivateBillingInvoicesIndexRouteImport } from './routes/_private/billing/invoices/index'
+import { Route as PrivateBillingRefundsIndexRouteImport } from './routes/_private/billing/refunds/index'
+import { Route as PrivateInventoryProductsIndexRouteImport } from './routes/_private/inventory/products/index'
+import { Route as PrivateInventoryPurchasingIndexRouteImport } from './routes/_private/inventory/purchasing/index'
+import { Route as PrivateInventoryStockControlIndexRouteImport } from './routes/_private/inventory/stock-control/index'
+import { Route as PrivateInventorySuppliersIndexRouteImport } from './routes/_private/inventory/suppliers/index'
+import { Route as PrivateStaffEmployeesIndexRouteImport } from './routes/_private/staff/employees/index'
+import { Route as PrivateStaffLeavesIndexRouteImport } from './routes/_private/staff/leaves/index'
+import { Route as PrivateStaffSchedulesIndexRouteImport } from './routes/_private/staff/schedules/index'
 
 const PrivateRouteRoute = PrivateRouteRouteImport.update({
   id: '/_private',
@@ -35,6 +56,37 @@ const PublicSignInRoute = PublicSignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => PublicRouteRoute,
+} as any)
+const PrivateAppointmentsIndexRoute =
+  PrivateAppointmentsIndexRouteImport.update({
+    id: '/appointments/',
+    path: '/appointments/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateApprovalsIndexRoute = PrivateApprovalsIndexRouteImport.update({
+  id: '/approvals/',
+  path: '/approvals/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateDiagnosticsIndexRoute = PrivateDiagnosticsIndexRouteImport.update({
+  id: '/diagnostics/',
+  path: '/diagnostics/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateDispensingIndexRoute = PrivateDispensingIndexRouteImport.update({
+  id: '/dispensing/',
+  path: '/dispensing/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateEncountersIndexRoute = PrivateEncountersIndexRouteImport.update({
+  id: '/encounters/',
+  path: '/encounters/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateEstimatesIndexRoute = PrivateEstimatesIndexRouteImport.update({
+  id: '/estimates/',
+  path: '/estimates/',
+  getParentRoute: () => PrivateRouteRoute,
 } as any)
 const PrivateOwnersIndexRoute = PrivateOwnersIndexRouteImport.update({
   id: '/owners/',
@@ -56,22 +108,148 @@ const PrivatePetsPetIdRoute = PrivatePetsPetIdRouteImport.update({
   path: '/pets/$petId',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
+const PrivatePosIndexRoute = PrivatePosIndexRouteImport.update({
+  id: '/pos/',
+  path: '/pos/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateQueueIndexRoute = PrivateQueueIndexRouteImport.update({
+  id: '/queue/',
+  path: '/queue/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateReportsIndexRoute = PrivateReportsIndexRouteImport.update({
+  id: '/reports/',
+  path: '/reports/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateSettingsIndexRoute = PrivateSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateSurgeriesIndexRoute = PrivateSurgeriesIndexRouteImport.update({
+  id: '/surgeries/',
+  path: '/surgeries/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateBillingDailyClosingIndexRoute =
+  PrivateBillingDailyClosingIndexRouteImport.update({
+    id: '/billing/daily-closing/',
+    path: '/billing/daily-closing/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateBillingInvoicesIndexRoute =
+  PrivateBillingInvoicesIndexRouteImport.update({
+    id: '/billing/invoices/',
+    path: '/billing/invoices/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateBillingRefundsIndexRoute =
+  PrivateBillingRefundsIndexRouteImport.update({
+    id: '/billing/refunds/',
+    path: '/billing/refunds/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateInventoryProductsIndexRoute =
+  PrivateInventoryProductsIndexRouteImport.update({
+    id: '/inventory/products/',
+    path: '/inventory/products/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateInventoryPurchasingIndexRoute =
+  PrivateInventoryPurchasingIndexRouteImport.update({
+    id: '/inventory/purchasing/',
+    path: '/inventory/purchasing/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateInventoryStockControlIndexRoute =
+  PrivateInventoryStockControlIndexRouteImport.update({
+    id: '/inventory/stock-control/',
+    path: '/inventory/stock-control/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateInventorySuppliersIndexRoute =
+  PrivateInventorySuppliersIndexRouteImport.update({
+    id: '/inventory/suppliers/',
+    path: '/inventory/suppliers/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateStaffEmployeesIndexRoute =
+  PrivateStaffEmployeesIndexRouteImport.update({
+    id: '/staff/employees/',
+    path: '/staff/employees/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
+const PrivateStaffLeavesIndexRoute = PrivateStaffLeavesIndexRouteImport.update({
+  id: '/staff/leaves/',
+  path: '/staff/leaves/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateStaffSchedulesIndexRoute =
+  PrivateStaffSchedulesIndexRouteImport.update({
+    id: '/staff/schedules/',
+    path: '/staff/schedules/',
+    getParentRoute: () => PrivateRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PrivateIndexRoute
   '/sign-in': typeof PublicSignInRoute
   '/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/pets/$petId': typeof PrivatePetsPetIdRoute
+  '/appointments/': typeof PrivateAppointmentsIndexRoute
+  '/approvals/': typeof PrivateApprovalsIndexRoute
+  '/diagnostics/': typeof PrivateDiagnosticsIndexRoute
+  '/dispensing/': typeof PrivateDispensingIndexRoute
+  '/encounters/': typeof PrivateEncountersIndexRoute
+  '/estimates/': typeof PrivateEstimatesIndexRoute
   '/owners/': typeof PrivateOwnersIndexRoute
   '/pets/': typeof PrivatePetsIndexRoute
+  '/pos/': typeof PrivatePosIndexRoute
+  '/queue/': typeof PrivateQueueIndexRoute
+  '/reports/': typeof PrivateReportsIndexRoute
+  '/settings/': typeof PrivateSettingsIndexRoute
+  '/surgeries/': typeof PrivateSurgeriesIndexRoute
+  '/billing/daily-closing/': typeof PrivateBillingDailyClosingIndexRoute
+  '/billing/invoices/': typeof PrivateBillingInvoicesIndexRoute
+  '/billing/refunds/': typeof PrivateBillingRefundsIndexRoute
+  '/inventory/products/': typeof PrivateInventoryProductsIndexRoute
+  '/inventory/purchasing/': typeof PrivateInventoryPurchasingIndexRoute
+  '/inventory/stock-control/': typeof PrivateInventoryStockControlIndexRoute
+  '/inventory/suppliers/': typeof PrivateInventorySuppliersIndexRoute
+  '/staff/employees/': typeof PrivateStaffEmployeesIndexRoute
+  '/staff/leaves/': typeof PrivateStaffLeavesIndexRoute
+  '/staff/schedules/': typeof PrivateStaffSchedulesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PrivateIndexRoute
   '/sign-in': typeof PublicSignInRoute
   '/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/pets/$petId': typeof PrivatePetsPetIdRoute
+  '/appointments': typeof PrivateAppointmentsIndexRoute
+  '/approvals': typeof PrivateApprovalsIndexRoute
+  '/diagnostics': typeof PrivateDiagnosticsIndexRoute
+  '/dispensing': typeof PrivateDispensingIndexRoute
+  '/encounters': typeof PrivateEncountersIndexRoute
+  '/estimates': typeof PrivateEstimatesIndexRoute
   '/owners': typeof PrivateOwnersIndexRoute
   '/pets': typeof PrivatePetsIndexRoute
+  '/pos': typeof PrivatePosIndexRoute
+  '/queue': typeof PrivateQueueIndexRoute
+  '/reports': typeof PrivateReportsIndexRoute
+  '/settings': typeof PrivateSettingsIndexRoute
+  '/surgeries': typeof PrivateSurgeriesIndexRoute
+  '/billing/daily-closing': typeof PrivateBillingDailyClosingIndexRoute
+  '/billing/invoices': typeof PrivateBillingInvoicesIndexRoute
+  '/billing/refunds': typeof PrivateBillingRefundsIndexRoute
+  '/inventory/products': typeof PrivateInventoryProductsIndexRoute
+  '/inventory/purchasing': typeof PrivateInventoryPurchasingIndexRoute
+  '/inventory/stock-control': typeof PrivateInventoryStockControlIndexRoute
+  '/inventory/suppliers': typeof PrivateInventorySuppliersIndexRoute
+  '/staff/employees': typeof PrivateStaffEmployeesIndexRoute
+  '/staff/leaves': typeof PrivateStaffLeavesIndexRoute
+  '/staff/schedules': typeof PrivateStaffSchedulesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -81,8 +259,29 @@ export interface FileRoutesById {
   '/_private/': typeof PrivateIndexRoute
   '/_private/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/_private/pets/$petId': typeof PrivatePetsPetIdRoute
+  '/_private/appointments/': typeof PrivateAppointmentsIndexRoute
+  '/_private/approvals/': typeof PrivateApprovalsIndexRoute
+  '/_private/diagnostics/': typeof PrivateDiagnosticsIndexRoute
+  '/_private/dispensing/': typeof PrivateDispensingIndexRoute
+  '/_private/encounters/': typeof PrivateEncountersIndexRoute
+  '/_private/estimates/': typeof PrivateEstimatesIndexRoute
   '/_private/owners/': typeof PrivateOwnersIndexRoute
   '/_private/pets/': typeof PrivatePetsIndexRoute
+  '/_private/pos/': typeof PrivatePosIndexRoute
+  '/_private/queue/': typeof PrivateQueueIndexRoute
+  '/_private/reports/': typeof PrivateReportsIndexRoute
+  '/_private/settings/': typeof PrivateSettingsIndexRoute
+  '/_private/surgeries/': typeof PrivateSurgeriesIndexRoute
+  '/_private/billing/daily-closing/': typeof PrivateBillingDailyClosingIndexRoute
+  '/_private/billing/invoices/': typeof PrivateBillingInvoicesIndexRoute
+  '/_private/billing/refunds/': typeof PrivateBillingRefundsIndexRoute
+  '/_private/inventory/products/': typeof PrivateInventoryProductsIndexRoute
+  '/_private/inventory/purchasing/': typeof PrivateInventoryPurchasingIndexRoute
+  '/_private/inventory/stock-control/': typeof PrivateInventoryStockControlIndexRoute
+  '/_private/inventory/suppliers/': typeof PrivateInventorySuppliersIndexRoute
+  '/_private/staff/employees/': typeof PrivateStaffEmployeesIndexRoute
+  '/_private/staff/leaves/': typeof PrivateStaffLeavesIndexRoute
+  '/_private/staff/schedules/': typeof PrivateStaffSchedulesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,11 +290,58 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/owners/$ownerId'
     | '/pets/$petId'
+    | '/appointments/'
+    | '/approvals/'
+    | '/diagnostics/'
+    | '/dispensing/'
+    | '/encounters/'
+    | '/estimates/'
     | '/owners/'
     | '/pets/'
+    | '/pos/'
+    | '/queue/'
+    | '/reports/'
+    | '/settings/'
+    | '/surgeries/'
+    | '/billing/daily-closing/'
+    | '/billing/invoices/'
+    | '/billing/refunds/'
+    | '/inventory/products/'
+    | '/inventory/purchasing/'
+    | '/inventory/stock-control/'
+    | '/inventory/suppliers/'
+    | '/staff/employees/'
+    | '/staff/leaves/'
+    | '/staff/schedules/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/sign-in' | '/owners/$ownerId' | '/pets/$petId' | '/owners' | '/pets'
+    | '/'
+    | '/sign-in'
+    | '/owners/$ownerId'
+    | '/pets/$petId'
+    | '/appointments'
+    | '/approvals'
+    | '/diagnostics'
+    | '/dispensing'
+    | '/encounters'
+    | '/estimates'
+    | '/owners'
+    | '/pets'
+    | '/pos'
+    | '/queue'
+    | '/reports'
+    | '/settings'
+    | '/surgeries'
+    | '/billing/daily-closing'
+    | '/billing/invoices'
+    | '/billing/refunds'
+    | '/inventory/products'
+    | '/inventory/purchasing'
+    | '/inventory/stock-control'
+    | '/inventory/suppliers'
+    | '/staff/employees'
+    | '/staff/leaves'
+    | '/staff/schedules'
   id:
     | '__root__'
     | '/_private'
@@ -104,8 +350,29 @@ export interface FileRouteTypes {
     | '/_private/'
     | '/_private/owners/$ownerId'
     | '/_private/pets/$petId'
+    | '/_private/appointments/'
+    | '/_private/approvals/'
+    | '/_private/diagnostics/'
+    | '/_private/dispensing/'
+    | '/_private/encounters/'
+    | '/_private/estimates/'
     | '/_private/owners/'
     | '/_private/pets/'
+    | '/_private/pos/'
+    | '/_private/queue/'
+    | '/_private/reports/'
+    | '/_private/settings/'
+    | '/_private/surgeries/'
+    | '/_private/billing/daily-closing/'
+    | '/_private/billing/invoices/'
+    | '/_private/billing/refunds/'
+    | '/_private/inventory/products/'
+    | '/_private/inventory/purchasing/'
+    | '/_private/inventory/stock-control/'
+    | '/_private/inventory/suppliers/'
+    | '/_private/staff/employees/'
+    | '/_private/staff/leaves/'
+    | '/_private/staff/schedules/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -143,6 +410,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicSignInRouteImport
       parentRoute: typeof PublicRouteRoute
     }
+    '/_private/appointments/': {
+      id: '/_private/appointments/'
+      path: '/appointments'
+      fullPath: '/appointments/'
+      preLoaderRoute: typeof PrivateAppointmentsIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/approvals/': {
+      id: '/_private/approvals/'
+      path: '/approvals'
+      fullPath: '/approvals/'
+      preLoaderRoute: typeof PrivateApprovalsIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/diagnostics/': {
+      id: '/_private/diagnostics/'
+      path: '/diagnostics'
+      fullPath: '/diagnostics/'
+      preLoaderRoute: typeof PrivateDiagnosticsIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/dispensing/': {
+      id: '/_private/dispensing/'
+      path: '/dispensing'
+      fullPath: '/dispensing/'
+      preLoaderRoute: typeof PrivateDispensingIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/encounters/': {
+      id: '/_private/encounters/'
+      path: '/encounters'
+      fullPath: '/encounters/'
+      preLoaderRoute: typeof PrivateEncountersIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/estimates/': {
+      id: '/_private/estimates/'
+      path: '/estimates'
+      fullPath: '/estimates/'
+      preLoaderRoute: typeof PrivateEstimatesIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
     '/_private/owners/': {
       id: '/_private/owners/'
       path: '/owners'
@@ -171,6 +480,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivatePetsPetIdRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
+    '/_private/pos/': {
+      id: '/_private/pos/'
+      path: '/pos'
+      fullPath: '/pos/'
+      preLoaderRoute: typeof PrivatePosIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/queue/': {
+      id: '/_private/queue/'
+      path: '/queue'
+      fullPath: '/queue/'
+      preLoaderRoute: typeof PrivateQueueIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/reports/': {
+      id: '/_private/reports/'
+      path: '/reports'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof PrivateReportsIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/settings/': {
+      id: '/_private/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof PrivateSettingsIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/surgeries/': {
+      id: '/_private/surgeries/'
+      path: '/surgeries'
+      fullPath: '/surgeries/'
+      preLoaderRoute: typeof PrivateSurgeriesIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/billing/daily-closing/': {
+      id: '/_private/billing/daily-closing/'
+      path: '/billing/daily-closing'
+      fullPath: '/billing/daily-closing/'
+      preLoaderRoute: typeof PrivateBillingDailyClosingIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/billing/invoices/': {
+      id: '/_private/billing/invoices/'
+      path: '/billing/invoices'
+      fullPath: '/billing/invoices/'
+      preLoaderRoute: typeof PrivateBillingInvoicesIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/billing/refunds/': {
+      id: '/_private/billing/refunds/'
+      path: '/billing/refunds'
+      fullPath: '/billing/refunds/'
+      preLoaderRoute: typeof PrivateBillingRefundsIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/inventory/products/': {
+      id: '/_private/inventory/products/'
+      path: '/inventory/products'
+      fullPath: '/inventory/products/'
+      preLoaderRoute: typeof PrivateInventoryProductsIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/inventory/purchasing/': {
+      id: '/_private/inventory/purchasing/'
+      path: '/inventory/purchasing'
+      fullPath: '/inventory/purchasing/'
+      preLoaderRoute: typeof PrivateInventoryPurchasingIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/inventory/stock-control/': {
+      id: '/_private/inventory/stock-control/'
+      path: '/inventory/stock-control'
+      fullPath: '/inventory/stock-control/'
+      preLoaderRoute: typeof PrivateInventoryStockControlIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/inventory/suppliers/': {
+      id: '/_private/inventory/suppliers/'
+      path: '/inventory/suppliers'
+      fullPath: '/inventory/suppliers/'
+      preLoaderRoute: typeof PrivateInventorySuppliersIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/staff/employees/': {
+      id: '/_private/staff/employees/'
+      path: '/staff/employees'
+      fullPath: '/staff/employees/'
+      preLoaderRoute: typeof PrivateStaffEmployeesIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/staff/leaves/': {
+      id: '/_private/staff/leaves/'
+      path: '/staff/leaves'
+      fullPath: '/staff/leaves/'
+      preLoaderRoute: typeof PrivateStaffLeavesIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/staff/schedules/': {
+      id: '/_private/staff/schedules/'
+      path: '/staff/schedules'
+      fullPath: '/staff/schedules/'
+      preLoaderRoute: typeof PrivateStaffSchedulesIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
   }
 }
 
@@ -178,16 +592,59 @@ interface PrivateRouteRouteChildren {
   PrivateIndexRoute: typeof PrivateIndexRoute
   PrivateOwnersOwnerIdRoute: typeof PrivateOwnersOwnerIdRoute
   PrivatePetsPetIdRoute: typeof PrivatePetsPetIdRoute
+  PrivateAppointmentsIndexRoute: typeof PrivateAppointmentsIndexRoute
+  PrivateApprovalsIndexRoute: typeof PrivateApprovalsIndexRoute
+  PrivateDiagnosticsIndexRoute: typeof PrivateDiagnosticsIndexRoute
+  PrivateDispensingIndexRoute: typeof PrivateDispensingIndexRoute
+  PrivateEncountersIndexRoute: typeof PrivateEncountersIndexRoute
+  PrivateEstimatesIndexRoute: typeof PrivateEstimatesIndexRoute
   PrivateOwnersIndexRoute: typeof PrivateOwnersIndexRoute
   PrivatePetsIndexRoute: typeof PrivatePetsIndexRoute
+  PrivatePosIndexRoute: typeof PrivatePosIndexRoute
+  PrivateQueueIndexRoute: typeof PrivateQueueIndexRoute
+  PrivateReportsIndexRoute: typeof PrivateReportsIndexRoute
+  PrivateSettingsIndexRoute: typeof PrivateSettingsIndexRoute
+  PrivateSurgeriesIndexRoute: typeof PrivateSurgeriesIndexRoute
+  PrivateBillingDailyClosingIndexRoute: typeof PrivateBillingDailyClosingIndexRoute
+  PrivateBillingInvoicesIndexRoute: typeof PrivateBillingInvoicesIndexRoute
+  PrivateBillingRefundsIndexRoute: typeof PrivateBillingRefundsIndexRoute
+  PrivateInventoryProductsIndexRoute: typeof PrivateInventoryProductsIndexRoute
+  PrivateInventoryPurchasingIndexRoute: typeof PrivateInventoryPurchasingIndexRoute
+  PrivateInventoryStockControlIndexRoute: typeof PrivateInventoryStockControlIndexRoute
+  PrivateInventorySuppliersIndexRoute: typeof PrivateInventorySuppliersIndexRoute
+  PrivateStaffEmployeesIndexRoute: typeof PrivateStaffEmployeesIndexRoute
+  PrivateStaffLeavesIndexRoute: typeof PrivateStaffLeavesIndexRoute
+  PrivateStaffSchedulesIndexRoute: typeof PrivateStaffSchedulesIndexRoute
 }
 
 const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateIndexRoute: PrivateIndexRoute,
   PrivateOwnersOwnerIdRoute: PrivateOwnersOwnerIdRoute,
   PrivatePetsPetIdRoute: PrivatePetsPetIdRoute,
+  PrivateAppointmentsIndexRoute: PrivateAppointmentsIndexRoute,
+  PrivateApprovalsIndexRoute: PrivateApprovalsIndexRoute,
+  PrivateDiagnosticsIndexRoute: PrivateDiagnosticsIndexRoute,
+  PrivateDispensingIndexRoute: PrivateDispensingIndexRoute,
+  PrivateEncountersIndexRoute: PrivateEncountersIndexRoute,
+  PrivateEstimatesIndexRoute: PrivateEstimatesIndexRoute,
   PrivateOwnersIndexRoute: PrivateOwnersIndexRoute,
   PrivatePetsIndexRoute: PrivatePetsIndexRoute,
+  PrivatePosIndexRoute: PrivatePosIndexRoute,
+  PrivateQueueIndexRoute: PrivateQueueIndexRoute,
+  PrivateReportsIndexRoute: PrivateReportsIndexRoute,
+  PrivateSettingsIndexRoute: PrivateSettingsIndexRoute,
+  PrivateSurgeriesIndexRoute: PrivateSurgeriesIndexRoute,
+  PrivateBillingDailyClosingIndexRoute: PrivateBillingDailyClosingIndexRoute,
+  PrivateBillingInvoicesIndexRoute: PrivateBillingInvoicesIndexRoute,
+  PrivateBillingRefundsIndexRoute: PrivateBillingRefundsIndexRoute,
+  PrivateInventoryProductsIndexRoute: PrivateInventoryProductsIndexRoute,
+  PrivateInventoryPurchasingIndexRoute: PrivateInventoryPurchasingIndexRoute,
+  PrivateInventoryStockControlIndexRoute:
+    PrivateInventoryStockControlIndexRoute,
+  PrivateInventorySuppliersIndexRoute: PrivateInventorySuppliersIndexRoute,
+  PrivateStaffEmployeesIndexRoute: PrivateStaffEmployeesIndexRoute,
+  PrivateStaffLeavesIndexRoute: PrivateStaffLeavesIndexRoute,
+  PrivateStaffSchedulesIndexRoute: PrivateStaffSchedulesIndexRoute,
 }
 
 const PrivateRouteRouteWithChildren = PrivateRouteRoute._addFileChildren(

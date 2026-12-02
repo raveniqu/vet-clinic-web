@@ -1,6 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { createQueryClient } from "#/client/caches/global";
+import type { UnderDevelopmentRouteMeta } from "#/client/core/models/under-development-route.model";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -25,5 +26,9 @@ export function getRouter() {
 declare module "@tanstack/react-router" {
 	interface Register {
 		router: ReturnType<typeof getRouter>;
+	}
+
+	interface StaticDataRouteOption {
+		underDevelopment?: UnderDevelopmentRouteMeta;
 	}
 }
