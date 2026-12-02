@@ -52,14 +52,14 @@ export function AppQuickFilters<TKey extends string>({
 	const labelClassName = LABEL_VISIBILITY_CLASS[labelVisibility];
 
 	return (
-		<div className="flex w-full flex-wrap justify-center gap-4 md:justify-start">
+		<div className="flex w-full flex-wrap justify-start gap-3">
 			<ToggleGroup
 				multiple
 				size="sm"
 				value={quickFilters}
 				onValueChange={onQuickFiltersChange}
 				aria-label={ariaLabel}
-				className="flex gap-4"
+				className="flex flex-wrap justify-start gap-2 sm:gap-3"
 			>
 				{filterOptions.map((item) => {
 					const meta = iconMeta?.[item.key];
