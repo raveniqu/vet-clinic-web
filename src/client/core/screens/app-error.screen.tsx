@@ -1,11 +1,14 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { ErrorComponent } from "@tanstack/react-router";
+import { AppDashboardRoot } from "#/client/shared/components/app-dashboard";
+import { AppErrorView } from "../components/app-error-view";
+import { AppErrorProvider } from "../contexts/app-error.context";
 
-export function AppErrorScreen({ error }: ErrorComponentProps) {
+export function AppErrorScreen({ error, reset }: ErrorComponentProps) {
 	return (
-		<div className="rounded border border-red-500 p-4">
-			<h2>Something went wrong!</h2>
-			<ErrorComponent error={error} />
-		</div>
+		<AppErrorProvider error={error} reset={reset}>
+			<AppDashboardRoot className="mx-auto max-w-3xl justify-center">
+				<AppErrorView />
+			</AppDashboardRoot>
+		</AppErrorProvider>
 	);
 }
