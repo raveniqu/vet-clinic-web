@@ -7,6 +7,7 @@ import {
 	getOwnerDisplayName,
 	getOwnerInitials,
 	OWNER_TYPE_LABEL_MAP,
+	selectLatestOwners,
 } from "../models/owners-table.model";
 
 const RECENT_DAYS_WINDOW = 6;
@@ -42,7 +43,7 @@ export function useOwnersNewCustomers() {
 
 	const recentNewOwners = useMemo<readonly NewCustomerPreviewItem[]>(() => {
 		const items = query.data?.data ?? [];
-		return items.map((owner) => ({
+		return selectLatestOwners(items, RECENT_PREVIEW_LIMIT).map((owner) => ({
 			ownerId: owner.ownerId,
 			ownerCode: owner.ownerCode,
 			displayName: getOwnerDisplayName(owner),
