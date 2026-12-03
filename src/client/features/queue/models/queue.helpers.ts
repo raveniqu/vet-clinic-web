@@ -206,11 +206,16 @@ export function getSpeciesDefaultLabel(group: PetSpeciesGroup): string {
 	}
 }
 
-export function formatThaiTimeLabel(isoDateTime: string | null): string {
+export function formatThaiShortTime(isoDateTime: string | null): string {
 	if (!isoDateTime) return "—";
 	const parsed = new Date(isoDateTime);
 	if (Number.isNaN(parsed.getTime())) return "—";
-	return `${THAI_TIME_FORMATTER.format(parsed)} น.`;
+	return THAI_TIME_FORMATTER.format(parsed);
+}
+
+export function formatThaiTimeLabel(isoDateTime: string | null): string {
+	const formatted = formatThaiShortTime(isoDateTime);
+	return formatted === "—" ? "—" : `${formatted} น.`;
 }
 
 export function formatThaiTimeRange(startIso: string, endIso: string): string {
