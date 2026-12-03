@@ -37,7 +37,7 @@ export function PetFormSheet() {
 
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
-			<AppSheetContent className="flex h-full w-full! gap-0 bg-secondary">
+			<AppSheetContent>
 				<form
 					ref={formRef}
 					className="contents"

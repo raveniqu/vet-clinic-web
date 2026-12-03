@@ -1,5 +1,17 @@
 import { cn } from "cn";
-import { TabsTrigger } from "../shadcn/components/ui/tabs";
+import { TabsList, TabsTrigger } from "../shadcn/components/ui/tabs";
+
+export function AppTabsList({
+	className,
+	...props
+}: React.ComponentProps<typeof TabsList>) {
+	return (
+		<TabsList
+			className={cn("shadow-sm inset-shadow-2xs", className)}
+			{...props}
+		/>
+	);
+}
 
 export function AppTabsTrigger({
 	className,
@@ -8,7 +20,7 @@ export function AppTabsTrigger({
 	return (
 		<TabsTrigger
 			className={cn(
-				"data-active:border-0 data-active:shadow-md/10 data-active:inset-shadow-xs/10",
+				"border-0 data-active:shadow-md/10 data-active:inset-shadow-xs/10",
 				className,
 			)}
 			{...props}

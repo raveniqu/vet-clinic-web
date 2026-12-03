@@ -90,7 +90,7 @@ export function TodayAppointmentCard() {
 	return (
 		<Card
 			size="sm"
-			className="gap-3 rounded-4xl shadow-md ring-0 inset-shadow-xs"
+			className="gap-3 rounded-4xl shadow-sm ring-0 inset-shadow-xs"
 		>
 			<CardHeader className="gap-2 px-4">
 				<div className="flex flex-wrap items-center justify-between gap-2">

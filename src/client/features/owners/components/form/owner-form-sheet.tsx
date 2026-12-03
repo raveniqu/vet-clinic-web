@@ -25,7 +25,7 @@ export function OwnerFormSheet() {
 
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
-			<AppSheetContent className="flex h-full w-full! gap-0 bg-secondary">
+			<AppSheetContent>
 				<form className="contents" noValidate onSubmit={handleFormSubmit}>
 					<SheetHeader className="pt-6 pb-3 text-left">
 						<div className="flex flex-wrap items-center gap-2">
