@@ -88,8 +88,11 @@ export function TodayAppointmentCard() {
 	} = useTodayAppointmentCard();
 
 	return (
-		<Card size="sm" className="gap-3 py-3">
-			<CardHeader className="gap-1.5 px-4">
+		<Card
+			size="sm"
+			className="gap-3 rounded-4xl shadow-md ring-0 inset-shadow-xs"
+		>
+			<CardHeader className="gap-2 px-4">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tabular-nums">
 						<Clock
@@ -108,7 +111,7 @@ export function TodayAppointmentCard() {
 					{renderConfirmationBadge(confirmationStatus, confirmationStatusLabel)}
 				</div>
 
-				<CardTitle className="flex items-center gap-1.5 text-sm">
+				<CardTitle className="flex items-center gap-1.5 text-base">
 					<AppSpeciesIcon
 						code={speciesGroup}
 						className="size-4 shrink-0 text-primary"
@@ -133,7 +136,9 @@ export function TodayAppointmentCard() {
 					<span>ประเภท: {appointmentTypeLabel}</span>
 					<span>ช่องทาง: {bookingChannelLabel}</span>
 				</div>
-				<p className="leading-relaxed text-foreground">{appointmentReason}</p>
+				<p className="text-base leading-relaxed text-foreground">
+					{appointmentReason}
+				</p>
 				<div className="flex items-center gap-1.5 text-muted-foreground">
 					<Stethoscope className="size-3.5 shrink-0" aria-hidden="true" />
 					<span>{vetDisplayName}</span>
@@ -150,18 +155,12 @@ export function TodayAppointmentCard() {
 				<CardFooter className="flex flex-wrap items-center gap-2 px-4 pt-1">
 					{canCheckIn ? (
 						<>
-							<Button
-								type="button"
-								size="sm"
-								className="flex-1"
-								onClick={handleCheckIn}
-							>
+							<Button type="button" className="flex-1" onClick={handleCheckIn}>
 								<UserCheck data-icon="inline-start" aria-hidden="true" />
 								<span>เช็คอินเข้าคิว</span>
 							</Button>
 							<Button
 								type="button"
-								size="sm"
 								variant="outline"
 								onClick={handleMarkNoShow}
 							>
@@ -172,7 +171,6 @@ export function TodayAppointmentCard() {
 					) : linkedQueueNumber ? (
 						<Button
 							type="button"
-							size="sm"
 							variant="outline"
 							className="flex-1"
 							onClick={handleInspectLinkedQueue}

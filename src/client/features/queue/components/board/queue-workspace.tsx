@@ -25,7 +25,7 @@ export function QueueWorkspace() {
 
 	return (
 		<>
-			<AppDashboardRoot className="max-w-full">
+			<AppDashboardRoot className="max-w-full min-w-0">
 				<AppDashboardHeader>
 					<div className="col-start-1 flex flex-wrap items-center gap-3">
 						<AppDashboardTitle className="line-clamp-none">

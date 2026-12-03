@@ -20,8 +20,7 @@ export function PetFormActions() {
 					<Button
 						key="pet-form-prev-step"
 						type="button"
-						variant="outline"
-						size="sm"
+						variant="ghost"
 						onClick={prevStep}
 						disabled={isSubmitting}
 					>
@@ -33,7 +32,6 @@ export function PetFormActions() {
 						key="pet-form-cancel"
 						type="button"
 						variant="ghost"
-						size="sm"
 						onClick={() => setIsOpen(false)}
 						disabled={isSubmitting}
 					>
@@ -50,7 +48,6 @@ export function PetFormActions() {
 								key="pet-form-edit-next"
 								type="button"
 								variant="outline"
-								size="sm"
 								onClick={nextStep}
 								disabled={isSubmitting}
 							>
@@ -61,7 +58,6 @@ export function PetFormActions() {
 						<Button
 							key="pet-form-edit-submit"
 							type="submit"
-							size="sm"
 							disabled={isSubmitting}
 						>
 							{isSubmitting ? (
@@ -86,7 +82,6 @@ export function PetFormActions() {
 							key="pet-form-create-quick-submit"
 							type="button"
 							variant="outline"
-							size="sm"
 							onClick={() => void submitForm()}
 							disabled={isSubmitting}
 						>
@@ -108,7 +103,6 @@ export function PetFormActions() {
 						<Button
 							key="pet-form-create-next"
 							type="button"
-							size="sm"
 							onClick={nextStep}
 							disabled={isSubmitting}
 						>
@@ -120,7 +114,6 @@ export function PetFormActions() {
 					<Button
 						key="pet-form-create-submit"
 						type="submit"
-						size="sm"
 						disabled={isSubmitting}
 					>
 						{isSubmitting ? (

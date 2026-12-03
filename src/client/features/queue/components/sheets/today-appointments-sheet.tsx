@@ -6,6 +6,7 @@ import {
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
 import { AppSheetContent } from "#/client/shared/components/app-sheet";
+import { AppTabsTrigger } from "#/client/shared/components/app-tabs";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -27,11 +28,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "#/client/shared/shadcn/components/ui/sheet";
-import {
-	Tabs,
-	TabsList,
-	TabsTrigger,
-} from "#/client/shared/shadcn/components/ui/tabs";
+import { Tabs, TabsList } from "#/client/shared/shadcn/components/ui/tabs";
 import { TodayAppointmentCard } from "./today-appointment-card";
 
 export function TodayAppointmentsSheet() {
@@ -51,7 +48,7 @@ export function TodayAppointmentsSheet() {
 
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
-			<AppSheetContent className="flex h-full w-full! flex-col gap-0 p-0">
+			<AppSheetContent className="flex flex-col gap-0 p-0">
 				<SheetHeader className="p-6 pb-4 text-left">
 					<SheetTitle className="flex items-center gap-2 text-base sm:text-lg">
 						<CalendarCheck className="size-5 text-primary" aria-hidden="true" />
@@ -95,40 +92,51 @@ export function TodayAppointmentsSheet() {
 
 					<Tabs value={activeTab} onValueChange={handleTabChange}>
 						<TabsList className="w-full">
-							<TabsTrigger value="PENDING_CHECK_IN">
+							<AppTabsTrigger
+								value="PENDING_CHECK_IN"
+								className="data-active:shadow-md/10"
+							>
 								<span>รอเช็คอิน</span>
 								<Badge variant="secondary" className="tabular-nums">
 									{counts.pendingCheckIn}
 								</Badge>
-							</TabsTrigger>
-							<TabsTrigger value="CHECKED_IN">
+							</AppTabsTrigger>
+							<AppTabsTrigger
+								value="CHECKED_IN"
+								className="data-active:shadow-md/10"
+							>
 								<span>เช็คอิน/เสร็จ</span>
 								<Badge variant="secondary" className="tabular-nums">
 									{counts.checkedIn}
 								</Badge>
-							</TabsTrigger>
-							<TabsTrigger value="OTHER">
+							</AppTabsTrigger>
+							<AppTabsTrigger
+								value="OTHER"
+								className="data-active:shadow-md/10"
+							>
 								<span>ไม่มา/อื่น ๆ</span>
 								<Badge variant="secondary" className="tabular-nums">
 									{counts.other}
 								</Badge>
-							</TabsTrigger>
+							</AppTabsTrigger>
 						</TabsList>
 					</Tabs>
 				</div>
 
 				<Separator />
 
-				<div className="flex flex-1 flex-col gap-3 overflow-y-auto p-6">
+				<div className="min-h-0 flex-1 overflow-y-auto p-6">
 					{visibleAppointments.length > 0 ? (
-						visibleAppointments.map((appointment) => (
-							<TodayAppointmentRowProvider
-								key={appointment.appointmentId}
-								appointment={appointment}
-							>
-								<TodayAppointmentCard />
-							</TodayAppointmentRowProvider>
-						))
+						<div className="flex flex-col gap-6">
+							{visibleAppointments.map((appointment) => (
+								<TodayAppointmentRowProvider
+									key={appointment.appointmentId}
+									appointment={appointment}
+								>
+									<TodayAppointmentCard />
+								</TodayAppointmentRowProvider>
+							))}
+						</div>
 					) : (
 						<Empty>
 							<EmptyHeader>

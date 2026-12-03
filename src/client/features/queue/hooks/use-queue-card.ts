@@ -5,7 +5,7 @@ import { useQueueCardContext } from "#/client/features/queue/contexts/queue-card
 import {
 	formatElapsedDuration,
 	formatThaiTimeLabel,
-	getEntryTypeLabel,
+	getElapsedMinutes,
 	getNextPrimaryAction,
 	getPriorityLabel,
 	getQueueStatusLabel,
@@ -13,6 +13,16 @@ import {
 } from "#/client/features/queue/models/queue.helpers";
 import type { QueueStatus } from "#/client/features/queue/models/queue.model";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
+
+const LONG_WAIT_THRESHOLD_MINUTES = 30;
+
+export type QueueCardTone = "emergency" | "urgent" | "muted" | "default";
+export type QueuePriorityBadgeKind = "EMERGENCY" | "URGENT" | null;
+export type QueueStatusSubBadgeKind =
+	| "ON_HOLD"
+	| "SKIPPED"
+	| "CANCELLED"
+	| null;
 
 export function useQueueCard() {
 	const entry = useQueueCardContext();
@@ -42,21 +52,56 @@ export function useQueueCard() {
 		[entry.queueStatus],
 	);
 
-	const timeSummaryLabel = useMemo(() => {
+	const isTerminalStatus =
+		entry.queueStatus === "COMPLETED" || entry.queueStatus === "CANCELLED";
+
+	const cardTone: QueueCardTone = useMemo(() => {
+		if (isTerminalStatus) return "muted";
+		if (entry.priorityLevel === "EMERGENCY") return "emergency";
+		if (entry.priorityLevel === "URGENT") return "urgent";
+		return "default";
+	}, [entry.priorityLevel, isTerminalStatus]);
+
+	const priorityBadgeKind: QueuePriorityBadgeKind =
+		!isTerminalStatus &&
+		(entry.priorityLevel === "EMERGENCY" || entry.priorityLevel === "URGENT")
+			? entry.priorityLevel
+			: null;
+
+	const statusSubBadgeKind: QueueStatusSubBadgeKind =
+		entry.queueStatus === "ON_HOLD" ||
+		entry.queueStatus === "SKIPPED" ||
+		entry.queueStatus === "CANCELLED"
+			? entry.queueStatus
+			: null;
+
+	const timeSummary = useMemo(() => {
 		if (entry.queueStatus === "IN_SERVICE" && entry.serviceStartedAt) {
-			return formatElapsedDuration(
-				entry.serviceStartedAt,
-				simulatedNowIso,
-				"ตรวจมา",
-			);
+			return {
+				label: formatElapsedDuration(
+					entry.serviceStartedAt,
+					simulatedNowIso,
+					"ตรวจมา",
+				),
+				iso: entry.serviceStartedAt,
+			};
 		}
 		if (entry.queueStatus === "COMPLETED" && entry.completedAt) {
-			return `เสร็จ ${formatThaiTimeLabel(entry.completedAt)}`;
+			return {
+				label: `เสร็จ ${formatThaiTimeLabel(entry.completedAt)}`,
+				iso: entry.completedAt,
+			};
 		}
 		if (entry.queueStatus === "CANCELLED") {
-			return `มาถึง ${formatThaiTimeLabel(entry.arrivedAt)}`;
+			return {
+				label: `มาถึง ${formatThaiTimeLabel(entry.arrivedAt)}`,
+				iso: entry.arrivedAt,
+			};
 		}
-		return formatElapsedDuration(entry.arrivedAt, simulatedNowIso, "รอ");
+		return {
+			label: formatElapsedDuration(entry.arrivedAt, simulatedNowIso, "รอ"),
+			iso: entry.arrivedAt,
+		};
 	}, [
 		entry.arrivedAt,
 		entry.completedAt,
@@ -64,6 +109,16 @@ export function useQueueCard() {
 		entry.serviceStartedAt,
 		simulatedNowIso,
 	]);
+
+	const isLongWait = useMemo(() => {
+		if (entry.queueStatus !== "WAITING" && entry.queueStatus !== "CALLED") {
+			return false;
+		}
+		const elapsedMinutes = getElapsedMinutes(entry.arrivedAt, simulatedNowIso);
+		return (
+			elapsedMinutes !== null && elapsedMinutes >= LONG_WAIT_THRESHOLD_MINUTES
+		);
+	}, [entry.arrivedAt, entry.queueStatus, simulatedNowIso]);
 
 	const handlePrimaryAction = useCallback(() => {
 		if (!primaryAction) return;
@@ -109,15 +164,14 @@ export function useQueueCard() {
 	}, [setDragOverLaneId, setDraggedQueueId]);
 
 	return {
-		queueEntryId: entry.queueEntryId,
 		queueNumber: entry.queueNumber,
-		entryType: entry.entryType,
-		entryTypeLabel: getEntryTypeLabel(entry.entryType),
-		appointmentNumber: entry.appointmentNumber,
-		priorityLevel: entry.priorityLevel,
+		cardTone,
+		priorityBadgeKind,
 		priorityLabel: getPriorityLabel(entry.priorityLevel),
-		queueStatus: entry.queueStatus,
+		statusSubBadgeKind,
 		statusLabel: getQueueStatusLabel(entry.queueStatus),
+		isAppointment: entry.entryType === "APPOINTMENT",
+		isInService: entry.queueStatus === "IN_SERVICE",
 		petId: entry.petId,
 		hasKnownPetProfile: entry.petId !== null,
 		petName: entry.petName,
@@ -127,11 +181,16 @@ export function useQueueCard() {
 		visitReason: entry.visitReason,
 		vetDisplayName: getVetDisplayName(entry.veterinarianId),
 		hasUnassignedVet: entry.veterinarianId === null,
-		arrivedTimeLabel: formatThaiTimeLabel(entry.arrivedAt),
-		timeSummaryLabel,
+		hasNotes: Boolean(entry.notes?.trim()),
+		timeSummaryLabel: timeSummary.label,
+		timeReferenceIso: timeSummary.iso,
+		isLongWait,
 		primaryAction,
 		secondaryActions,
+		showFooter: primaryAction !== null,
 		isDragging: draggedQueueId === entry.queueEntryId,
+		detailTriggerAriaLabel: `ดูรายละเอียดคิว ${entry.queueNumber} ${entry.petName} (${entry.speciesName})`,
+		menuTriggerAriaLabel: `เมนูจัดการคิว ${entry.queueNumber}`,
 		handlePrimaryAction,
 		handleSelectTransition,
 		handleOpenDetail,

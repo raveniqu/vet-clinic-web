@@ -19,6 +19,7 @@ import {
 	AppInput,
 	AppInputGroup,
 	AppInputGroupInput,
+	INPUT_GROUP_CLASSNAME,
 } from "#/client/shared/components/app-input-group";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
@@ -34,7 +35,6 @@ import {
 	PopoverHeader,
 	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
-import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
 export function PetWeightAgeField() {
 	const {
@@ -166,7 +166,11 @@ export function PetWeightAgeField() {
 								<ClockFading className="size-3" aria-hidden="true" />
 								<span>ประมาณอายุ</span>
 							</PopoverTrigger>
-							<PopoverContent align="end" side="top" className="w-68 p-3">
+							<PopoverContent
+								align="end"
+								side="top"
+								className="w-68 bg-transparent p-3 backdrop-blur-md"
+							>
 								<PopoverHeader className="flex flex-row items-center justify-between pb-1">
 									<div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
 										<Clock
@@ -185,7 +189,7 @@ export function PetWeightAgeField() {
 								<p className="pb-2 text-[11px] text-muted-foreground">
 									ระบุอายุโดยประมาณของสัตว์เลี้ยงเพื่อคำนวณวันเกิดอัตโนมัติ
 								</p>
-								<div className="grid grid-cols-2 gap-2.5 pb-3">
+								<div className="grid grid-cols-2 gap-2.5">
 									<div className="flex flex-col gap-1">
 										<AppFieldLabel htmlFor="estimated-years">ปี</AppFieldLabel>
 										<AppInput
@@ -217,8 +221,7 @@ export function PetWeightAgeField() {
 										/>
 									</div>
 								</div>
-								<Separator className="mb-2.5" />
-								<div className="flex items-center justify-between">
+								<div className="flex items-center justify-between border-t pt-4">
 									{birthDateIsEstimated ? (
 										<Button
 											type="button"
@@ -265,13 +268,14 @@ export function PetWeightAgeField() {
 									<Button
 										ref={dobTriggerRef}
 										type="button"
-										variant="outline"
+										variant="ghost"
 										aria-invalid={Boolean(dateOfBirthError)}
 										aria-describedby={
 											dateOfBirthError ? "pet-dob-error" : undefined
 										}
 										className={cn(
-											"h-9 min-w-0 flex-1 justify-start text-left font-normal",
+											INPUT_GROUP_CLASSNAME,
+											"min-w-0 flex-1 justify-start text-left font-normal",
 											!dateOfBirth && "text-muted-foreground",
 										)}
 									/>
@@ -308,7 +312,7 @@ export function PetWeightAgeField() {
 								)}
 							</PopoverTrigger>
 							<PopoverContent
-								className="w-auto bg-popover/95 p-0 backdrop-blur-md"
+								className="w-auto bg-transparent p-0 backdrop-blur-md"
 								align="start"
 							>
 								<AppCalendar
@@ -327,7 +331,7 @@ export function PetWeightAgeField() {
 						{dateOfBirth ? (
 							<Button
 								type="button"
-								variant="outline"
+								variant="ghost"
 								size="icon"
 								onClick={handleClearDob}
 								aria-label="ล้างวันเกิด"

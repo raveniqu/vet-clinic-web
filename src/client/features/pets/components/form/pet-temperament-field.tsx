@@ -51,7 +51,7 @@ const TEMPERAMENT_OPTIONS: readonly {
 	{
 		value: "Needs Muzzle",
 		title: "ต้องใส่ตะกร้อครอบปาก",
-		description: "ต้องใช้อุปกรณ์ควบคุมเพื่อความปลอดภัยขณะตรวจ",
+		description: "เพื่อความปลอดภัยขณะตรวจ",
 		icon: OctagonAlert,
 	},
 ];

@@ -22,6 +22,7 @@ import {
 	AppInput,
 	AppInputGroup,
 	AppInputGroupInput,
+	INPUT_GROUP_CLASSNAME,
 } from "#/client/shared/components/app-input-group";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -339,7 +340,8 @@ export function PetSpeciesBreedField() {
 										role="combobox"
 										aria-expanded={isBreedPopoverOpen}
 										className={cn(
-											"h-9 min-w-0 flex-1 justify-between font-normal",
+											INPUT_GROUP_CLASSNAME,
+											"min-w-0 flex-1 justify-between font-normal",
 											!hasSelectedBreed && "text-muted-foreground",
 										)}
 									/>
@@ -477,7 +479,7 @@ export function PetSpeciesBreedField() {
 						{hasSelectedBreed ? (
 							<Button
 								type="button"
-								variant="outline"
+								variant="ghost"
 								size="icon"
 								onClick={handleClearBreed}
 								aria-label="ล้างการเลือกสายพันธุ์"

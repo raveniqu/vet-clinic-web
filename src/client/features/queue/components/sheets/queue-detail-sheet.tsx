@@ -270,6 +270,7 @@ export function QueueDetailSheet() {
 										onValueChange={handlePriorityChange}
 										spacing={2}
 										className="flex-wrap"
+										size="sm"
 									>
 										<AppToggleGroupItem value="NORMAL">
 											<Footprints aria-hidden="true" />

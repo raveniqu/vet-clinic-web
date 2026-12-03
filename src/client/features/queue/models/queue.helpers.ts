@@ -222,16 +222,23 @@ export function formatThaiTimeRange(startIso: string, endIso: string): string {
 	return `${THAI_TIME_FORMATTER.format(start)}–${THAI_TIME_FORMATTER.format(end)} น.`;
 }
 
+export function getElapsedMinutes(
+	fromIso: string,
+	toIso: string,
+): number | null {
+	const fromMs = new Date(fromIso).getTime();
+	const toMs = new Date(toIso).getTime();
+	if (Number.isNaN(fromMs) || Number.isNaN(toMs)) return null;
+	return Math.max(0, Math.round((toMs - fromMs) / 60_000));
+}
+
 export function formatElapsedDuration(
 	fromIso: string,
 	toIso: string,
 	prefix = "",
 ): string {
-	const fromMs = new Date(fromIso).getTime();
-	const toMs = new Date(toIso).getTime();
-	if (Number.isNaN(fromMs) || Number.isNaN(toMs)) return "—";
-
-	const diffMinutes = Math.max(0, Math.round((toMs - fromMs) / 60_000));
+	const diffMinutes = getElapsedMinutes(fromIso, toIso);
+	if (diffMinutes === null) return "—";
 	if (diffMinutes === 0) {
 		return prefix ? `${prefix} < 1 นาที` : "เพิ่งเข้ามา";
 	}

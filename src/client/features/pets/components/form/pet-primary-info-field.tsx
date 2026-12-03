@@ -188,7 +188,6 @@ export function PetPrimaryInfoField() {
 						<Button
 							type="button"
 							size={isMobile ? "icon" : "default"}
-							variant="outline"
 							onClick={openNewOwnerModal}
 							className="shrink-0"
 						>

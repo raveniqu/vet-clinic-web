@@ -100,7 +100,7 @@ export function QueueKanbanLane() {
 				onDragOver={handleDragOver}
 				onDragLeave={handleDragLeave}
 				onDrop={handleDrop}
-				className="min-h-64 gap-3 p-3 lg:p-3"
+				className="gap-3 p-3 lg:p-3"
 			>
 				{isDragOver ? (
 					<Alert>

@@ -1,40 +1,39 @@
+import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import {
 	AlertTriangle,
 	ArrowRight,
 	CalendarCheck,
+	Check,
+	ClipboardPlus,
 	Clock,
 	ExternalLink,
 	FileText,
-	Footprints,
 	GripVertical,
 	MoreHorizontal,
 	Siren,
 	Stethoscope,
+	StickyNote,
 } from "lucide-react";
 import { useQueueCard } from "#/client/features/queue/hooks/use-queue-card";
 import {
 	GhostBadge,
-	InfoBadge,
 	NegativeBadge,
-	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Card,
 	CardAction,
 	CardContent,
-	CardDescription,
 	CardFooter,
 	CardHeader,
 	CardTitle,
 } from "#/client/shared/shadcn/components/ui/card";
 import {
 	DropdownMenu,
-	DropdownMenuContent,
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
@@ -45,25 +44,31 @@ import {
 export function QueueKanbanCard() {
 	const {
 		queueNumber,
-		entryType,
-		entryTypeLabel,
-		priorityLevel,
+		cardTone,
+		priorityBadgeKind,
 		priorityLabel,
-		queueStatus,
+		statusSubBadgeKind,
 		statusLabel,
+		isAppointment,
+		isInService,
 		petId,
 		hasKnownPetProfile,
 		petName,
 		speciesName,
 		speciesGroup,
-		ownerName,
 		visitReason,
 		vetDisplayName,
 		hasUnassignedVet,
+		hasNotes,
 		timeSummaryLabel,
+		timeReferenceIso,
+		isLongWait,
 		primaryAction,
 		secondaryActions,
+		showFooter,
 		isDragging,
+		detailTriggerAriaLabel,
+		menuTriggerAriaLabel,
 		handlePrimaryAction,
 		handleSelectTransition,
 		handleOpenDetail,
@@ -72,53 +77,70 @@ export function QueueKanbanCard() {
 		handleDragEnd,
 	} = useQueueCard();
 
-	const showStatusSubBadge =
-		queueStatus === "ON_HOLD" ||
-		queueStatus === "SKIPPED" ||
-		queueStatus === "COMPLETED" ||
-		queueStatus === "CANCELLED";
-
 	return (
 		<Card
 			size="sm"
 			draggable
 			onDragStart={handleDragStart}
 			onDragEnd={handleDragEnd}
-			className={cn(
-				"gap-2.5 py-3 transition-opacity duration-150 motion-reduce:transition-none",
-				isDragging ? "opacity-50" : undefined,
-			)}
+			className="relative gap-0 rounded-xl py-0 shadow-md/10 ring-0 inset-shadow-xs transition-opacity duration-150 motion-reduce:transition-none"
 		>
-			<CardHeader className="gap-1.5 px-3">
-				<div className="flex flex-wrap items-center gap-1.5">
+			<CardHeader
+				className={cn("gap-1.5 px-3 pt-3 pb-2", {
+					"bg-destructive/5": cardTone === "emergency",
+					"bg-warning/5": cardTone === "urgent",
+					"bg-muted/40": cardTone === "muted",
+					"opacity-50": isDragging,
+				})}
+			>
+				<div className="flex min-w-0 flex-wrap items-center gap-1.5">
 					<span
 						aria-hidden="true"
-						className="inline-flex cursor-grab items-center text-muted-foreground active:cursor-grabbing"
+						className="relative z-10 inline-flex cursor-grab items-center text-muted-foreground active:cursor-grabbing"
 					>
 						<GripVertical className="size-3.5" />
 					</span>
-					<span className="font-mono text-sm font-semibold tabular-nums">
+					<span className="font-mono text-xs font-bold tracking-tight text-foreground tabular-nums">
 						{queueNumber}
 					</span>
-					{priorityLevel === "EMERGENCY" ? (
+
+					{priorityBadgeKind === "EMERGENCY" ? (
 						<NegativeBadge>
 							<Siren aria-hidden="true" />
 							<span>{priorityLabel}</span>
 						</NegativeBadge>
 					) : null}
-					{priorityLevel === "URGENT" ? (
+					{priorityBadgeKind === "URGENT" ? (
 						<WarningBadge>
 							<AlertTriangle aria-hidden="true" />
 							<span>{priorityLabel}</span>
 						</WarningBadge>
 					) : null}
+
+					{statusSubBadgeKind === "ON_HOLD" ? (
+						<WarningBadge>{statusLabel}</WarningBadge>
+					) : null}
+					{statusSubBadgeKind === "SKIPPED" ? (
+						<GhostBadge>{statusLabel}</GhostBadge>
+					) : null}
+					{statusSubBadgeKind === "CANCELLED" ? (
+						<NegativeBadge>{statusLabel}</NegativeBadge>
+					) : null}
+
+					{isAppointment ? (
+						<span className="inline-flex items-center gap-1 text-xs font-medium text-info">
+							<CalendarCheck className="size-3 shrink-0" aria-hidden="true" />
+							<span>นัดหมาย</span>
+						</span>
+					) : null}
 				</div>
 
-				<CardTitle className="text-sm">
+				<CardTitle className="min-w-0 text-sm leading-snug">
 					<button
 						type="button"
 						onClick={handleOpenDetail}
-						className="inline-flex min-w-0 items-center gap-1.5 text-left font-semibold text-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+						aria-label={detailTriggerAriaLabel}
+						className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-sm text-left font-semibold text-foreground transition-colors after:absolute after:inset-0 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
 					>
 						<AppSpeciesIcon
 							code={speciesGroup}
@@ -126,16 +148,11 @@ export function QueueKanbanCard() {
 						/>
 						<span className="truncate">{petName}</span>
 						<span className="shrink-0 text-xs font-normal text-muted-foreground">
-							({speciesName})
+							· {speciesName}
 						</span>
 					</button>
 				</CardTitle>
-
-				<CardDescription className="truncate text-xs">
-					{ownerName}
-				</CardDescription>
-
-				<CardAction>
+				<CardAction className="relative z-10">
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							render={
@@ -143,21 +160,37 @@ export function QueueKanbanCard() {
 									type="button"
 									variant="ghost"
 									size="icon-xs"
-									aria-label={`เมนูจัดการคิว ${queueNumber}`}
+									className="hover:bg-transparent max-md:size-11"
+									aria-label={menuTriggerAriaLabel}
 								/>
 							}
 						>
 							<MoreHorizontal aria-hidden="true" />
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="w-52">
+						<AppDropdownMenuContent align="end" className="w-56">
 							<DropdownMenuGroup>
 								<DropdownMenuLabel>จัดการคิว {queueNumber}</DropdownMenuLabel>
 								<DropdownMenuItem onClick={handleOpenDetail}>
-									ดู / แก้ไขรายละเอียดคิว
+									<FileText aria-hidden="true" />
+									<span>ดู / แก้ไขรายละเอียดคิว</span>
 								</DropdownMenuItem>
-								{queueStatus === "IN_SERVICE" ? (
+								{isInService ? (
 									<DropdownMenuItem onClick={handleOpenEncounterMock}>
-										ส่งเปิดเวชระเบียน OPD
+										<ClipboardPlus aria-hidden="true" />
+										<span>ส่งเปิดเวชระเบียน OPD</span>
+									</DropdownMenuItem>
+								) : null}
+								{hasKnownPetProfile && petId !== null ? (
+									<DropdownMenuItem
+										render={
+											<Link
+												to="/pets/$petId"
+												params={{ petId: String(petId) }}
+											/>
+										}
+									>
+										<ExternalLink aria-hidden="true" />
+										<span>เปิดโปรไฟล์สัตว์เลี้ยง</span>
 									</DropdownMenuItem>
 								) : null}
 							</DropdownMenuGroup>
@@ -181,109 +214,85 @@ export function QueueKanbanCard() {
 									</DropdownMenuGroup>
 								</>
 							) : null}
-						</DropdownMenuContent>
+						</AppDropdownMenuContent>
 					</DropdownMenu>
 				</CardAction>
 			</CardHeader>
 
-			<CardContent className="flex flex-col gap-2 px-3">
-				<div className="flex flex-wrap items-center gap-1.5">
-					{entryType === "APPOINTMENT" ? (
-						<InfoBadge>
-							<CalendarCheck aria-hidden="true" />
-							<span>{entryTypeLabel}</span>
-						</InfoBadge>
-					) : (
-						<GhostBadge>
-							<Footprints aria-hidden="true" />
-							<span>{entryTypeLabel}</span>
-						</GhostBadge>
-					)}
-
-					{showStatusSubBadge && queueStatus === "ON_HOLD" ? (
-						<WarningBadge>{statusLabel}</WarningBadge>
-					) : null}
-					{showStatusSubBadge && queueStatus === "SKIPPED" ? (
-						<GhostBadge>{statusLabel}</GhostBadge>
-					) : null}
-					{showStatusSubBadge && queueStatus === "COMPLETED" ? (
-						<SuccessBadge>{statusLabel}</SuccessBadge>
-					) : null}
-					{showStatusSubBadge && queueStatus === "CANCELLED" ? (
-						<NegativeBadge>{statusLabel}</NegativeBadge>
-					) : null}
-				</div>
-
-				<p className="line-clamp-2 text-xs leading-relaxed text-foreground">
+			<CardContent className="flex flex-col gap-4 p-3">
+				<p className="line-clamp-2 leading-relaxed text-foreground">
 					{visitReason}
 				</p>
 
-				<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+				<div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
 					<span
 						className={cn(
 							"inline-flex min-w-0 items-center gap-1",
-							hasUnassignedVet ? "text-warning" : undefined,
+							hasUnassignedVet ? "font-medium text-warning" : undefined,
 						)}
 					>
 						<Stethoscope className="size-3.5 shrink-0" aria-hidden="true" />
 						<span className="truncate">{vetDisplayName}</span>
 					</span>
-					<span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
-						<Clock className="size-3.5 shrink-0" aria-hidden="true" />
-						<time>{timeSummaryLabel}</time>
-					</span>
+					{hasNotes ? (
+						<span className="inline-flex items-center gap-1 text-muted-foreground">
+							<StickyNote className="size-3.5 shrink-0" aria-hidden="true" />
+							<span>หมายเหตุ</span>
+						</span>
+					) : null}
 				</div>
 			</CardContent>
 
-			<CardFooter className="flex items-center gap-1.5 px-3 pt-1">
-				{primaryAction ? (
-					<Button
-						type="button"
-						size="xs"
-						variant={queueStatus === "IN_SERVICE" ? "secondary" : "default"}
-						className="flex-1"
-						onClick={handlePrimaryAction}
-					>
-						<span>{primaryAction.label}</span>
-						<ArrowRight data-icon="inline-end" aria-hidden="true" />
-					</Button>
-				) : (
-					<Button
-						type="button"
-						size="xs"
-						variant="outline"
-						className="flex-1"
-						onClick={handleOpenDetail}
-					>
-						<FileText data-icon="inline-start" aria-hidden="true" />
-						<span>ดูรายละเอียด</span>
-					</Button>
-				)}
-
-				{queueStatus === "IN_SERVICE" ? (
-					<Button
-						type="button"
-						size="icon-xs"
-						variant="outline"
-						aria-label={`เปิดเวชระเบียน OPD ของ ${petName}`}
-						onClick={handleOpenEncounterMock}
-					>
-						<Stethoscope aria-hidden="true" />
-					</Button>
-				) : null}
-
-				{hasKnownPetProfile && petId !== null ? (
-					<AppButtonLink
-						to="/pets/$petId"
-						params={{ petId: String(petId) }}
-						variant="ghost"
-						size="icon-xs"
-						aria-label={`เปิดโปรไฟล์สัตว์เลี้ยง ${petName}`}
-					>
-						<ExternalLink aria-hidden="true" />
-					</AppButtonLink>
-				) : null}
-			</CardFooter>
+			{showFooter && primaryAction ? (
+				<CardFooter className="relative z-10 flex flex-wrap items-center gap-1.5 px-3 py-2.5">
+					<div className="mr-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+						<span
+							className={cn(
+								"inline-flex items-center gap-1 tabular-nums",
+								isLongWait ? "font-medium text-warning" : undefined,
+							)}
+						>
+							<Clock className="size-3.5 shrink-0" aria-hidden="true" />
+							<time dateTime={timeReferenceIso}>{timeSummaryLabel}</time>
+						</span>
+					</div>
+					{isInService ? (
+						<>
+							<Button
+								type="button"
+								size="xs"
+								variant="default"
+								className="max-md:min-h-11"
+								onClick={handleOpenEncounterMock}
+							>
+								<ClipboardPlus data-icon="inline-start" aria-hidden="true" />
+								<span>เปิด OPD</span>
+							</Button>
+							<Button
+								type="button"
+								size="xs"
+								variant="ghost"
+								className="min-w-0 border-0"
+								onClick={handlePrimaryAction}
+							>
+								<Check data-icon="inline-start" aria-hidden="true" />
+								<span>{primaryAction.label}</span>
+							</Button>
+						</>
+					) : (
+						<Button
+							type="button"
+							size="xs"
+							variant="ghost"
+							className="justify-end border-0"
+							onClick={handlePrimaryAction}
+						>
+							<span>{primaryAction.label}</span>
+							<ArrowRight data-icon="inline-end" aria-hidden="true" />
+						</Button>
+					)}
+				</CardFooter>
+			) : null}
 		</Card>
 	);
 }

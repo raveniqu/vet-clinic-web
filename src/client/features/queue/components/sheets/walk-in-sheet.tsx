@@ -20,6 +20,7 @@ import {
 } from "#/client/shared/components/app-select";
 import { AppSheetContent } from "#/client/shared/components/app-sheet";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
+import { AppTabsTrigger } from "#/client/shared/components/app-tabs";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -71,7 +72,6 @@ import {
 	Tabs,
 	TabsContent,
 	TabsList,
-	TabsTrigger,
 } from "#/client/shared/shadcn/components/ui/tabs";
 import { Textarea } from "#/client/shared/shadcn/components/ui/textarea";
 import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
@@ -138,12 +138,12 @@ export function WalkInSheet() {
 					<div className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
 						<Tabs value={mode} onValueChange={handleModeChange}>
 							<TabsList className="w-full">
-								<TabsTrigger value="EXISTING_PET">
+								<AppTabsTrigger value="EXISTING_PET">
 									<span>เลือกจากทะเบียนสัตว์จำลอง</span>
-								</TabsTrigger>
-								<TabsTrigger value="QUICK_NEW">
+								</AppTabsTrigger>
+								<AppTabsTrigger value="QUICK_NEW">
 									<span>กรอกลูกค้าใหม่ด่วน</span>
-								</TabsTrigger>
+								</AppTabsTrigger>
 							</TabsList>
 
 							<TabsContent value="EXISTING_PET" className="pt-4">
@@ -403,6 +403,7 @@ export function WalkInSheet() {
 									onValueChange={handlePriorityChange}
 									spacing={2}
 									className="flex-wrap"
+									size="sm"
 								>
 									<AppToggleGroupItem value="NORMAL">
 										<Footprints aria-hidden="true" />
