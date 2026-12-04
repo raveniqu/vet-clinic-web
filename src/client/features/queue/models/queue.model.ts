@@ -1,4 +1,21 @@
+import type {
+	AcquisitionChannelDto,
+	OwnerAddressInputDto,
+	OwnerGenderDto,
+	OwnerPrefixDto,
+	OwnerTypeDto,
+} from "#/shared/schemas/owners.schema";
+
 export type QueueEntryType = "APPOINTMENT" | "WALK_IN";
+
+export type RegistrationCompleteness = "COMPLETE" | "EMERGENCY_MINIMAL";
+
+export type PetStatus =
+	| "ACTIVE"
+	| "INACTIVE"
+	| "LOST"
+	| "TRANSFERRED"
+	| "DECEASED";
 
 export type QueuePriorityLevel = "NORMAL" | "URGENT" | "EMERGENCY";
 
@@ -78,7 +95,10 @@ export interface QueuePetDemographics {
 	sex: PetSex;
 	reproductiveStatus: PetReproductiveStatus;
 	ageLabel: string;
+	dateOfBirth?: string | null;
+	birthDateIsEstimated?: boolean;
 	color: string | null;
+	initialWeightKg?: number | null;
 	temperament: PetTemperament;
 	microchipNumber: string | null;
 }
@@ -142,19 +162,41 @@ export interface MockQueueVet {
 	specialty: string;
 }
 
-export interface MockQueuePetChoice {
+export interface QueueOwnerRecord {
+	ownerId: number;
+	ownerCode: string;
+	ownerType: OwnerTypeDto;
+	prefix: OwnerPrefixDto;
+	firstName: string;
+	lastName: string | null;
+	displayName: string;
+	phoneNumber: string;
+	taxId: string | null;
+	dateOfBirth: string | null;
+	gender: OwnerGenderDto | null;
+	lineId: string | null;
+	email: string | null;
+	acquisitionChannel: AcquisitionChannelDto;
+	residentialAddress: OwnerAddressInputDto | null;
+	consents: {
+		privacyPolicy: boolean;
+		appointment: boolean;
+	};
+	registrationCompleteness: RegistrationCompleteness;
+}
+
+export interface QueuePetRecord {
 	petId: number;
 	petCode: string;
+	ownerId: number;
 	petName: string;
 	speciesName: string;
 	speciesGroup: PetSpeciesGroup;
 	breedName: string;
-	ownerId: number;
-	ownerCode: string;
-	ownerName: string;
-	ownerContact: string;
+	status: PetStatus;
 	demographics: QueuePetDemographics;
 	clinicalSafety: QueueClinicalSafetySummary;
+	registrationCompleteness: RegistrationCompleteness;
 }
 
 export interface QueueEntryItem {
@@ -168,17 +210,18 @@ export interface QueueEntryItem {
 	appointmentType: AppointmentType | null;
 	appointmentDetails: QueueAppointmentContext | null;
 	ownerId: number;
-	ownerCode: string | null;
+	ownerCode: string;
 	ownerName: string;
 	ownerContact: string;
-	petId: number | null;
-	petCode: string | null;
+	petId: number;
+	petCode: string;
 	petName: string;
 	speciesName: string;
 	speciesGroup: PetSpeciesGroup;
 	breedName: string;
-	petDemographics: QueuePetDemographics | null;
+	petDemographics: QueuePetDemographics;
 	clinicalSafety: QueueClinicalSafetySummary;
+	registrationCompleteness: RegistrationCompleteness;
 	veterinarianId: number | null;
 	priorityLevel: QueuePriorityLevel;
 	visitReason: string;
@@ -223,20 +266,46 @@ export interface TodayAppointmentItem {
 	linkedQueueEntryId: number | null;
 }
 
-export interface WalkInFormInput {
-	mode: "EXISTING_PET" | "QUICK_NEW";
-	selectedPetId: number | null;
-	quickPetName: string;
-	quickSpeciesGroup: PetSpeciesGroup;
-	quickSpeciesName: string;
-	quickBreedName: string;
-	quickOwnerName: string;
-	quickOwnerContact: string;
-	priorityLevel: QueuePriorityLevel;
-	visitReason: string;
-	veterinarianId: number | null;
-	notes: string;
-}
+export type NewQueueOwnerDraft = Omit<
+	QueueOwnerRecord,
+	"ownerId" | "ownerCode"
+>;
+
+export type NewQueuePetDraft = Omit<
+	QueuePetRecord,
+	"petId" | "petCode" | "ownerId"
+>;
+
+export type WalkInFormInput =
+	| {
+			kind: "EXISTING_PET";
+			petId: number;
+			priorityLevel: QueuePriorityLevel;
+			callImmediately: boolean;
+			visitReason: string;
+			veterinarianId: number | null;
+			notes: string;
+	  }
+	| {
+			kind: "NEW_PET_EXISTING_OWNER";
+			ownerId: number;
+			pet: NewQueuePetDraft;
+			priorityLevel: QueuePriorityLevel;
+			callImmediately: boolean;
+			visitReason: string;
+			veterinarianId: number | null;
+			notes: string;
+	  }
+	| {
+			kind: "NEW_OWNER_AND_PET";
+			owner: NewQueueOwnerDraft;
+			pet: NewQueuePetDraft;
+			priorityLevel: QueuePriorityLevel;
+			callImmediately: boolean;
+			visitReason: string;
+			veterinarianId: number | null;
+			notes: string;
+	  };
 
 export interface QueueLaneMeta {
 	id: QueueLaneId;

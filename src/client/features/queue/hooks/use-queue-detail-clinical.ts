@@ -14,7 +14,7 @@ export function useQueueDetailSafetyAlert() {
 			return {
 				shouldRender: false,
 				tone: "warning" as const,
-				isUnregisteredWalkIn: false,
+				isPendingProfileCompletion: false,
 				temperamentCautionLabel: null as string | null,
 				allergyAssessmentStatus: "UNASSESSED" as const,
 				allergies: [] as readonly string[],
@@ -37,9 +37,10 @@ export function useQueueDetailSafetyAlert() {
 			safety.chronicConditions.length > 0;
 		const hasCriticalAlerts = safety.criticalAlerts.length > 0;
 		const hasTemperamentCaution = Boolean(temperamentMeta?.requiresCaution);
-		const isUnregisteredWalkIn = entry.petId === null;
+		const isPendingProfileCompletion =
+			entry.registrationCompleteness === "EMERGENCY_MINIMAL";
 		const needsAllergyAssessmentNotice =
-			!isUnregisteredWalkIn && safety.allergyAssessmentStatus === "UNASSESSED";
+			safety.allergyAssessmentStatus === "UNASSESSED";
 
 		const shouldRender =
 			hasAllergies ||
@@ -47,7 +48,7 @@ export function useQueueDetailSafetyAlert() {
 			hasCriticalAlerts ||
 			hasTemperamentCaution ||
 			needsAllergyAssessmentNotice ||
-			isUnregisteredWalkIn;
+			isPendingProfileCompletion;
 
 		const isDestructiveTone =
 			hasAllergies ||
@@ -58,7 +59,7 @@ export function useQueueDetailSafetyAlert() {
 		return {
 			shouldRender,
 			tone: isDestructiveTone ? ("destructive" as const) : ("warning" as const),
-			isUnregisteredWalkIn,
+			isPendingProfileCompletion,
 			temperamentCautionLabel: hasTemperamentCaution
 				? (temperamentMeta?.label ?? null)
 				: null,

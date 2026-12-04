@@ -10,6 +10,7 @@ import { QueueDetailSheet } from "#/client/features/queue/components/sheets/queu
 import { TodayAppointmentsSheet } from "#/client/features/queue/components/sheets/today-appointments-sheet";
 import { WalkInSheet } from "#/client/features/queue/components/sheets/walk-in-sheet";
 import { QueueDetailProvider } from "#/client/features/queue/contexts/queue-detail.context";
+import { WalkInProvider } from "#/client/features/queue/contexts/walk-in.context";
 import { useQueueScreen } from "#/client/features/queue/hooks/use-queue-screen";
 import {
 	AppDashboardActions,
@@ -59,7 +60,9 @@ export function QueueWorkspace() {
 			</AppDashboardRoot>
 
 			<TodayAppointmentsSheet />
-			<WalkInSheet />
+			<WalkInProvider>
+				<WalkInSheet />
+			</WalkInProvider>
 			<QueueDetailProvider>
 				<QueueDetailSheet />
 			</QueueDetailProvider>

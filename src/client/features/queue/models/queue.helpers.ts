@@ -8,6 +8,7 @@ import type {
 	PetReproductiveStatus,
 	PetSex,
 	PetSpeciesGroup,
+	PetStatus,
 	PetTemperament,
 	QueueEntryItem,
 	QueueEntryType,
@@ -475,4 +476,61 @@ export function generateMockEncounterNumber(sequenceNumber: number): string {
 	const letters = ["OP", "CL", "VT", "RX", "DX"];
 	const code = letters[sequenceNumber % letters.length] ?? "OP";
 	return `ENC-202612-${code}${String(sequenceNumber + 10).padStart(4, "0")}`;
+}
+
+export function generateMockOwnerCode(ownerId: number): string {
+	const letters = ["WK", "NW", "VC", "PT", "CT"];
+	const code = letters[ownerId % letters.length] ?? "WK";
+	return `OWN-202612-${code}${String(ownerId).padStart(4, "0")}`;
+}
+
+export function generateMockPetCode(petId: number): string {
+	const letters = ["WK", "NW", "VC", "PT", "CT"];
+	const code = letters[petId % letters.length] ?? "WK";
+	return `PET-202612-${code}${String(petId).padStart(4, "0")}`;
+}
+
+export function getPetStatusMeta(status: PetStatus): {
+	label: string;
+	tone: "success" | "ghost" | "negative" | "info";
+	canQueue: boolean;
+} {
+	switch (status) {
+		case "ACTIVE":
+			return { label: "ปกติ พร้อมรับบริการ", tone: "success", canQueue: true };
+		case "INACTIVE":
+			return {
+				label: "ปิดใช้งานชั่วคราว",
+				tone: "ghost",
+				canQueue: false,
+			};
+		case "LOST":
+			return { label: "สูญหาย", tone: "negative", canQueue: false };
+		case "TRANSFERRED":
+			return {
+				label: "ย้ายคลินิกถาวร",
+				tone: "info",
+				canQueue: false,
+			};
+		case "DECEASED":
+			return { label: "เสียชีวิต", tone: "ghost", canQueue: false };
+	}
+}
+
+export function computeEstimatedQueuePosition(
+	entries: readonly QueueEntryItem[],
+	priorityLevel: QueuePriorityLevel,
+): { waitingRank: number; totalWaitingAfterAdd: number } {
+	const waitingEntries = entries.filter(
+		(item) => item.queueStatus === "WAITING",
+	);
+	const incomingWeight = PRIORITY_SORT_WEIGHT[priorityLevel];
+	const aheadCount = waitingEntries.filter(
+		(item) => PRIORITY_SORT_WEIGHT[item.priorityLevel] <= incomingWeight,
+	).length;
+
+	return {
+		waitingRank: aheadCount + 1,
+		totalWaitingAfterAdd: waitingEntries.length + 1,
+	};
 }

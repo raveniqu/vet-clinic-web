@@ -53,6 +53,7 @@ export function QueueKanbanCard() {
 		isInService,
 		petId,
 		hasKnownPetProfile,
+		isPendingProfileCompletion,
 		petName,
 		speciesName,
 		speciesGroup,
@@ -132,6 +133,10 @@ export function QueueKanbanCard() {
 							<CalendarCheck className="size-3 shrink-0" aria-hidden="true" />
 							<span>นัดหมาย</span>
 						</span>
+					) : null}
+
+					{isPendingProfileCompletion ? (
+						<WarningBadge>รอเติมประวัติ</WarningBadge>
 					) : null}
 				</div>
 

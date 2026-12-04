@@ -46,7 +46,7 @@ export function AppComboboxInput({
 		<ComboboxInput
 			className={cn(
 				INPUT_GROUP_CLASSNAME,
-				"w-full text-xs placeholder:text-xs!",
+				"w-full text-base md:text-sm [&_input]:text-base [&_input]:placeholder:text-sm! [&_input]:md:text-sm",
 				className,
 			)}
 			{...props}

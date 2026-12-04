@@ -8,25 +8,32 @@ import {
 	useState,
 } from "react";
 import {
+	MOCK_INITIAL_OWNERS,
+	MOCK_INITIAL_PETS,
 	MOCK_INITIAL_QUEUE_ENTRIES,
 	MOCK_INITIAL_TODAY_APPOINTMENTS,
 	MOCK_QUEUE_DATE_ISO,
-	MOCK_QUEUE_PET_CHOICES,
 	MOCK_QUEUE_VETS,
 	MOCK_REFERENCE_NOW_ISO,
 } from "#/client/features/queue/hooks/use-queue-data.mock";
 import {
 	formatQueueNumber,
 	generateMockEncounterNumber,
+	generateMockOwnerCode,
+	generateMockPetCode,
+	getPetStatusMeta,
 	getQueueStatusLabel,
-	getSpeciesDefaultLabel,
 	sortQueueEntries,
 } from "#/client/features/queue/models/queue.helpers";
 import type {
+	NewQueueOwnerDraft,
+	NewQueuePetDraft,
 	QueueClinicalSafetySummary,
 	QueueEntryItem,
 	QueueLaneId,
 	QueueLinkedEncounter,
+	QueueOwnerRecord,
+	QueuePetRecord,
 	QueuePriorityLevel,
 	QueueQuickFilterKey,
 	QueueStatus,
@@ -47,8 +54,12 @@ const DEFAULT_UNASSESSED_SAFETY: QueueClinicalSafetySummary = {
 };
 
 interface QueueWorkspaceState {
+	owners: QueueOwnerRecord[];
+	pets: QueuePetRecord[];
 	queueEntries: QueueEntryItem[];
 	todayAppointments: TodayAppointmentItem[];
+	nextOwnerId: number;
+	nextPetId: number;
 	nextSequenceNumber: number;
 	simulatedNowIso: string;
 }
@@ -71,14 +82,50 @@ interface QueueEntryDetailsPatch {
 	notes: string;
 }
 
+function buildPersistedOwnerRecord(
+	ownerDraft: NewQueueOwnerDraft,
+	ownerId: number,
+): QueueOwnerRecord {
+	return {
+		...ownerDraft,
+		ownerId,
+		ownerCode: generateMockOwnerCode(ownerId),
+	};
+}
+
+function buildPersistedPetRecord(
+	petDraft: NewQueuePetDraft,
+	petId: number,
+	ownerId: number,
+): QueuePetRecord {
+	return {
+		...petDraft,
+		petId,
+		petCode: generateMockPetCode(petId),
+		ownerId,
+	};
+}
+
 function createInitialWorkspaceState(): QueueWorkspaceState {
 	const maxSeq = MOCK_INITIAL_QUEUE_ENTRIES.reduce(
 		(max, entry) => Math.max(max, entry.sequenceNumber),
 		0,
 	);
+	const maxOwnerId = MOCK_INITIAL_OWNERS.reduce(
+		(max, owner) => Math.max(max, owner.ownerId),
+		100,
+	);
+	const maxPetId = MOCK_INITIAL_PETS.reduce(
+		(max, pet) => Math.max(max, pet.petId),
+		0,
+	);
 	return {
+		owners: [...MOCK_INITIAL_OWNERS],
+		pets: [...MOCK_INITIAL_PETS],
 		queueEntries: [...MOCK_INITIAL_QUEUE_ENTRIES],
 		todayAppointments: [...MOCK_INITIAL_TODAY_APPOINTMENTS],
+		nextOwnerId: maxOwnerId + 1,
+		nextPetId: maxPetId + 1,
 		nextSequenceNumber: maxSeq + 1,
 		simulatedNowIso: MOCK_REFERENCE_NOW_ISO,
 	};
@@ -117,9 +164,12 @@ function mapQueueStatusToBookingStatus(
 }
 
 interface QueueBoardContextValue {
+	owners: readonly QueueOwnerRecord[];
+	pets: readonly QueuePetRecord[];
 	queueEntries: readonly QueueEntryItem[];
 	filteredQueueEntries: readonly QueueEntryItem[];
 	todayAppointments: readonly TodayAppointmentItem[];
+	nextSequenceNumber: number;
 	simulatedNowIso: string;
 	searchQuery: string;
 	setSearchQuery: (value: string) => void;
@@ -158,6 +208,14 @@ interface QueueBoardContextValue {
 	requestCancelQueue: (queueEntryId: number) => void;
 	requestMarkNoShow: (appointmentId: number) => void;
 	checkInAppointment: (appointmentId: number) => void;
+	registerMockOwnerAndPet: (
+		ownerDraft: NewQueueOwnerDraft,
+		petDraft: NewQueuePetDraft,
+	) => { owner: QueueOwnerRecord; pet: QueuePetRecord };
+	registerMockPetForOwner: (
+		ownerId: number,
+		petDraft: NewQueuePetDraft,
+	) => { owner: QueueOwnerRecord; pet: QueuePetRecord } | null;
 	createWalkInQueue: (input: WalkInFormInput) => QueueEntryItem | null;
 	updateQueueEntryDetails: (
 		queueEntryId: number,
@@ -545,7 +603,7 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			const queueNumber = formatQueueNumber(seq);
 			const arrivalTime = advanceIsoByOneMinute(snapshot.simulatedNowIso);
 			const newQueueId = 100 + seq;
-			const matchedPet = MOCK_QUEUE_PET_CHOICES.find(
+			const matchedPet = snapshot.pets.find(
 				(pet) => pet.petId === appointment.petId,
 			);
 
@@ -578,8 +636,17 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				speciesName: appointment.speciesName,
 				speciesGroup: appointment.speciesGroup,
 				breedName: appointment.breedName,
-				petDemographics: matchedPet?.demographics ?? null,
+				petDemographics: matchedPet?.demographics ?? {
+					sex: "UNKNOWN",
+					reproductiveStatus: "UNKNOWN",
+					ageLabel: "ไม่ระบุอายุ",
+					color: null,
+					temperament: "DOCILE",
+					microchipNumber: null,
+				},
 				clinicalSafety: matchedPet?.clinicalSafety ?? DEFAULT_UNASSESSED_SAFETY,
+				registrationCompleteness:
+					matchedPet?.registrationCompleteness ?? "COMPLETE",
 				veterinarianId: appointment.veterinarianId,
 				priorityLevel: "NORMAL",
 				visitReason: appointment.appointmentReason,
@@ -598,6 +665,7 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			};
 
 			setWorkspace({
+				...snapshot,
 				queueEntries: [newEntry, ...snapshot.queueEntries],
 				todayAppointments: snapshot.todayAppointments.map((item) =>
 					item.appointmentId === appointmentId
@@ -630,127 +698,215 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			const arrivalTime = advanceIsoByOneMinute(snapshot.simulatedNowIso);
 			const newQueueId = 100 + seq;
 
-			const selectedPet =
-				input.mode === "EXISTING_PET"
-					? MOCK_QUEUE_PET_CHOICES.find(
-							(pet) => pet.petId === input.selectedPetId,
-						)
-					: undefined;
+			let targetOwner: QueueOwnerRecord | undefined;
+			let targetPet: QueuePetRecord | undefined;
+			let nextOwners = snapshot.owners;
+			let nextPets = snapshot.pets;
+			let nextOwnerId = snapshot.nextOwnerId;
+			let nextPetId = snapshot.nextPetId;
 
-			if (selectedPet) {
+			if (input.kind === "EXISTING_PET") {
+				targetPet = snapshot.pets.find((pet) => pet.petId === input.petId);
+				if (!targetPet) return null;
+				targetOwner = snapshot.owners.find(
+					(owner) => owner.ownerId === targetPet?.ownerId,
+				);
+				if (!targetOwner) return null;
+
+				const statusMeta = getPetStatusMeta(targetPet.status);
+				if (!statusMeta.canQueue) {
+					toast.add({
+						title: `ไม่สามารถเปิดคิวให้ ${targetPet.petName} ได้`,
+						description: `สถานะปัจจุบันในทะเบียน: ${statusMeta.label}`,
+						type: "warning",
+					});
+					return null;
+				}
+
 				const existingActiveQueue = snapshot.queueEntries.find(
 					(item) =>
-						item.petId === selectedPet.petId &&
+						item.petId === targetPet?.petId &&
 						item.queueStatus !== "COMPLETED" &&
 						item.queueStatus !== "CANCELLED",
 				);
 				if (existingActiveQueue) {
 					toast.add({
-						title: `${selectedPet.petName} มีคิวค้างอยู่ในระบบแล้ว (${existingActiveQueue.queueNumber})`,
+						title: `${targetPet.petName} มีคิวค้างอยู่ในระบบแล้ว (${existingActiveQueue.queueNumber})`,
 						description: `สถานะปัจจุบัน: ${getQueueStatusLabel(existingActiveQueue.queueStatus)} — ไม่สามารถเปิดคิวซ้ำได้`,
 						type: "warning",
 					});
 					return null;
 				}
+			} else if (input.kind === "NEW_PET_EXISTING_OWNER") {
+				targetOwner = snapshot.owners.find(
+					(owner) => owner.ownerId === input.ownerId,
+				);
+				if (!targetOwner) return null;
+
+				const createdPetId = nextPetId;
+				nextPetId += 1;
+				targetPet = buildPersistedPetRecord(
+					input.pet,
+					createdPetId,
+					targetOwner.ownerId,
+				);
+				nextPets = [targetPet, ...snapshot.pets];
+			} else {
+				const createdOwnerId = nextOwnerId;
+				const createdPetId = nextPetId;
+				nextOwnerId += 1;
+				nextPetId += 1;
+
+				targetOwner = buildPersistedOwnerRecord(input.owner, createdOwnerId);
+				targetPet = buildPersistedPetRecord(
+					input.pet,
+					createdPetId,
+					createdOwnerId,
+				);
+				nextOwners = [targetOwner, ...snapshot.owners];
+				nextPets = [targetPet, ...snapshot.pets];
 			}
 
-			const newEntry: QueueEntryItem = selectedPet
-				? {
-						queueEntryId: newQueueId,
-						queueDate: MOCK_QUEUE_DATE_ISO,
-						queueNumber,
-						sequenceNumber: seq,
-						entryType: "WALK_IN",
-						appointmentId: null,
-						appointmentNumber: null,
-						appointmentType: null,
-						appointmentDetails: null,
-						ownerId: selectedPet.ownerId,
-						ownerCode: selectedPet.ownerCode,
-						ownerName: selectedPet.ownerName,
-						ownerContact: selectedPet.ownerContact,
-						petId: selectedPet.petId,
-						petCode: selectedPet.petCode,
-						petName: selectedPet.petName,
-						speciesName: selectedPet.speciesName,
-						speciesGroup: selectedPet.speciesGroup,
-						breedName: selectedPet.breedName,
-						petDemographics: selectedPet.demographics,
-						clinicalSafety: selectedPet.clinicalSafety,
-						veterinarianId: input.veterinarianId,
-						priorityLevel: input.priorityLevel,
-						visitReason: input.visitReason.trim(),
-						queueStatus: "WAITING",
-						arrivedAt: arrivalTime,
-						calledAt: null,
-						serviceStartedAt: null,
-						completedAt: null,
-						notes: input.notes.trim() || null,
-						cancellationReason: null,
-						linkedEncounter: null,
-						createdAt: arrivalTime,
-						createdByName: DEFAULT_STAFF_ACTOR,
-						updatedAt: arrivalTime,
-						updatedByName: null,
-					}
-				: {
-						queueEntryId: newQueueId,
-						queueDate: MOCK_QUEUE_DATE_ISO,
-						queueNumber,
-						sequenceNumber: seq,
-						entryType: "WALK_IN",
-						appointmentId: null,
-						appointmentNumber: null,
-						appointmentType: null,
-						appointmentDetails: null,
-						ownerId: 900 + seq,
-						ownerCode: null,
-						ownerName: input.quickOwnerName.trim(),
-						ownerContact: input.quickOwnerContact.trim() || "—",
-						petId: null,
-						petCode: null,
-						petName: input.quickPetName.trim(),
-						speciesName:
-							input.quickSpeciesName.trim() ||
-							getSpeciesDefaultLabel(input.quickSpeciesGroup),
-						speciesGroup: input.quickSpeciesGroup,
-						breedName: input.quickBreedName.trim() || "ไม่ระบุสายพันธุ์",
-						petDemographics: null,
-						clinicalSafety: DEFAULT_UNASSESSED_SAFETY,
-						veterinarianId: input.veterinarianId,
-						priorityLevel: input.priorityLevel,
-						visitReason: input.visitReason.trim(),
-						queueStatus: "WAITING",
-						arrivedAt: arrivalTime,
-						calledAt: null,
-						serviceStartedAt: null,
-						completedAt: null,
-						notes: input.notes.trim() || null,
-						cancellationReason: null,
-						linkedEncounter: null,
-						createdAt: arrivalTime,
-						createdByName: DEFAULT_STAFF_ACTOR,
-						updatedAt: arrivalTime,
-						updatedByName: null,
-					};
+			const shouldCallImmediately =
+				input.priorityLevel === "EMERGENCY" && input.callImmediately;
+			const registrationCompleteness =
+				targetOwner.registrationCompleteness === "EMERGENCY_MINIMAL" ||
+				targetPet.registrationCompleteness === "EMERGENCY_MINIMAL"
+					? "EMERGENCY_MINIMAL"
+					: "COMPLETE";
+
+			const newEntry: QueueEntryItem = {
+				queueEntryId: newQueueId,
+				queueDate: MOCK_QUEUE_DATE_ISO,
+				queueNumber,
+				sequenceNumber: seq,
+				entryType: "WALK_IN",
+				appointmentId: null,
+				appointmentNumber: null,
+				appointmentType: null,
+				appointmentDetails: null,
+				ownerId: targetOwner.ownerId,
+				ownerCode: targetOwner.ownerCode,
+				ownerName: targetOwner.displayName,
+				ownerContact: targetOwner.phoneNumber,
+				petId: targetPet.petId,
+				petCode: targetPet.petCode,
+				petName: targetPet.petName,
+				speciesName: targetPet.speciesName,
+				speciesGroup: targetPet.speciesGroup,
+				breedName: targetPet.breedName,
+				petDemographics: targetPet.demographics,
+				clinicalSafety: targetPet.clinicalSafety,
+				registrationCompleteness,
+				veterinarianId: input.veterinarianId,
+				priorityLevel: input.priorityLevel,
+				visitReason: input.visitReason.trim(),
+				queueStatus: shouldCallImmediately ? "CALLED" : "WAITING",
+				arrivedAt: arrivalTime,
+				calledAt: shouldCallImmediately ? arrivalTime : null,
+				serviceStartedAt: null,
+				completedAt: null,
+				notes: input.notes.trim() || null,
+				cancellationReason: null,
+				linkedEncounter: null,
+				createdAt: arrivalTime,
+				createdByName: DEFAULT_STAFF_ACTOR,
+				updatedAt: arrivalTime,
+				updatedByName: null,
+			};
 
 			setWorkspace({
 				...snapshot,
+				owners: nextOwners,
+				pets: nextPets,
 				queueEntries: [newEntry, ...snapshot.queueEntries],
+				nextOwnerId,
+				nextPetId,
 				nextSequenceNumber: seq + 1,
 				simulatedNowIso: arrivalTime,
 			});
 
 			showUndoToast(
-				`ออกคิว Walk-in ${queueNumber} สำเร็จ`,
+				shouldCallImmediately
+					? `ออกคิวฉุกเฉิน ${queueNumber} และเรียกคิวทันที`
+					: `ออกบัตรคิว Walk-in ${queueNumber} สำเร็จ`,
 				`${newEntry.petName} · ${newEntry.ownerName}`,
 				snapshot,
-				"success",
+				shouldCallImmediately ? "warning" : "success",
 			);
 
 			return newEntry;
 		},
 		[showUndoToast],
+	);
+
+	const registerMockOwnerAndPet = useCallback(
+		(ownerDraft: NewQueueOwnerDraft, petDraft: NewQueuePetDraft) => {
+			const snapshot = workspaceRef.current;
+			const createdOwnerId = snapshot.nextOwnerId;
+			const createdPetId = snapshot.nextPetId;
+
+			const owner = buildPersistedOwnerRecord(ownerDraft, createdOwnerId);
+			const pet = buildPersistedPetRecord(
+				petDraft,
+				createdPetId,
+				createdOwnerId,
+			);
+			const nextWorkspace: QueueWorkspaceState = {
+				...snapshot,
+				owners: [owner, ...snapshot.owners],
+				pets: [pet, ...snapshot.pets],
+				nextOwnerId: createdOwnerId + 1,
+				nextPetId: createdPetId + 1,
+			};
+			workspaceRef.current = nextWorkspace;
+			setWorkspace(nextWorkspace);
+
+			const isMinimal =
+				owner.registrationCompleteness === "EMERGENCY_MINIMAL" ||
+				pet.registrationCompleteness === "EMERGENCY_MINIMAL";
+			toast.add({
+				title: isMinimal
+					? `บันทึกข้อมูลฉุกเฉินของ ${pet.petName} แล้ว`
+					: `ลงทะเบียนลูกค้าใหม่และสัตว์เลี้ยงสำเร็จ`,
+				description: `${pet.petName} (${pet.petCode}) · ${owner.displayName} (${owner.ownerCode})`,
+				type: isMinimal ? "warning" : "success",
+			});
+
+			return { owner, pet };
+		},
+		[],
+	);
+
+	const registerMockPetForOwner = useCallback(
+		(ownerId: number, petDraft: NewQueuePetDraft) => {
+			const snapshot = workspaceRef.current;
+			const owner = snapshot.owners.find((item) => item.ownerId === ownerId);
+			if (!owner) return null;
+
+			const createdPetId = snapshot.nextPetId;
+			const pet = buildPersistedPetRecord(
+				petDraft,
+				createdPetId,
+				owner.ownerId,
+			);
+			const nextWorkspace: QueueWorkspaceState = {
+				...snapshot,
+				pets: [pet, ...snapshot.pets],
+				nextPetId: createdPetId + 1,
+			};
+			workspaceRef.current = nextWorkspace;
+			setWorkspace(nextWorkspace);
+
+			toast.add({
+				title: `เพิ่มสัตว์เลี้ยง ${pet.petName} ให้เจ้าของเดิมแล้ว`,
+				description: `${pet.petName} (${pet.petCode}) · ${owner.displayName}`,
+				type: "success",
+			});
+
+			return { owner, pet };
+		},
+		[],
 	);
 
 	const updateQueueEntryDetails = useCallback(
@@ -909,9 +1065,12 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 
 	const value = useMemo<QueueBoardContextValue>(
 		() => ({
+			owners: workspace.owners,
+			pets: workspace.pets,
 			queueEntries: workspace.queueEntries,
 			filteredQueueEntries,
 			todayAppointments: workspace.todayAppointments,
+			nextSequenceNumber: workspace.nextSequenceNumber,
 			simulatedNowIso: workspace.simulatedNowIso,
 			searchQuery,
 			setSearchQuery,
@@ -947,14 +1106,19 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			requestCancelQueue,
 			requestMarkNoShow,
 			checkInAppointment,
+			registerMockOwnerAndPet,
+			registerMockPetForOwner,
 			createWalkInQueue,
 			updateQueueEntryDetails,
 			resetMockWorkspace,
 			getVetDisplayName,
 		}),
 		[
+			workspace.owners,
+			workspace.pets,
 			workspace.queueEntries,
 			workspace.todayAppointments,
+			workspace.nextSequenceNumber,
 			workspace.simulatedNowIso,
 			filteredQueueEntries,
 			searchQuery,
@@ -983,6 +1147,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			requestCancelQueue,
 			requestMarkNoShow,
 			checkInAppointment,
+			registerMockOwnerAndPet,
+			registerMockPetForOwner,
 			createWalkInQueue,
 			updateQueueEntryDetails,
 			resetMockWorkspace,

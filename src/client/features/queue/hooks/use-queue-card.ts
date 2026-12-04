@@ -176,7 +176,10 @@ export function useQueueCard() {
 		isAppointment: entry.entryType === "APPOINTMENT",
 		isInService: entry.queueStatus === "IN_SERVICE",
 		petId: entry.petId,
-		hasKnownPetProfile: entry.petId !== null,
+		hasKnownPetProfile: true,
+		isPendingProfileCompletion:
+			!isTerminalStatus &&
+			entry.registrationCompleteness === "EMERGENCY_MINIMAL",
 		petName: entry.petName,
 		speciesName: entry.speciesName,
 		speciesGroup: entry.speciesGroup,

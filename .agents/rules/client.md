@@ -124,3 +124,17 @@ trigger: always_on
 - 🚫 ห้ามสร้าง Component ซ้อนกัน 2 อันขึ้นไปในไฟล์เดียวกันใน `features/**`, `screens/` หรือ `core/**` และห้ามประกาศ Component ภายใน Function Body ของ Component อื่น (Nested Component) โดยเด็ดขาด
 - WHY: เพื่อป้องกันการสร้าง Sub-components ย่อยเพื่อแอบส่ง Props ขัดกับ Zero Props Architecture, ตัดปัญหา React unmount/remount จาก Nested Function Closure และทำให้ Feature Components แต่ละตัวถูกผูกกับ Hook ประจำตัวได้อย่างเป็นอิสระและโปร่งใส
 
+### 20. รักษาลำดับชั้นตัวอักษร (`text-sm` Base) ห้ามบีบข้อความหลักเป็น `text-xs`
+
+- ✅ ใช้ `text-sm` (14px) เป็นฐานมาตรฐานตาม shadcn สำหรับเนื้อหาหลัก, `Input`/`ComboboxInput` (`text-base md:text-sm`, placeholder `text-sm`), คำอธิบาย (`SheetDescription`, `DialogDescription`, `ItemTitle`, `ItemDescription`), แจ้งเตือน (`AlertTitle`, `AlertDescription`), `ComboboxItem`, Label (`AppFieldLabel`/`FieldLegend`), ปุ่มโต้ตอบ (`size="sm"` ขึ้นไป) และสรุป Footer โดยแยกน้ำหนักด้วย `font-semibold`/`font-medium`, สี semantic และ `leading-relaxed` เพื่อสระ/วรรณยุกต์ไทย
+- ✅ ใช้ `text-xs` (12px) เฉพาะข้อมูลรองไมโคร: `Badge`, `AppFieldDescription`, Error, คำบรรยายย่อยใน Stepper และ `ComboboxLabel`
+- 🚫 ห้ามลดขนาดข้อความหลัก คำอธิบาย ปุ่มหลัก (`Button size="xs"`) รายการค้นหา หรือ `ComboboxInput` เป็น `text-xs`, `text-[11px]` หรือ `text-[10px]`
+- WHY: การบีบทุกส่วนเป็น `text-xs` ทำลาย Hierarchy และทำให้ภาษาไทยอ่านยาก การคงฐาน `text-sm` ช่วยให้สแกนเร็วและเป็นระบบ
+
+### 21. คุมระยะห่างด้วย Flex/Grid `gap-*` บนสเกล 8px Grid และปลอด `space-*`
+
+- ✅ ใช้ `flex`/`grid` กับ `gap-2` (8px), `gap-4` (16px), `gap-6` (24px), `gap-8` (32px) เท่านั้น (ในฟิลด์ `gap-2`, กลุ่มปุ่ม/ชิป `gap-2`–`gap-4`, ระหว่าง Section `gap-6`)
+- ✅ ยึด Default ของ shadcn Primitive เมื่อตรง 8px Grid (`FieldSet` `gap-6`, `DialogHeader`/`DialogFooter`/`ItemActions` `gap-2`); หาก Default เป็นเลขคี่/ทศนิยม (`Field` `gap-3`, `FieldGroup` `gap-7`, `Item` `gap-3.5`, `ItemContent` `gap-1`, `Alert` `gap-0.5`/`gap-x-2.5`, `SheetHeader` `gap-1.5`, `ComboboxItem` `gap-2.5`) ให้ส่ง `className` (`gap-2`, `gap-4`, `gap-6`) กำกับที่ Feature โดยไม่แก้ `shared/shadcn/**`
+- 🚫 ห้ามใช้ `space-y-*`/`space-x-*` (ใช้ `flex flex-col gap-*` แทน) และห้ามใช้ `gap-*` ทศนิยม/เลขคี่ (`0.5`, `1`, `1.5`, `2.5`, `3`, `3.5`, `5`, `7`) หรือ padding/margin ครึ่งหน่วย (`py-2.5`, `mt-1.5`) บน Feature Layout
+- WHY: ค่าระยะห่างที่เป็นทศนิยม/เลขคี่ทำให้จังหวะสายตาเพี้ยน สเกล `gap-2`/`4`/`6`/`8` บน Flex/Grid ช่วยให้โครงสร้างตรงกริดและตามมาตรฐาน shadcn
+

@@ -119,14 +119,14 @@ export function useQueueDetailFooter() {
 	}, [entry]);
 
 	const handleOpenPetProfile = useCallback(() => {
-		if (!entry || entry.petId === null) return;
+		if (!entry) return;
 		void navigate({
 			to: "/pets/$petId",
 			params: { petId: String(entry.petId) },
 		});
 	}, [entry, navigate]);
 
-	const hasKnownPetProfile = entry?.petId !== null;
+	const hasKnownPetProfile = entry !== null;
 	const hasOverflowMenuItems =
 		entry !== null &&
 		(hasKnownPetProfile ||

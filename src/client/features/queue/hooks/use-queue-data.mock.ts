@@ -1,8 +1,9 @@
 import type {
-	MockQueuePetChoice,
 	MockQueueVet,
 	QueueAppointmentContext,
 	QueueEntryItem,
+	QueueOwnerRecord,
+	QueuePetRecord,
 	TodayAppointmentItem,
 } from "../models/queue.model";
 
@@ -30,7 +31,214 @@ export const MOCK_QUEUE_VETS: readonly MockQueueVet[] = [
 	},
 ];
 
-export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
+function buildMockOwnerRecord(input: {
+	ownerId: number;
+	ownerCode: string;
+	prefix: "MR" | "MRS" | "MS";
+	firstName: string;
+	lastName: string;
+	phoneNumber: string;
+	appointmentConsent?: boolean;
+}): QueueOwnerRecord {
+	const prefixLabel =
+		input.prefix === "MR" ? "นาย" : input.prefix === "MRS" ? "นาง" : "นางสาว";
+	const indexSuffix = String(input.ownerId).padStart(3, "0");
+	return {
+		ownerId: input.ownerId,
+		ownerCode: input.ownerCode,
+		ownerType: "INDIVIDUAL",
+		prefix: input.prefix,
+		firstName: input.firstName,
+		lastName: input.lastName,
+		displayName: `${prefixLabel}${input.firstName} ${input.lastName}`,
+		phoneNumber: input.phoneNumber,
+		taxId: `1100500100${indexSuffix}`,
+		dateOfBirth: "1990-05-15",
+		gender: input.prefix === "MR" ? "MALE" : "FEMALE",
+		lineId: null,
+		email: null,
+		acquisitionChannel: "WALK_IN",
+		residentialAddress: {
+			isDefault: true,
+			addressLine: `88/${input.ownerId - 100} ซ.สุขุมวิท 55`,
+			subdistrict: "คลองตันเหนือ",
+			district: "วัฒนา",
+			province: "กรุงเทพมหานคร",
+			postalCode: "10110",
+		},
+		consents: {
+			privacyPolicy: true,
+			appointment: input.appointmentConsent ?? true,
+		},
+		registrationCompleteness: "COMPLETE",
+	};
+}
+
+export const MOCK_INITIAL_OWNERS: readonly QueueOwnerRecord[] = [
+	buildMockOwnerRecord({
+		ownerId: 101,
+		ownerCode: "OWN-202611-KA0101",
+		prefix: "MR",
+		firstName: "อานนท์",
+		lastName: "กิตติพงษ์",
+		phoneNumber: "0814529310",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 102,
+		ownerCode: "OWN-202611-BM0102",
+		prefix: "MS",
+		firstName: "ปณิตา",
+		lastName: "แสงทอง",
+		phoneNumber: "0897634125",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 103,
+		ownerCode: "OWN-202611-LC0103",
+		prefix: "MR",
+		firstName: "ธนากร",
+		lastName: "เจริญสุข",
+		phoneNumber: "0859412038",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 104,
+		ownerCode: "OWN-202611-DL0104",
+		prefix: "MS",
+		firstName: "นภัสสร",
+		lastName: "พงษ์ไพบูลย์",
+		phoneNumber: "0639182745",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 105,
+		ownerCode: "OWN-202611-FT0105",
+		prefix: "MR",
+		firstName: "วรพจน์",
+		lastName: "อินทรกำแหง",
+		phoneNumber: "0865248901",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 106,
+		ownerCode: "OWN-202611-GP0106",
+		prefix: "MRS",
+		firstName: "รัตนาภรณ์",
+		lastName: "สุขวิวัฒน์",
+		phoneNumber: "0841937652",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 107,
+		ownerCode: "OWN-202611-HQ0107",
+		prefix: "MR",
+		firstName: "ภาคิน",
+		lastName: "เลิศปัญญา",
+		phoneNumber: "0958214370",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 108,
+		ownerCode: "OWN-202611-JN0108",
+		prefix: "MS",
+		firstName: "กมลชนก",
+		lastName: "ธรรมรักษ์",
+		phoneNumber: "0876402198",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 109,
+		ownerCode: "OWN-202611-LW0109",
+		prefix: "MR",
+		firstName: "ณัฐพล",
+		lastName: "บุญญฤทธิ์",
+		phoneNumber: "0915378426",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 110,
+		ownerCode: "OWN-202611-MX0110",
+		prefix: "MS",
+		firstName: "พิชญาภา",
+		lastName: "รัตนากร",
+		phoneNumber: "0647852391",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 111,
+		ownerCode: "OWN-202611-NY0111",
+		prefix: "MS",
+		firstName: "ศิริพร",
+		lastName: "ชัยชนะ",
+		phoneNumber: "0891122334",
+		appointmentConsent: false,
+	}),
+	buildMockOwnerRecord({
+		ownerId: 112,
+		ownerCode: "OWN-202611-PZ0112",
+		prefix: "MR",
+		firstName: "วิชัย",
+		lastName: "อรุณรุ่ง",
+		phoneNumber: "0834129855",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 113,
+		ownerCode: "OWN-202611-QA0113",
+		prefix: "MS",
+		firstName: "แพรวา",
+		lastName: "สุวรรณโชติ",
+		phoneNumber: "0856201944",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 114,
+		ownerCode: "OWN-202611-RB0114",
+		prefix: "MR",
+		firstName: "ภาคภูมิ",
+		lastName: "พิทักษ์กุล",
+		phoneNumber: "0903184421",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 115,
+		ownerCode: "OWN-202611-SC0115",
+		prefix: "MS",
+		firstName: "ณิชา",
+		lastName: "วัฒนศิริ",
+		phoneNumber: "0827456619",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 116,
+		ownerCode: "OWN-202611-TD0116",
+		prefix: "MR",
+		firstName: "จิรายุ",
+		lastName: "ทรงสวัสดิ์",
+		phoneNumber: "0619823340",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 117,
+		ownerCode: "OWN-202611-UE0117",
+		prefix: "MS",
+		firstName: "ธิดารัตน์",
+		lastName: "แสงมณี",
+		phoneNumber: "0885419023",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 118,
+		ownerCode: "OWN-202611-VF0118",
+		prefix: "MR",
+		firstName: "กานต์",
+		lastName: "วงศ์สุวรรณ",
+		phoneNumber: "0819043277",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 119,
+		ownerCode: "OWN-202611-WG0119",
+		prefix: "MS",
+		firstName: "พิมพ์ชนก",
+		lastName: "ลิ้มเจริญ",
+		phoneNumber: "0942187750",
+	}),
+	buildMockOwnerRecord({
+		ownerId: 120,
+		ownerCode: "OWN-202611-XH0120",
+		prefix: "MRS",
+		firstName: "สุภาวดี",
+		lastName: "มั่นคง",
+		phoneNumber: "0893314455",
+	}),
+];
+
+export const MOCK_INITIAL_PETS: readonly QueuePetRecord[] = [
 	{
 		petId: 18,
 		petCode: "PET-202611-VF0018",
@@ -39,14 +247,14 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "CANINE",
 		breedName: "ลาบราดอร์ รีทรีฟเวอร์",
 		ownerId: 118,
-		ownerCode: "OWN-202611-VF0118",
-		ownerName: "นายกานต์ วงศ์สุวรรณ",
-		ownerContact: "0819043277",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "NEUTERED",
 			ageLabel: "4 ปี 2 เดือน",
 			color: "เหลืองทอง",
+			initialWeightKg: 28.5,
 			temperament: "DOCILE",
 			microchipNumber: "900118000452101",
 		},
@@ -66,14 +274,14 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "FELINE",
 		breedName: "เปอร์เซีย",
 		ownerId: 119,
-		ownerCode: "OWN-202611-WG0119",
-		ownerName: "นางสาวพิมพ์ชนก ลิ้มเจริญ",
-		ownerContact: "0942187750",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "FEMALE",
 			reproductiveStatus: "INTACT",
 			ageLabel: "2 ปี 7 เดือน",
 			color: "ขาว-ส้ม",
+			initialWeightKg: 3.9,
 			temperament: "NERVOUS",
 			microchipNumber: null,
 		},
@@ -93,14 +301,14 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "CANINE",
 		breedName: "บีเกิ้ล",
 		ownerId: 101,
-		ownerCode: "OWN-202611-KA0101",
-		ownerName: "นายอานนท์ กิตติพงษ์",
-		ownerContact: "0814529310",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "NEUTERED",
 			ageLabel: "3 ปี 6 เดือน",
 			color: "สามสี (น้ำตาล-ดำ-ขาว)",
+			initialWeightKg: 11.4,
 			temperament: "DOCILE",
 			microchipNumber: "900118000119001",
 		},
@@ -119,6 +327,33 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		},
 	},
 	{
+		petId: 20,
+		petCode: "PET-202611-KA0020",
+		petName: "โมจิ",
+		speciesName: "แมว",
+		speciesGroup: "FELINE",
+		breedName: "สก็อตติช โฟลด์",
+		ownerId: 101,
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
+		demographics: {
+			sex: "FEMALE",
+			reproductiveStatus: "NEUTERED",
+			ageLabel: "1 ปี 10 เดือน",
+			color: "เทาล้วน",
+			initialWeightKg: 3.6,
+			temperament: "DOCILE",
+			microchipNumber: null,
+		},
+		clinicalSafety: {
+			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+			allergies: [],
+			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+			chronicConditions: [],
+			criticalAlerts: [],
+		},
+	},
+	{
 		petId: 2,
 		petCode: "PET-202611-BM0002",
 		petName: "ส้มจี๊ด",
@@ -126,9 +361,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "FELINE",
 		breedName: "พันธุ์ผสม / แมวไทยขนสั้น",
 		ownerId: 102,
-		ownerCode: "OWN-202611-BM0102",
-		ownerName: "นางสาวปณิตา แสงทอง",
-		ownerContact: "0897634125",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "FEMALE",
 			reproductiveStatus: "NEUTERED",
@@ -146,6 +380,32 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		},
 	},
 	{
+		petId: 3,
+		petCode: "PET-202611-LC0003",
+		petName: "ลัคกี้",
+		speciesName: "สุนัข",
+		speciesGroup: "CANINE",
+		breedName: "โกลเด้น รีทรีฟเวอร์",
+		ownerId: 103,
+		status: "DECEASED",
+		registrationCompleteness: "COMPLETE",
+		demographics: {
+			sex: "FEMALE",
+			reproductiveStatus: "INTACT",
+			ageLabel: "5 ปี 3 เดือน",
+			color: "ทองอ่อน",
+			temperament: "DOCILE",
+			microchipNumber: null,
+		},
+		clinicalSafety: {
+			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+			allergies: [],
+			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+			chronicConditions: [],
+			criticalAlerts: [],
+		},
+	},
+	{
 		petId: 4,
 		petCode: "PET-202611-DL0004",
 		petName: "ปุยฝ้าย",
@@ -153,9 +413,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "RABBIT",
 		breedName: "ฮอลแลนด์ ลอป",
 		ownerId: 104,
-		ownerCode: "OWN-202611-DL0104",
-		ownerName: "นางสาวนภัสสร พงษ์ไพบูลย์",
-		ownerContact: "0639182745",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "NEUTERED",
@@ -180,9 +439,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "FELINE",
 		breedName: "บริติช ชอร์ตแฮร์",
 		ownerId: 105,
-		ownerCode: "OWN-202611-FT0105",
-		ownerName: "นายวรพจน์ อินทรกำแหง",
-		ownerContact: "0865248901",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "FEMALE",
 			reproductiveStatus: "NEUTERED",
@@ -207,9 +465,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "CANINE",
 		breedName: "ปอมเมอเรเนียน",
 		ownerId: 106,
-		ownerCode: "OWN-202611-GP0106",
-		ownerName: "นางรัตนาภรณ์ สุขวิวัฒน์",
-		ownerContact: "0841937652",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "INTACT",
@@ -234,9 +491,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "AVIAN",
 		breedName: "ซันคอนัวร์",
 		ownerId: 107,
-		ownerCode: "OWN-202611-HQ0107",
-		ownerName: "นายภาคิน เลิศปัญญา",
-		ownerContact: "0958214370",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "UNKNOWN",
 			reproductiveStatus: "INTACT",
@@ -261,9 +517,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "FELINE",
 		breedName: "วิเชียรมาศ",
 		ownerId: 108,
-		ownerCode: "OWN-202611-JN0108",
-		ownerName: "นางสาวกมลชนก ธรรมรักษ์",
-		ownerContact: "0876402198",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "NEUTERED",
@@ -288,9 +543,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "TURTLE",
 		breedName: "เต่าซูคาต้า",
 		ownerId: 109,
-		ownerCode: "OWN-202611-LW0109",
-		ownerName: "นายณัฐพล บุญญฤทธิ์",
-		ownerContact: "0915378426",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "UNKNOWN",
 			reproductiveStatus: "INTACT",
@@ -315,9 +569,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "CANINE",
 		breedName: "เวลช์ คอร์กี้",
 		ownerId: 110,
-		ownerCode: "OWN-202611-MX0110",
-		ownerName: "นางสาวพิชญาภา รัตนากร",
-		ownerContact: "0647852391",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "FEMALE",
 			reproductiveStatus: "NEUTERED",
@@ -342,9 +595,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "CANINE",
 		breedName: "พุดเดิ้ล",
 		ownerId: 111,
-		ownerCode: "OWN-202611-NY0111",
-		ownerName: "นางสาวศิริพร ชัยชนะ",
-		ownerContact: "0891122334",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "NEUTERED",
@@ -369,9 +621,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "CANINE",
 		breedName: "ชิบะ อินุ",
 		ownerId: 112,
-		ownerCode: "OWN-202611-PZ0112",
-		ownerName: "นายวิชัย อรุณรุ่ง",
-		ownerContact: "0834129855",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "INTACT",
@@ -398,9 +649,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "FELINE",
 		breedName: "สก็อตติช โฟลด์",
 		ownerId: 113,
-		ownerCode: "OWN-202611-QA0113",
-		ownerName: "นางสาวแพรวา สุวรรณโชติ",
-		ownerContact: "0856201944",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "FEMALE",
 			reproductiveStatus: "NEUTERED",
@@ -425,9 +675,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "CANINE",
 		breedName: "เฟรนช์ บูลด็อก",
 		ownerId: 114,
-		ownerCode: "OWN-202611-RB0114",
-		ownerName: "นายภาคภูมิ พิทักษ์กุล",
-		ownerContact: "0903184421",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "NEUTERED",
@@ -452,9 +701,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "FELINE",
 		breedName: "อเมริกัน ชอร์ตแฮร์",
 		ownerId: 115,
-		ownerCode: "OWN-202611-SC0115",
-		ownerName: "นางสาวณิชา วัฒนศิริ",
-		ownerContact: "0827456619",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "MALE",
 			reproductiveStatus: "NEUTERED",
@@ -479,9 +727,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "RABBIT",
 		breedName: "เนเธอร์แลนด์ ดวอร์ฟ",
 		ownerId: 116,
-		ownerCode: "OWN-202611-TD0116",
-		ownerName: "นายจิรายุ ทรงสวัสดิ์",
-		ownerContact: "0619823340",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "FEMALE",
 			reproductiveStatus: "INTACT",
@@ -506,9 +753,8 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 		speciesGroup: "CANINE",
 		breedName: "ชิวาวา",
 		ownerId: 117,
-		ownerCode: "OWN-202611-UE0117",
-		ownerName: "นางสาวธิดารัตน์ แสงมณี",
-		ownerContact: "0885419023",
+		status: "ACTIVE",
+		registrationCompleteness: "COMPLETE",
 		demographics: {
 			sex: "FEMALE",
 			reproductiveStatus: "NEUTERED",
@@ -525,10 +771,40 @@ export const MOCK_QUEUE_PET_CHOICES: readonly MockQueuePetChoice[] = [
 			criticalAlerts: ["ระวังกัดเมื่อตรวจฟันหรืออุ้มออกจากกระเป๋า"],
 		},
 	},
+	{
+		petId: 21,
+		petCode: "PET-202611-XH0021",
+		petName: "ปังปอนด์",
+		speciesName: "สุนัข",
+		speciesGroup: "CANINE",
+		breedName: "ชิวาวา",
+		ownerId: 120,
+		status: "LOST",
+		registrationCompleteness: "COMPLETE",
+		demographics: {
+			sex: "MALE",
+			reproductiveStatus: "INTACT",
+			ageLabel: "2 ปี",
+			color: "ขาว-น้ำตาล",
+			temperament: "NERVOUS",
+			microchipNumber: null,
+		},
+		clinicalSafety: {
+			allergyAssessmentStatus: "UNASSESSED",
+			allergies: [],
+			conditionAssessmentStatus: "UNASSESSED",
+			chronicConditions: [],
+			criticalAlerts: [],
+		},
+	},
 ];
 
+const OWNER_PROFILE_BY_ID = new Map(
+	MOCK_INITIAL_OWNERS.map((owner) => [owner.ownerId, owner]),
+);
+
 const PET_PROFILE_BY_ID = new Map(
-	MOCK_QUEUE_PET_CHOICES.map((pet) => [pet.petId, pet]),
+	MOCK_INITIAL_PETS.map((pet) => [pet.petId, pet]),
 );
 
 function getPetSnapshot(petId: number) {
@@ -536,7 +812,16 @@ function getPetSnapshot(petId: number) {
 	if (!pet) {
 		throw new Error(`Missing mock pet snapshot for petId=${petId}`);
 	}
-	return pet;
+	const owner = OWNER_PROFILE_BY_ID.get(pet.ownerId);
+	if (!owner) {
+		throw new Error(`Missing mock owner snapshot for ownerId=${pet.ownerId}`);
+	}
+	return {
+		...pet,
+		ownerCode: owner.ownerCode,
+		ownerName: owner.displayName,
+		ownerContact: owner.phoneNumber,
+	};
 }
 
 export const MOCK_VISIT_REASON_PRESETS: readonly string[] = [
@@ -655,6 +940,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(6).breedName,
 		petDemographics: getPetSnapshot(6).demographics,
 		clinicalSafety: getPetSnapshot(6).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: null,
 		priorityLevel: "EMERGENCY",
 		visitReason: "หอบหายใจเร็ว ซึมเฉียบพลัน หลังกินช็อกโกแลตเข้าไปเมื่อ 20 นาทีก่อน",
@@ -693,6 +979,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(5).breedName,
 		petDemographics: getPetSnapshot(5).demographics,
 		clinicalSafety: getPetSnapshot(5).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: 1,
 		priorityLevel: "URGENT",
 		visitReason: "อาเจียนหลายครั้งตั้งแต่เมื่อคืน ไม่ยอมกินน้ำและอาหาร",
@@ -731,6 +1018,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(9).breedName,
 		petDemographics: getPetSnapshot(9).demographics,
 		clinicalSafety: getPetSnapshot(9).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: 3,
 		priorityLevel: "NORMAL",
 		visitReason: "ตรวจสุขภาพกระดองและปรึกษาเรื่องอาหารไม่ย่อย",
@@ -769,6 +1057,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(12).breedName,
 		petDemographics: getPetSnapshot(12).demographics,
 		clinicalSafety: getPetSnapshot(12).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: null,
 		priorityLevel: "NORMAL",
 		visitReason: "คันและสะบัดศีรษะบ่อย มีขี้หูสีคล้ำตั้งแต่เมื่อวาน",
@@ -807,6 +1096,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(10).breedName,
 		petDemographics: getPetSnapshot(10).demographics,
 		clinicalSafety: getPetSnapshot(10).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: 1,
 		priorityLevel: "NORMAL",
 		visitReason: "ตรวจติดตามอาการหลังผ่าตัดทำหมันและตัดไหม",
@@ -845,6 +1135,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(7).breedName,
 		petDemographics: getPetSnapshot(7).demographics,
 		clinicalSafety: getPetSnapshot(7).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: 3,
 		priorityLevel: "URGENT",
 		visitReason: "ปีกขวาตกและร้องเจ็บเมื่อจับ คาดว่ากระแทกกรงตอนเช้า",
@@ -888,6 +1179,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(2).breedName,
 		petDemographics: getPetSnapshot(2).demographics,
 		clinicalSafety: getPetSnapshot(2).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: 2,
 		priorityLevel: "NORMAL",
 		visitReason: "นัดตรวจช่องปาก เหงือกอักเสบและมีกลิ่นปาก",
@@ -931,6 +1223,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(8).breedName,
 		petDemographics: getPetSnapshot(8).demographics,
 		clinicalSafety: getPetSnapshot(8).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: 1,
 		priorityLevel: "NORMAL",
 		visitReason: "เจาะเลือดตรวจค่าไตประจำรอบ 6 เดือน (รอผลแล็บ 20 นาที)",
@@ -974,6 +1267,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(4).breedName,
 		petDemographics: getPetSnapshot(4).demographics,
 		clinicalSafety: getPetSnapshot(4).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: 3,
 		priorityLevel: "NORMAL",
 		visitReason: "ตรวจฟันหน้ายาวและตัดเล็บ",
@@ -1012,6 +1306,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(1).breedName,
 		petDemographics: getPetSnapshot(1).demographics,
 		clinicalSafety: getPetSnapshot(1).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: 1,
 		priorityLevel: "NORMAL",
 		visitReason: "รับใบรับรองสุขภาพก่อนเดินทางต่างจังหวัด",
@@ -1055,6 +1350,7 @@ export const MOCK_INITIAL_QUEUE_ENTRIES: readonly QueueEntryItem[] = [
 		breedName: getPetSnapshot(11).breedName,
 		petDemographics: getPetSnapshot(11).demographics,
 		clinicalSafety: getPetSnapshot(11).clinicalSafety,
+		registrationCompleteness: "COMPLETE",
 		veterinarianId: null,
 		priorityLevel: "NORMAL",
 		visitReason: "คันผิวหนังบริเวณใบหู",

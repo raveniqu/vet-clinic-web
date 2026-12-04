@@ -10,7 +10,7 @@ export function QueueDetailSafetyAlert() {
 	const {
 		shouldRender,
 		tone,
-		isUnregisteredWalkIn,
+		isPendingProfileCompletion,
 		temperamentCautionLabel,
 		allergies,
 		chronicConditions,
@@ -76,9 +76,10 @@ export function QueueDetailSafetyAlert() {
 					</p>
 				) : null}
 
-				{isUnregisteredWalkIn ? (
+				{isPendingProfileCompletion ? (
 					<p className="mb-0!">
-						เคสนี้ยังไม่ได้ผูกทะเบียนประวัติสัตว์เลี้ยง จึงยังไม่มีข้อมูลแพ้ยาหรือโรคประจำตัวเดิม
+						เคสนี้เปิดคิวผ่านทางลัดฉุกเฉินวิกฤต กรุณาอัปเดตเลขประจำตัว 13 หลัก ที่อยู่
+						และความยินยอม PDPA ของเจ้าของเพิ่มเติมหลังพ้นภาวะวิกฤต
 					</p>
 				) : null}
 			</AlertDescription>

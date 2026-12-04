@@ -34,7 +34,9 @@ export function useQueueDetailHeader() {
 			speciesGroup: entry.speciesGroup,
 			demographicsSummary: demographicsParts.join(" · "),
 			petCode: entry.petCode,
-			hasKnownPetProfile: entry.petId !== null,
+			hasKnownPetProfile: true,
+			isPendingProfileCompletion:
+				entry.registrationCompleteness === "EMERGENCY_MINIMAL",
 			temperament,
 		};
 	}, [entry]);
@@ -45,7 +47,7 @@ export function useQueueDetailHeader() {
 	}, [copyValue, entry]);
 
 	const handleOpenPetProfile = useCallback(() => {
-		if (!entry || entry.petId === null) return;
+		if (!entry) return;
 		void navigate({
 			to: "/pets/$petId",
 			params: { petId: String(entry.petId) },

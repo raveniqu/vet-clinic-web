@@ -120,8 +120,8 @@ export function QueueDetailHeader() {
 							)
 						) : null}
 
-						{!petIdentity.hasKnownPetProfile ? (
-							<WarningBadge>ยังไม่มีทะเบียนประวัติ</WarningBadge>
+						{petIdentity.isPendingProfileCompletion ? (
+							<WarningBadge>รอเติมข้อมูลทะเบียน</WarningBadge>
 						) : null}
 					</div>
 
