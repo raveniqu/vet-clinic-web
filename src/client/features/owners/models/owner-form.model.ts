@@ -606,7 +606,10 @@ export function parseOwnerUnprocessableError(
 		};
 	}
 
-	if (normalized.includes("privacy_policy") || detail.includes("ความเป็นส่วนตัว")) {
+	if (
+		normalized.includes("privacy_policy") ||
+		detail.includes("ความเป็นส่วนตัว")
+	) {
 		return {
 			field: "privacyPolicy",
 			step: 3,

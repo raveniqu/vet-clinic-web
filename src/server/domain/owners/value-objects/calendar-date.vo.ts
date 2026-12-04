@@ -44,9 +44,7 @@ export class CalendarDate extends ValueObject<{ readonly isoDate: string }> {
 		const calendarDate = CalendarDate.create(raw);
 		const todayBangkok = getTodayBangkokIsoDate(referenceDate);
 		if (calendarDate.isoDate > todayBangkok) {
-			throw new UnprocessableEntityDomainError(
-				"วันเกิดต้องไม่เป็นวันในอนาคต",
-			);
+			throw new UnprocessableEntityDomainError("วันเกิดต้องไม่เป็นวันในอนาคต");
 		}
 		return calendarDate;
 	}

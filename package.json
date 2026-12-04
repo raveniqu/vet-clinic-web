@@ -11,7 +11,7 @@
 		"generate-routes": "bun node_modules/@tanstack/router-cli/dist/esm/index.js generate",
 		"build": "bunx --bun vite build",
 		"preview": "bunx --bun vite preview",
-		"format": "bun x biome check --write src",
+		"format": "bun x biome check --write",
 		"lint": "biome lint",
 		"check": "biome check"
 	},

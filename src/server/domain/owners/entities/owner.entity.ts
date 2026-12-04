@@ -13,7 +13,11 @@ import type {
 	OwnerPrefix,
 	OwnerType,
 } from "../types/owner.types";
-import { isIndividualPrefix, isJuristicPrefix, isOwnerGender } from "../types/owner.types";
+import {
+	isIndividualPrefix,
+	isJuristicPrefix,
+	isOwnerGender,
+} from "../types/owner.types";
 import type { CalendarDate } from "../value-objects/calendar-date.vo";
 import type { OwnerAddress } from "../value-objects/owner-address.vo";
 import type { OwnerCode } from "../value-objects/owner-code.vo";
@@ -311,7 +315,9 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 		params: UpdateOwnerProfileParams,
 	): Owner {
 		if (!Number.isInteger(ownerId) || ownerId <= 0) {
-			throw new ValidationDomainError("รหัสเจ้าของสัตว์ที่ต้องการแก้ไขต้องเป็นจำนวนเต็มบวก");
+			throw new ValidationDomainError(
+				"รหัสเจ้าของสัตว์ที่ต้องการแก้ไขต้องเป็นจำนวนเต็มบวก",
+			);
 		}
 		assertWriteInvariants(params);
 		const now = new Date();
