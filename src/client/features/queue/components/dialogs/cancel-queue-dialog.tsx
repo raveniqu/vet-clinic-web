@@ -1,5 +1,9 @@
 import { useCancelQueueDialog } from "#/client/features/queue/hooks/use-queue-dialogs";
 import {
+	AppFieldError,
+	AppFieldLabel,
+} from "#/client/shared/components/app-field";
+import {
 	AlertDialog,
 	AlertDialogCancel,
 	AlertDialogContent,
@@ -9,12 +13,7 @@ import {
 	AlertDialogTitle,
 } from "#/client/shared/shadcn/components/ui/alert-dialog";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "#/client/shared/shadcn/components/ui/field";
+import { Field, FieldGroup } from "#/client/shared/shadcn/components/ui/field";
 import { Textarea } from "#/client/shared/shadcn/components/ui/textarea";
 
 export function CancelQueueDialog() {
@@ -37,18 +36,22 @@ export function CancelQueueDialog() {
 		<AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
 			<AlertDialogContent>
 				<form className="contents" noValidate onSubmit={handleSubmit}>
-					<AlertDialogHeader>
-						<AlertDialogTitle>{title}</AlertDialogTitle>
-						<AlertDialogDescription>{description}</AlertDialogDescription>
+					<AlertDialogHeader className="gap-2">
+						<AlertDialogTitle className="leading-snug">
+							{title}
+						</AlertDialogTitle>
+						<AlertDialogDescription className="text-sm leading-relaxed">
+							{description}
+						</AlertDialogDescription>
 					</AlertDialogHeader>
 
-					<FieldGroup className="gap-3">
-						<div className="flex flex-wrap gap-1.5">
+					<FieldGroup className="gap-4">
+						<div className="flex flex-wrap gap-2">
 							{presets.map((preset) => (
 								<Button
 									key={preset}
 									type="button"
-									size="xs"
+									size="sm"
 									variant="outline"
 									className="rounded-full"
 									onClick={() => handleSelectPreset(preset)}
@@ -58,8 +61,11 @@ export function CancelQueueDialog() {
 							))}
 						</div>
 
-						<Field data-invalid={Boolean(errorMessage)}>
-							<FieldLabel htmlFor="cancel-queue-reason">เหตุผล *</FieldLabel>
+						<Field data-invalid={Boolean(errorMessage)} className="gap-2">
+							<AppFieldLabel htmlFor="cancel-queue-reason" className="text-sm">
+								<span>เหตุผล</span>
+								<span className="font-bold text-destructive">*</span>
+							</AppFieldLabel>
 							<Textarea
 								id="cancel-queue-reason"
 								ref={reasonTextareaRef}
@@ -72,9 +78,9 @@ export function CancelQueueDialog() {
 								onChange={(event) => setReason(event.target.value)}
 							/>
 							{errorMessage ? (
-								<FieldError id="cancel-queue-reason-error">
+								<AppFieldError id="cancel-queue-reason-error">
 									{errorMessage}
-								</FieldError>
+								</AppFieldError>
 							) : null}
 						</Field>
 					</FieldGroup>

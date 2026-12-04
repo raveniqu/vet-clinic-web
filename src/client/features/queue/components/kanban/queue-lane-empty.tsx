@@ -35,7 +35,7 @@ export function QueueLaneEmpty() {
 						<FilterX aria-hidden="true" />
 					</EmptyMedia>
 					<EmptyTitle className="text-sm">ไม่พบคิวที่ตรงกับตัวกรอง</EmptyTitle>
-					<EmptyDescription className="text-xs leading-relaxed">
+					<EmptyDescription className="text-sm leading-relaxed">
 						ลองล้างคำค้นหาหรือปรับตัวกรองด้านบนเพื่อดูคิวทั้งหมดในสถานะนี้
 					</EmptyDescription>
 				</EmptyHeader>
@@ -43,7 +43,7 @@ export function QueueLaneEmpty() {
 					<Button
 						type="button"
 						variant="outline"
-						size="xs"
+						size="sm"
 						onClick={clearAllFilters}
 					>
 						ล้างตัวกรองทั้งหมด
@@ -61,19 +61,19 @@ export function QueueLaneEmpty() {
 						<Clock aria-hidden="true" />
 					</EmptyMedia>
 					<EmptyTitle className="text-sm">ยังไม่มีคิวรอเรียก</EmptyTitle>
-					<EmptyDescription className="text-xs leading-relaxed">
+					<EmptyDescription className="text-sm leading-relaxed">
 						รับลูกค้า Walk-in หรือเช็คอินผู้มาตามนัดหมายวันนี้เข้าสู่คิวได้เลย
 					</EmptyDescription>
 				</EmptyHeader>
 				<EmptyContent className="flex-row flex-wrap justify-center gap-2">
-					<Button type="button" size="xs" onClick={openWalkIn}>
+					<Button type="button" size="sm" onClick={openWalkIn}>
 						<UserPlus data-icon="inline-start" aria-hidden="true" />
 						<span>รับ Walk-in</span>
 					</Button>
 					<Button
 						type="button"
 						variant="outline"
-						size="xs"
+						size="sm"
 						onClick={openAppointments}
 					>
 						<CalendarCheck data-icon="inline-start" aria-hidden="true" />
@@ -92,7 +92,7 @@ export function QueueLaneEmpty() {
 						<Clock aria-hidden="true" />
 					</EmptyMedia>
 					<EmptyTitle className="text-sm">ไม่มีคิวที่กำลังเรียก</EmptyTitle>
-					<EmptyDescription className="text-xs leading-relaxed">
+					<EmptyDescription className="text-sm leading-relaxed">
 						กด "เรียกคิว" หรือลากการ์ดจากคอลัมน์รอเรียกมาที่นี่เมื่อพร้อมตรวจ
 					</EmptyDescription>
 				</EmptyHeader>
@@ -108,7 +108,7 @@ export function QueueLaneEmpty() {
 						<Stethoscope aria-hidden="true" />
 					</EmptyMedia>
 					<EmptyTitle className="text-sm">ยังไม่มีเคสในห้องตรวจ</EmptyTitle>
-					<EmptyDescription className="text-xs leading-relaxed">
+					<EmptyDescription className="text-sm leading-relaxed">
 						ส่งคิวที่กำลังเรียกเข้าสู่ห้องตรวจเพื่อเริ่มบันทึกการรักษา
 					</EmptyDescription>
 				</EmptyHeader>
@@ -124,7 +124,7 @@ export function QueueLaneEmpty() {
 						<PauseCircle aria-hidden="true" />
 					</EmptyMedia>
 					<EmptyTitle className="text-sm">ไม่มีคิวพักหรือข้ามคิว</EmptyTitle>
-					<EmptyDescription className="text-xs leading-relaxed">
+					<EmptyDescription className="text-sm leading-relaxed">
 						คิวที่พักรอผลตรวจหรือเรียกแล้วไม่ขานรับจะแสดงรวมไว้ที่นี่
 					</EmptyDescription>
 				</EmptyHeader>
@@ -139,7 +139,7 @@ export function QueueLaneEmpty() {
 					<CheckCircle2 aria-hidden="true" />
 				</EmptyMedia>
 				<EmptyTitle className="text-sm">ยังไม่มีคิวที่เสร็จสิ้น</EmptyTitle>
-				<EmptyDescription className="text-xs leading-relaxed">
+				<EmptyDescription className="text-sm leading-relaxed">
 					รายการที่ตรวจรักษาและปิดคิวเรียบร้อยแล้วในวันนี้จะแสดงที่นี่
 				</EmptyDescription>
 			</EmptyHeader>

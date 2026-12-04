@@ -38,13 +38,13 @@ export function SignInForgotPasswordDialog() {
 					</DialogDescription>
 				</DialogHeader>
 
-				<ItemGroup className="gap-3">
+				<ItemGroup className="gap-4">
 					{FORGOT_PASSWORD_STEPS.map((stepDescription, index) => (
-						<Item key={stepDescription} variant="muted" size="sm">
+						<Item key={stepDescription} variant="muted" className="gap-4 p-4">
 							<ItemMedia variant="icon" className="text-primary">
 								<LifeBuoy aria-hidden="true" />
 							</ItemMedia>
-							<ItemContent>
+							<ItemContent className="gap-2">
 								<ItemTitle>ขั้นตอนที่ {index + 1}</ItemTitle>
 								<ItemDescription className="line-clamp-none leading-relaxed">
 									{stepDescription}

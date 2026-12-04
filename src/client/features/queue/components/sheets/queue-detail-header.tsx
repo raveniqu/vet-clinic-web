@@ -44,10 +44,10 @@ export function QueueDetailHeader() {
 	} = useQueueDetailHeader();
 
 	return (
-		<SheetHeader className="px-4 pt-6 pr-12 pb-3 text-left sm:px-6 sm:pr-14">
+		<SheetHeader className="gap-2 px-4 pt-6 pr-12 pb-4 text-left sm:px-6 sm:pr-16">
 			{hasEntry && petIdentity ? (
 				<>
-					<div className="flex flex-wrap items-center gap-1.5">
+					<div className="flex flex-wrap items-center gap-2">
 						<SheetTitle className="font-mono text-lg font-bold tracking-tight tabular-nums sm:text-xl">
 							{queueNumber}
 						</SheetTitle>
@@ -97,7 +97,7 @@ export function QueueDetailHeader() {
 						{isEditMode ? <InfoBadge>กำลังแก้ไขข้อมูล</InfoBadge> : null}
 					</div>
 
-					<div className="mt-1 flex flex-wrap items-center gap-2">
+					<div className="mt-2 flex flex-wrap items-center gap-2">
 						<AppSpeciesIcon
 							code={petIdentity.speciesGroup}
 							className="size-5 shrink-0 text-primary"
@@ -125,12 +125,12 @@ export function QueueDetailHeader() {
 						) : null}
 					</div>
 
-					<SheetDescription className="text-xs leading-relaxed">
+					<SheetDescription className="text-sm leading-relaxed">
 						{petIdentity.demographicsSummary}
 						{petIdentity.petCode ? ` · ${petIdentity.petCode}` : ""}
 					</SheetDescription>
 
-					<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+					<div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
 						<span className="font-medium text-foreground">{ownerName}</span>
 						{ownerCode ? (
 							<span className="font-mono text-muted-foreground">
@@ -140,9 +140,9 @@ export function QueueDetailHeader() {
 						<span aria-hidden="true" className="text-muted-foreground">
 							·
 						</span>
-						<span className="inline-flex items-center gap-1 font-mono text-foreground tabular-nums">
+						<span className="inline-flex items-center gap-2 font-mono text-foreground tabular-nums">
 							<Phone
-								className="size-3 text-muted-foreground"
+								className="size-4 text-muted-foreground"
 								aria-hidden="true"
 							/>
 							<span>{formattedPhone}</span>
@@ -171,7 +171,9 @@ export function QueueDetailHeader() {
 			) : (
 				<>
 					<SheetTitle>{queueNumber}</SheetTitle>
-					<SheetDescription>ตรวจสอบและจัดการข้อมูลคิวตรวจ</SheetDescription>
+					<SheetDescription className="text-sm leading-relaxed">
+						ตรวจสอบและจัดการข้อมูลคิวตรวจ
+					</SheetDescription>
 				</>
 			)}
 		</SheetHeader>

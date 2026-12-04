@@ -67,12 +67,12 @@ export function QueueDetailEditForm() {
 					<span>แก้ไขข้อมูลคิว</span>
 				</AppFieldLegend>
 
-				<FieldGroup className="gap-5 px-1">
-					<FieldSet className="gap-2.5">
+				<FieldGroup className="gap-6 px-2">
+					<FieldSet className="gap-2">
 						<FieldLegend
 							variant="label"
 							id="detail-priority-legend"
-							className="mb-0 text-xs text-muted-foreground md:text-sm"
+							className="mb-0 text-sm text-muted-foreground"
 						>
 							ระดับความเร่งด่วน
 						</FieldLegend>
@@ -105,8 +105,8 @@ export function QueueDetailEditForm() {
 						</ToggleGroup>
 					</FieldSet>
 
-					<Field>
-						<AppFieldLabel htmlFor="detail-vet-select">
+					<Field className="gap-2">
+						<AppFieldLabel htmlFor="detail-vet-select" className="text-sm">
 							สัตวแพทย์ผู้รับเคส
 						</AppFieldLabel>
 						<Select
@@ -138,12 +138,12 @@ export function QueueDetailEditForm() {
 						) : null}
 
 						{showActiveVetChangeWarning ? (
-							<Alert className="mt-2 rounded-2xl">
+							<Alert className="mt-2 gap-2 rounded-2xl has-[>svg]:gap-x-4">
 								<AlertTriangle className="text-warning" aria-hidden="true" />
-								<AlertTitle className="text-xs font-semibold">
+								<AlertTitle className="text-sm font-semibold">
 									เปลี่ยนสัตวแพทย์ระหว่างกำลังตรวจ
 								</AlertTitle>
-								<AlertDescription className="text-xs leading-relaxed">
+								<AlertDescription className="text-sm leading-relaxed">
 									เวชระเบียน {linkedEncounterNumber ?? "OPD"} กำลังเปิดอยู่
 									การบันทึกจะโอนผู้รับผิดชอบเคสนี้ไปยังสัตวแพทย์ท่านใหม่
 								</AlertDescription>
@@ -151,17 +151,17 @@ export function QueueDetailEditForm() {
 						) : null}
 					</Field>
 
-					<Field data-invalid={Boolean(reasonError)}>
-						<AppFieldLabel htmlFor="detail-visit-reason">
+					<Field data-invalid={Boolean(reasonError)} className="gap-2">
+						<AppFieldLabel htmlFor="detail-visit-reason" className="text-sm">
 							<span>อาการเบื้องต้น / เหตุผลที่มาคลินิก</span>
 							<span className="font-bold text-destructive">*</span>
 						</AppFieldLabel>
-						<div className="flex flex-wrap gap-1.5">
+						<div className="flex flex-wrap gap-2">
 							{reasonPresets.map((preset) => (
 								<Button
 									key={preset}
 									type="button"
-									size="xs"
+									size="sm"
 									variant="outline"
 									className="rounded-full"
 									onClick={() => applyReasonPreset(preset)}
@@ -188,8 +188,8 @@ export function QueueDetailEditForm() {
 						) : null}
 					</Field>
 
-					<Field>
-						<AppFieldLabel htmlFor="detail-notes">
+					<Field className="gap-2">
+						<AppFieldLabel htmlFor="detail-notes" className="text-sm">
 							หมายเหตุภายในคลินิก
 						</AppFieldLabel>
 						<Textarea

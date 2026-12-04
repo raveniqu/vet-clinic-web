@@ -41,7 +41,10 @@ export function OwnerStepPreferencesPdpa() {
 					<span>ช่องทางที่รู้จักคลินิก</span>
 				</AppFieldLegend>
 				<FieldContent className="gap-4">
-					<Field data-invalid={Boolean(errors.acquisitionChannel)}>
+					<Field
+						data-invalid={Boolean(errors.acquisitionChannel)}
+						className="gap-2"
+					>
 						<AppFieldLabel htmlFor="owner-acquisition-channel">
 							<span>รู้จักคลินิกจากช่องทางใด?</span>
 							<span className="font-bold text-destructive">*</span>
@@ -53,7 +56,7 @@ export function OwnerStepPreferencesPdpa() {
 						>
 							<AppSelectTrigger
 								id="owner-acquisition-channel"
-								className="w-full"
+								className="w-full gap-2"
 							>
 								<SelectValue />
 							</AppSelectTrigger>
@@ -78,7 +81,7 @@ export function OwnerStepPreferencesPdpa() {
 					<span>การคุ้มครองข้อมูลส่วนบุคคล</span>
 				</AppFieldLegend>
 				<FieldGroup className="gap-4">
-					<Field orientation="horizontal" className="items-start">
+					<Field orientation="horizontal" className="items-start gap-2">
 						<Checkbox
 							id="pdpa-privacy-policy"
 							checked={values.privacyPolicy}
@@ -101,7 +104,7 @@ export function OwnerStepPreferencesPdpa() {
 						) : null}
 					</Field>
 
-					<Field orientation="horizontal" className="items-start">
+					<Field orientation="horizontal" className="items-start gap-2">
 						<Checkbox
 							id="pdpa-appointment"
 							checked={values.appointment}

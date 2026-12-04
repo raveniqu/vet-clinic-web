@@ -17,9 +17,7 @@ export function AddNewPetTrigger() {
 			}}
 		>
 			<Plus className="size-4" aria-hidden="true" />
-			<span className="sr-only md:not-sr-only md:text-xs lg:text-sm">
-				ลงทะเบียนสัตว์ใหม่
-			</span>
+			<span className="sr-only md:not-sr-only">ลงทะเบียนสัตว์ใหม่</span>
 		</Button>
 	);
 }

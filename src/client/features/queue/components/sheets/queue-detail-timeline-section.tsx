@@ -21,15 +21,15 @@ export function QueueDetailTimelineSection() {
 				<span>ไทม์ไลน์คิวและระยะเวลารอ</span>
 			</AppFieldLegend>
 
-			<dl className="grid grid-cols-1 gap-3 px-1 text-xs sm:grid-cols-3">
-				<div className="flex flex-col gap-0.5">
+			<dl className="grid grid-cols-1 gap-4 px-2 text-sm sm:grid-cols-3">
+				<div className="flex flex-col gap-2">
 					<dt className="text-muted-foreground">{timeline.waitMetricTitle}</dt>
 					<dd className="text-sm font-semibold text-foreground tabular-nums">
 						{timeline.waitLabel}
 					</dd>
 				</div>
 				{timeline.examDurationLabel ? (
-					<div className="flex flex-col gap-0.5">
+					<div className="flex flex-col gap-2">
 						<dt className="text-muted-foreground">ระยะเวลาตรวจรักษา</dt>
 						<dd className="text-sm font-semibold text-foreground tabular-nums">
 							{timeline.examDurationLabel}
@@ -37,7 +37,7 @@ export function QueueDetailTimelineSection() {
 					</div>
 				) : null}
 				{timeline.totalVisitLabel ? (
-					<div className="flex flex-col gap-0.5">
+					<div className="flex flex-col gap-2">
 						<dt className="text-muted-foreground">รวมเวลาอยู่คลินิก</dt>
 						<dd className="text-sm font-semibold text-foreground tabular-nums">
 							{timeline.totalVisitLabel}
@@ -48,29 +48,29 @@ export function QueueDetailTimelineSection() {
 
 			<Separator />
 
-			<ol className="grid grid-cols-2 gap-3 px-1 sm:grid-cols-4">
+			<ol className="grid grid-cols-2 gap-4 px-2 sm:grid-cols-4">
 				{timeline.steps.map((step) => (
 					<li key={step.key} className="flex items-start gap-2">
 						{step.isCompleted ? (
 							<CheckCircle2
-								className="mt-0.5 size-4 shrink-0 text-primary"
+								className="mt-1 size-4 shrink-0 text-primary"
 								aria-hidden="true"
 							/>
 						) : step.isActive ? (
 							<Clock
-								className="mt-0.5 size-4 shrink-0 text-info"
+								className="mt-1 size-4 shrink-0 text-info"
 								aria-hidden="true"
 							/>
 						) : (
 							<Circle
-								className="mt-0.5 size-4 shrink-0 text-muted-foreground/50"
+								className="mt-1 size-4 shrink-0 text-muted-foreground/50"
 								aria-hidden="true"
 							/>
 						)}
-						<div className="flex min-w-0 flex-col gap-0.5">
+						<div className="flex min-w-0 flex-col gap-2">
 							<span
 								className={cn(
-									"text-xs",
+									"text-sm leading-relaxed",
 									step.isCompleted || step.isActive
 										? "font-medium text-foreground"
 										: "text-muted-foreground",
@@ -80,7 +80,7 @@ export function QueueDetailTimelineSection() {
 							</span>
 							<time
 								dateTime={step.iso ?? undefined}
-								className="font-mono text-xs text-muted-foreground tabular-nums"
+								className="font-mono text-sm text-muted-foreground tabular-nums"
 							>
 								{step.timeLabel}
 							</time>

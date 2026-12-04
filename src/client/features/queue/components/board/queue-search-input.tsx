@@ -29,10 +29,7 @@ export function QueueSearchInput() {
 				aria-label="ค้นหาคิวตรวจวันนี้"
 			/>
 			<InputGroupAddon>
-				<Search
-					className="size-3.5 text-muted-foreground sm:size-4"
-					aria-hidden="true"
-				/>
+				<Search className="size-4 text-muted-foreground" aria-hidden="true" />
 			</InputGroupAddon>
 			{hasSearchQuery ? (
 				<InputGroupAddon align="inline-end">

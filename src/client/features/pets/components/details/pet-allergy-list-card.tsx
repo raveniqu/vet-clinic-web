@@ -167,7 +167,7 @@ export function PetAllergyListCard() {
 						</EmptyHeader>
 					</Empty>
 				) : (
-					<ItemGroup className="gap-3">
+					<ItemGroup className="gap-4">
 						{activeAllergies.map((allergy) => {
 							const isSevere =
 								allergy.severity === "LIFE_THREATENING" ||
@@ -183,9 +183,9 @@ export function PetAllergyListCard() {
 											onClick={() => openAllergyDetail(allergy.allergyId)}
 										/>
 									}
-									className="min-h-11 w-full cursor-pointer flex-col items-stretch gap-2.5 text-left hover:bg-muted/40"
+									className="min-h-11 w-full cursor-pointer flex-col items-stretch gap-2 text-left hover:bg-muted/40"
 								>
-									<div className="flex flex-wrap items-center gap-1.5">
+									<div className="flex flex-wrap items-center gap-2">
 										{isSevere ? (
 											<NegativeBadge>
 												<OctagonAlert aria-hidden="true" />
@@ -237,7 +237,7 @@ export function PetAllergyListCard() {
 										)}
 									</div>
 
-									<ItemContent className="gap-1">
+									<ItemContent className="gap-2">
 										<ItemTitle className="line-clamp-none text-foreground">
 											{allergy.allergenName}
 										</ItemTitle>
@@ -246,7 +246,7 @@ export function PetAllergyListCard() {
 										</ItemDescription>
 									</ItemContent>
 
-									<div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+									<div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
 										<span className="truncate">
 											{formatDataSourceLabel(allergy.dataSource)}
 											{allergy.identifiedDate ? (
@@ -261,9 +261,9 @@ export function PetAllergyListCard() {
 												</>
 											) : null}
 										</span>
-										<span className="flex shrink-0 items-center gap-1 font-medium text-primary">
+										<span className="flex shrink-0 items-center gap-2 font-medium text-primary">
 											<span>รายละเอียด</span>
-											<ChevronRight className="size-3.5" aria-hidden="true" />
+											<ChevronRight className="size-4" aria-hidden="true" />
 										</span>
 									</div>
 								</Item>
@@ -286,7 +286,7 @@ export function PetAllergyListCard() {
 								/>
 							}
 						>
-							<span className="text-xs">
+							<span>
 								ประวัติที่ตรวจแล้วไม่แพ้หรือยุติแล้ว (
 								<span className="tabular-nums">{archivedAllergies.length}</span>{" "}
 								รายการ)
@@ -298,7 +298,7 @@ export function PetAllergyListCard() {
 							/>
 						</CollapsibleTrigger>
 
-						<CollapsibleContent className="pt-3">
+						<CollapsibleContent className="pt-4">
 							<ItemGroup className="gap-2">
 								{archivedAllergies.map((allergy) => (
 									<Item
@@ -311,10 +311,10 @@ export function PetAllergyListCard() {
 												onClick={() => openAllergyDetail(allergy.allergyId)}
 											/>
 										}
-										className="min-h-11 w-full cursor-pointer justify-between text-left hover:bg-muted"
+										className="min-h-11 w-full cursor-pointer justify-between gap-4 text-left hover:bg-muted"
 									>
-										<ItemContent className="min-w-0 gap-1">
-											<ItemTitle className="line-clamp-none flex-wrap gap-1.5 text-muted-foreground">
+										<ItemContent className="min-w-0 gap-2">
+											<ItemTitle className="line-clamp-none flex-wrap gap-2 text-muted-foreground">
 												<span>{allergy.allergenName}</span>
 												<GhostBadge>
 													{formatAllergyVerificationLabel(

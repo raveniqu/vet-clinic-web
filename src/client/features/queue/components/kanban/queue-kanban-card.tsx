@@ -87,19 +87,19 @@ export function QueueKanbanCard() {
 			className="relative gap-0 rounded-xl py-0 shadow-md/10 ring-0 inset-shadow-xs transition-opacity duration-150 motion-reduce:transition-none"
 		>
 			<CardHeader
-				className={cn("gap-1.5 px-3 pt-3 pb-2", {
+				className={cn("gap-2 px-4 pt-4 pb-0", {
 					"bg-destructive/5": cardTone === "emergency",
 					"bg-warning/5": cardTone === "urgent",
 					"bg-muted/40": cardTone === "muted",
 					"opacity-50": isDragging,
 				})}
 			>
-				<div className="flex min-w-0 flex-wrap items-center gap-1.5">
+				<div className="flex min-w-0 flex-wrap items-center gap-2">
 					<span
 						aria-hidden="true"
 						className="relative z-10 inline-flex cursor-grab items-center text-muted-foreground active:cursor-grabbing"
 					>
-						<GripVertical className="size-3.5" />
+						<GripVertical className="size-4" />
 					</span>
 					<span className="font-mono text-xs font-bold tracking-tight text-foreground tabular-nums">
 						{queueNumber}
@@ -129,7 +129,7 @@ export function QueueKanbanCard() {
 					) : null}
 
 					{isAppointment ? (
-						<span className="inline-flex items-center gap-1 text-xs font-medium text-info">
+						<span className="inline-flex items-center gap-2 text-xs font-medium text-info">
 							<CalendarCheck className="size-3 shrink-0" aria-hidden="true" />
 							<span>นัดหมาย</span>
 						</span>
@@ -140,12 +140,12 @@ export function QueueKanbanCard() {
 					) : null}
 				</div>
 
-				<CardTitle className="min-w-0 text-sm leading-snug">
+				<CardTitle className="min-w-0 text-sm leading-relaxed">
 					<button
 						type="button"
 						onClick={handleOpenDetail}
 						aria-label={detailTriggerAriaLabel}
-						className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-sm text-left font-semibold text-foreground transition-colors after:absolute after:inset-0 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+						className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-sm text-left font-semibold text-foreground transition-colors after:absolute after:inset-0 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
 					>
 						<AppSpeciesIcon
 							code={speciesGroup}
@@ -224,24 +224,24 @@ export function QueueKanbanCard() {
 				</CardAction>
 			</CardHeader>
 
-			<CardContent className="flex flex-col gap-4 p-3">
-				<p className="line-clamp-2 leading-relaxed text-foreground">
+			<CardContent className="flex flex-col gap-4 p-4">
+				<p className="line-clamp-2 text-sm leading-relaxed text-foreground">
 					{visitReason}
 				</p>
 
-				<div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+				<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
 					<span
 						className={cn(
-							"inline-flex min-w-0 items-center gap-1",
+							"inline-flex min-w-0 items-center gap-2",
 							hasUnassignedVet ? "font-medium text-warning" : undefined,
 						)}
 					>
-						<Stethoscope className="size-3.5 shrink-0" aria-hidden="true" />
+						<Stethoscope className="size-4 shrink-0" aria-hidden="true" />
 						<span className="truncate">{vetDisplayName}</span>
 					</span>
 					{hasNotes ? (
-						<span className="inline-flex items-center gap-1 text-muted-foreground">
-							<StickyNote className="size-3.5 shrink-0" aria-hidden="true" />
+						<span className="inline-flex items-center gap-2 text-muted-foreground">
+							<StickyNote className="size-4 shrink-0" aria-hidden="true" />
 							<span>หมายเหตุ</span>
 						</span>
 					) : null}
@@ -249,15 +249,15 @@ export function QueueKanbanCard() {
 			</CardContent>
 
 			{showFooter && primaryAction ? (
-				<CardFooter className="relative z-10 flex flex-wrap items-center gap-1.5 px-3 py-2.5">
-					<div className="mr-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+				<CardFooter className="relative z-10 flex flex-wrap items-center gap-2 px-4 pt-0 pb-4">
+					<div className="mr-auto flex min-w-0 flex-wrap items-center gap-2 text-xs">
 						<span
 							className={cn(
-								"inline-flex items-center gap-1 tabular-nums",
+								"inline-flex items-center gap-2 tabular-nums",
 								isLongWait ? "font-medium text-warning" : undefined,
 							)}
 						>
-							<Clock className="size-3.5 shrink-0" aria-hidden="true" />
+							<Clock className="size-4 shrink-0" aria-hidden="true" />
 							<time dateTime={timeReferenceIso}>{timeSummaryLabel}</time>
 						</span>
 					</div>
@@ -265,7 +265,7 @@ export function QueueKanbanCard() {
 						<>
 							<Button
 								type="button"
-								size="xs"
+								size="sm"
 								variant="default"
 								className="max-md:min-h-11"
 								onClick={handleOpenEncounterMock}
@@ -275,7 +275,7 @@ export function QueueKanbanCard() {
 							</Button>
 							<Button
 								type="button"
-								size="xs"
+								size="sm"
 								variant="ghost"
 								className="min-w-0 border-0"
 								onClick={handlePrimaryAction}
@@ -287,7 +287,7 @@ export function QueueKanbanCard() {
 					) : (
 						<Button
 							type="button"
-							size="xs"
+							size="sm"
 							variant="ghost"
 							className="justify-end border-0"
 							onClick={handlePrimaryAction}

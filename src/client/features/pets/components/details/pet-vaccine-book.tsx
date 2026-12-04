@@ -56,7 +56,7 @@ export function PetVaccineBook() {
 	return (
 		<div className="flex flex-col gap-6 pt-4">
 			{isDeceased ? (
-				<Alert>
+				<Alert className="gap-2 has-[>svg]:gap-x-4">
 					<Info aria-hidden="true" />
 					<AlertTitle>สัตว์เลี้ยงอยู่ในสถานะเสียชีวิต</AlertTitle>
 					<AlertDescription className="leading-relaxed">
@@ -67,19 +67,23 @@ export function PetVaccineBook() {
 			) : null}
 
 			{safetyAlerts.map((alert) => (
-				<Alert key={alert.alertId} variant="destructive">
+				<Alert
+					key={alert.alertId}
+					variant="destructive"
+					className="gap-2 has-[>svg]:gap-x-4"
+				>
 					<TriangleAlert aria-hidden="true" />
 					<AlertTitle>
 						{alert.type === "VACCINE_ALLERGY"
 							? "ประวัติแพ้วัคซีน"
 							: "ข้อควรระวัง: เคยพบอาการไม่พึงประสงค์หลังรับวัคซีน"}
 					</AlertTitle>
-					<AlertDescription className="flex flex-col gap-1 leading-relaxed">
+					<AlertDescription className="flex flex-col gap-2 leading-relaxed">
 						<span className="font-medium text-destructive">
 							{alert.vaccineName}
 						</span>
 						<span>{alert.reactionSummary}</span>
-						<span className="text-xs opacity-80">
+						<span className="text-sm opacity-80">
 							บันทึกเมื่อ{" "}
 							<time dateTime={alert.recordedDate} className="tabular-nums">
 								{formatLongThaiDate(alert.recordedDate)}
@@ -123,7 +127,7 @@ export function PetVaccineBook() {
 				</AppCard>
 			) : (
 				<>
-					<div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+					<div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 						<ToggleGroup
 							variant="outline"
 							size="sm"

@@ -122,7 +122,7 @@ export function PetVaccineHistoryCard() {
 			</AppCardHeader>
 
 			<AppCardContent className="gap-4">
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-center">
 					<AppInputGroup className="flex-1">
 						<InputGroupAddon align="inline-start">
 							<Search aria-hidden="true" />
@@ -177,7 +177,7 @@ export function PetVaccineHistoryCard() {
 
 				{hasActiveHistoryFilter ? (
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<Badge variant="secondary" className="gap-1.5 tabular-nums">
+						<Badge variant="secondary" className="gap-2 tabular-nums">
 							<span>ตัวกรองที่ใช้งาน ({activeFilterCount})</span>
 							<span className="text-muted-foreground">
 								· พบ {filteredHistoryCount} จาก {totalHistoryCount} รายการ
@@ -186,7 +186,7 @@ export function PetVaccineHistoryCard() {
 						<Button
 							type="button"
 							variant="ghost"
-							size="xs"
+							size="sm"
 							onClick={clearAllFilters}
 						>
 							<X data-icon="inline-start" aria-hidden="true" />
@@ -220,7 +220,7 @@ export function PetVaccineHistoryCard() {
 						) : null}
 					</Empty>
 				) : isMobile ? (
-					<ItemGroup className="gap-3">
+					<ItemGroup className="gap-4">
 						{paginatedHistory.map((record) => (
 							<Item
 								key={record.recordId}
@@ -231,16 +231,16 @@ export function PetVaccineHistoryCard() {
 										onClick={() => openRecordDetail(record.recordId)}
 									/>
 								}
-								className="min-h-11 w-full cursor-pointer flex-col items-stretch gap-2.5 text-left hover:bg-muted/40"
+								className="min-h-11 w-full cursor-pointer flex-col items-stretch gap-2 text-left hover:bg-muted/40"
 							>
 								<div className="flex flex-wrap items-center justify-between gap-2">
 									<time
 										dateTime={record.administeredDate}
-										className="text-xs font-medium text-muted-foreground tabular-nums"
+										className="text-sm font-medium text-muted-foreground tabular-nums"
 									>
 										{formatShortThaiDate(record.administeredDate)}
 									</time>
-									<div className="flex flex-wrap items-center gap-1.5">
+									<div className="flex flex-wrap items-center gap-2">
 										<GhostBadge>
 											{formatCategoryLabel(record.category)}
 										</GhostBadge>
@@ -263,8 +263,8 @@ export function PetVaccineHistoryCard() {
 									</div>
 								</div>
 
-								<ItemContent className="gap-1">
-									<ItemTitle className="line-clamp-none flex-wrap gap-1.5 text-foreground">
+								<ItemContent className="gap-2">
+									<ItemTitle className="line-clamp-none flex-wrap gap-2 text-foreground">
 										<span>{record.itemName}</span>
 										{record.adverseReactionObserved ? (
 											<NegativeBadge>
@@ -278,15 +278,15 @@ export function PetVaccineHistoryCard() {
 									</ItemDescription>
 								</ItemContent>
 
-								<div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+								<div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
 									<span className="truncate">
 										{record.responsibleVetName ??
 											record.externalClinicName ??
 											"เจ้าของแจ้งด้วยตนเอง"}
 									</span>
-									<span className="flex shrink-0 items-center gap-1 font-medium text-primary">
+									<span className="flex shrink-0 items-center gap-2 font-medium text-primary">
 										<span>รายละเอียด</span>
-										<ChevronRight className="size-3.5" aria-hidden="true" />
+										<ChevronRight className="size-4" aria-hidden="true" />
 									</span>
 								</div>
 							</Item>
@@ -323,8 +323,8 @@ export function PetVaccineHistoryCard() {
 									</TableCell>
 
 									<TableCell className="max-w-sm align-top whitespace-normal">
-										<div className="flex flex-col gap-1">
-											<div className="flex flex-wrap items-center gap-1.5">
+										<div className="flex flex-col gap-2">
+											<div className="flex flex-wrap items-center gap-2">
 												<button
 													type="button"
 													onClick={(event) => {
@@ -342,14 +342,14 @@ export function PetVaccineHistoryCard() {
 													<InfoBadge>วัคซีนหลัก</InfoBadge>
 												) : null}
 											</div>
-											<p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+											<p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
 												{record.targetDiseases}
 											</p>
 										</div>
 									</TableCell>
 
 									<TableCell className="align-top">
-										<div className="flex flex-col items-start gap-1">
+										<div className="flex flex-col items-start gap-2">
 											{record.verificationStatus === "VERIFIED_IN_CLINIC" ? (
 												<SuccessBadge>
 													<CheckCircle2 aria-hidden="true" />
@@ -367,7 +367,7 @@ export function PetVaccineHistoryCard() {
 												</WarningBadge>
 											)}
 											{record.lotNumber ? (
-												<span className="font-mono text-xs text-muted-foreground tabular-nums">
+												<span className="font-mono text-sm text-muted-foreground tabular-nums">
 													Lot: {record.lotNumber}
 												</span>
 											) : null}
@@ -375,21 +375,21 @@ export function PetVaccineHistoryCard() {
 									</TableCell>
 
 									<TableCell className="max-w-52 align-top whitespace-normal">
-										<div className="flex flex-col gap-0.5 text-sm">
+										<div className="flex flex-col gap-2 text-sm">
 											<span className="text-foreground">
 												{record.responsibleVetName ??
 													record.externalClinicName ??
 													"เจ้าของแจ้งด้วยตนเอง"}
 											</span>
-											<span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+											<span className="flex items-center gap-2 text-sm text-muted-foreground">
 												<span>
 													{record.branchName ??
 														record.externalVetName ??
 														"ไม่มีเอกสารอ้างอิง"}
 												</span>
 												{record.attachments.length > 0 ? (
-													<span className="inline-flex items-center gap-0.5 text-primary">
-														<Paperclip className="size-3" aria-hidden="true" />
+													<span className="inline-flex items-center gap-2 text-primary">
+														<Paperclip className="size-4" aria-hidden="true" />
 														<span className="tabular-nums">
 															{record.attachments.length}
 														</span>
@@ -400,9 +400,9 @@ export function PetVaccineHistoryCard() {
 									</TableCell>
 
 									<TableCell className="align-top">
-										<div className="flex flex-col items-start gap-1">
+										<div className="flex flex-col items-start gap-2">
 											{record.nextDueDate ? (
-												<span className="text-xs text-muted-foreground">
+												<span className="text-sm text-muted-foreground">
 													ครั้งถัดไป:{" "}
 													<time
 														dateTime={record.nextDueDate}
@@ -412,7 +412,7 @@ export function PetVaccineHistoryCard() {
 													</time>
 												</span>
 											) : (
-												<span className="text-xs text-muted-foreground">—</span>
+												<span className="text-sm text-muted-foreground">—</span>
 											)}
 											{record.adverseReactionObserved ? (
 												<NegativeBadge>
@@ -437,7 +437,7 @@ export function PetVaccineHistoryCard() {
 			</AppCardContent>
 
 			{filteredHistoryCount > 0 ? (
-				<AppCardFooter className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+				<AppCardFooter className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 					<AppCardFooterDescription className="tabular-nums">
 						หน้า {currentPage} จาก {totalPages} · แสดง {paginatedHistory.length}{" "}
 						จากทั้งหมด {filteredHistoryCount} รายการ

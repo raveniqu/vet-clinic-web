@@ -91,7 +91,7 @@ export function QueueKanbanLane() {
 				isDragOver ? "bg-primary/10" : undefined,
 			)}
 		>
-			<AppCardHeader className="px-4 py-3">
+			<AppCardHeader className="px-4">
 				<AppCardTitle>{title}</AppCardTitle>
 				<AppCardDescription>{description}</AppCardDescription>
 				<AppCardAction>{renderLaneBadge(laneId, visibleCount)}</AppCardAction>
@@ -100,12 +100,14 @@ export function QueueKanbanLane() {
 				onDragOver={handleDragOver}
 				onDragLeave={handleDragLeave}
 				onDrop={handleDrop}
-				className="gap-3 p-3 lg:p-3"
+				className="gap-4 p-4 lg:p-4"
 			>
 				{isDragOver ? (
-					<Alert>
+					<Alert className="gap-2 rounded-2xl has-[>svg]:gap-x-4">
 						<ArrowDownToLine aria-hidden="true" />
-						<AlertDescription>วางการ์ดเพื่อย้ายมาที่ "{title}"</AlertDescription>
+						<AlertDescription className="text-sm leading-relaxed">
+							วางการ์ดเพื่อย้ายมาที่ "{title}"
+						</AlertDescription>
 					</Alert>
 				) : null}
 

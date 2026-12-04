@@ -66,7 +66,7 @@ export function PetTemperamentField() {
 				<span>นิสัยและข้อควรระวังในการจับบังคับ</span>
 			</AppFieldLegend>
 
-			<Field>
+			<Field className="gap-2">
 				<AppFieldLabel>
 					<span>ระดับการแจ้งเตือนความปลอดภัยของเจ้าหน้าที่</span>
 					<span className="font-bold text-destructive">*</span>
@@ -75,7 +75,7 @@ export function PetTemperamentField() {
 				<RadioGroup
 					value={temperament}
 					onValueChange={handleTemperamentChange}
-					className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+					className="grid grid-cols-1 gap-4 sm:grid-cols-2"
 				>
 					{TEMPERAMENT_OPTIONS.map((option) => {
 						const isSelected = temperament === option.value;
@@ -90,9 +90,9 @@ export function PetTemperamentField() {
 							>
 								<Field
 									orientation="horizontal"
-									className="w-full items-center justify-between"
+									className="w-full items-center justify-between gap-2"
 								>
-									<div className="flex items-center gap-3">
+									<div className="flex items-center gap-4">
 										<div
 											className={cn(
 												"flex size-9 items-center justify-center rounded-full transition-colors",
@@ -103,7 +103,7 @@ export function PetTemperamentField() {
 										>
 											<IconComponent className="size-4" aria-hidden="true" />
 										</div>
-										<FieldContent className="gap-0.5">
+										<FieldContent className="gap-2">
 											<AppFieldTitle>{option.title}</AppFieldTitle>
 											<AppFieldDescription>
 												{option.description}

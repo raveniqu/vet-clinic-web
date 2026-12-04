@@ -28,7 +28,7 @@ export function PetsCardView() {
 	return (
 		<ItemGroup className="col-span-full">
 			{petsDataMock.map((item) => (
-				<Item key={item.petId} variant="outline" className="items-start">
+				<Item key={item.petId} variant="outline" className="items-start gap-4">
 					<ItemMedia variant="image" className="size-16">
 						<Avatar className="size-24">
 							<AvatarImage src={item.photo} />
@@ -50,7 +50,7 @@ export function PetsCardView() {
 							</AvatarFallback>
 						</Avatar>
 					</ItemMedia>
-					<ItemContent>
+					<ItemContent className="gap-2">
 						<ItemTitle className="pr-1 text-base">
 							<span>{item.petName}</span>
 							{item.sex === "MALE" ? (
@@ -63,7 +63,7 @@ export function PetsCardView() {
 								<VenusAndMars className="size-3 stroke-muted-foreground" />
 							) : null}
 						</ItemTitle>
-						<ItemDescription className="flex flex-col gap-2 text-xs">
+						<ItemDescription className="flex flex-col gap-2">
 							<span>
 								ประเภท: <strong>{item.speciesName}</strong>
 							</span>

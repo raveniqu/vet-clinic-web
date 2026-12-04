@@ -95,87 +95,107 @@ export function OwnerGeneralInfo() {
 					</AppCardTitle>
 				</AppCardHeader>
 				<AppCardContent>
-					<ItemGroup className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">รหัสลูกค้า</ItemDescription>
-								<ItemTitle className="font-mono">{owner.ownerCode}</ItemTitle>
+					<ItemGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">รหัสลูกค้า</ItemDescription>
+								<ItemTitle className="font-mono leading-relaxed">
+									{owner.ownerCode}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">
 									ประเภทลูกค้า
 								</ItemDescription>
-								<ItemTitle>{ownerTypeLabel}</ItemTitle>
+								<ItemTitle className="leading-relaxed">
+									{ownerTypeLabel}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">
 									คำนำหน้า / ประเภทองค์กร
 								</ItemDescription>
-								<ItemTitle>{prefixLabel}</ItemTitle>
+								<ItemTitle className="leading-relaxed">{prefixLabel}</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">
 									เลขประจำตัวผู้เสียภาษี
 								</ItemDescription>
-								<ItemTitle className="font-mono">{formattedTaxId}</ItemTitle>
+								<ItemTitle className="font-mono leading-relaxed">
+									{formattedTaxId}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
 						{owner.ownerType === "INDIVIDUAL" ? (
 							<>
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">วันเกิด</ItemDescription>
-										<ItemTitle>{formattedDob}</ItemTitle>
+								<Item className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription className="text-sm">วันเกิด</ItemDescription>
+										<ItemTitle className="leading-relaxed">
+											{formattedDob}
+										</ItemTitle>
 									</ItemContent>
 								</Item>
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">เพศ</ItemDescription>
-										<ItemTitle>{genderLabel}</ItemTitle>
+								<Item className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription className="text-sm">เพศ</ItemDescription>
+										<ItemTitle className="leading-relaxed">
+											{genderLabel}
+										</ItemTitle>
 									</ItemContent>
 								</Item>
 							</>
 						) : null}
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">
 									ช่องทางที่รู้จักคลินิก
 								</ItemDescription>
-								<ItemTitle>{acquisitionChannelLabel}</ItemTitle>
+								<ItemTitle className="leading-relaxed">
+									{acquisitionChannelLabel}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">LINE ID</ItemDescription>
-								<ItemTitle>{owner.lineId || "—"}</ItemTitle>
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">LINE ID</ItemDescription>
+								<ItemTitle className="leading-relaxed">
+									{owner.lineId || "—"}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">อีเมล</ItemDescription>
-								<ItemTitle>{owner.email || "—"}</ItemTitle>
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">อีเมล</ItemDescription>
+								<ItemTitle className="leading-relaxed">
+									{owner.email || "—"}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">
 									วันที่ลงทะเบียน
 								</ItemDescription>
-								<ItemTitle>{formattedCreatedAt}</ItemTitle>
+								<ItemTitle className="leading-relaxed">
+									{formattedCreatedAt}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
+						<Item className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="text-sm">
 									แก้ไขข้อมูลล่าสุด
 								</ItemDescription>
-								<ItemTitle>{formattedUpdatedAt}</ItemTitle>
+								<ItemTitle className="leading-relaxed">
+									{formattedUpdatedAt}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
 					</ItemGroup>
@@ -197,18 +217,22 @@ export function OwnerGeneralInfo() {
 					</AppCardAction>
 				</AppCardHeader>
 				<AppCardContent>
-					<ItemGroup className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+					<ItemGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						{pdpaSummary.items.map((item) => (
-							<Item key={item.key} variant="outline" size="xs">
+							<Item
+								key={item.key}
+								variant="outline"
+								className="gap-4 px-4 py-2"
+							>
 								<ItemContent className="flex flex-row items-center justify-between gap-2">
-									<ItemDescription className="text-xs text-foreground">
+									<ItemDescription className="text-sm leading-relaxed text-foreground">
 										{item.label}
 									</ItemDescription>
-									<span className="flex items-center gap-1 text-xs font-medium">
+									<span className="flex shrink-0 items-center gap-2 text-sm font-medium">
 										{item.granted ? (
 											<>
 												<Check
-													className="size-3.5 text-primary"
+													className="size-4 text-primary"
 													aria-hidden="true"
 												/>
 												<span>ยินยอม</span>
@@ -216,7 +240,7 @@ export function OwnerGeneralInfo() {
 										) : (
 											<>
 												<X
-													className="size-3.5 text-muted-foreground"
+													className="size-4 text-muted-foreground"
 													aria-hidden="true"
 												/>
 												<span className="text-muted-foreground">ไม่ยินยอม</span>

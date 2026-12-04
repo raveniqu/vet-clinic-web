@@ -190,7 +190,7 @@ export function PetAllergyDetailSheet() {
 					<div className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
 						{selectedDetail.data.severity === "LIFE_THREATENING" ||
 						selectedDetail.data.severity === "SEVERE" ? (
-							<Alert variant="destructive">
+							<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
 								<OctagonAlert aria-hidden="true" />
 								<AlertTitle>
 									ความเสี่ยงระดับ
@@ -203,7 +203,7 @@ export function PetAllergyDetailSheet() {
 						) : null}
 
 						{selectedDetail.data.verificationStatus === "SUSPECTED" ? (
-							<Alert>
+							<Alert className="gap-2 has-[>svg]:gap-x-4">
 								<HelpCircle aria-hidden="true" />
 								<AlertTitle>สถานะสงสัย / รอสัตวแพทย์ยืนยัน</AlertTitle>
 								<AlertDescription className="leading-relaxed">
@@ -214,7 +214,7 @@ export function PetAllergyDetailSheet() {
 						) : null}
 
 						{selectedDetail.data.refutedOrResolvedReason ? (
-							<Alert>
+							<Alert className="gap-2 has-[>svg]:gap-x-4">
 								<Info aria-hidden="true" />
 								<AlertTitle>
 									เหตุผลการเปลี่ยนสถานะ (
@@ -240,27 +240,23 @@ export function PetAllergyDetailSheet() {
 
 						<Separator />
 
-						<section className="flex flex-col gap-3">
+						<section className="flex flex-col gap-4">
 							<h3 className="text-sm font-semibold text-foreground">
 								แหล่งที่มาและการยืนยันข้อมูล
 							</h3>
 							<ItemGroup className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											แหล่งข้อมูล
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>แหล่งข้อมูล</ItemDescription>
 										<ItemTitle>
 											{formatDataSourceLabel(selectedDetail.data.dataSource)}
 										</ItemTitle>
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											วันที่เริ่มพบอาการ
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>วันที่เริ่มพบอาการ</ItemDescription>
 										<ItemTitle className="tabular-nums">
 											{selectedDetail.data.identifiedDate ? (
 												<time dateTime={selectedDetail.data.identifiedDate}>
@@ -275,31 +271,25 @@ export function PetAllergyDetailSheet() {
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											ผู้บันทึกข้อมูล
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>ผู้บันทึกข้อมูล</ItemDescription>
 										<ItemTitle>{selectedDetail.data.recordedByName}</ItemTitle>
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											สัตวแพทย์ผู้ยืนยัน / ทบทวน
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>สัตวแพทย์ผู้ยืนยัน / ทบทวน</ItemDescription>
 										<ItemTitle>
 											{selectedDetail.data.verifiedByName ?? "ยังไม่ยืนยัน"}
 										</ItemTitle>
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											วันที่ยืนยันล่าสุด
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>วันที่ยืนยันล่าสุด</ItemDescription>
 										<ItemTitle className="tabular-nums">
 											{selectedDetail.data.verifiedAt ? (
 												<time dateTime={selectedDetail.data.verifiedAt}>
@@ -312,11 +302,9 @@ export function PetAllergyDetailSheet() {
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											รหัสเวชระเบียน (Encounter)
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>รหัสเวชระเบียน (Encounter)</ItemDescription>
 										<ItemTitle className="font-mono tabular-nums">
 											{selectedDetail.data.encounterCode ?? "—"}
 										</ItemTitle>
@@ -342,7 +330,7 @@ export function PetAllergyDetailSheet() {
 				) : selectedDetail?.kind === "CONDITION" ? (
 					<div className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
 						{selectedDetail.data.resolvedReason ? (
-							<Alert>
+							<Alert className="gap-2 has-[>svg]:gap-x-4">
 								<Info aria-hidden="true" />
 								<AlertTitle>บันทึกการปิดภาวะโรค</AlertTitle>
 								<AlertDescription className="leading-relaxed">
@@ -362,27 +350,23 @@ export function PetAllergyDetailSheet() {
 
 						<Separator />
 
-						<section className="flex flex-col gap-3">
+						<section className="flex flex-col gap-4">
 							<h3 className="text-sm font-semibold text-foreground">
 								ข้อมูลการวินิจฉัยและแหล่งที่มา
 							</h3>
 							<ItemGroup className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											แหล่งข้อมูล
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>แหล่งข้อมูล</ItemDescription>
 										<ItemTitle>
 											{formatDataSourceLabel(selectedDetail.data.dataSource)}
 										</ItemTitle>
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											วันที่เริ่มวินิจฉัย
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>วันที่เริ่มวินิจฉัย</ItemDescription>
 										<ItemTitle className="tabular-nums">
 											{selectedDetail.data.diagnosedDate ? (
 												<time dateTime={selectedDetail.data.diagnosedDate}>
@@ -398,22 +382,18 @@ export function PetAllergyDetailSheet() {
 								</Item>
 
 								{selectedDetail.data.externalClinicName ? (
-									<Item size="xs" className="p-0 sm:col-span-2">
-										<ItemContent>
-											<ItemDescription className="text-xs">
-												สถานพยาบาลเดิมที่วินิจฉัย
-											</ItemDescription>
+									<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+										<ItemContent className="gap-2">
+											<ItemDescription>สถานพยาบาลเดิมที่วินิจฉัย</ItemDescription>
 											<ItemTitle>
 												{selectedDetail.data.externalClinicName}
 											</ItemTitle>
 										</ItemContent>
 									</Item>
 								) : (
-									<Item size="xs" className="p-0">
-										<ItemContent>
-											<ItemDescription className="text-xs">
-												สัตวแพทย์ผู้วินิจฉัย
-											</ItemDescription>
+									<Item size="xs" className="gap-2 p-0">
+										<ItemContent className="gap-2">
+											<ItemDescription>สัตวแพทย์ผู้วินิจฉัย</ItemDescription>
 											<ItemTitle>
 												{selectedDetail.data.diagnosedByName ?? "—"}
 											</ItemTitle>
@@ -421,20 +401,16 @@ export function PetAllergyDetailSheet() {
 									</Item>
 								)}
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											ผู้บันทึกข้อมูล
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>ผู้บันทึกข้อมูล</ItemDescription>
 										<ItemTitle>{selectedDetail.data.recordedByName}</ItemTitle>
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											รหัสเวชระเบียน (Encounter)
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>รหัสเวชระเบียน (Encounter)</ItemDescription>
 										<ItemTitle className="font-mono tabular-nums">
 											{selectedDetail.data.encounterCode ?? "—"}
 										</ItemTitle>

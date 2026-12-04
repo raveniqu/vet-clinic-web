@@ -79,7 +79,7 @@ export function OwnersNewCustomers() {
 			</AppCardHeader>
 			<AppCardContent>
 				{isPending ? (
-					<div className="flex flex-col gap-3">
+					<div className="flex flex-col gap-4">
 						<Skeleton className="h-9 w-20" />
 						<Skeleton className="h-12 w-full rounded-xl" />
 						<Skeleton className="h-12 w-full rounded-xl" />
@@ -93,14 +93,14 @@ export function OwnersNewCustomers() {
 							<EmptyTitle className="text-base">
 								ไม่สามารถโหลดข้อมูลลูกค้าใหม่ได้
 							</EmptyTitle>
-							<EmptyDescription className="text-xs">
+							<EmptyDescription className="text-sm leading-relaxed">
 								เกิดข้อผิดพลาดระหว่างดึงข้อมูลช่วง 7 วันที่ผ่านมา
 							</EmptyDescription>
 						</EmptyHeader>
 						<EmptyContent>
 							<Button
 								type="button"
-								size="xs"
+								size="sm"
 								variant="outline"
 								onClick={handleRetry}
 							>
@@ -127,7 +127,7 @@ export function OwnersNewCustomers() {
 									<EmptyTitle className="text-base">
 										ยังไม่มีลูกค้าใหม่ใน 7 วันนี้
 									</EmptyTitle>
-									<EmptyDescription className="text-xs">
+									<EmptyDescription className="text-sm leading-relaxed">
 										เมื่อมีการลงทะเบียนเจ้าของสัตว์เลี้ยงใหม่ รายชื่อล่าสุดจะแสดงที่นี่
 									</EmptyDescription>
 								</EmptyHeader>
@@ -138,8 +138,7 @@ export function OwnersNewCustomers() {
 									<Item
 										key={item.ownerId}
 										variant="muted"
-										size="xs"
-										className="min-h-11 rounded-xl transition-colors"
+										className="min-h-11 gap-2 rounded-xl px-4 py-2 transition-colors"
 										render={
 											<Link
 												to="/owners/$ownerId"
@@ -148,10 +147,10 @@ export function OwnersNewCustomers() {
 										}
 									>
 										<Avatar className="size-8 shrink-0">
-											<AvatarFallback className="text-xs font-medium">
+											<AvatarFallback className="text-sm font-medium">
 												{item.isJuristic ? (
 													<Building2
-														className="size-3.5 text-muted-foreground"
+														className="size-4 text-muted-foreground"
 														aria-hidden="true"
 													/>
 												) : (
@@ -159,7 +158,7 @@ export function OwnersNewCustomers() {
 												)}
 											</AvatarFallback>
 										</Avatar>
-										<ItemContent className="min-w-0">
+										<ItemContent className="min-w-0 gap-2">
 											<ItemTitle className="block w-full truncate text-sm">
 												{item.displayName}
 											</ItemTitle>

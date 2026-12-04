@@ -95,13 +95,13 @@ export function PetBiologicalField() {
 			</AppFieldLegend>
 
 			{radioFieldConfigs.map((group) => (
-				<Field key={group.key}>
+				<Field key={group.key} className="gap-2">
 					<AppFieldLabel>{group.label}</AppFieldLabel>
 
 					<RadioGroup
 						value={group.value}
 						onValueChange={group.onValueChange}
-						className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+						className="grid grid-cols-1 gap-2 sm:grid-cols-3"
 					>
 						{group.options.map((option) => {
 							const isSelected = group.value === option.value;
@@ -115,23 +115,20 @@ export function PetBiologicalField() {
 								>
 									<Field
 										orientation="horizontal"
-										className="min-h-11 w-full items-center justify-between gap-2 px-3! py-2.5!"
+										className="min-h-11 w-full items-center justify-between gap-2 px-4! py-2!"
 									>
 										<div className="flex min-w-0 items-center gap-2">
 											<div
 												className={cn(
-													"flex size-7 shrink-0 items-center justify-center rounded-full transition-colors",
+													"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
 													isSelected
 														? "bg-primary text-primary-foreground"
 														: "bg-muted text-muted-foreground",
 												)}
 											>
-												<IconComponent
-													className="size-3.5"
-													aria-hidden="true"
-												/>
+												<IconComponent className="size-4" aria-hidden="true" />
 											</div>
-											<AppFieldTitle className="text-xs leading-relaxed font-medium text-foreground md:text-sm">
+											<AppFieldTitle className="text-sm leading-relaxed font-medium text-foreground">
 												{option.label}
 											</AppFieldTitle>
 										</div>

@@ -32,18 +32,18 @@ export function QueueDetailAppointmentSection() {
 				<span>ข้อมูลนัดหมายและบริการที่จอง</span>
 			</AppFieldLegend>
 
-			<dl className="grid grid-cols-1 gap-3 px-1 text-xs sm:grid-cols-3">
-				<div className="flex flex-col gap-0.5">
+			<dl className="grid grid-cols-1 gap-4 px-2 text-sm sm:grid-cols-3">
+				<div className="flex flex-col gap-2">
 					<dt className="text-muted-foreground">รหัสนัดหมายและประเภท</dt>
 					<dd className="font-mono font-medium text-foreground">
 						{appointment.appointmentNumber}
 					</dd>
-					<dd className="text-muted-foreground">
+					<dd className="leading-relaxed text-muted-foreground">
 						{appointment.appointmentTypeLabel}
 					</dd>
 				</div>
 
-				<div className="flex flex-col gap-1">
+				<div className="flex flex-col gap-2">
 					<dt className="text-muted-foreground">ช่วงเวลานัด</dt>
 					<dd className="font-medium text-foreground tabular-nums">
 						{appointment.timeRangeLabel}
@@ -61,9 +61,9 @@ export function QueueDetailAppointmentSection() {
 					</dd>
 				</div>
 
-				<div className="flex flex-col gap-0.5">
+				<div className="flex flex-col gap-2">
 					<dt className="text-muted-foreground">ช่องทางติดต่อจอง</dt>
-					<dd className="font-medium text-foreground">
+					<dd className="leading-relaxed font-medium text-foreground">
 						{appointment.bookingChannelLabel}
 					</dd>
 				</div>
@@ -71,8 +71,8 @@ export function QueueDetailAppointmentSection() {
 
 			<Separator />
 
-			<div className="flex flex-col gap-2 px-1">
-				<div className="flex items-center justify-between gap-2 text-xs">
+			<div className="flex flex-col gap-2 px-2">
+				<div className="flex items-center justify-between gap-2 text-sm">
 					<span className="font-medium text-muted-foreground">
 						รายการบริการที่จองล่วงหน้า
 					</span>
@@ -86,18 +86,17 @@ export function QueueDetailAppointmentSection() {
 						<Item
 							key={service.serviceCatalogId}
 							variant="muted"
-							size="xs"
-							className="rounded-2xl"
+							className="gap-4 rounded-2xl px-4 py-2"
 						>
-							<ItemContent>
-								<ItemTitle className="text-xs font-medium">
+							<ItemContent className="gap-2">
+								<ItemTitle className="text-sm font-medium">
 									{service.serviceNameSnapshot}
 								</ItemTitle>
-								<ItemDescription className="font-mono text-xs">
+								<ItemDescription className="font-mono text-sm">
 									{service.serviceCodeSnapshot}
 								</ItemDescription>
 							</ItemContent>
-							<span className="text-xs font-medium text-muted-foreground tabular-nums">
+							<span className="text-sm font-medium text-muted-foreground tabular-nums">
 								{service.durationMinutes} นาที
 							</span>
 						</Item>
@@ -106,7 +105,7 @@ export function QueueDetailAppointmentSection() {
 			</div>
 
 			{appointment.internalNotes ? (
-				<p className="px-1 text-xs leading-relaxed text-muted-foreground">
+				<p className="px-2 text-sm leading-relaxed text-muted-foreground">
 					หมายเหตุตอนจอง: {appointment.internalNotes}
 				</p>
 			) : null}

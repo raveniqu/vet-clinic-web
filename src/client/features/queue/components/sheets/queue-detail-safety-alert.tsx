@@ -25,7 +25,7 @@ export function QueueDetailSafetyAlert() {
 	return (
 		<Alert
 			variant={tone === "destructive" ? "destructive" : "default"}
-			className="rounded-3xl shadow-sm"
+			className="gap-2 rounded-3xl shadow-sm has-[>svg]:gap-x-4"
 		>
 			{tone === "destructive" ? (
 				<ShieldAlert aria-hidden="true" />
@@ -35,7 +35,7 @@ export function QueueDetailSafetyAlert() {
 			<AlertTitle className="text-sm font-semibold">
 				ข้อควรระวังและข้อมูลสำคัญทางคลินิก
 			</AlertTitle>
-			<AlertDescription className="mt-1.5 flex flex-col gap-1.5 text-sm leading-relaxed">
+			<AlertDescription className="mt-2 flex flex-col gap-2 text-sm leading-relaxed">
 				{temperamentCautionLabel ? (
 					<p className="mb-0!">
 						<span className="font-medium text-foreground">

@@ -29,7 +29,7 @@ export function QueueWorkspace() {
 		<>
 			<AppDashboardRoot className="max-w-full min-w-0">
 				<AppDashboardHeader>
-					<div className="col-start-1 flex flex-wrap items-center gap-3">
+					<div className="col-start-1 flex flex-wrap items-center gap-4">
 						<AppDashboardTitle className="line-clamp-none">
 							คิวตรวจวันนี้
 						</AppDashboardTitle>

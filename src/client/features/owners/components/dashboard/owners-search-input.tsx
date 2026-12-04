@@ -28,16 +28,13 @@ export function OwnersSearchInput() {
 				aria-label="ค้นหาเจ้าของสัตว์เลี้ยง"
 			/>
 			<InputGroupAddon>
-				<Search
-					className="size-3.5 text-muted-foreground sm:size-4"
-					aria-hidden="true"
-				/>
+				<Search className="size-4 text-muted-foreground" aria-hidden="true" />
 			</InputGroupAddon>
 			{hasSearchTerm ? (
 				<InputGroupAddon align="inline-end">
 					<InputGroupButton
 						type="button"
-						size="icon-xs"
+						size="icon-sm"
 						variant="ghost"
 						aria-label="ล้างคำค้นหา"
 						onClick={clearSearch}

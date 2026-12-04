@@ -40,7 +40,7 @@ export function OwnersRecentVisits() {
 						<EmptyTitle className="text-base">
 							ยังไม่มีข้อมูลการเข้ารับบริการ
 						</EmptyTitle>
-						<EmptyDescription className="text-xs">
+						<EmptyDescription className="text-sm leading-relaxed">
 							รายการตรวจและประวัติเข้าพบสัตวแพทย์จะแสดงที่นี่เมื่อโมดูลนัดหมายและเวชระเบียนพร้อมใช้งาน
 						</EmptyDescription>
 					</EmptyHeader>

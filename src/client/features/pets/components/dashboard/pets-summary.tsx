@@ -37,10 +37,10 @@ export function PetsSummary() {
 	];
 
 	return (
-		<ItemGroup className="col-span-full grid grid-cols-2 lg:grid-cols-4">
+		<ItemGroup className="col-span-full grid grid-cols-2 gap-4 lg:grid-cols-4">
 			{summary.map((item) => (
-				<Item key={item.title} className={`${item.iconColor}`} size="sm">
-					<ItemContent>
+				<Item key={item.title} className={`${item.iconColor} gap-4`} size="sm">
+					<ItemContent className="gap-2">
 						<ItemDescription>{item.title}</ItemDescription>
 						<ItemTitle className="text-xl md:text-2xl">{item.value}</ItemTitle>
 					</ItemContent>

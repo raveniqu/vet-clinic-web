@@ -1,4 +1,8 @@
 import { useAssignVetDialog } from "#/client/features/queue/hooks/use-queue-dialogs";
+import {
+	AppFieldDescription,
+	AppFieldError,
+} from "#/client/shared/components/app-field";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -11,8 +15,6 @@ import {
 import {
 	Field,
 	FieldContent,
-	FieldDescription,
-	FieldError,
 	FieldGroup,
 	FieldLabel,
 	FieldTitle,
@@ -40,29 +42,39 @@ export function AssignVetDialog() {
 			<DialogContent>
 				<form className="contents" noValidate onSubmit={handleSubmit}>
 					<DialogHeader>
-						<DialogTitle>เลือกสัตวแพทย์ก่อนส่งเข้าห้องตรวจ</DialogTitle>
-						<DialogDescription>
+						<DialogTitle className="leading-snug">
+							เลือกสัตวแพทย์ก่อนส่งเข้าห้องตรวจ
+						</DialogTitle>
+						<DialogDescription className="text-sm leading-relaxed">
 							รายการคิว {targetEntryLabel} ยังไม่ได้ระบุสัตวแพทย์ผู้รับผิดชอบ
 							กรุณาเลือกสัตวแพทย์ก่อนส่งเข้าห้องตรวจ
 						</DialogDescription>
 					</DialogHeader>
 
-					<FieldGroup className="gap-3">
-						<Field data-invalid={Boolean(errorMessage)}>
+					<FieldGroup className="gap-4">
+						<Field data-invalid={Boolean(errorMessage)} className="gap-2">
 							<RadioGroup
 								value={selectedVetId}
 								onValueChange={(value) => setSelectedVetId(String(value))}
+								className="gap-2"
 							>
 								{vets.map((vet) => {
 									const inputId = `assign-vet-${vet.veterinarianId}`;
 									return (
-										<FieldLabel key={vet.veterinarianId} htmlFor={inputId}>
-											<Field orientation="horizontal">
-												<FieldContent>
+										<FieldLabel
+											key={vet.veterinarianId}
+											htmlFor={inputId}
+											className="cursor-pointer"
+										>
+											<Field
+												orientation="horizontal"
+												className="items-center justify-between gap-4"
+											>
+												<FieldContent className="gap-2">
 													<FieldTitle>{vet.fullName}</FieldTitle>
-													<FieldDescription className="text-xs">
+													<AppFieldDescription>
 														{vet.specialty}
-													</FieldDescription>
+													</AppFieldDescription>
 												</FieldContent>
 												<RadioGroupItem
 													value={String(vet.veterinarianId)}
@@ -73,7 +85,9 @@ export function AssignVetDialog() {
 									);
 								})}
 							</RadioGroup>
-							{errorMessage ? <FieldError>{errorMessage}</FieldError> : null}
+							{errorMessage ? (
+								<AppFieldError>{errorMessage}</AppFieldError>
+							) : null}
 						</Field>
 					</FieldGroup>
 

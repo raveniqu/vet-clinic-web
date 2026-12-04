@@ -83,7 +83,7 @@ export function OwnerDetailsErrorCard() {
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent className="max-w-lg">
-						<div className="flex flex-wrap items-center justify-center gap-3">
+						<div className="flex flex-wrap items-center justify-center gap-4">
 							{presentation.requiresSignIn ? (
 								<AppButtonLink to="/sign-in" className="min-h-11 sm:min-h-9">
 									<LogIn data-icon="inline-start" aria-hidden="true" />
@@ -150,8 +150,8 @@ export function OwnerDetailsErrorCard() {
 									<Button
 										type="button"
 										variant="ghost"
-										size="xs"
-										className="text-muted-foreground"
+										size="sm"
+										className="min-h-11 text-muted-foreground sm:min-h-8"
 									/>
 								}
 							>
@@ -162,19 +162,22 @@ export function OwnerDetailsErrorCard() {
 								</span>
 								<ChevronDown
 									className={cn(
-										"size-3.5 transition-transform duration-150 motion-reduce:transition-none",
+										"size-4 transition-transform duration-150 motion-reduce:transition-none",
 										isDetailsOpen && "rotate-180",
 									)}
 									aria-hidden="true"
 								/>
 							</CollapsibleTrigger>
-							<CollapsibleContent className="pt-3 text-left">
-								<Alert variant="destructive">
+							<CollapsibleContent className="pt-4 text-left">
+								<Alert
+									variant="destructive"
+									className="gap-2 has-[>svg]:gap-x-4"
+								>
 									<AlertTriangle className="size-4" aria-hidden="true" />
-									<AlertTitle className="text-xs font-medium">
+									<AlertTitle className="text-sm font-semibold">
 										ข้อมูลทางเทคนิคสำหรับการตรวจสอบ
 									</AlertTitle>
-									<AlertDescription className="font-mono text-xs break-words">
+									<AlertDescription className="font-mono text-sm leading-relaxed break-words">
 										{presentation.technicalMessage}
 									</AlertDescription>
 								</Alert>

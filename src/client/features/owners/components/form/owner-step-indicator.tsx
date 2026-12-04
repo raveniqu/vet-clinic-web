@@ -41,7 +41,7 @@ export function OwnerStepIndicator() {
 
 	return (
 		<Breadcrumb aria-label="ขั้นตอนการกรอกข้อมูลเจ้าของสัตว์เลี้ยง" className="w-full">
-			<BreadcrumbList className="flex flex-col items-start gap-1 md:flex-row md:items-center md:justify-evenly md:gap-2">
+			<BreadcrumbList className="flex flex-col items-start gap-2 md:flex-row md:items-center md:justify-evenly md:gap-2">
 				{OWNER_FORM_STEPS.map((item, index) => {
 					const isDone = currentStep > item.step;
 					const isCurrent = currentStep === item.step;
@@ -50,14 +50,14 @@ export function OwnerStepIndicator() {
 
 					return (
 						<Fragment key={item.step}>
-							<BreadcrumbItem className="min-w-0">
+							<BreadcrumbItem className="min-w-0 gap-2">
 								<button
 									type="button"
 									onClick={() => isClickable && goToStep(item.step)}
 									disabled={!isClickable}
 									aria-current={isCurrent ? "step" : undefined}
 									className={cn(
-										"flex items-center gap-2.5 text-left transition-opacity",
+										"flex items-center gap-2 text-left transition-opacity",
 										isClickable
 											? "cursor-pointer hover:opacity-80"
 											: "cursor-default",
@@ -65,7 +65,7 @@ export function OwnerStepIndicator() {
 								>
 									<span
 										className={cn(
-											"flex size-8.5 shrink-0 items-center justify-center rounded-full transition-colors sm:size-9",
+											"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors sm:size-10",
 											isCurrent
 												? "bg-primary text-primary-foreground shadow-xs"
 												: isDone
@@ -83,7 +83,7 @@ export function OwnerStepIndicator() {
 									<div className="flex min-w-0 flex-col">
 										<span
 											className={cn(
-												"truncate text-xs transition-colors",
+												"truncate text-sm transition-colors",
 												isCurrent
 													? "font-semibold text-foreground"
 													: isDone
@@ -93,7 +93,7 @@ export function OwnerStepIndicator() {
 										>
 											{item.label}
 										</span>
-										<span className="truncate text-[11px] leading-tight text-muted-foreground">
+										<span className="truncate text-xs leading-relaxed text-muted-foreground">
 											{item.description}
 										</span>
 									</div>
@@ -108,7 +108,7 @@ export function OwnerStepIndicator() {
 									/>
 									<div
 										className={cn(
-											"ml-4 block h-3.5 w-0.5 rounded-full transition-colors md:hidden",
+											"ml-4 block h-4 w-px rounded-full transition-colors md:hidden",
 											isDone ? "bg-primary/40" : "bg-muted",
 										)}
 										aria-hidden="true"

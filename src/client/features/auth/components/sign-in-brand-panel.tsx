@@ -28,9 +28,9 @@ export function SignInBrandPanel() {
 			className="hidden w-full flex-col justify-center bg-muted/40 p-10 lg:flex xl:p-14"
 		>
 			<div className="mx-auto flex w-full max-w-lg flex-col gap-6">
-				<AppBrand className="flex items-center gap-3.5">
+				<AppBrand className="flex items-center gap-4">
 					<AppBrandLogo size="md" className="size-12 shrink-0" />
-					<div className="flex min-w-0 flex-col gap-0.5">
+					<div className="flex min-w-0 flex-col">
 						<AppBrandIdentity className="text-2xl tracking-tight">
 							Vet Care ERP
 						</AppBrandIdentity>
@@ -54,15 +54,19 @@ export function SignInBrandPanel() {
 					</CardHeader>
 					<CardContent className="flex flex-col gap-4">
 						<Separator />
-						<ItemGroup className="gap-3">
+						<ItemGroup className="gap-4">
 							{CLINIC_HIGHLIGHTS.map((highlight) => {
 								const HighlightIcon = highlight.icon;
 								return (
-									<Item key={highlight.id} variant="muted" size="sm">
+									<Item
+										key={highlight.id}
+										variant="muted"
+										className="gap-4 p-4"
+									>
 										<ItemMedia variant="icon" className="text-primary">
 											<HighlightIcon aria-hidden="true" />
 										</ItemMedia>
-										<ItemContent>
+										<ItemContent className="gap-2">
 											<ItemTitle>{highlight.title}</ItemTitle>
 											<ItemDescription className="leading-relaxed">
 												{highlight.description}

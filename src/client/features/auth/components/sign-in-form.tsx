@@ -57,7 +57,7 @@ export function SignInForm() {
 			className="flex flex-col gap-6"
 		>
 			{authError ? (
-				<Alert variant="destructive">
+				<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
 					<AlertCircle aria-hidden="true" />
 					<AlertTitle>{authError.title}</AlertTitle>
 					<AlertDescription className="leading-relaxed">
@@ -66,7 +66,7 @@ export function SignInForm() {
 				</Alert>
 			) : null}
 
-			<FieldGroup className="gap-5">
+			<FieldGroup className="gap-4">
 				<form.Field name="username">
 					{(field) => {
 						const errorMessage = extractFormErrorMessage(
@@ -186,10 +186,10 @@ export function SignInForm() {
 										id="sign-in-password-caps-lock"
 										role="status"
 										aria-live="polite"
-										className="flex items-center gap-1.5 text-xs font-medium text-warning"
+										className="flex items-center gap-2 text-xs leading-relaxed font-medium text-warning"
 									>
 										<ArrowBigUpDash
-											className="size-3.5 shrink-0"
+											className="size-4 shrink-0"
 											aria-hidden="true"
 										/>
 										<span>เปิดใช้งาน Caps Lock อยู่ กรุณาตรวจสอบตัวพิมพ์ใหญ่-เล็ก</span>
@@ -211,7 +211,7 @@ export function SignInForm() {
 					{(field) => (
 						<Field
 							orientation="horizontal"
-							className="w-auto items-center gap-2.5"
+							className="w-auto items-center gap-2"
 						>
 							<Checkbox
 								id="sign-in-remember"

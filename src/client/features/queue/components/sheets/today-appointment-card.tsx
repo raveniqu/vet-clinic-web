@@ -83,12 +83,12 @@ export function TodayAppointmentCard() {
 			className="gap-0 overflow-hidden rounded-4xl py-0 shadow-sm ring-0 inset-shadow-xs"
 		>
 			<div className="flex flex-col sm:flex-row sm:items-stretch">
-				<div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4 sm:p-5">
+				<div className="flex min-w-0 flex-1 flex-col justify-between gap-4 p-4 sm:p-6">
 					<CardHeader className="gap-2 p-0">
-						<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-							<span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+						<div className="flex flex-wrap items-center gap-2 text-sm">
+							<span className="inline-flex items-center gap-2 font-semibold text-foreground">
 								<Clock
-									className="size-3.5 text-muted-foreground"
+									className="size-4 text-muted-foreground"
 									aria-hidden="true"
 								/>
 								<time>
@@ -107,26 +107,26 @@ export function TodayAppointmentCard() {
 							) : null}
 						</div>
 
-						<div className="flex flex-col gap-1">
+						<div className="flex flex-col gap-2">
 							<CardTitle className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
-								<span className="inline-flex items-center gap-1.5">
+								<span className="inline-flex items-center gap-2">
 									<AppSpeciesIcon
 										code={speciesGroup}
 										className="size-4 shrink-0 text-primary"
 									/>
 									<span>{petName}</span>
 								</span>
-								<span className="text-xs font-normal text-muted-foreground">
+								<span className="text-sm font-normal text-muted-foreground">
 									{speciesName} · {breedName}
 								</span>
 							</CardTitle>
 
-							<CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+							<CardDescription className="flex flex-wrap items-center gap-2 text-sm">
 								<span className="text-muted-foreground">{ownerName}</span>
 								<span aria-hidden="true">·</span>
-								<span className="inline-flex items-center gap-1 font-mono text-xs text-foreground tabular-nums">
+								<span className="inline-flex items-center gap-2 font-mono text-sm text-foreground tabular-nums">
 									<Phone
-										className="size-3 text-muted-foreground"
+										className="size-4 text-muted-foreground"
 										aria-hidden="true"
 									/>
 									<span>{formattedPhone}</span>
@@ -152,17 +152,17 @@ export function TodayAppointmentCard() {
 						</div>
 					</CardHeader>
 
-					<CardContent className="flex flex-col gap-1.5 p-0">
+					<CardContent className="flex flex-col gap-2 p-0">
 						<p className="text-sm leading-relaxed text-foreground">
 							<span className="font-medium">{appointmentTypeLabel}</span>
 							<span className="text-muted-foreground"> — </span>
 							<span>{appointmentReason}</span>
 						</p>
 
-						<div className="flex items-center gap-1.5 text-xs">
+						<div className="flex items-center gap-2 text-sm">
 							<Stethoscope
 								className={cn(
-									"size-3.5 shrink-0",
+									"size-4 shrink-0",
 									hasUnassignedVet ? "text-warning" : "text-muted-foreground",
 								)}
 								aria-hidden="true"
@@ -180,13 +180,13 @@ export function TodayAppointmentCard() {
 						</div>
 
 						{internalNotes ? (
-							<p className="text-xs leading-relaxed text-muted-foreground">
+							<p className="text-sm leading-relaxed text-muted-foreground">
 								หมายเหตุ: {internalNotes}
 							</p>
 						) : null}
 
 						{noShowNotes ? (
-							<p className="text-xs leading-relaxed text-destructive">
+							<p className="text-sm leading-relaxed text-destructive">
 								บันทึกไม่มาตามนัด: {noShowNotes}
 							</p>
 						) : null}
@@ -196,8 +196,8 @@ export function TodayAppointmentCard() {
 				<Separator orientation="vertical" className="hidden sm:block" />
 				<Separator orientation="horizontal" className="sm:hidden" />
 
-				<div className="flex shrink-0 flex-col justify-between gap-3 bg-muted/35 p-4 sm:w-52 sm:p-5">
-					<div className="flex items-center justify-between gap-1.5">
+				<div className="flex shrink-0 flex-col justify-between gap-4 bg-muted/35 p-4 sm:w-52 sm:p-6">
+					<div className="flex items-center justify-between gap-2">
 						<div>
 							{badgeMode === "CONFIRMATION" ? (
 								<>
@@ -280,22 +280,26 @@ export function TodayAppointmentCard() {
 					</div>
 
 					{linkedQueueNumber ? (
-						<div className="flex flex-col gap-0.5 sm:py-1">
-							<span className="text-xs text-muted-foreground">บัตรคิวที่ออก</span>
+						<div className="flex flex-col gap-2">
+							<span className="text-sm leading-relaxed text-muted-foreground">
+								บัตรคิวที่ออก
+							</span>
 							<span className="font-mono text-2xl leading-none font-bold tracking-tight text-foreground tabular-nums">
 								{linkedQueueNumber}
 							</span>
-							<span className="font-mono text-xs text-muted-foreground">
+							<span className="font-mono text-sm text-muted-foreground">
 								{appointmentNumber}
 							</span>
 						</div>
 					) : (
-						<div className="flex flex-col gap-0.5 sm:py-1">
-							<span className="text-xs text-muted-foreground">รหัสนัดหมาย</span>
-							<span className="font-mono text-xs font-medium text-foreground tabular-nums">
+						<div className="flex flex-col gap-2">
+							<span className="text-sm leading-relaxed text-muted-foreground">
+								รหัสนัดหมาย
+							</span>
+							<span className="font-mono text-sm font-medium text-foreground tabular-nums">
 								{appointmentNumber}
 							</span>
-							<span className="text-xs text-muted-foreground">
+							<span className="text-sm leading-relaxed text-muted-foreground">
 								ช่องทาง: {bookingChannelLabel}
 							</span>
 						</div>

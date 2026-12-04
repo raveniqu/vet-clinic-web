@@ -19,7 +19,7 @@ export function OwnerDetailsNotFoundHeader() {
 			{!isMobile ? (
 				<AppButtonLink
 					to="/owners"
-					size="xs"
+					size="sm"
 					variant="outline"
 					className="w-fit"
 				>

@@ -53,9 +53,9 @@ export function TodayAppointmentsSheet() {
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
 			<AppSheetContent>
-				<SheetHeader>
-					<AppCard className="rounded-4xl bg-transparent p-1 ring-0">
-						<AppCardHeader className="px-1 pt-1">
+				<SheetHeader className="gap-2 p-6 pb-4">
+					<AppCard className="rounded-4xl bg-transparent p-0 ring-0">
+						<AppCardHeader className="px-2 pt-0 pb-4">
 							<AppCardTitle>
 								<CalendarCheck
 									className="size-5 text-primary"
@@ -63,11 +63,11 @@ export function TodayAppointmentsSheet() {
 								/>
 								<span className="text-lg">นัดหมายวันนี้</span>
 							</AppCardTitle>
-							<AppCardDescription className="text-sm">
+							<AppCardDescription className="text-sm leading-relaxed whitespace-normal">
 								กด "เช็คอินเข้าคิว" เพื่อออกบัตรคิวเข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
 							</AppCardDescription>
 						</AppCardHeader>
-						<AppCardContent className="rounded-4xl shadow-sm inset-shadow-xs">
+						<AppCardContent className="gap-4 rounded-4xl shadow-sm inset-shadow-xs">
 							<AppInputGroup className="w-full">
 								<AppInputGroupInput
 									ref={searchInputRef}
@@ -124,7 +124,7 @@ export function TodayAppointmentsSheet() {
 					</AppCard>
 				</SheetHeader>
 
-				<div className="min-h-0 flex-1 overflow-y-auto p-7 pt-0">
+				<div className="min-h-0 flex-1 overflow-y-auto p-6 pt-0">
 					{visibleAppointments.length > 0 ? (
 						<div className="flex flex-col gap-6">
 							{visibleAppointments.map((appointment) => (
@@ -147,7 +147,7 @@ export function TodayAppointmentsSheet() {
 										? "ไม่พบนัดหมายที่ค้นหา"
 										: "ไม่มีรายการนัดหมายในหมวดนี้"}
 								</EmptyTitle>
-								<EmptyDescription className="text-xs leading-relaxed">
+								<EmptyDescription className="text-sm leading-relaxed">
 									{hasSearchQuery
 										? "ลองปรับคำค้นหาหรือล้างช่องค้นหาเพื่อดูรายการทั้งหมด"
 										: "รายการนัดหมายในกลุ่มสถานะนี้ของวันนี้ครบถ้วนแล้ว"}

@@ -28,7 +28,7 @@ export function QueueToolbar() {
 				</AppCardAction>
 			</AppCardHeader>
 			<AppCardContent className="gap-4">
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-center">
 					<QueueSearchInput />
 					<QueueVetFilterSelect />
 				</div>

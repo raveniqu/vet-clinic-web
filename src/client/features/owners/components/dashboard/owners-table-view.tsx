@@ -50,9 +50,9 @@ export function OwnersTableView() {
 
 				if (cell.column.id === "owner") {
 					return (
-						<div className="flex items-center gap-3">
+						<div className="flex items-center gap-4">
 							<Avatar className="size-9 shrink-0">
-								<AvatarFallback className="text-xs font-medium">
+								<AvatarFallback className="text-sm font-medium">
 									{rowView.isJuristic ? (
 										<Building2
 											className="size-4 text-muted-foreground"
@@ -63,18 +63,18 @@ export function OwnersTableView() {
 									)}
 								</AvatarFallback>
 							</Avatar>
-							<div className="flex min-w-0 flex-col gap-0.5">
-								<div className="flex items-center gap-1.5">
+							<div className="flex min-w-0 flex-col gap-0">
+								<div className="flex items-center gap-2">
 									<Link
 										to="/owners/$ownerId"
 										params={{ ownerId: owner.ownerId.toString() }}
-										className="inline-flex items-center gap-1 text-base font-semibold group-hover/row:text-primary"
+										className="inline-flex items-center gap-2 text-base font-semibold group-hover/row:text-primary"
 									>
 										<span>{rowView.displayName}</span>
-										<ExternalLink className="size-3.5 stroke-1 opacity-0 transition-opacity group-hover/row:opacity-100" />
+										<ExternalLink className="size-4 stroke-1 opacity-0 transition-opacity group-hover/row:opacity-100" />
 									</Link>
 								</div>
-								<span className="font-mono text-xs text-muted-foreground">
+								<span className="font-mono text-sm text-muted-foreground">
 									{owner.ownerCode}
 								</span>
 							</div>
@@ -110,14 +110,14 @@ export function OwnersTableView() {
 				if (cell.column.id === "taxId") {
 					const taxIdCopied = isTaxIdCopied(owner.ownerId);
 					return (
-						<div className="flex items-center gap-1">
-							<span className="font-mono text-xs text-foreground">
+						<div className="flex items-center gap-2">
+							<span className="font-mono text-sm text-foreground">
 								{rowView.formattedTaxId}
 							</span>
 							{rowView.canCopyFullTaxId ? (
 								<Button
 									type="button"
-									size="icon-xs"
+									size="icon-sm"
 									variant="ghost"
 									aria-label={`คัดลอกเลขประจำตัวผู้เสียภาษีของ ${rowView.displayName}`}
 									onClick={() => void copyTaxId(owner.ownerId, owner.taxId)}
@@ -135,7 +135,7 @@ export function OwnersTableView() {
 
 				if (cell.column.id === "additionalContacts") {
 					return rowView.hasAdditionalContact ? (
-						<div className="flex max-w-48 flex-col gap-0.5 text-xs">
+						<div className="flex max-w-48 flex-col gap-0 text-sm">
 							{owner.lineId ? (
 								<span className="truncate text-muted-foreground">
 									LINE: {owner.lineId}
@@ -148,7 +148,7 @@ export function OwnersTableView() {
 							) : null}
 						</div>
 					) : (
-						<span className="text-xs text-muted-foreground">—</span>
+						<span className="text-sm text-muted-foreground">—</span>
 					);
 				}
 
@@ -160,36 +160,36 @@ export function OwnersTableView() {
 									<Button
 										type="button"
 										variant="ghost"
-										size="xs"
-										className="h-auto max-w-44 justify-start px-1.5 py-0.5 text-left font-normal"
+										size="sm"
+										className="h-auto min-h-8 max-w-44 justify-start gap-2 px-2 py-1 text-left font-normal"
 										aria-label={`ดูที่อยู่เต็มของ ${rowView.displayName}`}
 									/>
 								}
 							>
 								<MapPin data-icon="inline-start" aria-hidden="true" />
-								<span className="truncate text-xs text-foreground">
+								<span className="truncate text-sm text-foreground">
 									{rowView.addressAreaLabel}
 								</span>
 							</PopoverTrigger>
 							<PopoverContent align="start" className="w-80">
-								<PopoverHeader>
+								<PopoverHeader className="gap-2">
 									<PopoverTitle className="text-sm">
 										ที่อยู่หลัก — {rowView.displayName}
 									</PopoverTitle>
-									<PopoverDescription className="text-xs whitespace-pre-wrap text-foreground">
+									<PopoverDescription className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
 										{rowView.fullAddressLabel}
 									</PopoverDescription>
 								</PopoverHeader>
 							</PopoverContent>
 						</Popover>
 					) : (
-						<span className="text-xs text-muted-foreground">—</span>
+						<span className="text-sm text-muted-foreground">—</span>
 					);
 				}
 
 				if (cell.column.id === "acquisitionChannel") {
 					return (
-						<span className="text-xs text-muted-foreground">
+						<span className="text-sm text-muted-foreground">
 							{rowView.acquisitionChannelLabel}
 						</span>
 					);
@@ -197,7 +197,7 @@ export function OwnersTableView() {
 
 				if (cell.column.id === "createdAt") {
 					return (
-						<span className="text-xs text-muted-foreground">
+						<span className="text-sm text-muted-foreground">
 							{rowView.createdAtLabel}
 						</span>
 					);

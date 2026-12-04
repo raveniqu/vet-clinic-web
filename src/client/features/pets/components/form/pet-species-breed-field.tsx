@@ -99,26 +99,26 @@ export function PetSpeciesBreedField() {
 				<Dna aria-hidden="true" />
 				<span>สายพันธุ์และลักษณะเด่น</span>
 			</AppFieldLegend>
-			<FieldContent className="gap-y-6">
-				<Field>
+			<FieldContent className="gap-6">
+				<Field className="gap-2">
 					<AppFieldLabel>
 						<span>ชนิดสัตว์</span>
 						<span className="font-bold text-destructive">*</span>
 					</AppFieldLabel>
 
 					{!isExoticMode ? (
-						<FieldContent className="flex flex-col gap-1">
+						<FieldContent className="flex flex-col gap-2">
 							<RadioGroup
 								value={String(speciesId)}
 								onValueChange={(value) => handleSelectSpecies(Number(value))}
-								className="grid grid-cols-1 md:grid-cols-2 md:gap-4"
+								className="grid grid-cols-1 gap-4 md:grid-cols-2"
 							>
 								<AppFieldLabel htmlFor="species-dog" className="cursor-pointer">
 									<Field
 										orientation="horizontal"
-										className="w-full items-center justify-between"
+										className="w-full items-center justify-between gap-2"
 									>
-										<div className="flex items-center gap-3">
+										<div className="flex items-center gap-4">
 											<div
 												className={cn(
 													"flex size-9 items-center justify-center rounded-full transition-colors",
@@ -129,7 +129,7 @@ export function PetSpeciesBreedField() {
 											>
 												<Dog className="size-4" aria-hidden="true" />
 											</div>
-											<FieldContent className="gap-0.5">
+											<FieldContent className="gap-2">
 												<AppFieldTitle>สุนัข</AppFieldTitle>
 												<AppFieldDescription>สุนัข / ลูกสุนัข</AppFieldDescription>
 											</FieldContent>
@@ -141,9 +141,9 @@ export function PetSpeciesBreedField() {
 								<AppFieldLabel htmlFor="species-cat" className="cursor-pointer">
 									<Field
 										orientation="horizontal"
-										className="w-full items-center justify-between"
+										className="w-full items-center justify-between gap-2"
 									>
-										<div className="flex items-center gap-3">
+										<div className="flex items-center gap-4">
 											<div
 												className={cn(
 													"flex size-9 items-center justify-center rounded-full transition-colors",
@@ -154,7 +154,7 @@ export function PetSpeciesBreedField() {
 											>
 												<Cat className="size-4" aria-hidden="true" />
 											</div>
-											<FieldContent className="gap-0.5">
+											<FieldContent className="gap-2">
 												<AppFieldTitle>แมว</AppFieldTitle>
 												<AppFieldDescription>แมว / ลูกแมว</AppFieldDescription>
 											</FieldContent>
@@ -170,15 +170,15 @@ export function PetSpeciesBreedField() {
 									variant="ghost"
 									size="sm"
 									onClick={handleEnterExoticMode}
-									className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+									className="gap-2 text-muted-foreground hover:text-foreground"
 								>
-									<Plus className="size-3.5" aria-hidden="true" />
+									<Plus className="size-4" aria-hidden="true" />
 									<span>สัตว์เลี้ยงพิเศษและอื่นๆ</span>
 								</Button>
 							</div>
 						</FieldContent>
 					) : (
-						<FieldContent className="flex flex-col gap-1">
+						<FieldContent className="flex flex-col gap-2">
 							<DropdownMenu
 								open={isExoticPopoverOpen}
 								onOpenChange={setIsExoticPopoverOpen}
@@ -188,7 +188,7 @@ export function PetSpeciesBreedField() {
 										<Button
 											type="button"
 											variant="outline"
-											className="h-18 gap-x-3 rounded-xl bg-primary/5 px-4 py-6"
+											className="h-18 gap-4 rounded-xl bg-primary/5 px-4 py-6"
 										/>
 									}
 								>
@@ -231,7 +231,7 @@ export function PetSpeciesBreedField() {
 										>
 											<div className="max-h-48 overflow-y-auto">
 												{filteredExoticSpecies.length === 0 ? (
-													<div className="py-4 text-center text-xs text-muted-foreground">
+													<div className="py-4 text-center text-sm text-muted-foreground">
 														ไม่พบชนิดสัตว์ที่ตรงกับ &quot;{exoticSearchQuery}&quot;
 													</div>
 												) : (
@@ -239,6 +239,7 @@ export function PetSpeciesBreedField() {
 														<DropdownMenuRadioItem
 															key={species.id}
 															value={String(species.id)}
+															className="gap-2"
 															closeOnClick
 														>
 															<AppSpeciesIcon code={species.code} />
@@ -255,7 +256,7 @@ export function PetSpeciesBreedField() {
 											<Button
 												type="button"
 												variant="link"
-												size="xs"
+												size="sm"
 												className="w-full justify-end"
 												onClick={handleStartAddNewSpecies}
 											>
@@ -266,25 +267,25 @@ export function PetSpeciesBreedField() {
 											<Field className="gap-2 p-1">
 												<AppFieldLabel
 													htmlFor="register-new-species"
-													className="pl-2 text-xs!"
+													className="pl-2"
 												>
 													ลงทะเบียนชนิดสัตว์ใหม่
 												</AppFieldLabel>
-												<div className="flex items-center gap-1.5">
+												<div className="flex items-center gap-2">
 													<AppInput
 														id="register-new-species"
 														placeholder="ชื่อชนิดสัตว์ (เช่น เม่นแคระ, เฟอร์เรต)"
 														value={newSpeciesName}
 														onChange={handleNewSpeciesNameChange}
 														onKeyDown={handleNewSpeciesNameKeyDown}
-														className="h-7 text-xs"
+														className="h-8 text-sm"
 													/>
 													<Button
 														type="button"
 														size="sm"
 														disabled={!newSpeciesName.trim()}
 														onClick={handleCreateCustomSpecies}
-														className="h-7 px-2.5 text-xs"
+														className="px-4"
 													>
 														บันทึกและเลือก
 													</Button>
@@ -293,7 +294,7 @@ export function PetSpeciesBreedField() {
 														variant="ghost"
 														size="sm"
 														onClick={handleCancelNewSpeciesInline}
-														className="h-7 px-2 text-xs"
+														className="px-2"
 													>
 														ยกเลิก
 													</Button>
@@ -311,9 +312,9 @@ export function PetSpeciesBreedField() {
 									size="sm"
 									onClick={handleLeaveExoticMode}
 									title="ย้อนกลับ"
-									className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+									className="gap-2 text-muted-foreground hover:text-foreground"
 								>
-									<ArrowLeft className="size-3.5" aria-hidden="true" />
+									<ArrowLeft className="size-4" aria-hidden="true" />
 									<span>ย้อนกลับ</span>
 								</Button>
 							</div>
@@ -321,7 +322,7 @@ export function PetSpeciesBreedField() {
 					)}
 				</Field>
 
-				<Field>
+				<Field className="gap-2">
 					<AppFieldLabel htmlFor="breed-select-trigger">
 						สายพันธุ์ (ไม่บังคับ)
 					</AppFieldLabel>
@@ -361,7 +362,6 @@ export function PetSpeciesBreedField() {
 											value={breedSearchQuery}
 											onChange={handleBreedSearchChange}
 											onKeyDown={handleBreedSearchKeyDown}
-											className="text-xs"
 											autoFocus
 										/>
 										<InputGroupAddon>
@@ -381,7 +381,7 @@ export function PetSpeciesBreedField() {
 									>
 										<div className="max-h-56 overflow-y-auto">
 											{filteredBreeds.length === 0 ? (
-												<div className="py-4 text-center text-xs text-muted-foreground">
+												<div className="py-4 text-center text-sm text-muted-foreground">
 													{breedSearchQuery.trim()
 														? `ไม่พบสายพันธุ์ที่ตรงกับ "${breedSearchQuery}"`
 														: "ยังไม่มีสายพันธุ์มาตรฐานสำหรับชนิดสัตว์นี้"}
@@ -391,6 +391,7 @@ export function PetSpeciesBreedField() {
 													<DropdownMenuRadioItem
 														value={String(breed.id)}
 														key={breed.id}
+														className="gap-2"
 														closeOnClick
 													>
 														<span className="font-medium text-foreground">
@@ -406,7 +407,7 @@ export function PetSpeciesBreedField() {
 										{isQuickAddCustomBreedVisible ? (
 											<Button
 												type="button"
-												size="xs"
+												size="sm"
 												variant="link"
 												className="w-full justify-end"
 												onClick={() =>
@@ -421,7 +422,7 @@ export function PetSpeciesBreedField() {
 										) : !isAddingCustomBreedInline ? (
 											<Button
 												type="button"
-												size="xs"
+												size="sm"
 												onClick={handleStartAddCustomBreed}
 												className="w-full justify-end"
 												variant="link"
@@ -433,19 +434,19 @@ export function PetSpeciesBreedField() {
 											<Field className="gap-2 p-1">
 												<AppFieldLabel
 													htmlFor="new-breed-input"
-													className="pl-2 text-xs!"
+													className="pl-2"
 												>
 													เพิ่มสายพันธุ์ใหม่สำหรับ{" "}
 													{selectedSpecies?.nameTh || selectedSpecies?.name}
 												</AppFieldLabel>
-												<div className="flex items-center gap-1.5">
+												<div className="flex items-center gap-2">
 													<AppInput
 														id="new-breed-input"
 														placeholder="ระบุชื่อสายพันธุ์ใหม่..."
 														value={newCustomBreedInput}
 														onChange={handleNewCustomBreedInputChange}
 														onKeyDown={handleCustomBreedInputKeyDown}
-														className="h-7 flex-1 text-xs"
+														className="h-8 flex-1 text-sm"
 														autoFocus
 													/>
 													<Button
@@ -455,7 +456,7 @@ export function PetSpeciesBreedField() {
 														onClick={() =>
 															handleCreateCustomBreed(newCustomBreedInput)
 														}
-														className="h-7 px-2.5 text-xs"
+														className="px-4"
 													>
 														เพิ่ม
 													</Button>
@@ -464,7 +465,7 @@ export function PetSpeciesBreedField() {
 														variant="ghost"
 														size="sm"
 														onClick={handleCancelCustomBreedInline}
-														className="h-7 px-2 text-xs"
+														className="px-2"
 													>
 														ยกเลิก
 													</Button>
@@ -492,7 +493,7 @@ export function PetSpeciesBreedField() {
 					</div>
 				</Field>
 
-				<Field data-invalid={Boolean(colorError)}>
+				<Field data-invalid={Boolean(colorError)} className="gap-2">
 					<AppFieldLabel htmlFor="pet-color">สีขนและตำหนิ (ไม่บังคับ)</AppFieldLabel>
 					<AppInput
 						id="pet-color"

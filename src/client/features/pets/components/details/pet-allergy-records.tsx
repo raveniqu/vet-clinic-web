@@ -32,7 +32,7 @@ export function PetAllergyRecords() {
 	return (
 		<div className="flex flex-col gap-6 pt-4">
 			{isDeceased ? (
-				<Alert>
+				<Alert className="gap-2 has-[>svg]:gap-x-4">
 					<Info aria-hidden="true" />
 					<AlertTitle>สัตว์เลี้ยงอยู่ในสถานะเสียชีวิต</AlertTitle>
 					<AlertDescription className="leading-relaxed">
@@ -50,6 +50,7 @@ export function PetAllergyRecords() {
 					<Alert
 						key={alert.alertId}
 						variant={isHighRisk ? "destructive" : "default"}
+						className="gap-2 has-[>svg]:gap-x-4"
 					>
 						<ShieldAlert aria-hidden="true" />
 						<AlertTitle className="flex flex-wrap items-center gap-2">
@@ -67,9 +68,9 @@ export function PetAllergyRecords() {
 								{formatAlertCategoryLabel(alert.category)}
 							</GhostBadge>
 						</AlertTitle>
-						<AlertDescription className="flex flex-col gap-1 leading-relaxed">
+						<AlertDescription className="flex flex-col gap-2 leading-relaxed">
 							<span>{alert.description}</span>
-							<span className="text-xs opacity-80">
+							<span className="text-sm opacity-80">
 								มีผลตั้งแต่{" "}
 								<time dateTime={alert.effectiveFrom} className="tabular-nums">
 									{formatSafetyLongDate(alert.effectiveFrom)}
@@ -82,8 +83,8 @@ export function PetAllergyRecords() {
 				);
 			})}
 
-			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<p className="text-xs leading-relaxed text-muted-foreground">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+				<p className="text-sm leading-relaxed text-muted-foreground">
 					{lastReviewedAt ? (
 						<>
 							ทบทวนข้อมูลความปลอดภัยล่าสุด:{" "}

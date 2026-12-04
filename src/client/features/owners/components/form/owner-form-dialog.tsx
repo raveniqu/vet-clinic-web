@@ -34,7 +34,7 @@ export function OwnerFormDialog() {
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogContent className="flex max-h-[90vh] w-full! max-w-2xl! flex-col gap-0 overflow-hidden bg-secondary p-0">
 				<form className="contents" noValidate onSubmit={handleFormSubmit}>
-					<DialogHeader className="px-6 pt-6 pb-3 text-left">
+					<DialogHeader className="px-6 pt-6 pb-4 text-left">
 						<div className="flex flex-wrap items-center gap-2">
 							<DialogTitle className="text-base sm:text-lg">
 								{isEdit ? "แก้ไขข้อมูลเจ้าของสัตว์เลี้ยง" : "ลงทะเบียนเจ้าของสัตว์เลี้ยงใหม่"}
@@ -45,7 +45,7 @@ export function OwnerFormDialog() {
 								</Badge>
 							) : null}
 						</div>
-						<DialogDescription className="text-xs">
+						<DialogDescription className="text-sm leading-relaxed">
 							{isEdit
 								? "อัปเดตข้อมูลระบุตัวตน ช่องทางการติดต่อ ที่อยู่ และความยินยอม PDPA"
 								: "กรอกข้อมูลส่วนตัว ช่องทางติดต่อ ที่อยู่ และความยินยอม PDPA ของเจ้าของสัตว์เลี้ยง"}

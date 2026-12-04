@@ -42,7 +42,7 @@ export function PetDetailsScreen() {
 							<Tabs defaultValue="weight-history" className="col-span-full">
 								<TabsList
 									variant="line"
-									className="w-full overflow-x-auto **:after:bg-primary **:aria-selected:text-primary md:w-fit"
+									className="w-full gap-2 overflow-x-auto **:after:bg-primary **:aria-selected:text-primary md:w-fit"
 								>
 									<TabsTrigger value="weight-history">
 										<Gauge aria-hidden="true" />

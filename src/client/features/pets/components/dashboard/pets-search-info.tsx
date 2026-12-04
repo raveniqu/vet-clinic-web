@@ -59,7 +59,7 @@ export function PetsSearchInfo() {
 						<ItemGroup className="gap-2">
 							{petSearchResultsMock.length !== 0 ? (
 								petSearchResultsMock.map((item) => (
-									<Item key={item.petId} variant="outline">
+									<Item key={item.petId} variant="outline" className="gap-4">
 										<ItemMedia variant="image">
 											<Avatar>
 												<AvatarImage src={item.petAvatar} />
@@ -76,7 +76,7 @@ export function PetsSearchInfo() {
 												</AvatarFallback>
 											</Avatar>
 										</ItemMedia>
-										<ItemContent>
+										<ItemContent className="gap-2">
 											<ItemTitle>
 												{item.petName}
 												<InfoBadge>{item.ownerName}</InfoBadge>

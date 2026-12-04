@@ -22,14 +22,14 @@ export function QueueSummary() {
 	} = useQueueSummary();
 
 	return (
-		<ItemGroup className="col-span-full grid grid-cols-2 lg:grid-cols-4">
-			<Item className="bg-warning/10 text-warning" size="sm">
-				<ItemContent>
+		<ItemGroup className="col-span-full grid grid-cols-2 gap-4 lg:grid-cols-4">
+			<Item className="gap-4 bg-warning/10 p-4 text-warning">
+				<ItemContent className="gap-2">
 					<ItemDescription>รอเรียกคิว</ItemDescription>
 					<ItemTitle className="text-xl tabular-nums md:text-2xl">
 						{waitingCount}
 					</ItemTitle>
-					<ItemDescription className="text-xs">
+					<ItemDescription className="text-xs leading-relaxed">
 						{priorityWaitingCount > 0
 							? `ด่วน/ฉุกเฉิน ${priorityWaitingCount} เคส`
 							: "คิวปกติทั้งหมด"}
@@ -42,13 +42,13 @@ export function QueueSummary() {
 				</ItemActions>
 			</Item>
 
-			<Item className="bg-info/10 text-info" size="sm">
-				<ItemContent>
+			<Item className="gap-4 bg-info/10 p-4 text-info">
+				<ItemContent className="gap-2">
 					<ItemDescription>กำลังเรียก / กำลังตรวจ</ItemDescription>
 					<ItemTitle className="text-xl tabular-nums md:text-2xl">
 						{activeCareCount}
 					</ItemTitle>
-					<ItemDescription className="text-xs tabular-nums">
+					<ItemDescription className="text-xs leading-relaxed tabular-nums">
 						เรียก {calledCount} · ตรวจ {inServiceCount}
 					</ItemDescription>
 				</ItemContent>
@@ -59,13 +59,13 @@ export function QueueSummary() {
 				</ItemActions>
 			</Item>
 
-			<Item variant="muted" size="sm">
-				<ItemContent>
+			<Item variant="muted" className="gap-4 p-4">
+				<ItemContent className="gap-2">
 					<ItemDescription>พัก / ข้ามคิว</ItemDescription>
 					<ItemTitle className="text-xl tabular-nums md:text-2xl">
 						{holdOrSkippedCount}
 					</ItemTitle>
-					<ItemDescription className="text-xs">
+					<ItemDescription className="text-xs leading-relaxed">
 						รอเรียกซ้ำหรือรอผลตรวจ
 					</ItemDescription>
 				</ItemContent>
@@ -78,16 +78,15 @@ export function QueueSummary() {
 
 			<Item
 				variant="outline"
-				size="sm"
 				render={<button type="button" onClick={openAppointmentsDrawer} />}
-				className="cursor-pointer text-left hover:bg-muted/60"
+				className="cursor-pointer gap-4 p-4 text-left hover:bg-muted/60"
 			>
-				<ItemContent>
+				<ItemContent className="gap-2">
 					<ItemDescription>นัดหมายวันนี้รอเช็คอิน</ItemDescription>
 					<ItemTitle className="text-xl tabular-nums md:text-2xl">
 						{pendingAppointmentsCount}
 					</ItemTitle>
-					<ItemDescription className="text-xs text-primary">
+					<ItemDescription className="text-xs leading-relaxed text-primary">
 						คลิกเพื่อดูและเช็คอิน
 					</ItemDescription>
 				</ItemContent>

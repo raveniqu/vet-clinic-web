@@ -27,14 +27,16 @@ export function OwnerFormBody() {
 
 	if (isLoadOwnerError) {
 		return (
-			<Alert variant="destructive">
+			<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
 				<AlertTriangle className="size-4" aria-hidden="true" />
-				<AlertTitle>ไม่สามารถโหลดข้อมูลเจ้าของสัตว์เลี้ยงได้</AlertTitle>
-				<AlertDescription className="flex flex-col gap-3">
+				<AlertTitle className="text-sm font-semibold">
+					ไม่สามารถโหลดข้อมูลเจ้าของสัตว์เลี้ยงได้
+				</AlertTitle>
+				<AlertDescription className="flex flex-col gap-4 text-sm leading-relaxed">
 					<span>กรุณาลองโหลดใหม่อีกครั้ง หรือปิดหน้าต่างแล้วเลือกใหม่</span>
 					<Button
 						type="button"
-						size="xs"
+						size="sm"
 						variant="outline"
 						className="w-fit"
 						onClick={retryLoadOwner}

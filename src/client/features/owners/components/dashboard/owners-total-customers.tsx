@@ -66,7 +66,7 @@ export function OwnersTotalCustomers() {
 					{isError ? (
 						<Button
 							type="button"
-							size="xs"
+							size="sm"
 							variant="outline"
 							onClick={handleRetry}
 						>
@@ -76,7 +76,7 @@ export function OwnersTotalCustomers() {
 					) : activeOwnerTypeLabel ? (
 						<Button
 							type="button"
-							size="xs"
+							size="sm"
 							variant="ghost"
 							onClick={handleClearOwnerType}
 						>
@@ -85,10 +85,9 @@ export function OwnersTotalCustomers() {
 					) : null}
 				</div>
 
-				<ItemGroup className="grid grid-cols-2 gap-2 text-xs">
+				<ItemGroup className="grid grid-cols-2 gap-2">
 					<Item
 						variant="outline"
-						size="xs"
 						render={
 							<button
 								type="button"
@@ -98,7 +97,7 @@ export function OwnersTotalCustomers() {
 							/>
 						}
 						className={cn(
-							"min-h-11 cursor-pointer rounded-xl text-left transition-colors hover:bg-muted/60",
+							"min-h-11 cursor-pointer gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted/60",
 							isIndividualSelected &&
 								"bg-primary/10 text-primary hover:bg-primary/15",
 						)}
@@ -106,14 +105,14 @@ export function OwnersTotalCustomers() {
 						<ItemContent className="flex flex-row items-center justify-between gap-2">
 							<ItemDescription
 								className={cn(
-									"flex items-center gap-1.5 text-sm",
+									"flex items-center gap-2 text-sm",
 									isIndividualSelected && "font-medium text-primary",
 								)}
 							>
 								{isIndividualSelected ? (
-									<Check className="size-3.5 shrink-0" aria-hidden="true" />
+									<Check className="size-4 shrink-0" aria-hidden="true" />
 								) : (
-									<UserRound className="size-3.5 shrink-0" aria-hidden="true" />
+									<UserRound className="size-4 shrink-0" aria-hidden="true" />
 								)}
 								<span>บุคคลธรรมดา</span>
 							</ItemDescription>
@@ -134,7 +133,6 @@ export function OwnersTotalCustomers() {
 
 					<Item
 						variant="outline"
-						size="xs"
 						render={
 							<button
 								type="button"
@@ -144,7 +142,7 @@ export function OwnersTotalCustomers() {
 							/>
 						}
 						className={cn(
-							"min-h-11 cursor-pointer rounded-xl text-left transition-colors hover:bg-muted/60",
+							"min-h-11 cursor-pointer gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted/60",
 							isJuristicSelected &&
 								"bg-primary/10 text-primary hover:bg-primary/15",
 						)}
@@ -152,14 +150,14 @@ export function OwnersTotalCustomers() {
 						<ItemContent className="flex flex-row items-center justify-between gap-2">
 							<ItemDescription
 								className={cn(
-									"flex items-center gap-1.5 text-sm",
+									"flex items-center gap-2 text-sm",
 									isJuristicSelected && "font-medium text-primary",
 								)}
 							>
 								{isJuristicSelected ? (
-									<Check className="size-3.5 shrink-0" aria-hidden="true" />
+									<Check className="size-4 shrink-0" aria-hidden="true" />
 								) : (
-									<Building2 className="size-3.5 shrink-0" aria-hidden="true" />
+									<Building2 className="size-4 shrink-0" aria-hidden="true" />
 								)}
 								<span>นิติบุคคล</span>
 							</ItemDescription>
