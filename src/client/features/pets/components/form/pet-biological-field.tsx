@@ -22,19 +22,19 @@ import {
 
 const PET_SEX_OPTIONS = [
 	{
-		value: "Male",
+		value: "MALE",
 		id: "sex-male",
 		label: "เพศผู้",
 		icon: Mars,
 	},
 	{
-		value: "Female",
+		value: "FEMALE",
 		id: "sex-female",
 		label: "เพศเมีย",
 		icon: Venus,
 	},
 	{
-		value: "Unknown",
+		value: "UNKNOWN",
 		id: "sex-unknown",
 		label: "ไม่ระบุ",
 		icon: CircleHelp,
@@ -43,19 +43,19 @@ const PET_SEX_OPTIONS = [
 
 const REPRODUCTIVE_STATUS_OPTIONS = [
 	{
-		value: "Neutered",
+		value: "NEUTERED",
 		id: "rep-neutered",
 		label: "ทำหมันแล้ว",
 		icon: Scissors,
 	},
 	{
-		value: "Intact",
+		value: "INTACT",
 		id: "rep-intact",
 		label: "ยังไม่ทำหมัน",
 		icon: Sparkles,
 	},
 	{
-		value: "Unknown",
+		value: "UNKNOWN",
 		id: "rep-unknown",
 		label: "ไม่ทราบ",
 		icon: CircleHelp,
@@ -111,7 +111,7 @@ export function PetBiologicalField() {
 								<AppFieldLabel
 									key={option.value}
 									htmlFor={option.id}
-									className="cursor-pointer"
+									className="min-h-16 cursor-pointer justify-center"
 								>
 									<Field
 										orientation="horizontal"

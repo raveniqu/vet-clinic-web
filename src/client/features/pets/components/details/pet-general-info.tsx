@@ -5,9 +5,9 @@ import {
 	AlertDescription,
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
-import { PetDocumentsCard } from "./pet-documents-card";
 import { PetOwnerSummaryCard } from "./pet-owner-summary-card";
 import { PetProfileDetailsCard } from "./pet-profile-details-card";
+import { PetStatusDialog } from "./pet-status-dialog";
 
 export function PetGeneralInfo() {
 	const {
@@ -40,8 +40,9 @@ export function PetGeneralInfo() {
 					<Info aria-hidden="true" />
 					<AlertTitle>สัตว์เลี้ยงอยู่ในสถานะเสียชีวิต</AlertTitle>
 					<AlertDescription className="leading-relaxed">
-						ระบบระงับการนัดหมายและแจ้งเตือนใหม่โดยอัตโนมัติ แต่ยังคงเก็บรักษาข้อมูลประจำตัว
-						เอกสาร และประวัติเจ้าของไว้สำหรับการตรวจสอบย้อนหลัง
+						ระบบระงับการนัดหมายและแจ้งเตือนใหม่โดยอัตโนมัติ และล็อกการแก้ไขข้อมูลประจำตัว
+						(คงเก็บรักษาประวัติและข้อมูลเจ้าของไว้สำหรับการตรวจสอบย้อนหลัง
+						หากลงบันทึกผิดพลาดสามารถเปลี่ยนสถานะกลับได้ที่ปุ่ม &ldquo;เปลี่ยนสถานะ&rdquo;)
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -78,14 +79,15 @@ export function PetGeneralInfo() {
 			) : null}
 
 			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-				<div className="flex flex-col gap-6 lg:col-span-7">
+				<div className="lg:col-span-7">
 					<PetProfileDetailsCard />
-					<PetDocumentsCard />
 				</div>
 				<div className="lg:col-span-5">
 					<PetOwnerSummaryCard />
 				</div>
 			</div>
+
+			<PetStatusDialog />
 		</div>
 	);
 }

@@ -5,11 +5,13 @@ import {
 	ChevronsUpDown,
 	Dna,
 	Dog,
+	Info,
 	Plus,
 	Search,
 	X,
 } from "lucide-react";
 import { usePetSpeciesBreed } from "#/client/features/pets/hooks/use-pet-species-breed";
+import { PET_COLOR_MAX_LENGTH } from "#/client/features/pets/models/pet-form.model";
 import {
 	AppFieldDescription,
 	AppFieldError,
@@ -25,6 +27,11 @@ import {
 	INPUT_GROUP_CLASSNAME,
 } from "#/client/shared/components/app-input-group";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
+import {
+	Alert,
+	AlertDescription,
+	AlertTitle,
+} from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	DropdownMenu,
@@ -47,7 +54,11 @@ import {
 
 export function PetSpeciesBreedField() {
 	const {
+		hasSpeciesChanged,
+		initialSpeciesName,
 		color,
+		colorLength,
+		isColorOverLimit,
 		colorError,
 		handleColorChange,
 		speciesId,
@@ -111,7 +122,7 @@ export function PetSpeciesBreedField() {
 							<RadioGroup
 								value={String(speciesId)}
 								onValueChange={(value) => handleSelectSpecies(Number(value))}
-								className="grid grid-cols-1 gap-4 md:grid-cols-2"
+								className="grid h-18 grid-cols-1 gap-4 md:grid-cols-2"
 							>
 								<AppFieldLabel htmlFor="species-dog" className="cursor-pointer">
 									<Field
@@ -130,8 +141,9 @@ export function PetSpeciesBreedField() {
 												<Dog className="size-4" aria-hidden="true" />
 											</div>
 											<FieldContent className="gap-2">
-												<AppFieldTitle>สุนัข</AppFieldTitle>
-												<AppFieldDescription>สุนัข / ลูกสุนัข</AppFieldDescription>
+												<AppFieldTitle className="md:text-base">
+													สุนัข
+												</AppFieldTitle>
 											</FieldContent>
 										</div>
 										<RadioGroupItem value="1" id="species-dog" />
@@ -155,8 +167,9 @@ export function PetSpeciesBreedField() {
 												<Cat className="size-4" aria-hidden="true" />
 											</div>
 											<FieldContent className="gap-2">
-												<AppFieldTitle>แมว</AppFieldTitle>
-												<AppFieldDescription>แมว / ลูกแมว</AppFieldDescription>
+												<AppFieldTitle className="md:text-base">
+													แมว
+												</AppFieldTitle>
 											</FieldContent>
 										</div>
 										<RadioGroupItem value="2" id="species-cat" />
@@ -188,7 +201,7 @@ export function PetSpeciesBreedField() {
 										<Button
 											type="button"
 											variant="outline"
-											className="h-18 gap-4 rounded-xl bg-primary/5 px-4 py-6"
+											className="h-18 gap-4 rounded-xl border-primary/30 bg-primary/5 px-4 py-6"
 										/>
 									}
 								>
@@ -196,7 +209,7 @@ export function PetSpeciesBreedField() {
 										<AppSpeciesIcon code={selectedSpecies?.code} />
 									</span>
 									<span className="flex flex-col items-start gap-0">
-										<AppFieldTitle className="truncate">
+										<AppFieldTitle className="md:text-base">
 											{selectedSpecies?.nameTh || selectedSpecies?.name}
 										</AppFieldTitle>
 									</span>
@@ -278,7 +291,7 @@ export function PetSpeciesBreedField() {
 														value={newSpeciesName}
 														onChange={handleNewSpeciesNameChange}
 														onKeyDown={handleNewSpeciesNameKeyDown}
-														className="h-8 text-sm"
+														className="h-8 text-sm placeholder:text-xs"
 													/>
 													<Button
 														type="button"
@@ -287,7 +300,7 @@ export function PetSpeciesBreedField() {
 														onClick={handleCreateCustomSpecies}
 														className="px-4"
 													>
-														บันทึกและเลือก
+														เพิ่ม
 													</Button>
 													<Button
 														type="button"
@@ -320,6 +333,19 @@ export function PetSpeciesBreedField() {
 							</div>
 						</FieldContent>
 					)}
+
+					{hasSpeciesChanged ? (
+						<Alert className="gap-2">
+							<Info aria-hidden="true" />
+							<AlertTitle className="leading-relaxed">
+								เปลี่ยนชนิดสัตว์เลี้ยง
+								{initialSpeciesName ? ` (เดิม: ${initialSpeciesName})` : ""}
+							</AlertTitle>
+							<AlertDescription className="leading-relaxed">
+								การเปลี่ยนชนิดสัตว์จะล้างค่าสายพันธุ์เดิม และอาจส่งผลต่อเกณฑ์วัคซีนหรือเวชระเบียน
+							</AlertDescription>
+						</Alert>
+					) : null}
 				</Field>
 
 				<Field className="gap-2">
@@ -446,7 +472,7 @@ export function PetSpeciesBreedField() {
 														value={newCustomBreedInput}
 														onChange={handleNewCustomBreedInputChange}
 														onKeyDown={handleCustomBreedInputKeyDown}
-														className="h-8 flex-1 text-sm"
+														className="h-8 flex-1 text-sm placeholder:text-xs"
 														autoFocus
 													/>
 													<Button
@@ -502,11 +528,28 @@ export function PetSpeciesBreedField() {
 						placeholder="เช่น ขาว-ครีม, ดำ-น้ำตาล, ลายสลิดสีน้ำตาล"
 						aria-invalid={Boolean(colorError)}
 						aria-describedby={
-							colorError ? "pet-color-error" : "pet-color-description"
+							colorError
+								? "pet-color-description pet-color-error"
+								: "pet-color-description"
 						}
 					/>
-					<AppFieldDescription id="pet-color-description">
-						ระบุสีขนเด่นหรือลักษณะตำหนิเฉพาะตัว
+					<AppFieldDescription
+						id="pet-color-description"
+						className="flex items-center justify-between gap-2"
+					>
+						<span>
+							ระบุสีขนเด่นหรือลักษณะตำหนิเฉพาะตัว (สูงสุด {PET_COLOR_MAX_LENGTH} ตัวอักษร)
+						</span>
+						<span
+							className={cn(
+								"shrink-0 tabular-nums",
+								isColorOverLimit
+									? "font-medium text-destructive"
+									: "text-muted-foreground",
+							)}
+						>
+							{colorLength}/{PET_COLOR_MAX_LENGTH}
+						</span>
 					</AppFieldDescription>
 					{colorError ? (
 						<AppFieldError id="pet-color-error">{colorError}</AppFieldError>

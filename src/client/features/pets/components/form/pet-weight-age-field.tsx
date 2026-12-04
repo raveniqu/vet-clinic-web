@@ -147,23 +147,107 @@ export function PetWeightAgeField() {
 				)}
 
 				<Field data-invalid={Boolean(dateOfBirthError)} className="gap-2">
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<AppFieldLabel htmlFor="pet-dob-field">
-							วันเกิด / อายุ (ไม่บังคับ)
-						</AppFieldLabel>
+					<AppFieldLabel htmlFor="pet-dob-field">
+						วันเกิด / อายุ (ไม่บังคับ)
+					</AppFieldLabel>
+
+					<div className="flex items-center gap-2">
+						<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+							<PopoverTrigger
+								id="pet-dob-field"
+								render={
+									<Button
+										ref={dobTriggerRef}
+										type="button"
+										variant="ghost"
+										aria-invalid={Boolean(dateOfBirthError)}
+										aria-describedby={
+											dateOfBirthError
+												? "pet-dob-description pet-dob-error"
+												: "pet-dob-description"
+										}
+										className={cn(
+											INPUT_GROUP_CLASSNAME,
+											"min-w-0 flex-1 justify-start text-left font-normal",
+											!dateOfBirth && "text-muted-foreground",
+										)}
+									/>
+								}
+							>
+								{dateOfBirth ? (
+									<div className="flex w-full min-w-0 items-center justify-between gap-2">
+										<div className="flex min-w-0 items-center gap-2">
+											<CalendarIcon
+												className="size-4 shrink-0 text-muted-foreground"
+												aria-hidden="true"
+											/>
+											<span className="truncate text-foreground tabular-nums">
+												{formatThaiShortDate(dateOfBirth)}
+											</span>
+										</div>
+										{birthDateIsEstimated && estimatedAgeLabel ? (
+											<Badge
+												variant="secondary"
+												className="shrink-0 font-normal tabular-nums"
+											>
+												{estimatedAgeLabel}
+											</Badge>
+										) : null}
+									</div>
+								) : (
+									<div className="flex min-w-0 items-center gap-2">
+										<CalendarIcon
+											className="size-4 shrink-0 text-muted-foreground"
+											aria-hidden="true"
+										/>
+										<span className="truncate">เลือกวันเกิด</span>
+									</div>
+								)}
+							</PopoverTrigger>
+							<PopoverContent
+								className="w-auto bg-transparent p-0 backdrop-blur-md"
+								align="start"
+							>
+								<AppCalendar
+									mode="single"
+									captionLayout="dropdown"
+									selected={selectedDobDate}
+									onSelect={handleDateSelect}
+									startMonth={calendarStartMonth}
+									endMonth={calendarEndMonth}
+									defaultMonth={defaultDobMonth}
+									disabled={{ after: calendarEndMonth }}
+								/>
+							</PopoverContent>
+						</Popover>
+
+						{dateOfBirth ? (
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								onClick={handleClearDob}
+								aria-label="ล้างวันเกิด"
+								title="ล้างวันเกิด"
+								className="shrink-0"
+							>
+								<X className="size-4" aria-hidden="true" />
+							</Button>
+						) : null}
 
 						<Popover open={isApproxOpen} onOpenChange={handleOpenApproxChange}>
 							<PopoverTrigger
 								render={
 									<Button
 										type="button"
-										size="sm"
+										size="default"
 										variant={birthDateIsEstimated ? "default" : "outline"}
+										className="shrink-0"
 									/>
 								}
 							>
-								<ClockFading className="size-4" aria-hidden="true" />
-								<span>ประมาณอายุ</span>
+								<ClockFading data-icon="inline-start" aria-hidden="true" />
+								<span>ประมาณ</span>
 							</PopoverTrigger>
 							<PopoverContent
 								align="end"
@@ -251,88 +335,9 @@ export function PetWeightAgeField() {
 						</Popover>
 					</div>
 
-					<div className="flex items-center gap-2">
-						<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-							<PopoverTrigger
-								id="pet-dob-field"
-								render={
-									<Button
-										ref={dobTriggerRef}
-										type="button"
-										variant="ghost"
-										aria-invalid={Boolean(dateOfBirthError)}
-										aria-describedby={
-											dateOfBirthError ? "pet-dob-error" : undefined
-										}
-										className={cn(
-											INPUT_GROUP_CLASSNAME,
-											"min-w-0 flex-1 justify-start text-left font-normal",
-											!dateOfBirth && "text-muted-foreground",
-										)}
-									/>
-								}
-							>
-								{dateOfBirth ? (
-									<div className="flex w-full min-w-0 items-center justify-between gap-2">
-										<div className="flex min-w-0 items-center gap-2">
-											<CalendarIcon
-												className="size-4 shrink-0 text-muted-foreground"
-												aria-hidden="true"
-											/>
-											<span className="truncate text-foreground tabular-nums">
-												{formatThaiShortDate(dateOfBirth)}
-											</span>
-										</div>
-										{birthDateIsEstimated && estimatedAgeLabel ? (
-											<Badge
-												variant="secondary"
-												className="shrink-0 font-normal tabular-nums"
-											>
-												{estimatedAgeLabel}
-											</Badge>
-										) : null}
-									</div>
-								) : (
-									<div className="flex min-w-0 items-center gap-2">
-										<CalendarIcon
-											className="size-4 shrink-0 text-muted-foreground"
-											aria-hidden="true"
-										/>
-										<span className="truncate">เลือกวันเกิด (ไม่บังคับ)</span>
-									</div>
-								)}
-							</PopoverTrigger>
-							<PopoverContent
-								className="w-auto bg-transparent p-0 backdrop-blur-md"
-								align="start"
-							>
-								<AppCalendar
-									mode="single"
-									captionLayout="dropdown"
-									selected={selectedDobDate}
-									onSelect={handleDateSelect}
-									startMonth={calendarStartMonth}
-									endMonth={calendarEndMonth}
-									defaultMonth={defaultDobMonth}
-									disabled={{ after: calendarEndMonth }}
-								/>
-							</PopoverContent>
-						</Popover>
-
-						{dateOfBirth ? (
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon"
-								onClick={handleClearDob}
-								aria-label="ล้างวันเกิด"
-								title="ล้างวันเกิด"
-								className="shrink-0"
-							>
-								<X className="size-4" aria-hidden="true" />
-							</Button>
-						) : null}
-					</div>
+					<AppFieldDescription id="pet-dob-description">
+						เลือกวันที่จริง หรือกด &ldquo;ประมาณอายุ&rdquo; หากไม่ทราบวันเกิดที่แน่นอน
+					</AppFieldDescription>
 					{dateOfBirthError ? (
 						<AppFieldError id="pet-dob-error">{dateOfBirthError}</AppFieldError>
 					) : null}

@@ -35,7 +35,12 @@ export function AppInput({
 	className,
 	...props
 }: ComponentProps<typeof Input>) {
-	return <Input className={cn(INPUT_GROUP_CLASSNAME, className)} {...props} />;
+	return (
+		<Input
+			className={cn(INPUT_GROUP_CLASSNAME, "placeholder:text-sm!", className)}
+			{...props}
+		/>
+	);
 }
 
 export function AppComboboxInput({
@@ -46,7 +51,7 @@ export function AppComboboxInput({
 		<ComboboxInput
 			className={cn(
 				INPUT_GROUP_CLASSNAME,
-				"w-full text-base md:text-sm [&_input]:text-base [&_input]:placeholder:text-sm! [&_input]:md:text-sm",
+				"w-full text-base md:text-sm [&_input]:text-base [&_input]:placeholder:text-xs! [&_input]:md:text-sm",
 				className,
 			)}
 			{...props}
