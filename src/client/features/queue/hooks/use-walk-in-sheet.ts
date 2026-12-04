@@ -6,8 +6,13 @@ import {
 	MOCK_QUEUE_VETS,
 	MOCK_VISIT_REASON_PRESETS,
 } from "#/client/features/queue/hooks/use-queue-data.mock";
-import { getSpeciesDefaultLabel } from "#/client/features/queue/models/queue.helpers";
+import {
+	formatThaiShortTime,
+	getQueueStatusLabel,
+	getSpeciesDefaultLabel,
+} from "#/client/features/queue/models/queue.helpers";
 import type {
+	MockQueuePetChoice,
 	PetSpeciesGroup,
 	QueuePriorityLevel,
 	WalkInFormInput,
@@ -19,6 +24,24 @@ interface WalkInFormErrors {
 	quickOwnerName?: string;
 	visitReason?: string;
 }
+
+export type WalkInPetAvailability =
+	| "AVAILABLE"
+	| "HAS_APPOINTMENT"
+	| "IN_QUEUE";
+
+export interface WalkInPetChoiceView extends MockQueuePetChoice {
+	availability: WalkInPetAvailability;
+	availabilityBadgeLabel: string | null;
+	availabilityHint: string | null;
+	isDisabled: boolean;
+}
+
+const AVAILABILITY_SORT_ORDER: Record<WalkInPetAvailability, number> = {
+	AVAILABLE: 0,
+	HAS_APPOINTMENT: 1,
+	IN_QUEUE: 2,
+};
 
 const SPECIES_GROUP_OPTIONS: readonly {
 	value: PetSpeciesGroup;
@@ -34,14 +57,74 @@ const SPECIES_GROUP_OPTIONS: readonly {
 ];
 
 export function useWalkInSheet() {
-	const { isWalkInSheetOpen, setIsWalkInSheetOpen, createWalkInQueue } =
-		useQueueBoardContext();
+	const {
+		isWalkInSheetOpen,
+		setIsWalkInSheetOpen,
+		queueEntries,
+		todayAppointments,
+		createWalkInQueue,
+	} = useQueueBoardContext();
+
+	const petChoicesWithStatus = useMemo<readonly WalkInPetChoiceView[]>(() => {
+		const mapped = MOCK_QUEUE_PET_CHOICES.map((pet) => {
+			const activeQueue = queueEntries.find(
+				(entry) =>
+					entry.petId === pet.petId &&
+					entry.queueStatus !== "COMPLETED" &&
+					entry.queueStatus !== "CANCELLED",
+			);
+			if (activeQueue) {
+				return {
+					...pet,
+					availability: "IN_QUEUE" as const,
+					availabilityBadgeLabel: `อยู่ในคิว ${activeQueue.queueNumber}`,
+					availabilityHint: getQueueStatusLabel(activeQueue.queueStatus),
+					isDisabled: true,
+				};
+			}
+
+			const pendingAppointment = todayAppointments.find(
+				(apt) =>
+					apt.petId === pet.petId &&
+					(apt.bookingStatus === "PENDING_CONFIRMATION" ||
+						apt.bookingStatus === "CONFIRMED"),
+			);
+			if (pendingAppointment) {
+				return {
+					...pet,
+					availability: "HAS_APPOINTMENT" as const,
+					availabilityBadgeLabel: `มีนัด ${formatThaiShortTime(pendingAppointment.scheduledStartAt)} น.`,
+					availabilityHint: pendingAppointment.appointmentNumber,
+					isDisabled: false,
+				};
+			}
+
+			return {
+				...pet,
+				availability: "AVAILABLE" as const,
+				availabilityBadgeLabel: null,
+				availabilityHint: null,
+				isDisabled: false,
+			};
+		});
+
+		return [...mapped].sort(
+			(a, b) =>
+				AVAILABILITY_SORT_ORDER[a.availability] -
+				AVAILABILITY_SORT_ORDER[b.availability],
+		);
+	}, [queueEntries, todayAppointments]);
+
+	const defaultAvailablePetId = useMemo(
+		() => petChoicesWithStatus.find((pet) => !pet.isDisabled)?.petId ?? null,
+		[petChoicesWithStatus],
+	);
 
 	const [prevIsOpen, setPrevIsOpen] = useState(isWalkInSheetOpen);
 	const [mode, setMode] = useState<WalkInFormInput["mode"]>("EXISTING_PET");
 	const [petSearchQuery, setPetSearchQuery] = useState("");
 	const [selectedPetId, setSelectedPetId] = useState<number | null>(
-		MOCK_QUEUE_PET_CHOICES[0]?.petId ?? null,
+		defaultAvailablePetId,
 	);
 	const [quickPetName, setQuickPetName] = useState("");
 	const [quickSpeciesGroup, setQuickSpeciesGroup] =
@@ -66,7 +149,7 @@ export function useWalkInSheet() {
 		if (isWalkInSheetOpen) {
 			setMode("EXISTING_PET");
 			setPetSearchQuery("");
-			setSelectedPetId(MOCK_QUEUE_PET_CHOICES[0]?.petId ?? null);
+			setSelectedPetId(defaultAvailablePetId);
 			setQuickPetName("");
 			setQuickSpeciesGroup("CANINE");
 			setQuickBreedName("");
@@ -82,8 +165,8 @@ export function useWalkInSheet() {
 
 	const filteredPetChoices = useMemo(() => {
 		const normalized = petSearchQuery.trim().toLowerCase();
-		if (!normalized) return MOCK_QUEUE_PET_CHOICES;
-		return MOCK_QUEUE_PET_CHOICES.filter((pet) => {
+		if (!normalized) return petChoicesWithStatus;
+		return petChoicesWithStatus.filter((pet) => {
 			const haystack = [
 				pet.petName,
 				pet.petCode,
@@ -96,12 +179,12 @@ export function useWalkInSheet() {
 				.toLowerCase();
 			return haystack.includes(normalized);
 		});
-	}, [petSearchQuery]);
+	}, [petChoicesWithStatus, petSearchQuery]);
 
 	const selectedPet = useMemo(
 		() =>
-			MOCK_QUEUE_PET_CHOICES.find((pet) => pet.petId === selectedPetId) ?? null,
-		[selectedPetId],
+			petChoicesWithStatus.find((pet) => pet.petId === selectedPetId) ?? null,
+		[petChoicesWithStatus, selectedPetId],
 	);
 
 	const vetSelectItems = useMemo(
@@ -144,8 +227,13 @@ export function useWalkInSheet() {
 			event.preventDefault();
 			const nextErrors: WalkInFormErrors = {};
 
-			if (mode === "EXISTING_PET" && selectedPetId === null) {
-				nextErrors.selectedPet = "กรุณาเลือกสัตว์เลี้ยงที่จะส่งเข้าคิว";
+			if (mode === "EXISTING_PET") {
+				if (selectedPetId === null) {
+					nextErrors.selectedPet = "กรุณาเลือกสัตว์เลี้ยงที่จะส่งเข้าคิว";
+				} else if (selectedPet?.isDisabled) {
+					nextErrors.selectedPet =
+						"สัตว์เลี้ยงตัวนี้มีคิวค้างอยู่ในระบบแล้ว กรุณาเลือกสัตว์เลี้ยงอื่น";
+				}
 			}
 			if (mode === "QUICK_NEW") {
 				if (quickPetName.trim().length === 0) {
@@ -173,7 +261,7 @@ export function useWalkInSheet() {
 				return;
 			}
 
-			createWalkInQueue({
+			const created = createWalkInQueue({
 				mode,
 				selectedPetId,
 				quickPetName,
@@ -189,7 +277,9 @@ export function useWalkInSheet() {
 				notes,
 			});
 
-			setIsWalkInSheetOpen(false);
+			if (created) {
+				setIsWalkInSheetOpen(false);
+			}
 		},
 		[
 			createWalkInQueue,
@@ -201,6 +291,7 @@ export function useWalkInSheet() {
 			quickOwnerName,
 			quickPetName,
 			quickSpeciesGroup,
+			selectedPet?.isDisabled,
 			selectedPetId,
 			setIsWalkInSheetOpen,
 			veterinarianId,

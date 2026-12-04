@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useWalkInSheet } from "#/client/features/queue/hooks/use-walk-in-sheet";
 import type { PetSpeciesGroup } from "#/client/features/queue/models/queue.model";
+import { InfoBadge, WarningBadge } from "#/client/shared/components/app-badge";
 import {
 	AppInput,
 	AppInputGroup,
@@ -197,14 +198,18 @@ export function WalkInSheet() {
 														size="sm"
 														variant={isSelected ? "muted" : "outline"}
 														className={
-															isSelected
-																? "cursor-pointer bg-primary/10 text-left"
-																: "cursor-pointer text-left hover:bg-muted/60"
+															pet.isDisabled
+																? "cursor-not-allowed text-left opacity-60"
+																: isSelected
+																	? "cursor-pointer bg-primary/10 text-left"
+																	: "cursor-pointer text-left hover:bg-muted/60"
 														}
 														render={
 															<button
 																type="button"
+																disabled={pet.isDisabled}
 																onClick={() => {
+																	if (pet.isDisabled) return;
 																	setSelectedPetId(pet.petId);
 																	clearFieldError("selectedPet");
 																}}
@@ -230,7 +235,19 @@ export function WalkInSheet() {
 															</ItemDescription>
 														</ItemContent>
 														<ItemActions>
-															{isSelected ? (
+															{pet.availability === "IN_QUEUE" &&
+															pet.availabilityBadgeLabel ? (
+																<WarningBadge>
+																	{pet.availabilityBadgeLabel}
+																</WarningBadge>
+															) : null}
+															{pet.availability === "HAS_APPOINTMENT" &&
+															pet.availabilityBadgeLabel ? (
+																<InfoBadge>
+																	{pet.availabilityBadgeLabel}
+																</InfoBadge>
+															) : null}
+															{isSelected && !pet.isDisabled ? (
 																<Check
 																	className="size-4 text-primary"
 																	aria-hidden="true"

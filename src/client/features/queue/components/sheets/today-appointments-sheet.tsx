@@ -31,12 +31,7 @@ import {
 	InputGroupAddon,
 	InputGroupButton,
 } from "#/client/shared/shadcn/components/ui/input-group";
-import {
-	Sheet,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from "#/client/shared/shadcn/components/ui/sheet";
+import { Sheet, SheetHeader } from "#/client/shared/shadcn/components/ui/sheet";
 import { Tabs } from "#/client/shared/shadcn/components/ui/tabs";
 import { TodayAppointmentCard } from "./today-appointment-card";
 
@@ -59,10 +54,6 @@ export function TodayAppointmentsSheet() {
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
 			<AppSheetContent>
 				<SheetHeader>
-					<SheetTitle className="sr-only">นัดหมายวันนี้</SheetTitle>
-					<SheetDescription className="sr-only">
-						กดเช็คอินเข้าคิวเพื่อออกบัตรคิว Q-NNN เข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
-					</SheetDescription>
 					<AppCard className="rounded-4xl bg-transparent p-1 ring-0">
 						<AppCardHeader className="px-1 pt-1">
 							<AppCardTitle>
@@ -73,7 +64,7 @@ export function TodayAppointmentsSheet() {
 								<span className="text-lg">นัดหมายวันนี้</span>
 							</AppCardTitle>
 							<AppCardDescription className="text-sm">
-								กด "เช็คอินเข้าคิว" เพื่อออกบัตรคิว Q-NNN เข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
+								กด "เช็คอินเข้าคิว" เพื่อออกบัตรคิวเข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
 							</AppCardDescription>
 						</AppCardHeader>
 						<AppCardContent className="rounded-4xl shadow-sm inset-shadow-xs">

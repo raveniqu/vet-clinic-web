@@ -145,7 +145,7 @@ interface QueueBoardContextValue {
 	requestCancelQueue: (queueEntryId: number) => void;
 	requestMarkNoShow: (appointmentId: number) => void;
 	checkInAppointment: (appointmentId: number) => void;
-	createWalkInQueue: (input: WalkInFormInput) => QueueEntryItem;
+	createWalkInQueue: (input: WalkInFormInput) => QueueEntryItem | null;
 	updateQueueEntryDetails: (
 		queueEntryId: number,
 		patch: QueueEntryDetailsPatch,
@@ -477,6 +477,20 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			);
 			if (!appointment) return;
 
+			const existingActiveQueue = snapshot.queueEntries.find(
+				(item) =>
+					item.appointmentId === appointmentId &&
+					item.queueStatus !== "CANCELLED",
+			);
+			if (existingActiveQueue) {
+				toast.add({
+					title: `นัดหมายนี้ถูกเช็คอินแล้ว (${existingActiveQueue.queueNumber})`,
+					description: `${appointment.petName} อยู่ในคิวตรวจวันนี้เรียบร้อยแล้ว`,
+					type: "warning",
+				});
+				return;
+			}
+
 			const seq = snapshot.nextSequenceNumber;
 			const queueNumber = formatQueueNumber(seq);
 			const arrivalTime = advanceIsoByOneMinute(snapshot.simulatedNowIso);
@@ -537,7 +551,7 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 	);
 
 	const createWalkInQueue = useCallback(
-		(input: WalkInFormInput): QueueEntryItem => {
+		(input: WalkInFormInput): QueueEntryItem | null => {
 			const snapshot = workspaceRef.current;
 			const seq = snapshot.nextSequenceNumber;
 			const queueNumber = formatQueueNumber(seq);
@@ -550,6 +564,23 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 							(pet) => pet.petId === input.selectedPetId,
 						)
 					: undefined;
+
+			if (selectedPet) {
+				const existingActiveQueue = snapshot.queueEntries.find(
+					(item) =>
+						item.petId === selectedPet.petId &&
+						item.queueStatus !== "COMPLETED" &&
+						item.queueStatus !== "CANCELLED",
+				);
+				if (existingActiveQueue) {
+					toast.add({
+						title: `${selectedPet.petName} มีคิวค้างอยู่ในระบบแล้ว (${existingActiveQueue.queueNumber})`,
+						description: `สถานะปัจจุบัน: ${getQueueStatusLabel(existingActiveQueue.queueStatus)} — ไม่สามารถเปิดคิวซ้ำได้`,
+						type: "warning",
+					});
+					return null;
+				}
+			}
 
 			const newEntry: QueueEntryItem = selectedPet
 				? {
