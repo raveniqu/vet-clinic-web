@@ -12,7 +12,7 @@ export function SignInScreen() {
 				<SignInBrandPanel />
 
 				<div className="flex min-w-0 flex-col justify-between p-4 sm:p-6 lg:p-10">
-					<header className="flex w-full items-center justify-between gap-3">
+					<header className="flex w-full items-center justify-between gap-4">
 						<SignInMobileBrand />
 						<div className="ml-auto">
 							<SignInThemeToggle />
@@ -23,7 +23,7 @@ export function SignInScreen() {
 						<SignInFormCard />
 					</main>
 
-					<footer className="mx-auto flex w-full max-w-md items-center justify-between gap-2 text-xs text-muted-foreground">
+					<footer className="mx-auto flex w-full max-w-md items-center justify-between gap-2 text-sm text-muted-foreground">
 						<span>Vet Care ERP</span>
 						<span>ระบบคลินิกสัตวแพทย์</span>
 					</footer>

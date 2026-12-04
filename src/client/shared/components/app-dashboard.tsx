@@ -24,7 +24,7 @@ export function AppDashboardHeader({
 		<header
 			data-slot="app-dashboard-header"
 			className={cn(
-				"flex w-full flex-col gap-0 sm:gap-1 lg:gap-2",
+				"flex w-full flex-col gap-2",
 				"has-data-[slot=app-dashboard-actions]:grid has-data-[slot=app-dashboard-actions]:grid-cols-[1fr_auto]",
 				className,
 			)}
@@ -46,7 +46,7 @@ export function AppDashboardTitle({
 		<Comp
 			data-slot="app-dashboard-title"
 			className={cn(
-				"line-clamp-1 py-1 text-xl font-semibold text-ellipsis sm:py-1.5 sm:text-2xl lg:py-2.5 lg:text-3xl",
+				"line-clamp-1 py-2 text-xl font-semibold text-ellipsis sm:text-2xl lg:text-3xl",
 				className,
 			)}
 			{...props}
@@ -67,7 +67,7 @@ export function AppDashboardDescription({
 		<Comp
 			data-slot="app-dashboard-description"
 			className={cn(
-				"line-clamp-1 text-xs leading-6 text-ellipsis text-muted-foreground md:text-sm xl:text-base",
+				"line-clamp-1 text-sm leading-relaxed text-ellipsis text-muted-foreground md:text-base",
 				"col-start-1",
 				className,
 			)}

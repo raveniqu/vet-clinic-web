@@ -89,7 +89,7 @@ export function PetProfileDetailsCard() {
 					<Button
 						type="button"
 						variant="outline"
-						size="xs"
+						size="sm"
 						onClick={onChangePetStatus}
 					>
 						<RefreshCw data-icon="inline-start" aria-hidden="true" />
@@ -138,13 +138,13 @@ export function PetProfileDetailsCard() {
 						)}
 					</div>
 
-					<div className="flex min-w-0 flex-1 flex-col gap-3">
+					<div className="flex min-w-0 flex-1 flex-col gap-4">
 						<div className="flex flex-wrap items-center gap-2">
-							<div className="flex flex-col gap-0.5">
-								<span className="text-xs text-muted-foreground">
+							<div className="flex flex-col gap-2">
+								<span className="text-sm text-muted-foreground">
 									รหัสประจำตัวสัตว์เลี้ยง
 								</span>
-								<div className="flex items-center gap-1.5">
+								<div className="flex items-center gap-2">
 									<span className="font-mono text-sm font-semibold text-foreground tabular-nums">
 										{pet.petCode}
 									</span>
@@ -174,8 +174,8 @@ export function PetProfileDetailsCard() {
 							</div>
 						</div>
 
-						<div className="flex flex-col gap-1">
-							<span className="text-xs text-muted-foreground">
+						<div className="flex flex-col gap-2">
+							<span className="text-sm text-muted-foreground">
 								นิสัยและข้อควรระวังในการจับบังคับ
 							</span>
 							<div className="flex flex-wrap items-center gap-2">
@@ -201,7 +201,7 @@ export function PetProfileDetailsCard() {
 									</NegativeBadge>
 								)}
 							</div>
-							<p className="text-xs leading-relaxed text-muted-foreground">
+							<p className="text-sm leading-relaxed text-muted-foreground">
 								{temperamentGuidance}
 							</p>
 						</div>
@@ -210,24 +210,24 @@ export function PetProfileDetailsCard() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-3">
-					<h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+				<section className="flex flex-col gap-4">
+					<h3 className="text-sm font-semibold text-muted-foreground">
 						ข้อมูลชีวภาพและลักษณะเฉพาะตัว
 					</h3>
 					<ItemGroup className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">ชนิดสัตว์</ItemDescription>
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription>ชนิดสัตว์</ItemDescription>
 								<ItemTitle className="line-clamp-none">
 									{pet.species.nameTh}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">สายพันธุ์</ItemDescription>
-								<ItemTitle className="line-clamp-none flex flex-wrap items-center gap-1.5">
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription>สายพันธุ์</ItemDescription>
+								<ItemTitle className="line-clamp-none flex flex-wrap items-center gap-2">
 									<span>{pet.breed.breedName}</span>
 									{pet.breed.isCustom ? (
 										<GhostBadge>กำหนดเอง</GhostBadge>
@@ -236,18 +236,16 @@ export function PetProfileDetailsCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">เพศ</ItemDescription>
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription>เพศ</ItemDescription>
 								<ItemTitle>{sexLabel}</ItemTitle>
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
-									สถานะการทำหมัน
-								</ItemDescription>
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription>สถานะการทำหมัน</ItemDescription>
 								<ItemTitle>
 									{pet.reproductiveStatus === "NEUTERED" ? (
 										<SuccessBadge>{reproductiveLabel}</SuccessBadge>
@@ -260,11 +258,9 @@ export function PetProfileDetailsCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0 sm:col-span-2">
-							<ItemContent>
-								<ItemDescription className="text-xs">
-									วันเกิดและอายุ
-								</ItemDescription>
+						<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+							<ItemContent className="gap-2">
+								<ItemDescription>วันเกิดและอายุ</ItemDescription>
 								<ItemTitle className="line-clamp-none flex flex-wrap items-center gap-2 tabular-nums">
 									{pet.dateOfBirth ? (
 										<time dateTime={pet.dateOfBirth}>{formattedDobLabel}</time>
@@ -284,24 +280,22 @@ export function PetProfileDetailsCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0 sm:col-span-2 lg:col-span-3">
-							<ItemContent>
-								<ItemDescription className="text-xs">
-									สีขนและตำหนิเด่น
-								</ItemDescription>
+						<Item size="xs" className="gap-2 p-0 sm:col-span-2 lg:col-span-3">
+							<ItemContent className="gap-2">
+								<ItemDescription>สีขนและตำหนิเด่น</ItemDescription>
 								<p className="text-sm leading-relaxed font-medium text-foreground">
 									{pet.color || "ไม่ได้ระบุสีขนและลักษณะเด่น"}
 								</p>
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0 sm:col-span-2">
-							<ItemContent>
-								<ItemDescription className="text-xs">
+						<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+							<ItemContent className="gap-2">
+								<ItemDescription>
 									หมายเลขไมโครชิป (ISO 11784/11785)
 								</ItemDescription>
 								{formattedMicrochip && pet.microchipNumber ? (
-									<div className="flex items-center gap-1.5">
+									<div className="flex items-center gap-2">
 										<span className="font-mono text-sm font-medium text-foreground tabular-nums">
 											{formattedMicrochip}
 										</span>
@@ -342,11 +336,9 @@ export function PetProfileDetailsCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
-									น้ำหนักแรกรับ (ตอนลงทะเบียน)
-								</ItemDescription>
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription>น้ำหนักแรกรับ (ตอนลงทะเบียน)</ItemDescription>
 								<ItemTitle className="tabular-nums">
 									{initialWeightLabel}
 								</ItemTitle>
@@ -357,27 +349,23 @@ export function PetProfileDetailsCard() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-3">
-					<h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+				<section className="flex flex-col gap-4">
+					<h3 className="text-sm font-semibold text-muted-foreground">
 						ข้อมูลการลงทะเบียนในระบบ
 					</h3>
 					<ItemGroup className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
-									วันที่ลงทะเบียน
-								</ItemDescription>
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription>วันที่ลงทะเบียน</ItemDescription>
 								<ItemTitle className="tabular-nums">
 									<time dateTime={pet.createdAt}>{formattedCreatedAt}</time>
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="text-xs">
-									แก้ไขข้อมูลล่าสุด
-								</ItemDescription>
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription>แก้ไขข้อมูลล่าสุด</ItemDescription>
 								<ItemTitle className="tabular-nums">
 									<time dateTime={pet.updatedAt}>{formattedUpdatedAt}</time>
 								</ItemTitle>

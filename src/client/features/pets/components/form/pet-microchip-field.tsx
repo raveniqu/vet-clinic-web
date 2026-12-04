@@ -26,7 +26,7 @@ export function PetMicrochipField() {
 				<span>รหัสไมโครชิประบุตัวตน</span>
 			</AppFieldLegend>
 
-			<Field data-invalid={Boolean(microchipNumberError)}>
+			<Field data-invalid={Boolean(microchipNumberError)} className="gap-2">
 				<AppFieldLabel htmlFor="pet-microchip">
 					หมายเลขไมโครชิป (ไม่บังคับ)
 				</AppFieldLabel>
@@ -51,7 +51,7 @@ export function PetMicrochipField() {
 								? "pet-microchip-error"
 								: "pet-microchip-description"
 						}
-						className="tracking-wider tabular-nums placeholder:text-xs placeholder:tracking-normal"
+						className="tracking-wider tabular-nums placeholder:text-sm placeholder:tracking-normal"
 					/>
 				</AppInputGroup>
 				{microchipNumberError ? (

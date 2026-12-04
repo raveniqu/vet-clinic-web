@@ -85,7 +85,7 @@ export function OwnersMobileView() {
 								? "ยังไม่มีข้อมูลเจ้าของสัตว์เลี้ยงในระบบ"
 								: "ไม่พบข้อมูลเจ้าของสัตว์เลี้ยงที่ตรงกับตัวกรอง"}
 						</EmptyTitle>
-						<EmptyDescription>
+						<EmptyDescription className="leading-relaxed">
 							{isEmptyDataset
 								? "เริ่มต้นด้วยการลงทะเบียนเจ้าของสัตว์เลี้ยงใหม่จากปุ่มด้านบน"
 								: "ลองปรับคำค้นหา ประเภทลูกค้า หรือช่องทางที่รู้จักใหม่อีกครั้ง"}
@@ -119,11 +119,11 @@ export function OwnersMobileView() {
 				const phoneCopied = isPhoneCopied(card.ownerId);
 
 				return (
-					<Card key={card.ownerId} className="py-3">
-						<CardHeader className="px-4.5">
-							<div className="flex items-start gap-3">
+					<Card key={card.ownerId} className="gap-4 py-4">
+						<CardHeader className="px-4">
+							<div className="flex items-start gap-4">
 								<Avatar className="size-9 shrink-0">
-									<AvatarFallback className="text-xs font-medium">
+									<AvatarFallback className="text-sm font-medium">
 										{card.isJuristic ? (
 											<Building2
 												className="size-4 text-muted-foreground"
@@ -134,8 +134,8 @@ export function OwnersMobileView() {
 										)}
 									</AvatarFallback>
 								</Avatar>
-								<div className="flex min-w-0 flex-1 flex-col gap-1.5">
-									<CardTitle className="flex flex-wrap items-center gap-1.5 text-base">
+								<div className="flex min-w-0 flex-1 flex-col gap-2">
+									<CardTitle className="flex flex-wrap items-center gap-2 text-base">
 										<span>{card.displayName}</span>
 										{card.isJuristic ? (
 											<Badge variant="outline">นิติบุคคล</Badge>
@@ -158,7 +158,7 @@ export function OwnersMobileView() {
 								<AppButtonLink
 									to="/owners/$ownerId"
 									params={{ ownerId: String(card.ownerId) }}
-									size="xs"
+									size="sm"
 									variant="link"
 								>
 									<Eye data-icon="inline-start" aria-hidden="true" />
@@ -167,22 +167,22 @@ export function OwnersMobileView() {
 							</CardAction>
 						</CardHeader>
 
-						<CardContent className="flex flex-col gap-2.5 px-4">
-							<Item className="p-2.5" variant="muted">
-								<ItemContent>
+						<CardContent className="flex flex-col gap-2 px-4">
+							<Item className="gap-4 px-4 py-2" variant="muted">
+								<ItemContent className="gap-2">
 									<ItemTitle className="flex flex-wrap items-center gap-2">
-										<span className="flex items-center gap-1.5 font-mono text-sm">
+										<span className="flex items-center gap-2 font-mono text-sm">
 											<Phone
-												className="size-3.5 text-muted-foreground"
+												className="size-4 text-muted-foreground"
 												aria-hidden="true"
 											/>
 											<span>{card.formattedPhone}</span>
 										</span>
-										<span className="text-xs font-normal text-muted-foreground">
+										<span className="text-sm font-normal text-muted-foreground">
 											· {card.acquisitionChannelLabel}
 										</span>
 									</ItemTitle>
-									<ItemDescription className="text-xs leading-relaxed">
+									<ItemDescription className="text-sm leading-relaxed">
 										{card.fullAddressLabel}
 									</ItemDescription>
 								</ItemContent>
@@ -206,8 +206,8 @@ export function OwnersMobileView() {
 								</ItemActions>
 							</Item>
 
-							<div className="flex items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground">
-								<PawPrint className="size-3.5" aria-hidden="true" />
+							<div className="flex items-center gap-2 px-2 py-1 text-sm text-muted-foreground">
+								<PawPrint className="size-4" aria-hidden="true" />
 								<span>ข้อมูลสัตว์เลี้ยง: รอเชื่อมต่อ API</span>
 							</div>
 						</CardContent>
@@ -216,7 +216,7 @@ export function OwnersMobileView() {
 			})}
 
 			<div className="flex flex-col items-center gap-2 pt-2">
-				<span className="text-xs text-muted-foreground">
+				<span className="text-sm text-muted-foreground">
 					ทั้งหมด {totalItems} รายการ
 				</span>
 				<AppPagination

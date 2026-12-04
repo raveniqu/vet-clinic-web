@@ -92,7 +92,7 @@ export interface PetGeneralInfoMock {
 const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 	"1": {
 		petId: 1,
-		petCode: "PET-20261130-0001",
+		petCode: "PET-202611-KA0001",
 		petName: "มอคค่า",
 		species: {
 			speciesId: 1,
@@ -140,7 +140,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		],
 		owner: {
 			ownerId: 1,
-			ownerCode: "OWN-20261120-0001",
+			ownerCode: "OWN-202611-ZW0001",
 			ownerType: "INDIVIDUAL",
 			prefix: "MR",
 			firstName: "เอกนิติ",
@@ -166,7 +166,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 	},
 	"2": {
 		petId: 2,
-		petCode: "PET-20261130-0002",
+		petCode: "PET-202611-BM0002",
 		petName: "ส้มจี๊ด",
 		species: {
 			speciesId: 2,
@@ -194,7 +194,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		documents: [],
 		owner: {
 			ownerId: 2,
-			ownerCode: "OWN-20261120-0002",
+			ownerCode: "OWN-202611-PL0002",
 			ownerType: "INDIVIDUAL",
 			prefix: "MS",
 			firstName: "ภัทรวดี",
@@ -220,7 +220,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 	},
 	"3": {
 		petId: 3,
-		petCode: "PET-20261130-0003",
+		petCode: "PET-202611-CR0003",
 		petName: "ลัคกี้",
 		species: {
 			speciesId: 1,
@@ -268,7 +268,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		],
 		owner: {
 			ownerId: 3,
-			ownerCode: "OWN-20261120-0003",
+			ownerCode: "OWN-202611-RT0003",
 			ownerType: "INDIVIDUAL",
 			prefix: "MRS",
 			firstName: "กัญญาณัฐ",
@@ -294,7 +294,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 	},
 	"4": {
 		petId: 4,
-		petCode: "PET-20261130-0004",
+		petCode: "PET-202611-DL0004",
 		petName: "ปุยฝ้าย",
 		species: {
 			speciesId: 3,
@@ -332,7 +332,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		],
 		owner: {
 			ownerId: 5,
-			ownerCode: "OWN-20261121-0005",
+			ownerCode: "OWN-202611-KY0005",
 			ownerType: "JURISTIC",
 			prefix: "NON_PROFIT",
 			firstName: "มูลนิธิเพื่อสุนัขและแมวจรจัดแห่งประเทศไทย",
@@ -351,7 +351,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 	},
 	"5": {
 		petId: 5,
-		petCode: "PET-20261130-0005",
+		petCode: "PET-202611-FT0005",
 		petName: "ชาไทย",
 		species: {
 			speciesId: 2,
@@ -389,7 +389,7 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		],
 		owner: {
 			ownerId: 4,
-			ownerCode: "OWN-20261120-0004",
+			ownerCode: "OWN-202611-VN0004",
 			ownerType: "JURISTIC",
 			prefix: "COMMERCIAL",
 			firstName: "บริษัท สยามเพ็ท จำกัด",

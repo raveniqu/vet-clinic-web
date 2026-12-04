@@ -115,7 +115,7 @@ export function PetVaccinePlansCard() {
 						</EmptyHeader>
 					</Empty>
 				) : (
-					<ItemGroup className="gap-3">
+					<ItemGroup className="gap-4">
 						{activePlans.map((plan) => {
 							const CategoryIcon = PLAN_CATEGORY_ICON[plan.category];
 							const urgencyLabel = formatPlanUrgencyLabel(plan, referenceDate);
@@ -129,7 +129,7 @@ export function PetVaccinePlansCard() {
 									variant="outline"
 									className="items-start justify-between gap-4"
 								>
-									<div className="flex min-w-0 flex-1 items-start gap-3">
+									<div className="flex min-w-0 flex-1 items-start gap-4">
 										<ItemMedia
 											variant="icon"
 											className="size-9 rounded-xl bg-primary/10 text-primary"
@@ -137,7 +137,7 @@ export function PetVaccinePlansCard() {
 											<CategoryIcon aria-hidden="true" />
 										</ItemMedia>
 
-										<ItemContent className="min-w-0 gap-1.5">
+										<ItemContent className="min-w-0 gap-2">
 											<ItemTitle className="line-clamp-none flex flex-col items-start gap-2 lg:flex-row">
 												<span>{plan.itemName}</span>
 												<span className="flex flex-wrap gap-2">
@@ -154,7 +154,7 @@ export function PetVaccinePlansCard() {
 												ป้องกัน: {plan.targetDiseases}
 											</ItemDescription>
 
-											<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5 text-xs lg:text-sm">
+											<div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 												{plan.planStatus === "OVERDUE" ? (
 													<NegativeBadge>
 														<AlertCircle aria-hidden="true" />
@@ -263,7 +263,7 @@ export function PetVaccinePlansCard() {
 								/>
 							}
 						>
-							<span className="text-xs">
+							<span>
 								แสดงแผนที่ข้ามหรือยกเลิก (
 								<span className="tabular-nums">{archivedPlans.length}</span>{" "}
 								รายการ)
@@ -275,11 +275,16 @@ export function PetVaccinePlansCard() {
 							/>
 						</CollapsibleTrigger>
 
-						<CollapsibleContent className="pt-3">
+						<CollapsibleContent className="pt-4">
 							<ItemGroup className="gap-2">
 								{archivedPlans.map((plan) => (
-									<Item key={plan.planId} variant="muted" size="sm">
-										<ItemContent className="min-w-0 gap-1">
+									<Item
+										key={plan.planId}
+										variant="muted"
+										size="sm"
+										className="gap-4"
+									>
+										<ItemContent className="min-w-0 gap-2">
 											<ItemTitle className="line-clamp-none flex-wrap gap-2 text-muted-foreground">
 												<span>{plan.itemName}</span>
 												<GhostBadge>

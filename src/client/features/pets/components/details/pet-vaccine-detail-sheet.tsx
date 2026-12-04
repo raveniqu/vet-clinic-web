@@ -117,7 +117,7 @@ export function PetVaccineDetailSheet() {
 				{selectedRecord ? (
 					<div className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
 						{selectedRecord.adverseReactionObserved ? (
-							<Alert variant="destructive">
+							<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
 								<TriangleAlert aria-hidden="true" />
 								<AlertTitle>พบอาการไม่พึงประสงค์หลังรับบริการ</AlertTitle>
 								<AlertDescription className="leading-relaxed">
@@ -128,7 +128,7 @@ export function PetVaccineDetailSheet() {
 						) : null}
 
 						{selectedRecord.source === "OWNER_REPORTED" ? (
-							<Alert>
+							<Alert className="gap-2 has-[>svg]:gap-x-4">
 								<HelpCircle aria-hidden="true" />
 								<AlertTitle>ข้อมูลจากคำบอกเล่าของเจ้าของ (รอยืนยัน)</AlertTitle>
 								<AlertDescription className="leading-relaxed">
@@ -138,16 +138,14 @@ export function PetVaccineDetailSheet() {
 							</Alert>
 						) : null}
 
-						<section className="flex flex-col gap-3">
+						<section className="flex flex-col gap-4">
 							<h3 className="text-sm font-semibold text-foreground">
 								ข้อมูลการรับบริการและทางคลินิก
 							</h3>
 							<ItemGroup className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											วันที่ได้รับ
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>วันที่ได้รับ</ItemDescription>
 										<ItemTitle className="tabular-nums">
 											<time dateTime={selectedRecord.administeredDate}>
 												{formatLongThaiDate(selectedRecord.administeredDate)}
@@ -156,11 +154,9 @@ export function PetVaccineDetailSheet() {
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											กำหนดรับครั้งถัดไป
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>กำหนดรับครั้งถัดไป</ItemDescription>
 										<ItemTitle className="tabular-nums">
 											{selectedRecord.nextDueDate ? (
 												<time dateTime={selectedRecord.nextDueDate}>
@@ -173,20 +169,16 @@ export function PetVaccineDetailSheet() {
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											ปริมาณ / ขนาดที่ให้
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>ปริมาณ / ขนาดที่ให้</ItemDescription>
 										<ItemTitle>{selectedRecord.doseVolume ?? "—"}</ItemTitle>
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											วิธีการให้
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>วิธีการให้</ItemDescription>
 										<ItemTitle>
 											{formatRouteLabel(selectedRecord.route)}
 										</ItemTitle>
@@ -195,11 +187,9 @@ export function PetVaccineDetailSheet() {
 
 								{selectedRecord.category === "VACCINE" ||
 								selectedRecord.injectionSite ? (
-									<Item size="xs" className="p-0 sm:col-span-2">
-										<ItemContent>
-											<ItemDescription className="text-xs">
-												ตำแหน่งที่ฉีด
-											</ItemDescription>
+									<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+										<ItemContent className="gap-2">
+											<ItemDescription>ตำแหน่งที่ฉีด</ItemDescription>
 											<ItemTitle>
 												{selectedRecord.injectionSite ?? "ไม่ระบุตำแหน่ง"}
 											</ItemTitle>
@@ -211,27 +201,23 @@ export function PetVaccineDetailSheet() {
 
 						<Separator />
 
-						<section className="flex flex-col gap-3">
+						<section className="flex flex-col gap-4">
 							<h3 className="text-sm font-semibold text-foreground">
 								การตรวจสอบย้อนกลับผลิตภัณฑ์ (Traceability)
 							</h3>
 							<ItemGroup className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											หมายเลขล็อต (Lot Number)
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>หมายเลขล็อต (Lot Number)</ItemDescription>
 										<ItemTitle className="font-mono tabular-nums">
 											{selectedRecord.lotNumber ?? "—"}
 										</ItemTitle>
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											วันหมดอายุของล็อต
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0">
+									<ItemContent className="gap-2">
+										<ItemDescription>วันหมดอายุของล็อต</ItemDescription>
 										<ItemTitle className="tabular-nums">
 											{selectedRecord.expiryDate ? (
 												<time dateTime={selectedRecord.expiryDate}>
@@ -244,11 +230,9 @@ export function PetVaccineDetailSheet() {
 									</ItemContent>
 								</Item>
 
-								<Item size="xs" className="p-0 sm:col-span-2">
-									<ItemContent>
-										<ItemDescription className="text-xs">
-											บริษัทผู้ผลิต
-										</ItemDescription>
+								<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+									<ItemContent className="gap-2">
+										<ItemDescription>บริษัทผู้ผลิต</ItemDescription>
 										<ItemTitle>{selectedRecord.manufacturer ?? "—"}</ItemTitle>
 									</ItemContent>
 								</Item>
@@ -257,46 +241,40 @@ export function PetVaccineDetailSheet() {
 
 						<Separator />
 
-						<section className="flex flex-col gap-3">
+						<section className="flex flex-col gap-4">
 							<h3 className="text-sm font-semibold text-foreground">
 								ผู้รับผิดชอบและสถานพยาบาล
 							</h3>
 							<ItemGroup className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 								{selectedRecord.source === "IN_CLINIC" ? (
 									<>
-										<Item size="xs" className="p-0">
-											<ItemContent>
-												<ItemDescription className="text-xs">
-													สัตวแพทย์ผู้รับผิดชอบ
-												</ItemDescription>
+										<Item size="xs" className="gap-2 p-0">
+											<ItemContent className="gap-2">
+												<ItemDescription>สัตวแพทย์ผู้รับผิดชอบ</ItemDescription>
 												<ItemTitle>
 													{selectedRecord.responsibleVetName ?? "—"}
 												</ItemTitle>
 											</ItemContent>
 										</Item>
-										<Item size="xs" className="p-0">
-											<ItemContent>
-												<ItemDescription className="text-xs">
-													ผู้ดำเนินการให้วัคซีน/ยา
-												</ItemDescription>
+										<Item size="xs" className="gap-2 p-0">
+											<ItemContent className="gap-2">
+												<ItemDescription>ผู้ดำเนินการให้วัคซีน/ยา</ItemDescription>
 												<ItemTitle>
 													{selectedRecord.administeredByName ?? "—"}
 												</ItemTitle>
 											</ItemContent>
 										</Item>
-										<Item size="xs" className="p-0">
-											<ItemContent>
-												<ItemDescription className="text-xs">
-													สาขาที่ให้บริการ
-												</ItemDescription>
+										<Item size="xs" className="gap-2 p-0">
+											<ItemContent className="gap-2">
+												<ItemDescription>สาขาที่ให้บริการ</ItemDescription>
 												<ItemTitle>
 													{selectedRecord.branchName ?? "—"}
 												</ItemTitle>
 											</ItemContent>
 										</Item>
-										<Item size="xs" className="p-0">
-											<ItemContent>
-												<ItemDescription className="text-xs">
+										<Item size="xs" className="gap-2 p-0">
+											<ItemContent className="gap-2">
+												<ItemDescription>
 													รหัสเวชระเบียน (Encounter)
 												</ItemDescription>
 												<ItemTitle className="font-mono tabular-nums">
@@ -307,21 +285,17 @@ export function PetVaccineDetailSheet() {
 									</>
 								) : selectedRecord.source === "EXTERNAL_CLINIC" ? (
 									<>
-										<Item size="xs" className="p-0 sm:col-span-2">
-											<ItemContent>
-												<ItemDescription className="text-xs">
-													สถานพยาบาลภายนอก
-												</ItemDescription>
+										<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+											<ItemContent className="gap-2">
+												<ItemDescription>สถานพยาบาลภายนอก</ItemDescription>
 												<ItemTitle>
 													{selectedRecord.externalClinicName ?? "—"}
 												</ItemTitle>
 											</ItemContent>
 										</Item>
-										<Item size="xs" className="p-0 sm:col-span-2">
-											<ItemContent>
-												<ItemDescription className="text-xs">
-													สัตวแพทย์ผู้ลงนาม
-												</ItemDescription>
+										<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+											<ItemContent className="gap-2">
+												<ItemDescription>สัตวแพทย์ผู้ลงนาม</ItemDescription>
 												<ItemTitle>
 													{selectedRecord.externalVetName ?? "—"}
 												</ItemTitle>
@@ -329,11 +303,9 @@ export function PetVaccineDetailSheet() {
 										</Item>
 									</>
 								) : (
-									<Item size="xs" className="p-0 sm:col-span-2">
-										<ItemContent>
-											<ItemDescription className="text-xs">
-												แหล่งที่มาของข้อมูล
-											</ItemDescription>
+									<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+										<ItemContent className="gap-2">
+											<ItemDescription>แหล่งที่มาของข้อมูล</ItemDescription>
 											<ItemTitle>
 												เจ้าของสัตว์แจ้งข้อมูลด้วยตนเอง (ไม่มีเอกสารยืนยัน)
 											</ItemTitle>
@@ -360,7 +332,7 @@ export function PetVaccineDetailSheet() {
 						{selectedRecord.attachments.length > 0 ? (
 							<>
 								<Separator />
-								<section className="flex flex-col gap-3">
+								<section className="flex flex-col gap-4">
 									<h3 className="text-sm font-semibold text-foreground">
 										เอกสารและภาพประกอบที่แนบไว้
 									</h3>
@@ -376,20 +348,20 @@ export function PetVaccineDetailSheet() {
 														onClick={() => onPreviewAttachment(file.fileName)}
 													/>
 												}
-												className="min-h-11 w-full cursor-pointer justify-between text-left hover:bg-muted/40"
+												className="min-h-11 w-full cursor-pointer justify-between gap-4 text-left hover:bg-muted/40"
 											>
-												<div className="flex min-w-0 items-center gap-3">
+												<div className="flex min-w-0 items-center gap-4">
 													<ItemMedia
 														variant="icon"
 														className="size-8 rounded-lg bg-primary/10 text-primary"
 													>
 														<FileImage aria-hidden="true" />
 													</ItemMedia>
-													<ItemContent className="min-w-0 gap-0.5">
+													<ItemContent className="min-w-0 gap-2">
 														<ItemTitle className="truncate text-foreground">
 															{file.fileName}
 														</ItemTitle>
-														<ItemDescription className="text-xs tabular-nums">
+														<ItemDescription className="tabular-nums">
 															{file.fileSizeLabel} · แนบเมื่อ{" "}
 															{formatLongThaiDate(file.uploadedAt)}
 														</ItemDescription>

@@ -125,7 +125,7 @@ const MOCK_ALERTS_FULL: readonly PetMedicalAlertMock[] = [
 		severity: "HIGH",
 		effectiveFrom: "2026-02-18",
 		createdByName: "น.สพ. สมศักดิ์ มักแมวมาก",
-		encounterCode: "ENC-20260218-0019",
+		encounterCode: "ENC-202602-MW0019",
 	},
 ];
 
@@ -145,7 +145,7 @@ const MOCK_ALLERGIES_FULL: readonly PetAllergyMock[] = [
 		verifiedByName: "น.สพ. สมศักดิ์ มักแมวมาก",
 		verifiedAt: "2025-05-12",
 		refutedOrResolvedReason: null,
-		encounterCode: "ENC-20250512-0014",
+		encounterCode: "ENC-202505-EP0014",
 		notes: "หลีกเลี่ยงยากลุ่ม Penicillin ทุกชนิดและตรวจสอบชื่อสามัญก่อนสั่งจ่ายยาเสมอ",
 	},
 	{
@@ -182,7 +182,7 @@ const MOCK_ALLERGIES_FULL: readonly PetAllergyMock[] = [
 		verifiedByName: "น.สพ. สมศักดิ์ มักแมวมาก",
 		verifiedAt: "2025-11-20",
 		refutedOrResolvedReason: null,
-		encounterCode: "ENC-20251119-0042",
+		encounterCode: "ENC-202511-KU0042",
 		notes:
 			"สามารถรับวัคซีนกระตุ้นได้ตามปกติ แต่ควรนัดฉีดช่วงเช้าและเฝ้าระวังอาการที่คลินิกอย่างน้อย 30 นาที",
 	},
@@ -201,7 +201,7 @@ const MOCK_ALLERGIES_FULL: readonly PetAllergyMock[] = [
 		verifiedAt: "2025-08-05",
 		refutedOrResolvedReason:
 			"ทบทวนเวชระเบียนเดิมและทดลองให้พร้อมอาหารภายใต้การดูแลของสัตวแพทย์แล้วไม่พบอาการแพ้ สาเหตุเดิมเกิดจากการกินยาขณะท้องว่าง",
-		encounterCode: "ENC-20250805-0011",
+		encounterCode: "ENC-202508-GR0011",
 		notes: null,
 	},
 ];
@@ -219,7 +219,7 @@ const MOCK_CONDITIONS_FULL: readonly PetChronicConditionMock[] = [
 		managementNotes:
 			"ควบคุมน้ำหนักตัวให้อยู่ในช่วง 10.5–11.5 กก. เสริมอาหารบำรุงข้อ หลีกเลี่ยงการกระโดดขึ้นลงที่สูง และระวังการใช้ยากลุ่ม NSAIDs ระยะยาว",
 		recordedByName: "น.สพ. สมศักดิ์ มักแมวมาก",
-		encounterCode: "ENC-20260218-0019",
+		encounterCode: "ENC-202602-MW0019",
 		resolvedReason: null,
 	},
 	{
@@ -234,7 +234,7 @@ const MOCK_CONDITIONS_FULL: readonly PetChronicConditionMock[] = [
 		managementNotes:
 			"ควบคุมอาการได้ดีด้วยอาหารสูตร Hypoallergenic และอาบแชมพูยาลดการอักเสบทุก 2 สัปดาห์ หลีกเลี่ยงขนมที่มีโปรตีนไก่",
 		recordedByName: "สพ.ญ. ปภาดา วรรณศิลป์",
-		encounterCode: "ENC-20240815-0022",
+		encounterCode: "ENC-202408-AK0022",
 		resolvedReason: null,
 	},
 	{
@@ -249,7 +249,7 @@ const MOCK_CONDITIONS_FULL: readonly PetChronicConditionMock[] = [
 		managementNotes:
 			"ปรับมื้ออาหารเป็นมื้อเล็กวันละ 3 มื้อและให้ยาลดกรดจนครบคอร์ส อาการอาเจียนหายขาดแล้ว",
 		recordedByName: "น.สพ. สมศักดิ์ มักแมวมาก",
-		encounterCode: "ENC-20241103-0007",
+		encounterCode: "ENC-202411-CM0007",
 		resolvedReason: "ติดตามอาการครบ 6 เดือนไม่พบการอาเจียนซ้ำ สิ้นสุดการรักษาต่อเนื่องแล้ว",
 	},
 ];
@@ -264,7 +264,7 @@ const MOCK_ALERTS_DECEASED: readonly PetMedicalAlertMock[] = [
 		severity: "CRITICAL",
 		effectiveFrom: "2025-09-14",
 		createdByName: "น.สพ. สมศักดิ์ มักแมวมาก",
-		encounterCode: "ENC-20250914-0003",
+		encounterCode: "ENC-202509-JT0003",
 	},
 ];
 
@@ -284,7 +284,7 @@ const MOCK_ALLERGIES_DECEASED: readonly PetAllergyMock[] = [
 		verifiedByName: "น.สพ. สมศักดิ์ มักแมวมาก",
 		verifiedAt: "2024-10-08",
 		refutedOrResolvedReason: null,
-		encounterCode: "ENC-20241008-0031",
+		encounterCode: "ENC-202410-BL0031",
 		notes: "ห้ามใช้ยา Meloxicam และยากลุ่ม NSAIDs ทุกชนิดโดยเด็ดขาด",
 	},
 ];
@@ -302,7 +302,7 @@ const MOCK_CONDITIONS_DECEASED: readonly PetChronicConditionMock[] = [
 		managementNotes:
 			"ควบคุมอาหารสูตรโรคไต (Renal Diet) ให้สารน้ำใต้ผิวหนังสัปดาห์ละ 3 ครั้ง และห้ามใช้ยาที่มีพิษต่อไตหรือกลุ่ม NSAIDs",
 		recordedByName: "น.สพ. สมศักดิ์ มักแมวมาก",
-		encounterCode: "ENC-20250914-0003",
+		encounterCode: "ENC-202509-JT0003",
 		resolvedReason: null,
 	},
 	{
@@ -317,7 +317,7 @@ const MOCK_CONDITIONS_DECEASED: readonly PetChronicConditionMock[] = [
 		managementNotes:
 			"รับประทานยา Pimobendan ต่อเนื่องวันละ 2 ครั้ง ติดตามอัตราการหายใจขณะหลับและอัลตราซาวนด์หัวใจทุก 6 เดือน",
 		recordedByName: "น.สพ. สมศักดิ์ มักแมวมาก",
-		encounterCode: "ENC-20250914-0003",
+		encounterCode: "ENC-202509-JT0003",
 		resolvedReason: null,
 	},
 ];

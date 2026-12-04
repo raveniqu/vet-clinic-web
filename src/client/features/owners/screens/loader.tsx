@@ -24,9 +24,7 @@ export function OwnersScreenLoader() {
 				<AppDashboardActions>
 					<Button type="button" disabled size={isMobile ? "icon-sm" : "sm"}>
 						<UserRoundPlus className="size-4" aria-hidden="true" />
-						<span className="sr-only md:not-sr-only md:text-xs lg:text-sm">
-							เพิ่มเจ้าของใหม่
-						</span>
+						<span className="sr-only md:not-sr-only">เพิ่มเจ้าของใหม่</span>
 					</Button>
 				</AppDashboardActions>
 			</AppDashboardHeader>

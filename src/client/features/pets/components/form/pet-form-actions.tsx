@@ -20,12 +20,11 @@ export function PetFormActions() {
 					<Button
 						key="pet-form-prev-step"
 						type="button"
-						variant="outline"
-						size="sm"
+						variant="ghost"
 						onClick={prevStep}
 						disabled={isSubmitting}
 					>
-						<ArrowLeft className="mr-1.5 size-4" aria-hidden="true" />
+						<ArrowLeft data-icon="inline-start" aria-hidden="true" />
 						<span>ย้อนกลับ</span>
 					</Button>
 				) : (
@@ -33,7 +32,6 @@ export function PetFormActions() {
 						key="pet-form-cancel"
 						type="button"
 						variant="ghost"
-						size="sm"
 						onClick={() => setIsOpen(false)}
 						disabled={isSubmitting}
 					>
@@ -50,31 +48,30 @@ export function PetFormActions() {
 								key="pet-form-edit-next"
 								type="button"
 								variant="outline"
-								size="sm"
 								onClick={nextStep}
 								disabled={isSubmitting}
 							>
 								<span>ถัดไป</span>
-								<ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+								<ArrowRight data-icon="inline-end" aria-hidden="true" />
 							</Button>
 						) : null}
 						<Button
 							key="pet-form-edit-submit"
 							type="submit"
-							size="sm"
 							disabled={isSubmitting}
 						>
 							{isSubmitting ? (
 								<>
 									<Loader2
-										className="mr-1.5 size-4 animate-spin"
+										data-icon="inline-start"
+										className="animate-spin"
 										aria-hidden="true"
 									/>
 									<span>กำลังบันทึก...</span>
 								</>
 							) : (
 								<>
-									<Check className="mr-1.5 size-4" aria-hidden="true" />
+									<Check data-icon="inline-start" aria-hidden="true" />
 									<span>บันทึกการเปลี่ยนแปลง</span>
 								</>
 							)}
@@ -86,21 +83,21 @@ export function PetFormActions() {
 							key="pet-form-create-quick-submit"
 							type="button"
 							variant="outline"
-							size="sm"
 							onClick={() => void submitForm()}
 							disabled={isSubmitting}
 						>
 							{isSubmitting ? (
 								<>
 									<Loader2
-										className="mr-1.5 size-4 animate-spin"
+										data-icon="inline-start"
+										className="animate-spin"
 										aria-hidden="true"
 									/>
 									<span>กำลังลงทะเบียน...</span>
 								</>
 							) : (
 								<>
-									<Check className="mr-1.5 size-4" aria-hidden="true" />
+									<Check data-icon="inline-start" aria-hidden="true" />
 									<span>ลงทะเบียนทันที</span>
 								</>
 							)}
@@ -108,32 +105,31 @@ export function PetFormActions() {
 						<Button
 							key="pet-form-create-next"
 							type="button"
-							size="sm"
 							onClick={nextStep}
 							disabled={isSubmitting}
 						>
 							<span>ขั้นตอนถัดไป</span>
-							<ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+							<ArrowRight data-icon="inline-end" aria-hidden="true" />
 						</Button>
 					</>
 				) : (
 					<Button
 						key="pet-form-create-submit"
 						type="submit"
-						size="sm"
 						disabled={isSubmitting}
 					>
 						{isSubmitting ? (
 							<>
 								<Loader2
-									className="mr-1.5 size-4 animate-spin"
+									data-icon="inline-start"
+									className="animate-spin"
 									aria-hidden="true"
 								/>
 								<span>กำลังลงทะเบียน...</span>
 							</>
 						) : (
 							<>
-								<Check className="mr-1.5 size-4" aria-hidden="true" />
+								<Check data-icon="inline-start" aria-hidden="true" />
 								<span>ลงทะเบียนสัตว์เลี้ยง</span>
 							</>
 						)}

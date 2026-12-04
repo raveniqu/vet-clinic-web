@@ -1,7 +1,7 @@
 const MOCK_PET_SEARCH_RESULT = [
   {
     petId: 1,
-    petCode: "PET-20261130-0001",
+    petCode: "PET-202611-KA0001",
     petName: "มอคค่า",
     speciesGroup: "CANINE",
     speciesName: "สนัข",
@@ -12,7 +12,7 @@ const MOCK_PET_SEARCH_RESULT = [
   },
   {
     petId: 2,
-    petCode: "PET-20261130-0002",
+    petCode: "PET-202611-BM0002",
     petName: "ปีโป้",
     speciesGroup: "FELINE",
     speciesName: "แมว",
@@ -23,7 +23,7 @@ const MOCK_PET_SEARCH_RESULT = [
   },
   {
     petId: 3,
-    petCode: "PET-20261130-0003",
+    petCode: "PET-202611-CR0003",
     petName: "เลโอ",
     speciesGroup: "EXOTIC",
     speciesName: "งูหลาม",

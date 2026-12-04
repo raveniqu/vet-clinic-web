@@ -37,14 +37,14 @@ export function PetFormSheet() {
 
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
-			<AppSheetContent className="flex h-full w-full! gap-0 bg-secondary">
+			<AppSheetContent>
 				<form
 					ref={formRef}
 					className="contents"
 					noValidate
 					onSubmit={handleFormSubmit}
 				>
-					<SheetHeader className="pt-6 pb-3 text-left">
+					<SheetHeader className="gap-2 pt-6 pb-4 text-left">
 						<div className="flex flex-wrap items-center gap-2">
 							<SheetTitle className="text-base sm:text-lg">
 								{isEdit ? "แก้ไขข้อมูลสัตว์เลี้ยง" : "ลงทะเบียนสัตว์เลี้ยงใหม่"}
@@ -55,7 +55,7 @@ export function PetFormSheet() {
 								</Badge>
 							) : null}
 						</div>
-						<SheetDescription className="text-xs">
+						<SheetDescription className="leading-relaxed">
 							{isEdit
 								? "อัปเดตประวัติสัตว์เลี้ยง ลักษณะทางกายภาพ และนิสัยการจับบังคับ"
 								: "สร้างประวัติสัตว์เลี้ยง เชื่อมโยงเจ้าของหลัก และบันทึกข้อมูลเบื้องต้น"}
@@ -74,14 +74,14 @@ export function PetFormSheet() {
 								<Skeleton className="h-44 w-full rounded-3xl" />
 							</div>
 						) : isLoadPetError ? (
-							<Alert variant="destructive">
+							<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
 								<AlertTriangle className="size-4" aria-hidden="true" />
 								<AlertTitle>ไม่สามารถโหลดข้อมูลสัตว์เลี้ยงได้</AlertTitle>
-								<AlertDescription className="flex flex-col gap-3">
+								<AlertDescription className="flex flex-col gap-4 leading-relaxed">
 									<span>กรุณาลองโหลดใหม่อีกครั้ง หรือปิดหน้าต่างแล้วเลือกใหม่</span>
 									<Button
 										type="button"
-										size="xs"
+										size="sm"
 										variant="outline"
 										className="w-fit"
 										onClick={retryLoadPet}

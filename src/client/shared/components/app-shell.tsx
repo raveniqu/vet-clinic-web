@@ -65,7 +65,7 @@ export function AppShellFooter({
 	return (
 		<footer
 			className={cn(
-				"flex w-full items-center justify-between text-xs text-muted-foreground",
+				"flex w-full items-center justify-between text-sm text-muted-foreground",
 				className,
 			)}
 			{...props}

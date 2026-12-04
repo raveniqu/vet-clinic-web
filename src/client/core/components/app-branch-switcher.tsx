@@ -5,9 +5,9 @@ import {
 	AppBrandLink,
 	AppBrandLogo,
 } from "#/client/shared/components/app-brand";
+import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import {
 	DropdownMenu,
-	DropdownMenuContent,
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
@@ -44,10 +44,10 @@ export function AppBranchSwitcher() {
 						</div>
 						<ChevronsUpDown className="ml-auto size-3.5! stroke-muted-foreground" />
 					</DropdownMenuTrigger>
-					<DropdownMenuContent
+					<AppDropdownMenuContent
 						align="start"
 						side={isMobile ? "bottom" : "right"}
-						className={`${isMobile ? "" : "w-fit max-w-64"} bg-transparent backdrop-blur-md`}
+						className={`${isMobile ? "" : "w-fit max-w-64"}`}
 					>
 						<DropdownMenuGroup>
 							<DropdownMenuLabel>สาขา</DropdownMenuLabel>
@@ -71,7 +71,7 @@ export function AppBranchSwitcher() {
 								<div className="font-medium text-muted-foreground">เพิ่มสาขา</div>
 							</DropdownMenuItem>
 						</DropdownMenuGroup>
-					</DropdownMenuContent>
+					</AppDropdownMenuContent>
 				</DropdownMenu>
 			) : (
 				<AppBrand>

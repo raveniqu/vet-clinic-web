@@ -41,7 +41,7 @@ export function AppSidebar() {
 						</SidebarMenuItem>
 					</SidebarMenu>
 				</SidebarHeader>
-				<SidebarContent className="gap-1">
+				<SidebarContent className="gap-2">
 					<AppSidebarOverviewGroup />
 					<AppSidebarReceptionGroup />
 					<AppSidebarClinicalGroup />

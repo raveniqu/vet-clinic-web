@@ -15,7 +15,8 @@ const NITRO_IGNORED_WARNING_CODES = new Set([
 	"EMPTY_BUNDLE",
 ]);
 
-const TANSTACK_NODE_MODULES_RE = /[/\\]node_modules[/\\]@tanstack[/\\]/;
+const IGNORED_DIRECTIVE_MODULES_RE =
+	/[/\\]node_modules[/\\](?:@tanstack|@base-ui)[/\\]/;
 
 const config = defineConfig({
 	resolve: { tsconfigPaths: true },
@@ -28,11 +29,11 @@ const config = defineConfig({
 					if (warning.code && NITRO_IGNORED_WARNING_CODES.has(warning.code)) {
 						return;
 					}
-					// @tanstack/react-router ships "use client" for RSC; Rolldown warns when bundling it for Nitro SSR.
+					// @tanstack/react-router and @base-ui/react ship "use client" for RSC; Rolldown warns when bundling for Nitro SSR.
 					const target = warning.id ?? warning.loc?.file ?? warning.message;
 					if (
 						warning.code === "MODULE_LEVEL_DIRECTIVE" &&
-						TANSTACK_NODE_MODULES_RE.test(target)
+						IGNORED_DIRECTIVE_MODULES_RE.test(target)
 					) {
 						return;
 					}

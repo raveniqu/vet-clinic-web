@@ -40,7 +40,7 @@ export function OwnerDetailsScreen() {
 						<Tabs defaultValue="general-info" className="col-span-full">
 							<TabsList
 								variant="line"
-								className="w-full overflow-x-auto **:after:bg-primary **:aria-selected:text-primary md:w-fit"
+								className="w-full gap-2 overflow-x-auto **:after:bg-primary **:aria-selected:text-primary md:w-fit"
 							>
 								<TabsTrigger value="general-info">
 									<CircleUserRound aria-hidden="true" />

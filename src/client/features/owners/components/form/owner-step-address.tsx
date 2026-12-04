@@ -45,7 +45,7 @@ export function OwnerStepAddress() {
 			</AppFieldSet>
 
 			<AppFieldSet>
-				<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="flex flex-wrap items-center justify-between gap-4">
 					<AppFieldLegend>
 						<Receipt aria-hidden="true" />
 						<span>ที่อยู่สำหรับออกใบเสร็จ</span>
@@ -70,7 +70,7 @@ export function OwnerStepAddress() {
 						<div className="flex justify-end">
 							<Button
 								type="button"
-								size="xs"
+								size="sm"
 								variant="outline"
 								onClick={handleCopyResidentialToBilling}
 							>
@@ -87,15 +87,15 @@ export function OwnerStepAddress() {
 
 						<Separator />
 
-						<Field>
+						<Field className="gap-2">
 							<AppFieldLabel>
-								<MapPinIcon className="size-3.5" aria-hidden="true" />
+								<MapPinIcon className="size-4" aria-hidden="true" />
 								<span>กำหนดที่อยู่หลักในการติดต่อ (isDefault)</span>
 							</AppFieldLabel>
 							<RadioGroup
 								value={defaultAddressType}
 								onValueChange={handleDefaultAddressTypeChange}
-								className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+								className="grid grid-cols-1 gap-4 sm:grid-cols-2"
 							>
 								<AppFieldLabel
 									htmlFor="default-address-residential"
@@ -103,9 +103,9 @@ export function OwnerStepAddress() {
 								>
 									<Field
 										orientation="horizontal"
-										className="w-full items-center justify-between"
+										className="w-full items-center justify-between gap-4"
 									>
-										<FieldContent className="gap-0.5">
+										<FieldContent className="gap-2">
 											<AppFieldTitle>ที่อยู่ปัจจุบัน</AppFieldTitle>
 											<AppFieldDescription>
 												ใช้เป็นค่าเริ่มต้นในการติดต่อ
@@ -124,9 +124,9 @@ export function OwnerStepAddress() {
 								>
 									<Field
 										orientation="horizontal"
-										className="w-full items-center justify-between"
+										className="w-full items-center justify-between gap-4"
 									>
-										<FieldContent className="gap-0.5">
+										<FieldContent className="gap-2">
 											<AppFieldTitle>ที่อยู่ออกใบเสร็จ</AppFieldTitle>
 											<AppFieldDescription>
 												ใช้เป็นค่าเริ่มต้นแทนที่อยู่ปัจจุบัน

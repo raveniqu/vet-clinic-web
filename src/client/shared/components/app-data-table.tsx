@@ -291,7 +291,7 @@ export function AppDataTable<TData extends RowData>({
 			</AppCardContent>
 
 			{totalRows > 0 ? (
-				<AppCardFooter className="flex-wrap gap-3 py-3">
+				<AppCardFooter className="flex-wrap gap-4 py-4">
 					<AppRowsPerPageSelector
 						pagination={paginationAdapter}
 						pageSizeItems={pageSizeItems}

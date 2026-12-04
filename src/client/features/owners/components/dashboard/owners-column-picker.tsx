@@ -51,9 +51,10 @@ export function OwnersColumnPicker() {
 							checked={column.checked}
 							disabled={column.locked}
 							closeOnClick={false}
+							className="gap-2"
 							onCheckedChange={() => toggleColumn(column.key)}
 						>
-							<span className="flex items-center gap-1.5">
+							<span className="flex items-center gap-2">
 								{column.locked ? (
 									<Lock
 										className="size-3 text-muted-foreground"
@@ -70,6 +71,7 @@ export function OwnersColumnPicker() {
 					<DropdownMenuItem
 						disabled={isDefaultColumns}
 						closeOnClick={false}
+						className="gap-2"
 						onClick={resetColumns}
 					>
 						<RotateCcw aria-hidden="true" />

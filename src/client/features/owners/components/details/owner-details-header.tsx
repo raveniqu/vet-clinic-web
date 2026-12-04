@@ -21,7 +21,7 @@ export function OwnerDetailsHeader() {
 			{!isMobile ? (
 				<AppButtonLink
 					to="/owners"
-					size="xs"
+					size="sm"
 					variant="outline"
 					className="w-fit"
 				>
@@ -32,7 +32,7 @@ export function OwnerDetailsHeader() {
 			<AppDashboardHeader>
 				<AppDashboardTitle className="flex flex-wrap items-center gap-2">
 					<span>{displayName}</span>
-					<InfoBadge className="flex gap-2 p-2 text-xs md:p-3 md:text-sm">
+					<InfoBadge className="flex gap-2 p-2 text-xs md:px-4 md:py-2 md:text-sm">
 						<PhoneCall aria-hidden="true" />
 						<span className="font-semibold tracking-wider text-foreground">
 							{formattedPhone}

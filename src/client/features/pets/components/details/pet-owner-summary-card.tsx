@@ -78,13 +78,13 @@ export function PetOwnerSummaryCard() {
 				</AppCardAction>
 			</AppCardHeader>
 
-			<AppCardContent className="gap-5">
-				<div className="flex flex-col gap-1.5">
+			<AppCardContent className="gap-6">
+				<div className="flex flex-col gap-2">
 					<p className="text-base leading-snug font-semibold text-foreground">
 						{ownerDisplayName}
 					</p>
-					<div className="flex items-center gap-1.5">
-						<span className="font-mono text-xs text-muted-foreground tabular-nums">
+					<div className="flex items-center gap-2">
+						<span className="font-mono text-sm text-muted-foreground tabular-nums">
 							{owner.ownerCode}
 						</span>
 						<Tooltip>
@@ -93,7 +93,7 @@ export function PetOwnerSummaryCard() {
 									<Button
 										type="button"
 										variant="ghost"
-										size="icon-xs"
+										size="icon-sm"
 										aria-label="คัดลอกรหัสลูกค้า"
 										onClick={() =>
 											copyField("ownerCode", owner.ownerCode, "รหัสลูกค้า")
@@ -114,16 +114,16 @@ export function PetOwnerSummaryCard() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-3">
-					<h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+				<section className="flex flex-col gap-4">
+					<h3 className="text-sm font-semibold text-muted-foreground">
 						ช่องทางติดต่อเร่งด่วน
 					</h3>
 
-					<ItemGroup className="gap-3">
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="flex items-center gap-1.5 text-xs">
-									<PhoneCall className="size-3.5" aria-hidden="true" />
+					<ItemGroup className="gap-4">
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="flex items-center gap-2">
+									<PhoneCall className="size-4" aria-hidden="true" />
 									<span>เบอร์โทรศัพท์หลัก</span>
 								</ItemDescription>
 								<div className="flex items-center justify-between gap-2">
@@ -163,10 +163,10 @@ export function PetOwnerSummaryCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="flex items-center gap-1.5 text-xs">
-									<MessageCircle className="size-3.5" aria-hidden="true" />
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="flex items-center gap-2">
+									<MessageCircle className="size-4" aria-hidden="true" />
 									<span>LINE ID</span>
 								</ItemDescription>
 								{owner.lineId ? (
@@ -205,10 +205,10 @@ export function PetOwnerSummaryCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="flex items-center gap-1.5 text-xs">
-									<Mail className="size-3.5" aria-hidden="true" />
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="flex items-center gap-2">
+									<Mail className="size-4" aria-hidden="true" />
 									<span>อีเมล</span>
 								</ItemDescription>
 								<ItemTitle className="line-clamp-none break-all">
@@ -217,10 +217,10 @@ export function PetOwnerSummaryCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="p-0">
-							<ItemContent>
-								<ItemDescription className="flex items-center gap-1.5 text-xs">
-									<MapPin className="size-3.5" aria-hidden="true" />
+						<Item size="xs" className="gap-2 p-0">
+							<ItemContent className="gap-2">
+								<ItemDescription className="flex items-center gap-2">
+									<MapPin className="size-4" aria-hidden="true" />
 									<span>ที่อยู่หลัก</span>
 								</ItemDescription>
 								<p className="text-sm leading-relaxed text-foreground">
@@ -235,16 +235,16 @@ export function PetOwnerSummaryCard() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-3">
-					<div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-						<ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />
+				<section className="flex flex-col gap-4">
+					<div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+						<ShieldCheck className="size-4 text-primary" aria-hidden="true" />
 						<span>สิทธิ์ PDPA สำหรับการดูแลสัตว์</span>
 					</div>
 
 					<ItemGroup className="gap-2">
-						<Item variant="outline" size="xs">
+						<Item variant="outline" size="xs" className="gap-2 px-4 py-2">
 							<ItemContent className="flex flex-row items-center justify-between gap-2">
-								<ItemDescription className="text-xs text-foreground">
+								<ItemDescription className="text-foreground">
 									แจ้งเตือนนัดหมายและวัคซีน
 								</ItemDescription>
 								{owner.consents.appointment ? (
@@ -261,9 +261,9 @@ export function PetOwnerSummaryCard() {
 							</ItemContent>
 						</Item>
 
-						<Item variant="outline" size="xs">
+						<Item variant="outline" size="xs" className="gap-2 px-4 py-2">
 							<ItemContent className="flex flex-row items-center justify-between gap-2">
-								<ItemDescription className="text-xs text-foreground">
+								<ItemDescription className="text-foreground">
 									ถ่ายภาพและสื่อประชาสัมพันธ์
 								</ItemDescription>
 								{owner.consents.media ? (
@@ -293,7 +293,7 @@ export function PetOwnerSummaryCard() {
 					<span>ดูโปรไฟล์เจ้าของเต็ม</span>
 					<ChevronRight data-icon="inline-end" aria-hidden="true" />
 				</AppButtonLink>
-				<p className="text-center text-xs leading-relaxed text-muted-foreground">
+				<p className="text-center text-sm leading-relaxed text-muted-foreground">
 					ต้องการเปลี่ยนเจ้าของหลัก ให้กดปุ่ม &ldquo;แก้ไขข้อมูล&rdquo; ด้านบน
 				</p>
 			</AppCardFooter>

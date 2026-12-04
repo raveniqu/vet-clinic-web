@@ -67,7 +67,7 @@ export function PetPrimaryInfoField() {
 				<span>ข้อมูลสัตว์เลี้ยงและเจ้าของ</span>
 			</AppFieldLegend>
 
-			<Field data-invalid={Boolean(petNameError)}>
+			<Field data-invalid={Boolean(petNameError)} className="gap-2">
 				<AppFieldLabel htmlFor="pet-name">
 					<span>ชื่อสัตว์เลี้ยง</span>
 					<span className="font-bold text-destructive">*</span>
@@ -86,23 +86,23 @@ export function PetPrimaryInfoField() {
 				) : null}
 			</Field>
 
-			<Field data-invalid={Boolean(ownerError)}>
+			<Field data-invalid={Boolean(ownerError)} className="gap-2">
 				<AppFieldLabel htmlFor="pet-owner-search-input">
 					<span>เลือกเจ้าของสัตว์เลี้ยง</span>
 					<span className="font-bold text-destructive">*</span>
 				</AppFieldLabel>
 
 				{selectedOwnerSummary ? (
-					<Item variant="outline" className="bg-primary/5">
+					<Item variant="outline" className="gap-4 bg-primary/5">
 						<ItemMedia
 							variant="icon"
 							className="size-8 rounded-full bg-primary/10 text-primary"
 						>
 							<UserRoundCheck aria-hidden="true" />
 						</ItemMedia>
-						<ItemContent className="gap-0">
+						<ItemContent className="gap-2">
 							<ItemTitle>{selectedOwnerSummary.displayName}</ItemTitle>
-							<ItemDescription className="text-xs">
+							<ItemDescription>
 								โทร: {formatPhoneNumber(selectedOwnerSummary.phoneNumber)}
 								{selectedOwnerSummary.ownerCode
 									? ` (${selectedOwnerSummary.ownerCode})`
@@ -113,7 +113,7 @@ export function PetPrimaryInfoField() {
 							<Button
 								type="button"
 								variant="link"
-								size="xs"
+								size="sm"
 								onClick={handleClearOwner}
 							>
 								เปลี่ยน
@@ -153,7 +153,7 @@ export function PetPrimaryInfoField() {
 								className="z-50 w-(--anchor-width) bg-popover/95 backdrop-blur-md"
 							>
 								<ComboboxList>
-									<ComboboxEmpty className="py-6 text-center text-xs text-muted-foreground">
+									<ComboboxEmpty className="py-6 text-center text-sm text-muted-foreground">
 										{isLoadingOwners
 											? "กำลังค้นหาข้อมูลเจ้าของสัตว์เลี้ยง..."
 											: isOwnersError
@@ -162,12 +162,16 @@ export function PetPrimaryInfoField() {
 									</ComboboxEmpty>
 									<ComboboxCollection>
 										{(owner: OwnerListItem) => (
-											<ComboboxItem key={owner.ownerId} value={owner}>
+											<ComboboxItem
+												key={owner.ownerId}
+												value={owner}
+												className="gap-2"
+											>
 												<div className="flex flex-col">
 													<span className="font-medium text-foreground">
 														{getOwnerLabel(owner)}
 													</span>
-													<span className="flex flex-col items-start text-xs text-muted-foreground sm:flex-row">
+													<span className="flex flex-col items-start text-sm text-muted-foreground sm:flex-row sm:items-center">
 														<span>{formatPhoneNumber(owner.phoneNumber)}</span>
 														<Dot
 															className="hidden sm:block"
@@ -188,7 +192,6 @@ export function PetPrimaryInfoField() {
 						<Button
 							type="button"
 							size={isMobile ? "icon" : "default"}
-							variant="outline"
 							onClick={openNewOwnerModal}
 							className="shrink-0"
 						>

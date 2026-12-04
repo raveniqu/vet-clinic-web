@@ -61,7 +61,7 @@ export function PetDocumentsCard() {
 					<Button
 						type="button"
 						variant="outline"
-						size="xs"
+						size="sm"
 						onClick={onAddDocument}
 					>
 						<Plus data-icon="inline-start" aria-hidden="true" />
@@ -96,7 +96,7 @@ export function PetDocumentsCard() {
 						</EmptyContent>
 					</Empty>
 				) : (
-					<ItemGroup className="gap-3">
+					<ItemGroup className="gap-4">
 						{pet.documents.map((doc) => (
 							<Item
 								key={doc.documentId}
@@ -107,7 +107,7 @@ export function PetDocumentsCard() {
 								<button
 									type="button"
 									onClick={() => onPreviewDocument(doc)}
-									className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+									className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 								>
 									<ItemMedia
 										variant="icon"
@@ -116,7 +116,7 @@ export function PetDocumentsCard() {
 										<FileCheck2 aria-hidden="true" />
 									</ItemMedia>
 
-									<ItemContent className="min-w-0 gap-1">
+									<ItemContent className="min-w-0 gap-2">
 										<ItemTitle className="line-clamp-none flex flex-wrap items-center gap-2">
 											<span className="truncate text-foreground">
 												{doc.title}
@@ -125,7 +125,7 @@ export function PetDocumentsCard() {
 												{formatPetDocumentTypeLabel(doc.documentType)}
 											</InfoBadge>
 										</ItemTitle>
-										<ItemDescription className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
+										<ItemDescription className="flex flex-wrap items-center gap-x-2 gap-y-0 tabular-nums">
 											<span className="truncate font-mono">{doc.fileName}</span>
 											<span>·</span>
 											<span>{doc.fileSizeLabel}</span>

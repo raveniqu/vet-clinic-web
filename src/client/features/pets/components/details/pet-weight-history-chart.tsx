@@ -56,7 +56,7 @@ export function PetWeightHistoryChart() {
 								<TrendingUpDown aria-hidden="true" />
 							</EmptyMedia>
 							<EmptyTitle>ยังไม่มีประวัติน้ำหนัก</EmptyTitle>
-							<EmptyDescription>
+							<EmptyDescription className="leading-relaxed">
 								บันทึกน้ำหนักครั้งแรกเพื่อดูกราฟแนวโน้มน้ำหนักตัว
 							</EmptyDescription>
 						</EmptyHeader>

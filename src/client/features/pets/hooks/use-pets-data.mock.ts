@@ -4,7 +4,7 @@ import { formatPetAge } from "#/client/shared/helpers/formatters";
 const MOCK_PET_DATA = [
 	{
 		petId: 1,
-		petCode: "PET-20261130-0001",
+		petCode: "PET-202611-KA0001",
 		petName: "มอคค่า",
 		speciesName: "สุนัข",
 		speciesGroup: "CANINE",
@@ -21,7 +21,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 2,
-		petCode: "PET-20261130-0002",
+		petCode: "PET-202611-BM0002",
 		petName: "ส้มจี๊ด",
 		speciesName: "แมว",
 		speciesGroup: "FELINE",
@@ -38,7 +38,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 3,
-		petCode: "PET-20261130-0003",
+		petCode: "PET-202611-CR0003",
 		petName: "ลัคกี้",
 		speciesName: "สุนัข",
 		speciesGroup: "CANINE",
@@ -55,7 +55,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 4,
-		petCode: "PET-20261130-0004",
+		petCode: "PET-202611-DL0004",
 		petName: "ปุยฝ้าย",
 		speciesName: "กระต่าย",
 		speciesGroup: "EXOTIC",
@@ -72,7 +72,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 5,
-		petCode: "PET-20261130-0005",
+		petCode: "PET-202611-FT0005",
 		petName: "ชาไทย",
 		speciesName: "แมว",
 		speciesGroup: "FELINE",
@@ -89,7 +89,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 6,
-		petCode: "PET-20261130-0006",
+		petCode: "PET-202611-GP0006",
 		petName: "ถุงเงิน",
 		speciesName: "สุนัข",
 		speciesGroup: "CANINE",
@@ -105,7 +105,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 7,
-		petCode: "PET-20261130-0007",
+		petCode: "PET-202611-HQ0007",
 		petName: "ซันนี่",
 		speciesName: "นก",
 		speciesGroup: "EXOTIC",
@@ -121,7 +121,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 8,
-		petCode: "PET-20261130-0008",
+		petCode: "PET-202611-JN0008",
 		petName: "เฉาก๊วย",
 		speciesName: "แมว",
 		speciesGroup: "FELINE",
@@ -137,7 +137,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 9,
-		petCode: "PET-20261130-0009",
+		petCode: "PET-202611-LW0009",
 		petName: "สมชาย",
 		speciesName: "เต่า",
 		speciesGroup: "EXOTIC",
@@ -153,7 +153,7 @@ const MOCK_PET_DATA = [
 	},
 	{
 		petId: 10,
-		petCode: "PET-20261130-0010",
+		petCode: "PET-202611-MX0010",
 		petName: "บราวนี่",
 		speciesName: "สุนัข",
 		speciesGroup: "CANINE",

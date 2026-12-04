@@ -44,7 +44,7 @@ export function PetDetailsHeader() {
 	return (
 		<>
 			{!isMobile ? (
-				<AppButtonLink to="/pets" size="xs" variant="outline" className="w-fit">
+				<AppButtonLink to="/pets" size="sm" variant="outline" className="w-fit">
 					<Undo2 aria-hidden="true" />
 					<span>กลับไปหน้าสัตว์เลี้ยง</span>
 				</AppButtonLink>
@@ -52,7 +52,7 @@ export function PetDetailsHeader() {
 			<AppDashboardHeader>
 				<AppDashboardTitle
 					asChild
-					className="line-clamp-none flex min-w-0 items-center gap-3"
+					className="line-clamp-none flex min-w-0 items-center gap-4"
 				>
 					<Avatar className="size-12 shrink-0 sm:size-14">
 						{pet.photoUrl ? (

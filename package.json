@@ -7,10 +7,10 @@
 	},
 	"scripts": {
 		"preinstall": "bun x only-allow bun",
-		"dev": "vite dev --port 3000",
+		"dev": "bunx --bun vite dev --port 3000",
 		"generate-routes": "bun node_modules/@tanstack/router-cli/dist/esm/index.js generate",
-		"build": "vite build",
-		"preview": "vite preview",
+		"build": "bunx --bun vite build",
+		"preview": "bunx --bun vite preview",
 		"format": "bun x biome check --write src",
 		"lint": "biome lint",
 		"check": "biome check"

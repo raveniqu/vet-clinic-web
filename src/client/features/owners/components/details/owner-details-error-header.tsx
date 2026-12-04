@@ -28,7 +28,7 @@ export function OwnerDetailsErrorHeader() {
 			{!isMobile ? (
 				<AppButtonLink
 					to="/owners"
-					size="xs"
+					size="sm"
 					variant="outline"
 					className="w-fit"
 				>

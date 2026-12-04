@@ -12,7 +12,7 @@ export function OwnerFormActions() {
 		useOwnerFormShell();
 
 	return (
-		<div className="flex w-full items-center justify-between gap-3">
+		<div className="flex w-full items-center justify-between gap-4">
 			<div>
 				{currentStep > 1 ? (
 					<Button
@@ -23,7 +23,7 @@ export function OwnerFormActions() {
 						onClick={prevStep}
 						disabled={isSubmitting}
 					>
-						<ArrowLeftIcon className="mr-1.5 size-4" aria-hidden="true" />
+						<ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
 						<span>ย้อนกลับ</span>
 					</Button>
 				) : (
@@ -53,7 +53,7 @@ export function OwnerFormActions() {
 								disabled={isSubmitting}
 							>
 								<span>ถัดไป</span>
-								<ArrowRightIcon className="ml-1.5 size-4" aria-hidden="true" />
+								<ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
 							</Button>
 						) : null}
 						<Button
@@ -65,14 +65,15 @@ export function OwnerFormActions() {
 							{isSubmitting ? (
 								<>
 									<Loader2Icon
-										className="mr-1.5 size-4 animate-spin"
+										data-icon="inline-start"
+										className="animate-spin"
 										aria-hidden="true"
 									/>
 									<span>กำลังบันทึก...</span>
 								</>
 							) : (
 								<>
-									<CheckIcon className="mr-1.5 size-4" aria-hidden="true" />
+									<CheckIcon data-icon="inline-start" aria-hidden="true" />
 									<span>บันทึกการเปลี่ยนแปลง</span>
 								</>
 							)}
@@ -87,7 +88,7 @@ export function OwnerFormActions() {
 						disabled={isSubmitting}
 					>
 						<span>ขั้นตอนถัดไป</span>
-						<ArrowRightIcon className="ml-1.5 size-4" aria-hidden="true" />
+						<ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
 					</Button>
 				) : (
 					<Button
@@ -99,14 +100,15 @@ export function OwnerFormActions() {
 						{isSubmitting ? (
 							<>
 								<Loader2Icon
-									className="mr-1.5 size-4 animate-spin"
+									data-icon="inline-start"
+									className="animate-spin"
 									aria-hidden="true"
 								/>
 								<span>กำลังลงทะเบียน...</span>
 							</>
 						) : (
 							<>
-								<CheckIcon className="mr-1.5 size-4" aria-hidden="true" />
+								<CheckIcon data-icon="inline-start" aria-hidden="true" />
 								<span>ลงทะเบียนเจ้าของสัตว์เลี้ยง</span>
 							</>
 						)}

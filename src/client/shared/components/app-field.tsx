@@ -47,7 +47,7 @@ export function AppFieldLabel({
 }: ComponentProps<typeof FieldLabel>) {
 	return (
 		<FieldLabel
-			className={cn("text-xs text-muted-foreground md:text-sm", className)}
+			className={cn("text-sm text-muted-foreground", className)}
 			{...props}
 		/>
 	);
@@ -58,7 +58,10 @@ export function AppFieldTitle({
 	...props
 }: ComponentProps<typeof FieldTitle>) {
 	return (
-		<FieldTitle className={cn("font-medium text-foreground")} {...props} />
+		<FieldTitle
+			className={cn("font-medium text-foreground", className)}
+			{...props}
+		/>
 	);
 }
 
@@ -68,7 +71,7 @@ export function AppFieldDescription({
 }: ComponentProps<typeof FieldDescription>) {
 	return (
 		<FieldDescription
-			className={cn("text-[10px] md:text-xs", className)}
+			className={cn("text-xs leading-relaxed", className)}
 			{...props}
 		/>
 	);
@@ -80,7 +83,7 @@ export function AppFieldError({
 }: ComponentProps<typeof FieldError>) {
 	return (
 		<FieldError
-			className={cn("text-[10px] md:text-xs", className)}
+			className={cn("text-xs leading-relaxed", className)}
 			{...props}
 		/>
 	);

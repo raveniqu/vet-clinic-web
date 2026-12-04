@@ -7,7 +7,7 @@ import {
 	InputGroupInput,
 } from "../shadcn/components/ui/input-group";
 
-const INPUT_GROUP_DEFAULT_CLASSNAME =
+export const INPUT_GROUP_CLASSNAME =
 	"border-0 bg-transparent shadow-[inset_0_2px_3px_-1px_rgba(0,0,0,0.1),0_2px_3px_0_rgba(0,0,0,0.1)] dark:ring dark:ring-border";
 
 export function AppInputGroup({
@@ -15,10 +15,7 @@ export function AppInputGroup({
 	...props
 }: ComponentProps<typeof InputGroup>) {
 	return (
-		<InputGroup
-			className={cn(INPUT_GROUP_DEFAULT_CLASSNAME, className)}
-			{...props}
-		/>
+		<InputGroup className={cn(INPUT_GROUP_CLASSNAME, className)} {...props} />
 	);
 }
 
@@ -38,15 +35,7 @@ export function AppInput({
 	className,
 	...props
 }: ComponentProps<typeof Input>) {
-	return (
-		<Input
-			className={cn(
-				"border-0 bg-transparent shadow-[inset_0_2px_3px_-1px_rgba(0,0,0,0.1),0_2px_3px_0_rgba(0,0,0,0.1)] dark:ring dark:ring-border",
-				className,
-			)}
-			{...props}
-		/>
-	);
+	return <Input className={cn(INPUT_GROUP_CLASSNAME, className)} {...props} />;
 }
 
 export function AppComboboxInput({
@@ -56,7 +45,8 @@ export function AppComboboxInput({
 	return (
 		<ComboboxInput
 			className={cn(
-				"w-full border-0 bg-transparent text-xs shadow-[inset_0_2px_3px_-1px_rgba(0,0,0,0.1),0_2px_3px_0_rgba(0,0,0,0.1)] placeholder:text-xs! dark:ring dark:ring-border",
+				INPUT_GROUP_CLASSNAME,
+				"w-full text-base md:text-sm [&_input]:text-base [&_input]:placeholder:text-sm! [&_input]:md:text-sm",
 				className,
 			)}
 			{...props}

@@ -61,12 +61,12 @@ export function PetsTableView() {
 											<Link
 												to="/pets/$petId"
 												params={{ petId: item.petId.toString() }}
-												className="inline-flex items-center gap-1 text-base font-semibold group-hover/row:text-primary"
+												className="inline-flex items-center gap-2 text-base font-semibold group-hover/row:text-primary"
 											>
 												<span>{item.petName}</span>
-												<ExternalLink className="size-3.5 stroke-1 opacity-0 transition-opacity group-hover/row:opacity-100" />
+												<ExternalLink className="size-4 stroke-1 opacity-0 transition-opacity group-hover/row:opacity-100" />
 											</Link>
-											<span className="font-mono text-xs text-muted-foreground">
+											<span className="font-mono text-sm text-muted-foreground">
 												{item.petCode}
 											</span>
 										</div>
@@ -125,7 +125,7 @@ export function PetsTableView() {
 					<span className="text-sm">แสดง 1-10 จาก 25 รายการ</span>
 				</AppCardFooterDetails>
 				<AppCardFooterDetails className="flex items-center gap-2 text-muted-foreground">
-					<ChevronLeft className="size-3" />
+					<ChevronLeft className="size-4" />
 					<Button
 						variant="ghost"
 						size="sm"
@@ -147,7 +147,7 @@ export function PetsTableView() {
 					>
 						3
 					</Button>
-					<ChevronRight className="size-3" />
+					<ChevronRight className="size-4" />
 				</AppCardFooterDetails>
 			</AppCardFooter>
 		</AppCard>

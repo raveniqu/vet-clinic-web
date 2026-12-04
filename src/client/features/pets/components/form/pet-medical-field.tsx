@@ -35,7 +35,7 @@ export function PetMedicalField() {
 			</AppFieldLegend>
 
 			{isEdit ? (
-				<Alert>
+				<Alert className="gap-2 has-[>svg]:gap-x-4">
 					<Info aria-hidden="true" />
 					<AlertTitle>
 						ประวัติการแพ้ยาและโรคประจำตัวจัดการผ่านระบบเวชระเบียน
@@ -47,7 +47,7 @@ export function PetMedicalField() {
 				</Alert>
 			) : (
 				<>
-					<Field>
+					<Field className="gap-2">
 						<AppFieldLabel htmlFor="pet-allergies">
 							ประวัติแพ้ยา วัคซีน หรืออาหารเบื้องต้น (ไม่บังคับ)
 						</AppFieldLabel>
@@ -65,7 +65,7 @@ export function PetMedicalField() {
 						</AppFieldDescription>
 					</Field>
 
-					<Field>
+					<Field className="gap-2">
 						<AppFieldLabel htmlFor="pet-notes">
 							โรคประจำตัวหรือภาวะสุขภาพเดิมเบื้องต้น (ไม่บังคับ)
 						</AppFieldLabel>

@@ -42,7 +42,7 @@ export function OwnerDetailsNotFoundCard() {
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent className="max-w-lg">
-						<div className="flex flex-wrap items-center justify-center gap-3">
+						<div className="flex flex-wrap items-center justify-center gap-4">
 							<AppButtonLink to="/owners" className="min-h-11 sm:min-h-9">
 								<Undo2 data-icon="inline-start" aria-hidden="true" />
 								<span>กลับไปหน้ารายชื่อเจ้าของ</span>

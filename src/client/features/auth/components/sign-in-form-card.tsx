@@ -14,7 +14,7 @@ import { SignInForm } from "./sign-in-form";
 export function SignInFormCard() {
 	return (
 		<AppCard className="w-full shadow-md ring-0 dark:ring dark:ring-border/50">
-			<AppCardHeader className="gap-y-2 py-5">
+			<AppCardHeader className="py-4 sm:py-6">
 				<AppCardTitle className="max-w-none">
 					<ShieldCheck
 						className="size-4 shrink-0 text-primary"
@@ -24,7 +24,7 @@ export function SignInFormCard() {
 						เข้าสู่ระบบผู้ใช้งาน
 					</h1>
 				</AppCardTitle>
-				<CardDescription className="text-xs leading-relaxed text-pretty">
+				<CardDescription className="text-sm leading-relaxed text-pretty">
 					กรอกรหัสพนักงานหรือชื่อผู้ใช้เพื่อเข้าใช้งานระบบงานคลินิก
 				</CardDescription>
 				<AppCardAction>
@@ -32,12 +32,12 @@ export function SignInFormCard() {
 				</AppCardAction>
 			</AppCardHeader>
 
-			<AppCardContent className="p-5 sm:p-6">
+			<AppCardContent className="p-4 sm:p-6">
 				<SignInForm />
 			</AppCardContent>
 
-			<AppCardFooter className="py-3.5">
-				<p className="text-xs leading-relaxed text-pretty text-muted-foreground">
+			<AppCardFooter>
+				<p className="text-sm leading-relaxed text-pretty text-muted-foreground">
 					ใช้งานภายในคลินิกสัตวแพทย์เท่านั้น เพื่อความปลอดภัยของเวชระเบียน
 				</p>
 			</AppCardFooter>

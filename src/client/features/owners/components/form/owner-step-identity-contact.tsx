@@ -94,10 +94,14 @@ export function OwnerStepIdentityContact() {
 	return (
 		<div className="flex flex-col gap-8">
 			{conflictBanner ? (
-				<Alert variant="destructive">
+				<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
 					<AlertTriangle className="size-4" aria-hidden="true" />
-					<AlertTitle>พบข้อมูลซ้ำกับรายการที่มีอยู่แล้วในระบบ</AlertTitle>
-					<AlertDescription>{conflictBanner}</AlertDescription>
+					<AlertTitle className="text-sm font-semibold">
+						พบข้อมูลซ้ำกับรายการที่มีอยู่แล้วในระบบ
+					</AlertTitle>
+					<AlertDescription className="text-sm leading-relaxed">
+						{conflictBanner}
+					</AlertDescription>
 				</Alert>
 			) : null}
 
@@ -110,7 +114,7 @@ export function OwnerStepIdentityContact() {
 					value={values.ownerType}
 					onValueChange={handleOwnerTypeChange}
 					disabled={isEdit}
-					className="grid grid-cols-1 gap-3 md:grid-cols-2"
+					className="grid grid-cols-1 gap-4 md:grid-cols-2"
 				>
 					<AppFieldLabel
 						htmlFor="owner-type-individual"
@@ -118,9 +122,9 @@ export function OwnerStepIdentityContact() {
 					>
 						<Field
 							orientation="horizontal"
-							className="w-full items-center justify-between"
+							className="w-full items-center justify-between gap-4"
 						>
-							<div className="flex items-center gap-3">
+							<div className="flex items-center gap-4">
 								<div
 									className={cn(
 										"flex size-9 items-center justify-center rounded-full transition-colors",
@@ -131,7 +135,7 @@ export function OwnerStepIdentityContact() {
 								>
 									<UserRound className="size-4" aria-hidden="true" />
 								</div>
-								<FieldContent className="gap-0.5">
+								<FieldContent className="gap-2">
 									<AppFieldTitle>บุคคลธรรมดา</AppFieldTitle>
 									<AppFieldDescription>ลูกค้าทั่วไป</AppFieldDescription>
 								</FieldContent>
@@ -146,9 +150,9 @@ export function OwnerStepIdentityContact() {
 					>
 						<Field
 							orientation="horizontal"
-							className="w-full items-center justify-between"
+							className="w-full items-center justify-between gap-4"
 						>
-							<div className="flex items-center gap-3">
+							<div className="flex items-center gap-4">
 								<div
 									className={cn(
 										"flex size-9 items-center justify-center rounded-full transition-colors",
@@ -159,7 +163,7 @@ export function OwnerStepIdentityContact() {
 								>
 									<Building2 className="size-4" aria-hidden="true" />
 								</div>
-								<FieldContent className="gap-0.5">
+								<FieldContent className="gap-2">
 									<AppFieldTitle>นิติบุคคล / องค์กร</AppFieldTitle>
 									<AppFieldDescription>
 										บริษัท / ห้างหุ้นส่วน / มูลนิธิ
@@ -186,7 +190,7 @@ export function OwnerStepIdentityContact() {
 				<div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-12">
 					<Field
 						data-invalid={Boolean(errors.prefix)}
-						className={cn("sm:col-span-3", isJuristic && "sm:col-span-4")}
+						className={cn("gap-2 sm:col-span-3", isJuristic && "sm:col-span-4")}
 					>
 						<AppFieldLabel htmlFor="owner-prefix">
 							<span>{isJuristic ? "ประเภทองค์กร" : "คำนำหน้า"}</span>
@@ -198,7 +202,7 @@ export function OwnerStepIdentityContact() {
 							items={prefixItems}
 							onValueChange={handlePrefixChange}
 						>
-							<AppSelectTrigger id="owner-prefix" className="w-full">
+							<AppSelectTrigger id="owner-prefix" className="w-full gap-2">
 								<SelectValue />
 							</AppSelectTrigger>
 							<AppSelectContent>
@@ -216,7 +220,10 @@ export function OwnerStepIdentityContact() {
 
 					<Field
 						data-invalid={Boolean(errors.firstName)}
-						className={cn(isJuristic ? "sm:col-span-8" : "sm:col-span-4")}
+						className={cn(
+							"gap-2",
+							isJuristic ? "sm:col-span-8" : "sm:col-span-4",
+						)}
 					>
 						<AppFieldLabel htmlFor="owner-first-name">
 							<span>{isJuristic ? "ชื่อองค์กร / นิติบุคคล" : "ชื่อจริง"}</span>
@@ -238,7 +245,7 @@ export function OwnerStepIdentityContact() {
 					{!isJuristic ? (
 						<Field
 							data-invalid={Boolean(errors.lastName)}
-							className="sm:col-span-5"
+							className="gap-2 sm:col-span-5"
 						>
 							<AppFieldLabel htmlFor="owner-last-name">
 								<span>นามสกุล</span>
@@ -258,7 +265,10 @@ export function OwnerStepIdentityContact() {
 						</Field>
 					) : null}
 
-					<Field data-invalid={Boolean(errors.taxId)} className="col-span-full">
+					<Field
+						data-invalid={Boolean(errors.taxId)}
+						className="col-span-full gap-2"
+					>
 						<AppFieldLabel htmlFor="owner-tax-id">
 							<span>
 								{isJuristic
@@ -283,10 +293,15 @@ export function OwnerStepIdentityContact() {
 							<AppFieldError>{errors.taxId}</AppFieldError>
 						) : null}
 						{duplicateTaxIdOwner ? (
-							<Alert variant="destructive" className="mt-2">
+							<Alert
+								variant="destructive"
+								className="mt-2 gap-2 has-[>svg]:gap-x-4"
+							>
 								<AlertTriangle className="size-4" aria-hidden="true" />
-								<AlertTitle>พบเลขประจำตัวผู้เสียภาษีซ้ำในระบบ</AlertTitle>
-								<AlertDescription>
+								<AlertTitle className="text-sm font-semibold">
+									พบเลขประจำตัวผู้เสียภาษีซ้ำในระบบ
+								</AlertTitle>
+								<AlertDescription className="text-sm leading-relaxed">
 									ตรงกับลูกค้า: <strong>{duplicateTaxIdOwner.displayName}</strong>{" "}
 									({duplicateTaxIdOwner.ownerCode}) กรุณาตรวจสอบก่อนบันทึก
 								</AlertDescription>
@@ -297,7 +312,7 @@ export function OwnerStepIdentityContact() {
 
 				{!isJuristic ? (
 					<div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-						<Field data-invalid={Boolean(errors.dateOfBirth)}>
+						<Field data-invalid={Boolean(errors.dateOfBirth)} className="gap-2">
 							<AppFieldLabel htmlFor="owner-dob">
 								<span>วันเกิด</span>
 								<span className="font-bold text-destructive">*</span>
@@ -345,7 +360,7 @@ export function OwnerStepIdentityContact() {
 							) : null}
 						</Field>
 
-						<Field data-invalid={Boolean(errors.gender)}>
+						<Field data-invalid={Boolean(errors.gender)} className="gap-2">
 							<AppFieldLabel htmlFor="owner-gender">
 								<span>เพศ</span>
 								<span className="font-bold text-destructive">*</span>
@@ -355,7 +370,7 @@ export function OwnerStepIdentityContact() {
 								items={GENDER_SELECT_ITEMS}
 								onValueChange={handleGenderChange}
 							>
-								<AppSelectTrigger id="owner-gender">
+								<AppSelectTrigger id="owner-gender" className="gap-2">
 									<SelectValue />
 								</AppSelectTrigger>
 								<AppSelectContent>
@@ -381,10 +396,12 @@ export function OwnerStepIdentityContact() {
 				</AppFieldLegend>
 				<FieldContent className="flex flex-col gap-4">
 					{duplicatePhoneOwner ? (
-						<Alert variant="destructive">
+						<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
 							<AlertTriangle className="size-4" aria-hidden="true" />
-							<AlertTitle>พบเบอร์โทรศัพท์ซ้ำในระบบ</AlertTitle>
-							<AlertDescription>
+							<AlertTitle className="text-sm font-semibold">
+								พบเบอร์โทรศัพท์ซ้ำในระบบ
+							</AlertTitle>
+							<AlertDescription className="text-sm leading-relaxed">
 								เบอร์โทรศัพท์นี้ตรงกับลูกค้า:{" "}
 								<strong>{duplicatePhoneOwner.displayName}</strong> (
 								{duplicatePhoneOwner.ownerCode}) กรุณาตรวจสอบก่อนสร้างหรือบันทึกข้อมูล
@@ -394,7 +411,7 @@ export function OwnerStepIdentityContact() {
 					<FieldGroup className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
 						<Field
 							data-invalid={Boolean(errors.phoneNumber)}
-							className="sm:col-span-2"
+							className="gap-2 sm:col-span-2"
 						>
 							<AppFieldLabel htmlFor="owner-phone-number">
 								<span>เบอร์โทรศัพท์</span>
@@ -416,7 +433,7 @@ export function OwnerStepIdentityContact() {
 							) : null}
 						</Field>
 
-						<Field data-invalid={Boolean(errors.lineId)}>
+						<Field data-invalid={Boolean(errors.lineId)} className="gap-2">
 							<AppFieldLabel htmlFor="owner-line-id">LINE ID</AppFieldLabel>
 							<AppInput
 								id="owner-line-id"
@@ -430,7 +447,7 @@ export function OwnerStepIdentityContact() {
 							) : null}
 						</Field>
 
-						<Field data-invalid={Boolean(errors.email)}>
+						<Field data-invalid={Boolean(errors.email)} className="gap-2">
 							<AppFieldLabel htmlFor="owner-email">อีเมล</AppFieldLabel>
 							<AppInput
 								id="owner-email"

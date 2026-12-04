@@ -69,15 +69,15 @@ export function AppUnderDevelopmentScreen() {
 									ส่วนรายละเอียดหน้าจอและขั้นตอนการทำงานกำลังทยอยพัฒนาให้ครบถ้วน
 								</EmptyDescription>
 							</EmptyHeader>
-							<EmptyContent className="max-w-xl gap-5">
+							<EmptyContent className="max-w-xl gap-6">
 								{meta.highlights.length > 0 ? (
 									<div className="w-full rounded-xl bg-muted/50 p-4 text-left">
-										<p className="mb-3 text-xs font-medium text-muted-foreground">
+										<p className="mb-2 text-sm font-medium text-muted-foreground">
 											ขอบเขตความสามารถที่วางแผนไว้ในหน้านี้
 										</p>
-										<ul className="flex flex-col gap-2.5 text-sm leading-relaxed text-foreground">
+										<ul className="flex flex-col gap-2 text-sm leading-relaxed text-foreground">
 											{meta.highlights.map((item) => (
-												<li key={item} className="flex items-start gap-2.5">
+												<li key={item} className="flex items-start gap-2">
 													<CircleCheck
 														className="mt-1 size-4 shrink-0 text-primary"
 														aria-hidden="true"
@@ -89,7 +89,7 @@ export function AppUnderDevelopmentScreen() {
 									</div>
 								) : null}
 								<Separator />
-								<div className="flex flex-wrap items-center justify-center gap-3">
+								<div className="flex flex-wrap items-center justify-center gap-4">
 									<AppButtonLink to="/owners" className="min-h-11 sm:min-h-9">
 										<UsersRound data-icon="inline-start" aria-hidden="true" />
 										<span>ไปหน้าเจ้าของสัตว์</span>

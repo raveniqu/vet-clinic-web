@@ -26,14 +26,18 @@ export function OwnersAcquisitionChannelFilter() {
 			<AppSelectTrigger
 				size="sm"
 				aria-label="กรองตามช่องทางที่รู้จักคลินิก"
-				className="text-xs shadow-md/10 inset-shadow-sm/10"
+				className="gap-2 text-sm shadow-md/10 inset-shadow-sm/10 *:data-[slot=select-value]:gap-2"
 			>
 				<SelectValue />
 			</AppSelectTrigger>
 			<AppSelectContent className="w-fit">
 				<SelectGroup>
 					{ACQUISITION_CHANNEL_FILTER_ITEMS.map((item) => (
-						<SelectItem key={item.value} value={item.value} className="text-xs">
+						<SelectItem
+							key={item.value}
+							value={item.value}
+							className="gap-2 text-sm"
+						>
 							{item.label}
 						</SelectItem>
 					))}

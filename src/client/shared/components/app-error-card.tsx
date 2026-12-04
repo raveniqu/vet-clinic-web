@@ -170,7 +170,7 @@ export function AppErrorCard({
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent className="max-w-lg">
-						<div className="flex flex-wrap items-center justify-center gap-3">
+						<div className="flex flex-wrap items-center justify-center gap-4">
 							{showSignIn ? (
 								<AppButtonLink
 									to="/sign-in"
@@ -265,8 +265,8 @@ export function AppErrorCard({
 									<Button
 										type="button"
 										variant="ghost"
-										size="xs"
-										className="min-h-11 text-muted-foreground sm:min-h-6"
+										size="sm"
+										className="min-h-11 text-muted-foreground sm:min-h-8"
 									/>
 								}
 							>
@@ -277,38 +277,41 @@ export function AppErrorCard({
 								</span>
 								<ChevronDown
 									className={cn(
-										"size-3.5 transition-transform duration-150 motion-reduce:transition-none",
+										"size-4 transition-transform duration-150 motion-reduce:transition-none",
 										isDetailsOpen && "rotate-180",
 									)}
 									aria-hidden="true"
 								/>
 							</CollapsibleTrigger>
-							<CollapsibleContent className="pt-3 text-left">
-								<Alert variant="destructive">
+							<CollapsibleContent className="pt-4 text-left">
+								<Alert
+									variant="destructive"
+									className="gap-2 has-[>svg]:gap-x-4"
+								>
 									<AlertTriangle aria-hidden="true" />
-									<AlertTitle className="text-xs font-medium">
+									<AlertTitle className="text-sm font-semibold">
 										ข้อมูลทางเทคนิคสำหรับการตรวจสอบ
 									</AlertTitle>
-									<AlertDescription className="flex flex-col gap-3">
-										<p className="font-mono text-xs break-words">
+									<AlertDescription className="flex flex-col gap-4 text-sm leading-relaxed">
+										<p className="font-mono text-sm break-words">
 											{presentation.technicalMessage}
 										</p>
 										{presentation.technicalStack ? (
-											<pre className="max-h-40 overflow-x-auto font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-destructive/85">
+											<pre className="max-h-40 overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre-wrap text-destructive/85">
 												{presentation.technicalStack}
 											</pre>
 										) : null}
 										<div className="flex justify-end">
 											<Button
 												type="button"
-												size="xs"
+												size="sm"
 												variant="outline"
 												aria-label={
 													isTechnicalCopied
 														? "คัดลอกรายละเอียดทางเทคนิคแล้ว"
 														: "คัดลอกรายละเอียดทางเทคนิค"
 												}
-												className="min-h-11 sm:min-h-6"
+												className="min-h-11 sm:min-h-8"
 												onClick={() => void onCopyTechnicalDetails()}
 											>
 												{isTechnicalCopied ? (

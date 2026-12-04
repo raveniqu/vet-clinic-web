@@ -15,7 +15,7 @@ export function OwnerDetailsScreenLoader() {
 			{!isMobile ? (
 				<AppButtonLink
 					to="/owners"
-					size="xs"
+					size="sm"
 					variant="outline"
 					className="w-fit"
 				>
@@ -23,7 +23,7 @@ export function OwnerDetailsScreenLoader() {
 					<span>กลับไปหน้ารายชื่อเจ้าของ</span>
 				</AppButtonLink>
 			) : null}
-			<AppDashboardHeader className="mt-2 gap-3">
+			<AppDashboardHeader className="mt-2 gap-2">
 				<Skeleton className="h-5 w-48" />
 				<Skeleton className="h-5 w-32" />
 				<div className="flex items-center gap-2">

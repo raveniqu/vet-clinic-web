@@ -26,8 +26,8 @@ export function OwnersPdpaPopover() {
 					<Button
 						type="button"
 						variant="ghost"
-						size="xs"
-						className="h-auto rounded-full p-0 hover:bg-transparent aria-expanded:bg-transparent"
+						size="sm"
+						className="h-auto gap-2 rounded-full p-0 hover:bg-transparent aria-expanded:bg-transparent"
 						aria-label={`ตรวจสอบรายละเอียดความยินยอม PDPA ของ ${displayName}`}
 					/>
 				}
@@ -44,15 +44,15 @@ export function OwnersPdpaPopover() {
 					</WarningBadge>
 				)}
 			</PopoverTrigger>
-			<PopoverContent align="start" className="w-76 gap-3">
-				<PopoverHeader>
+			<PopoverContent align="start" className="w-76 gap-4">
+				<PopoverHeader className="gap-2">
 					<PopoverTitle className="text-sm">สถานะความยินยอม PDPA</PopoverTitle>
-					<PopoverDescription className="text-xs">
+					<PopoverDescription className="text-sm leading-relaxed">
 						ยินยอมแล้ว {pdpa.grantedCount} จาก {pdpa.totalCount} รายการ
 					</PopoverDescription>
 				</PopoverHeader>
 				<Separator />
-				<ul className="flex flex-col gap-2 text-xs">
+				<ul className="flex flex-col gap-2 text-sm">
 					{pdpa.items.map((item) => (
 						<li
 							key={item.key}
@@ -60,10 +60,10 @@ export function OwnersPdpaPopover() {
 						>
 							<span className="flex items-center gap-2 text-foreground">
 								{item.granted ? (
-									<Check className="size-3.5 text-primary" aria-hidden="true" />
+									<Check className="size-4 text-primary" aria-hidden="true" />
 								) : (
 									<X
-										className="size-3.5 text-muted-foreground"
+										className="size-4 text-muted-foreground"
 										aria-hidden="true"
 									/>
 								)}
@@ -84,7 +84,7 @@ export function OwnersPdpaPopover() {
 				<Separator />
 				<Button
 					type="button"
-					size="xs"
+					size="sm"
 					variant="outline"
 					className="w-full"
 					onClick={handleEditConsent}
