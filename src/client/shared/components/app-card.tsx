@@ -39,7 +39,7 @@ export function AppCardHeader({
 	...props
 }: ComponentProps<typeof CardHeader>) {
 	return (
-		<CardHeader {...props} className={cn("w-full gap-y-1 py-4", className)} />
+		<CardHeader {...props} className={cn("w-full gap-2 py-4", className)} />
 	);
 }
 
@@ -65,11 +65,11 @@ export function AppCardToolTip({
 	return (
 		<Tooltip>
 			<TooltipTrigger>
-				<Info className="size-3 text-muted-foreground" />
+				<Info className="size-4 text-muted-foreground" />
 			</TooltipTrigger>
 			<TooltipContent
 				{...props}
-				className={cn("flex flex-col items-start gap-1", className)}
+				className={cn("flex flex-col items-start gap-2", className)}
 			/>
 		</Tooltip>
 	);
@@ -92,7 +92,10 @@ export function AppCardToolTipDescription({
 	...props
 }: ComponentProps<"p">) {
 	return (
-		<p {...props} className={cn("text-xs text-muted-foreground", className)} />
+		<p
+			{...props}
+			className={cn("text-xs leading-relaxed text-muted-foreground", className)}
+		/>
 	);
 }
 
@@ -103,7 +106,7 @@ export function AppCardDescription({
 	return (
 		<CardDescription
 			{...props}
-			className={cn("truncate text-xs text-muted-foreground", className)}
+			className={cn("truncate text-sm text-muted-foreground", className)}
 		/>
 	);
 }
@@ -169,13 +172,13 @@ const BasicLinkComponent = forwardRef<HTMLAnchorElement, BasicLinkProps>(
 				ref={ref}
 				{...props}
 				className={cn(
-					"flex items-center gap-1 text-xs text-ellipsis whitespace-nowrap text-primary",
+					"flex items-center gap-2 text-sm text-ellipsis whitespace-nowrap text-primary",
 					props.className,
 				)}
 			>
-				{iconSide === "start" && <Icon className="size-3" />}
+				{iconSide === "start" && <Icon className="size-4" />}
 				<span>{props.children}</span>
-				{iconSide === "end" && <Icon className="size-3" />}
+				{iconSide === "end" && <Icon className="size-4" />}
 			</a>
 		);
 	},
@@ -196,7 +199,7 @@ export function AppCardFooterDescription({
 	return (
 		<p
 			{...props}
-			className={cn("line-clamp-1 text-xs text-muted-foreground", className)}
+			className={cn("line-clamp-1 text-sm text-muted-foreground", className)}
 		/>
 	);
 }

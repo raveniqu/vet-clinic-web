@@ -52,14 +52,14 @@ export function AppQuickFilters<TKey extends string>({
 	const labelClassName = LABEL_VISIBILITY_CLASS[labelVisibility];
 
 	return (
-		<div className="flex w-full flex-wrap justify-start gap-3">
+		<div className="flex w-full flex-wrap justify-start gap-4">
 			<ToggleGroup
 				multiple
 				size="sm"
 				value={quickFilters}
 				onValueChange={onQuickFiltersChange}
 				aria-label={ariaLabel}
-				className="flex flex-wrap justify-start gap-2 sm:gap-3"
+				className="flex flex-wrap justify-start gap-2"
 			>
 				{filterOptions.map((item) => {
 					const meta = iconMeta?.[item.key];
@@ -71,7 +71,7 @@ export function AppQuickFilters<TKey extends string>({
 							key={item.key}
 							value={item.key}
 							aria-label={`${item.label} (${item.count})`}
-							className="w-fit gap-1.5 rounded-full border-0 px-3 text-xs shadow-md/10 inset-shadow-sm/5 transition-colors duration-200 ease-out aria-pressed:bg-primary/20 aria-pressed:text-primary motion-reduce:transition-none sm:gap-2 dark:ring-1 dark:ring-border"
+							className="w-fit gap-2 rounded-full border-0 px-4 text-sm shadow-md/10 inset-shadow-sm/5 transition-colors duration-200 ease-out aria-pressed:bg-primary/20 aria-pressed:text-primary motion-reduce:transition-none dark:ring-1 dark:ring-border"
 						>
 							{FilterIcon ? (
 								<span
@@ -96,7 +96,7 @@ export function AppQuickFilters<TKey extends string>({
 
 			{hasActiveFilter ? (
 				<div className="ml-auto flex items-center gap-2">
-					<Badge variant="secondary" className="gap-1.5">
+					<Badge variant="secondary" className="gap-2">
 						<span>ตัวกรอง ({activeFilterCount} รายการ)</span>
 						<span className="text-muted-foreground">
 							· {filteredCount} จาก {totalCount}
@@ -104,7 +104,7 @@ export function AppQuickFilters<TKey extends string>({
 					</Badge>
 					<Button
 						type="button"
-						size="xs"
+						size="sm"
 						variant="ghost"
 						onClick={clearAllFilters}
 					>

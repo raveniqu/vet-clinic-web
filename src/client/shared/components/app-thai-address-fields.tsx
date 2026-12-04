@@ -84,13 +84,13 @@ export function AppThaiAddressFields({
 						className="z-50 w-(--anchor-width) bg-popover/95 backdrop-blur-md"
 					>
 						<ComboboxList>
-							<ComboboxEmpty className="py-3 text-center text-xs text-muted-foreground">
+							<ComboboxEmpty className="py-4 text-center text-sm text-muted-foreground">
 								{query.trim().length < 2
 									? "พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อค้นหาที่อยู่..."
 									: "ไม่พบข้อมูลที่อยู่ที่ตรงกัน"}
 							</ComboboxEmpty>
 							{suggestions.map((item) => (
-								<ComboboxItem key={item.id} value={item} className="text-xs">
+								<ComboboxItem key={item.id} value={item} className="gap-4">
 									{item.displayText}
 								</ComboboxItem>
 							))}
@@ -99,7 +99,7 @@ export function AppThaiAddressFields({
 				</Combobox>
 			</FieldContent>
 
-			<Field data-invalid={Boolean(errors.addressLine)}>
+			<Field data-invalid={Boolean(errors.addressLine)} className="gap-2">
 				<AppFieldLabel htmlFor={`${idPrefix}-address-line`}>
 					<span>ที่อยู่ (บ้านเลขที่ อาคาร หมู่บ้าน ซอย ถนน)</span>
 					<span className="font-bold text-destructive">*</span>
@@ -116,8 +116,8 @@ export function AppThaiAddressFields({
 				) : null}
 			</Field>
 
-			<FieldGroup className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2">
-				<Field data-invalid={Boolean(errors.subdistrict)}>
+			<FieldGroup className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+				<Field data-invalid={Boolean(errors.subdistrict)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-subdistrict`}>
 						<span>แขวง / ตำบล</span>
 						<span className="font-bold text-destructive">*</span>
@@ -143,11 +143,11 @@ export function AppThaiAddressFields({
 							className="z-50 w-(--anchor-width) bg-popover/95 backdrop-blur-md"
 						>
 							<ComboboxList>
-								<ComboboxEmpty className="py-3 text-center text-xs text-muted-foreground">
+								<ComboboxEmpty className="py-4 text-center text-sm text-muted-foreground">
 									พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อค้นหาแขวง / ตำบล...
 								</ComboboxEmpty>
 								{subdistrictItems.map((sub) => (
-									<ComboboxItem key={sub.id} value={sub} className="text-xs">
+									<ComboboxItem key={sub.id} value={sub} className="gap-4">
 										{sub.displayText}
 									</ComboboxItem>
 								))}
@@ -159,7 +159,7 @@ export function AppThaiAddressFields({
 					) : null}
 				</Field>
 
-				<Field data-invalid={Boolean(errors.district)}>
+				<Field data-invalid={Boolean(errors.district)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-district`}>
 						<span>เขต / อำเภอ</span>
 						<span className="font-bold text-destructive">*</span>
@@ -185,11 +185,11 @@ export function AppThaiAddressFields({
 							className="z-50 w-(--anchor-width) bg-popover/95 backdrop-blur-md"
 						>
 							<ComboboxList>
-								<ComboboxEmpty className="py-3 text-center text-xs text-muted-foreground">
+								<ComboboxEmpty className="py-4 text-center text-sm text-muted-foreground">
 									ไม่พบเขต / อำเภอที่ตรงกัน
 								</ComboboxEmpty>
 								{districtItems.map((dist) => (
-									<ComboboxItem key={dist.id} value={dist} className="text-xs">
+									<ComboboxItem key={dist.id} value={dist} className="gap-4">
 										{dist.displayText}
 									</ComboboxItem>
 								))}
@@ -201,7 +201,7 @@ export function AppThaiAddressFields({
 					) : null}
 				</Field>
 
-				<Field data-invalid={Boolean(errors.province)}>
+				<Field data-invalid={Boolean(errors.province)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-province`}>
 						<span>จังหวัด</span>
 						<span className="font-bold text-destructive">*</span>
@@ -225,11 +225,11 @@ export function AppThaiAddressFields({
 							className="z-50 w-(--anchor-width) bg-popover/95 backdrop-blur-md"
 						>
 							<ComboboxList>
-								<ComboboxEmpty className="py-3 text-center text-xs text-muted-foreground">
+								<ComboboxEmpty className="py-4 text-center text-sm text-muted-foreground">
 									ไม่พบจังหวัดที่ตรงกัน
 								</ComboboxEmpty>
 								{provinceOptions.map((prov) => (
-									<ComboboxItem key={prov} value={prov} className="text-xs">
+									<ComboboxItem key={prov} value={prov} className="gap-4">
 										{prov}
 									</ComboboxItem>
 								))}
@@ -241,7 +241,7 @@ export function AppThaiAddressFields({
 					) : null}
 				</Field>
 
-				<Field data-invalid={Boolean(errors.postalCode)}>
+				<Field data-invalid={Boolean(errors.postalCode)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-postal-code`}>
 						<span>รหัสไปรษณีย์</span>
 						<span className="font-bold text-destructive">*</span>
