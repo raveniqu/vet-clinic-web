@@ -31,25 +31,25 @@ const TEMPERAMENT_OPTIONS: readonly {
 	icon: typeof Smile;
 }[] = [
 	{
-		value: "Docile",
+		value: "DOCILE",
 		title: "เชื่อง / อ่อนโยน",
 		description: "นิสัยเรียบร้อย จับบังคับได้ง่าย",
 		icon: Smile,
 	},
 	{
-		value: "Nervous",
+		value: "NERVOUS",
 		title: "ตื่นกลัว / กังวล",
 		description: "ขี้กลัว ตกใจง่าย ควรเข้าหาอย่างนุ่มนวล",
 		icon: Zap,
 	},
 	{
-		value: "Aggressive",
+		value: "AGGRESSIVE",
 		title: "ดุ / ก้าวร้าว",
 		description: "อาจกัดหรือข่วนเมื่อตกใจหรือถูกกระตุ้น",
 		icon: TriangleAlert,
 	},
 	{
-		value: "Needs Muzzle",
+		value: "NEEDS_MUZZLE",
 		title: "ต้องใส่ตะกร้อครอบปาก",
 		description: "เพื่อความปลอดภัยขณะตรวจ",
 		icon: OctagonAlert,

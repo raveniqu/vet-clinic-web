@@ -9,7 +9,10 @@ import {
 } from "#/client/shared/hooks/use-wizard-form";
 import type { OwnerListItem } from "#/shared/schemas/owners.schema";
 import { usePetFormContext } from "../contexts/pet-form.context";
-import { mapOwnerListItemToSummary } from "../models/pet-form.model";
+import {
+	mapOwnerListItemToSnapshot,
+	mapOwnerListItemToSummary,
+} from "../models/pet-form.model";
 
 const PET_PRIMARY_KEYS = ["petName", "ownerId"] as const;
 
@@ -30,9 +33,12 @@ export function usePetPrimaryInfo() {
 	const {
 		form,
 		isOpen,
+		isEdit,
+		initialOwnerId,
 		setFieldValue,
 		selectedOwnerSummary,
 		setSelectedOwnerSummary,
+		setSelectedOwnerDetail,
 		setIsNewOwnerModalOpen,
 	} = usePetFormContext();
 
@@ -77,16 +83,18 @@ export function usePetPrimaryInfo() {
 			if (!owner) return;
 			setFieldValue("ownerId", owner.ownerId);
 			setSelectedOwnerSummary(mapOwnerListItemToSummary(owner));
+			setSelectedOwnerDetail(mapOwnerListItemToSnapshot(owner));
 			setSearchQuery("");
 		},
-		[setFieldValue, setSelectedOwnerSummary],
+		[setFieldValue, setSelectedOwnerDetail, setSelectedOwnerSummary],
 	);
 
 	const handleClearOwner = useCallback(() => {
 		setSelectedOwnerSummary(null);
+		setSelectedOwnerDetail(null);
 		setFieldValue("ownerId", null);
 		setSearchQuery("");
-	}, [setFieldValue, setSelectedOwnerSummary]);
+	}, [setFieldValue, setSelectedOwnerDetail, setSelectedOwnerSummary]);
 
 	const openNewOwnerModal = useCallback(() => {
 		setIsNewOwnerModalOpen(true);
@@ -102,7 +110,15 @@ export function usePetPrimaryInfo() {
 		[],
 	);
 
+	const hasOwnerChanged =
+		isEdit &&
+		initialOwnerId !== null &&
+		values.ownerId !== null &&
+		values.ownerId !== initialOwnerId;
+
 	return {
+		isEdit,
+		hasOwnerChanged,
 		petName: values.petName,
 		petNameError: errors.petName,
 		handlePetNameChange,

@@ -4,36 +4,43 @@ import type { WizardStepNumber } from "#/client/shared/hooks/use-wizard-form";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
+	OwnerPrefixDto,
+	OwnerSummaryAddressDto,
+	OwnerTypeDto,
 } from "#/shared/schemas/owners.schema";
 
-export const petSexSchema = z.enum(["Male", "Female", "Unknown"]);
+export const PET_NAME_MAX_LENGTH = 150;
+export const PET_COLOR_MAX_LENGTH = 50;
+
+export const petSexSchema = z.enum(["MALE", "FEMALE", "UNKNOWN"]);
 export type PetSex = z.infer<typeof petSexSchema>;
 
 export const reproductiveStatusSchema = z.enum([
-	"Neutered",
-	"Intact",
-	"Unknown",
+	"NEUTERED",
+	"INTACT",
+	"UNKNOWN",
 ]);
 export type ReproductiveStatus = z.infer<typeof reproductiveStatusSchema>;
 
-export const speciesGroupSchema = z.enum([
-	"CANINE",
-	"FELINE",
-	"EXOTIC_MAMMAL",
-	"AVIAN",
-	"REPTILE",
-	"AMPHIBIAN",
-	"OTHER",
-]);
+export const speciesGroupSchema = z.enum(["CANINE", "FELINE", "EXOTIC"]);
 export type SpeciesGroup = z.infer<typeof speciesGroupSchema>;
 
 export const temperamentAlertSchema = z.enum([
-	"Docile",
-	"Nervous",
-	"Aggressive",
-	"Needs Muzzle",
+	"DOCILE",
+	"NERVOUS",
+	"AGGRESSIVE",
+	"NEEDS_MUZZLE",
 ]);
 export type TemperamentAlert = z.infer<typeof temperamentAlertSchema>;
+
+export const petStatusSchema = z.enum([
+	"ACTIVE",
+	"INACTIVE",
+	"LOST",
+	"TRANSFERRED",
+	"DECEASED",
+]);
+export type PetStatus = z.infer<typeof petStatusSchema>;
 
 export interface PetSpeciesOption {
 	id: number;
@@ -41,6 +48,7 @@ export interface PetSpeciesOption {
 	name: string;
 	nameTh: string;
 	group: SpeciesGroup;
+	isCustom?: boolean;
 }
 
 export interface PetBreedOption {
@@ -55,6 +63,19 @@ export interface SelectedOwnerSummary {
 	ownerCode: string;
 	displayName: string;
 	phoneNumber: string;
+}
+
+export interface PetOwnerSnapshot {
+	ownerId: number;
+	ownerCode: string;
+	ownerType: OwnerTypeDto;
+	prefix: OwnerPrefixDto;
+	firstName: string;
+	lastName: string | null;
+	phoneNumber: string;
+	lineId: string | null;
+	email: string | null;
+	defaultAddress: OwnerSummaryAddressDto | null;
 }
 
 export interface PetFormValues extends Record<string, unknown> {
@@ -78,7 +99,10 @@ export interface PetFormValues extends Record<string, unknown> {
 export interface PetEditableRecord extends PetFormValues {
 	petId: number;
 	petCode: string;
+	speciesOption?: PetSpeciesOption;
+	breedOption?: PetBreedOption;
 	ownerSummary?: SelectedOwnerSummary;
+	ownerDetail?: PetOwnerSnapshot;
 }
 
 export const INITIAL_SPECIES_SEEDS: readonly PetSpeciesOption[] = [
@@ -101,35 +125,35 @@ export const INITIAL_SPECIES_SEEDS: readonly PetSpeciesOption[] = [
 		code: "RABBIT",
 		name: "Rabbit",
 		nameTh: "กระต่าย",
-		group: "EXOTIC_MAMMAL",
+		group: "EXOTIC",
 	},
 	{
 		id: 4,
 		code: "HAMSTER",
 		name: "Hamster",
 		nameTh: "แฮมสเตอร์",
-		group: "EXOTIC_MAMMAL",
+		group: "EXOTIC",
 	},
 	{
 		id: 5,
 		code: "AVIAN",
 		name: "Bird",
 		nameTh: "นก",
-		group: "AVIAN",
+		group: "EXOTIC",
 	},
 	{
 		id: 6,
 		code: "SNAKE",
 		name: "Snake",
 		nameTh: "งู",
-		group: "REPTILE",
+		group: "EXOTIC",
 	},
 	{
 		id: 7,
 		code: "TURTLE",
 		name: "Turtle",
 		nameTh: "เต่า",
-		group: "REPTILE",
+		group: "EXOTIC",
 	},
 ];
 
@@ -180,14 +204,14 @@ export const INITIAL_PET_FORM_VALUES: PetFormValues = {
 	speciesId: 1,
 	breedId: null,
 	customBreedName: "",
-	sex: "Unknown",
-	reproductiveStatus: "Unknown",
+	sex: "UNKNOWN",
+	reproductiveStatus: "UNKNOWN",
 	birthDateIsEstimated: false,
 	dateOfBirth: "",
 	color: "",
 	weight: "",
 	microchipNumber: "",
-	temperament: "Docile",
+	temperament: "DOCILE",
 	allergies: "",
 	medicalNotes: "",
 };
@@ -213,7 +237,10 @@ const step1Shape = {
 		.string()
 		.trim()
 		.min(1, "กรุณาระบุชื่อสัตว์เลี้ยง")
-		.max(150, "ชื่อสัตว์เลี้ยงต้องไม่เกิน 150 ตัวอักษร"),
+		.max(
+			PET_NAME_MAX_LENGTH,
+			`ชื่อสัตว์เลี้ยงต้องไม่เกิน ${PET_NAME_MAX_LENGTH} ตัวอักษร`,
+		),
 	speciesId: z.number().int().positive("กรุณาเลือกชนิดสัตว์"),
 	breedId: z.number().int().positive("กรุณาเลือกสายพันธุ์ให้ถูกต้อง").nullable(),
 	customBreedName: z.string(),
@@ -232,7 +259,13 @@ const step1Shape = {
 			},
 			{ message: "วันเกิดต้องเป็นวันที่ถูกต้องและไม่เกินวันปัจจุบัน" },
 		),
-	color: z.string().trim().max(100, "สีขนและตำหนิต้องไม่เกิน 100 ตัวอักษร"),
+	color: z
+		.string()
+		.trim()
+		.max(
+			PET_COLOR_MAX_LENGTH,
+			`สีขนและตำหนิต้องไม่เกิน ${PET_COLOR_MAX_LENGTH} ตัวอักษร`,
+		),
 	weight: z
 		.string()
 		.trim()
@@ -292,6 +325,23 @@ export function mapOwnerListItemToSummary(
 	};
 }
 
+export function mapOwnerListItemToSnapshot(
+	owner: OwnerListItem,
+): PetOwnerSnapshot {
+	return {
+		ownerId: owner.ownerId,
+		ownerCode: owner.ownerCode,
+		ownerType: owner.ownerType,
+		prefix: owner.prefix,
+		firstName: owner.firstName,
+		lastName: owner.lastName,
+		phoneNumber: owner.phoneNumber,
+		lineId: owner.lineId,
+		email: owner.email,
+		defaultAddress: owner.defaultAddress,
+	};
+}
+
 export function mapOwnerDetailsToSummary(
 	owner: OwnerDetailsResponse,
 ): SelectedOwnerSummary {
@@ -300,6 +350,39 @@ export function mapOwnerDetailsToSummary(
 		ownerCode: owner.ownerCode,
 		displayName: getOwnerDisplayName(owner),
 		phoneNumber: owner.phoneNumber,
+	};
+}
+
+export function mapOwnerDetailsToSnapshot(
+	owner: OwnerDetailsResponse,
+): PetOwnerSnapshot {
+	const rawDefault = owner.addresses.billing?.isDefault
+		? owner.addresses.billing
+		: owner.addresses.residential;
+
+	const defaultAddress =
+		rawDefault && rawDefault.addressId !== null
+			? {
+					addressId: rawDefault.addressId,
+					addressLine: rawDefault.addressLine,
+					subdistrict: rawDefault.subdistrict,
+					district: rawDefault.district,
+					province: rawDefault.province,
+					postalCode: rawDefault.postalCode,
+				}
+			: null;
+
+	return {
+		ownerId: owner.ownerId,
+		ownerCode: owner.ownerCode,
+		ownerType: owner.ownerType,
+		prefix: owner.prefix,
+		firstName: owner.firstName,
+		lastName: owner.lastName,
+		phoneNumber: owner.phoneNumber,
+		lineId: owner.lineId,
+		email: owner.email,
+		defaultAddress,
 	};
 }
 

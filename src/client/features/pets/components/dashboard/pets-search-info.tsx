@@ -1,12 +1,10 @@
-import { Cat, ChevronRight, Dog, Dot, Egg, Search } from "lucide-react";
+import { cn } from "cn";
+import { ChevronRight, Dot, Search } from "lucide-react";
 import { usePetSearchResultsMock } from "#/client/features/pets/hooks/use-pet-search-results.mock";
+import { getSpeciesBadgeToneClass } from "#/client/features/pets/models/pet-display.model";
 import { InfoBadge } from "#/client/shared/components/app-badge";
 import { AppButtonLink } from "#/client/shared/components/app-link";
-import {
-	Avatar,
-	AvatarFallback,
-	AvatarImage,
-} from "#/client/shared/shadcn/components/ui/avatar";
+import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -60,30 +58,27 @@ export function PetsSearchInfo() {
 							{petSearchResultsMock.length !== 0 ? (
 								petSearchResultsMock.map((item) => (
 									<Item key={item.petId} variant="outline" className="gap-4">
-										<ItemMedia variant="image">
-											<Avatar>
-												<AvatarImage src={item.petAvatar} />
-												<AvatarFallback>
-													{item.speciesGroup === "CANINE" ? (
-														<Dog className="size-4" />
-													) : null}
-													{item.speciesGroup === "FELINE" ? (
-														<Cat className="size-4" />
-													) : null}
-													{item.speciesGroup === "EXOTIC" ? (
-														<Egg className="size-4" />
-													) : null}
-												</AvatarFallback>
-											</Avatar>
+										<ItemMedia
+											variant="icon"
+											className={cn(
+												"size-10 rounded-xl",
+												getSpeciesBadgeToneClass(item.speciesGroup),
+											)}
+										>
+											<AppSpeciesIcon
+												code={item.speciesCode}
+												className="size-5 stroke-1"
+												aria-hidden="true"
+											/>
 										</ItemMedia>
 										<ItemContent className="gap-2">
 											<ItemTitle>
 												{item.petName}
 												<InfoBadge>{item.ownerName}</InfoBadge>
 											</ItemTitle>
-											<ItemDescription className="flex">
+											<ItemDescription className="flex items-center">
 												{item.speciesName}
-												<Dot />
+												<Dot aria-hidden="true" />
 												{item.breedName}
 											</ItemDescription>
 										</ItemContent>
@@ -93,8 +88,9 @@ export function PetsSearchInfo() {
 												params={{ petId: item.petId.toString() }}
 												variant="ghost"
 												size="icon-sm"
+												aria-label={`ดูรายละเอียดของ ${item.petName}`}
 											>
-												<ChevronRight />
+												<ChevronRight aria-hidden="true" />
 											</AppButtonLink>
 										</ItemActions>
 									</Item>

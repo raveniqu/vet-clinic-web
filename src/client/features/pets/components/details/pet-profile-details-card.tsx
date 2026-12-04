@@ -8,7 +8,6 @@ import {
 	ShieldAlert,
 	Smile,
 	TriangleAlert,
-	ZoomIn,
 } from "lucide-react";
 import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
 import {
@@ -25,12 +24,6 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
-import {
-	Avatar,
-	AvatarFallback,
-	AvatarImage,
-} from "#/client/shared/shadcn/components/ui/avatar";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -62,8 +55,7 @@ export function PetProfileDetailsCard() {
 		formattedUpdatedAt,
 		copiedField,
 		copyField,
-		onChangePetStatus,
-		onPreviewPhoto,
+		openStatusDialog,
 	} = usePetGeneralInfoContext();
 
 	const isPetCodeCopied = copiedField === "petCode";
@@ -90,7 +82,7 @@ export function PetProfileDetailsCard() {
 						type="button"
 						variant="outline"
 						size="sm"
-						onClick={onChangePetStatus}
+						onClick={openStatusDialog}
 					>
 						<RefreshCw data-icon="inline-start" aria-hidden="true" />
 						<span>เปลี่ยนสถานะ</span>
@@ -99,54 +91,49 @@ export function PetProfileDetailsCard() {
 			</AppCardHeader>
 
 			<AppCardContent className="gap-6">
-				<div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-					<div className="relative w-fit shrink-0">
-						{pet.photoUrl ? (
-							<button
-								type="button"
-								onClick={onPreviewPhoto}
-								aria-label={`ดูรูปภาพขนาดใหญ่ของ ${pet.petName}`}
-								className="group relative block cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-							>
-								<Avatar className="size-20 sm:size-24">
-									<AvatarImage
-										src={pet.photoUrl}
-										alt={`ภาพถ่ายของ ${pet.petName}`}
-									/>
-									<AvatarFallback>
-										<AppSpeciesIcon
-											code={pet.species.code}
-											className="size-8 stroke-1"
-										/>
-									</AvatarFallback>
-								</Avatar>
-								<span className="sr-only">กดเพื่อดูภาพขยาย</span>
-								<ZoomIn
-									aria-hidden="true"
-									className="pointer-events-none absolute right-1 bottom-1 size-5 rounded-full bg-background/90 p-1 text-foreground opacity-0 shadow-xs transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-								/>
-							</button>
-						) : (
-							<Avatar className="size-20 sm:size-24">
-								<AvatarFallback>
-									<AppSpeciesIcon
-										code={pet.species.code}
-										className="size-8 stroke-1"
-									/>
-								</AvatarFallback>
-							</Avatar>
-						)}
-					</div>
-
-					<div className="flex min-w-0 flex-1 flex-col gap-4">
-						<div className="flex flex-wrap items-center gap-2">
-							<div className="flex flex-col gap-2">
-								<span className="text-sm text-muted-foreground">
-									รหัสประจำตัวสัตว์เลี้ยง
+				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+					<div className="flex min-w-0 flex-col gap-4">
+						<div className="flex flex-col gap-2">
+							<span className="text-sm text-muted-foreground">
+								รหัสประจำตัวสัตว์เลี้ยง
+							</span>
+							<div className="flex items-center gap-2">
+								<span className="font-mono text-sm font-semibold text-foreground tabular-nums">
+									{pet.petCode}
 								</span>
+								<Tooltip>
+									<TooltipTrigger
+										render={
+											<Button
+												type="button"
+												variant="ghost"
+												size="icon-sm"
+												aria-label="คัดลอกรหัสสัตว์เลี้ยง"
+												onClick={() =>
+													copyField("petCode", pet.petCode, "รหัสสัตว์เลี้ยง")
+												}
+											/>
+										}
+									>
+										{isPetCodeCopied ? (
+											<Check className="text-primary" aria-hidden="true" />
+										) : (
+											<Copy aria-hidden="true" />
+										)}
+									</TooltipTrigger>
+									<TooltipContent>คัดลอกรหัสสัตว์เลี้ยง</TooltipContent>
+								</Tooltip>
+							</div>
+						</div>
+
+						<div className="flex flex-col gap-2">
+							<span className="text-sm text-muted-foreground">
+								หมายเลขไมโครชิป (ISO 11784/11785)
+							</span>
+							{formattedMicrochip && pet.microchipNumber ? (
 								<div className="flex items-center gap-2">
-									<span className="font-mono text-sm font-semibold text-foreground tabular-nums">
-										{pet.petCode}
+									<span className="font-mono text-sm font-medium text-foreground tabular-nums">
+										{formattedMicrochip}
 									</span>
 									<Tooltip>
 										<TooltipTrigger
@@ -155,56 +142,66 @@ export function PetProfileDetailsCard() {
 													type="button"
 													variant="ghost"
 													size="icon-sm"
-													aria-label="คัดลอกรหัสสัตว์เลี้ยง"
+													aria-label="คัดลอกหมายเลขไมโครชิป"
 													onClick={() =>
-														copyField("petCode", pet.petCode, "รหัสสัตว์เลี้ยง")
+														copyField(
+															"microchipNumber",
+															pet.microchipNumber ?? "",
+															"หมายเลขไมโครชิป",
+														)
 													}
 												/>
 											}
 										>
-											{isPetCodeCopied ? (
+											{isMicrochipCopied ? (
 												<Check className="text-primary" aria-hidden="true" />
 											) : (
 												<Copy aria-hidden="true" />
 											)}
 										</TooltipTrigger>
-										<TooltipContent>คัดลอกรหัสสัตว์เลี้ยง</TooltipContent>
+										<TooltipContent>
+											คัดลอกเลข 15 หลัก ({pet.microchipNumber})
+										</TooltipContent>
 									</Tooltip>
 								</div>
-							</div>
+							) : (
+								<span className="text-sm text-muted-foreground">
+									ยังไม่ฝังไมโครชิป
+								</span>
+							)}
 						</div>
+					</div>
 
-						<div className="flex flex-col gap-2">
-							<span className="text-sm text-muted-foreground">
-								นิสัยและข้อควรระวังในการจับบังคับ
-							</span>
-							<div className="flex flex-wrap items-center gap-2">
-								{pet.temperament === "DOCILE" ? (
-									<SuccessBadge>
-										<Smile aria-hidden="true" />
-										<span>{temperamentLabel}</span>
-									</SuccessBadge>
-								) : pet.temperament === "NERVOUS" ? (
-									<WarningBadge>
-										<TriangleAlert aria-hidden="true" />
-										<span>{temperamentLabel}</span>
-									</WarningBadge>
-								) : pet.temperament === "AGGRESSIVE" ? (
-									<NegativeBadge>
-										<ShieldAlert aria-hidden="true" />
-										<span>{temperamentLabel}</span>
-									</NegativeBadge>
-								) : (
-									<NegativeBadge>
-										<OctagonAlert aria-hidden="true" />
-										<span>{temperamentLabel}</span>
-									</NegativeBadge>
-								)}
-							</div>
-							<p className="text-sm leading-relaxed text-muted-foreground">
-								{temperamentGuidance}
-							</p>
+					<div className="flex flex-col gap-2">
+						<span className="text-sm text-muted-foreground">
+							นิสัยและข้อควรระวังในการจับบังคับ
+						</span>
+						<div className="flex flex-wrap items-center gap-2">
+							{pet.temperament === "DOCILE" ? (
+								<SuccessBadge>
+									<Smile aria-hidden="true" />
+									<span>{temperamentLabel}</span>
+								</SuccessBadge>
+							) : pet.temperament === "NERVOUS" ? (
+								<WarningBadge>
+									<TriangleAlert aria-hidden="true" />
+									<span>{temperamentLabel}</span>
+								</WarningBadge>
+							) : pet.temperament === "AGGRESSIVE" ? (
+								<NegativeBadge>
+									<ShieldAlert aria-hidden="true" />
+									<span>{temperamentLabel}</span>
+								</NegativeBadge>
+							) : (
+								<NegativeBadge>
+									<OctagonAlert aria-hidden="true" />
+									<span>{temperamentLabel}</span>
+								</NegativeBadge>
+							)}
 						</div>
+						<p className="text-sm leading-relaxed text-muted-foreground">
+							{temperamentGuidance}
+						</p>
 					</div>
 				</div>
 
@@ -258,7 +255,7 @@ export function PetProfileDetailsCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="gap-2 p-0 sm:col-span-2">
+						<Item size="xs" className="gap-2 p-0">
 							<ItemContent className="gap-2">
 								<ItemDescription>วันเกิดและอายุ</ItemDescription>
 								<ItemTitle className="line-clamp-none flex flex-wrap items-center gap-2 tabular-nums">
@@ -280,68 +277,21 @@ export function PetProfileDetailsCard() {
 							</ItemContent>
 						</Item>
 
-						<Item size="xs" className="gap-2 p-0 sm:col-span-2 lg:col-span-3">
-							<ItemContent className="gap-2">
-								<ItemDescription>สีขนและตำหนิเด่น</ItemDescription>
-								<p className="text-sm leading-relaxed font-medium text-foreground">
-									{pet.color || "ไม่ได้ระบุสีขนและลักษณะเด่น"}
-								</p>
-							</ItemContent>
-						</Item>
-
-						<Item size="xs" className="gap-2 p-0 sm:col-span-2">
-							<ItemContent className="gap-2">
-								<ItemDescription>
-									หมายเลขไมโครชิป (ISO 11784/11785)
-								</ItemDescription>
-								{formattedMicrochip && pet.microchipNumber ? (
-									<div className="flex items-center gap-2">
-										<span className="font-mono text-sm font-medium text-foreground tabular-nums">
-											{formattedMicrochip}
-										</span>
-										<Tooltip>
-											<TooltipTrigger
-												render={
-													<Button
-														type="button"
-														variant="ghost"
-														size="icon-sm"
-														aria-label="คัดลอกหมายเลขไมโครชิป"
-														onClick={() =>
-															copyField(
-																"microchipNumber",
-																pet.microchipNumber ?? "",
-																"หมายเลขไมโครชิป",
-															)
-														}
-													/>
-												}
-											>
-												{isMicrochipCopied ? (
-													<Check className="text-primary" aria-hidden="true" />
-												) : (
-													<Copy aria-hidden="true" />
-												)}
-											</TooltipTrigger>
-											<TooltipContent>
-												คัดลอกเลข 15 หลัก ({pet.microchipNumber})
-											</TooltipContent>
-										</Tooltip>
-									</div>
-								) : (
-									<span className="text-sm text-muted-foreground">
-										ยังไม่ฝังไมโครชิป
-									</span>
-								)}
-							</ItemContent>
-						</Item>
-
 						<Item size="xs" className="gap-2 p-0">
 							<ItemContent className="gap-2">
 								<ItemDescription>น้ำหนักแรกรับ (ตอนลงทะเบียน)</ItemDescription>
 								<ItemTitle className="tabular-nums">
 									{initialWeightLabel}
 								</ItemTitle>
+							</ItemContent>
+						</Item>
+
+						<Item size="xs" className="gap-2 p-0 sm:col-span-2 lg:col-span-3">
+							<ItemContent className="gap-2">
+								<ItemDescription>สีขนและตำหนิเด่น</ItemDescription>
+								<p className="text-sm leading-relaxed font-medium text-foreground">
+									{pet.color || "ไม่ได้ระบุสีขนและลักษณะเด่น"}
+								</p>
 							</ItemContent>
 						</Item>
 					</ItemGroup>

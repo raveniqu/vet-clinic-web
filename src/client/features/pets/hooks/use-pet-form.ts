@@ -4,12 +4,18 @@ import { useWizardForm } from "#/client/shared/hooks/use-wizard-form";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
 import type {
+	PetBreedOption,
 	PetEditableRecord,
 	PetFormValues,
+	PetOwnerSnapshot,
+	PetSpeciesOption,
 	SelectedOwnerSummary,
 } from "../models/pet-form.model";
 import {
+	INITIAL_BREED_SEEDS,
 	INITIAL_PET_FORM_VALUES,
+	INITIAL_SPECIES_SEEDS,
+	mapOwnerDetailsToSnapshot,
 	mapOwnerDetailsToSummary,
 	mapPetRecordToFormValues,
 	PET_STEP_SCHEMAS,
@@ -18,8 +24,16 @@ import {
 } from "../models/pet-form.model";
 import { petsRouteSearchSchema } from "../models/pets-route-search.model";
 
+export interface PetUpdatedPayload {
+	values: PetFormValues;
+	selectedOwnerDetail: PetOwnerSnapshot | null;
+	resolvedSpecies: PetSpeciesOption | null;
+	resolvedBreed: PetBreedOption | null;
+}
+
 export interface UsePetFormOptions {
 	editablePet?: PetEditableRecord | null;
+	onPetUpdated?: (payload: PetUpdatedPayload) => void;
 }
 
 export function usePetForm(options?: UsePetFormOptions) {
@@ -45,6 +59,10 @@ export function usePetForm(options?: UsePetFormOptions) {
 	const [isNewOwnerModalOpen, setIsNewOwnerModalOpen] = useState(false);
 	const [selectedOwnerSummary, setSelectedOwnerSummary] =
 		useState<SelectedOwnerSummary | null>(null);
+	const [selectedOwnerDetail, setSelectedOwnerDetail] =
+		useState<PetOwnerSnapshot | null>(null);
+	const [customSpecies, setCustomSpecies] = useState<PetSpeciesOption[]>([]);
+	const [customBreeds, setCustomBreeds] = useState<PetBreedOption[]>([]);
 
 	const editingPetId = isPetsListRoute ? routeEditPetId : localEditPetId;
 	const mode: "create" | "edit" = isPetsListRoute
@@ -145,12 +163,14 @@ export function usePetForm(options?: UsePetFormOptions) {
 
 	const resetForm = useCallback(() => {
 		setSelectedOwnerSummary(null);
+		setSelectedOwnerDetail(null);
 		resetWizardState(INITIAL_PET_FORM_VALUES);
 	}, [resetWizardState]);
 
 	const openCreate = useCallback(() => {
 		hydratedKeyRef.current = "create";
 		setSelectedOwnerSummary(null);
+		setSelectedOwnerDetail(null);
 		resetWizardState(INITIAL_PET_FORM_VALUES);
 
 		if (isPetsListRoute) {
@@ -219,6 +239,33 @@ export function usePetForm(options?: UsePetFormOptions) {
 				hydratedKeyRef.current = nextHydrationKey;
 				resetWizardState(mapPetRecordToFormValues(editablePet));
 				setSelectedOwnerSummary(editablePet.ownerSummary ?? null);
+				setSelectedOwnerDetail(editablePet.ownerDetail ?? null);
+
+				const customSpeciesOption = editablePet.speciesOption;
+				if (
+					customSpeciesOption &&
+					!INITIAL_SPECIES_SEEDS.some(
+						(item) => item.id === customSpeciesOption.id,
+					)
+				) {
+					setCustomSpecies((prev) =>
+						prev.some((item) => item.id === customSpeciesOption.id)
+							? prev
+							: [...prev, customSpeciesOption],
+					);
+				}
+
+				const customBreedOption = editablePet.breedOption;
+				if (
+					customBreedOption &&
+					!INITIAL_BREED_SEEDS.some((item) => item.id === customBreedOption.id)
+				) {
+					setCustomBreeds((prev) =>
+						prev.some((item) => item.id === customBreedOption.id)
+							? prev
+							: [...prev, customBreedOption],
+					);
+				}
 			}
 			return;
 		}
@@ -226,14 +273,35 @@ export function usePetForm(options?: UsePetFormOptions) {
 		if (!isEdit && hydratedKeyRef.current !== "create") {
 			hydratedKeyRef.current = "create";
 			setSelectedOwnerSummary(null);
+			setSelectedOwnerDetail(null);
 			resetWizardState(INITIAL_PET_FORM_VALUES);
 		}
 	}, [isOpen, isEdit, editingPetId, editablePet, resetWizardState]);
 
 	submitHandlerRef.current = async (values: PetFormValues) => {
 		if (isEdit && editingPetId !== null) {
+			const allSpecies = [...INITIAL_SPECIES_SEEDS, ...customSpecies];
+			const allBreeds = [...INITIAL_BREED_SEEDS, ...customBreeds];
+			const resolvedSpecies =
+				allSpecies.find((item) => item.id === values.speciesId) ??
+				editablePet?.speciesOption ??
+				null;
+			const resolvedBreed =
+				values.breedId !== null
+					? (allBreeds.find((item) => item.id === values.breedId) ??
+						editablePet?.breedOption ??
+						null)
+					: null;
+
+			options?.onPetUpdated?.({
+				values,
+				selectedOwnerDetail,
+				resolvedSpecies,
+				resolvedBreed,
+			});
+
 			toast.add({
-				description: `จำลองการอัปเดตข้อมูลสัตว์เลี้ยง "${values.petName.trim()}" สำเร็จ (รอเชื่อมต่อ Pets API)`,
+				description: `บันทึกการแก้ไขข้อมูลสัตว์เลี้ยง "${values.petName.trim()}" สำเร็จ`,
 				type: "success",
 			});
 			setIsOpen(false);
@@ -252,14 +320,32 @@ export function usePetForm(options?: UsePetFormOptions) {
 		(newOwner: OwnerDetailsResponse) => {
 			setFieldValue("ownerId", newOwner.ownerId);
 			setSelectedOwnerSummary(mapOwnerDetailsToSummary(newOwner));
+			setSelectedOwnerDetail(mapOwnerDetailsToSnapshot(newOwner));
 			setIsNewOwnerModalOpen(false);
 		},
 		[setFieldValue],
 	);
 
+	const registerCustomSpecies = useCallback((species: PetSpeciesOption) => {
+		setCustomSpecies((prev) =>
+			prev.some((item) => item.id === species.id) ? prev : [...prev, species],
+		);
+	}, []);
+
+	const registerCustomBreed = useCallback((breed: PetBreedOption) => {
+		setCustomBreeds((prev) =>
+			prev.some((item) => item.id === breed.id) ? prev : [...prev, breed],
+		);
+	}, []);
+
 	const retryLoadPet = useCallback(() => {}, []);
 
 	const petCode = isEdit ? (editablePet?.petCode ?? null) : null;
+	const initialOwnerId = isEdit ? (editablePet?.ownerId ?? null) : null;
+	const initialSpeciesId = isEdit ? (editablePet?.speciesId ?? null) : null;
+	const initialSpeciesName = isEdit
+		? (editablePet?.speciesOption?.nameTh ?? null)
+		: null;
 	const isLoadingPet = false;
 	const isLoadPetError = false;
 
@@ -270,15 +356,24 @@ export function usePetForm(options?: UsePetFormOptions) {
 			isEdit,
 			editingPetId,
 			petCode,
+			initialOwnerId,
+			initialSpeciesId,
+			initialSpeciesName,
 			isOpen,
 			isLoadingPet,
 			isLoadPetError,
 			currentStep: wizard.currentStep,
 			isSubmitting: wizard.isSubmitting,
 			selectedOwnerSummary,
+			selectedOwnerDetail,
+			customSpecies,
+			customBreeds,
 			isNewOwnerModalOpen,
 			setSelectedOwnerSummary,
+			setSelectedOwnerDetail,
 			setIsNewOwnerModalOpen,
+			registerCustomSpecies,
+			registerCustomBreed,
 			openCreate,
 			openEdit,
 			setIsOpen,
@@ -297,11 +392,19 @@ export function usePetForm(options?: UsePetFormOptions) {
 			isEdit,
 			editingPetId,
 			petCode,
+			initialOwnerId,
+			initialSpeciesId,
+			initialSpeciesName,
 			isOpen,
 			wizard.currentStep,
 			wizard.isSubmitting,
 			selectedOwnerSummary,
+			selectedOwnerDetail,
+			customSpecies,
+			customBreeds,
 			isNewOwnerModalOpen,
+			registerCustomSpecies,
+			registerCustomBreed,
 			openCreate,
 			openEdit,
 			setIsOpen,

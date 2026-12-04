@@ -1,11 +1,35 @@
 import { useParams } from "@tanstack/react-router";
+import type {
+	PetSex,
+	ReproductiveStatus,
+	SpeciesGroup,
+} from "#/client/features/pets/models/pet-form.model";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
 
-const MOCK_PET_DATA = [
+export interface PetListMockItem {
+	petId: number;
+	petCode: string;
+	petName: string;
+	speciesCode: string;
+	speciesName: string;
+	speciesGroup: SpeciesGroup;
+	breedName: string;
+	dateOfBirth: string;
+	birthDateIsEstimated: boolean;
+	sex: PetSex;
+	reproductiveStatus: ReproductiveStatus;
+	initialWeight: number;
+	weightUnit: string;
+	ownerName: string;
+	ownerContact: string;
+}
+
+const MOCK_PET_DATA: readonly PetListMockItem[] = [
 	{
 		petId: 1,
 		petCode: "PET-202611-KA0001",
 		petName: "มอคค่า",
+		speciesCode: "CANINE",
 		speciesName: "สุนัข",
 		speciesGroup: "CANINE",
 		breedName: "บีเกิ้ล",
@@ -17,12 +41,12 @@ const MOCK_PET_DATA = [
 		weightUnit: "kg",
 		ownerName: "นายอานนท์ กิตติพงษ์",
 		ownerContact: "0814529310",
-		photo: "https://plus.unsplash.com/premium_photo-1723709014135-117b062f130c",
 	},
 	{
 		petId: 2,
 		petCode: "PET-202611-BM0002",
 		petName: "ส้มจี๊ด",
+		speciesCode: "FELINE",
 		speciesName: "แมว",
 		speciesGroup: "FELINE",
 		breedName: "พันธุ์ผสม / แมวไทยขนสั้น",
@@ -34,12 +58,12 @@ const MOCK_PET_DATA = [
 		weightUnit: "kg",
 		ownerName: "นางสาวปณิตา แสงทอง",
 		ownerContact: "0897634125",
-		photo: "https://images.unsplash.com/photo-1609284568429-b73c7ea66d71",
 	},
 	{
 		petId: 3,
 		petCode: "PET-202611-CR0003",
 		petName: "ลัคกี้",
+		speciesCode: "CANINE",
 		speciesName: "สุนัข",
 		speciesGroup: "CANINE",
 		breedName: "โกลเด้น รีทรีฟเวอร์",
@@ -51,12 +75,12 @@ const MOCK_PET_DATA = [
 		weightUnit: "kg",
 		ownerName: "นายธนากร เจริญสุข",
 		ownerContact: "0923847156",
-		photo: "https://plus.unsplash.com/premium_photo-1661951641996-3685492b78ed",
 	},
 	{
 		petId: 4,
 		petCode: "PET-202611-DL0004",
 		petName: "ปุยฝ้าย",
+		speciesCode: "RABBIT",
 		speciesName: "กระต่าย",
 		speciesGroup: "EXOTIC",
 		breedName: "ฮอลแลนด์ ลอป",
@@ -68,12 +92,12 @@ const MOCK_PET_DATA = [
 		weightUnit: "kg",
 		ownerName: "นางสาวนภัสสร พงษ์ไพบูลย์",
 		ownerContact: "0639182745",
-		photo: "",
 	},
 	{
 		petId: 5,
 		petCode: "PET-202611-FT0005",
 		petName: "ชาไทย",
+		speciesCode: "FELINE",
 		speciesName: "แมว",
 		speciesGroup: "FELINE",
 		breedName: "บริติช ชอร์ตแฮร์",
@@ -85,12 +109,12 @@ const MOCK_PET_DATA = [
 		weightUnit: "kg",
 		ownerName: "นายวรพจน์ อินทรกำแหง",
 		ownerContact: "0865248901",
-		photo: "https://images.unsplash.com/photo-1629624467541-f73ef8f12df2",
 	},
 	{
 		petId: 6,
 		petCode: "PET-202611-GP0006",
 		petName: "ถุงเงิน",
+		speciesCode: "CANINE",
 		speciesName: "สุนัข",
 		speciesGroup: "CANINE",
 		breedName: "ปอมเมอเรเนียน",
@@ -107,6 +131,7 @@ const MOCK_PET_DATA = [
 		petId: 7,
 		petCode: "PET-202611-HQ0007",
 		petName: "ซันนี่",
+		speciesCode: "AVIAN",
 		speciesName: "นก",
 		speciesGroup: "EXOTIC",
 		breedName: "ซันคอนัวร์",
@@ -123,6 +148,7 @@ const MOCK_PET_DATA = [
 		petId: 8,
 		petCode: "PET-202611-JN0008",
 		petName: "เฉาก๊วย",
+		speciesCode: "FELINE",
 		speciesName: "แมว",
 		speciesGroup: "FELINE",
 		breedName: "วิเชียรมาศ",
@@ -139,6 +165,7 @@ const MOCK_PET_DATA = [
 		petId: 9,
 		petCode: "PET-202611-LW0009",
 		petName: "สมชาย",
+		speciesCode: "TURTLE",
 		speciesName: "เต่า",
 		speciesGroup: "EXOTIC",
 		breedName: "เต่าซูคาต้า",
@@ -155,6 +182,7 @@ const MOCK_PET_DATA = [
 		petId: 10,
 		petCode: "PET-202611-MX0010",
 		petName: "บราวนี่",
+		speciesCode: "CANINE",
 		speciesName: "สุนัข",
 		speciesGroup: "CANINE",
 		breedName: "เวลช์ คอร์กี้",

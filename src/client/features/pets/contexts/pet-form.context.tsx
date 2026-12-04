@@ -5,9 +5,14 @@ import type {
 	WizardStepNumber,
 } from "#/client/shared/hooks/use-wizard-form";
 import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
+import type { PetUpdatedPayload } from "../hooks/use-pet-form";
 import { usePetForm } from "../hooks/use-pet-form";
 import type {
+	PetBreedOption,
+	PetEditableRecord,
 	PetFormValues,
+	PetOwnerSnapshot,
+	PetSpeciesOption,
 	SelectedOwnerSummary,
 } from "../models/pet-form.model";
 
@@ -17,15 +22,24 @@ export interface PetFormContextValue {
 	isEdit: boolean;
 	editingPetId: number | null;
 	petCode: string | null;
+	initialOwnerId: number | null;
+	initialSpeciesId: number | null;
+	initialSpeciesName: string | null;
 	isOpen: boolean;
 	isLoadingPet: boolean;
 	isLoadPetError: boolean;
 	currentStep: WizardStepNumber;
 	isSubmitting: boolean;
 	selectedOwnerSummary: SelectedOwnerSummary | null;
+	selectedOwnerDetail: PetOwnerSnapshot | null;
+	customSpecies: PetSpeciesOption[];
+	customBreeds: PetBreedOption[];
 	isNewOwnerModalOpen: boolean;
 	setSelectedOwnerSummary: (summary: SelectedOwnerSummary | null) => void;
+	setSelectedOwnerDetail: (detail: PetOwnerSnapshot | null) => void;
 	setIsNewOwnerModalOpen: (open: boolean) => void;
+	registerCustomSpecies: (species: PetSpeciesOption) => void;
+	registerCustomBreed: (breed: PetBreedOption) => void;
 	openCreate: () => void;
 	openEdit: (petId: number) => void;
 	setIsOpen: (open: boolean) => void;
@@ -45,8 +59,18 @@ export interface PetFormContextValue {
 
 const PetFormContext = createContext<PetFormContextValue | null>(null);
 
-export function PetFormProvider({ children }: { children: ReactNode }) {
-	const formController = usePetForm();
+export interface PetFormProviderProps {
+	children: ReactNode;
+	editablePet?: PetEditableRecord | null;
+	onPetUpdated?: (payload: PetUpdatedPayload) => void;
+}
+
+export function PetFormProvider({
+	children,
+	editablePet,
+	onPetUpdated,
+}: PetFormProviderProps) {
+	const formController = usePetForm({ editablePet, onPetUpdated });
 
 	const value = useMemo<PetFormContextValue>(
 		() => formController,

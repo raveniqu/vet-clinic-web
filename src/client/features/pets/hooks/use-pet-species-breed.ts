@@ -12,6 +12,7 @@ import type {
 import {
 	INITIAL_BREED_SEEDS,
 	INITIAL_SPECIES_SEEDS,
+	PET_COLOR_MAX_LENGTH,
 } from "../models/pet-form.model";
 
 const PET_SPECIES_BREED_KEYS = [
@@ -22,22 +23,26 @@ const PET_SPECIES_BREED_KEYS = [
 ] as const;
 
 export function usePetSpeciesBreed() {
-	const { form, setFieldValue, setMultipleFields } = usePetFormContext();
+	const {
+		form,
+		isEdit,
+		initialSpeciesId,
+		initialSpeciesName,
+		customSpecies,
+		customBreeds,
+		registerCustomSpecies,
+		registerCustomBreed,
+		setFieldValue,
+		setMultipleFields,
+	} = usePetFormContext();
 	const values = useFormValues(form, PET_SPECIES_BREED_KEYS);
 	const colorError = useFormFieldError(form, "color");
 
 	const breedTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-	const [localCustomSpecies, setLocalCustomSpecies] = useState<
-		PetSpeciesOption[]
-	>([]);
-	const [localCustomBreeds, setLocalCustomBreeds] = useState<PetBreedOption[]>(
-		[],
-	);
-
 	const allSpecies = useMemo(
-		() => [...INITIAL_SPECIES_SEEDS, ...localCustomSpecies],
-		[localCustomSpecies],
+		() => [...INITIAL_SPECIES_SEEDS, ...customSpecies],
+		[customSpecies],
 	);
 
 	const breedsForSpecies = useMemo(
@@ -45,11 +50,9 @@ export function usePetSpeciesBreed() {
 			...INITIAL_BREED_SEEDS.filter(
 				(breed) => breed.speciesId === values.speciesId,
 			),
-			...localCustomBreeds.filter(
-				(breed) => breed.speciesId === values.speciesId,
-			),
+			...customBreeds.filter((breed) => breed.speciesId === values.speciesId),
 		],
-		[localCustomBreeds, values.speciesId],
+		[customBreeds, values.speciesId],
 	);
 
 	const [isExoticMode, setIsExoticMode] = useState(() => values.speciesId > 2);
@@ -184,7 +187,7 @@ export function usePetSpeciesBreed() {
 				isCustom: true,
 			};
 
-			setLocalCustomBreeds((prev) => [...prev, customItem]);
+			registerCustomBreed(customItem);
 			setMultipleFields({
 				breedId: customId,
 				customBreedName: trimmed,
@@ -194,7 +197,7 @@ export function usePetSpeciesBreed() {
 			setNewCustomBreedInput("");
 			setIsBreedPopoverOpen(false);
 		},
-		[setMultipleFields, values.speciesId],
+		[registerCustomBreed, setMultipleFields, values.speciesId],
 	);
 
 	const handleCreateCustomSpecies = useCallback(() => {
@@ -207,16 +210,17 @@ export function usePetSpeciesBreed() {
 			code: trimmed.toUpperCase().replace(/\s+/g, "_"),
 			name: trimmed,
 			nameTh: trimmed,
-			group: "OTHER",
+			group: "EXOTIC",
+			isCustom: true,
 		};
 
-		setLocalCustomSpecies((prev) => [...prev, newSpeciesItem]);
+		registerCustomSpecies(newSpeciesItem);
 		handleSelectSpecies(newSpeciesId);
 		setIsAddingNewSpeciesInline(false);
 		setNewSpeciesName("");
 		setExoticSearchQuery("");
 		setIsExoticPopoverOpen(false);
-	}, [handleSelectSpecies, newSpeciesName]);
+	}, [handleSelectSpecies, newSpeciesName, registerCustomSpecies]);
 
 	const handleStartAddNewSpecies = useCallback(() => {
 		setIsAddingNewSpeciesInline(true);
@@ -319,8 +323,19 @@ export function usePetSpeciesBreed() {
 			),
 	);
 
+	const hasSpeciesChanged =
+		isEdit &&
+		initialSpeciesId !== null &&
+		values.speciesId !== initialSpeciesId;
+	const colorLength = values.color.trim().length;
+	const isColorOverLimit = colorLength > PET_COLOR_MAX_LENGTH;
+
 	return {
+		hasSpeciesChanged,
+		initialSpeciesName,
 		color: values.color,
+		colorLength,
+		isColorOverLimit,
 		colorError,
 		handleColorChange,
 		speciesId: values.speciesId,

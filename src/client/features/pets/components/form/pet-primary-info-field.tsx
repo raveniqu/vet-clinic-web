@@ -1,5 +1,7 @@
 import {
 	Dot,
+	ExternalLink,
+	Info,
 	PawPrint,
 	Search,
 	UserRoundCheck,
@@ -16,7 +18,13 @@ import {
 	AppComboboxInput,
 	AppInput,
 } from "#/client/shared/components/app-input-group";
+import { AppButtonLink } from "#/client/shared/components/app-link";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
+import {
+	Alert,
+	AlertDescription,
+	AlertTitle,
+} from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Combobox,
@@ -41,6 +49,8 @@ import type { OwnerListItem } from "#/shared/schemas/owners.schema";
 
 export function PetPrimaryInfoField() {
 	const {
+		isEdit,
+		hasOwnerChanged,
 		petName,
 		petNameError,
 		handlePetNameChange,
@@ -100,9 +110,11 @@ export function PetPrimaryInfoField() {
 						>
 							<UserRoundCheck aria-hidden="true" />
 						</ItemMedia>
-						<ItemContent className="gap-2">
-							<ItemTitle>{selectedOwnerSummary.displayName}</ItemTitle>
-							<ItemDescription>
+						<ItemContent>
+							<ItemTitle className="text-base">
+								{selectedOwnerSummary.displayName}
+							</ItemTitle>
+							<ItemDescription className="text-xs">
 								โทร: {formatPhoneNumber(selectedOwnerSummary.phoneNumber)}
 								{selectedOwnerSummary.ownerCode
 									? ` (${selectedOwnerSummary.ownerCode})`
@@ -189,17 +201,53 @@ export function PetPrimaryInfoField() {
 							</ComboboxContent>
 						</Combobox>
 
-						<Button
-							type="button"
-							size={isMobile ? "icon" : "default"}
-							onClick={openNewOwnerModal}
-							className="shrink-0"
-						>
-							<UserRoundPlus className="size-4" aria-hidden="true" />
-							<span className="sr-only md:not-sr-only">เจ้าของใหม่</span>
-						</Button>
+						{isEdit ? (
+							<AppButtonLink
+								to="/owners"
+								search={{ openAddNewForm: true }}
+								target="_blank"
+								rel="noopener noreferrer"
+								size={isMobile ? "icon" : "default"}
+								className="shrink-0"
+							>
+								<UserRoundPlus
+									data-icon={isMobile ? undefined : "inline-start"}
+									aria-hidden="true"
+								/>
+								<span className="sr-only md:not-sr-only">เจ้าของใหม่</span>
+								{!isMobile ? (
+									<ExternalLink data-icon="inline-end" aria-hidden="true" />
+								) : null}
+								<span className="sr-only"> (เปิดในแท็บใหม่)</span>
+							</AppButtonLink>
+						) : (
+							<Button
+								type="button"
+								size={isMobile ? "icon" : "default"}
+								onClick={openNewOwnerModal}
+								className="shrink-0"
+							>
+								<UserRoundPlus
+									data-icon={isMobile ? undefined : "inline-start"}
+									aria-hidden="true"
+								/>
+								<span className="sr-only md:not-sr-only">เจ้าของใหม่</span>
+							</Button>
+						)}
 					</div>
 				)}
+
+				{hasOwnerChanged ? (
+					<Alert className="gap-2">
+						<Info aria-hidden="true" />
+						<AlertTitle className="leading-relaxed">
+							เปลี่ยนเจ้าของสัตว์เลี้ยงหลัก
+						</AlertTitle>
+						<AlertDescription className="leading-relaxed">
+							การเปลี่ยนเจ้าของสัตว์เลี้ยงจะบันทึกประวัติลง Audit Log ของระบบ
+						</AlertDescription>
+					</Alert>
+				) : null}
 
 				{ownerError ? (
 					<AppFieldError id="pet-owner-error">{ownerError}</AppFieldError>

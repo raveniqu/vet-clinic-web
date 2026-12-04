@@ -1,60 +1,19 @@
 import { useParams } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
 import type {
-	OwnerPrefixDto,
-	OwnerSummaryAddressDto,
-	OwnerTypeDto,
-} from "#/shared/schemas/owners.schema";
+	PetOwnerSnapshot,
+	PetSex,
+	PetStatus,
+	ReproductiveStatus,
+	SpeciesGroup,
+	TemperamentAlert,
+} from "#/client/features/pets/models/pet-form.model";
 
-export type PetSexDto = "MALE" | "FEMALE" | "UNKNOWN";
-
-export type PetReproductiveStatusDto = "NEUTERED" | "INTACT" | "UNKNOWN";
-
-export type PetTemperamentDto =
-	| "DOCILE"
-	| "NERVOUS"
-	| "AGGRESSIVE"
-	| "NEEDS_MUZZLE";
-
-export type PetStatusDto =
-	| "ACTIVE"
-	| "INACTIVE"
-	| "LOST"
-	| "TRANSFERRED"
-	| "DECEASED";
-
-export type PetDocumentTypeDto =
-	| "PEDIGREE"
-	| "MICROCHIP_CERT"
-	| "HEALTH_CERT"
-	| "OWNERSHIP_DOC"
-	| "OTHER";
-
-export interface PetDocumentMock {
-	documentId: number;
-	documentType: PetDocumentTypeDto;
-	title: string;
-	fileName: string;
-	fileSizeLabel: string;
-	fileUrl: string;
-	uploadedAt: string;
-}
-
-export interface PetOwnerSummaryMock {
-	ownerId: number;
-	ownerCode: string;
-	ownerType: OwnerTypeDto;
-	prefix: OwnerPrefixDto;
-	firstName: string;
-	lastName: string | null;
-	phoneNumber: string;
-	lineId: string | null;
-	email: string | null;
-	defaultAddress: OwnerSummaryAddressDto | null;
-	consents: {
-		appointment: boolean;
-		media: boolean;
-	};
-}
+export type PetSexDto = PetSex;
+export type PetReproductiveStatusDto = ReproductiveStatus;
+export type PetTemperamentDto = TemperamentAlert;
+export type PetStatusDto = PetStatus;
+export type PetOwnerSummaryMock = PetOwnerSnapshot;
 
 export interface PetGeneralInfoMock {
 	petId: number;
@@ -65,7 +24,8 @@ export interface PetGeneralInfoMock {
 		code: string;
 		name: string;
 		nameTh: string;
-		group: "CANINE" | "FELINE" | "EXOTIC";
+		group: SpeciesGroup;
+		isCustom?: boolean;
 	};
 	breed: {
 		breedId: number | null;
@@ -82,14 +42,26 @@ export interface PetGeneralInfoMock {
 	microchipNumber: string | null;
 	temperament: PetTemperamentDto;
 	status: PetStatusDto;
-	photoUrl: string | null;
-	documents: readonly PetDocumentMock[];
 	owner: PetOwnerSummaryMock;
 	createdAt: string;
 	updatedAt: string;
 }
 
-const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
+export interface UpdatePetMockInput {
+	petName: string;
+	species: PetGeneralInfoMock["species"];
+	breed: PetGeneralInfoMock["breed"];
+	sex: PetSexDto;
+	reproductiveStatus: PetReproductiveStatusDto;
+	dateOfBirth: string | null;
+	birthDateIsEstimated: boolean;
+	color: string | null;
+	microchipNumber: string | null;
+	temperament: PetTemperamentDto;
+	owner?: PetOwnerSummaryMock | null;
+}
+
+const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 	"1": {
 		petId: 1,
 		petCode: "PET-202611-KA0001",
@@ -110,34 +82,12 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		reproductiveStatus: "NEUTERED",
 		dateOfBirth: "2023-05-14",
 		birthDateIsEstimated: false,
-		color: "สามสี (ดำ-น้ำตาล-ขาว) มีจุดขาวที่ปลายหางและหน้าอก",
+		color: "สามสี (ดำ-น้ำตาล-ขาว) จุดขาวปลายหาง",
 		initialWeightKg: 10.8,
 		currentWeightKg: 11.4,
 		microchipNumber: "900115000482910",
 		temperament: "NERVOUS",
 		status: "ACTIVE",
-		photoUrl:
-			"https://plus.unsplash.com/premium_photo-1723709014135-117b062f130c",
-		documents: [
-			{
-				documentId: 1001,
-				documentType: "MICROCHIP_CERT",
-				title: "ใบรับรองการฝังไมโครชิปมาตรฐาน ISO",
-				fileName: "microchip_cert_mocha_900115000482910.pdf",
-				fileSizeLabel: "420 KB",
-				fileUrl: "/mock/documents/microchip_cert_mocha.pdf",
-				uploadedAt: "2025-11-20T19:15:00+07:00",
-			},
-			{
-				documentId: 1002,
-				documentType: "PEDIGREE",
-				title: "ใบพันธุ์ประวัติสมาคมพัฒนาพันธุ์สุนัข",
-				fileName: "pedigree_beagle_mocha.jpg",
-				fileSizeLabel: "1.8 MB",
-				fileUrl: "/mock/documents/pedigree_mocha.jpg",
-				uploadedAt: "2025-11-20T19:18:00+07:00",
-			},
-		],
 		owner: {
 			ownerId: 1,
 			ownerCode: "OWN-202611-ZW0001",
@@ -155,10 +105,6 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 				district: "วัฒนา",
 				province: "กรุงเทพมหานคร",
 				postalCode: "10110",
-			},
-			consents: {
-				appointment: false,
-				media: false,
 			},
 		},
 		createdAt: "2025-11-20T19:12:00+07:00",
@@ -190,8 +136,6 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		microchipNumber: null,
 		temperament: "DOCILE",
 		status: "ACTIVE",
-		photoUrl: "https://images.unsplash.com/photo-1609284568429-b73c7ea66d71",
-		documents: [],
 		owner: {
 			ownerId: 2,
 			ownerCode: "OWN-202611-PL0002",
@@ -209,10 +153,6 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 				district: "หนองแขม",
 				province: "กรุงเทพมหานคร",
 				postalCode: "10160",
-			},
-			consents: {
-				appointment: false,
-				media: false,
 			},
 		},
 		createdAt: "2026-11-30T10:05:00+07:00",
@@ -238,34 +178,12 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		reproductiveStatus: "INTACT",
 		dateOfBirth: "2021-08-22",
 		birthDateIsEstimated: false,
-		color: "สีทองครีม (Golden Cream) มีแผลเป็นจางๆ เหนือคิ้วซ้าย",
+		color: "สีทองครีม (Golden Cream) แผลเป็นเหนือคิ้วซ้าย",
 		initialWeightKg: 29.6,
 		currentWeightKg: 29.6,
 		microchipNumber: "900118000912345",
 		temperament: "DOCILE",
 		status: "DECEASED",
-		photoUrl:
-			"https://plus.unsplash.com/premium_photo-1661951641996-3685492b78ed",
-		documents: [
-			{
-				documentId: 3001,
-				documentType: "MICROCHIP_CERT",
-				title: "ใบรับรองหมายเลขไมโครชิป",
-				fileName: "lucky_microchip_certificate.pdf",
-				fileSizeLabel: "380 KB",
-				fileUrl: "/mock/documents/lucky_microchip.pdf",
-				uploadedAt: "2025-09-14T11:30:00+07:00",
-			},
-			{
-				documentId: 3002,
-				documentType: "HEALTH_CERT",
-				title: "เอกสารสรุปประวัติส่งต่อจากโรงพยาบาลสัตว์ทองหล่อ",
-				fileName: "referral_summary_thonglor_lucky.pdf",
-				fileSizeLabel: "2.1 MB",
-				fileUrl: "/mock/documents/referral_lucky.pdf",
-				uploadedAt: "2025-09-14T11:32:00+07:00",
-			},
-		],
 		owner: {
 			ownerId: 3,
 			ownerCode: "OWN-202611-RT0003",
@@ -283,10 +201,6 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 				district: "หลักสี่",
 				province: "กรุงเทพมหานคร",
 				postalCode: "10210",
-			},
-			consents: {
-				appointment: true,
-				media: false,
 			},
 		},
 		createdAt: "2025-09-14T11:15:00+07:00",
@@ -312,24 +226,12 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		reproductiveStatus: "NEUTERED",
 		dateOfBirth: "2024-10-12",
 		birthDateIsEstimated: false,
-		color: "ขาวล้วน (Pure White) หูตกยาว ปลายจมูกชมพู",
+		color: "ขาวล้วน (Pure White) หูตกยาว จมูกชมพู",
 		initialWeightKg: 1.65,
 		currentWeightKg: 1.65,
 		microchipNumber: null,
 		temperament: "DOCILE",
 		status: "ACTIVE",
-		photoUrl: null,
-		documents: [
-			{
-				documentId: 4001,
-				documentType: "OWNERSHIP_DOC",
-				title: "บันทึกการรับเข้าดูแลจากโครงการอุปการะสัตว์",
-				fileName: "adoption_custody_puifai.pdf",
-				fileSizeLabel: "615 KB",
-				fileUrl: "/mock/documents/adoption_puifai.pdf",
-				uploadedAt: "2026-11-18T14:00:00+07:00",
-			},
-		],
 		owner: {
 			ownerId: 5,
 			ownerCode: "OWN-202611-KY0005",
@@ -341,10 +243,6 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 			lineId: null,
 			email: null,
 			defaultAddress: null,
-			consents: {
-				appointment: true,
-				media: true,
-			},
 		},
 		createdAt: "2026-11-18T13:45:00+07:00",
 		updatedAt: "2026-11-18T14:00:00+07:00",
@@ -375,18 +273,6 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		microchipNumber: "900115000774123",
 		temperament: "NEEDS_MUZZLE",
 		status: "LOST",
-		photoUrl: "https://images.unsplash.com/photo-1629624467541-f73ef8f12df2",
-		documents: [
-			{
-				documentId: 5001,
-				documentType: "MICROCHIP_CERT",
-				title: "เอกสารยืนยันรหัสไมโครชิป (ใช้ยืนยันเมื่อพบสัตว์สูญหาย)",
-				fileName: "microchip_chathai_900115000774123.pdf",
-				fileSizeLabel: "510 KB",
-				fileUrl: "/mock/documents/microchip_chathai.pdf",
-				uploadedAt: "2026-11-21T10:15:00+07:00",
-			},
-		],
 		owner: {
 			ownerId: 4,
 			ownerCode: "OWN-202611-VN0004",
@@ -398,10 +284,6 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 			lineId: "c.line",
 			email: "qatest004@example.com",
 			defaultAddress: null,
-			consents: {
-				appointment: false,
-				media: false,
-			},
 		},
 		createdAt: "2026-11-21T10:00:00+07:00",
 		updatedAt: "2026-11-29T18:30:00+07:00",
@@ -410,11 +292,65 @@ const MOCK_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 
 export function usePetGeneralInfoMock() {
 	const { petId } = useParams({ from: "/_private/pets/$petId" });
-	const pet =
-		MOCK_GENERAL_INFO_BY_PET_ID[petId] ?? MOCK_GENERAL_INFO_BY_PET_ID["1"];
+	const [petsById, setPetsById] = useState<Record<string, PetGeneralInfoMock>>(
+		() => INITIAL_GENERAL_INFO_BY_PET_ID,
+	);
+
+	const resolvedPetKey = petId in petsById ? petId : "1";
+	const pet = petsById[resolvedPetKey];
+
+	const updatePetMock = useCallback(
+		(input: UpdatePetMockInput) => {
+			const updatedAt = new Date().toISOString();
+			setPetsById((prev) => {
+				const target = prev[resolvedPetKey];
+				if (!target) return prev;
+				return {
+					...prev,
+					[resolvedPetKey]: {
+						...target,
+						petName: input.petName,
+						species: input.species,
+						breed: input.breed,
+						sex: input.sex,
+						reproductiveStatus: input.reproductiveStatus,
+						dateOfBirth: input.dateOfBirth,
+						birthDateIsEstimated: input.birthDateIsEstimated,
+						color: input.color,
+						microchipNumber: input.microchipNumber,
+						temperament: input.temperament,
+						owner: input.owner ?? target.owner,
+						updatedAt,
+					},
+				};
+			});
+		},
+		[resolvedPetKey],
+	);
+
+	const updatePetStatusMock = useCallback(
+		(nextStatus: PetStatusDto) => {
+			const updatedAt = new Date().toISOString();
+			setPetsById((prev) => {
+				const target = prev[resolvedPetKey];
+				if (!target) return prev;
+				return {
+					...prev,
+					[resolvedPetKey]: {
+						...target,
+						status: nextStatus,
+						updatedAt,
+					},
+				};
+			});
+		},
+		[resolvedPetKey],
+	);
 
 	return {
 		petId,
 		pet,
+		updatePetMock,
+		updatePetStatusMock,
 	};
 }

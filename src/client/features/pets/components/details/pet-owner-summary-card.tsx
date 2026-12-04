@@ -7,16 +7,10 @@ import {
 	MapPin,
 	MessageCircle,
 	PhoneCall,
-	ShieldCheck,
 	UserRound,
-	X,
 } from "lucide-react";
 import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
-import {
-	GhostBadge,
-	InfoBadge,
-	SuccessBadge,
-} from "#/client/shared/components/app-badge";
+import { GhostBadge, InfoBadge } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
 	AppCardAction,
@@ -228,55 +222,6 @@ export function PetOwnerSummaryCard() {
 										<span className="text-muted-foreground">ไม่ได้ระบุที่อยู่หลัก</span>
 									)}
 								</p>
-							</ItemContent>
-						</Item>
-					</ItemGroup>
-				</section>
-
-				<Separator />
-
-				<section className="flex flex-col gap-4">
-					<div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-						<ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-						<span>สิทธิ์ PDPA สำหรับการดูแลสัตว์</span>
-					</div>
-
-					<ItemGroup className="gap-2">
-						<Item variant="outline" size="xs" className="gap-2 px-4 py-2">
-							<ItemContent className="flex flex-row items-center justify-between gap-2">
-								<ItemDescription className="text-foreground">
-									แจ้งเตือนนัดหมายและวัคซีน
-								</ItemDescription>
-								{owner.consents.appointment ? (
-									<SuccessBadge>
-										<Check aria-hidden="true" />
-										<span>ยินยอม</span>
-									</SuccessBadge>
-								) : (
-									<GhostBadge>
-										<X aria-hidden="true" />
-										<span>ไม่ยินยอม</span>
-									</GhostBadge>
-								)}
-							</ItemContent>
-						</Item>
-
-						<Item variant="outline" size="xs" className="gap-2 px-4 py-2">
-							<ItemContent className="flex flex-row items-center justify-between gap-2">
-								<ItemDescription className="text-foreground">
-									ถ่ายภาพและสื่อประชาสัมพันธ์
-								</ItemDescription>
-								{owner.consents.media ? (
-									<SuccessBadge>
-										<Check aria-hidden="true" />
-										<span>ยินยอม</span>
-									</SuccessBadge>
-								) : (
-									<GhostBadge>
-										<X aria-hidden="true" />
-										<span>ไม่ยินยอม</span>
-									</GhostBadge>
-								)}
 							</ItemContent>
 						</Item>
 					</ItemGroup>

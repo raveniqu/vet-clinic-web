@@ -20,12 +20,6 @@ import {
 	AppDashboardTitle,
 } from "#/client/shared/components/app-dashboard";
 import { AppButtonLink } from "#/client/shared/components/app-link";
-import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
-import {
-	Avatar,
-	AvatarFallback,
-	AvatarImage,
-} from "#/client/shared/shadcn/components/ui/avatar";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { PetHeaderActions } from "./pet-header-actions";
 
@@ -52,51 +46,35 @@ export function PetDetailsHeader() {
 			<AppDashboardHeader>
 				<AppDashboardTitle
 					asChild
-					className="line-clamp-none flex min-w-0 items-center gap-4"
+					className="line-clamp-none flex min-w-0 flex-wrap items-center gap-2"
 				>
-					<Avatar className="size-12 shrink-0 sm:size-14">
-						{pet.photoUrl ? (
-							<AvatarImage
-								src={pet.photoUrl}
-								alt={`ภาพถ่ายของ ${pet.petName}`}
-							/>
-						) : null}
-						<AvatarFallback>
-							<AppSpeciesIcon
-								code={pet.species.code}
-								className="size-6 stroke-1"
-							/>
-						</AvatarFallback>
-					</Avatar>
-					<div className="flex min-w-0 flex-wrap items-center gap-2">
-						<h1 className="truncate">{pet.petName}</h1>
-						<GhostBadge className="font-mono tabular-nums">
-							{pet.petCode}
-						</GhostBadge>
-						{pet.status === "DECEASED" || pet.status === "LOST" ? (
-							<NegativeBadge>{statusShortLabel}</NegativeBadge>
-						) : pet.status === "TRANSFERRED" ? (
-							<WarningBadge>{statusShortLabel}</WarningBadge>
-						) : pet.status === "INACTIVE" ? (
-							<GhostBadge>{statusShortLabel}</GhostBadge>
-						) : null}
-						{pet.temperament === "NERVOUS" ? (
-							<WarningBadge>
-								<TriangleAlert aria-hidden="true" />
-								<span>{temperamentLabel}</span>
-							</WarningBadge>
-						) : pet.temperament === "AGGRESSIVE" ? (
-							<NegativeBadge>
-								<ShieldAlert aria-hidden="true" />
-								<span>{temperamentLabel}</span>
-							</NegativeBadge>
-						) : pet.temperament === "NEEDS_MUZZLE" ? (
-							<NegativeBadge>
-								<OctagonAlert aria-hidden="true" />
-								<span>{temperamentLabel}</span>
-							</NegativeBadge>
-						) : null}
-					</div>
+					<h1 className="truncate">{pet.petName}</h1>
+					<GhostBadge className="font-mono tabular-nums">
+						{pet.petCode}
+					</GhostBadge>
+					{pet.status === "DECEASED" || pet.status === "LOST" ? (
+						<NegativeBadge>{statusShortLabel}</NegativeBadge>
+					) : pet.status === "TRANSFERRED" ? (
+						<WarningBadge>{statusShortLabel}</WarningBadge>
+					) : pet.status === "INACTIVE" ? (
+						<GhostBadge>{statusShortLabel}</GhostBadge>
+					) : null}
+					{pet.temperament === "NERVOUS" ? (
+						<WarningBadge>
+							<TriangleAlert aria-hidden="true" />
+							<span>{temperamentLabel}</span>
+						</WarningBadge>
+					) : pet.temperament === "AGGRESSIVE" ? (
+						<NegativeBadge>
+							<ShieldAlert aria-hidden="true" />
+							<span>{temperamentLabel}</span>
+						</NegativeBadge>
+					) : pet.temperament === "NEEDS_MUZZLE" ? (
+						<NegativeBadge>
+							<OctagonAlert aria-hidden="true" />
+							<span>{temperamentLabel}</span>
+						</NegativeBadge>
+					) : null}
 				</AppDashboardTitle>
 				<AppDashboardDescription className="flex flex-wrap items-center">
 					<span>{pet.species.nameTh}</span>
