@@ -35,11 +35,14 @@ export function getPastDaysBangkokStartIsoDateTime(
 	return `${y}-${m}-${d}T00:00:00+07:00`;
 }
 
+export const OWNER_CODE_MAX_LENGTH = 30;
+export const OWNER_CODE_PATTERN = /^OWN-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
+
 export const ownerCodeSchema = z
 	.string()
 	.trim()
-	.max(30)
-	.regex(/^OWN-[0-9]{8}-[0-9]{4}$/);
+	.max(OWNER_CODE_MAX_LENGTH)
+	.regex(OWNER_CODE_PATTERN);
 export type OwnerCodeDto = z.infer<typeof ownerCodeSchema>;
 
 export const ownerTypeSchema = z.enum(["INDIVIDUAL", "JURISTIC"]);
