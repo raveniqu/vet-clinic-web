@@ -9,6 +9,7 @@ import {
 	getNextPrimaryAction,
 	getPriorityLabel,
 	getQueueStatusLabel,
+	getQueueTransitionActionLabel,
 	getSecondaryTransitions,
 } from "#/client/features/queue/models/queue.helpers";
 import type { QueueStatus } from "#/client/features/queue/models/queue.model";
@@ -46,7 +47,7 @@ export function useQueueCard() {
 		() =>
 			getSecondaryTransitions(entry.queueStatus).map((status) => ({
 				status,
-				label: getQueueStatusLabel(status),
+				label: getQueueTransitionActionLabel(status, entry.queueStatus),
 				isDestructive: status === "CANCELLED",
 			})),
 		[entry.queueStatus],
@@ -141,13 +142,15 @@ export function useQueueCard() {
 	}, [entry.queueEntryId, openDetailSheet]);
 
 	const handleOpenEncounterMock = useCallback(() => {
+		const encLabel = entry.linkedEncounter
+			? ` (${entry.linkedEncounter.encounterNumber})`
+			: "";
 		toast.add({
-			title: `ส่งต่อ ${entry.queueNumber} · ${entry.petName} เข้าห้องตรวจ OPD`,
-			description:
-				"โมดูลเวชระเบียน (Domain 03 /encounters) กำลังอยู่ระหว่างพัฒนา — ขณะนี้จำลองสถานะคิวกำลังตรวจเรียบร้อย",
+			title: `ส่งต่อ ${entry.queueNumber} · ${entry.petName}${encLabel} เข้าห้องตรวจ OPD`,
+			description: "หน้าบันทึกการตรวจรักษา OPD กำลังอยู่ระหว่างพัฒนา",
 			type: "info",
 		});
-	}, [entry.petName, entry.queueNumber]);
+	}, [entry.linkedEncounter, entry.petName, entry.queueNumber]);
 
 	const handleDragStart = useCallback(
 		(event: DragEvent<HTMLDivElement>) => {

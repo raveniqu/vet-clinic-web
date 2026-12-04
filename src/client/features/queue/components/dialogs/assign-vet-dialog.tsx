@@ -43,7 +43,7 @@ export function AssignVetDialog() {
 						<DialogTitle>เลือกสัตวแพทย์ก่อนส่งเข้าห้องตรวจ</DialogTitle>
 						<DialogDescription>
 							รายการคิว {targetEntryLabel} ยังไม่ได้ระบุสัตวแพทย์ผู้รับผิดชอบ
-							กรุณาเลือกหมอก่อนเริ่มตรวจใน Domain 03
+							กรุณาเลือกสัตวแพทย์ก่อนส่งเข้าห้องตรวจ
 						</DialogDescription>
 					</DialogHeader>
 

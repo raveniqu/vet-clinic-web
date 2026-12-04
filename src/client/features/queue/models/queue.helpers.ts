@@ -1,9 +1,14 @@
 import type {
+	AppointmentServiceSnapshot,
 	AppointmentType,
 	BookingChannel,
 	BookingStatus,
 	ConfirmationStatus,
+	EncounterStatus,
+	PetReproductiveStatus,
+	PetSex,
 	PetSpeciesGroup,
+	PetTemperament,
 	QueueEntryItem,
 	QueueEntryType,
 	QueueLaneId,
@@ -21,6 +26,12 @@ const THAI_TIME_FORMATTER = new Intl.DateTimeFormat("th-TH", {
 	hour: "2-digit",
 	minute: "2-digit",
 	hour12: false,
+});
+
+const THAI_DATE_FORMATTER = new Intl.DateTimeFormat("th-TH", {
+	day: "numeric",
+	month: "short",
+	year: "numeric",
 });
 
 export function sortQueueEntries(
@@ -296,4 +307,172 @@ export function getSecondaryTransitions(
 		case "CANCELLED":
 			return ["WAITING"];
 	}
+}
+
+export function getQueueTransitionActionLabel(
+	targetStatus: QueueStatus,
+	currentStatus?: QueueStatus,
+): string {
+	switch (targetStatus) {
+		case "CALLED":
+			if (
+				currentStatus === "ON_HOLD" ||
+				currentStatus === "SKIPPED" ||
+				currentStatus === "IN_SERVICE"
+			) {
+				return "เรียกคิวซ้ำ";
+			}
+			return "เรียกคิว";
+		case "IN_SERVICE":
+			if (currentStatus === "COMPLETED") {
+				return "นำกลับเข้าห้องตรวจอีกครั้ง";
+			}
+			if (currentStatus === "WAITING") {
+				return "ส่งเข้าตรวจทันที";
+			}
+			return "ส่งเข้าตรวจ (เปิด OPD)";
+		case "ON_HOLD":
+			if (currentStatus === "IN_SERVICE") {
+				return "พักคิวชั่วคราว (รอผลตรวจ)";
+			}
+			return "พักคิวชั่วคราว";
+		case "SKIPPED":
+			return "ข้ามคิว (ไม่ขานรับ)";
+		case "WAITING":
+			if (currentStatus === "CANCELLED") {
+				return "กู้คืนกลับเข้าคิวรอ";
+			}
+			if (currentStatus === "CALLED") {
+				return "ย้อนกลับรอเรียก";
+			}
+			return "กลับเข้าคิวรอ";
+		case "COMPLETED":
+			return "เสร็จสิ้นคิว";
+		case "CANCELLED":
+			return "ยกเลิกคิว";
+	}
+}
+
+export function getTemperamentMeta(temperament: PetTemperament): {
+	label: string;
+	tone: "ghost" | "warning" | "negative";
+	requiresCaution: boolean;
+} {
+	switch (temperament) {
+		case "DOCILE":
+			return {
+				label: "เชื่อง / จับบังคับปกติ",
+				tone: "ghost",
+				requiresCaution: false,
+			};
+		case "NERVOUS":
+			return {
+				label: "ตื่นกลัว / ระมัดระวัง",
+				tone: "warning",
+				requiresCaution: true,
+			};
+		case "AGGRESSIVE":
+			return { label: "ดุ / ระวังกัด", tone: "negative", requiresCaution: true };
+		case "NEEDS_MUZZLE":
+			return {
+				label: "ต้องใส่ตะกร้อครอบปาก",
+				tone: "negative",
+				requiresCaution: true,
+			};
+	}
+}
+
+export function getPetSexLabel(sex: PetSex): string {
+	switch (sex) {
+		case "MALE":
+			return "เพศผู้";
+		case "FEMALE":
+			return "เพศเมีย";
+		case "UNKNOWN":
+			return "ไม่ระบุเพศ";
+	}
+}
+
+export function getReproductiveStatusLabel(
+	status: PetReproductiveStatus,
+): string {
+	switch (status) {
+		case "NEUTERED":
+			return "ทำหมันแล้ว";
+		case "INTACT":
+			return "ยังไม่ทำหมัน";
+		case "UNKNOWN":
+			return "ไม่ระบุ";
+	}
+}
+
+export function getEncounterStatusMeta(status: EncounterStatus): {
+	label: string;
+	tone: "info" | "warning" | "success" | "negative";
+} {
+	switch (status) {
+		case "IN_PROGRESS":
+			return { label: "กำลังตรวจรักษา", tone: "info" };
+		case "WAITING_RESULTS":
+			return { label: "รอผลแล็บ / วินิจฉัย", tone: "warning" };
+		case "READY_FOR_DISCHARGE":
+			return { label: "พร้อมสรุปส่งกลับบ้าน", tone: "info" };
+		case "CLOSED":
+			return { label: "ปิดเคสทางคลินิกแล้ว", tone: "success" };
+		case "CANCELLED":
+			return { label: "ยกเลิกเวชระเบียน", tone: "negative" };
+	}
+}
+
+export function getArrivalVarianceMeta(
+	scheduledStartAt: string,
+	arrivedAt: string,
+): {
+	label: string;
+	tone: "info" | "success" | "warning";
+} {
+	const startMs = new Date(scheduledStartAt).getTime();
+	const arrivedMs = new Date(arrivedAt).getTime();
+	if (Number.isNaN(startMs) || Number.isNaN(arrivedMs)) {
+		return { label: "มาถึงแล้ว", tone: "info" };
+	}
+	const diffMinutes = Math.round((arrivedMs - startMs) / 60_000);
+	if (diffMinutes <= -5) {
+		return {
+			label: `มาก่อนนัด ${Math.abs(diffMinutes)} นาที`,
+			tone: "info",
+		};
+	}
+	if (diffMinutes > 10) {
+		return {
+			label: `มาช้ากว่านัด ${diffMinutes} นาที`,
+			tone: "warning",
+		};
+	}
+	return { label: "มาตรงเวลานัด", tone: "success" };
+}
+
+export function getAppointmentServicesTotalMinutes(
+	services: readonly AppointmentServiceSnapshot[],
+): number {
+	return services.reduce((sum, item) => sum + item.durationMinutes, 0);
+}
+
+export function formatThaiDateOnlyLabel(dateString: string): string {
+	const parsed = new Date(`${dateString}T00:00:00+07:00`);
+	if (Number.isNaN(parsed.getTime())) return dateString;
+	return THAI_DATE_FORMATTER.format(parsed);
+}
+
+export function formatThaiDateTimeLabel(isoDateTime: string | null): string {
+	if (!isoDateTime) return "—";
+	const parsed = new Date(isoDateTime);
+	if (Number.isNaN(parsed.getTime())) return "—";
+	return `${THAI_DATE_FORMATTER.format(parsed)} · ${THAI_TIME_FORMATTER.format(parsed)} น.`;
+}
+
+export function generateMockEncounterNumber(sequenceNumber: number): string {
+	const letters = ["OP", "CL", "VT", "RX", "DX"];
+	const code = letters[sequenceNumber % letters.length] ?? "OP";
+	return `ENC-202612-${code}${String(sequenceNumber + 10).padStart(4, "0")}`;
 }

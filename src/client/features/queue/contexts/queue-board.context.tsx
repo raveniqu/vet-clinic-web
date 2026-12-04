@@ -17,13 +17,16 @@ import {
 } from "#/client/features/queue/hooks/use-queue-data.mock";
 import {
 	formatQueueNumber,
+	generateMockEncounterNumber,
 	getQueueStatusLabel,
 	getSpeciesDefaultLabel,
 	sortQueueEntries,
 } from "#/client/features/queue/models/queue.helpers";
 import type {
+	QueueClinicalSafetySummary,
 	QueueEntryItem,
 	QueueLaneId,
+	QueueLinkedEncounter,
 	QueuePriorityLevel,
 	QueueQuickFilterKey,
 	QueueStatus,
@@ -31,7 +34,17 @@ import type {
 	TodayAppointmentItem,
 	WalkInFormInput,
 } from "#/client/features/queue/models/queue.model";
+
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
+
+const DEFAULT_STAFF_ACTOR = "พรทิพย์ (พนักงานต้อนรับ)";
+const DEFAULT_UNASSESSED_SAFETY: QueueClinicalSafetySummary = {
+	allergyAssessmentStatus: "UNASSESSED",
+	allergies: [],
+	conditionAssessmentStatus: "UNASSESSED",
+	chronicConditions: [],
+	criticalAlerts: [],
+};
 
 interface QueueWorkspaceState {
 	queueEntries: QueueEntryItem[];
@@ -253,6 +266,44 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 
 			const updatedEntries = snapshot.queueEntries.map((item) => {
 				if (item.queueEntryId !== queueEntryId) return item;
+				const nextServiceStartedAt =
+					targetStatus === "IN_SERVICE"
+						? (item.serviceStartedAt ?? actionTime)
+						: targetStatus === "WAITING"
+							? null
+							: item.serviceStartedAt;
+
+				let nextEncounter: QueueLinkedEncounter | null = item.linkedEncounter;
+				if (targetStatus === "IN_SERVICE") {
+					nextEncounter = item.linkedEncounter
+						? {
+								...item.linkedEncounter,
+								encounterStatus: "IN_PROGRESS",
+								closedAt: null,
+							}
+						: {
+								encounterNumber: generateMockEncounterNumber(
+									item.sequenceNumber,
+								),
+								encounterStatus: "IN_PROGRESS",
+								startedAt: nextServiceStartedAt ?? actionTime,
+								closedAt: null,
+							};
+				} else if (targetStatus === "ON_HOLD" && item.linkedEncounter) {
+					nextEncounter = {
+						...item.linkedEncounter,
+						encounterStatus: "WAITING_RESULTS",
+					};
+				} else if (targetStatus === "COMPLETED" && item.linkedEncounter) {
+					nextEncounter = {
+						...item.linkedEncounter,
+						encounterStatus: "CLOSED",
+						closedAt: actionTime,
+					};
+				} else if (targetStatus === "WAITING") {
+					nextEncounter = null;
+				}
+
 				return {
 					...item,
 					veterinarianId: nextVetId,
@@ -264,18 +315,18 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 								? null
 								: (item.calledAt ??
 									(targetStatus === "IN_SERVICE" ? actionTime : null)),
-					serviceStartedAt:
-						targetStatus === "IN_SERVICE"
-							? (item.serviceStartedAt ?? actionTime)
-							: targetStatus === "WAITING"
-								? null
-								: item.serviceStartedAt,
+					serviceStartedAt: nextServiceStartedAt,
 					completedAt:
 						targetStatus === "COMPLETED"
 							? actionTime
 							: targetStatus === "IN_SERVICE"
 								? null
 								: item.completedAt,
+					cancellationReason:
+						targetStatus === "WAITING" ? null : item.cancellationReason,
+					linkedEncounter: nextEncounter,
+					updatedAt: actionTime,
+					updatedByName: DEFAULT_STAFF_ACTOR,
 				};
 			});
 
@@ -396,15 +447,14 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 					return;
 				}
 
-				const cancelNote = `ยกเลิกคิว: ${cleanReason}`;
 				const updatedEntries = snapshot.queueEntries.map((item) =>
 					item.queueEntryId === targetEntry.queueEntryId
 						? {
 								...item,
 								queueStatus: "CANCELLED" as const,
-								notes: item.notes
-									? `${item.notes} | ${cancelNote}`
-									: cancelNote,
+								cancellationReason: cleanReason,
+								updatedAt: actionTime,
+								updatedByName: DEFAULT_STAFF_ACTOR,
 							}
 						: item,
 				);
@@ -495,6 +545,9 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			const queueNumber = formatQueueNumber(seq);
 			const arrivalTime = advanceIsoByOneMinute(snapshot.simulatedNowIso);
 			const newQueueId = 100 + seq;
+			const matchedPet = MOCK_QUEUE_PET_CHOICES.find(
+				(pet) => pet.petId === appointment.petId,
+			);
 
 			const newEntry: QueueEntryItem = {
 				queueEntryId: newQueueId,
@@ -505,7 +558,18 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				appointmentId: appointment.appointmentId,
 				appointmentNumber: appointment.appointmentNumber,
 				appointmentType: appointment.appointmentType,
+				appointmentDetails: {
+					appointmentId: appointment.appointmentId,
+					appointmentNumber: appointment.appointmentNumber,
+					appointmentType: appointment.appointmentType,
+					scheduledStartAt: appointment.scheduledStartAt,
+					scheduledEndAt: appointment.scheduledEndAt,
+					bookingChannel: appointment.bookingChannel,
+					internalNotes: appointment.internalNotes,
+					services: appointment.services,
+				},
 				ownerId: appointment.ownerId,
+				ownerCode: appointment.ownerCode,
 				ownerName: appointment.ownerName,
 				ownerContact: appointment.ownerContact,
 				petId: appointment.petId,
@@ -514,6 +578,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				speciesName: appointment.speciesName,
 				speciesGroup: appointment.speciesGroup,
 				breedName: appointment.breedName,
+				petDemographics: matchedPet?.demographics ?? null,
+				clinicalSafety: matchedPet?.clinicalSafety ?? DEFAULT_UNASSESSED_SAFETY,
 				veterinarianId: appointment.veterinarianId,
 				priorityLevel: "NORMAL",
 				visitReason: appointment.appointmentReason,
@@ -523,6 +589,12 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				serviceStartedAt: null,
 				completedAt: null,
 				notes: appointment.internalNotes,
+				cancellationReason: null,
+				linkedEncounter: null,
+				createdAt: arrivalTime,
+				createdByName: DEFAULT_STAFF_ACTOR,
+				updatedAt: arrivalTime,
+				updatedByName: null,
 			};
 
 			setWorkspace({
@@ -592,7 +664,9 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 						appointmentId: null,
 						appointmentNumber: null,
 						appointmentType: null,
+						appointmentDetails: null,
 						ownerId: selectedPet.ownerId,
+						ownerCode: selectedPet.ownerCode,
 						ownerName: selectedPet.ownerName,
 						ownerContact: selectedPet.ownerContact,
 						petId: selectedPet.petId,
@@ -601,6 +675,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 						speciesName: selectedPet.speciesName,
 						speciesGroup: selectedPet.speciesGroup,
 						breedName: selectedPet.breedName,
+						petDemographics: selectedPet.demographics,
+						clinicalSafety: selectedPet.clinicalSafety,
 						veterinarianId: input.veterinarianId,
 						priorityLevel: input.priorityLevel,
 						visitReason: input.visitReason.trim(),
@@ -610,6 +686,12 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 						serviceStartedAt: null,
 						completedAt: null,
 						notes: input.notes.trim() || null,
+						cancellationReason: null,
+						linkedEncounter: null,
+						createdAt: arrivalTime,
+						createdByName: DEFAULT_STAFF_ACTOR,
+						updatedAt: arrivalTime,
+						updatedByName: null,
 					}
 				: {
 						queueEntryId: newQueueId,
@@ -620,7 +702,9 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 						appointmentId: null,
 						appointmentNumber: null,
 						appointmentType: null,
+						appointmentDetails: null,
 						ownerId: 900 + seq,
+						ownerCode: null,
 						ownerName: input.quickOwnerName.trim(),
 						ownerContact: input.quickOwnerContact.trim() || "—",
 						petId: null,
@@ -631,6 +715,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 							getSpeciesDefaultLabel(input.quickSpeciesGroup),
 						speciesGroup: input.quickSpeciesGroup,
 						breedName: input.quickBreedName.trim() || "ไม่ระบุสายพันธุ์",
+						petDemographics: null,
+						clinicalSafety: DEFAULT_UNASSESSED_SAFETY,
 						veterinarianId: input.veterinarianId,
 						priorityLevel: input.priorityLevel,
 						visitReason: input.visitReason.trim(),
@@ -640,6 +726,12 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 						serviceStartedAt: null,
 						completedAt: null,
 						notes: input.notes.trim() || null,
+						cancellationReason: null,
+						linkedEncounter: null,
+						createdAt: arrivalTime,
+						createdByName: DEFAULT_STAFF_ACTOR,
+						updatedAt: arrivalTime,
+						updatedByName: null,
 					};
 
 			setWorkspace({
@@ -668,9 +760,11 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				(item) => item.queueEntryId === queueEntryId,
 			);
 			if (!target) return;
+			const actionTime = advanceIsoByOneMinute(snapshot.simulatedNowIso);
 
 			setWorkspace({
 				...snapshot,
+				simulatedNowIso: actionTime,
 				queueEntries: snapshot.queueEntries.map((item) =>
 					item.queueEntryId === queueEntryId
 						? {
@@ -679,6 +773,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 								veterinarianId: patch.veterinarianId,
 								visitReason: patch.visitReason.trim(),
 								notes: patch.notes.trim() || null,
+								updatedAt: actionTime,
+								updatedByName: DEFAULT_STAFF_ACTOR,
 							}
 						: item,
 				),

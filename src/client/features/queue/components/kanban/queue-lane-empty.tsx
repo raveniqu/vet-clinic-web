@@ -109,7 +109,7 @@ export function QueueLaneEmpty() {
 					</EmptyMedia>
 					<EmptyTitle className="text-sm">ยังไม่มีเคสในห้องตรวจ</EmptyTitle>
 					<EmptyDescription className="text-xs leading-relaxed">
-						ส่งคิวที่กำลังเรียกเข้าสู่ห้องตรวจเพื่อเปิดเวชระเบียนใน Domain 03
+						ส่งคิวที่กำลังเรียกเข้าสู่ห้องตรวจเพื่อเริ่มบันทึกการรักษา
 					</EmptyDescription>
 				</EmptyHeader>
 			</Empty>

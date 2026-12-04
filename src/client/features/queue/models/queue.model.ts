@@ -40,6 +40,75 @@ export type ConfirmationStatus =
 	| "DECLINED"
 	| "NO_RESPONSE";
 
+export type PetTemperament =
+	| "DOCILE"
+	| "NERVOUS"
+	| "AGGRESSIVE"
+	| "NEEDS_MUZZLE";
+
+export type PetSex = "MALE" | "FEMALE" | "UNKNOWN";
+
+export type PetReproductiveStatus = "NEUTERED" | "INTACT" | "UNKNOWN";
+
+export type AllergyAssessmentStatus =
+	| "HAS_ALLERGIES"
+	| "NO_KNOWN_ALLERGIES"
+	| "UNASSESSED";
+
+export type ConditionAssessmentStatus =
+	| "HAS_CONDITIONS"
+	| "NO_KNOWN_CONDITIONS"
+	| "UNASSESSED";
+
+export type EncounterStatus =
+	| "IN_PROGRESS"
+	| "WAITING_RESULTS"
+	| "READY_FOR_DISCHARGE"
+	| "CLOSED"
+	| "CANCELLED";
+
+export interface AppointmentServiceSnapshot {
+	serviceCatalogId: number;
+	serviceCodeSnapshot: string;
+	serviceNameSnapshot: string;
+	durationMinutes: number;
+}
+
+export interface QueuePetDemographics {
+	sex: PetSex;
+	reproductiveStatus: PetReproductiveStatus;
+	ageLabel: string;
+	color: string | null;
+	temperament: PetTemperament;
+	microchipNumber: string | null;
+}
+
+export interface QueueClinicalSafetySummary {
+	allergyAssessmentStatus: AllergyAssessmentStatus;
+	allergies: readonly string[];
+	conditionAssessmentStatus: ConditionAssessmentStatus;
+	chronicConditions: readonly string[];
+	criticalAlerts: readonly string[];
+}
+
+export interface QueueAppointmentContext {
+	appointmentId: number;
+	appointmentNumber: string;
+	appointmentType: AppointmentType;
+	scheduledStartAt: string;
+	scheduledEndAt: string;
+	bookingChannel: BookingChannel;
+	internalNotes: string | null;
+	services: readonly AppointmentServiceSnapshot[];
+}
+
+export interface QueueLinkedEncounter {
+	encounterNumber: string;
+	encounterStatus: EncounterStatus;
+	startedAt: string;
+	closedAt: string | null;
+}
+
 export type PetSpeciesGroup =
 	| "CANINE"
 	| "FELINE"
@@ -81,8 +150,11 @@ export interface MockQueuePetChoice {
 	speciesGroup: PetSpeciesGroup;
 	breedName: string;
 	ownerId: number;
+	ownerCode: string;
 	ownerName: string;
 	ownerContact: string;
+	demographics: QueuePetDemographics;
+	clinicalSafety: QueueClinicalSafetySummary;
 }
 
 export interface QueueEntryItem {
@@ -94,7 +166,9 @@ export interface QueueEntryItem {
 	appointmentId: number | null;
 	appointmentNumber: string | null;
 	appointmentType: AppointmentType | null;
+	appointmentDetails: QueueAppointmentContext | null;
 	ownerId: number;
+	ownerCode: string | null;
 	ownerName: string;
 	ownerContact: string;
 	petId: number | null;
@@ -103,6 +177,8 @@ export interface QueueEntryItem {
 	speciesName: string;
 	speciesGroup: PetSpeciesGroup;
 	breedName: string;
+	petDemographics: QueuePetDemographics | null;
+	clinicalSafety: QueueClinicalSafetySummary;
 	veterinarianId: number | null;
 	priorityLevel: QueuePriorityLevel;
 	visitReason: string;
@@ -112,6 +188,12 @@ export interface QueueEntryItem {
 	serviceStartedAt: string | null;
 	completedAt: string | null;
 	notes: string | null;
+	cancellationReason: string | null;
+	linkedEncounter: QueueLinkedEncounter | null;
+	createdAt: string;
+	createdByName: string;
+	updatedAt: string;
+	updatedByName: string | null;
 }
 
 export interface TodayAppointmentItem {
@@ -121,6 +203,7 @@ export interface TodayAppointmentItem {
 	scheduledStartAt: string;
 	scheduledEndAt: string;
 	ownerId: number;
+	ownerCode: string;
 	ownerName: string;
 	ownerContact: string;
 	petId: number;
@@ -136,6 +219,7 @@ export interface TodayAppointmentItem {
 	confirmationStatus: ConfirmationStatus;
 	noShowNotes: string | null;
 	internalNotes: string | null;
+	services: readonly AppointmentServiceSnapshot[];
 	linkedQueueEntryId: number | null;
 }
 

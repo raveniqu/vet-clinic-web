@@ -1,221 +1,155 @@
-import type { FormEvent } from "react";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { useQueueBoardContext } from "#/client/features/queue/contexts/queue-board.context";
-import { MOCK_QUEUE_VETS } from "#/client/features/queue/hooks/use-queue-data.mock";
+import { useNavigate } from "@tanstack/react-router";
+import { useCallback, useMemo } from "react";
+import { useQueueDetailContext } from "#/client/features/queue/contexts/queue-detail.context";
 import {
-	formatElapsedDuration,
-	formatThaiTimeLabel,
-	getAppointmentTypeLabel,
 	getEntryTypeLabel,
 	getNextPrimaryAction,
-	getPriorityLabel,
-	getQueueStatusLabel,
+	getQueueTransitionActionLabel,
 	getSecondaryTransitions,
 } from "#/client/features/queue/models/queue.helpers";
-import type {
-	QueuePriorityLevel,
-	QueueStatus,
-} from "#/client/features/queue/models/queue.model";
-import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
+import type { QueueStatus } from "#/client/features/queue/models/queue.model";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
 
 export function useQueueDetailSheet() {
 	const {
-		detailQueueEntry,
-		simulatedNowIso,
-		closeDetailSheet,
-		updateQueueEntryDetails,
-		requestStatusTransition,
-		requestCancelQueue,
-	} = useQueueBoardContext();
-
-	const [prevEntryId, setPrevEntryId] = useState<number | null>(null);
-	const [priorityLevel, setPriorityLevel] =
-		useState<QueuePriorityLevel>("NORMAL");
-	const [veterinarianId, setVeterinarianId] = useState<string>("UNASSIGNED");
-	const [visitReason, setVisitReason] = useState("");
-	const [notes, setNotes] = useState("");
-	const [reasonError, setReasonError] = useState<string | null>(null);
-	const reasonTextareaRef = useRef<HTMLTextAreaElement>(null);
-
-	const currentEntryId = detailQueueEntry?.queueEntryId ?? null;
-	if (prevEntryId !== currentEntryId) {
-		setPrevEntryId(currentEntryId);
-		if (detailQueueEntry) {
-			setPriorityLevel(detailQueueEntry.priorityLevel);
-			setVeterinarianId(
-				detailQueueEntry.veterinarianId === null
-					? "UNASSIGNED"
-					: String(detailQueueEntry.veterinarianId),
-			);
-			setVisitReason(detailQueueEntry.visitReason);
-			setNotes(detailQueueEntry.notes ?? "");
-			setReasonError(null);
-		}
-	}
-
-	const vetSelectItems = useMemo(
-		() => [
-			{ value: "UNASSIGNED", label: "ยังไม่ระบุหมอ" },
-			...MOCK_QUEUE_VETS.map((vet) => ({
-				value: String(vet.veterinarianId),
-				label: vet.fullName,
-			})),
-		],
-		[],
-	);
-
-	const primaryAction = useMemo(
-		() =>
-			detailQueueEntry
-				? getNextPrimaryAction(detailQueueEntry.queueStatus)
-				: null,
-		[detailQueueEntry],
-	);
-
-	const secondaryTransitions = useMemo(
-		() =>
-			detailQueueEntry
-				? getSecondaryTransitions(detailQueueEntry.queueStatus).map(
-						(status) => ({
-							status,
-							label: getQueueStatusLabel(status),
-							isDestructive: status === "CANCELLED",
-						}),
-					)
-				: [],
-		[detailQueueEntry],
-	);
-
-	const handlePriorityChange = useCallback((values: string[]) => {
-		const next = values[0];
-		if (next === "NORMAL" || next === "URGENT" || next === "EMERGENCY") {
-			setPriorityLevel(next);
-		}
-	}, []);
+		entry,
+		mode,
+		isTerminalStatus,
+		pendingDiscardAction,
+		requestCloseSheet,
+		confirmDiscardChanges,
+		cancelDiscardDialog,
+	} = useQueueDetailContext();
 
 	const handleOpenChange = useCallback(
 		(open: boolean) => {
 			if (!open) {
-				closeDetailSheet();
+				requestCloseSheet();
 			}
 		},
-		[closeDetailSheet],
+		[requestCloseSheet],
 	);
 
-	const handleSaveDetails = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
-			event.preventDefault();
-			if (!detailQueueEntry) return;
-			if (visitReason.trim().length === 0) {
-				setReasonError("กรุณาระบุอาการหรือเหตุผลที่มาคลินิก");
-				reasonTextareaRef.current?.focus();
-				return;
-			}
+	const discardDialogTitle =
+		pendingDiscardAction === "CLOSE_SHEET"
+			? "ละทิ้งการแก้ไขและปิดหน้าต่าง?"
+			: "ละทิ้งการแก้ไขที่ยังไม่บันทึก?";
 
-			updateQueueEntryDetails(detailQueueEntry.queueEntryId, {
-				priorityLevel,
-				veterinarianId:
-					veterinarianId === "UNASSIGNED" ? null : Number(veterinarianId),
-				visitReason,
-				notes,
-			});
-			closeDetailSheet();
-		},
-		[
-			closeDetailSheet,
-			detailQueueEntry,
-			notes,
-			priorityLevel,
-			updateQueueEntryDetails,
-			veterinarianId,
-			visitReason,
-		],
-	);
-
-	const handleTriggerTransition = useCallback(
-		(targetStatus: QueueStatus) => {
-			if (!detailQueueEntry) return;
-			if (targetStatus === "CANCELLED") {
-				requestCancelQueue(detailQueueEntry.queueEntryId);
-				return;
-			}
-			requestStatusTransition(detailQueueEntry.queueEntryId, targetStatus);
-		},
-		[detailQueueEntry, requestCancelQueue, requestStatusTransition],
-	);
-
-	const handleOpenEncounterMock = useCallback(() => {
-		if (!detailQueueEntry) return;
-		toast.add({
-			title: `พร้อมเปิดเวชระเบียน OPD สำหรับ ${detailQueueEntry.queueNumber}`,
-			description: `${detailQueueEntry.petName} — หน้าห้องตรวจ OPD (/encounters) กำลังอยู่ระหว่างพัฒนา`,
-			type: "info",
-		});
-	}, [detailQueueEntry]);
-
-	const entryPresentation = useMemo(() => {
-		if (!detailQueueEntry) return null;
-		return {
-			queueEntryId: detailQueueEntry.queueEntryId,
-			queueNumber: detailQueueEntry.queueNumber,
-			queueStatus: detailQueueEntry.queueStatus,
-			statusLabel: getQueueStatusLabel(detailQueueEntry.queueStatus),
-			priorityLevel: detailQueueEntry.priorityLevel,
-			priorityLabel: getPriorityLabel(detailQueueEntry.priorityLevel),
-			entryType: detailQueueEntry.entryType,
-			entryTypeLabel: getEntryTypeLabel(detailQueueEntry.entryType),
-			appointmentNumber: detailQueueEntry.appointmentNumber,
-			appointmentTypeLabel: detailQueueEntry.appointmentType
-				? getAppointmentTypeLabel(detailQueueEntry.appointmentType)
-				: null,
-			petId: detailQueueEntry.petId,
-			petCode: detailQueueEntry.petCode,
-			petName: detailQueueEntry.petName,
-			speciesName: detailQueueEntry.speciesName,
-			speciesGroup: detailQueueEntry.speciesGroup,
-			breedName: detailQueueEntry.breedName,
-			ownerName: detailQueueEntry.ownerName,
-			formattedPhone: formatPhoneNumber(detailQueueEntry.ownerContact),
-			arrivedAt: detailQueueEntry.arrivedAt,
-			arrivedLabel: formatThaiTimeLabel(detailQueueEntry.arrivedAt),
-			calledAt: detailQueueEntry.calledAt,
-			calledLabel: formatThaiTimeLabel(detailQueueEntry.calledAt),
-			serviceStartedAt: detailQueueEntry.serviceStartedAt,
-			serviceStartedLabel: formatThaiTimeLabel(
-				detailQueueEntry.serviceStartedAt,
-			),
-			completedAt: detailQueueEntry.completedAt,
-			completedLabel: formatThaiTimeLabel(detailQueueEntry.completedAt),
-			waitElapsedLabel: formatElapsedDuration(
-				detailQueueEntry.arrivedAt,
-				detailQueueEntry.serviceStartedAt ?? simulatedNowIso,
-			),
-		};
-	}, [detailQueueEntry, simulatedNowIso]);
+	const discardDialogDescription =
+		"คุณมีการปรับแก้ไขข้อมูลคิวนี้ค้างไว้ หากดำเนินการต่อ ข้อมูลที่แก้ไขไว้จะไม่ถูกบันทึก";
 
 	return {
-		isOpen: detailQueueEntry !== null,
+		isOpen: entry !== null,
+		hasEntry: entry !== null,
+		isEditMode: mode === "EDIT" && !isTerminalStatus,
 		handleOpenChange,
-		entry: entryPresentation,
-		priorityLevel,
-		handlePriorityChange,
-		veterinarianId,
-		setVeterinarianId,
-		vetSelectItems,
-		visitReason,
-		setVisitReason: (val: string) => {
-			setVisitReason(val);
-			setReasonError(null);
+		isDiscardDialogOpen: pendingDiscardAction !== null,
+		discardDialogTitle,
+		discardDialogDescription,
+		handleDiscardDialogOpenChange: (open: boolean) => {
+			if (!open) cancelDiscardDialog();
 		},
-		reasonError,
-		reasonTextareaRef,
-		notes,
-		setNotes,
-		primaryAction,
+		confirmDiscardChanges,
+	};
+}
+
+export function useQueueDetailFooter() {
+	const navigate = useNavigate();
+	const {
+		entry,
+		mode,
+		isTerminalStatus,
+		isDirty,
+		enterEditMode,
+		requestCloseSheet,
+		requestExitEditMode,
+		triggerStatusTransition,
+	} = useQueueDetailContext();
+
+	const primaryTransition = useMemo(() => {
+		if (!entry) return null;
+		const next = getNextPrimaryAction(entry.queueStatus);
+		if (!next) return null;
+		return {
+			targetStatus: next.targetStatus,
+			label: getQueueTransitionActionLabel(
+				next.targetStatus,
+				entry.queueStatus,
+			),
+		};
+	}, [entry]);
+
+	const secondaryTransitions = useMemo(() => {
+		if (!entry) return [];
+		return getSecondaryTransitions(entry.queueStatus).map((status) => ({
+			status,
+			label: getQueueTransitionActionLabel(status, entry.queueStatus),
+			isDestructive: status === "CANCELLED",
+		}));
+	}, [entry]);
+
+	const handlePrimaryTransition = useCallback(() => {
+		if (!primaryTransition) return;
+		triggerStatusTransition(primaryTransition.targetStatus);
+	}, [primaryTransition, triggerStatusTransition]);
+
+	const handleSelectTransition = useCallback(
+		(targetStatus: QueueStatus) => {
+			triggerStatusTransition(targetStatus);
+		},
+		[triggerStatusTransition],
+	);
+
+	const handleCopyQueueNumber = useCallback(async () => {
+		if (!entry) return;
+		try {
+			await navigator.clipboard.writeText(entry.queueNumber);
+			toast.add({
+				title: "คัดลอกรหัสคิวแล้ว",
+				description: entry.queueNumber,
+				type: "success",
+			});
+		} catch {
+			toast.add({
+				title: "ไม่สามารถคัดลอกได้อัตโนมัติ",
+				description: `รหัสคิว: ${entry.queueNumber}`,
+				type: "warning",
+			});
+		}
+	}, [entry]);
+
+	const handleOpenPetProfile = useCallback(() => {
+		if (!entry || entry.petId === null) return;
+		void navigate({
+			to: "/pets/$petId",
+			params: { petId: String(entry.petId) },
+		});
+	}, [entry, navigate]);
+
+	const hasKnownPetProfile = entry?.petId !== null;
+	const hasOverflowMenuItems =
+		entry !== null &&
+		(hasKnownPetProfile ||
+			secondaryTransitions.length > 0 ||
+			!isTerminalStatus);
+
+	return {
+		isEditMode: mode === "EDIT" && !isTerminalStatus,
+		canEdit: !isTerminalStatus && mode === "VIEW",
+		isDirty,
+		queueNumber: entry?.queueNumber ?? "",
+		entryTypeLabel: entry ? getEntryTypeLabel(entry.entryType) : "",
+		petName: entry?.petName ?? "",
+		hasKnownPetProfile,
+		hasOverflowMenuItems,
+		primaryTransition,
 		secondaryTransitions,
-		handleSaveDetails,
-		handleTriggerTransition,
-		handleOpenEncounterMock,
+		enterEditMode,
+		handlePrimaryTransition,
+		handleSelectTransition,
+		handleCopyQueueNumber,
+		handleOpenPetProfile,
+		handleCloseSheet: requestCloseSheet,
+		handleCancelEdit: requestExitEditMode,
 	};
 }
