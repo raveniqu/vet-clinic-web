@@ -3,7 +3,7 @@ import { z } from "zod";
 const apiOwnerCodeSchema = z
 	.string()
 	.max(30)
-	.regex(/^OWN-[0-9]{8}-[0-9]{4}$/);
+	.regex(/^OWN-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/);
 
 const apiIndividualPrefixSchema = z.enum(["MR", "MRS", "MS"]);
 const apiJuristicPrefixSchema = z.enum(["COMMERCIAL", "NON_PROFIT", "OTHER"]);
