@@ -1,8 +1,9 @@
-import { CalendarCheck, Search, X } from "lucide-react";
+import { CalendarCheck, ExternalLink, Search, X } from "lucide-react";
 import { TodayAppointmentRowProvider } from "#/client/features/queue/contexts/today-appointment-row.context";
 import { useTodayAppointmentsSheet } from "#/client/features/queue/hooks/use-today-appointments-sheet";
 import {
 	AppCard,
+	AppCardAction,
 	AppCardContent,
 	AppCardDescription,
 	AppCardHeader,
@@ -12,6 +13,7 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
+import { AppButtonLink } from "#/client/shared/components/app-link";
 import { AppSheetContent } from "#/client/shared/components/app-sheet";
 import {
 	AppTabsList,
@@ -66,6 +68,17 @@ export function TodayAppointmentsSheet() {
 							<AppCardDescription className="text-sm leading-relaxed whitespace-normal">
 								กด "เช็คอินเข้าคิว" เพื่อออกบัตรคิวเข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
 							</AppCardDescription>
+							<AppCardAction>
+								<AppButtonLink
+									to="/appointments"
+									search={{ view: "calendar", calendarMode: "day" }}
+									variant="outline"
+									size="sm"
+								>
+									<ExternalLink data-icon="inline-start" aria-hidden="true" />
+									<span>ตารางนัดเต็ม</span>
+								</AppButtonLink>
+							</AppCardAction>
 						</AppCardHeader>
 						<AppCardContent className="gap-4 rounded-4xl shadow-sm inset-shadow-xs">
 							<AppInputGroup className="w-full">

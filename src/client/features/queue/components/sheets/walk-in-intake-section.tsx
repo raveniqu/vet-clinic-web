@@ -74,7 +74,7 @@ export function WalkInIntakeSection() {
 			<AppFieldLegend className="flex w-full items-center justify-between gap-2">
 				<span className="inline-flex items-center gap-2">
 					<ClipboardList aria-hidden="true" />
-					<span>2. อาการและความเร่งด่วน</span>
+					<span>อาการและความเร่งด่วน</span>
 				</span>
 				{isCard2Unlocked ? (
 					<InfoBadge>คิวถัดไป {nextQueueNumber}</InfoBadge>

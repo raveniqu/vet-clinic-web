@@ -6,7 +6,10 @@ import { useUpdateOwnerMutation } from "#/client/caches/owners/mutates/update-ow
 import { getOwnerByIdQuery } from "#/client/caches/owners/queries/get-owner-by-id.query";
 import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 import { useWizardForm } from "#/client/shared/hooks/use-wizard-form";
-import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
+import type {
+	OwnerDetailsResponse,
+	OwnerWritePayload,
+} from "#/shared/schemas/owners.schema";
 import type { OwnerFormValues } from "../models/owner-form.model";
 import {
 	applyOwnerFormFieldSideEffects,
@@ -23,6 +26,9 @@ import { ownersRouteSearchSchema } from "../models/owners-route-search.model";
 
 export interface UseOwnerFormOptions {
 	onCreated?: (owner: OwnerDetailsResponse) => void;
+	onCreateSubmit?: (
+		payload: OwnerWritePayload,
+	) => Promise<OwnerDetailsResponse>;
 }
 
 export function useOwnerForm(options?: UseOwnerFormOptions) {
@@ -72,6 +78,8 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 	>(null);
 	const onCreatedRef = useRef(options?.onCreated);
 	onCreatedRef.current = options?.onCreated;
+	const onCreateSubmitRef = useRef(options?.onCreateSubmit);
+	onCreateSubmitRef.current = options?.onCreateSubmit;
 	const hydratedKeyRef = useRef<string | null>(null);
 
 	const handleControlledOpenChange = useCallback(
@@ -238,7 +246,9 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 				return;
 			}
 
-			const createdOwner = await registerMutation.mutateAsync(payload);
+			const createdOwner = onCreateSubmitRef.current
+				? await onCreateSubmitRef.current(payload)
+				: await registerMutation.mutateAsync(payload);
 			setIsOpen(false);
 			resetForm();
 			onCreatedRef.current?.(createdOwner);

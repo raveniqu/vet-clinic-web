@@ -208,6 +208,7 @@ interface QueueBoardContextValue {
 	requestCancelQueue: (queueEntryId: number) => void;
 	requestMarkNoShow: (appointmentId: number) => void;
 	checkInAppointment: (appointmentId: number) => void;
+	registerMockOwner: (ownerDraft: NewQueueOwnerDraft) => QueueOwnerRecord;
 	registerMockOwnerAndPet: (
 		ownerDraft: NewQueueOwnerDraft,
 		petDraft: NewQueuePetDraft,
@@ -878,6 +879,27 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 		[],
 	);
 
+	const registerMockOwner = useCallback((ownerDraft: NewQueueOwnerDraft) => {
+		const snapshot = workspaceRef.current;
+		const createdOwnerId = snapshot.nextOwnerId;
+		const owner = buildPersistedOwnerRecord(ownerDraft, createdOwnerId);
+		const nextWorkspace: QueueWorkspaceState = {
+			...snapshot,
+			owners: [owner, ...snapshot.owners],
+			nextOwnerId: createdOwnerId + 1,
+		};
+		workspaceRef.current = nextWorkspace;
+		setWorkspace(nextWorkspace);
+
+		toast.add({
+			title: `ลงทะเบียนเจ้าของ ${owner.displayName} สำเร็จ`,
+			description: owner.ownerCode,
+			type: "success",
+		});
+
+		return owner;
+	}, []);
+
 	const registerMockPetForOwner = useCallback(
 		(ownerId: number, petDraft: NewQueuePetDraft) => {
 			const snapshot = workspaceRef.current;
@@ -1106,6 +1128,7 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			requestCancelQueue,
 			requestMarkNoShow,
 			checkInAppointment,
+			registerMockOwner,
 			registerMockOwnerAndPet,
 			registerMockPetForOwner,
 			createWalkInQueue,
@@ -1147,6 +1170,7 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			requestCancelQueue,
 			requestMarkNoShow,
 			checkInAppointment,
+			registerMockOwner,
 			registerMockOwnerAndPet,
 			registerMockPetForOwner,
 			createWalkInQueue,

@@ -2,7 +2,11 @@ import { useLocation, useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWizardForm } from "#/client/shared/hooks/use-wizard-form";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
-import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
+import type {
+	OwnerDetailsResponse,
+	OwnerListItem,
+} from "#/shared/schemas/owners.schema";
+import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 import type {
 	PetBreedOption,
 	PetEditableRecord,
@@ -31,9 +35,27 @@ export interface PetUpdatedPayload {
 	resolvedBreed: PetBreedOption | null;
 }
 
+export interface PetCreatedPayload {
+	petId: number;
+	petCode: string;
+	values: PetFormValues;
+	selectedOwnerSummary: SelectedOwnerSummary | null;
+	selectedOwnerDetail: PetOwnerSnapshot | null;
+	resolvedSpecies: PetSpeciesOption | null;
+	resolvedBreed: PetBreedOption | null;
+}
+
+export interface PetCreateOpenOptions {
+	initialOwnerSummary?: SelectedOwnerSummary;
+	initialOwnerDetail?: PetOwnerSnapshot;
+}
+
 export interface UsePetFormOptions {
 	editablePet?: PetEditableRecord | null;
 	onPetUpdated?: (payload: PetUpdatedPayload) => void;
+	onPetCreated?: (payload: PetCreatedPayload) => void;
+	availableOwners?: readonly OwnerListItem[];
+	onRequestCreateOwner?: () => void;
 }
 
 export function usePetForm(options?: UsePetFormOptions) {
@@ -76,6 +98,11 @@ export function usePetForm(options?: UsePetFormOptions) {
 		: localOpen;
 
 	const editablePet = options?.editablePet ?? null;
+	const onPetCreatedRef = useRef(options?.onPetCreated);
+	onPetCreatedRef.current = options?.onPetCreated;
+	const onRequestCreateOwnerRef = useRef(options?.onRequestCreateOwner);
+	onRequestCreateOwnerRef.current = options?.onRequestCreateOwner;
+	const mockPetSequenceRef = useRef(500);
 	const formRef = useRef<HTMLFormElement | null>(null);
 	const submitHandlerRef = useRef<
 		((values: PetFormValues) => Promise<void>) | null
@@ -167,35 +194,43 @@ export function usePetForm(options?: UsePetFormOptions) {
 		resetWizardState(INITIAL_PET_FORM_VALUES);
 	}, [resetWizardState]);
 
-	const openCreate = useCallback(() => {
-		hydratedKeyRef.current = "create";
-		setSelectedOwnerSummary(null);
-		setSelectedOwnerDetail(null);
-		resetWizardState(INITIAL_PET_FORM_VALUES);
-
-		if (isPetsListRoute) {
-			void navigate({
-				to: "/pets",
-				search: (prev) => {
-					const parsed = petsRouteSearchSchema.safeParse(prev);
-					const current = parsed.success
-						? parsed.data
-						: petsRouteSearchSchema.parse({});
-					return {
-						...current,
-						openAddNewForm: true,
-						editPetId: undefined,
-					};
-				},
-				replace: true,
+	const openCreate = useCallback(
+		(createOptions?: PetCreateOpenOptions) => {
+			hydratedKeyRef.current = "create";
+			const prefilledSummary = createOptions?.initialOwnerSummary ?? null;
+			const prefilledDetail = createOptions?.initialOwnerDetail ?? null;
+			setSelectedOwnerSummary(prefilledSummary);
+			setSelectedOwnerDetail(prefilledDetail);
+			resetWizardState({
+				...INITIAL_PET_FORM_VALUES,
+				ownerId: prefilledSummary?.ownerId ?? null,
 			});
-			return;
-		}
 
-		setLocalMode("create");
-		setLocalEditPetId(null);
-		setLocalOpen(true);
-	}, [isPetsListRoute, navigate, resetWizardState]);
+			if (isPetsListRoute) {
+				void navigate({
+					to: "/pets",
+					search: (prev) => {
+						const parsed = petsRouteSearchSchema.safeParse(prev);
+						const current = parsed.success
+							? parsed.data
+							: petsRouteSearchSchema.parse({});
+						return {
+							...current,
+							openAddNewForm: true,
+							editPetId: undefined,
+						};
+					},
+					replace: true,
+				});
+				return;
+			}
+
+			setLocalMode("create");
+			setLocalEditPetId(null);
+			setLocalOpen(true);
+		},
+		[isPetsListRoute, navigate, resetWizardState],
+	);
 
 	const openEdit = useCallback(
 		(petId: number) => {
@@ -308,8 +343,32 @@ export function usePetForm(options?: UsePetFormOptions) {
 			return;
 		}
 
+		const allSpecies = [...INITIAL_SPECIES_SEEDS, ...customSpecies];
+		const allBreeds = [...INITIAL_BREED_SEEDS, ...customBreeds];
+		const resolvedSpecies =
+			allSpecies.find((item) => item.id === values.speciesId) ?? null;
+		const resolvedBreed =
+			values.breedId !== null
+				? (allBreeds.find((item) => item.id === values.breedId) ?? null)
+				: null;
+
+		mockPetSequenceRef.current += 1;
+		const seq = mockPetSequenceRef.current;
+		const monthToken = getTodayBangkokIsoDate().replaceAll("-", "").slice(0, 6);
+		const createdPetCode = `PET-${monthToken}-NP${String(seq).padStart(4, "0")}`;
+
+		onPetCreatedRef.current?.({
+			petId: seq,
+			petCode: createdPetCode,
+			values,
+			selectedOwnerSummary,
+			selectedOwnerDetail,
+			resolvedSpecies,
+			resolvedBreed,
+		});
+
 		toast.add({
-			description: `จำลองการลงทะเบียนสัตว์เลี้ยง "${values.petName.trim()}" สำเร็จ (รอเชื่อมต่อ Pets API)`,
+			description: `ลงทะเบียนสัตว์เลี้ยง "${values.petName.trim()}" (${createdPetCode}) สำเร็จ`,
 			type: "success",
 		});
 		setIsOpen(false);
@@ -349,6 +408,14 @@ export function usePetForm(options?: UsePetFormOptions) {
 	const isLoadingPet = false;
 	const isLoadPetError = false;
 
+	const requestCreateOwner = useCallback(() => {
+		if (onRequestCreateOwnerRef.current) {
+			onRequestCreateOwnerRef.current();
+			return;
+		}
+		setIsNewOwnerModalOpen(true);
+	}, []);
+
 	return useMemo(
 		() => ({
 			form,
@@ -366,12 +433,14 @@ export function usePetForm(options?: UsePetFormOptions) {
 			isSubmitting: wizard.isSubmitting,
 			selectedOwnerSummary,
 			selectedOwnerDetail,
+			availableOwners: options?.availableOwners,
 			customSpecies,
 			customBreeds,
 			isNewOwnerModalOpen,
 			setSelectedOwnerSummary,
 			setSelectedOwnerDetail,
 			setIsNewOwnerModalOpen,
+			requestCreateOwner,
 			registerCustomSpecies,
 			registerCustomBreed,
 			openCreate,
@@ -400,9 +469,11 @@ export function usePetForm(options?: UsePetFormOptions) {
 			wizard.isSubmitting,
 			selectedOwnerSummary,
 			selectedOwnerDetail,
+			options?.availableOwners,
 			customSpecies,
 			customBreeds,
 			isNewOwnerModalOpen,
+			requestCreateOwner,
 			registerCustomSpecies,
 			registerCustomBreed,
 			openCreate,

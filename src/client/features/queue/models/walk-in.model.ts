@@ -16,12 +16,8 @@ import type {
 	PetStatus,
 	PetTemperament,
 	QueueClinicalSafetySummary,
-	QueueEntryItem,
-	QueueOwnerRecord,
-	QueuePetRecord,
 	QueuePriorityLevel,
 	RegistrationCompleteness,
-	TodayAppointmentItem,
 } from "./queue.model";
 
 export type WalkInClientModalMode = "NEW_CLIENT" | "ADD_PET_FOR_OWNER";
@@ -30,56 +26,12 @@ export type WalkInClientModalStep = 1 | 2;
 
 export type WalkInDiscardTarget = "CLOSE_SHEET" | "CLOSE_CLIENT_MODAL" | null;
 
-export type WalkInPetAvailability =
-	| "AVAILABLE"
-	| "HAS_APPOINTMENT"
-	| "IN_QUEUE"
-	| "UNAVAILABLE";
-
 export type WalkInCard2LockReason =
 	| "NO_PET"
 	| "HAS_APPOINTMENT"
 	| "IN_QUEUE"
 	| "UNAVAILABLE"
 	| null;
-
-export interface WalkInPetSearchResultItem {
-	pet: QueuePetRecord;
-	owner: QueueOwnerRecord;
-	availability: WalkInPetAvailability;
-	badgeLabel: string | null;
-	badgeTone: "warning" | "info" | "negative" | "ghost" | null;
-	activeQueue: QueueEntryItem | null;
-	pendingAppointment: TodayAppointmentItem | null;
-	temperamentCautionLabel: string | null;
-	isDisabledInCombobox: boolean;
-}
-
-export interface WalkInOwnerSearchResultItem {
-	owner: QueueOwnerRecord;
-	petCount: number;
-	petNamesPreview: string;
-}
-
-export type WalkInLookupOption =
-	| {
-			kind: "PET";
-			key: string;
-			label: string;
-			petResult: WalkInPetSearchResultItem;
-	  }
-	| {
-			kind: "ADD_PET_FOR_OWNER";
-			key: string;
-			label: string;
-			ownerResult: WalkInOwnerSearchResultItem;
-	  };
-
-export type WalkInLookupGroup = {
-	value: string;
-	label: string;
-	items: readonly WalkInLookupOption[];
-};
 
 export interface WalkInRegistrationValues {
 	ownerType: OwnerTypeDto;

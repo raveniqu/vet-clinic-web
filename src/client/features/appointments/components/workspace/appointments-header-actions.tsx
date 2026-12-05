@@ -1,0 +1,48 @@
+import { BellRing, CalendarPlus, ClockAlert, RotateCcw } from "lucide-react";
+import { useAppointmentsHeader } from "#/client/features/appointments/hooks/use-appointments-header";
+import { Badge } from "#/client/shared/shadcn/components/ui/badge";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
+
+export function AppointmentsHeaderActions() {
+	const {
+		recallBadgeCount,
+		handleOpenRecall,
+		handleOpenExceptions,
+		handleOpenCreateBooking,
+		handleResetMockData,
+	} = useAppointmentsHeader();
+
+	return (
+		<div className="flex flex-wrap items-center gap-2">
+			<Button
+				type="button"
+				variant="ghost"
+				size="sm"
+				onClick={handleResetMockData}
+			>
+				<RotateCcw data-icon="inline-start" aria-hidden="true" />
+				<span>รีเซ็ตข้อมูลทดลอง</span>
+			</Button>
+
+			<Button type="button" variant="outline" onClick={handleOpenRecall}>
+				<BellRing data-icon="inline-start" aria-hidden="true" />
+				<span>คิวติดตามนัดซ้ำ & วัคซีน</span>
+				{recallBadgeCount > 0 ? (
+					<Badge variant="secondary" className="tabular-nums">
+						{recallBadgeCount}
+					</Badge>
+				) : null}
+			</Button>
+
+			<Button type="button" variant="outline" onClick={handleOpenExceptions}>
+				<ClockAlert data-icon="inline-start" aria-hidden="true" />
+				<span>บล็อกเวลาสัตวแพทย์</span>
+			</Button>
+
+			<Button type="button" onClick={handleOpenCreateBooking}>
+				<CalendarPlus data-icon="inline-start" aria-hidden="true" />
+				<span>สร้างนัดหมาย</span>
+			</Button>
+		</div>
+	);
+}

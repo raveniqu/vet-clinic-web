@@ -1,4 +1,4 @@
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, ExternalLink } from "lucide-react";
 import { useQueueDetailAppointmentSection } from "#/client/features/queue/hooks/use-queue-detail-sections";
 import {
 	InfoBadge,
@@ -9,6 +9,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
+import { AppButtonLink } from "#/client/shared/components/app-link";
 import {
 	Item,
 	ItemContent,
@@ -27,10 +28,28 @@ export function QueueDetailAppointmentSection() {
 
 	return (
 		<AppFieldSet className="gap-4">
-			<AppFieldLegend>
-				<CalendarCheck aria-hidden="true" />
-				<span>ข้อมูลนัดหมายและบริการที่จอง</span>
-			</AppFieldLegend>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<AppFieldLegend>
+					<CalendarCheck aria-hidden="true" />
+					<span>ข้อมูลนัดหมายและบริการที่จอง</span>
+				</AppFieldLegend>
+
+				{appointment.appointmentId ? (
+					<AppButtonLink
+						to="/appointments"
+						search={{
+							appointmentId: appointment.appointmentId,
+							date: appointment.appointmentDate,
+							view: "calendar",
+						}}
+						variant="outline"
+						size="sm"
+					>
+						<ExternalLink data-icon="inline-start" aria-hidden="true" />
+						<span>ดูในตารางนัดหมาย</span>
+					</AppButtonLink>
+				) : null}
+			</div>
 
 			<dl className="grid grid-cols-1 gap-4 px-2 text-sm sm:grid-cols-3">
 				<div className="flex flex-col gap-2">
