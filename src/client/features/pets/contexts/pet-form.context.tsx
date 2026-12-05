@@ -4,8 +4,15 @@ import type {
 	WizardFormApi,
 	WizardStepNumber,
 } from "#/client/shared/hooks/use-wizard-form";
-import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
-import type { PetUpdatedPayload } from "../hooks/use-pet-form";
+import type {
+	OwnerDetailsResponse,
+	OwnerListItem,
+} from "#/shared/schemas/owners.schema";
+import type {
+	PetCreatedPayload,
+	PetCreateOpenOptions,
+	PetUpdatedPayload,
+} from "../hooks/use-pet-form";
 import { usePetForm } from "../hooks/use-pet-form";
 import type {
 	PetBreedOption,
@@ -32,15 +39,17 @@ export interface PetFormContextValue {
 	isSubmitting: boolean;
 	selectedOwnerSummary: SelectedOwnerSummary | null;
 	selectedOwnerDetail: PetOwnerSnapshot | null;
+	availableOwners?: readonly OwnerListItem[];
 	customSpecies: PetSpeciesOption[];
 	customBreeds: PetBreedOption[];
 	isNewOwnerModalOpen: boolean;
 	setSelectedOwnerSummary: (summary: SelectedOwnerSummary | null) => void;
 	setSelectedOwnerDetail: (detail: PetOwnerSnapshot | null) => void;
 	setIsNewOwnerModalOpen: (open: boolean) => void;
+	requestCreateOwner: () => void;
 	registerCustomSpecies: (species: PetSpeciesOption) => void;
 	registerCustomBreed: (breed: PetBreedOption) => void;
-	openCreate: () => void;
+	openCreate: (options?: PetCreateOpenOptions) => void;
 	openEdit: (petId: number) => void;
 	setIsOpen: (open: boolean) => void;
 	setFieldValue: <TField extends keyof PetFormValues>(
@@ -63,14 +72,26 @@ export interface PetFormProviderProps {
 	children: ReactNode;
 	editablePet?: PetEditableRecord | null;
 	onPetUpdated?: (payload: PetUpdatedPayload) => void;
+	onPetCreated?: (payload: PetCreatedPayload) => void;
+	availableOwners?: readonly OwnerListItem[];
+	onRequestCreateOwner?: () => void;
 }
 
 export function PetFormProvider({
 	children,
 	editablePet,
 	onPetUpdated,
+	onPetCreated,
+	availableOwners,
+	onRequestCreateOwner,
 }: PetFormProviderProps) {
-	const formController = usePetForm({ editablePet, onPetUpdated });
+	const formController = usePetForm({
+		editablePet,
+		onPetUpdated,
+		onPetCreated,
+		availableOwners,
+		onRequestCreateOwner,
+	});
 
 	const value = useMemo<PetFormContextValue>(
 		() => formController,

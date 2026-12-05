@@ -27,6 +27,10 @@ import {
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
 import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
+import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
@@ -39,11 +43,7 @@ import {
 	InputGroupAddon,
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
+import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	RadioGroup,
 	RadioGroupItem,
@@ -161,7 +161,7 @@ export function WalkInPetRegisterFields() {
 							<AppSelectTrigger id="walkin-new-pet-species" className="w-full">
 								<SelectValue />
 							</AppSelectTrigger>
-							<AppSelectContent>
+							<AppSelectContent className="bg-background">
 								{speciesOptions.map((item) => (
 									<SelectItem key={item.value} value={item.value}>
 										{item.label}
@@ -359,7 +359,7 @@ export function WalkInPetRegisterFields() {
 									open={isPetCalendarOpen}
 									onOpenChange={setIsPetCalendarOpen}
 								>
-									<PopoverTrigger
+									<AppPopoverTrigger
 										id="walkin-new-pet-dob"
 										render={
 											<Button
@@ -377,11 +377,8 @@ export function WalkInPetRegisterFields() {
 											aria-hidden="true"
 										/>
 										{formattedPetDobLabel || "เลือกวันเกิด"}
-									</PopoverTrigger>
-									<PopoverContent
-										className="w-auto bg-transparent p-0 backdrop-blur-md"
-										align="start"
-									>
+									</AppPopoverTrigger>
+									<AppPopoverContent className="w-auto p-0" align="start">
 										<AppCalendar
 											mode="single"
 											captionLayout="dropdown"
@@ -392,7 +389,7 @@ export function WalkInPetRegisterFields() {
 											disabled={calendarDisabledMatcher}
 											defaultMonth={defaultPetDobMonth}
 										/>
-									</PopoverContent>
+									</AppPopoverContent>
 								</Popover>
 								{errors.petDateOfBirth ? (
 									<AppFieldError>{errors.petDateOfBirth}</AppFieldError>

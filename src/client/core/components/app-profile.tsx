@@ -1,9 +1,9 @@
 import { ChevronsUpDown, LogOut, Ticket } from "lucide-react";
+import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { AppThemeSwitcher } from "#/client/shared/components/app-theme-switcher";
 import { AppUserProfile } from "#/client/shared/components/app-user-profile";
 import {
 	DropdownMenu,
-	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
@@ -14,7 +14,6 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "#/client/shared/shadcn/components/ui/sidebar";
-
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function AppProfile() {
@@ -41,10 +40,10 @@ export function AppProfile() {
 						/>
 						<ChevronsUpDown className="size-3.5! stroke-muted-foreground" />
 					</DropdownMenuTrigger>
-					<DropdownMenuContent
+					<AppDropdownMenuContent
 						align="end"
 						side={isMobile ? "top" : isSidebarOpen ? "top" : "right"}
-						className={`${isMobile ? "" : isSidebarOpen ? "max-w-64" : "w-fit max-w-64"} bg-transparent backdrop-blur-md`}
+						className={`${isMobile ? "" : isSidebarOpen ? "max-w-64" : "w-fit max-w-64"}`}
 					>
 						<DropdownMenuItem>
 							<AppUserProfile
@@ -66,7 +65,7 @@ export function AppProfile() {
 							<LogOut />
 							<span>ออกจากระบบ</span>
 						</DropdownMenuItem>
-					</DropdownMenuContent>
+					</AppDropdownMenuContent>
 				</DropdownMenu>
 			</SidebarMenuItem>
 		</SidebarMenu>

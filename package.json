@@ -13,7 +13,8 @@
 		"preview": "bunx --bun vite preview",
 		"format": "bun x biome check --write",
 		"lint": "biome lint",
-		"check": "biome check"
+		"check": "biome check",
+		"typecheck": "bunx --bun tsc --noEmit"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",

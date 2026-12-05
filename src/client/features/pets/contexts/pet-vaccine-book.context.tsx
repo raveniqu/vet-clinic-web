@@ -1,3 +1,4 @@
+import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode, RefObject } from "react";
 import {
 	createContext,
@@ -213,6 +214,7 @@ const PetVaccineBookContext = createContext<PetVaccineBookContextValue | null>(
 );
 
 export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
+	const navigate = useNavigate();
 	const { petId, petStatus, referenceDate, safetyAlerts, plans, history } =
 		usePetVaccineBookMock();
 
@@ -426,21 +428,51 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 		});
 	}, []);
 
-	const onBookVaccineAppointment = useCallback((plan: PetVaccinePlanMock) => {
-		toast.add({
-			title: "รอเชื่อมต่อระบบนัดหมาย",
-			description: `เตรียมสร้างนัดหมายสำหรับ "${plan.itemName}" (กำหนด ${formatThaiShortDate(plan.plannedDueDate)}) เมื่อระบบนัดหมายพร้อมใช้งาน`,
-			type: "info",
-		});
-	}, []);
+	const onBookVaccineAppointment = useCallback(
+		(plan: PetVaccinePlanMock) => {
+			const numericPetId = Number(petId);
+			void navigate({
+				to: "/appointments",
+				search: {
+					openCreate: true,
+					petId:
+						Number.isFinite(numericPetId) && numericPetId > 0
+							? numericPetId
+							: undefined,
+					vaccinePlanId: plan.planId,
+					date: plan.plannedDueDate,
+				},
+			});
+		},
+		[navigate, petId],
+	);
 
-	const onViewLinkedAppointment = useCallback((appointmentCode: string) => {
-		toast.add({
-			title: `นัดหมาย ${appointmentCode}`,
-			description: "ระบบแสดงรายละเอียดนัดหมาย (Domain 02) กำลังอยู่ในระหว่างพัฒนา",
-			type: "info",
-		});
-	}, []);
+	const onViewLinkedAppointment = useCallback(
+		(appointmentCode: string) => {
+			const matchedPlan = plans.find(
+				(item) => item.linkedAppointment?.appointmentCode === appointmentCode,
+			);
+			const linked = matchedPlan?.linkedAppointment;
+			if (linked) {
+				void navigate({
+					to: "/appointments",
+					search: {
+						appointmentId: linked.appointmentId,
+						date: linked.scheduledAt.slice(0, 10),
+						view: "calendar",
+					},
+				});
+				return;
+			}
+			void navigate({
+				to: "/appointments",
+				search: {
+					view: "list",
+				},
+			});
+		},
+		[navigate, plans],
+	);
 
 	const onPreviewAttachment = useCallback((fileName: string) => {
 		toast.add({

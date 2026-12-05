@@ -34,6 +34,8 @@ export function useQueueDetailAppointmentSection() {
 		);
 
 		return {
+			appointmentId: entry.appointmentId,
+			appointmentDate: details.scheduledStartAt.slice(0, 10),
 			appointmentNumber: details.appointmentNumber,
 			appointmentTypeLabel: getAppointmentTypeLabel(details.appointmentType),
 			timeRangeLabel,

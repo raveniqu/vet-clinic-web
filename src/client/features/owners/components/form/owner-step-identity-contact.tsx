@@ -25,6 +25,10 @@ import {
 } from "#/client/shared/components/app-field";
 import { AppInput } from "#/client/shared/components/app-input-group";
 import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
+import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
@@ -43,11 +47,7 @@ import {
 	FieldContent,
 	FieldGroup,
 } from "#/client/shared/shadcn/components/ui/field";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
+import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	RadioGroup,
 	RadioGroupItem,
@@ -318,14 +318,14 @@ export function OwnerStepIdentityContact() {
 								<span className="font-bold text-destructive">*</span>
 							</AppFieldLabel>
 							<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-								<PopoverTrigger
+								<AppPopoverTrigger
 									id="owner-dob"
 									render={
 										<Button
 											type="button"
 											variant="ghost"
 											className={cn(
-												"w-full justify-start border-0 bg-transparent px-3 text-left font-normal shadow-[inset_0_2px_3px_-1px_rgba(0,0,0,0.1),0_2px_3px_0_rgba(0,0,0,0.1)] dark:ring dark:ring-border",
+												"w-full justify-start border-0 px-3 text-left font-normal",
 												!values.dateOfBirth && "text-muted-foreground",
 											)}
 										/>
@@ -338,11 +338,8 @@ export function OwnerStepIdentityContact() {
 									{formattedDobLabel || (
 										<span className="text-muted-foreground">เลือกวันเกิด</span>
 									)}
-								</PopoverTrigger>
-								<PopoverContent
-									className="w-auto bg-transparent p-0 backdrop-blur-md"
-									align="start"
-								>
+								</AppPopoverTrigger>
+								<AppPopoverContent className="w-auto p-0" align="start">
 									<AppCalendar
 										mode="single"
 										captionLayout="dropdown"
@@ -352,8 +349,9 @@ export function OwnerStepIdentityContact() {
 										endMonth={calendarEndMonth}
 										disabled={calendarDisabledMatcher}
 										defaultMonth={defaultDobMonth}
+										className="p-4!"
 									/>
-								</PopoverContent>
+								</AppPopoverContent>
 							</Popover>
 							{errors.dateOfBirth ? (
 								<AppFieldError>{errors.dateOfBirth}</AppFieldError>

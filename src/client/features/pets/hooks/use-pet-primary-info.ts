@@ -39,13 +39,15 @@ export function usePetPrimaryInfo() {
 		selectedOwnerSummary,
 		setSelectedOwnerSummary,
 		setSelectedOwnerDetail,
-		setIsNewOwnerModalOpen,
+		availableOwners,
+		requestCreateOwner,
 	} = usePetFormContext();
 
 	const values = useFormValues(form, PET_PRIMARY_KEYS);
 	const errors = useFormErrors(form, PET_PRIMARY_KEYS);
 	const [searchQuery, setSearchQuery] = useState("");
 	const debouncedSearchQuery = useDebouncedValue(searchQuery.trim(), 300);
+	const hasLocalOwners = availableOwners !== undefined;
 
 	const ownersQuery = useQuery({
 		...getOwnersQuery({
@@ -55,10 +57,31 @@ export function usePetPrimaryInfo() {
 				debouncedSearchQuery.length > 0 ? debouncedSearchQuery : undefined,
 			sort: "created_at:desc",
 		}),
-		enabled: isOpen && !selectedOwnerSummary,
+		enabled: isOpen && !selectedOwnerSummary && !hasLocalOwners,
 	});
 
-	const owners = ownersQuery.data?.data ?? [];
+	const owners = useMemo(() => {
+		if (!hasLocalOwners) {
+			return ownersQuery.data?.data ?? [];
+		}
+		const query = debouncedSearchQuery.toLowerCase();
+		if (!query) {
+			return [...availableOwners];
+		}
+		return availableOwners.filter((owner) => {
+			const displayName = getOwnerDisplayName(owner).toLowerCase();
+			return (
+				displayName.includes(query) ||
+				owner.phoneNumber.toLowerCase().includes(query) ||
+				owner.ownerCode.toLowerCase().includes(query)
+			);
+		});
+	}, [
+		availableOwners,
+		debouncedSearchQuery,
+		hasLocalOwners,
+		ownersQuery.data?.data,
+	]);
 
 	const selectedOwner = useMemo(
 		() => owners.find((owner) => owner.ownerId === values.ownerId) ?? null,
@@ -97,8 +120,8 @@ export function usePetPrimaryInfo() {
 	}, [setFieldValue, setSelectedOwnerDetail, setSelectedOwnerSummary]);
 
 	const openNewOwnerModal = useCallback(() => {
-		setIsNewOwnerModalOpen(true);
-	}, [setIsNewOwnerModalOpen]);
+		requestCreateOwner();
+	}, [requestCreateOwner]);
 
 	const getOwnerLabel = useCallback(
 		(owner: OwnerListItem) => getOwnerDisplayName(owner),
@@ -123,8 +146,8 @@ export function usePetPrimaryInfo() {
 		petNameError: errors.petName,
 		handlePetNameChange,
 		owners,
-		isLoadingOwners: ownersQuery.isFetching,
-		isOwnersError: ownersQuery.isError,
+		isLoadingOwners: hasLocalOwners ? false : ownersQuery.isFetching,
+		isOwnersError: hasLocalOwners ? false : ownersQuery.isError,
 		setSearchQuery,
 		selectedOwner,
 		selectedOwnerSummary,

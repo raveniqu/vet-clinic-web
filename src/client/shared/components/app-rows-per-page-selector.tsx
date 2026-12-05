@@ -3,14 +3,14 @@ import { useCallback, useId } from "react";
 import { Label } from "../shadcn/components/ui/label";
 import {
 	Select,
-	SelectContent,
 	SelectGroup,
 	SelectItem,
-	SelectTrigger,
 	SelectValue,
 } from "../shadcn/components/ui/select";
 import { useSidebar } from "../shadcn/components/ui/sidebar";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "./app-link";
 import type { PaginationReturn } from "./app-pagination";
+import { AppSelectContent, AppSelectTrigger } from "./app-select";
 
 export interface PageSizeOption {
 	label: string;
@@ -70,18 +70,14 @@ export function AppRowsPerPageSelector({
 					items={pageSizeItems}
 					onValueChange={handlePageSizeChange}
 				>
-					<SelectTrigger
+					<AppSelectTrigger
 						id={selectId}
 						size="sm"
-						className="w-fit border-0 bg-transparent shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
+						className={cn("w-fit", BUTTON_TRANSLUCENT_CLASSNAME)}
 					>
 						<SelectValue />
-					</SelectTrigger>
-					<SelectContent
-						alignItemWithTrigger={false}
-						align="end"
-						className="bg-transparent backdrop-blur-md"
-					>
+					</AppSelectTrigger>
+					<AppSelectContent alignItemWithTrigger={false} align="end">
 						<SelectGroup>
 							{pageSizeItems.map((item) => (
 								<SelectItem key={item.value} value={item.value}>
@@ -89,7 +85,7 @@ export function AppRowsPerPageSelector({
 								</SelectItem>
 							))}
 						</SelectGroup>
-					</SelectContent>
+					</AppSelectContent>
 				</Select>
 			</div>
 			<span

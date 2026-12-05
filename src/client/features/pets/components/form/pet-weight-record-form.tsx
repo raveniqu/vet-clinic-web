@@ -7,6 +7,10 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
+import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Field,
@@ -17,11 +21,7 @@ import {
 	InputGroupAddon,
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
+import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 
 export function PetWeightRecordForm() {
 	const {
@@ -73,7 +73,7 @@ export function PetWeightRecordForm() {
 						วันที่บันทึก
 					</FieldLabel>
 					<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-						<PopoverTrigger
+						<AppPopoverTrigger
 							id="pet-weight-recorded-at"
 							render={
 								<Button
@@ -81,7 +81,7 @@ export function PetWeightRecordForm() {
 									variant="ghost"
 									aria-invalid={Boolean(recordedAtError)}
 									className={cn(
-										"w-full justify-start border-0 bg-transparent px-3 text-left font-normal shadow-[inset_0_2px_3px_-1px_rgba(0,0,0,0.1),0_2px_3px_0_rgba(0,0,0,0.1)] dark:ring dark:ring-border",
+										"w-full justify-start border-0 px-3 text-left font-normal",
 										!recordedAt && "text-muted-foreground",
 									)}
 								/>
@@ -95,11 +95,8 @@ export function PetWeightRecordForm() {
 							{formattedDateLabel || (
 								<span className="text-muted-foreground">เลือกวันที่บันทึก</span>
 							)}
-						</PopoverTrigger>
-						<PopoverContent
-							className="w-auto bg-transparent p-0 backdrop-blur-md"
-							align="start"
-						>
+						</AppPopoverTrigger>
+						<AppPopoverContent className="w-auto p-0" align="start">
 							<AppCalendar
 								mode="single"
 								captionLayout="dropdown"
@@ -110,7 +107,7 @@ export function PetWeightRecordForm() {
 								defaultMonth={defaultMonth}
 								disabled={disabledFutureDays}
 							/>
-						</PopoverContent>
+						</AppPopoverContent>
 					</Popover>
 					{recordedAtError ? (
 						<AppFieldError>{recordedAtError}</AppFieldError>

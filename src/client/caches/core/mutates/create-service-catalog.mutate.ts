@@ -1,0 +1,35 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type {
+	CreateServiceCatalogInput,
+	ServiceCatalogItemDto,
+} from "#/shared/schemas/core.schema";
+import { createCoreServiceCatalog } from "../core.mock-store";
+import { coreKeys } from "../keys";
+
+export function useCreateServiceCatalogMutation() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (input: CreateServiceCatalogInput) =>
+			createCoreServiceCatalog(input),
+		meta: {
+			successToast: (data) => {
+				const created = data as ServiceCatalogItemDto;
+				return `เพิ่มรายการบริการ "${created.serviceName}" แล้ว`;
+			},
+		},
+		onSuccess: async (created) => {
+			queryClient.setQueryData<readonly ServiceCatalogItemDto[]>(
+				coreKeys.serviceCatalogs(),
+				(prev) => (prev ? [...prev, created] : [created]),
+			);
+			await Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: coreKeys.serviceCatalogs(),
+				}),
+				queryClient.invalidateQueries({
+					queryKey: coreKeys.servicePrices(),
+				}),
+			]);
+		},
+	});
+}

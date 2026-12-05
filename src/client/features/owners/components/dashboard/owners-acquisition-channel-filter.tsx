@@ -26,7 +26,7 @@ export function OwnersAcquisitionChannelFilter() {
 			<AppSelectTrigger
 				size="sm"
 				aria-label="กรองตามช่องทางที่รู้จักคลินิก"
-				className="gap-2 text-sm shadow-md/10 inset-shadow-sm/10 *:data-[slot=select-value]:gap-2"
+				className="gap-2 text-sm *:data-[slot=select-value]:gap-2"
 			>
 				<SelectValue />
 			</AppSelectTrigger>
