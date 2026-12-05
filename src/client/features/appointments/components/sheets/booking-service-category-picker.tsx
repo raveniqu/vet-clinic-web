@@ -21,6 +21,10 @@ import {
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
 import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
+import {
 	Alert,
 	AlertDescription,
 	AlertTitle,
@@ -29,11 +33,7 @@ import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
 import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-group";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
+import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
 export function BookingServiceCategoryPicker() {
@@ -74,7 +74,7 @@ export function BookingServiceCategoryPicker() {
 			</AppFieldLabel>
 
 			<Popover open={isOpen} onOpenChange={setIsOpen}>
-				<PopoverTrigger
+				<AppPopoverTrigger
 					render={
 						<Button
 							id="booking-category-picker-trigger"
@@ -97,11 +97,11 @@ export function BookingServiceCategoryPicker() {
 						className="size-4 shrink-0 text-muted-foreground"
 						aria-hidden="true"
 					/>
-				</PopoverTrigger>
+				</AppPopoverTrigger>
 
-				<PopoverContent
+				<AppPopoverContent
 					align="start"
-					className="w-[var(--anchor-width)] min-w-72 p-0"
+					className="w-(--anchor-width) min-w-72 p-0"
 				>
 					{!isCreateMode ? (
 						<div className="flex flex-col gap-2 p-2">
@@ -315,7 +315,7 @@ export function BookingServiceCategoryPicker() {
 							</div>
 						</div>
 					)}
-				</PopoverContent>
+				</AppPopoverContent>
 			</Popover>
 
 			<AppFieldDescription className="text-xs leading-relaxed">

@@ -12,13 +12,12 @@ import { Field } from "../shadcn/components/ui/field";
 import { Input } from "../shadcn/components/ui/input";
 import {
 	Select,
-	SelectContent,
 	SelectItem,
-	SelectTrigger,
 	SelectValue,
 } from "../shadcn/components/ui/select";
 import { Textarea } from "../shadcn/components/ui/textarea";
 import { AppFieldDescription, AppFieldError, AppFieldLabel } from "./app-field";
+import { AppSelectContent, AppSelectTrigger } from "./app-select";
 
 export const { fieldContext, formContext, useFieldContext, useFormContext } =
 	createFormHookContexts();
@@ -198,24 +197,21 @@ export function AppFormSelectField({
 					}
 				}}
 			>
-				<SelectTrigger
+				<AppSelectTrigger
 					id={field.name}
 					className={cn("w-full", className)}
 					aria-invalid={isInvalid}
 					onBlur={field.handleBlur}
 				>
 					<SelectValue placeholder={placeholder} />
-				</SelectTrigger>
-				<SelectContent
-					alignItemWithTrigger={false}
-					className="bg-transparent backdrop-blur-md"
-				>
+				</AppSelectTrigger>
+				<AppSelectContent alignItemWithTrigger={false}>
 					{options.map((option) => (
 						<SelectItem key={option.value} value={option.value}>
 							{option.label}
 						</SelectItem>
 					))}
-				</SelectContent>
+				</AppSelectContent>
 			</Select>
 			{description ? (
 				<AppFieldDescription>{description}</AppFieldDescription>

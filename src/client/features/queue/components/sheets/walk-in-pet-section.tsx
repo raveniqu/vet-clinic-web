@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import {
 	AlertTriangle,
 	CalendarCheck,
@@ -14,6 +15,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { AppPetOwnerCombobox } from "#/client/shared/components/app-pet-owner-combobox";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
@@ -239,20 +241,23 @@ export function WalkInPetSection() {
 							<Button
 								type="button"
 								variant="outline"
-								className="shrink-0"
+								className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
 								onClick={handleOpenNewClientModal}
 							>
 								<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
-								<span>+ ลูกค้าใหม่</span>
+								<span>ลูกค้าใหม่</span>
 							</Button>
 							<Button
 								type="button"
-								variant="outline"
-								className="shrink-0 text-destructive"
+								variant="destructive"
+								className={cn(
+									"shrink-0 inset-shadow-destructive",
+									BUTTON_TRANSLUCENT_CLASSNAME,
+								)}
 								onClick={handleOpenEmergencyClientModal}
 							>
 								<Siren data-icon="inline-start" aria-hidden="true" />
-								<span>ฉุกเฉิน 4 ช่อง</span>
+								<span>ฉุกเฉิน</span>
 							</Button>
 						</>
 					}

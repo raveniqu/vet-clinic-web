@@ -1,15 +1,17 @@
 import { CalendarRange } from "lucide-react";
 import { useAppointmentsListToolbar } from "#/client/features/appointments/hooks/use-appointments-list-toolbar";
 import { AppCalendar } from "#/client/shared/components/app-calendar";
+import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Popover,
-	PopoverContent,
 	PopoverDescription,
 	PopoverHeader,
 	PopoverTitle,
-	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
 import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
@@ -43,13 +45,13 @@ export function AppointmentsListDatePresets() {
 
 			{listDatePreset === "CUSTOM" ? (
 				<Popover open={isCustomRangeOpen} onOpenChange={setIsCustomRangeOpen}>
-					<PopoverTrigger
+					<AppPopoverTrigger
 						render={<Button type="button" variant="outline" size="sm" />}
 					>
 						<CalendarRange data-icon="inline-start" aria-hidden="true" />
 						<span className="tabular-nums">{customRangeSummary}</span>
-					</PopoverTrigger>
-					<PopoverContent align="start" className="w-auto p-4">
+					</AppPopoverTrigger>
+					<AppPopoverContent align="start" className="w-auto p-4">
 						<PopoverHeader className="gap-2 pb-2">
 							<PopoverTitle className="text-sm font-semibold">
 								เลือกช่วงวันที่ต้องการดูรายการ
@@ -63,7 +65,7 @@ export function AppointmentsListDatePresets() {
 							selected={selectedDateRange}
 							onSelect={handleCustomRangeSelect}
 						/>
-					</PopoverContent>
+					</AppPopoverContent>
 				</Popover>
 			) : null}
 		</div>

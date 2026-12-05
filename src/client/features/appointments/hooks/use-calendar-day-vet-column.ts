@@ -124,37 +124,51 @@ export function useCalendarDayVetColumn() {
 		}
 
 		if (column.veterinarianId !== null) {
-			// Vet off-duty shading
+			// Vet off-duty shading (only within clinic open sessions so it never overlaps "นอกเวลาทำการคลินิก")
 			const duties = getVetDutyIntervalsForDate(
 				column.veterinarianId,
 				selectedDate,
 				workSchedules,
 			);
-			let dutyCursor = CALENDAR_START_MINUTE;
-			for (const duty of duties) {
-				if (duty.startMinute > dutyCursor) {
-					const clippedEnd = Math.min(duty.startMinute, CALENDAR_END_MINUTE);
-					if (clippedEnd > dutyCursor) {
-						zones.push({
-							key: `offduty-${dutyCursor}`,
-							topPx:
-								(dutyCursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
-							heightPx: (clippedEnd - dutyCursor) * CALENDAR_PX_PER_MINUTE,
-							label: "นอกเวลาเวร",
-							kind: "UNAVAILABLE",
-						});
+			for (const session of businessIntervals) {
+				const sessionStart = Math.max(
+					CALENDAR_START_MINUTE,
+					session.startMinute,
+				);
+				const sessionEnd = Math.min(CALENDAR_END_MINUTE, session.endMinute);
+				if (sessionEnd <= sessionStart) continue;
+
+				let dutyCursor = sessionStart;
+				for (const duty of duties) {
+					if (duty.endMinute <= sessionStart) continue;
+					if (duty.startMinute >= sessionEnd) break;
+
+					if (duty.startMinute > dutyCursor) {
+						const gapEnd = Math.min(duty.startMinute, sessionEnd);
+						if (gapEnd > dutyCursor) {
+							zones.push({
+								key: `offduty-${dutyCursor}`,
+								topPx:
+									(dutyCursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+								heightPx: (gapEnd - dutyCursor) * CALENDAR_PX_PER_MINUTE,
+								label: duties.length === 0 ? "ไม่ได้เข้าเวรวันนี้" : "นอกเวลาเวร",
+								kind: "UNAVAILABLE",
+							});
+						}
 					}
+					dutyCursor = Math.max(dutyCursor, duty.endMinute);
 				}
-				dutyCursor = Math.max(dutyCursor, duty.endMinute);
-			}
-			if (dutyCursor < CALENDAR_END_MINUTE) {
-				zones.push({
-					key: `offduty-end-${dutyCursor}`,
-					topPx: (dutyCursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
-					heightPx: (CALENDAR_END_MINUTE - dutyCursor) * CALENDAR_PX_PER_MINUTE,
-					label: duties.length === 0 ? "ไม่ได้เข้าเวรวันนี้" : "นอกเวลาเวร",
-					kind: "UNAVAILABLE",
-				});
+
+				if (dutyCursor < sessionEnd) {
+					zones.push({
+						key: `offduty-end-${dutyCursor}`,
+						topPx:
+							(dutyCursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+						heightPx: (sessionEnd - dutyCursor) * CALENDAR_PX_PER_MINUTE,
+						label: duties.length === 0 ? "ไม่ได้เข้าเวรวันนี้" : "นอกเวลาเวร",
+						kind: "UNAVAILABLE",
+					});
+				}
 			}
 
 			// Approved leaves

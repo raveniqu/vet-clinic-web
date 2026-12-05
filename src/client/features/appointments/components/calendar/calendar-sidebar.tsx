@@ -47,7 +47,7 @@ export function CalendarSidebar() {
 	return (
 		<aside
 			aria-label="แถบควบคุมปฏิทินและสัตวแพทย์"
-			className="hidden w-64 shrink-0 flex-col gap-6 lg:flex"
+			className="hidden w-80 shrink-0 flex-col gap-6 lg:flex"
 		>
 			<AppCard>
 				<AppCardHeader>
@@ -70,30 +70,30 @@ export function CalendarSidebar() {
 								"font-semibold underline underline-offset-4 decoration-primary",
 							clinicClosed: "text-destructive line-through opacity-75",
 						}}
-						className="w-full p-0"
+						className="w-full p-0 **:data-[selected=true]:rounded-full"
 					/>
 
 					<Separator />
 
 					<div className="grid grid-cols-3 gap-2">
-						<Item variant="muted" className="flex-col items-start gap-2 p-2">
-							<ItemContent className="gap-2">
+						<Item className="flex-col items-start gap-2 p-2">
+							<ItemContent className="w-full flex-row items-center justify-between gap-2">
 								<ItemDescription className="text-xs">ทั้งหมด</ItemDescription>
 								<ItemTitle className="text-sm font-semibold tabular-nums">
 									{dayMetrics.totalActive}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item variant="muted" className="flex-col items-start gap-2 p-2">
-							<ItemContent className="gap-2">
+						<Item className="flex-col items-start gap-2 p-2">
+							<ItemContent className="w-full flex-row items-center justify-between gap-2">
 								<ItemDescription className="text-xs">รอยืนยัน</ItemDescription>
 								<ItemTitle className="text-sm font-semibold text-warning tabular-nums">
 									{dayMetrics.pendingConfirmCount}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
-						<Item variant="muted" className="flex-col items-start gap-2 p-2">
-							<ItemContent className="gap-2">
+						<Item className="flex-col items-start gap-2 p-2">
+							<ItemContent className="w-full flex-row items-center justify-between gap-2">
 								<ItemDescription className="text-xs">มาถึงแล้ว</ItemDescription>
 								<ItemTitle className="text-sm font-semibold text-primary tabular-nums">
 									{dayMetrics.checkedInOrServiceCount}

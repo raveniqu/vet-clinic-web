@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { CalendarEventProvider } from "#/client/features/appointments/contexts/calendar-event.context";
 import { useCalendarWeekView } from "#/client/features/appointments/hooks/use-calendar-week-view";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { CalendarEventBlock } from "./calendar-event-block";
 
@@ -21,7 +22,7 @@ export function CalendarWeekView() {
 	} = useCalendarWeekView();
 
 	return (
-		<div className="min-w-0 [scrollbar-width:thin] overflow-x-auto">
+		<div className="min-w-0 scrollbar-thin overflow-x-auto">
 			<div className="flex min-w-full items-stretch">
 				{/* Left Time Gutter */}
 				<div className="flex w-16 shrink-0 flex-col bg-card">
@@ -32,7 +33,7 @@ export function CalendarWeekView() {
 					</div>
 					<Separator />
 					<div
-						className="relative w-full"
+						className="relative mt-2 w-full"
 						style={{ height: `${totalGridHeightPx}px` }}
 					>
 						{hourMarks.slice(0, -1).map((hour, index) => (
@@ -60,11 +61,10 @@ export function CalendarWeekView() {
 							<Fragment key={col.columnId}>
 								{idx > 0 ? <Separator orientation="vertical" /> : null}
 								<div className="flex min-w-44 flex-1 flex-col">
-									<button
-										type="button"
+									<Button
 										onClick={() => jumpToDayView(col.isoDate)}
 										className={cn(
-											"sticky top-0 z-20 flex h-20 flex-col items-start justify-between gap-2 p-2 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
+											"sticky top-0 z-20 flex h-20 flex-col items-start justify-between rounded-none p-2 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
 											col.isSelected
 												? "bg-primary/10"
 												: col.isToday
@@ -109,7 +109,7 @@ export function CalendarWeekView() {
 												</span>
 											) : null}
 										</div>
-									</button>
+									</Button>
 
 									<Separator />
 

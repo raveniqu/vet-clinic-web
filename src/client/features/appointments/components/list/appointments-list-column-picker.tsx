@@ -1,16 +1,18 @@
 import { Columns3, Lock, RotateCcw } from "lucide-react";
 import { useAppointmentsListToolbar } from "#/client/features/appointments/hooks/use-appointments-list-toolbar";
+import {
+	AppDropdownMenuContent,
+	AppDropdownMenuTrigger,
+} from "#/client/shared/components/app-dropdown-menu";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
-	DropdownMenuContent,
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
-	DropdownMenuTrigger,
 } from "#/client/shared/shadcn/components/ui/dropdown-menu";
 
 export function AppointmentsListColumnPicker() {
@@ -29,16 +31,14 @@ export function AppointmentsListColumnPicker() {
 
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger
-				render={<Button type="button" variant="outline" size="sm" />}
-			>
+			<AppDropdownMenuTrigger render={<Button type="button" variant="ghost" />}>
 				<Columns3 data-icon="inline-start" aria-hidden="true" />
 				<span>คอลัมน์</span>
 				<Badge variant="secondary" className="tabular-nums">
 					{visibleColumnsCount}
 				</Badge>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-56">
+			</AppDropdownMenuTrigger>
+			<AppDropdownMenuContent align="end">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>คอลัมน์ที่แสดง</DropdownMenuLabel>
 					{columns.map((column) => (
@@ -74,7 +74,7 @@ export function AppointmentsListColumnPicker() {
 						<span>คืนค่าเริ่มต้น</span>
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
-			</DropdownMenuContent>
+			</AppDropdownMenuContent>
 		</DropdownMenu>
 	);
 }

@@ -130,18 +130,18 @@ export function CalendarDayView() {
 				</div>
 			) : null}
 
-			<div className="min-w-0 [scrollbar-width:thin] overflow-x-auto">
+			<div className="min-w-0 scrollbar-thin overflow-x-auto">
 				<div className="relative flex min-w-full items-stretch">
 					{/* Time Gutter */}
 					<div className="flex w-16 shrink-0 flex-col bg-card">
-						<div className="sticky top-0 z-20 flex h-[72px] items-center justify-center bg-card p-2">
+						<div className="sticky top-0 z-20 flex h-18 items-center justify-center bg-card p-2">
 							<span className="text-xs font-medium text-muted-foreground">
 								เวลา
 							</span>
 						</div>
 						<Separator />
 						<div
-							className="relative w-full"
+							className="relative mt-2 w-full"
 							style={{ height: `${totalGridHeightPx}px` }}
 						>
 							{hourMarks.slice(0, -1).map((hour, index) => (

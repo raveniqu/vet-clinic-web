@@ -20,6 +20,7 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
+import { AppPopoverTrigger } from "#/client/shared/components/app-popover";
 import {
 	AppSelectContent,
 	AppSelectTrigger,
@@ -37,7 +38,6 @@ import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-grou
 import {
 	Popover,
 	PopoverContent,
-	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	Select,
@@ -71,7 +71,6 @@ export function BookingServiceCatalogPicker() {
 		setNewServiceCategoryId,
 		newServiceDuration,
 		setNewServiceDuration,
-		handleNewServiceDurationInput,
 		limitToSelectedPetSpecies,
 		setLimitToSelectedPetSpecies,
 		selectedPetSpeciesLabel,
@@ -89,7 +88,7 @@ export function BookingServiceCatalogPicker() {
 
 	return (
 		<Popover open={isOpen} onOpenChange={setIsOpen}>
-			<PopoverTrigger
+			<AppPopoverTrigger
 				render={
 					<Button
 						id="booking-service-picker-trigger"
@@ -104,12 +103,9 @@ export function BookingServiceCatalogPicker() {
 					<span className="truncate">{triggerLabel}</span>
 				</span>
 				<ChevronsUpDown className="size-4 shrink-0" aria-hidden="true" />
-			</PopoverTrigger>
+			</AppPopoverTrigger>
 
-			<PopoverContent
-				align="start"
-				className="w-[var(--anchor-width)] min-w-80 p-0"
-			>
+			<PopoverContent align="start" className="w-(--anchor-width) min-w-80 p-0">
 				{!isCreateMode ? (
 					<div className="flex flex-col gap-2 p-2">
 						<AppInputGroup>
@@ -304,16 +300,6 @@ export function BookingServiceCatalogPicker() {
 									</Button>
 								))}
 							</div>
-							<AppInput
-								id="booking-new-service-duration"
-								type="number"
-								min={5}
-								max={240}
-								step={5}
-								value={newServiceDuration}
-								onChange={handleNewServiceDurationInput}
-								className="text-sm"
-							/>
 						</Field>
 
 						{selectedPetSpeciesLabel ? (

@@ -10,6 +10,8 @@ import {
 	SidebarMenuSubButton,
 } from "../shadcn/components/ui/sidebar";
 
+export const BUTTON_TRANSLUCENT_CLASSNAME =
+	"border-0 bg-transparent shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border";
 export const AppButtonLink = createLink(Button);
 export const AppSidebarMenuButtonLink = createLink(SidebarMenuButton);
 export const AppSidebarMenuSubButtonLink = createLink(SidebarMenuSubButton);

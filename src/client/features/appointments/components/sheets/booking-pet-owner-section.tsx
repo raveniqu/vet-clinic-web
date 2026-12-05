@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import {
 	AlertTriangle,
 	PawPrint,
@@ -12,6 +13,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { AppPetOwnerCombobox } from "#/client/shared/components/app-pet-owner-combobox";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
@@ -166,21 +168,21 @@ export function BookingPetOwnerSection() {
 							<>
 								<Button
 									type="button"
-									variant="outline"
-									className="shrink-0"
+									variant="ghost"
+									className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
 									onClick={handleOpenNewOwner}
 								>
 									<UserPlus data-icon="inline-start" aria-hidden="true" />
-									<span>+ เจ้าของใหม่</span>
+									<span>เจ้าของใหม่</span>
 								</Button>
 								<Button
 									type="button"
-									variant="outline"
-									className="shrink-0"
+									variant="ghost"
+									className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
 									onClick={handleOpenNewPet}
 								>
 									<Plus data-icon="inline-start" aria-hidden="true" />
-									<span>+ เพิ่มสัตว์ใหม่</span>
+									<span>เพิ่มสัตว์เลี้ยง</span>
 								</Button>
 							</>
 						}

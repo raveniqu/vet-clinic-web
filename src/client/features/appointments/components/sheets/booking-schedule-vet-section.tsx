@@ -8,6 +8,10 @@ import {
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
+import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
@@ -19,11 +23,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Field, FieldGroup } from "#/client/shared/shadcn/components/ui/field";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
+import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	Select,
 	SelectGroup,
@@ -78,7 +78,7 @@ export function BookingScheduleVetSection() {
 								open={isDatePopoverOpen}
 								onOpenChange={setIsDatePopoverOpen}
 							>
-								<PopoverTrigger
+								<AppPopoverTrigger
 									render={
 										<Button
 											type="button"
@@ -89,14 +89,14 @@ export function BookingScheduleVetSection() {
 								>
 									<Calendar data-icon="inline-start" aria-hidden="true" />
 									<span>{formatThaiShortDate(draft.appointmentDate)}</span>
-								</PopoverTrigger>
-								<PopoverContent align="start" className="w-auto p-4">
+								</AppPopoverTrigger>
+								<AppPopoverContent align="start" className="w-auto p-4">
 									<AppCalendar
 										mode="single"
 										selected={selectedDateObj}
 										onSelect={handleDateSelect}
 									/>
-								</PopoverContent>
+								</AppPopoverContent>
 							</Popover>
 						)}
 						{isEdit ? (

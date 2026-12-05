@@ -20,13 +20,10 @@ export function AppointmentsListVetSelect() {
 			value={listVetFilter}
 			onValueChange={handleVetFilterChange}
 		>
-			<AppSelectTrigger
-				className="w-full sm:w-52"
-				aria-label="กรองตามสัตวแพทย์ผู้รับตรวจ"
-			>
+			<AppSelectTrigger aria-label="กรองตามสัตวแพทย์ผู้รับตรวจ" className="min-w-56">
 				<SelectValue />
 			</AppSelectTrigger>
-			<AppSelectContent align="start">
+			<AppSelectContent className="min-w-56">
 				<SelectGroup>
 					{vetFilterOptions.map((option) => (
 						<SelectItem key={option.value} value={option.value}>

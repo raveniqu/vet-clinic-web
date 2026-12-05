@@ -3,11 +3,12 @@ import {
 	ArrowLeft,
 	Check,
 	ChevronsUpDown,
-	MoreHorizontal,
+	Plus,
 	Search,
 	Stethoscope,
 } from "lucide-react";
 import { useBookingAppointmentType } from "#/client/features/appointments/hooks/use-booking-appointment-type";
+import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import {
 	AppFieldDescription,
 	AppFieldLabel,
@@ -21,13 +22,14 @@ import {
 } from "#/client/shared/components/app-input-group";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuGroup,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "#/client/shared/shadcn/components/ui/dropdown-menu";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
 import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-group";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
 import {
 	RadioGroup,
 	RadioGroupItem,
@@ -117,55 +119,38 @@ export function BookingAppointmentTypeSection() {
 						})}
 					</RadioGroup>
 
-					<Button
-						type="button"
-						variant="outline"
-						onClick={enterOtherMode}
-						className="h-auto min-h-14 w-full justify-between gap-2 px-4 py-2 text-sm font-medium"
-					>
-						<span className="flex min-w-0 items-center gap-2">
-							<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-								<MoreHorizontal className="size-4" aria-hidden="true" />
-							</span>
-							<span className="truncate">
-								ประเภทอื่น ๆ (ผ่าตัด / ทันตกรรม / รักษาต่อเนื่อง / แล็บ...)
-							</span>
-						</span>
-						<ChevronsUpDown
-							className="size-4 shrink-0 text-muted-foreground"
-							aria-hidden="true"
-						/>
-					</Button>
-				</div>
-			) : (
-				<div className="flex flex-col gap-4">
-					<div className="flex flex-wrap items-center justify-between gap-2">
+					<div className="flex justify-end">
 						<Button
 							type="button"
 							variant="ghost"
 							size="sm"
-							onClick={leaveOtherMode}
-							className="gap-2"
+							onClick={enterOtherMode}
+							className="gap-2 text-muted-foreground hover:text-foreground"
 						>
-							<ArrowLeft className="size-4" aria-hidden="true" />
-							<span>กลับไปเลือกประเภทหลัก</span>
+							<Plus className="size-4" aria-hidden="true" />
+							<span>ประเภทการนัดหมายอื่นๆ</span>
 						</Button>
 					</div>
-
-					<Popover
+				</div>
+			) : (
+				<div className="flex flex-col gap-2">
+					<DropdownMenu
 						open={isOtherPopoverOpen}
 						onOpenChange={setIsOtherPopoverOpen}
 					>
-						<PopoverTrigger
+						<DropdownMenuTrigger
 							render={
 								<Button
 									type="button"
 									variant="outline"
-									className="h-auto min-h-14 w-full justify-between gap-2 px-4 py-2 text-sm font-medium"
+									className={cn(
+										"h-16 justify-between gap-4 rounded-xl border-primary/30 bg-primary/5 px-4 py-6",
+										isOtherSelected ? "bg-primary/5" : undefined,
+									)}
 								/>
 							}
 						>
-							<span className="flex min-w-0 items-center gap-2">
+							<span className="flex min-w-0 items-center gap-4">
 								<span
 									className={cn(
 										"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
@@ -176,80 +161,88 @@ export function BookingAppointmentTypeSection() {
 								>
 									<CurrentIcon className="size-4" aria-hidden="true" />
 								</span>
-								<span className="truncate">
+								<AppFieldTitle className="truncate text-sm leading-relaxed font-medium text-foreground">
 									{selectedOtherLabel ?? "เลือกประเภทการนัดหมายอื่น ๆ..."}
-								</span>
+								</AppFieldTitle>
 							</span>
 							<ChevronsUpDown
 								className="size-4 shrink-0 text-muted-foreground"
 								aria-hidden="true"
 							/>
-						</PopoverTrigger>
-						<PopoverContent
-							align="start"
-							className="w-[var(--anchor-width)] min-w-72 p-0"
-						>
-							<div className="flex flex-col gap-2 p-2">
+						</DropdownMenuTrigger>
+						<AppDropdownMenuContent className="flex flex-col gap-2">
+							<DropdownMenuGroup>
 								<AppInputGroup>
-									<InputGroupAddon>
-										<Search className="size-4" aria-hidden="true" />
-									</InputGroupAddon>
 									<AppInputGroupInput
 										value={otherSearchQuery}
 										onChange={handleOtherSearchChange}
 										placeholder="ค้นหาประเภทการนัดหมาย..."
 										className="text-sm"
 									/>
+									<InputGroupAddon>
+										<Search className="size-4" aria-hidden="true" />
+									</InputGroupAddon>
 								</AppInputGroup>
-
-								<div className="flex max-h-64 flex-col gap-2 overflow-y-auto py-2">
-									{filteredOtherOptions.length === 0 ? (
-										<p className="px-4 py-4 text-center text-sm text-muted-foreground">
-											ไม่พบประเภทที่ตรงกับคำค้นหา
-										</p>
-									) : (
-										filteredOtherOptions.map((option) => {
-											const IconComponent = option.icon;
-											return (
-												<Button
-													key={option.value}
-													type="button"
-													variant={option.isSelected ? "secondary" : "ghost"}
-													onClick={() =>
-														selectOtherAppointmentType(option.value)
-													}
-													className="h-auto min-h-11 w-full justify-between gap-2 px-4 py-2 text-sm font-medium"
-												>
-													<span className="flex min-w-0 items-center gap-2">
-														<span
-															className={cn(
-																"flex size-8 shrink-0 items-center justify-center rounded-full",
-																option.isSelected
-																	? "bg-primary text-primary-foreground"
-																	: "bg-muted text-muted-foreground",
-															)}
-														>
-															<IconComponent
-																className="size-4"
-																aria-hidden="true"
-															/>
-														</span>
-														<span className="truncate">{option.label}</span>
-													</span>
-													{option.isSelected ? (
-														<Check
-															className="size-4 shrink-0 text-primary"
+							</DropdownMenuGroup>
+							<DropdownMenuSeparator />
+							<DropdownMenuGroup>
+								{filteredOtherOptions.length === 0 ? (
+									<p className="px-4 py-4 text-center text-sm text-muted-foreground">
+										ไม่พบประเภทที่ตรงกับคำค้นหา
+									</p>
+								) : (
+									filteredOtherOptions.map((option) => {
+										const IconComponent = option.icon;
+										return (
+											<Button
+												key={option.value}
+												type="button"
+												variant={option.isSelected ? "secondary" : "ghost"}
+												onClick={() => selectOtherAppointmentType(option.value)}
+												className="group/item h-auto w-full justify-between gap-2 p-2 text-sm font-medium hover:bg-primary/5"
+											>
+												<span className="flex min-w-0 items-center gap-2">
+													<span
+														className={cn(
+															"flex size-8 shrink-0 items-center justify-center rounded-full group-hover/item:bg-primary group-hover/item:text-primary-foreground",
+															option.isSelected
+																? "bg-primary text-primary-foreground"
+																: "bg-muted text-muted-foreground",
+														)}
+													>
+														<IconComponent
+															className="size-4"
 															aria-hidden="true"
 														/>
-													) : null}
-												</Button>
-											);
-										})
-									)}
-								</div>
-							</div>
-						</PopoverContent>
-					</Popover>
+													</span>
+													<span className="truncate">{option.label}</span>
+												</span>
+												{option.isSelected ? (
+													<Check
+														className="size-4 shrink-0 text-primary"
+														aria-hidden="true"
+													/>
+												) : null}
+											</Button>
+										);
+									})
+								)}
+							</DropdownMenuGroup>
+						</AppDropdownMenuContent>
+					</DropdownMenu>
+
+					<div className="flex justify-start">
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							onClick={leaveOtherMode}
+							className="gap-2 text-muted-foreground hover:text-foreground"
+						>
+							<ArrowLeft className="size-4" aria-hidden="true" />
+							<span>ย้อนกลับ</span>
+						</Button>
+					</div>
 				</div>
 			)}
 

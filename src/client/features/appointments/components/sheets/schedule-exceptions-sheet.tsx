@@ -14,6 +14,10 @@ import {
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
+import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
@@ -34,11 +38,7 @@ import {
 	ItemDescription,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
+import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	Select,
 	SelectGroup,
@@ -163,7 +163,7 @@ export function ScheduleExceptionsSheet() {
 										open={isDatePopoverOpen}
 										onOpenChange={setIsDatePopoverOpen}
 									>
-										<PopoverTrigger
+										<AppPopoverTrigger
 											render={
 												<Button
 													type="button"
@@ -174,14 +174,14 @@ export function ScheduleExceptionsSheet() {
 										>
 											<Calendar data-icon="inline-start" aria-hidden="true" />
 											<span>{formatThaiShortDate(exceptionDate)}</span>
-										</PopoverTrigger>
-										<PopoverContent align="start" className="w-auto p-4">
+										</AppPopoverTrigger>
+										<AppPopoverContent align="start" className="w-auto p-4">
 											<AppCalendar
 												mode="single"
 												selected={exceptionDateObj}
 												onSelect={handleDateSelect}
 											/>
-										</PopoverContent>
+										</AppPopoverContent>
 									</Popover>
 								</Field>
 

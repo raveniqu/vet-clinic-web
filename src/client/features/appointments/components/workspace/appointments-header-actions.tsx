@@ -1,5 +1,6 @@
 import { BellRing, CalendarPlus, ClockAlert, RotateCcw } from "lucide-react";
 import { useAppointmentsHeader } from "#/client/features/appointments/hooks/use-appointments-header";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
@@ -24,7 +25,12 @@ export function AppointmentsHeaderActions() {
 				<span>รีเซ็ตข้อมูลทดลอง</span>
 			</Button>
 
-			<Button type="button" variant="outline" onClick={handleOpenRecall}>
+			<Button
+				type="button"
+				variant="ghost"
+				className={BUTTON_TRANSLUCENT_CLASSNAME}
+				onClick={handleOpenRecall}
+			>
 				<BellRing data-icon="inline-start" aria-hidden="true" />
 				<span>คิวติดตามนัดซ้ำ & วัคซีน</span>
 				{recallBadgeCount > 0 ? (
@@ -34,7 +40,12 @@ export function AppointmentsHeaderActions() {
 				) : null}
 			</Button>
 
-			<Button type="button" variant="outline" onClick={handleOpenExceptions}>
+			<Button
+				type="button"
+				variant="ghost"
+				className={BUTTON_TRANSLUCENT_CLASSNAME}
+				onClick={handleOpenExceptions}
+			>
 				<ClockAlert data-icon="inline-start" aria-hidden="true" />
 				<span>บล็อกเวลาสัตวแพทย์</span>
 			</Button>

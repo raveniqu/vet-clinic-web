@@ -3,7 +3,10 @@ import { ChevronRight, Dot, Search } from "lucide-react";
 import { usePetSearchResultsMock } from "#/client/features/pets/hooks/use-pet-search-results.mock";
 import { getSpeciesBadgeToneClass } from "#/client/features/pets/models/pet-display.model";
 import { InfoBadge } from "#/client/shared/components/app-badge";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -40,7 +43,7 @@ export function PetsSearchInfo() {
 							<Button
 								size="icon"
 								variant="ghost"
-								className="border-0 shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
+								className={BUTTON_TRANSLUCENT_CLASSNAME}
 							/>
 						}
 					>

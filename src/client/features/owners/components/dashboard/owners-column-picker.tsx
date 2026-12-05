@@ -1,5 +1,6 @@
 import { Columns3, Lock, RotateCcw } from "lucide-react";
 import { useOwnerColumns } from "#/client/features/owners/hooks/use-owner-columns";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -34,7 +35,7 @@ export function OwnersColumnPicker() {
 					<Button
 						type="button"
 						variant="ghost"
-						className="border-0 bg-transparent shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
+						className={BUTTON_TRANSLUCENT_CLASSNAME}
 					/>
 				}
 			>

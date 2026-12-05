@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { ToggleGroupItem } from "../shadcn/components/ui/toggle-group";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "./app-link";
 
 export function AppToggleGroupItem({
 	className,
@@ -9,7 +10,8 @@ export function AppToggleGroupItem({
 	return (
 		<ToggleGroupItem
 			className={cn(
-				"gap-2 border-0 px-4 shadow-md/10 inset-shadow-sm/10 transition-colors duration-150 aria-pressed:bg-primary/15 aria-pressed:text-primary dark:text-muted-foreground dark:ring dark:ring-border dark:aria-pressed:text-primary-foreground",
+				"gap-2 px-4 transition-colors duration-150 aria-pressed:bg-primary/10 aria-pressed:text-primary aria-pressed:inset-shadow-primary dark:text-muted-foreground dark:aria-pressed:text-primary-foreground",
+				BUTTON_TRANSLUCENT_CLASSNAME,
 				className,
 			)}
 			{...props}

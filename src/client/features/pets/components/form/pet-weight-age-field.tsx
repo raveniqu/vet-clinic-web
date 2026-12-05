@@ -21,6 +21,10 @@ import {
 	AppInputGroupInput,
 	INPUT_GROUP_CLASSNAME,
 } from "#/client/shared/components/app-input-group";
+import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -31,9 +35,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/input-group";
 import {
 	Popover,
-	PopoverContent,
 	PopoverHeader,
-	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
 
 export function PetWeightAgeField() {
@@ -153,7 +155,7 @@ export function PetWeightAgeField() {
 
 					<div className="flex items-center gap-2">
 						<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-							<PopoverTrigger
+							<AppPopoverTrigger
 								id="pet-dob-field"
 								render={
 									<Button
@@ -203,11 +205,8 @@ export function PetWeightAgeField() {
 										<span className="truncate">เลือกวันเกิด</span>
 									</div>
 								)}
-							</PopoverTrigger>
-							<PopoverContent
-								className="w-auto bg-transparent p-0 backdrop-blur-md"
-								align="start"
-							>
+							</AppPopoverTrigger>
+							<AppPopoverContent className="w-auto p-0" align="start">
 								<AppCalendar
 									mode="single"
 									captionLayout="dropdown"
@@ -218,7 +217,7 @@ export function PetWeightAgeField() {
 									defaultMonth={defaultDobMonth}
 									disabled={{ after: calendarEndMonth }}
 								/>
-							</PopoverContent>
+							</AppPopoverContent>
 						</Popover>
 
 						{dateOfBirth ? (
@@ -236,7 +235,7 @@ export function PetWeightAgeField() {
 						) : null}
 
 						<Popover open={isApproxOpen} onOpenChange={handleOpenApproxChange}>
-							<PopoverTrigger
+							<AppPopoverTrigger
 								render={
 									<Button
 										type="button"
@@ -248,12 +247,8 @@ export function PetWeightAgeField() {
 							>
 								<ClockFading data-icon="inline-start" aria-hidden="true" />
 								<span>ประมาณ</span>
-							</PopoverTrigger>
-							<PopoverContent
-								align="end"
-								side="top"
-								className="w-72 bg-transparent p-4 backdrop-blur-md"
-							>
+							</AppPopoverTrigger>
+							<AppPopoverContent align="end" side="top" className="w-72 p-4">
 								<PopoverHeader className="flex flex-row items-center justify-between gap-2 pb-1">
 									<div className="flex items-center gap-2 text-sm font-semibold text-foreground">
 										<Clock className="size-4 text-primary" aria-hidden="true" />
@@ -331,7 +326,7 @@ export function PetWeightAgeField() {
 										</Button>
 									</div>
 								</div>
-							</PopoverContent>
+							</AppPopoverContent>
 						</Popover>
 					</div>
 

@@ -8,7 +8,11 @@ import { AppointmentDetailSheet } from "#/client/features/appointments/component
 import { RecallSheet } from "#/client/features/appointments/components/sheets/recall-sheet";
 import { ScheduleExceptionsSheet } from "#/client/features/appointments/components/sheets/schedule-exceptions-sheet";
 import { useAppointmentsHeader } from "#/client/features/appointments/hooks/use-appointments-header";
-import { InfoBadge, WarningBadge } from "#/client/shared/components/app-badge";
+import {
+	GhostBadge,
+	InfoBadge,
+	WarningBadge,
+} from "#/client/shared/components/app-badge";
 import {
 	AppDashboardActions,
 	AppDashboardContent,
@@ -17,7 +21,6 @@ import {
 	AppDashboardRoot,
 	AppDashboardTitle,
 } from "#/client/shared/components/app-dashboard";
-import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { AppointmentsHeaderActions } from "./appointments-header-actions";
 import { AppointmentsViewTabs } from "./appointments-view-tabs";
 
@@ -38,9 +41,9 @@ export function AppointmentsWorkspace() {
 						<AppDashboardTitle className="line-clamp-none">
 							ตารางนัดหมาย
 						</AppDashboardTitle>
-						<Badge variant="secondary">
+						<GhostBadge>
 							<time dateTime={todayIso}>{todayDateLabel}</time>
-						</Badge>
+						</GhostBadge>
 						<InfoBadge className="tabular-nums">
 							วันนี้ {todayTotalCount} นัด (เช็คอิน {todayCheckedIn})
 						</InfoBadge>

@@ -3,11 +3,11 @@ import { CalendarPlus, ClockAlert, Plus } from "lucide-react";
 import { CalendarEventProvider } from "#/client/features/appointments/contexts/calendar-event.context";
 import { useCalendarDayVetColumn } from "#/client/features/appointments/hooks/use-calendar-day-vet-column";
 import { CALENDAR_HOUR_HEIGHT_PX } from "#/client/features/appointments/models/appointments-calendar.helpers";
+import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Popover,
-	PopoverContent,
 	PopoverDescription,
 	PopoverHeader,
 	PopoverTitle,
@@ -35,7 +35,7 @@ export function CalendarDayVetColumn() {
 	return (
 		<div className="flex min-w-56 flex-1 flex-col">
 			{/* Column Header */}
-			<div className="sticky top-0 z-20 flex flex-col gap-2 bg-card p-4">
+			<div className="sticky top-0 z-20 flex flex-col gap-1 bg-card p-4">
 				<div className="flex items-center justify-between gap-2">
 					<span className="truncate text-sm font-semibold text-foreground">
 						{column.columnLabel}
@@ -91,7 +91,7 @@ export function CalendarDayVetColumn() {
 										height: `${slot.heightPx}px`,
 									}}
 									aria-label={`เลือกช่วงเวลา ${slot.label} น. ของ ${column.columnLabel}`}
-									className="group/slot absolute inset-x-0 z-0 flex items-center justify-center rounded-none bg-transparent text-xs text-transparent transition-colors hover:bg-primary/5 hover:text-primary focus-visible:bg-primary/10 focus-visible:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+									className="group/slot absolute inset-x-0 z-0 flex items-center justify-center rounded-none text-xs text-transparent transition-colors hover:bg-primary/5 hover:text-primary focus-visible:bg-primary/10 focus-visible:text-primary focus-visible:outline-2 focus-visible:outline-ring"
 								/>
 							}
 						>
@@ -100,7 +100,7 @@ export function CalendarDayVetColumn() {
 								<span className="tabular-nums">{slot.label} น.</span>
 							</span>
 						</PopoverTrigger>
-						<PopoverContent align="center" className="w-64 p-4">
+						<AppPopoverContent align="center" className="w-64 p-4">
 							<PopoverHeader className="gap-2">
 								<PopoverTitle className="text-sm font-semibold tabular-nums">
 									เวลา {slot.label} น.
@@ -132,7 +132,7 @@ export function CalendarDayVetColumn() {
 									</Button>
 								) : null}
 							</div>
-						</PopoverContent>
+						</AppPopoverContent>
 					</Popover>
 				))}
 
@@ -148,7 +148,7 @@ export function CalendarDayVetColumn() {
 							}}
 							onClick={handleInspectException}
 							className={cn(
-								"absolute inset-x-2 z-[5] flex flex-col items-start justify-start gap-0 overflow-hidden rounded-xl p-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+								"absolute inset-x-2 z-5 flex flex-col items-start justify-start gap-0 overflow-hidden rounded-xl p-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring",
 								zone.kind === "EXTRA_OPEN"
 									? "bg-primary/5 text-primary hover:bg-primary/10"
 									: "bg-secondary/85 text-muted-foreground hover:bg-secondary",
@@ -171,7 +171,7 @@ export function CalendarDayVetColumn() {
 								height: `${zone.heightPx}px`,
 							}}
 							className={cn(
-								"pointer-events-none absolute inset-x-0 z-[2] flex items-start justify-start p-2",
+								"pointer-events-none absolute inset-x-0 z-2 flex items-start justify-start p-2",
 								zone.kind === "LEAVE" ? "bg-warning/10" : "bg-muted/55",
 							)}
 						>

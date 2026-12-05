@@ -66,7 +66,7 @@ export function BookingNotesSection() {
 				</Field>
 
 				{!isEdit ? (
-					<Field orientation="horizontal" className="gap-2">
+					<Field orientation="horizontal" className="items-start gap-2">
 						<Checkbox
 							id="booking-confirm-immediately"
 							checked={draft.confirmImmediately}
@@ -74,12 +74,12 @@ export function BookingNotesSection() {
 								handleConfirmImmediatelyChange(checked === true)
 							}
 						/>
-						<div className="flex flex-col gap-2">
+						<div className="flex flex-col">
 							<AppFieldLabel
 								htmlFor="booking-confirm-immediately"
 								className="text-sm font-medium"
 							>
-								ยืนยันนัดหมายทันทีหลังบันทึก (Confirmed)
+								ยืนยันนัดหมายทันทีหลังบันทึก
 							</AppFieldLabel>
 							<AppFieldDescription>
 								เหมาะสำหรับนัดที่ลูกค้าตกลงเวลาเรียบร้อยแล้วที่หน้าเคาน์เตอร์หรือทางโทรศัพท์
