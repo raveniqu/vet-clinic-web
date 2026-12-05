@@ -11,6 +11,10 @@ import { OwnerRowProvider } from "#/client/features/owners/contexts/owner-row.co
 import { useOwnersTable } from "#/client/features/owners/hooks/use-owners-table";
 import { AppDataTable } from "#/client/shared/components/app-data-table";
 import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
+import {
 	Avatar,
 	AvatarFallback,
 } from "#/client/shared/shadcn/components/ui/avatar";
@@ -18,11 +22,9 @@ import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Popover,
-	PopoverContent,
 	PopoverDescription,
 	PopoverHeader,
 	PopoverTitle,
-	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
 import { OwnersPdpaPopover } from "./owners-pdpa-popover";
 import { OwnersTableEmpty } from "./owners-table-empty";
@@ -155,7 +157,7 @@ export function OwnersTableView() {
 				if (cell.column.id === "address") {
 					return rowView.addressAreaLabel ? (
 						<Popover>
-							<PopoverTrigger
+							<AppPopoverTrigger
 								render={
 									<Button
 										type="button"
@@ -170,8 +172,8 @@ export function OwnersTableView() {
 								<span className="truncate text-sm text-foreground">
 									{rowView.addressAreaLabel}
 								</span>
-							</PopoverTrigger>
-							<PopoverContent align="start" className="w-80">
+							</AppPopoverTrigger>
+							<AppPopoverContent align="start" className="w-80">
 								<PopoverHeader className="gap-2">
 									<PopoverTitle className="text-sm">
 										ที่อยู่หลัก — {rowView.displayName}
@@ -180,7 +182,7 @@ export function OwnersTableView() {
 										{rowView.fullAddressLabel}
 									</PopoverDescription>
 								</PopoverHeader>
-							</PopoverContent>
+							</AppPopoverContent>
 						</Popover>
 					) : (
 						<span className="text-sm text-muted-foreground">—</span>

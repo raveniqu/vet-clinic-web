@@ -864,7 +864,7 @@ export function WalkInProvider({ children }: { children: ReactNode }) {
 
 	const predictedPositionText = useMemo(() => {
 		if (!isCard2Unlocked) {
-			return `รอระบุสัตว์เลี้ยงในข้อ 1 เพื่อเตรียมออกคิว ${nextQueueNumber}`;
+			return `รอระบุสัตว์เลี้ยงเพื่อเตรียมออกคิว ${nextQueueNumber}`;
 		}
 		if (
 			queueValues.priorityLevel === "EMERGENCY" &&

@@ -4,7 +4,10 @@ import type {
 	WizardFormApi,
 	WizardStepNumber,
 } from "#/client/shared/hooks/use-wizard-form";
-import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
+import type {
+	OwnerDetailsResponse,
+	OwnerWritePayload,
+} from "#/shared/schemas/owners.schema";
 import { useOwnerForm } from "../hooks/use-owner-form";
 import type { OwnerFormValues } from "../models/owner-form.model";
 
@@ -41,13 +44,17 @@ const OwnerFormContext = createContext<OwnerFormContextValue | null>(null);
 export interface OwnerFormProviderProps {
 	children: ReactNode;
 	onCreated?: (owner: OwnerDetailsResponse) => void;
+	onCreateSubmit?: (
+		payload: OwnerWritePayload,
+	) => Promise<OwnerDetailsResponse>;
 }
 
 export function OwnerFormProvider({
 	children,
 	onCreated,
+	onCreateSubmit,
 }: OwnerFormProviderProps) {
-	const formController = useOwnerForm({ onCreated });
+	const formController = useOwnerForm({ onCreated, onCreateSubmit });
 
 	const value = useMemo<OwnerFormContextValue>(
 		() => formController,

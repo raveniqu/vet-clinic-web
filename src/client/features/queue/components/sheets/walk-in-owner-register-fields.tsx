@@ -20,6 +20,10 @@ import {
 } from "#/client/shared/components/app-field";
 import { AppInput } from "#/client/shared/components/app-input-group";
 import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
+import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
@@ -44,11 +48,7 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
+import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	RadioGroup,
 	RadioGroupItem,
@@ -423,7 +423,7 @@ export function WalkInOwnerRegisterFields() {
 										open={isOwnerCalendarOpen}
 										onOpenChange={setIsOwnerCalendarOpen}
 									>
-										<PopoverTrigger
+										<AppPopoverTrigger
 											id="walkin-owner-dob"
 											render={
 												<Button
@@ -442,11 +442,8 @@ export function WalkInOwnerRegisterFields() {
 												aria-hidden="true"
 											/>
 											{formattedOwnerDobLabel || "เลือกวันเกิด"}
-										</PopoverTrigger>
-										<PopoverContent
-											className="w-auto bg-transparent p-0 backdrop-blur-md"
-											align="start"
-										>
+										</AppPopoverTrigger>
+										<AppPopoverContent className="w-auto p-0" align="start">
 											<AppCalendar
 												mode="single"
 												captionLayout="dropdown"
@@ -457,7 +454,7 @@ export function WalkInOwnerRegisterFields() {
 												disabled={calendarDisabledMatcher}
 												defaultMonth={defaultOwnerDobMonth}
 											/>
-										</PopoverContent>
+										</AppPopoverContent>
 									</Popover>
 									{errors.ownerDateOfBirth ? (
 										<AppFieldError>{errors.ownerDateOfBirth}</AppFieldError>

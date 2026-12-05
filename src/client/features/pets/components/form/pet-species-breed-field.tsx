@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { usePetSpeciesBreed } from "#/client/features/pets/hooks/use-pet-species-breed";
 import { PET_COLOR_MAX_LENGTH } from "#/client/features/pets/models/pet-form.model";
+import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import {
 	AppFieldDescription,
 	AppFieldError,
@@ -218,7 +219,7 @@ export function PetSpeciesBreedField() {
 										aria-hidden="true"
 									/>
 								</DropdownMenuTrigger>
-								<DropdownMenuContent className="bg-popover/95 backdrop-blur-md">
+								<AppDropdownMenuContent>
 									<DropdownMenuGroup>
 										<AppInputGroup>
 											<AppInputGroupInput
@@ -315,7 +316,7 @@ export function PetSpeciesBreedField() {
 											</Field>
 										)}
 									</DropdownMenuGroup>
-								</DropdownMenuContent>
+								</AppDropdownMenuContent>
 							</DropdownMenu>
 
 							<div className="flex justify-start">

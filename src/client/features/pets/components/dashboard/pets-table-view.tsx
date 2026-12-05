@@ -19,6 +19,7 @@ import {
 	AppCardFooter,
 	AppCardFooterDetails,
 } from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import {
 	formatPetAge,
 	formatPhoneNumber,
@@ -117,7 +118,7 @@ export function PetsTableView() {
 					<Button
 						variant="ghost"
 						size="sm"
-						className="border-0 shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
+						className={BUTTON_TRANSLUCENT_CLASSNAME}
 					>
 						<span>10</span>
 						<ChevronDown />
@@ -129,7 +130,7 @@ export function PetsTableView() {
 					<Button
 						variant="ghost"
 						size="sm"
-						className="border-0 shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
+						className={BUTTON_TRANSLUCENT_CLASSNAME}
 					>
 						1
 					</Button>

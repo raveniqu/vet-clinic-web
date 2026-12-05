@@ -1,6 +1,8 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { SelectContent, SelectTrigger } from "../shadcn/components/ui/select";
+import { CONTENT_BACKGROUND_CLASSES } from "./app-dropdown-menu";
+import { INPUT_GROUP_CLASSNAME } from "./app-input-group";
 
 export function AppSelectContent({
 	className,
@@ -12,7 +14,7 @@ export function AppSelectContent({
 		<SelectContent
 			alignItemWithTrigger={alignItemWithTrigger}
 			align={align}
-			className={cn("bg-transparent backdrop-blur-md", className)}
+			className={cn(CONTENT_BACKGROUND_CLASSES, "w-fit", className)}
 			{...props}
 		/>
 	);
@@ -24,10 +26,7 @@ export function AppSelectTrigger({
 }: ComponentProps<typeof SelectTrigger>) {
 	return (
 		<SelectTrigger
-			className={cn(
-				"border-0 bg-transparent shadow-[inset_0_2px_3px_-1px_rgba(0,0,0,0.1),0_2px_3px_0_rgba(0,0,0,0.1)] dark:ring dark:ring-border",
-				className,
-			)}
+			className={cn(INPUT_GROUP_CLASSNAME, "w-fit", className)}
 			{...props}
 		/>
 	);

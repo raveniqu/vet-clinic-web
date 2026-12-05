@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { ArrowUpRight, Info, ShieldAlert, Stethoscope } from "lucide-react";
 import {
 	formatAlertCategoryLabel,
@@ -10,6 +11,7 @@ import {
 	NegativeBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import {
 	Alert,
 	AlertDescription,
@@ -105,7 +107,7 @@ export function PetAllergyRecords() {
 					type="button"
 					variant="ghost"
 					size="sm"
-					className="border-0 px-4! shadow-md/10 inset-shadow-sm/10 dark:ring dark:ring-border"
+					className={cn("px-4!", BUTTON_TRANSLUCENT_CLASSNAME)}
 					onClick={onOpenMedicalRecord}
 				>
 					<Stethoscope data-icon="inline-start" aria-hidden="true" />

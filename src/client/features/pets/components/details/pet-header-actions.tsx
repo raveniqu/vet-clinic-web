@@ -1,6 +1,7 @@
 import { Edit, Trash2 } from "lucide-react";
 import { usePetFormContext } from "#/client/features/pets/contexts/pet-form.context";
 import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
@@ -13,8 +14,9 @@ export function PetHeaderActions() {
 		<>
 			<Button
 				type="button"
-				size={isMobile ? "icon-sm" : "sm"}
+				size={isMobile ? "icon-sm" : "default"}
 				variant="destructive"
+				className={`${BUTTON_TRANSLUCENT_CLASSNAME} bg-destructive/10 inset-shadow-destructive`}
 				onClick={onDeletePet}
 			>
 				<Trash2 aria-hidden="true" />
@@ -23,8 +25,9 @@ export function PetHeaderActions() {
 			{!isDeceased ? (
 				<Button
 					type="button"
-					size={isMobile ? "icon-sm" : "sm"}
-					variant="outline"
+					size={isMobile ? "icon-sm" : "default"}
+					variant="ghost"
+					className={BUTTON_TRANSLUCENT_CLASSNAME}
 					onClick={() => openEdit(pet.petId)}
 				>
 					<Edit aria-hidden="true" />

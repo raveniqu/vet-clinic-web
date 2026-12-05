@@ -1,32 +1,22 @@
+import { cn } from "cn";
 import {
 	AlertTriangle,
 	CalendarCheck,
 	ClockAlert,
 	PawPrint,
 	Plus,
-	Search,
+	Siren,
 	UserRoundPlus,
 } from "lucide-react";
 import { useWalkInPetSection } from "#/client/features/queue/hooks/use-walk-in-pet-section";
 import { formatThaiShortTime } from "#/client/features/queue/models/queue.helpers";
-import type {
-	WalkInLookupGroup,
-	WalkInLookupOption,
-} from "#/client/features/queue/models/walk-in.model";
+import { InfoBadge, WarningBadge } from "#/client/shared/components/app-badge";
 import {
-	GhostBadge,
-	InfoBadge,
-	NegativeBadge,
-	WarningBadge,
-} from "#/client/shared/components/app-badge";
-import {
-	AppFieldDescription,
-	AppFieldError,
-	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { AppComboboxInput } from "#/client/shared/components/app-input-group";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { AppPetOwnerCombobox } from "#/client/shared/components/app-pet-owner-combobox";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import {
@@ -35,18 +25,6 @@ import {
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Combobox,
-	ComboboxCollection,
-	ComboboxContent,
-	ComboboxEmpty,
-	ComboboxGroup,
-	ComboboxItem,
-	ComboboxLabel,
-	ComboboxList,
-} from "#/client/shared/shadcn/components/ui/combobox";
-import { Field } from "#/client/shared/shadcn/components/ui/field";
-import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-group";
 import {
 	Item,
 	ItemActions,
@@ -58,8 +36,7 @@ import {
 
 export function WalkInPetSection() {
 	const {
-		searchQuery,
-		lookupGroups,
+		petOwnerCombobox,
 		selectedPetSummary,
 		selectedPetSafetyNotice,
 		selectedPetAppointment,
@@ -67,11 +44,8 @@ export function WalkInPetSection() {
 		selectedPetUnavailableLabel,
 		overrideAppointmentGuard,
 		selectedPetError,
-		handleComboboxInputChange,
-		handleComboboxSelect,
-		getLookupOptionLabel,
-		isLookupOptionEqual,
 		handleOpenNewClientModal,
+		handleOpenEmergencyClientModal,
 		handleClearSelectedPet,
 		handleAddPetForSelectedOwner,
 		handleCheckInAppointment,
@@ -83,7 +57,7 @@ export function WalkInPetSection() {
 		<AppFieldSet className="gap-4">
 			<AppFieldLegend>
 				<PawPrint aria-hidden="true" />
-				<span>1. สัตว์เลี้ยงและเจ้าของ</span>
+				<span>สัตว์เลี้ยงและเจ้าของ</span>
 				<span className="font-bold text-destructive">*</span>
 			</AppFieldLegend>
 
@@ -245,8 +219,8 @@ export function WalkInPetSection() {
 									</div>
 								) : (
 									<span className="font-medium text-primary">
-										ยืนยันเปิดคิว Walk-in แยกจากนัดหมายแล้ว — กรุณาระบุอาการในข้อ 2
-										ด้านล่าง
+										ยืนยันเปิดคิว Walk-in แยกจากนัดหมายแล้ว —
+										กรุณาระบุอาการและความเร่งด่วนด้านล่าง
 									</span>
 								)}
 							</AlertDescription>
@@ -254,169 +228,40 @@ export function WalkInPetSection() {
 					) : null}
 				</div>
 			) : (
-				<Field data-invalid={Boolean(selectedPetError)} className="gap-2">
-					<AppFieldLabel htmlFor="walkin-pet-combobox" className="text-sm">
-						ค้นหาสัตว์เลี้ยง หรือเพิ่มลูกค้าใหม่เข้าระบบ
-					</AppFieldLabel>
-
-					<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-						<div className="min-w-0 flex-1">
-							<Combobox<WalkInLookupOption>
-								items={lookupGroups}
-								filteredItems={lookupGroups}
-								filter={null}
-								value={null}
-								inputValue={searchQuery}
-								onInputValueChange={handleComboboxInputChange}
-								onValueChange={handleComboboxSelect}
-								itemToStringLabel={getLookupOptionLabel}
-								isItemEqualToValue={isLookupOptionEqual}
+				<AppPetOwnerCombobox
+					id="walkin-pet-combobox"
+					label="ค้นหาสัตว์เลี้ยง หรือเพิ่มลูกค้าใหม่เข้าระบบ"
+					placeholder="คลิกหรือพิมพ์ชื่อสัตว์, รหัส PET-..., เจ้าของ หรือเบอร์โทร..."
+					emptyMessage="ไม่พบข้อมูลที่ตรงกับคำค้นหา กด “+ ลูกค้าใหม่” ด้านขวาได้เลย"
+					description="คลิกที่ช่องเพื่อเลือกจากทะเบียน หรือกด “+ ลูกค้าใหม่” เพื่อเปิดหน้าต่างลงทะเบียน"
+					error={selectedPetError}
+					controller={petOwnerCombobox}
+					actions={
+						<>
+							<Button
+								type="button"
+								variant="outline"
+								className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
+								onClick={handleOpenNewClientModal}
 							>
-								<AppComboboxInput
-									id="walkin-pet-combobox"
-									placeholder="คลิกหรือพิมพ์ชื่อสัตว์, รหัส PET-..., เจ้าของ หรือเบอร์โทร..."
-									showClear={searchQuery.length > 0}
-								>
-									<InputGroupAddon align="inline-start">
-										<Search
-											className="size-4 text-muted-foreground"
-											aria-hidden="true"
-										/>
-									</InputGroupAddon>
-								</AppComboboxInput>
-
-								<ComboboxContent>
-									<ComboboxList>
-										<ComboboxEmpty className="px-4 py-6 text-center text-sm text-muted-foreground">
-											ไม่พบข้อมูลที่ตรงกับคำค้นหา กด &ldquo;+ ลูกค้าใหม่&rdquo;
-											ด้านขวาได้เลย
-										</ComboboxEmpty>
-										<ComboboxCollection>
-											{(group: WalkInLookupGroup) => (
-												<ComboboxGroup key={group.value} items={group.items}>
-													<ComboboxLabel className="px-4 py-2 text-xs font-semibold text-muted-foreground">
-														{group.label}
-													</ComboboxLabel>
-													<ComboboxCollection>
-														{(option: WalkInLookupOption) => {
-															if (option.kind === "PET") {
-																const { petResult } = option;
-																return (
-																	<ComboboxItem
-																		key={option.key}
-																		value={option}
-																		disabled={petResult.isDisabledInCombobox}
-																		className="items-start gap-4 py-2"
-																	>
-																		<div className="shrink-0">
-																			<AppSpeciesIcon
-																				code={petResult.pet.speciesGroup}
-																				className="size-4 text-primary"
-																			/>
-																		</div>
-																		<div className="flex min-w-0 flex-1 flex-col">
-																			<div className="flex flex-wrap items-center gap-2">
-																				<span className="text-sm font-semibold">
-																					{petResult.pet.petName}
-																				</span>
-																				<span className="text-sm text-muted-foreground">
-																					({petResult.pet.speciesName} ·{" "}
-																					{petResult.pet.breedName})
-																				</span>
-																				{petResult.badgeLabel ? (
-																					petResult.badgeTone === "warning" ? (
-																						<WarningBadge>
-																							{petResult.badgeLabel}
-																						</WarningBadge>
-																					) : petResult.badgeTone === "info" ? (
-																						<InfoBadge>
-																							{petResult.badgeLabel}
-																						</InfoBadge>
-																					) : petResult.badgeTone ===
-																						"negative" ? (
-																						<NegativeBadge>
-																							{petResult.badgeLabel}
-																						</NegativeBadge>
-																					) : (
-																						<GhostBadge>
-																							{petResult.badgeLabel}
-																						</GhostBadge>
-																					)
-																				) : null}
-																			</div>
-																			<span className="text-sm text-muted-foreground">
-																				{petResult.pet.petCode} · เจ้าของ:{" "}
-																				{petResult.owner.displayName} ·{" "}
-																				{formatPhoneNumber(
-																					petResult.owner.phoneNumber,
-																				)}
-																			</span>
-																		</div>
-																	</ComboboxItem>
-																);
-															}
-
-															const { ownerResult } = option;
-															return (
-																<ComboboxItem
-																	key={option.key}
-																	value={option}
-																	className="items-center gap-4 py-2"
-																>
-																	<UserRoundPlus
-																		className="size-4 shrink-0 text-primary"
-																		aria-hidden="true"
-																	/>
-																	<div className="flex min-w-0 flex-1 flex-col">
-																		<div className="flex flex-wrap items-center gap-2">
-																			<span className="text-sm font-semibold">
-																				เพิ่มสัตว์ใหม่ให้{" "}
-																				{ownerResult.owner.displayName}
-																			</span>
-																			<InfoBadge>
-																				{ownerResult.owner.ownerCode}
-																			</InfoBadge>
-																		</div>
-																		<span className="text-sm text-muted-foreground">
-																			โทร:{" "}
-																			{formatPhoneNumber(
-																				ownerResult.owner.phoneNumber,
-																			)}{" "}
-																			· สัตว์เดิม {ownerResult.petCount} ตัว
-																		</span>
-																	</div>
-																</ComboboxItem>
-															);
-														}}
-													</ComboboxCollection>
-												</ComboboxGroup>
-											)}
-										</ComboboxCollection>
-									</ComboboxList>
-								</ComboboxContent>
-							</Combobox>
-						</div>
-
-						<Button
-							type="button"
-							variant="outline"
-							className="shrink-0"
-							onClick={handleOpenNewClientModal}
-						>
-							<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
-							<span>+ ลูกค้าใหม่</span>
-						</Button>
-					</div>
-
-					<AppFieldDescription className="text-xs leading-relaxed">
-						คลิกที่ช่องเพื่อเลือกจากทะเบียน หรือกด &ldquo;+ ลูกค้าใหม่&rdquo;
-						เพื่อเปิดหน้าต่างลงทะเบียน
-					</AppFieldDescription>
-
-					{selectedPetError ? (
-						<AppFieldError>{selectedPetError}</AppFieldError>
-					) : null}
-				</Field>
+								<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
+								<span>ลูกค้าใหม่</span>
+							</Button>
+							<Button
+								type="button"
+								variant="destructive"
+								className={cn(
+									"shrink-0 inset-shadow-destructive",
+									BUTTON_TRANSLUCENT_CLASSNAME,
+								)}
+								onClick={handleOpenEmergencyClientModal}
+							>
+								<Siren data-icon="inline-start" aria-hidden="true" />
+								<span>ฉุกเฉิน</span>
+							</Button>
+						</>
+					}
+				/>
 			)}
 		</AppFieldSet>
 	);

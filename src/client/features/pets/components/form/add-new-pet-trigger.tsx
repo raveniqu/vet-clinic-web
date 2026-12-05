@@ -10,7 +10,7 @@ export function AddNewPetTrigger() {
 	return (
 		<Button
 			type="button"
-			size={isMobile ? "icon" : "default"}
+			size={isMobile ? "icon-sm" : "default"}
 			onClick={(event) => {
 				event.currentTarget.blur();
 				openCreate();

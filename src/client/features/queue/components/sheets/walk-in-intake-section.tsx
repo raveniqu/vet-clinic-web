@@ -15,12 +15,12 @@ import {
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
+	AppFieldTitle,
 } from "#/client/shared/components/app-field";
 import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import {
 	Alert,
 	AlertAction,
@@ -35,6 +35,10 @@ import {
 	FieldSet,
 } from "#/client/shared/shadcn/components/ui/field";
 import {
+	RadioGroup,
+	RadioGroupItem,
+} from "#/client/shared/shadcn/components/ui/radio-group";
+import {
 	Select,
 	SelectGroup,
 	SelectItem,
@@ -42,7 +46,6 @@ import {
 } from "#/client/shared/shadcn/components/ui/select";
 import { Switch } from "#/client/shared/shadcn/components/ui/switch";
 import { Textarea } from "#/client/shared/shadcn/components/ui/textarea";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function WalkInIntakeSection() {
 	const {
@@ -74,7 +77,7 @@ export function WalkInIntakeSection() {
 			<AppFieldLegend className="flex w-full items-center justify-between gap-2">
 				<span className="inline-flex items-center gap-2">
 					<ClipboardList aria-hidden="true" />
-					<span>2. อาการและความเร่งด่วน</span>
+					<span>อาการและความเร่งด่วน</span>
 				</span>
 				{isCard2Unlocked ? (
 					<InfoBadge>คิวถัดไป {nextQueueNumber}</InfoBadge>
@@ -108,34 +111,83 @@ export function WalkInIntakeSection() {
 						>
 							ระดับความเร่งด่วน
 						</FieldLegend>
-						<ToggleGroup
+						<RadioGroup
 							aria-labelledby="walkin-priority-legend"
-							value={[priorityLevel]}
+							value={priorityLevel}
 							onValueChange={handlePriorityChange}
-							spacing={2}
-							className="flex-wrap"
+							disabled={!isCard2Unlocked}
+							className="grid grid-cols-1 gap-2 sm:grid-cols-3"
 						>
-							<AppToggleGroupItem value="NORMAL" disabled={!isCard2Unlocked}>
-								<Footprints aria-hidden="true" />
-								<span>ปกติ</span>
-							</AppToggleGroupItem>
-							<AppToggleGroupItem
-								value="URGENT"
-								disabled={!isCard2Unlocked}
-								className="aria-pressed:bg-warning/15 aria-pressed:text-yellow-700 dark:aria-pressed:text-yellow-400"
-							>
-								<AlertTriangle aria-hidden="true" />
-								<span>เร่งด่วน</span>
-							</AppToggleGroupItem>
-							<AppToggleGroupItem
-								value="EMERGENCY"
-								disabled={!isCard2Unlocked}
-								className="aria-pressed:bg-destructive/15 aria-pressed:text-destructive dark:aria-pressed:text-destructive"
-							>
-								<Siren aria-hidden="true" />
-								<span>ฉุกเฉิน</span>
-							</AppToggleGroupItem>
-						</ToggleGroup>
+							{(
+								[
+									{
+										id: "walkin-priority-normal",
+										value: "NORMAL",
+										label: "ปกติ",
+										icon: Footprints,
+										activeIconClass: "bg-primary text-primary-foreground",
+									},
+									{
+										id: "walkin-priority-urgent",
+										value: "URGENT",
+										label: "เร่งด่วน",
+										icon: AlertTriangle,
+										activeIconClass: "bg-warning text-warning-foreground",
+									},
+									{
+										id: "walkin-priority-emergency",
+										value: "EMERGENCY",
+										label: "ฉุกเฉิน",
+										icon: Siren,
+										activeIconClass:
+											"bg-destructive text-destructive-foreground",
+									},
+								] as const
+							).map((option) => {
+								const isSelected = priorityLevel === option.value;
+								const IconComponent = option.icon;
+
+								return (
+									<AppFieldLabel
+										key={option.value}
+										htmlFor={option.id}
+										className={cn(
+											"min-h-16 justify-center",
+											isCard2Unlocked ? "cursor-pointer" : "cursor-not-allowed",
+										)}
+									>
+										<Field
+											orientation="horizontal"
+											className="min-h-11 w-full items-center justify-between gap-2 px-4! py-2!"
+										>
+											<div className="flex min-w-0 items-center gap-2">
+												<div
+													className={cn(
+														"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
+														isSelected
+															? option.activeIconClass
+															: "bg-muted text-muted-foreground",
+													)}
+												>
+													<IconComponent
+														className="size-4"
+														aria-hidden="true"
+													/>
+												</div>
+												<AppFieldTitle className="text-sm leading-relaxed font-medium text-foreground">
+													{option.label}
+												</AppFieldTitle>
+											</div>
+											<RadioGroupItem
+												value={option.value}
+												id={option.id}
+												disabled={!isCard2Unlocked}
+											/>
+										</Field>
+									</AppFieldLabel>
+								);
+							})}
+						</RadioGroup>
 						<AppFieldDescription className="text-xs leading-relaxed">
 							{priorityImpactDescription}
 						</AppFieldDescription>
