@@ -2,39 +2,20 @@ import type { ChangeEvent, KeyboardEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
+import { useBookingServicesFilterContext } from "#/client/features/appointments/contexts/booking-services-filter.context";
 import {
 	buildCategoriesByIdMap,
 	getParentCategoryIdForAppointmentType,
 	isServiceApplicableToSpecies,
 	resolveAppointmentTypeForCategory,
 } from "#/client/features/appointments/models/appointment-service-matching.helpers";
-import { getAppointmentTypeLabel } from "#/client/features/appointments/models/appointment-transitions.helpers";
-import { APPOINTMENT_TYPE_VISUAL_MAP } from "#/client/features/appointments/models/appointments.model";
-import type { AppointmentTypeDto } from "#/shared/schemas/appointments.schema";
 import type {
 	CoreSpeciesGroupDto,
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
 } from "#/shared/schemas/core.schema";
 
-export type ServicePickerViewMode =
-	| "browse"
-	| "createService"
-	| "createCategory";
-
 export const INLINE_DURATION_PRESETS = [15, 30, 45, 60, 90, 120] as const;
-
-const APPOINTMENT_TYPE_CHOICES: readonly AppointmentTypeDto[] = [
-	"CONSULTATION",
-	"VACCINATION",
-	"HEALTH_CHECK",
-	"FOLLOW_UP",
-	"MEDICAL_TREATMENT",
-	"SURGERY",
-	"DENTAL",
-	"DIAGNOSTIC",
-	"OTHER",
-];
 
 const SPECIES_LABEL_MAP: Readonly<Record<CoreSpeciesGroupDto, string>> = {
 	CANINE: "สุนัข",
@@ -47,7 +28,7 @@ const SPECIES_LABEL_MAP: Readonly<Record<CoreSpeciesGroupDto, string>> = {
 	EXOTIC: "สัตว์พิเศษ",
 };
 
-export interface ServicePickerCatalogRow {
+export interface ServiceCatalogPickerRow {
 	readonly service: ServiceCatalogItemDto;
 	readonly totalDurationMinutes: number;
 	readonly isSelected: boolean;
@@ -56,9 +37,9 @@ export interface ServicePickerCatalogRow {
 	readonly isCustom: boolean;
 }
 
-export interface ServicePickerCategoryGroup {
+export interface ServiceCatalogPickerGroup {
 	readonly category: ServiceCategoryDto;
-	readonly rows: readonly ServicePickerCatalogRow[];
+	readonly rows: readonly ServiceCatalogPickerRow[];
 }
 
 function formatSpeciesTag(
@@ -69,28 +50,22 @@ function formatSpeciesTag(
 	return groups.map((g) => SPECIES_LABEL_MAP[g]).join("/");
 }
 
-export function useBookingServicePicker() {
+export function useBookingServiceCatalogPicker() {
 	const {
 		serviceCategories,
 		serviceCatalogs,
 		pets,
-		createServiceCategory,
 		createServiceCatalog,
-		isCreatingServiceCategory,
 		isCreatingServiceCatalog,
 	} = useAppointmentsWorkspaceContext();
 	const { bookingDraft, toggleBookingServiceId, selectBookingServiceId } =
 		useAppointmentsOverlaysContext();
+	const { selectedCategoryId, activeCategories, selectedCategory } =
+		useBookingServicesFilterContext();
 
 	const [isOpen, setIsOpen] = useState(false);
-	const [viewMode, setViewMode] = useState<ServicePickerViewMode>("browse");
-	const [categoryReturnTarget, setCategoryReturnTarget] = useState<
-		"browse" | "createService"
-	>("browse");
+	const [isCreateMode, setIsCreateMode] = useState(false);
 	const [searchQuery, setSearchQuery] = useState("");
-	const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<
-		"ALL" | number
-	>("ALL");
 
 	const [newServiceName, setNewServiceName] = useState("");
 	const [newServiceCategoryId, setNewServiceCategoryId] = useState<number>(1);
@@ -98,13 +73,6 @@ export function useBookingServicePicker() {
 	const [limitToSelectedPetSpecies, setLimitToSelectedPetSpecies] =
 		useState(false);
 	const [inlineServiceError, setInlineServiceError] = useState<string | null>(
-		null,
-	);
-
-	const [newCategoryName, setNewCategoryName] = useState("");
-	const [newCategoryAppointmentType, setNewCategoryAppointmentType] =
-		useState<AppointmentTypeDto>("CONSULTATION");
-	const [inlineCategoryError, setInlineCategoryError] = useState<string | null>(
 		null,
 	);
 
@@ -123,14 +91,6 @@ export function useBookingServicePicker() {
 		[serviceCategories],
 	);
 
-	const activeCategories = useMemo(
-		() =>
-			serviceCategories
-				.filter((cat) => cat.status === "ACTIVE")
-				.sort((a, b) => a.displayOrder - b.displayOrder),
-		[serviceCategories],
-	);
-
 	const activeCatalogs = useMemo(
 		() =>
 			serviceCatalogs
@@ -141,11 +101,9 @@ export function useBookingServicePicker() {
 
 	useEffect(() => {
 		if (!isOpen) {
-			setViewMode("browse");
+			setIsCreateMode(false);
 			setSearchQuery("");
-			setSelectedCategoryFilter("ALL");
 			setInlineServiceError(null);
-			setInlineCategoryError(null);
 		}
 	}, [isOpen]);
 
@@ -162,9 +120,16 @@ export function useBookingServicePicker() {
 		[bookingDraft?.selectedServiceIds],
 	);
 
-	const orderedCategoryTabs = useMemo(() => {
-		if (!bookingDraft) return activeCategories;
-		return [...activeCategories].sort((a, b) => {
+	const orderedTargetCategories = useMemo(() => {
+		const filtered =
+			selectedCategoryId === "ALL"
+				? activeCategories
+				: activeCategories.filter(
+						(cat) => cat.serviceCategoryId === selectedCategoryId,
+					);
+
+		if (!bookingDraft) return filtered;
+		return [...filtered].sort((a, b) => {
 			const aMatch =
 				resolveAppointmentTypeForCategory(a, categoriesById) ===
 				bookingDraft.appointmentType
@@ -178,25 +143,19 @@ export function useBookingServicePicker() {
 			if (aMatch !== bMatch) return aMatch - bMatch;
 			return a.displayOrder - b.displayOrder;
 		});
-	}, [activeCategories, bookingDraft, categoriesById]);
+	}, [activeCategories, bookingDraft, categoriesById, selectedCategoryId]);
 
-	const groupedCatalogs = useMemo<readonly ServicePickerCategoryGroup[]>(() => {
+	const groupedCatalogs = useMemo<readonly ServiceCatalogPickerGroup[]>(() => {
 		const trimmedQuery = searchQuery.trim().toLowerCase();
-		const targetCategories =
-			selectedCategoryFilter === "ALL"
-				? orderedCategoryTabs
-				: orderedCategoryTabs.filter(
-						(cat) => cat.serviceCategoryId === selectedCategoryFilter,
-					);
+		const groups: ServiceCatalogPickerGroup[] = [];
 
-		const groups: ServicePickerCategoryGroup[] = [];
-		for (const cat of targetCategories) {
+		for (const cat of orderedTargetCategories) {
 			const categoryMatchesQuery =
 				trimmedQuery.length > 0 &&
 				(cat.categoryName.toLowerCase().includes(trimmedQuery) ||
 					(cat.categoryNameEn?.toLowerCase().includes(trimmedQuery) ?? false));
 
-			const rows: ServicePickerCatalogRow[] = [];
+			const rows: ServiceCatalogPickerRow[] = [];
 			for (const srv of activeCatalogs) {
 				if (srv.serviceCategoryId !== cat.serviceCategoryId) continue;
 
@@ -239,9 +198,8 @@ export function useBookingServicePicker() {
 		return groups;
 	}, [
 		activeCatalogs,
-		orderedCategoryTabs,
+		orderedTargetCategories,
 		searchQuery,
-		selectedCategoryFilter,
 		selectedPet?.speciesGroup,
 		selectedServiceSet,
 	]);
@@ -278,44 +236,26 @@ export function useBookingServicePicker() {
 		[searchQuery.length],
 	);
 
-	const openCreateServiceInline = useCallback(
+	const openCreateServiceForm = useCallback(
 		(prefillName = "") => {
 			setNewServiceName(prefillName.trim());
 			setNewServiceCategoryId(
-				typeof selectedCategoryFilter === "number"
-					? selectedCategoryFilter
+				typeof selectedCategoryId === "number"
+					? selectedCategoryId
 					: defaultCategoryIdForCurrentType,
 			);
 			setNewServiceDuration(30);
 			setLimitToSelectedPetSpecies(false);
 			setInlineServiceError(null);
-			setViewMode("createService");
+			setIsCreateMode(true);
 		},
-		[defaultCategoryIdForCurrentType, selectedCategoryFilter],
+		[defaultCategoryIdForCurrentType, selectedCategoryId],
 	);
 
-	const openCreateCategoryInline = useCallback(
-		(returnTo: "browse" | "createService") => {
-			setCategoryReturnTarget(returnTo);
-			setNewCategoryName("");
-			setNewCategoryAppointmentType(
-				bookingDraft?.appointmentType ?? "CONSULTATION",
-			);
-			setInlineCategoryError(null);
-			setViewMode("createCategory");
-		},
-		[bookingDraft?.appointmentType],
-	);
-
-	const returnFromInlineForm = useCallback(() => {
-		if (viewMode === "createCategory") {
-			setViewMode(categoryReturnTarget);
-			setInlineCategoryError(null);
-			return;
-		}
-		setViewMode("browse");
+	const cancelCreateServiceForm = useCallback(() => {
+		setIsCreateMode(false);
 		setInlineServiceError(null);
-	}, [categoryReturnTarget, viewMode]);
+	}, []);
 
 	const handleNewServiceDurationInput = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
@@ -360,7 +300,7 @@ export function useBookingServicePicker() {
 			});
 			selectBookingServiceId(created.serviceCatalogId, created);
 			setSearchQuery("");
-			setViewMode("browse");
+			setIsCreateMode(false);
 			setIsOpen(false);
 		} catch (error) {
 			setInlineServiceError(
@@ -378,73 +318,31 @@ export function useBookingServicePicker() {
 		selectedPet,
 	]);
 
-	const handleSubmitCreateCategory = useCallback(async () => {
-		const trimmedName = newCategoryName.trim();
-		if (!trimmedName) {
-			setInlineCategoryError("กรุณาระบุชื่อหมวดบริการใหม่");
-			return;
+	const triggerLabel = useMemo(() => {
+		if (selectedCategory) {
+			return `ค้นหาบริการในหมวด "${selectedCategory.categoryName}" หรือเพิ่มบริการใหม่...`;
 		}
-
-		setInlineCategoryError(null);
-		try {
-			const parentCategoryId = getParentCategoryIdForAppointmentType(
-				newCategoryAppointmentType,
-				activeCategories,
-			);
-			const created = await createServiceCategory({
-				categoryName: trimmedName,
-				parentCategoryId,
-			});
-			if (categoryReturnTarget === "createService") {
-				setNewServiceCategoryId(created.serviceCategoryId);
-				setViewMode("createService");
-			} else {
-				setSelectedCategoryFilter(created.serviceCategoryId);
-				setViewMode("browse");
-			}
-			setNewCategoryName("");
-		} catch (error) {
-			setInlineCategoryError(
-				error instanceof Error ? error.message : "ไม่สามารถสร้างหมวดบริการได้",
-			);
-		}
-	}, [
-		activeCategories,
-		categoryReturnTarget,
-		createServiceCategory,
-		newCategoryAppointmentType,
-		newCategoryName,
-	]);
-
-	const appointmentTypeParentChoices = useMemo(
-		() =>
-			APPOINTMENT_TYPE_CHOICES.map((type) => ({
-				value: type,
-				label: getAppointmentTypeLabel(type),
-				badgeDotClass: APPOINTMENT_TYPE_VISUAL_MAP[type].badgeDotClass,
-			})),
-		[],
-	);
+		return "ค้นหาบริการจากทุกหมวด หรือเพิ่มบริการใหม่...";
+	}, [selectedCategory]);
 
 	return {
 		hasDraft: bookingDraft !== null,
 		isOpen,
 		setIsOpen,
-		viewMode,
+		isCreateMode,
 		searchInputRef,
 		searchQuery,
 		handleSearchChange,
 		handleClearSearch,
 		handleSearchKeyDown,
-		selectedCategoryFilter,
-		setSelectedCategoryFilter,
-		orderedCategoryTabs,
+		selectedCategory,
+		activeCategories,
 		groupedCatalogs,
 		isQuickAddServiceVisible,
+		triggerLabel,
 		toggleService: toggleBookingServiceId,
-		openCreateServiceInline,
-		openCreateCategoryInline,
-		returnFromInlineForm,
+		openCreateServiceForm,
+		cancelCreateServiceForm,
 		newServiceName,
 		setNewServiceName,
 		newServiceCategoryId,
@@ -458,13 +356,5 @@ export function useBookingServicePicker() {
 		inlineServiceError,
 		isSubmittingService: isCreatingServiceCatalog,
 		handleSubmitCreateService,
-		newCategoryName,
-		setNewCategoryName,
-		newCategoryAppointmentType,
-		setNewCategoryAppointmentType,
-		appointmentTypeParentChoices,
-		inlineCategoryError,
-		isSubmittingCategory: isCreatingServiceCategory,
-		handleSubmitCreateCategory,
 	};
 }

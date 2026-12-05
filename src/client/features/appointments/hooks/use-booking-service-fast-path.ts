@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
+import { useBookingServicesFilterContext } from "#/client/features/appointments/contexts/booking-services-filter.context";
 import { getFastPathServices } from "#/client/features/appointments/models/appointment-service-matching.helpers";
 import { getAppointmentTypeLabel } from "#/client/features/appointments/models/appointment-transitions.helpers";
 
@@ -18,6 +19,8 @@ export function useBookingServiceFastPath() {
 		useAppointmentsWorkspaceContext();
 	const { bookingDraft, toggleBookingServiceId } =
 		useAppointmentsOverlaysContext();
+	const { selectedCategoryId, selectedCategory } =
+		useBookingServicesFilterContext();
 
 	const selectedPet = useMemo(
 		() =>
@@ -30,13 +33,24 @@ export function useBookingServiceFastPath() {
 	const fastPathItems = useMemo<readonly BookingFastPathButtonItem[]>(() => {
 		if (!bookingDraft) return [];
 		const selectedSet = new Set(bookingDraft.selectedServiceIds);
-		return getFastPathServices({
+		const items = getFastPathServices({
 			appointmentType: bookingDraft.appointmentType,
 			petSpeciesGroup: selectedPet?.speciesGroup ?? null,
 			serviceCatalogs,
 			categories: serviceCategories,
 			limit: 5,
-		}).map(({ service, categoryName, matchRole }) => ({
+		});
+
+		const filteredItems =
+			selectedCategoryId === "ALL"
+				? items
+				: items.filter(
+						(item) =>
+							item.matchRole === "COMPANION" ||
+							item.service.serviceCategoryId === selectedCategoryId,
+					);
+
+		return filteredItems.map(({ service, categoryName, matchRole }) => ({
 			serviceCatalogId: service.serviceCatalogId,
 			serviceName: service.serviceName,
 			durationMinutes:
@@ -49,6 +63,7 @@ export function useBookingServiceFastPath() {
 		}));
 	}, [
 		bookingDraft,
+		selectedCategoryId,
 		selectedPet?.speciesGroup,
 		serviceCatalogs,
 		serviceCategories,
@@ -56,12 +71,14 @@ export function useBookingServiceFastPath() {
 
 	const sectionCaption = useMemo(() => {
 		if (!bookingDraft) return "";
-		const typeLabel = getAppointmentTypeLabel(bookingDraft.appointmentType);
+		const contextLabel = selectedCategory
+			? selectedCategory.categoryName
+			: getAppointmentTypeLabel(bookingDraft.appointmentType);
 		if (selectedPet) {
-			return `แนะนำสำหรับ "${typeLabel}" · ${selectedPet.speciesName}`;
+			return `แนะนำสำหรับ "${contextLabel}" · ${selectedPet.speciesName}`;
 		}
-		return `บริการแนะนำสำหรับ "${typeLabel}"`;
-	}, [bookingDraft, selectedPet]);
+		return `บริการแนะนำสำหรับ "${contextLabel}"`;
+	}, [bookingDraft, selectedCategory, selectedPet]);
 
 	return {
 		hasDraft: bookingDraft !== null,

@@ -26,24 +26,26 @@
      - ปุ่ม **`+ เจ้าของใหม่`** → เปิด `OwnerFormDialog`
      - ปุ่ม **`+ เพิ่มสัตว์เลี้ยงใหม่`** → เปิด `PetFormDialog` (ส่ง `initialOwnerId` ให้อัตโนมัติหากเลือกเจ้าของไว้แล้ว)
      - **Single-Active-Overlay Guard (`USAB-15`):** ก่อนเปิด `OwnerFormDialog` หรือ `PetFormDialog` ระบบจะเก็บ Draft ของ `AppointmentBookingSheet` ไว้ใน Context แล้วปิด Sheet ชั่วคราว (ไม่ซ้อน Modal หลายชั้น) เมื่อบันทึกหรือปิด Dialog จะเปิด `AppointmentBookingSheet` กลับมาอัตโนมัติพร้อมเลือกเจ้าของ/สัตว์เลี้ยงที่เพิ่งสร้างให้ทันที
-2. **ส่วนที่ 2: ประเภทการนัดหมาย บริการ และช่องทางจอง (`BookingServiceTypeSection` — Adaptive Dual-Zone + Soft Guard)**
-   - **ประเภทการนัดหมาย (`appointment_type` — 1 ใน 9 ค่ามาตรฐานบนปฏิทิน):**
-     - แสดง 4 ประเภทพบบ่อยแบบกด 1 คลิก (`CONSULTATION`, `VACCINATION`, `HEALTH_CHECK`, `FOLLOW_UP`) พร้อม Dot สีปฏิทิน และ `Select` `"ประเภทอื่น ๆ"` (`MEDICAL_TREATMENT`, `SURGERY`, `DENTAL`, `DIAGNOSTIC`, `OTHER`) (`USAB-07`, `Pareto Principle`)
-   - **รายการบริการ (`appointment_services` — เลือกได้หลายรายการ, ค่าเริ่มต้นว่างเมื่อสร้างนัดใหม่ยกเว้นมาจาก Recall/Edit):**
-     - **Fast-path Zone:** แสดงบริการแนะนำ 3–5 รายการที่ตรงกับ `appointment_type` + บริการประกอบที่ใช้คู่กันบ่อย และคัดกรองตาม `speciesGroup` ของสัตว์ที่เลือกด้านบน (`Species-Aware Fast-path`)
-     - **Searchable Category Picker + Inline Create (`BookingServicePickerPopover`):** กดเปิด Popover เพื่อค้นหาจากทุกหมวดใน `core.service_categories` (11 หมวดมาตรฐาน + หมวดที่สร้างเพิ่มเอง) พร้อมสร้าง **รายการบริการใหม่** (ชื่อ, หมวด, ระยะเวลานาที, ชนิดสัตว์) และสร้าง **หมวดบริการใหม่** (ผูก `parentCategoryId` เข้ากับ 1 ใน 9 ประเภทบนปฏิทิน) เข้า `src/client/caches/core/**` ได้ทันทีโดยไม่หลุดจากฟอร์มจอง
-     - **Selected Summary & Soft Consistency Guard (`BookingSelectedServicesList`):** แสดงรายการบริการที่เลือกไว้พร้อมลบออกทีละตัวได้จนถึง `0` รายการ, คำนวณ `durationMinutes` รวม (`default_duration_minutes + pre_buffer_minutes + post_buffer_minutes`) แบบ Real-time และตรวจสอบความสอดคล้อง:
-       - หากเลือกบริการที่ขัดแย้งกับ `appointment_type` หลัก (เช่น ตั้ง `ทันตกรรม` แต่เลือกเฉพาะ `ผ่าตัดทำหมันแมว`) ระบบไม่แก้ค่าทับเงียบ ๆ แต่แสดง `<Alert>` แนะนำพร้อมปุ่ม 1 คลิก `"เปลี่ยนประเภทเป็น ..."`
-       - หากเลือกบริการที่แท็กเฉพาะชนิดสัตว์อื่น ระบบแสดงคำเตือนชัดเจนให้ตรวจสอบก่อนบันทึก
-   - **ช่องทางการจอง (`booking_channel`):** ใช้ `ToggleGroup` แบบ Single Select 4 ตัวเลือก (`COUNTER`, `PHONE`, `LINE_OA`, `OTHER`) (`USAB-07`)
-3. **ส่วนที่ 3: วัน-เวลา และสัตวแพทย์ (`*`)**
+2. **ส่วนที่ 2: ช่องทางที่นัดหมายเข้ามา (`BookingChannelSection` — Radio Cards)**
+   - ใช้ Radio Card (`RadioGroup` + `AppFieldLabel` + `Field` + ไอคอนวงกลม + `RadioGroupItem`) ตามมาตรฐานเดียวกับ `PetBiologicalField` สำหรับ 4 ช่องทาง (`COUNTER`, `PHONE`, `LINE_OA`, `OTHER`) (`USAB-07`)
+3. **ส่วนที่ 3: ประเภทการนัดหมาย (`BookingAppointmentTypeSection` — Radio Cards + Overflow Mode)**
+   - แสดง 4 ประเภทพบบ่อย (`CONSULTATION`, `VACCINATION`, `HEALTH_CHECK`, `FOLLOW_UP`) แบบ Radio Card พร้อมไอคอนวงกลมและ Badge สีปฏิทิน + ปุ่ม `"ประเภทอื่น ๆ"` เพื่อสลับเข้าโหมด Popover ค้นหา (`MEDICAL_TREATMENT`, `SURGERY`, `DENTAL`, `DIAGNOSTIC`, `OTHER`) พร้อมปุ่มกลับไปเลือกประเภทหลัก (`USAB-07`, `Pareto Principle`)
+4. **ส่วนที่ 4: รายการบริการ (`BookingServicesSection` — แยก Control หมวดบริการ vs รายการบริการ + Soft Guard)**
+   - **Control 1 — หมวดบริการ (`BookingServiceCategoryPicker`):** Popover แยกสำหรับเลือก `"ทุกหมวดบริการ"` หรือหมวดบริการเฉพาะ (Auto-sync ตามประเภทการนัดหมายที่เลือก แต่ผู้ใช้สลับเป็นทุกหมวดได้ตลอด) พร้อม Inline `"+ เพิ่มหมวดบริการใหม่"` เท่านั้น
+   - **Control 2 — เลือกรายการบริการ (`BookingServiceFastPath` + `BookingServiceCatalogPicker`):**
+     - **Fast-path Zone:** แสดงบริการแนะนำ 3–5 รายการที่ตรงกับหมวด/ประเภท + บริการประกอบที่ใช้คู่กันบ่อย และคัดกรองตาม `speciesGroup` ของสัตว์ที่เลือกด้านบน (`Species-Aware Fast-path`)
+     - **Service Catalog Popover:** ค้นหารายการบริการ (กรองตามหมวดจาก Control 1) พร้อม Inline `"+ เพิ่มบริการใหม่"` เท่านั้น (ไม่ปนการสร้างหมวดหมู่)
+   - **Selected Summary & Soft Consistency Guard (`BookingSelectedServicesList`):** แสดงรายการบริการที่เลือกไว้พร้อมลบออกทีละตัวได้จนถึง `0` รายการ, คำนวณ `durationMinutes` รวม (`default_duration_minutes + pre_buffer_minutes + post_buffer_minutes`) แบบ Real-time และตรวจสอบความสอดคล้อง:
+     - หากเลือกบริการที่ขัดแย้งกับ `appointment_type` หลัก (เช่น ตั้ง `ทันตกรรม` แต่เลือกเฉพาะ `ผ่าตัดทำหมันแมว`) ระบบไม่แก้ค่าทับเงียบ ๆ แต่แสดง `<Alert>` แนะนำพร้อมปุ่ม 1 คลิก `"เปลี่ยนประเภทเป็น ..."`
+     - หากเลือกบริการที่แท็กเฉพาะชนิดสัตว์อื่น ระบบแสดงคำเตือนชัดเจนให้ตรวจสอบก่อนบันทึก
+5. **ส่วนที่ 5: วัน-เวลา และสัตวแพทย์ (`*`)**
    - เลือกวันที่ (`Popover` + `AppCalendar`), เวลาเริ่มต้น (`Select` สล็อตทีละ 15 นาที + แสดงป้ายสถานะว่าง/ชนในแต่ละช่วงเวลา), ระยะเวลา / เวลาสิ้นสุด, และสัตวแพทย์ (`ยังไม่ระบุหมอ` หรือเลือกหมอที่เข้าเวร)
    - **Live Availability Banner (`Alert`):** ทำงานผ่าน Pure Availability Evaluator ทันทีเมื่อเปลี่ยนวัน/เวลา/หมอ/สัตว์เลี้ยง:
      - **Hard Error (`Alert variant="destructive"`):** คลินิกปิด (`clinic_closures`), นอกเวลาทำการ (`clinic_business_hours`), วันลาอนุมัติ (`staff_leaves`), บล็อกเวลา (`SURGERY_BLOCK` / `BREAK` / `NO_BOOKING_SLOT` / `EMERGENCY_BUFFER`), นัดซ้อนของหมอ, นัดซ้อนของสัตว์เลี้ยงตัวเดียวกัน — แสดงเหตุผลชัดเจนพร้อมปุ่มกดรับข้อเสนอ **"เลือกช่วงว่างถัดไป"** (Smart Slot Suggestion)
      - **Advisory (`Alert`):** เช่น ไม่ระบุสัตวแพทย์ (ให้จัดสรรหน้างาน) หรือจองตรงกับช่วง `EXTRA_OPEN_SLOT` (เปิดรับนัดเสริม)
-4. **ส่วนที่ 4: เหตุผลเบื้องต้นและหมายเหตุภายใน**
+6. **ส่วนที่ 6: เหตุผลเบื้องต้นและหมายเหตุภายใน**
    - `appointment_reason` (อาการ/เหตุผลการนัด — แนะนำให้กรอกชัดเจน) และ `internal_notes` (หมายเหตุสำหรับทีมคลินิก)
-5. **Submit Behavior (`FORM-09`, `FORM-15`, `FORM-16`):**
+7. **Submit Behavior (`FORM-09`, `FORM-15`, `FORM-16`):**
    - ปุ่ม Submit (`สร้างนัดหมาย` / `บันทึกการแก้ไข`) เปิดให้กดเพื่อ Trigger Validation และเลื่อนโฟกัสไปยังช่องแรกที่ผิดพลาดพร้อม `aria-invalid` + `aria-describedby`
 
 ---

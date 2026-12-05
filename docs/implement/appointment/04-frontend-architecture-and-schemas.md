@@ -101,7 +101,8 @@ src/client/features/appointments/
 │   ├── calendar-vet-column.context.tsx              # Scope provider ต่อคอลัมน์สัตวแพทย์ใน Day View
 │   ├── calendar-event.context.tsx                   # Scope provider ต่อ Event Block บนปฏิทิน (Day/Week/Month)
 │   ├── appointment-list-row.context.tsx             # Scope provider ต่อแถว/การ์ดในแท็บ "รายการ"
-│   └── recall-item.context.tsx                      # Scope provider ต่อรายการใน Sheet ติดตามนัดซ้ำ/วัคซีน
+│   ├── recall-item.context.tsx                      # Scope provider ต่อรายการใน Sheet ติดตามนัดซ้ำ/วัคซีน
+│   └── booking-services-filter.context.tsx          # Scope provider แชร์ selectedCategoryId ระหว่าง Control 1 กับ Control 2
 ├── hooks/
 │   ├── use-appointments-data.mock.ts                # Mock data (สอดคล้องสัตว์/เจ้าของ/หมอจาก Queue + เวร + วันหยุด + Recall)
 │   ├── use-appointments-screen.ts                   # Screen layout & active tab + mobile check
@@ -117,11 +118,12 @@ src/client/features/appointments/
 │   ├── use-appointments-table.ts                    # TanStack Table + AppDataTable + Mobile cards
 │   ├── use-appointment-list-row-actions.ts          # Row quick actions (confirm, check-in, reschedule, cancel)
 │   ├── use-appointment-booking-sheet.ts             # Booking/Edit form state, owner/pet combobox, schedule availability, validation
-│   ├── use-booking-appointment-type.ts              # Frequent 4 types + "Other" select for BookingAppointmentTypePicker
+│   ├── use-booking-appointment-type.ts              # Frequent 4 Radio Cards + Overflow mode สำหรับประเภทการนัดหมาย
 │   ├── use-booking-service-fast-path.ts             # Species-aware Fast-path 3-5 recommended services
-│   ├── use-booking-service-picker.ts                # Searchable Category Popover + Inline Create Service & Category
+│   ├── use-booking-service-category-picker.ts       # Control 1: Searchable Category Picker + Inline Create Category
+│   ├── use-booking-service-catalog-picker.ts        # Control 2: Searchable Service Catalog Picker + Inline Create Service
 │   ├── use-booking-selected-services.ts             # Selected services summary, duration/buffer breakdown & Soft Guard
-│   ├── use-booking-channel.ts                       # Booking channel toggle group state
+│   ├── use-booking-channel.ts                       # Radio Card state ช่องทางที่นัดหมายเข้ามา
 │   ├── use-appointment-client-creation-bridge.ts    # Bridge เปิด OwnerFormDialog & PetFormDialog (Single-Active-Overlay)
 │   ├── use-appointment-detail-sheet.ts              # Detail view, PDPA guard, reminder form, check-in, transitions
 │   ├── use-reschedule-confirm-dialog.ts             # Confirm dialog สำหรับ Drag & Drop และ Sheet reschedule
@@ -161,12 +163,13 @@ src/client/features/appointments/
     ├── sheets/
     │   ├── appointment-booking-sheet.tsx            # Sheet จอง/แก้ไขนัดหมาย
     │   ├── booking-pet-owner-section.tsx            # Combobox เลือกสัตว์/เจ้าของ + ปุ่ม + เจ้าของใหม่ / + เพิ่มสัตว์ใหม่
-    │   ├── booking-service-type-section.tsx         # Composition root การ์ดประเภทการนัด บริการ และช่องทางจอง
-    │   ├── booking-appointment-type-picker.tsx      # 4 ประเภทพบบ่อย + "ประเภทอื่น ๆ" Dropdown พร้อมสีปฏิทิน
-    │   ├── booking-service-fast-path.tsx            # ปุ่มลัด 3-5 บริการแนะนำตามประเภท & ชนิดสัตว์
-    │   ├── booking-service-picker-popover.tsx       # Popover ค้นหาตามหมวด + สร้างบริการ/หมวดบริการใหม่ Inline
+    │   ├── booking-channel-section.tsx              # การ์ด Radio Cards ช่องทางที่นัดหมายเข้ามา
+    │   ├── booking-appointment-type-section.tsx     # การ์ด Radio Cards ประเภทการนัดหมาย + Overflow mode
+    │   ├── booking-services-section.tsx             # การ์ดรายการบริการ (ครอบ Control 1 หมวด + Control 2 บริการ + Summary)
+    │   ├── booking-service-category-picker.tsx      # Control 1: Popover เลือกหมวดบริการ + เพิ่มหมวดบริการใหม่
+    │   ├── booking-service-fast-path.tsx            # ปุ่มลัด 3-5 บริการแนะนำตามประเภท/หมวด & ชนิดสัตว์
+    │   ├── booking-service-catalog-picker.tsx       # Control 2: Popover ค้นหาบริการ + เพิ่มบริการใหม่ Inline
     │   ├── booking-selected-services-list.tsx       # สรุปบริการที่เลือก เวลารวม/Buffer และ Soft Guard Alerts
-    │   ├── booking-channel-field.tsx                # ToggleGroup ช่องทางที่นัดหมายเข้ามา
     │   ├── booking-schedule-vet-section.tsx         # Date/Time/Vet + Live Availability Alert + Smart Slot Suggestions
     │   ├── booking-notes-section.tsx                # เหตุผลเบื้องต้น + หมายเหตุภายใน
     │   ├── appointment-detail-sheet.tsx             # Sheet รายละเอียดนัด + Check-in + Actions

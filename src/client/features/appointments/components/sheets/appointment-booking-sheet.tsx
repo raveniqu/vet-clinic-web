@@ -13,10 +13,12 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "#/client/shared/shadcn/components/ui/sheet";
+import { BookingAppointmentTypeSection } from "./booking-appointment-type-section";
+import { BookingChannelSection } from "./booking-channel-section";
 import { BookingNotesSection } from "./booking-notes-section";
 import { BookingPetOwnerSection } from "./booking-pet-owner-section";
 import { BookingScheduleVetSection } from "./booking-schedule-vet-section";
-import { BookingServiceTypeSection } from "./booking-service-type-section";
+import { BookingServicesSection } from "./booking-services-section";
 
 export function AppointmentBookingSheet() {
 	const {
@@ -65,7 +67,9 @@ export function AppointmentBookingSheet() {
 					) : null}
 
 					<BookingPetOwnerSection />
-					<BookingServiceTypeSection />
+					<BookingChannelSection />
+					<BookingAppointmentTypeSection />
+					<BookingServicesSection />
 					<BookingScheduleVetSection />
 					<BookingNotesSection />
 				</div>

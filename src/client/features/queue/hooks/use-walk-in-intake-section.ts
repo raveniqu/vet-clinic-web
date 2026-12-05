@@ -74,11 +74,10 @@ export function useWalkInIntakeSection() {
 	}, [queueValues.visitReason]);
 
 	const handlePriorityChange = useCallback(
-		(values: string[]) => {
+		(value: unknown) => {
 			if (!isCard2Unlocked) return;
-			const next = values[0];
-			if (next === "NORMAL" || next === "URGENT" || next === "EMERGENCY") {
-				setPriorityLevel(next as QueuePriorityLevel);
+			if (value === "NORMAL" || value === "URGENT" || value === "EMERGENCY") {
+				setPriorityLevel(value as QueuePriorityLevel);
 			}
 		},
 		[isCard2Unlocked, setPriorityLevel],
