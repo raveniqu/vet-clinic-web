@@ -45,6 +45,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/input-group";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Tabs, TabsContent } from "#/client/shared/shadcn/components/ui/tabs";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { TodayAppointmentCard } from "./today-appointment-card";
 
 const APPOINTMENT_DRAWER_TABS = [
@@ -68,6 +69,8 @@ export function TodayAppointmentsSheet() {
 		visibleAppointments,
 	} = useTodayAppointmentsSheet();
 
+	const isMobile = useIsMobile();
+
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
 			<AppSheetContent showCloseButton={false}>
@@ -76,7 +79,7 @@ export function TodayAppointmentsSheet() {
 					onValueChange={handleTabChange}
 					className="flex min-h-0 flex-1 flex-col gap-0"
 				>
-					<AppSheetHeader className="px-4 pt-6 pb-2 sm:px-6">
+					<AppSheetHeader className="px-4">
 						<AppSheetTitle icon={CalendarCheck}>นัดหมายวันนี้</AppSheetTitle>
 						<AppSheetDescription>
 							กด "เช็คอินเข้าคิว" เพื่อออกบัตรคิวเข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
@@ -86,7 +89,7 @@ export function TodayAppointmentsSheet() {
 							search={{ view: "calendar", calendarMode: "day" }}
 							variant="ghost"
 							className={`${BUTTON_TRANSLUCENT_CLASSNAME} absolute top-6 right-4 w-fit sm:right-6`}
-							size="sm"
+							size={isMobile ? "xs" : "sm"}
 						>
 							<ExternalLink data-icon="inline-start" aria-hidden="true" />
 							<span>ตารางนัดเต็ม</span>
@@ -131,30 +134,30 @@ export function TodayAppointmentsSheet() {
 							</AppInputGroup>
 
 							<AppTabsList className="w-full">
-								<AppTabsTrigger
-									value="PENDING_CHECK_IN"
-									className="justify-between pr-1 pl-2 sm:justify-center sm:gap-4"
-								>
+								<AppTabsTrigger value="PENDING_CHECK_IN" className="pr-1 pl-3">
 									<span className="text-xs md:text-sm">รอเช็คอิน</span>
-									<Badge variant="secondary" className="tabular-nums">
+									<Badge
+										variant="secondary"
+										className="ml-auto tabular-nums md:ml-0"
+									>
 										{counts.pendingCheckIn}
 									</Badge>
 								</AppTabsTrigger>
-								<AppTabsTrigger
-									value="CHECKED_IN"
-									className="justify-between pr-1 pl-2 sm:justify-center sm:gap-4"
-								>
+								<AppTabsTrigger value="CHECKED_IN" className="pr-1 pl-3">
 									<span className="text-xs md:text-sm">เช็คอิน/เสร็จ</span>
-									<Badge variant="secondary" className="tabular-nums">
+									<Badge
+										variant="secondary"
+										className="ml-auto tabular-nums md:ml-0"
+									>
 										{counts.checkedIn}
 									</Badge>
 								</AppTabsTrigger>
-								<AppTabsTrigger
-									value="OTHER"
-									className="justify-between pr-1 pl-2 sm:justify-center sm:gap-4"
-								>
+								<AppTabsTrigger value="OTHER" className="pr-1 pl-3">
 									<span className="text-xs md:text-sm">ไม่มา/อื่น ๆ</span>
-									<Badge variant="secondary" className="tabular-nums">
+									<Badge
+										variant="secondary"
+										className="ml-auto tabular-nums md:ml-0"
+									>
 										{counts.other}
 									</Badge>
 								</AppTabsTrigger>
