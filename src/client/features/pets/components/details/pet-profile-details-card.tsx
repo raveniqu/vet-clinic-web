@@ -64,7 +64,7 @@ export function PetProfileDetailsCard() {
 						className="size-4 shrink-0 text-primary"
 						aria-hidden="true"
 					/>
-					<span>ข้อมูลประจำตัวและลักษณะทางกายภาพ</span>
+					<span className="truncate">ข้อมูลประจำตัวและลักษณะทางกายภาพ</span>
 				</AppCardTitle>
 				<AppCardAction className="flex-wrap justify-end">
 					{pet.status === "ACTIVE" ? (

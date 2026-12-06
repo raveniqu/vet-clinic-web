@@ -12,6 +12,7 @@ import { WalkInSheet } from "#/client/features/queue/components/sheets/walk-in-s
 import { QueueDetailProvider } from "#/client/features/queue/contexts/queue-detail.context";
 import { WalkInProvider } from "#/client/features/queue/contexts/walk-in.context";
 import { useQueueScreen } from "#/client/features/queue/hooks/use-queue-screen";
+import { GhostBadge } from "#/client/shared/components/app-badge";
 import {
 	AppDashboardActions,
 	AppDashboardContent,
@@ -20,27 +21,24 @@ import {
 	AppDashboardRoot,
 	AppDashboardTitle,
 } from "#/client/shared/components/app-dashboard";
-import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 
 export function QueueWorkspace() {
 	const { isMobile, todayDateIso, todayDateLabel } = useQueueScreen();
 
 	return (
 		<>
-			<AppDashboardRoot className="max-w-full min-w-0">
+			<AppDashboardRoot>
 				<AppDashboardHeader>
-					<div className="col-start-1 flex flex-wrap items-center gap-4">
-						<AppDashboardTitle className="line-clamp-none">
-							คิวตรวจวันนี้
-						</AppDashboardTitle>
-						<Badge variant="secondary">
+					<AppDashboardTitle className="flex flex-wrap items-center gap-2">
+						<span>คิวตรวจวันนี้</span>
+						<GhostBadge>
 							<time dateTime={todayDateIso}>{todayDateLabel}</time>
-						</Badge>
-					</div>
-					<AppDashboardDescription className="line-clamp-none sm:line-clamp-1">
-						รับลูกค้ามาโดยไม่นัด (Walk-in) เช็คอินผู้มาตามนัด เรียกคิว และส่งต่อเข้าห้องตรวจ OPD
+						</GhostBadge>
+					</AppDashboardTitle>
+					<AppDashboardDescription className="col-span-full">
+						รับลูกค้ามาโดยไม่นัด เช็คอินผู้มาตามนัด เรียกคิว และส่งต่อเข้าห้องตรวจ OPD
 					</AppDashboardDescription>
-					<AppDashboardActions className="col-span-full col-start-1 row-start-3 mt-2 flex-wrap justify-start sm:col-auto sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-end">
+					<AppDashboardActions>
 						<QueueAppointmentsTrigger />
 						<QueueWalkInTrigger />
 					</AppDashboardActions>
