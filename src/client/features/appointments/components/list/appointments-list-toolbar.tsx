@@ -26,7 +26,7 @@ export function AppointmentsListToolbar() {
 					<ListFilter className="size-4 text-primary" aria-hidden="true" />
 					<span>ค้นหาและกรองรายการนัดหมาย</span>
 				</AppCardTitle>
-				<AppCardDescription className="text-sm leading-relaxed">
+				<AppCardDescription className="hidden text-sm leading-relaxed md:block">
 					ค้นหาจากเลขที่นัด ชื่อสัตว์เลี้ยง ชื่อเจ้าของ เบอร์โทร พร้อมกรองตามช่วงวันและสัตวแพทย์
 				</AppCardDescription>
 				<AppCardAction className="self-center">

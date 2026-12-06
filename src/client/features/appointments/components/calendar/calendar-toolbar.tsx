@@ -78,7 +78,7 @@ export function CalendarToolbar() {
 						type="button"
 						variant="outline"
 						size="sm"
-						className="lg:hidden"
+						className="@6xl/appointments:hidden"
 						onClick={openMobileSidebar}
 					>
 						<SlidersHorizontal data-icon="inline-start" aria-hidden="true" />
@@ -104,8 +104,8 @@ export function CalendarToolbar() {
 				</div>
 			</div>
 
-			{/* iOS-inspired 7-day quick strip on mobile/tablet */}
-			<div className="grid grid-cols-7 gap-2 lg:hidden">
+			{/* 7-day quick strip when sidebar is collapsed into drawer */}
+			<div className="grid grid-cols-7 gap-2 @6xl/appointments:hidden">
 				{weekStripDays.map((day) => (
 					<Button
 						key={day.isoDate}

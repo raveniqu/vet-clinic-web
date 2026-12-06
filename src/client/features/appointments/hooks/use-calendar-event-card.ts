@@ -16,8 +16,10 @@ import {
 	CALENDAR_START_MINUTE,
 	formatThaiTimeRangeFromIsos,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function useCalendarEventCard() {
+	const isMobile = useIsMobile();
 	const eventCtx = useCalendarEventContext();
 	const { appointment, layoutMode } = eventCtx;
 	const { getVetShortName } = useAppointmentsWorkspaceContext();
@@ -78,12 +80,19 @@ export function useCalendarEventCard() {
 
 	const durationMinutes =
 		(eventCtx.endMinute ?? 30) - (eventCtx.startMinute ?? 0);
+	const isSub30Min =
+		(layoutMode === "day" || layoutMode === "week") && durationMinutes < 30;
 	const isCompactHeight =
 		(layoutMode === "day" || layoutMode === "week") && durationMinutes <= 30;
+	const isNarrowOverlap =
+		layoutMode === "day" && (eventCtx.columnCount ?? 1) > 1;
+	const canDrag = permissions.canDrag && !isMobile;
 
 	const handlePointerDown = useCallback(
 		(event: PointerEvent<HTMLButtonElement>) => {
-			if (!permissions.canDrag || !eventCtx.columnId) return;
+			if (!canDrag || event.pointerType === "touch" || !eventCtx.columnId) {
+				return;
+			}
 			if (event.button !== 0) return;
 			const columnEl = event.currentTarget.parentElement;
 			if (!columnEl) return;
@@ -95,7 +104,7 @@ export function useCalendarEventCard() {
 				columnRectTop: columnEl.getBoundingClientRect().top,
 			});
 		},
-		[appointment, eventCtx.columnId, permissions.canDrag, startPointerDrag],
+		[appointment, canDrag, eventCtx.columnId, startPointerDrag],
 	);
 
 	const handleClick = useCallback(() => {
@@ -111,11 +120,14 @@ export function useCalendarEventCard() {
 		bookingMeta,
 		confirmationMeta,
 		vetShortName: getVetShortName(appointment.veterinarianId),
+		showVetName: Boolean(eventCtx.showVetName),
 		timeRangeLabel,
-		canDrag: permissions.canDrag,
+		canDrag,
 		dragDisabledReason: permissions.dragDisabledReason,
 		isBeingDragged,
+		isSub30Min,
 		isCompactHeight,
+		isNarrowOverlap,
 		geometryStyle,
 		handlePointerDown,
 		handleClick,

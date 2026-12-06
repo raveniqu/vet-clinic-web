@@ -30,6 +30,12 @@ const THAI_MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat("th-TH", {
 	timeZone: "Asia/Bangkok",
 });
 
+const THAI_SHORT_MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat("th-TH", {
+	month: "short",
+	year: "numeric",
+	timeZone: "Asia/Bangkok",
+});
+
 const THAI_TIME_FORMATTER = new Intl.DateTimeFormat("th-TH", {
 	hour: "2-digit",
 	minute: "2-digit",
@@ -193,6 +199,10 @@ export function formatThaiLongDateHeading(isoDate: string): string {
 
 export function formatThaiMonthYearHeading(isoDate: string): string {
 	return THAI_MONTH_YEAR_FORMATTER.format(parseIsoDateToUtcNoon(isoDate));
+}
+
+export function formatThaiShortMonthYearHeading(isoDate: string): string {
+	return THAI_SHORT_MONTH_YEAR_FORMATTER.format(parseIsoDateToUtcNoon(isoDate));
 }
 
 export function formatThaiWeekdayShort(isoDate: string): string {
