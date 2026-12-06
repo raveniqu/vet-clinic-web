@@ -1,4 +1,5 @@
 import { QueueAppointmentsTrigger } from "#/client/features/queue/components/board/queue-appointments-trigger";
+import { QueueMobileSummary } from "#/client/features/queue/components/board/queue-mobile-summary";
 import { QueueSummary } from "#/client/features/queue/components/board/queue-summary";
 import { QueueToolbar } from "#/client/features/queue/components/board/queue-toolbar";
 import { QueueWalkInTrigger } from "#/client/features/queue/components/board/queue-walk-in-trigger";
@@ -45,7 +46,7 @@ export function QueueWorkspace() {
 				</AppDashboardHeader>
 
 				<AppDashboardContent>
-					<QueueSummary />
+					{isMobile ? <QueueMobileSummary /> : <QueueSummary />}
 				</AppDashboardContent>
 
 				<AppDashboardContent>

@@ -15,6 +15,7 @@ import type {
 	QueueLaneId,
 	QueuePriorityLevel,
 	QueueStatus,
+	TodayAppointmentItem,
 } from "./queue.model";
 
 const PRIORITY_SORT_WEIGHT: Record<QueuePriorityLevel, number> = {
@@ -532,5 +533,89 @@ export function computeEstimatedQueuePosition(
 	return {
 		waitingRank: aheadCount + 1,
 		totalWaitingAfterAdd: waitingEntries.length + 1,
+	};
+}
+
+export interface QueueSummaryMetrics {
+	waitingCount: number;
+	priorityWaitingCount: number;
+	activeCareCount: number;
+	calledCount: number;
+	inServiceCount: number;
+	holdOrSkippedCount: number;
+	activeTotalCount: number;
+	emergencyActiveCount: number;
+	urgentActiveCount: number;
+	pendingAppointmentsCount: number;
+}
+
+/**
+ * Aggregates live active queue counts, urgency load, and pending check-ins
+ * in a single pass for both desktop and mobile summary views.
+ */
+export function computeQueueSummaryMetrics(
+	queueEntries: readonly QueueEntryItem[],
+	todayAppointments: readonly TodayAppointmentItem[],
+): QueueSummaryMetrics {
+	let waitingCount = 0;
+	let priorityWaitingCount = 0;
+	let activeCareCount = 0;
+	let calledCount = 0;
+	let inServiceCount = 0;
+	let holdOrSkippedCount = 0;
+	let emergencyActiveCount = 0;
+	let urgentActiveCount = 0;
+
+	for (const entry of queueEntries) {
+		let isActiveEntry = false;
+
+		if (entry.queueStatus === "WAITING") {
+			waitingCount += 1;
+			isActiveEntry = true;
+			if (entry.priorityLevel !== "NORMAL") {
+				priorityWaitingCount += 1;
+			}
+		} else if (entry.queueStatus === "CALLED") {
+			calledCount += 1;
+			activeCareCount += 1;
+			isActiveEntry = true;
+		} else if (entry.queueStatus === "IN_SERVICE") {
+			inServiceCount += 1;
+			activeCareCount += 1;
+			isActiveEntry = true;
+		} else if (
+			entry.queueStatus === "ON_HOLD" ||
+			entry.queueStatus === "SKIPPED"
+		) {
+			holdOrSkippedCount += 1;
+			isActiveEntry = true;
+		}
+
+		if (isActiveEntry) {
+			if (entry.priorityLevel === "EMERGENCY") {
+				emergencyActiveCount += 1;
+			} else if (entry.priorityLevel === "URGENT") {
+				urgentActiveCount += 1;
+			}
+		}
+	}
+
+	const pendingAppointmentsCount = todayAppointments.filter(
+		(item) =>
+			item.bookingStatus === "PENDING_CONFIRMATION" ||
+			item.bookingStatus === "CONFIRMED",
+	).length;
+
+	return {
+		waitingCount,
+		priorityWaitingCount,
+		activeCareCount,
+		calledCount,
+		inServiceCount,
+		holdOrSkippedCount,
+		activeTotalCount: waitingCount + activeCareCount + holdOrSkippedCount,
+		emergencyActiveCount,
+		urgentActiveCount,
+		pendingAppointmentsCount,
 	};
 }
