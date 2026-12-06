@@ -48,7 +48,7 @@ export function QueueDetailTimelineSection() {
 
 			<Separator />
 
-			<ol className="grid grid-cols-2 gap-4 px-2 sm:grid-cols-4">
+			<ol className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-3">
 				{timeline.steps.map((step) => (
 					<li key={step.key} className="flex items-start gap-2">
 						{step.isCompleted ? (

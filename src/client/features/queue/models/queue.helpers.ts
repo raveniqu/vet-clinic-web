@@ -15,6 +15,7 @@ import type {
 	QueueLaneId,
 	QueuePriorityLevel,
 	QueueStatus,
+	TodayAppointmentItem,
 } from "./queue.model";
 
 const PRIORITY_SORT_WEIGHT: Record<QueuePriorityLevel, number> = {
@@ -56,8 +57,6 @@ export function mapQueueStatusToLane(status: QueueStatus): QueueLaneId {
 	switch (status) {
 		case "WAITING":
 			return "WAITING";
-		case "CALLED":
-			return "CALLED";
 		case "IN_SERVICE":
 			return "IN_SERVICE";
 		case "ON_HOLD":
@@ -73,8 +72,6 @@ export function mapLaneToDefaultStatus(laneId: QueueLaneId): QueueStatus {
 	switch (laneId) {
 		case "WAITING":
 			return "WAITING";
-		case "CALLED":
-			return "CALLED";
 		case "IN_SERVICE":
 			return "IN_SERVICE";
 		case "HOLD_OR_SKIPPED":
@@ -92,8 +89,6 @@ export function getQueueStatusLabel(status: QueueStatus): string {
 	switch (status) {
 		case "WAITING":
 			return "รอเรียกคิว";
-		case "CALLED":
-			return "กำลังเรียกคิว";
 		case "IN_SERVICE":
 			return "กำลังตรวจ";
 		case "ON_HOLD":
@@ -275,14 +270,12 @@ export function getNextPrimaryAction(status: QueueStatus): {
 } | null {
 	switch (status) {
 		case "WAITING":
-			return { targetStatus: "CALLED", label: "เรียกคิว" };
-		case "CALLED":
 			return { targetStatus: "IN_SERVICE", label: "ส่งเข้าตรวจ" };
 		case "IN_SERVICE":
 			return { targetStatus: "COMPLETED", label: "เสร็จสิ้น" };
 		case "ON_HOLD":
 		case "SKIPPED":
-			return { targetStatus: "CALLED", label: "เรียกอีกครั้ง" };
+			return { targetStatus: "IN_SERVICE", label: "ส่งเข้าตรวจ" };
 		case "COMPLETED":
 		case "CANCELLED":
 			return null;
@@ -294,13 +287,11 @@ export function getSecondaryTransitions(
 ): readonly QueueStatus[] {
 	switch (status) {
 		case "WAITING":
-			return ["IN_SERVICE", "ON_HOLD", "CANCELLED"];
-		case "CALLED":
-			return ["SKIPPED", "ON_HOLD", "WAITING", "CANCELLED"];
+			return ["SKIPPED", "ON_HOLD", "CANCELLED"];
 		case "IN_SERVICE":
-			return ["ON_HOLD", "CALLED"];
+			return ["ON_HOLD", "WAITING"];
 		case "ON_HOLD":
-			return ["IN_SERVICE", "WAITING", "CANCELLED"];
+			return ["WAITING", "CANCELLED"];
 		case "SKIPPED":
 			return ["WAITING", "CANCELLED"];
 		case "COMPLETED":
@@ -315,21 +306,9 @@ export function getQueueTransitionActionLabel(
 	currentStatus?: QueueStatus,
 ): string {
 	switch (targetStatus) {
-		case "CALLED":
-			if (
-				currentStatus === "ON_HOLD" ||
-				currentStatus === "SKIPPED" ||
-				currentStatus === "IN_SERVICE"
-			) {
-				return "เรียกคิวซ้ำ";
-			}
-			return "เรียกคิว";
 		case "IN_SERVICE":
 			if (currentStatus === "COMPLETED") {
 				return "นำกลับเข้าห้องตรวจอีกครั้ง";
-			}
-			if (currentStatus === "WAITING") {
-				return "ส่งเข้าตรวจทันที";
 			}
 			return "ส่งเข้าตรวจ (เปิด OPD)";
 		case "ON_HOLD":
@@ -342,9 +321,6 @@ export function getQueueTransitionActionLabel(
 		case "WAITING":
 			if (currentStatus === "CANCELLED") {
 				return "กู้คืนกลับเข้าคิวรอ";
-			}
-			if (currentStatus === "CALLED") {
-				return "ย้อนกลับรอเรียก";
 			}
 			return "กลับเข้าคิวรอ";
 		case "COMPLETED":
@@ -532,5 +508,78 @@ export function computeEstimatedQueuePosition(
 	return {
 		waitingRank: aheadCount + 1,
 		totalWaitingAfterAdd: waitingEntries.length + 1,
+	};
+}
+
+export interface QueueSummaryMetrics {
+	waitingCount: number;
+	priorityWaitingCount: number;
+	inServiceCount: number;
+	holdOrSkippedCount: number;
+	activeTotalCount: number;
+	emergencyActiveCount: number;
+	urgentActiveCount: number;
+	pendingAppointmentsCount: number;
+}
+
+/**
+ * Aggregates live active queue counts, urgency load, and pending check-ins
+ * in a single pass for both desktop and mobile summary views.
+ */
+export function computeQueueSummaryMetrics(
+	queueEntries: readonly QueueEntryItem[],
+	todayAppointments: readonly TodayAppointmentItem[],
+): QueueSummaryMetrics {
+	let waitingCount = 0;
+	let priorityWaitingCount = 0;
+	let inServiceCount = 0;
+	let holdOrSkippedCount = 0;
+	let emergencyActiveCount = 0;
+	let urgentActiveCount = 0;
+
+	for (const entry of queueEntries) {
+		let isActiveEntry = false;
+
+		if (entry.queueStatus === "WAITING") {
+			waitingCount += 1;
+			isActiveEntry = true;
+			if (entry.priorityLevel !== "NORMAL") {
+				priorityWaitingCount += 1;
+			}
+		} else if (entry.queueStatus === "IN_SERVICE") {
+			inServiceCount += 1;
+			isActiveEntry = true;
+		} else if (
+			entry.queueStatus === "ON_HOLD" ||
+			entry.queueStatus === "SKIPPED"
+		) {
+			holdOrSkippedCount += 1;
+			isActiveEntry = true;
+		}
+
+		if (isActiveEntry) {
+			if (entry.priorityLevel === "EMERGENCY") {
+				emergencyActiveCount += 1;
+			} else if (entry.priorityLevel === "URGENT") {
+				urgentActiveCount += 1;
+			}
+		}
+	}
+
+	const pendingAppointmentsCount = todayAppointments.filter(
+		(item) =>
+			item.bookingStatus === "PENDING_CONFIRMATION" ||
+			item.bookingStatus === "CONFIRMED",
+	).length;
+
+	return {
+		waitingCount,
+		priorityWaitingCount,
+		inServiceCount,
+		holdOrSkippedCount,
+		activeTotalCount: waitingCount + inServiceCount + holdOrSkippedCount,
+		emergencyActiveCount,
+		urgentActiveCount,
+		pendingAppointmentsCount,
 	};
 }

@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { usePetFormShell } from "#/client/features/pets/hooks/use-pet-form-shell";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function PetFormActions() {
@@ -82,7 +83,8 @@ export function PetFormActions() {
 						<Button
 							key="pet-form-create-quick-submit"
 							type="button"
-							variant="outline"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_CLASSNAME}
 							onClick={() => void submitForm()}
 							disabled={isSubmitting}
 						>

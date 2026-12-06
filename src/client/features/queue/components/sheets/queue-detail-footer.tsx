@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import { useQueueDetailFooter } from "#/client/features/queue/hooks/use-queue-detail-sheet";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	DropdownMenu,
@@ -16,7 +18,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "#/client/shared/shadcn/components/ui/dropdown-menu";
-import { SheetFooter } from "#/client/shared/shadcn/components/ui/sheet";
 
 export function QueueDetailFooter() {
 	const {
@@ -39,10 +40,15 @@ export function QueueDetailFooter() {
 	} = useQueueDetailFooter();
 
 	return (
-		<SheetFooter className="flex-row flex-wrap items-center justify-between gap-2 bg-background p-4 sm:px-6">
+		<AppSheetFooter className="flex-row flex-wrap items-center justify-between bg-background">
 			{isEditMode ? (
 				<>
-					<Button type="button" variant="outline" onClick={handleCancelEdit}>
+					<Button
+						type="button"
+						variant="ghost"
+						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						onClick={handleCancelEdit}
+					>
 						ยกเลิกการแก้ไข
 					</Button>
 					<Button type="submit" form="queue-detail-edit-form">
@@ -58,7 +64,8 @@ export function QueueDetailFooter() {
 									render={
 										<Button
 											type="button"
-											variant="outline"
+											variant="ghost"
+											className={BUTTON_TRANSLUCENT_CLASSNAME}
 											size="icon-sm"
 											aria-label={`ตัวเลือกเพิ่มเติมสำหรับคิว ${queueNumber}`}
 										/>
@@ -112,14 +119,24 @@ export function QueueDetailFooter() {
 							</DropdownMenu>
 						) : null}
 
-						<Button type="button" variant="outline" onClick={handleCloseSheet}>
+						<Button
+							type="button"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_CLASSNAME}
+							onClick={handleCloseSheet}
+						>
 							ปิดหน้าต่าง
 						</Button>
 					</div>
 
 					<div className="flex items-center gap-2">
 						{canEdit ? (
-							<Button type="button" variant="outline" onClick={enterEditMode}>
+							<Button
+								type="button"
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_CLASSNAME}
+								onClick={enterEditMode}
+							>
 								<Pencil data-icon="inline-start" aria-hidden="true" />
 								<span>แก้ไข</span>
 							</Button>
@@ -134,6 +151,6 @@ export function QueueDetailFooter() {
 					</div>
 				</>
 			)}
-		</SheetFooter>
+		</AppSheetFooter>
 	);
 }

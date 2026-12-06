@@ -21,7 +21,6 @@ export type QueuePriorityLevel = "NORMAL" | "URGENT" | "EMERGENCY";
 
 export type QueueStatus =
 	| "WAITING"
-	| "CALLED"
 	| "IN_SERVICE"
 	| "ON_HOLD"
 	| "COMPLETED"
@@ -141,19 +140,9 @@ export type PetSpeciesGroup =
 
 export type QueueLaneId =
 	| "WAITING"
-	| "CALLED"
 	| "IN_SERVICE"
 	| "HOLD_OR_SKIPPED"
 	| "COMPLETED";
-
-export type QueueQuickFilterKey =
-	| "EMERGENCY"
-	| "URGENT"
-	| "APPOINTMENT"
-	| "WALK_IN"
-	| "SHOW_CANCELLED";
-
-export type QueueVetFilterValue = "ALL" | "UNASSIGNED" | string;
 
 export interface MockQueueVet {
 	veterinarianId: number;
@@ -227,7 +216,6 @@ export interface QueueEntryItem {
 	visitReason: string;
 	queueStatus: QueueStatus;
 	arrivedAt: string;
-	calledAt: string | null;
 	serviceStartedAt: string | null;
 	completedAt: string | null;
 	notes: string | null;
@@ -281,7 +269,6 @@ export type WalkInFormInput =
 			kind: "EXISTING_PET";
 			petId: number;
 			priorityLevel: QueuePriorityLevel;
-			callImmediately: boolean;
 			visitReason: string;
 			veterinarianId: number | null;
 			notes: string;
@@ -291,7 +278,6 @@ export type WalkInFormInput =
 			ownerId: number;
 			pet: NewQueuePetDraft;
 			priorityLevel: QueuePriorityLevel;
-			callImmediately: boolean;
 			visitReason: string;
 			veterinarianId: number | null;
 			notes: string;
@@ -301,7 +287,6 @@ export type WalkInFormInput =
 			owner: NewQueueOwnerDraft;
 			pet: NewQueuePetDraft;
 			priorityLevel: QueuePriorityLevel;
-			callImmediately: boolean;
 			visitReason: string;
 			veterinarianId: number | null;
 			notes: string;
@@ -322,12 +307,6 @@ export const QUEUE_LANES: readonly QueueLaneMeta[] = [
 		statuses: ["WAITING"],
 	},
 	{
-		id: "CALLED",
-		title: "กำลังเรียกคิว",
-		description: "เรียกเจ้าของแล้ว รอพาสัตว์เข้าห้องตรวจ",
-		statuses: ["CALLED"],
-	},
-	{
 		id: "IN_SERVICE",
 		title: "กำลังตรวจ",
 		description: "อยู่ระหว่างตรวจรักษาในห้องตรวจ OPD",
@@ -341,8 +320,8 @@ export const QUEUE_LANES: readonly QueueLaneMeta[] = [
 	},
 	{
 		id: "COMPLETED",
-		title: "เสร็จสิ้น",
-		description: "ตรวจรักษาและจบคิวประจำวันเรียบร้อย",
+		title: "เสร็จสิ้น / ยกเลิก",
+		description: "เคสที่ตรวจรักษาเสร็จสิ้นหรือยกเลิกคิวประจำวัน",
 		statuses: ["COMPLETED", "CANCELLED"],
 	},
 ] as const;

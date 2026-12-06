@@ -93,14 +93,6 @@ export function useQueueDetailTimelineSection() {
 				isActive: entry.queueStatus === "WAITING",
 			},
 			{
-				key: "called",
-				label: "เรียกคิว",
-				timeLabel: formatThaiTimeLabel(entry.calledAt),
-				iso: entry.calledAt,
-				isCompleted: entry.calledAt !== null,
-				isActive: entry.queueStatus === "CALLED",
-			},
-			{
 				key: "service",
 				label: "เข้าห้องตรวจ",
 				timeLabel: formatThaiTimeLabel(entry.serviceStartedAt),

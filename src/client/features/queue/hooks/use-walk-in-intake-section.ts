@@ -40,12 +40,6 @@ export function useWalkInIntakeSection() {
 		if (!isCard2Unlocked) {
 			return "เคสเร่งด่วนและฉุกเฉินจะถูกจัดลำดับขึ้นต้นคิวรอเรียกโดยอัตโนมัติ";
 		}
-		if (
-			queueValues.priorityLevel === "EMERGENCY" &&
-			queueValues.callImmediately
-		) {
-			return `เคสฉุกเฉิน (${nextQueueNumber}) จะถูกส่งเข้าคอลัมน์ 'กำลังเรียกคิว' ทันทีที่ออกบัตรคิว`;
-		}
 		const { waitingRank, totalWaitingAfterAdd } = computeEstimatedQueuePosition(
 			queueEntries,
 			queueValues.priorityLevel,
@@ -57,13 +51,7 @@ export function useWalkInIntakeSection() {
 			return `แทรกขึ้นก่อนคิวปกติในคอลัมน์รอเรียกคิว (ประมาณลำดับที่ ${waitingRank} จาก ${totalWaitingAfterAdd} คิว)`;
 		}
 		return `ต่อท้ายตามเวลาที่มาถึงในคอลัมน์รอเรียกคิว (ลำดับที่ ${waitingRank} จาก ${totalWaitingAfterAdd} คิว)`;
-	}, [
-		isCard2Unlocked,
-		nextQueueNumber,
-		queueEntries,
-		queueValues.callImmediately,
-		queueValues.priorityLevel,
-	]);
+	}, [isCard2Unlocked, queueEntries, queueValues.priorityLevel]);
 
 	const activePresetSet = useMemo(() => {
 		const parts = queueValues.visitReason
@@ -81,14 +69,6 @@ export function useWalkInIntakeSection() {
 			}
 		},
 		[isCard2Unlocked, setPriorityLevel],
-	);
-
-	const handleCallImmediatelyChange = useCallback(
-		(checked: boolean) => {
-			if (!isCard2Unlocked) return;
-			updateQueueField("callImmediately", checked);
-		},
-		[isCard2Unlocked, updateQueueField],
 	);
 
 	const handleVisitReasonChange = useCallback(
@@ -117,8 +97,6 @@ export function useWalkInIntakeSection() {
 		lockBannerMessage,
 		nextQueueNumber,
 		priorityLevel: queueValues.priorityLevel,
-		isEmergencySelected: queueValues.priorityLevel === "EMERGENCY",
-		callImmediately: queueValues.callImmediately,
 		priorityImpactDescription,
 		visitReason: queueValues.visitReason,
 		visitReasonError: queueErrors.visitReason,
@@ -129,7 +107,6 @@ export function useWalkInIntakeSection() {
 		vetOptions,
 		notes: queueValues.notes,
 		handlePriorityChange,
-		handleCallImmediatelyChange,
 		toggleVisitReasonPreset,
 		handleVisitReasonChange,
 		handleVetChange,

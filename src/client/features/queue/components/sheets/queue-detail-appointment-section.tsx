@@ -28,12 +28,9 @@ export function QueueDetailAppointmentSection() {
 
 	return (
 		<AppFieldSet className="gap-4">
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<AppFieldLegend>
-					<CalendarCheck aria-hidden="true" />
-					<span>ข้อมูลนัดหมายและบริการที่จอง</span>
-				</AppFieldLegend>
-
+			<AppFieldLegend className="w-full">
+				<CalendarCheck aria-hidden="true" />
+				<span className="mr-auto">ข้อมูลนัดหมายและบริการที่จอง</span>
 				{appointment.appointmentId ? (
 					<AppButtonLink
 						to="/appointments"
@@ -42,14 +39,14 @@ export function QueueDetailAppointmentSection() {
 							date: appointment.appointmentDate,
 							view: "calendar",
 						}}
-						variant="outline"
-						size="sm"
+						variant="link"
+						size="xs"
 					>
 						<ExternalLink data-icon="inline-start" aria-hidden="true" />
 						<span>ดูในตารางนัดหมาย</span>
 					</AppButtonLink>
 				) : null}
-			</div>
+			</AppFieldLegend>
 
 			<dl className="grid grid-cols-1 gap-4 px-2 text-sm sm:grid-cols-3">
 				<div className="flex flex-col gap-2">

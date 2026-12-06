@@ -1,6 +1,5 @@
 import { QueueAppointmentsTrigger } from "#/client/features/queue/components/board/queue-appointments-trigger";
 import { QueueSummary } from "#/client/features/queue/components/board/queue-summary";
-import { QueueToolbar } from "#/client/features/queue/components/board/queue-toolbar";
 import { QueueWalkInTrigger } from "#/client/features/queue/components/board/queue-walk-in-trigger";
 import { AssignVetDialog } from "#/client/features/queue/components/dialogs/assign-vet-dialog";
 import { CancelQueueDialog } from "#/client/features/queue/components/dialogs/cancel-queue-dialog";
@@ -27,7 +26,7 @@ export function QueueWorkspace() {
 
 	return (
 		<>
-			<AppDashboardRoot>
+			<AppDashboardRoot className="max-w-full min-w-0">
 				<AppDashboardHeader>
 					<AppDashboardTitle className="flex flex-wrap items-center gap-2">
 						<span>คิวตรวจวันนี้</span>
@@ -36,7 +35,7 @@ export function QueueWorkspace() {
 						</GhostBadge>
 					</AppDashboardTitle>
 					<AppDashboardDescription className="col-span-full">
-						รับลูกค้ามาโดยไม่นัด เช็คอินผู้มาตามนัด เรียกคิว และส่งต่อเข้าห้องตรวจ OPD
+						รับลูกค้ามาโดยไม่นัด เช็คอินผู้มาตามนัด และส่งต่อเข้าห้องตรวจ OPD
 					</AppDashboardDescription>
 					<AppDashboardActions>
 						<QueueAppointmentsTrigger />
@@ -46,10 +45,6 @@ export function QueueWorkspace() {
 
 				<AppDashboardContent>
 					<QueueSummary />
-				</AppDashboardContent>
-
-				<AppDashboardContent>
-					<QueueToolbar />
 				</AppDashboardContent>
 
 				<AppDashboardContent>

@@ -35,9 +35,7 @@ import type {
 	QueueOwnerRecord,
 	QueuePetRecord,
 	QueuePriorityLevel,
-	QueueQuickFilterKey,
 	QueueStatus,
-	QueueVetFilterValue,
 	TodayAppointmentItem,
 	WalkInFormInput,
 } from "#/client/features/queue/models/queue.model";
@@ -150,7 +148,6 @@ function mapQueueStatusToBookingStatus(
 ): TodayAppointmentItem["bookingStatus"] | null {
 	switch (queueStatus) {
 		case "WAITING":
-		case "CALLED":
 		case "ON_HOLD":
 		case "SKIPPED":
 			return "CHECKED_IN";
@@ -167,22 +164,17 @@ interface QueueBoardContextValue {
 	owners: readonly QueueOwnerRecord[];
 	pets: readonly QueuePetRecord[];
 	queueEntries: readonly QueueEntryItem[];
-	filteredQueueEntries: readonly QueueEntryItem[];
+	sortedQueueEntries: readonly QueueEntryItem[];
 	todayAppointments: readonly TodayAppointmentItem[];
 	nextSequenceNumber: number;
 	simulatedNowIso: string;
-	searchQuery: string;
-	setSearchQuery: (value: string) => void;
-	vetFilter: QueueVetFilterValue;
-	setVetFilter: (value: QueueVetFilterValue) => void;
-	quickFilters: QueueQuickFilterKey[];
-	setQuickFilters: (filters: QueueQuickFilterKey[]) => void;
-	activeFilterCount: number;
-	hasActiveFilters: boolean;
-	showCancelledInBoard: boolean;
-	clearAllFilters: () => void;
 	mobileActiveLane: QueueLaneId;
 	setMobileActiveLane: (laneId: QueueLaneId) => void;
+	registerKanbanLaneRef: (
+		laneId: QueueLaneId,
+		element: HTMLElement | null,
+	) => void;
+	scrollToKanbanLane: (laneId: QueueLaneId) => void;
 	isAppointmentsSheetOpen: boolean;
 	setIsAppointmentsSheetOpen: (open: boolean) => void;
 	isWalkInSheetOpen: boolean;
@@ -222,7 +214,6 @@ interface QueueBoardContextValue {
 		queueEntryId: number,
 		patch: QueueEntryDetailsPatch,
 	) => void;
-	resetMockWorkspace: () => void;
 	getVetDisplayName: (veterinarianId: number | null) => string;
 }
 
@@ -235,11 +226,31 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 	const workspaceRef = useRef<QueueWorkspaceState>(workspace);
 	workspaceRef.current = workspace;
 
-	const [searchQuery, setSearchQuery] = useState("");
-	const [vetFilter, setVetFilter] = useState<QueueVetFilterValue>("ALL");
-	const [quickFilters, setQuickFilters] = useState<QueueQuickFilterKey[]>([]);
 	const [mobileActiveLane, setMobileActiveLane] =
 		useState<QueueLaneId>("WAITING");
+	const kanbanLaneRefs = useRef<
+		Partial<Record<QueueLaneId, HTMLElement | null>>
+	>({});
+
+	const registerKanbanLaneRef = useCallback(
+		(laneId: QueueLaneId, element: HTMLElement | null) => {
+			kanbanLaneRefs.current[laneId] = element;
+		},
+		[],
+	);
+
+	const scrollToKanbanLane = useCallback((laneId: QueueLaneId) => {
+		const laneElement = kanbanLaneRefs.current[laneId];
+		if (!laneElement) return;
+		const prefersReducedMotion =
+			typeof window !== "undefined" &&
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		laneElement.scrollIntoView({
+			behavior: prefersReducedMotion ? "auto" : "smooth",
+			inline: "start",
+			block: "nearest",
+		});
+	}, []);
 
 	const [isAppointmentsSheetOpen, setIsAppointmentsSheetOpen] = useState(false);
 	const [isWalkInSheetOpen, setIsWalkInSheetOpen] = useState(false);
@@ -367,13 +378,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 					...item,
 					veterinarianId: nextVetId,
 					queueStatus: targetStatus,
-					calledAt:
-						targetStatus === "CALLED"
-							? actionTime
-							: targetStatus === "WAITING"
-								? null
-								: (item.calledAt ??
-									(targetStatus === "IN_SERVICE" ? actionTime : null)),
 					serviceStartedAt: nextServiceStartedAt,
 					completedAt:
 						targetStatus === "COMPLETED"
@@ -653,7 +657,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				visitReason: appointment.appointmentReason,
 				queueStatus: "WAITING",
 				arrivedAt: arrivalTime,
-				calledAt: null,
 				serviceStartedAt: null,
 				completedAt: null,
 				notes: appointment.internalNotes,
@@ -768,8 +771,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				nextPets = [targetPet, ...snapshot.pets];
 			}
 
-			const shouldCallImmediately =
-				input.priorityLevel === "EMERGENCY" && input.callImmediately;
 			const registrationCompleteness =
 				targetOwner.registrationCompleteness === "EMERGENCY_MINIMAL" ||
 				targetPet.registrationCompleteness === "EMERGENCY_MINIMAL"
@@ -802,9 +803,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				veterinarianId: input.veterinarianId,
 				priorityLevel: input.priorityLevel,
 				visitReason: input.visitReason.trim(),
-				queueStatus: shouldCallImmediately ? "CALLED" : "WAITING",
+				queueStatus: "WAITING",
 				arrivedAt: arrivalTime,
-				calledAt: shouldCallImmediately ? arrivalTime : null,
 				serviceStartedAt: null,
 				completedAt: null,
 				notes: input.notes.trim() || null,
@@ -828,12 +828,12 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			});
 
 			showUndoToast(
-				shouldCallImmediately
-					? `ออกคิวฉุกเฉิน ${queueNumber} และเรียกคิวทันที`
+				input.priorityLevel === "EMERGENCY"
+					? `ออกคิวฉุกเฉิน ${queueNumber} สำเร็จ`
 					: `ออกบัตรคิว Walk-in ${queueNumber} สำเร็จ`,
 				`${newEntry.petName} · ${newEntry.ownerName}`,
 				snapshot,
-				shouldCallImmediately ? "warning" : "success",
+				input.priorityLevel === "EMERGENCY" ? "warning" : "success",
 			);
 
 			return newEntry;
@@ -967,21 +967,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 		[],
 	);
 
-	const resetMockWorkspace = useCallback(() => {
-		setWorkspace(createInitialWorkspaceState());
-		setSearchQuery("");
-		setVetFilter("ALL");
-		setQuickFilters([]);
-		setDetailQueueEntryId(null);
-		setPendingAssignVetTarget(null);
-		setPendingCancelTarget(null);
-		toast.add({
-			title: "รีเซ็ตข้อมูลจำลองแล้ว",
-			description: "คืนค่าคิวและนัดหมายวันนี้กลับสู่ข้อมูลตั้งต้น",
-			type: "info",
-		});
-	}, []);
-
 	const openDetailSheet = useCallback((queueEntryId: number) => {
 		setDetailQueueEntryId(queueEntryId);
 	}, []);
@@ -990,90 +975,10 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 		setDetailQueueEntryId(null);
 	}, []);
 
-	const clearAllFilters = useCallback(() => {
-		setSearchQuery("");
-		setVetFilter("ALL");
-		setQuickFilters([]);
-	}, []);
-
-	const showCancelledInBoard = quickFilters.includes("SHOW_CANCELLED");
-
-	const activeFilterCount = useMemo(() => {
-		let count = quickFilters.length;
-		if (searchQuery.trim().length > 0) count += 1;
-		if (vetFilter !== "ALL") count += 1;
-		return count;
-	}, [quickFilters.length, searchQuery, vetFilter]);
-
-	const hasActiveFilters = activeFilterCount > 0;
-
-	const filteredQueueEntries = useMemo(() => {
-		const normalizedQuery = searchQuery.trim().toLowerCase();
-		const activePriorities = new Set<QueuePriorityLevel>();
-		if (quickFilters.includes("EMERGENCY")) activePriorities.add("EMERGENCY");
-		if (quickFilters.includes("URGENT")) activePriorities.add("URGENT");
-
-		const activeEntryTypes = new Set<QueueEntryItem["entryType"]>();
-		if (quickFilters.includes("APPOINTMENT")) {
-			activeEntryTypes.add("APPOINTMENT");
-		}
-		if (quickFilters.includes("WALK_IN")) activeEntryTypes.add("WALK_IN");
-
-		const filtered = workspace.queueEntries.filter((entry) => {
-			if (entry.queueStatus === "CANCELLED" && !showCancelledInBoard) {
-				return false;
-			}
-
-			if (vetFilter === "UNASSIGNED" && entry.veterinarianId !== null) {
-				return false;
-			}
-			if (
-				vetFilter !== "ALL" &&
-				vetFilter !== "UNASSIGNED" &&
-				String(entry.veterinarianId ?? "") !== vetFilter
-			) {
-				return false;
-			}
-
-			if (
-				activePriorities.size > 0 &&
-				!activePriorities.has(entry.priorityLevel)
-			) {
-				return false;
-			}
-
-			if (activeEntryTypes.size > 0 && !activeEntryTypes.has(entry.entryType)) {
-				return false;
-			}
-
-			if (normalizedQuery.length > 0) {
-				const haystack = [
-					entry.queueNumber,
-					entry.petName,
-					entry.petCode ?? "",
-					entry.ownerName,
-					entry.ownerContact,
-					entry.visitReason,
-					entry.appointmentNumber ?? "",
-				]
-					.join(" ")
-					.toLowerCase();
-				if (!haystack.includes(normalizedQuery)) {
-					return false;
-				}
-			}
-
-			return true;
-		});
-
-		return sortQueueEntries(filtered);
-	}, [
-		quickFilters,
-		searchQuery,
-		showCancelledInBoard,
-		vetFilter,
-		workspace.queueEntries,
-	]);
+	const sortedQueueEntries = useMemo(
+		() => sortQueueEntries(workspace.queueEntries),
+		[workspace.queueEntries],
+	);
 
 	const detailQueueEntry = useMemo(
 		() =>
@@ -1090,22 +995,14 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			owners: workspace.owners,
 			pets: workspace.pets,
 			queueEntries: workspace.queueEntries,
-			filteredQueueEntries,
+			sortedQueueEntries,
 			todayAppointments: workspace.todayAppointments,
 			nextSequenceNumber: workspace.nextSequenceNumber,
 			simulatedNowIso: workspace.simulatedNowIso,
-			searchQuery,
-			setSearchQuery,
-			vetFilter,
-			setVetFilter,
-			quickFilters,
-			setQuickFilters,
-			activeFilterCount,
-			hasActiveFilters,
-			showCancelledInBoard,
-			clearAllFilters,
 			mobileActiveLane,
 			setMobileActiveLane,
+			registerKanbanLaneRef,
+			scrollToKanbanLane,
 			isAppointmentsSheetOpen,
 			setIsAppointmentsSheetOpen,
 			isWalkInSheetOpen,
@@ -1133,7 +1030,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			registerMockPetForOwner,
 			createWalkInQueue,
 			updateQueueEntryDetails,
-			resetMockWorkspace,
 			getVetDisplayName,
 		}),
 		[
@@ -1143,15 +1039,10 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			workspace.todayAppointments,
 			workspace.nextSequenceNumber,
 			workspace.simulatedNowIso,
-			filteredQueueEntries,
-			searchQuery,
-			vetFilter,
-			quickFilters,
-			activeFilterCount,
-			hasActiveFilters,
-			showCancelledInBoard,
-			clearAllFilters,
+			sortedQueueEntries,
 			mobileActiveLane,
+			registerKanbanLaneRef,
+			scrollToKanbanLane,
 			isAppointmentsSheetOpen,
 			isWalkInSheetOpen,
 			detailQueueEntryId,
@@ -1175,7 +1066,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			registerMockPetForOwner,
 			createWalkInQueue,
 			updateQueueEntryDetails,
-			resetMockWorkspace,
 			getVetDisplayName,
 		],
 	);

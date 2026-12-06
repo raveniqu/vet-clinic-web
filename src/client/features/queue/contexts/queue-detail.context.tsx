@@ -24,7 +24,7 @@ export interface VetWorkloadItem {
 	shortName: string;
 	specialty: string;
 	inServiceCount: number;
-	waitingOrCalledCount: number;
+	waitingCount: number;
 	workloadSummary: string;
 }
 
@@ -126,29 +126,26 @@ export function QueueDetailProvider({ children }: { children: ReactNode }) {
 	const vetWorkloads = useMemo<readonly VetWorkloadItem[]>(() => {
 		return MOCK_QUEUE_VETS.map((vet) => {
 			let inServiceCount = 0;
-			let waitingOrCalledCount = 0;
+			let waitingCount = 0;
 
 			for (const item of queueEntries) {
 				if (item.veterinarianId !== vet.veterinarianId) continue;
 				if (item.queueStatus === "IN_SERVICE") {
 					inServiceCount += 1;
-				} else if (
-					item.queueStatus === "WAITING" ||
-					item.queueStatus === "CALLED"
-				) {
-					waitingOrCalledCount += 1;
+				} else if (item.queueStatus === "WAITING") {
+					waitingCount += 1;
 				}
 			}
 
 			const statusLabel =
 				inServiceCount > 0 ? `กำลังตรวจ ${inServiceCount}` : "ห้องตรวจว่าง";
 			const queueLabel =
-				waitingOrCalledCount > 0 ? `รอ ${waitingOrCalledCount} เคส` : "ไม่มีคิวรอ";
+				waitingCount > 0 ? `รอ ${waitingCount} เคส` : "ไม่มีคิวรอ";
 
 			return {
 				...vet,
 				inServiceCount,
-				waitingOrCalledCount,
+				waitingCount,
 				workloadSummary: `${statusLabel} · ${queueLabel}`,
 			};
 		});
