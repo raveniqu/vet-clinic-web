@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import {
 	AlertCircle,
 	CalendarCheck,
@@ -31,6 +32,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Collapsible,
@@ -126,8 +128,7 @@ export function PetVaccinePlansCard() {
 							return (
 								<Item
 									key={plan.planId}
-									variant="outline"
-									className="items-start justify-between gap-4"
+									className="items-start justify-between gap-4 border-0 shadow-sm inset-shadow-xs"
 								>
 									<div className="flex min-w-0 flex-1 items-start gap-4">
 										<ItemMedia
@@ -203,9 +204,9 @@ export function PetVaccinePlansCard() {
 										) : linkedAppointment ? (
 											<Button
 												type="button"
-												variant="outline"
+												variant="ghost"
 												size="sm"
-												className="min-h-10 w-full sm:min-h-8 sm:w-auto"
+												className={`w-full sm:w-auto ${BUTTON_TRANSLUCENT_CLASSNAME}`}
 												onClick={() =>
 													onViewLinkedAppointment(
 														linkedAppointment.appointmentCode,
@@ -226,9 +227,12 @@ export function PetVaccinePlansCard() {
 										) : (
 											<Button
 												type="button"
-												variant={isUrgent ? "default" : "outline"}
+												variant={isUrgent ? "default" : "ghost"}
 												size="sm"
-												className="min-h-10 w-full sm:min-h-8 sm:w-auto"
+												className={cn(
+													"w-full sm:w-auto",
+													!isUrgent && BUTTON_TRANSLUCENT_CLASSNAME,
+												)}
 												onClick={() => onBookVaccineAppointment(plan)}
 											>
 												<CalendarPlus
@@ -285,7 +289,7 @@ export function PetVaccinePlansCard() {
 										className="gap-4"
 									>
 										<ItemContent className="min-w-0 gap-2">
-											<ItemTitle className="line-clamp-none flex-wrap gap-2 text-muted-foreground">
+											<ItemTitle className="line-clamp-none flex gap-2 text-muted-foreground">
 												<span>{plan.itemName}</span>
 												<GhostBadge>
 													{formatPlanUrgencyLabel(plan, referenceDate)}

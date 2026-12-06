@@ -34,8 +34,8 @@ export function PetWeightHistoryChart() {
 	} = usePetWeightHistory();
 
 	return (
-		<AppCard className="col-span-7">
-			<AppCardHeader>
+		<AppCard className="col-span-full lg:col-span-7">
+			<AppCardHeader className="flex items-center">
 				<AppCardTitle>
 					<TrendingUpDown className="size-4 text-primary" aria-hidden="true" />
 					<span>แนวโน้มน้ำหนักตัว</span>

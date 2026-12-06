@@ -39,7 +39,10 @@ export function AppCardHeader({
 	...props
 }: ComponentProps<typeof CardHeader>) {
 	return (
-		<CardHeader {...props} className={cn("w-full gap-2 py-4", className)} />
+		<CardHeader
+			{...props}
+			className={cn("w-full gap-2 p-4 xl:p-6", className)}
+		/>
 	);
 }
 
@@ -203,7 +206,7 @@ export function AppCardFooterDescription({
 		<p
 			{...props}
 			className={cn(
-				"line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-1 sm:text-sm",
+				"line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-1",
 				className,
 			)}
 		/>

@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import {
 	Building2,
 	Check,
@@ -10,16 +11,17 @@ import {
 	UserRound,
 } from "lucide-react";
 import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
-import { GhostBadge, InfoBadge } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
 	AppCardAction,
 	AppCardContent,
-	AppCardFooter,
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -39,7 +41,6 @@ export function PetOwnerSummaryCard() {
 	const {
 		pet,
 		ownerDisplayName,
-		ownerTypeLabel,
 		formattedOwnerPhone,
 		ownerFullAddress,
 		copiedField,
@@ -64,11 +65,19 @@ export function PetOwnerSummaryCard() {
 					<span>เจ้าของสัตว์เลี้ยงหลัก</span>
 				</AppCardTitle>
 				<AppCardAction>
-					{isJuristic ? (
-						<InfoBadge>{ownerTypeLabel}</InfoBadge>
-					) : (
-						<GhostBadge>{ownerTypeLabel}</GhostBadge>
-					)}
+					<AppButtonLink
+						to="/owners/$ownerId"
+						params={{ ownerId: String(owner.ownerId) }}
+						variant="ghost"
+						size="xs"
+						className={cn(
+							"w-full justify-between",
+							BUTTON_TRANSLUCENT_CLASSNAME,
+						)}
+					>
+						<span>ดูโปรไฟล์เจ้าของเต็ม</span>
+						<ChevronRight data-icon="inline-end" aria-hidden="true" />
+					</AppButtonLink>
 				</AppCardAction>
 			</AppCardHeader>
 
@@ -227,21 +236,6 @@ export function PetOwnerSummaryCard() {
 					</ItemGroup>
 				</section>
 			</AppCardContent>
-
-			<AppCardFooter className="flex-col items-stretch gap-2">
-				<AppButtonLink
-					to="/owners/$ownerId"
-					params={{ ownerId: String(owner.ownerId) }}
-					variant="outline"
-					className="min-h-11 w-full justify-between sm:min-h-9"
-				>
-					<span>ดูโปรไฟล์เจ้าของเต็ม</span>
-					<ChevronRight data-icon="inline-end" aria-hidden="true" />
-				</AppButtonLink>
-				<p className="text-center text-sm leading-relaxed text-muted-foreground">
-					ต้องการเปลี่ยนเจ้าของหลัก ให้กดปุ่ม &ldquo;แก้ไขข้อมูล&rdquo; ด้านบน
-				</p>
-			</AppCardFooter>
 		</AppCard>
 	);
 }

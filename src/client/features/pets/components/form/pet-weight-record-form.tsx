@@ -43,7 +43,7 @@ export function PetWeightRecordForm() {
 	} = usePetWeightRecord();
 	return (
 		<form onSubmit={handleSubmit} noValidate>
-			<FieldGroup className="flex flex-col gap-4 sm:flex-row sm:items-start">
+			<FieldGroup className="flex flex-col gap-2 sm:flex-row sm:items-start">
 				<Field data-invalid={Boolean(weightError)} className="flex-1 gap-2">
 					<FieldLabel htmlFor="pet-weight-value" className="sr-only">
 						น้ำหนักตัว (กิโลกรัม)

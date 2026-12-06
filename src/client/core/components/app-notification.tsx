@@ -1,21 +1,23 @@
 import { Link } from "@tanstack/react-router";
 import { Bell, Calendar, Syringe } from "lucide-react";
+import {
+	AppDropdownMenuContent,
+	AppDropdownMenuTrigger,
+} from "#/client/shared/components/app-dropdown-menu";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	DropdownMenu,
-	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
-	DropdownMenuTrigger,
 } from "#/client/shared/shadcn/components/ui/dropdown-menu";
 
 export function AppNotification() {
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger
+			<AppDropdownMenuTrigger
 				render={
 					<Button
-						variant="outline"
+						variant="ghost"
 						size="icon-sm"
 						className="ml-auto"
 						aria-label="การแจ้งเตือน"
@@ -26,9 +28,9 @@ export function AppNotification() {
 					<Bell className="size-4" />
 					<span className="absolute top-0 size-1.5 rounded-full bg-destructive" />
 				</div>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				className="flex w-fit min-w-60 flex-col bg-transparent backdrop-blur-md"
+			</AppDropdownMenuTrigger>
+			<AppDropdownMenuContent
+				className="flex w-fit min-w-60 flex-col"
 				align="end"
 			>
 				<div className="flex items-center justify-between py-2 pl-2">
@@ -62,7 +64,7 @@ export function AppNotification() {
 						ดูการแจ้งเตือนทั้งหมด
 					</Link>
 				</div>
-			</DropdownMenuContent>
+			</AppDropdownMenuContent>
 		</DropdownMenu>
 	);
 }

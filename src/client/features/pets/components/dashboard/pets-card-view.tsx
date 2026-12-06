@@ -1,6 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { ChevronRight, Clock, Mars, Venus, VenusAndMars } from "lucide-react";
+import {
+	ChevronRight,
+	CircleQuestionMark,
+	Clock,
+	Mars,
+	Venus,
+} from "lucide-react";
 import { usePetsDataMock } from "#/client/features/pets/hooks/use-pets-data.mock";
 import {
 	formatPetSexLabel,
@@ -78,7 +84,7 @@ export function PetsCardView() {
 									/>
 								) : null}
 								{item.sex === "UNKNOWN" ? (
-									<VenusAndMars
+									<CircleQuestionMark
 										className="size-4 shrink-0 stroke-muted-foreground"
 										aria-hidden="true"
 									/>

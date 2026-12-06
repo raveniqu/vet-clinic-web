@@ -89,7 +89,7 @@ export function PetStatusDialog() {
 												className="items-start justify-between gap-4"
 											>
 												<FieldContent className="gap-2">
-													<FieldTitle className="flex flex-wrap items-center gap-2 leading-relaxed">
+													<FieldTitle className="flex flex-wrap items-center gap-2 leading-relaxed text-foreground">
 														<span>{option.label}</span>
 														{isCurrent ? (
 															<GhostBadge>สถานะปัจจุบัน</GhostBadge>
@@ -113,7 +113,10 @@ export function PetStatusDialog() {
 					</FieldGroup>
 
 					{showDeceasedWarning ? (
-						<Alert variant="destructive" className="gap-2">
+						<Alert
+							variant="destructive"
+							className="gap-2 border-0 bg-destructive/5 ring ring-destructive/20 has-[>svg]:gap-x-4"
+						>
 							<AlertTriangle aria-hidden="true" />
 							<AlertTitle className="leading-relaxed">
 								ยืนยันการเปลี่ยนสถานะเป็น &ldquo;เสียชีวิต&rdquo;
