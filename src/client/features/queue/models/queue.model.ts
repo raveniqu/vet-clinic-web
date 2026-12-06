@@ -146,15 +146,6 @@ export type QueueLaneId =
 	| "HOLD_OR_SKIPPED"
 	| "COMPLETED";
 
-export type QueueQuickFilterKey =
-	| "EMERGENCY"
-	| "URGENT"
-	| "APPOINTMENT"
-	| "WALK_IN"
-	| "SHOW_CANCELLED";
-
-export type QueueVetFilterValue = "ALL" | "UNASSIGNED" | string;
-
 export interface MockQueueVet {
 	veterinarianId: number;
 	fullName: string;
@@ -341,8 +332,8 @@ export const QUEUE_LANES: readonly QueueLaneMeta[] = [
 	},
 	{
 		id: "COMPLETED",
-		title: "เสร็จสิ้น",
-		description: "ตรวจรักษาและจบคิวประจำวันเรียบร้อย",
+		title: "เสร็จสิ้น / ยกเลิก",
+		description: "เคสที่ตรวจรักษาเสร็จสิ้นหรือยกเลิกคิวประจำวัน",
 		statuses: ["COMPLETED", "CANCELLED"],
 	},
 ] as const;

@@ -2,7 +2,6 @@ import {
 	CalendarCheck,
 	CheckCircle2,
 	Clock,
-	FilterX,
 	PauseCircle,
 	Stethoscope,
 	UserPlus,
@@ -19,39 +18,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/empty";
 
 export function QueueLaneEmpty() {
-	const {
-		laneId,
-		hasActiveFilters,
-		clearAllFilters,
-		openWalkIn,
-		openAppointments,
-	} = useQueueLane();
-
-	if (hasActiveFilters) {
-		return (
-			<Empty className="p-6">
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						<FilterX aria-hidden="true" />
-					</EmptyMedia>
-					<EmptyTitle className="text-sm">ไม่พบคิวที่ตรงกับตัวกรอง</EmptyTitle>
-					<EmptyDescription className="text-sm leading-relaxed">
-						ลองล้างคำค้นหาหรือปรับตัวกรองด้านบนเพื่อดูคิวทั้งหมดในสถานะนี้
-					</EmptyDescription>
-				</EmptyHeader>
-				<EmptyContent>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={clearAllFilters}
-					>
-						ล้างตัวกรองทั้งหมด
-					</Button>
-				</EmptyContent>
-			</Empty>
-		);
-	}
+	const { laneId, openWalkIn, openAppointments } = useQueueLane();
 
 	if (laneId === "WAITING") {
 		return (

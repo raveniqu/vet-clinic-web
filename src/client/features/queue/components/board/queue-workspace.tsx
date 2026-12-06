@@ -1,6 +1,5 @@
 import { QueueAppointmentsTrigger } from "#/client/features/queue/components/board/queue-appointments-trigger";
 import { QueueSummary } from "#/client/features/queue/components/board/queue-summary";
-import { QueueToolbar } from "#/client/features/queue/components/board/queue-toolbar";
 import { QueueWalkInTrigger } from "#/client/features/queue/components/board/queue-walk-in-trigger";
 import { AssignVetDialog } from "#/client/features/queue/components/dialogs/assign-vet-dialog";
 import { CancelQueueDialog } from "#/client/features/queue/components/dialogs/cancel-queue-dialog";
@@ -46,10 +45,6 @@ export function QueueWorkspace() {
 
 				<AppDashboardContent>
 					<QueueSummary />
-				</AppDashboardContent>
-
-				<AppDashboardContent>
-					<QueueToolbar />
 				</AppDashboardContent>
 
 				<AppDashboardContent>

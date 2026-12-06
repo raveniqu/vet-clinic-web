@@ -12,10 +12,7 @@ export function useQueueLane() {
 	const laneId = useQueueLaneContext();
 	const {
 		queueEntries,
-		filteredQueueEntries,
-		showCancelledInBoard,
-		hasActiveFilters,
-		clearAllFilters,
+		sortedQueueEntries,
 		draggedQueueId,
 		setDraggedQueueId,
 		dragOverLaneId,
@@ -40,25 +37,11 @@ export function useQueueLane() {
 
 	const entries = useMemo(
 		() =>
-			filteredQueueEntries.filter(
+			sortedQueueEntries.filter(
 				(entry) => mapQueueStatusToLane(entry.queueStatus) === laneId,
 			),
-		[filteredQueueEntries, laneId],
+		[sortedQueueEntries, laneId],
 	);
-
-	const totalLaneCount = useMemo(
-		() =>
-			queueEntries.filter((entry) => {
-				if (entry.queueStatus === "CANCELLED" && !showCancelledInBoard) {
-					return false;
-				}
-				return mapQueueStatusToLane(entry.queueStatus) === laneId;
-			}).length,
-		[laneId, queueEntries, showCancelledInBoard],
-	);
-
-	const isCompletedWithCancelled =
-		laneId === "COMPLETED" && showCancelledInBoard;
 
 	const draggedEntry = useMemo(
 		() =>
@@ -139,19 +122,16 @@ export function useQueueLane() {
 
 	return {
 		laneId,
-		title: isCompletedWithCancelled ? "เสร็จสิ้น / ยกเลิก" : laneMeta.title,
+		title: laneMeta.title,
 		description: laneMeta.description,
 		entries,
 		visibleCount: entries.length,
-		totalLaneCount,
-		hasActiveFilters,
 		isDragOver,
 		canDropCurrentDrag,
 		setLaneRef,
 		handleDragOver,
 		handleDragLeave,
 		handleDrop,
-		clearAllFilters,
 		openWalkIn,
 		openAppointments,
 	};
