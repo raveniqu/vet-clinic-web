@@ -265,7 +265,7 @@ export function QueueKanbanCard() {
 						<>
 							<Button
 								type="button"
-								size="sm"
+								size="xs"
 								variant="default"
 								className="max-md:min-h-11"
 								onClick={handleOpenEncounterMock}
@@ -275,7 +275,7 @@ export function QueueKanbanCard() {
 							</Button>
 							<Button
 								type="button"
-								size="sm"
+								size="xs"
 								variant="ghost"
 								className="min-w-0 border-0"
 								onClick={handlePrimaryAction}
@@ -287,7 +287,7 @@ export function QueueKanbanCard() {
 					) : (
 						<Button
 							type="button"
-							size="sm"
+							size="xs"
 							variant="ghost"
 							className="justify-end border-0"
 							onClick={handlePrimaryAction}

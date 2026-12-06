@@ -97,12 +97,12 @@ export function WalkInIntakeSection() {
 					!isCard2Unlocked && "pointer-events-none opacity-45 select-none",
 				)}
 			>
-				<FieldGroup className="gap-6 px-2">
-					<FieldSet className="gap-2">
+				<FieldGroup className="gap-6">
+					<FieldSet className="gap-4">
 						<FieldLegend
 							variant="label"
 							id="walkin-priority-legend"
-							className="mb-0 text-sm text-muted-foreground"
+							className="text-sm text-muted-foreground"
 						>
 							ระดับความเร่งด่วน
 						</FieldLegend>
@@ -157,7 +157,7 @@ export function WalkInIntakeSection() {
 									>
 										<Field
 											orientation="horizontal"
-											className="min-h-11 w-full items-center justify-between gap-2 px-4! py-2!"
+											className="w-full items-center justify-between gap-2 px-4! py-2!"
 										>
 											<div className="flex min-w-0 items-center gap-2">
 												<div
@@ -241,7 +241,7 @@ export function WalkInIntakeSection() {
 						) : null}
 					</Field>
 
-					<Field className="gap-2">
+					<Field className="gap-4">
 						<AppFieldLabel htmlFor="walkin-vet-select" className="text-sm">
 							สัตวแพทย์ที่รับเคส
 						</AppFieldLabel>
@@ -266,7 +266,7 @@ export function WalkInIntakeSection() {
 						</Select>
 					</Field>
 
-					<Field className="gap-2">
+					<Field className="gap-4">
 						<AppFieldLabel htmlFor="walkin-notes" className="text-sm">
 							หมายเหตุหน้าเคาน์เตอร์ (ไม่บังคับ)
 						</AppFieldLabel>

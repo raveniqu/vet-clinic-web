@@ -6,7 +6,12 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
-import { AppSheetContent } from "#/client/shared/components/app-sheet";
+import {
+	AppSheetContent,
+	AppSheetDescription,
+	AppSheetHeader,
+	AppSheetTitle,
+} from "#/client/shared/components/app-sheet";
 import {
 	AppTabsList,
 	AppTabsTrigger,
@@ -21,13 +26,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/empty";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
 import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-group";
-import { Separator } from "#/client/shared/shadcn/components/ui/separator";
-import {
-	Sheet,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from "#/client/shared/shadcn/components/ui/sheet";
+import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Switch } from "#/client/shared/shadcn/components/ui/switch";
 import { Tabs, TabsContent } from "#/client/shared/shadcn/components/ui/tabs";
 import { RecallItemCard } from "./recall-item-card";
@@ -55,19 +54,16 @@ export function RecallSheet() {
 				if (!nextOpen) closeSheet();
 			}}
 		>
-			<AppSheetContent className="flex h-full w-full! flex-col gap-0 p-0 sm:max-w-xl">
-				<SheetHeader className="gap-2 px-4 pt-6 pr-12 pb-4 text-left sm:px-6 sm:pr-16">
-					<SheetTitle className="flex items-center gap-2 text-base sm:text-lg">
-						<BellRing className="size-5 text-primary" aria-hidden="true" />
-						<span>คิวติดตามนัดซ้ำ & แผนวัคซีน (Recall)</span>
-					</SheetTitle>
-					<SheetDescription className="text-sm leading-relaxed">
+			<AppSheetContent>
+				<AppSheetHeader className="bg-transparent">
+					<AppSheetTitle icon={BellRing}>
+						<span>คิวติดตามนัดซ้ำ & แผนวัคซีน</span>
+					</AppSheetTitle>
+					<AppSheetDescription>
 						ติดตามนัดตรวจซ้ำจากห้องตรวจและแผนวัคซีน/ถ่ายพยาธิที่ถึงกำหนด
 						พร้อมสร้างใบนัดเชื่อมข้อมูลอัตโนมัติ
-					</SheetDescription>
-				</SheetHeader>
-
-				<Separator />
+					</AppSheetDescription>
+				</AppSheetHeader>
 
 				<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 sm:px-6">
 					<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

@@ -16,7 +16,7 @@ export function AppFieldSet({
 	return (
 		<FieldSet
 			className={cn(
-				"rounded-3xl border bg-card p-4 shadow-sm dark:border-0",
+				"rounded-4xl border bg-card p-4 shadow-sm dark:border-0",
 				className,
 			)}
 			{...props}

@@ -87,7 +87,9 @@ export function QueueKanbanLane() {
 		>
 			<AppCardHeader className="px-4">
 				<AppCardTitle>{title}</AppCardTitle>
-				<AppCardDescription>{description}</AppCardDescription>
+				<AppCardDescription className="truncate">
+					{description}
+				</AppCardDescription>
 				<AppCardAction>{renderLaneBadge(laneId, visibleCount)}</AppCardAction>
 			</AppCardHeader>
 			<AppCardContent

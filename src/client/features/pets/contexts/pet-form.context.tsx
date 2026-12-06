@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import type { Context, ReactNode, RefObject } from "react";
 import { createContext, useContext, useMemo } from "react";
 import type {
 	WizardFormApi,
@@ -66,7 +66,14 @@ export interface PetFormContextValue {
 	handleOwnerCreated: (owner: OwnerDetailsResponse) => void;
 }
 
-const PetFormContext = createContext<PetFormContextValue | null>(null);
+const PetFormContext: Context<PetFormContextValue | null> =
+	(import.meta.hot?.data.petFormContext as
+		| Context<PetFormContextValue | null>
+		| undefined) ?? createContext<PetFormContextValue | null>(null);
+
+if (import.meta.hot) {
+	import.meta.hot.data.petFormContext = PetFormContext;
+}
 
 export interface PetFormProviderProps {
 	children: ReactNode;

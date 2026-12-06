@@ -124,7 +124,7 @@ export function TodayAppointmentCard() {
 							<CardDescription className="flex flex-wrap items-center gap-2 text-sm">
 								<span className="text-muted-foreground">{ownerName}</span>
 								<span aria-hidden="true">·</span>
-								<span className="inline-flex items-center gap-2 font-mono text-sm text-foreground tabular-nums">
+								<span className="inline-flex items-center gap-2 text-sm text-foreground tabular-nums">
 									<Phone
 										className="size-4 text-muted-foreground"
 										aria-hidden="true"
@@ -296,7 +296,7 @@ export function TodayAppointmentCard() {
 							<span className="text-sm leading-relaxed text-muted-foreground">
 								รหัสนัดหมาย
 							</span>
-							<span className="font-mono text-sm font-medium text-foreground tabular-nums">
+							<span className="text-sm font-medium text-foreground tabular-nums">
 								{appointmentNumber}
 							</span>
 							<span className="text-sm leading-relaxed text-muted-foreground">

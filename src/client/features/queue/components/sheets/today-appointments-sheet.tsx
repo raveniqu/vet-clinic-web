@@ -1,14 +1,7 @@
 import { CalendarCheck, ExternalLink, Search, X } from "lucide-react";
 import { TodayAppointmentRowProvider } from "#/client/features/queue/contexts/today-appointment-row.context";
 import { useTodayAppointmentsSheet } from "#/client/features/queue/hooks/use-today-appointments-sheet";
-import {
-	AppCard,
-	AppCardAction,
-	AppCardContent,
-	AppCardDescription,
-	AppCardHeader,
-	AppCardTitle,
-} from "#/client/shared/components/app-card";
+import { AppCard, AppCardContent } from "#/client/shared/components/app-card";
 import {
 	AppInputGroup,
 	AppInputGroupInput,
@@ -17,7 +10,12 @@ import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_CLASSNAME,
 } from "#/client/shared/components/app-link";
-import { AppSheetContent } from "#/client/shared/components/app-sheet";
+import {
+	AppSheetContent,
+	AppSheetDescription,
+	AppSheetHeader,
+	AppSheetTitle,
+} from "#/client/shared/components/app-sheet";
 import {
 	AppTabsList,
 	AppTabsTrigger,
@@ -36,7 +34,7 @@ import {
 	InputGroupAddon,
 	InputGroupButton,
 } from "#/client/shared/shadcn/components/ui/input-group";
-import { Sheet, SheetHeader } from "#/client/shared/shadcn/components/ui/sheet";
+import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Tabs } from "#/client/shared/shadcn/components/ui/tabs";
 import { TodayAppointmentCard } from "./today-appointment-card";
 
@@ -57,34 +55,25 @@ export function TodayAppointmentsSheet() {
 
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
-			<AppSheetContent>
-				<SheetHeader className="mt-8 gap-2 p-6 pb-4 sm:mt-0">
-					<AppCard className="rounded-4xl bg-transparent p-px shadow-none ring-0">
-						<AppCardHeader className="px-2 pt-0 pb-4">
-							<AppCardTitle>
-								<CalendarCheck
-									className="size-5 text-primary"
-									aria-hidden="true"
-								/>
-								<span className="text-lg">นัดหมายวันนี้</span>
-							</AppCardTitle>
-							<AppCardDescription className="text-sm leading-relaxed whitespace-normal">
-								กด "เช็คอินเข้าคิว" เพื่อออกบัตรคิวเข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
-							</AppCardDescription>
-							<AppCardAction>
-								<AppButtonLink
-									to="/appointments"
-									search={{ view: "calendar", calendarMode: "day" }}
-									variant="ghost"
-									className={BUTTON_TRANSLUCENT_CLASSNAME}
-									size="sm"
-								>
-									<ExternalLink data-icon="inline-start" aria-hidden="true" />
-									<span>ตารางนัดเต็ม</span>
-								</AppButtonLink>
-							</AppCardAction>
-						</AppCardHeader>
-						<AppCardContent className="gap-4 rounded-4xl shadow-sm inset-shadow-xs">
+			<AppSheetContent showCloseButton={false}>
+				<AppSheetHeader>
+					<AppSheetTitle icon={CalendarCheck}>นัดหมายวันนี้</AppSheetTitle>
+					<AppSheetDescription>
+						กด "เช็คอินเข้าคิว" เพื่อออกบัตรคิวเข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
+					</AppSheetDescription>
+					<AppButtonLink
+						to="/appointments"
+						search={{ view: "calendar", calendarMode: "day" }}
+						variant="ghost"
+						className={`${BUTTON_TRANSLUCENT_CLASSNAME} absolute right-6 w-fit`}
+						size="sm"
+					>
+						<ExternalLink data-icon="inline-start" aria-hidden="true" />
+						<span>ตารางนัดเต็ม</span>
+					</AppButtonLink>
+
+					<AppCard>
+						<AppCardContent className="inset-shadow-xs">
 							<AppInputGroup className="w-full">
 								<AppInputGroupInput
 									ref={searchInputRef}
@@ -148,9 +137,9 @@ export function TodayAppointmentsSheet() {
 							</Tabs>
 						</AppCardContent>
 					</AppCard>
-				</SheetHeader>
+				</AppSheetHeader>
 
-				<div className="min-h-0 flex-1 overflow-y-auto p-6 pt-0">
+				<div className="min-h-0 flex-1 overflow-y-auto p-6">
 					{visibleAppointments.length > 0 ? (
 						<div className="flex flex-col gap-6">
 							{visibleAppointments.map((appointment) => (

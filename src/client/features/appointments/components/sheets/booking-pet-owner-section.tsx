@@ -22,7 +22,6 @@ import {
 	AlertDescription,
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
-import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -66,11 +65,11 @@ export function BookingPetOwnerSection() {
 							/>
 						</ItemMedia>
 						<ItemContent className="gap-2">
-							<ItemTitle className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+							<ItemTitle className="flex flex-wrap items-center gap-2 p-px text-sm font-semibold">
 								<span>{selectedPetOption.petName}</span>
-								<Badge variant="outline" className="font-mono text-xs">
+								<GhostBadge className="text-xs">
 									{selectedPetOption.petCode}
-								</Badge>
+								</GhostBadge>
 								{petCautionLabel ? (
 									<WarningBadge>{petCautionLabel}</WarningBadge>
 								) : null}
@@ -86,7 +85,7 @@ export function BookingPetOwnerSection() {
 								· อายุ {selectedPetOption.ageLabel}
 								<br />
 								เจ้าของ: {selectedPetOption.ownerName} (
-								<span className="font-mono tabular-nums">
+								<span className="tabular-nums">
 									{formatPhoneNumber(selectedPetOption.ownerPhone)}
 								</span>
 								)

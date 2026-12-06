@@ -825,11 +825,11 @@ function getPetSnapshot(petId: number) {
 }
 
 export const MOCK_VISIT_REASON_PRESETS: readonly string[] = [
-	"ตรวจอาการป่วยทั่วไป",
-	"ฉีดวัคซีน / ป้องกันปรสิต",
-	"ตรวจติดตามอาการ / ตัดไหม",
-	"ทำแผล / ฉีดยาต่อเนื่อง",
-	"อุบัติเหตุ / อาการฉุกเฉิน",
+	"ตรวจทั่วไป",
+	"ฉีดวัคซีน",
+	"ติดตามอาการ",
+	"ฉีดยาต่อเนื่อง",
+	"อาการฉุกเฉิน",
 ];
 
 export const MOCK_CANCEL_REASON_PRESETS: readonly string[] = [

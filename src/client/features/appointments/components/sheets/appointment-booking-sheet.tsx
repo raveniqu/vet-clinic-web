@@ -1,18 +1,18 @@
-import { AlertTriangle, CalendarPlus, Check } from "lucide-react";
+import { AlertTriangle, CalendarCog, CalendarPlus, Check } from "lucide-react";
 import { useAppointmentBookingSheet } from "#/client/features/appointments/hooks/use-appointment-booking-sheet";
-import { AppSheetContent } from "#/client/shared/components/app-sheet";
+import {
+	AppSheetContent,
+	AppSheetDescription,
+	AppSheetHeader,
+	AppSheetTitle,
+} from "#/client/shared/components/app-sheet";
 import {
 	Alert,
 	AlertDescription,
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Sheet,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from "#/client/shared/shadcn/components/ui/sheet";
+import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { BookingAppointmentTypeSection } from "./booking-appointment-type-section";
 import { BookingChannelSection } from "./booking-channel-section";
 import { BookingNotesSection } from "./booking-notes-section";
@@ -37,18 +37,17 @@ export function AppointmentBookingSheet() {
 				if (!nextOpen) closeSheet();
 			}}
 		>
-			<AppSheetContent className="flex h-full w-full! flex-col gap-0 p-0 sm:max-w-xl">
-				<SheetHeader className="gap-2 px-4 pt-6 pr-12 pb-4 text-left sm:px-6 sm:pr-16">
-					<SheetTitle className="flex items-center gap-2 text-base sm:text-lg">
-						<CalendarPlus className="size-5 text-primary" aria-hidden="true" />
+			<AppSheetContent>
+				<AppSheetHeader className="bg-transparent">
+					<AppSheetTitle icon={isEdit ? CalendarCog : CalendarPlus}>
 						<span>{isEdit ? "แก้ไขข้อมูลนัดหมาย" : "สร้างนัดหมายใหม่"}</span>
-					</SheetTitle>
-					<SheetDescription className="text-sm leading-relaxed">
+					</AppSheetTitle>
+					<AppSheetDescription>
 						{isEdit
 							? "ปรับปรุงประเภทการนัด รายการบริการ สัตวแพทย์ผู้ตรวจ หรือหมายเหตุภายในคลินิก"
 							: "เลือกสัตว์เลี้ยง กำหนดบริการ และตรวจสอบช่วงเวลาว่างของสัตวแพทย์แบบเรียลไทม์"}
-					</SheetDescription>
-				</SheetHeader>
+					</AppSheetDescription>
+				</AppSheetHeader>
 
 				<div
 					ref={sheetBodyRef}

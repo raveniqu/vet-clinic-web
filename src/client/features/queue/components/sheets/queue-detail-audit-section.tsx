@@ -22,7 +22,7 @@ export function QueueDetailAuditSection() {
 			<dl className="grid grid-cols-1 gap-4 px-2 text-sm sm:grid-cols-2">
 				<div className="flex flex-col gap-2">
 					<dt className="text-muted-foreground">วันที่รับบริการ / ลำดับคิว</dt>
-					<dd className="font-mono font-medium text-foreground tabular-nums">
+					<dd className="font-medium text-foreground tabular-nums">
 						{audit.queueDateIso} · ลำดับที่ {audit.sequenceNumber}
 					</dd>
 				</div>
