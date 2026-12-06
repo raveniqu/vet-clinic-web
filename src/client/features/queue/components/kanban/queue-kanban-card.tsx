@@ -43,6 +43,7 @@ import {
 
 export function QueueKanbanCard() {
 	const {
+		isMobile,
 		queueNumber,
 		cardTone,
 		priorityBadgeKind,
@@ -249,8 +250,20 @@ export function QueueKanbanCard() {
 			</CardContent>
 
 			{showFooter && primaryAction ? (
-				<CardFooter className="relative z-10 flex flex-wrap items-center gap-2 px-4 pt-0 pb-4">
-					<div className="mr-auto flex min-w-0 flex-wrap items-center gap-2 text-xs">
+				<CardFooter
+					className={cn(
+						"relative z-10 flex gap-2 px-4 pt-0 pb-4",
+						isInService
+							? "flex-col items-stretch gap-3 md:flex-row md:flex-nowrap md:items-center md:gap-2"
+							: "flex-wrap items-center",
+					)}
+				>
+					<div
+						className={cn(
+							"flex min-w-0 flex-wrap items-center gap-2 text-xs",
+							isInService ? "md:mr-auto" : "mr-auto",
+						)}
+					>
 						<span
 							className={cn(
 								"inline-flex items-center gap-2 tabular-nums",
@@ -262,12 +275,11 @@ export function QueueKanbanCard() {
 						</span>
 					</div>
 					{isInService ? (
-						<>
+						<div className="flex shrink-0 items-center justify-end gap-2">
 							<Button
 								type="button"
-								size="xs"
+								size={isMobile ? "sm" : "xs"}
 								variant="default"
-								className="max-md:min-h-11"
 								onClick={handleOpenEncounterMock}
 							>
 								<ClipboardPlus data-icon="inline-start" aria-hidden="true" />
@@ -275,7 +287,7 @@ export function QueueKanbanCard() {
 							</Button>
 							<Button
 								type="button"
-								size="xs"
+								size={isMobile ? "sm" : "xs"}
 								variant="ghost"
 								className="min-w-0 border-0"
 								onClick={handlePrimaryAction}
@@ -283,7 +295,7 @@ export function QueueKanbanCard() {
 								<Check data-icon="inline-start" aria-hidden="true" />
 								<span>{primaryAction.label}</span>
 							</Button>
-						</>
+						</div>
 					) : (
 						<Button
 							type="button"
