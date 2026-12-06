@@ -53,10 +53,11 @@ Whenever aesthetic goals conflict with functional or accessibility requirements,
 - Never mask missing behavioral logic or state management solely with decorative CSS classes.
 - *Stack & Version Note:* Tailwind examples across `./rules/` reflect Tailwind v4 and semantic design token conventions (such as `outline-hidden`, `shadow-xs`, `bg-primary`, `ring-ring`). Before implementing code, inspect the target repository's CSS version (e.g., Tailwind v3 vs. v4, CSS Modules, Sass, raw CSS) and translate utilities/tokens faithfully to match the codebase.
 
-### Respect Existing Design Tokens
+### Respect Existing Design Tokens and Component Sizing
 
-- Search for and reuse existing project tokens before inventing custom values — including color variables, spacing scales, radii, and typography scales.
-- Pixel values, rem numbers, or sample utility classes in rulebooks serve as practical starting baselines, not rigid values meant to override an existing design system.
+- Search for and reuse existing project tokens and component primitives before inventing custom values — including color variables, spacing scales, radii, typography scales, and control size variants (`sm`, `md`, `lg`, `icon`).
+- Pixel values, rem numbers, or sample utility classes in rulebooks serve as practical starting baselines for greenfield controls, never rigid overrides for an existing design system.
+- **MUST NOT** override existing Design System component dimensions (such as button heights, input heights, padding, or icon-button sizes) with arbitrary `min-h-*`, `min-w-*`, or hardcoded pixel floors. Always prefer the repository's established component primitives and size variants.
 
 ### Design for All Viewports and Real Content
 
