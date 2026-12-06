@@ -16,9 +16,9 @@ export function AppointmentsViewTabs() {
 		<Tabs
 			value={activeTab}
 			onValueChange={handleTabChange}
-			className="col-span-full flex min-w-0 flex-col gap-6"
+			className="col-span-full flex min-w-0 flex-col gap-4 @5xl/appointments:gap-6"
 		>
-			<div className="flex flex-wrap items-center justify-end gap-4">
+			<div className="hidden flex-wrap items-center justify-end gap-4 @5xl/appointments:flex">
 				<AppTabsList>
 					<AppTabsTrigger value="calendar" className="gap-2 px-4">
 						<CalendarDays className="size-4" aria-hidden="true" />

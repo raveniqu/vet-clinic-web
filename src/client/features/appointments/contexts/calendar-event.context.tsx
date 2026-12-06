@@ -10,6 +10,7 @@ export interface CalendarEventContextValue {
 	endMinute?: number;
 	columnIndex?: number;
 	columnCount?: number;
+	showVetName?: boolean;
 }
 
 const CalendarEventContext = createContext<CalendarEventContextValue | null>(

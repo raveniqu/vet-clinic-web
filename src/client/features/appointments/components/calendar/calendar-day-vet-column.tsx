@@ -21,6 +21,8 @@ export function CalendarDayVetColumn() {
 		columnId,
 		columnBodyRef,
 		column,
+		isAllVetsColumn,
+		canBlockFromSlot,
 		positionedEvents,
 		overlayZones,
 		clickableSlots,
@@ -33,9 +35,9 @@ export function CalendarDayVetColumn() {
 	} = useCalendarDayVetColumn();
 
 	return (
-		<div className="flex min-w-56 flex-1 flex-col">
-			{/* Column Header */}
-			<div className="sticky top-0 z-20 flex flex-col gap-1 bg-card p-4">
+		<div className="flex min-w-0 flex-1 flex-col md:min-w-56">
+			{/* Column Header (Desktop / Tablet) */}
+			<div className="sticky top-0 z-20 hidden flex-col gap-1 bg-card p-4 md:flex">
 				<div className="flex items-center justify-between gap-2">
 					<span className="truncate text-sm font-semibold text-foreground">
 						{column.columnLabel}
@@ -49,12 +51,12 @@ export function CalendarDayVetColumn() {
 				</span>
 			</div>
 
-			<Separator />
+			<Separator className="hidden md:block" />
 
 			{/* Time-grid Body */}
 			<div
 				ref={columnBodyRef}
-				className="relative w-full flex-1 bg-background"
+				className="relative mt-2 w-full flex-1 bg-background md:mt-0"
 				style={{
 					height: `${(clickableSlots.length / 2) * CALENDAR_HOUR_HEIGHT_PX}px`,
 				}}
@@ -119,7 +121,7 @@ export function CalendarDayVetColumn() {
 									<CalendarPlus data-icon="inline-start" aria-hidden="true" />
 									<span>สร้างนัดหมายเวลานี้</span>
 								</Button>
-								{column.veterinarianId !== null ? (
+								{canBlockFromSlot ? (
 									<Button
 										type="button"
 										variant="outline"
@@ -221,6 +223,7 @@ export function CalendarDayVetColumn() {
 							endMinute: positioned.endMinute,
 							columnIndex: positioned.columnIndex,
 							columnCount: positioned.columnCount,
+							showVetName: isAllVetsColumn,
 						}}
 					>
 						<CalendarEventBlock />

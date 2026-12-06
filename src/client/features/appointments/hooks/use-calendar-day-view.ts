@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
 import type { CalendarVetColumnContextValue } from "#/client/features/appointments/contexts/calendar-vet-column.context";
 import {
+	getClinicBusinessIntervalsForDate,
 	getClinicClosuresForDate,
 	getVetDutyIntervalsForDate,
 	getVetLeavesForDate,
 } from "#/client/features/appointments/models/appointment-availability.helpers";
-import type { CalendarVetKey } from "#/client/features/appointments/models/appointments.model";
 import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/models/appointments.model";
 import {
 	addDaysToIsoDate,
@@ -29,7 +29,9 @@ export function useCalendarDayView() {
 		setSelectedDate,
 		vets,
 		visibleVetKeys,
+		mobileVetFilter,
 		appointments,
+		businessHours,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -38,11 +40,12 @@ export function useCalendarDayView() {
 	} = useAppointmentsWorkspaceContext();
 	const { openCreateBooking } = useAppointmentsOverlaysContext();
 
+	const timelineScrollRef = useRef<HTMLDivElement | null>(null);
+	const hasScrolledOnMobileRef = useRef(false);
+
 	const [currentMinuteOfDay, setCurrentMinuteOfDay] = useState(() =>
 		getBangkokMinuteOfDay(new Date().toISOString()),
 	);
-	const [mobileSelectedVetKey, setMobileSelectedVetKey] =
-		useState<CalendarVetKey>(() => visibleVetKeys[0] ?? 1);
 
 	useEffect(() => {
 		const timer = setInterval(() => {
@@ -73,103 +76,209 @@ export function useCalendarDayView() {
 		});
 	}, [appointments, selectedDate, showInactiveAppointments]);
 
+	const buildVetColumn = useMemo(
+		() =>
+			(vetId: number): CalendarVetColumnContextValue | null => {
+				const vet = vets.find((item) => item.employeeId === vetId);
+				if (!vet) return null;
+
+				const leaves = getVetLeavesForDate(
+					vet.employeeId,
+					selectedDate,
+					approvedLeaves,
+				);
+				const duties = getVetDutyIntervalsForDate(
+					vet.employeeId,
+					selectedDate,
+					workSchedules,
+				);
+
+				let subtitle = "นอกเวลาเวรวันนี้";
+				if (dayClosure) {
+					subtitle = "คลินิกปิดทำการ";
+				} else if (leaves.length > 0) {
+					subtitle = `ลางาน (${leaves[0]?.reason ?? "อนุมัติแล้ว"})`;
+				} else if (duties.length > 0) {
+					subtitle = `เวร ${duties
+						.map(
+							(d) =>
+								`${formatMinutesToHhMm(d.startMinute)}–${formatMinutesToHhMm(d.endMinute)}`,
+						)
+						.join(", ")}`;
+				}
+
+				return {
+					veterinarianId: vet.employeeId,
+					vet,
+					columnLabel: vet.fullName,
+					columnSubtitle: subtitle,
+					appointments: visibleAppointments.filter(
+						(apt) => apt.veterinarianId === vet.employeeId,
+					),
+					isAllVetsColumn: false,
+				};
+			},
+		[
+			approvedLeaves,
+			dayClosure,
+			selectedDate,
+			vets,
+			visibleAppointments,
+			workSchedules,
+		],
+	);
+
+	const unassignedColumn = useMemo<CalendarVetColumnContextValue>(
+		() => ({
+			veterinarianId: null,
+			vet: null,
+			columnLabel: "ยังไม่ระบุสัตวแพทย์",
+			columnSubtitle: "รอจัดสรรหน้าเคาน์เตอร์",
+			appointments: visibleAppointments.filter(
+				(apt) => apt.veterinarianId === null,
+			),
+			isAllVetsColumn: false,
+		}),
+		[visibleAppointments],
+	);
+
 	const allColumns = useMemo<readonly CalendarVetColumnContextValue[]>(() => {
 		const result: CalendarVetColumnContextValue[] = [];
 
 		for (const vet of vets) {
 			if (!visibleVetKeys.includes(vet.employeeId)) continue;
-			const leaves = getVetLeavesForDate(
-				vet.employeeId,
-				selectedDate,
-				approvedLeaves,
-			);
-			const duties = getVetDutyIntervalsForDate(
-				vet.employeeId,
-				selectedDate,
-				workSchedules,
-			);
-
-			let subtitle = "นอกเวลาเวรวันนี้";
-			if (dayClosure) {
-				subtitle = "คลินิกปิดทำการ";
-			} else if (leaves.length > 0) {
-				subtitle = `ลางาน (${leaves[0]?.reason ?? "อนุมัติแล้ว"})`;
-			} else if (duties.length > 0) {
-				subtitle = `เวร ${duties
-					.map(
-						(d) =>
-							`${formatMinutesToHhMm(d.startMinute)}–${formatMinutesToHhMm(d.endMinute)}`,
-					)
-					.join(", ")}`;
-			}
-
-			result.push({
-				veterinarianId: vet.employeeId,
-				vet,
-				columnLabel: vet.fullName,
-				columnSubtitle: subtitle,
-				appointments: visibleAppointments.filter(
-					(apt) => apt.veterinarianId === vet.employeeId,
-				),
-			});
+			const built = buildVetColumn(vet.employeeId);
+			if (built) result.push(built);
 		}
 
 		if (visibleVetKeys.includes("UNASSIGNED")) {
-			result.push({
-				veterinarianId: null,
-				vet: null,
-				columnLabel: "ยังไม่ระบุสัตวแพทย์",
-				columnSubtitle: "รอจัดสรรหน้าเคาน์เตอร์",
-				appointments: visibleAppointments.filter(
-					(apt) => apt.veterinarianId === null,
-				),
-			});
+			result.push(unassignedColumn);
 		}
 
 		return result;
+	}, [buildVetColumn, unassignedColumn, vets, visibleVetKeys]);
+
+	const mobileAllVetsColumn = useMemo<CalendarVetColumnContextValue>(() => {
+		const visibleSet = new Set(visibleVetKeys);
+		const mergedAppointments = visibleAppointments.filter((apt) => {
+			const key =
+				apt.veterinarianId === null ? "UNASSIGNED" : apt.veterinarianId;
+			return visibleSet.has(key);
+		});
+
+		const businessIntervals = getClinicBusinessIntervalsForDate(
+			selectedDate,
+			businessHours,
+		);
+		const subtitle = dayClosure
+			? "คลินิกปิดทำการ"
+			: businessIntervals.length > 0
+				? `เปิดบริการ ${businessIntervals
+						.map(
+							(s) =>
+								`${formatMinutesToHhMm(s.startMinute)}–${formatMinutesToHhMm(s.endMinute)}`,
+						)
+						.join(", ")} น.`
+				: "คลินิกปิดทำการ";
+
+		return {
+			veterinarianId: null,
+			vet: null,
+			columnLabel: "สัตวแพทย์ทั้งหมด",
+			columnSubtitle: subtitle,
+			appointments: mergedAppointments,
+			isAllVetsColumn: true,
+		};
 	}, [
-		approvedLeaves,
+		businessHours,
 		dayClosure,
 		selectedDate,
-		vets,
 		visibleAppointments,
 		visibleVetKeys,
-		workSchedules,
 	]);
 
 	const displayedColumns = useMemo(() => {
-		if (!isMobile || allColumns.length <= 1) return allColumns;
-		const matched = allColumns.find((col) =>
-			mobileSelectedVetKey === "UNASSIGNED"
-				? col.veterinarianId === null
-				: col.veterinarianId === mobileSelectedVetKey,
-		);
-		return matched ? [matched] : allColumns.slice(0, 1);
-	}, [allColumns, isMobile, mobileSelectedVetKey]);
+		if (!isMobile) return allColumns;
+		if (mobileVetFilter === "ALL") {
+			return allColumns.length > 0 ? [mobileAllVetsColumn] : [];
+		}
+		if (mobileVetFilter === "UNASSIGNED") {
+			return [unassignedColumn];
+		}
+		const specific = buildVetColumn(mobileVetFilter);
+		return specific ? [specific] : [mobileAllVetsColumn];
+	}, [
+		allColumns,
+		buildVetColumn,
+		isMobile,
+		mobileAllVetsColumn,
+		mobileVetFilter,
+		unassignedColumn,
+	]);
 
-	const mobileVetOptions = useMemo(
-		() =>
-			allColumns.map((col) => ({
-				value:
-					col.veterinarianId === null
-						? "UNASSIGNED"
-						: String(col.veterinarianId),
-				label: `${col.vet ? col.vet.shortName : col.columnLabel} (${col.appointments.length})`,
-			})),
-		[allColumns],
-	);
+	const earliestVisibleMinuteRef = useRef<number | null>(null);
+	earliestVisibleMinuteRef.current = useMemo(() => {
+		const targetAppointments = displayedColumns[0]?.appointments ?? [];
+		if (targetAppointments.length === 0) return null;
+		let minMinute = Number.POSITIVE_INFINITY;
+		for (const apt of targetAppointments) {
+			const m = getBangkokMinuteOfDay(apt.scheduledStartAt);
+			if (m < minMinute) minMinute = m;
+		}
+		return Number.isFinite(minMinute) ? minMinute : null;
+	}, [displayedColumns]);
 
-	const handleMobileVetChange = (value: string | null) => {
-		if (!value) return;
-		if (value === "UNASSIGNED") {
-			setMobileSelectedVetKey("UNASSIGNED");
+	const lastScrolledKeyRef = useRef<string | null>(null);
+	const scrollTriggerKey = `${selectedDate}:${String(mobileVetFilter)}`;
+
+	useEffect(() => {
+		if (!isMobile) {
+			hasScrolledOnMobileRef.current = false;
+			lastScrolledKeyRef.current = null;
 			return;
 		}
-		const num = Number(value);
-		if (Number.isFinite(num)) {
-			setMobileSelectedVetKey(num);
+		if (lastScrolledKeyRef.current === scrollTriggerKey) return;
+		const scrollEl = timelineScrollRef.current;
+		if (!scrollEl) return;
+		lastScrolledKeyRef.current = scrollTriggerKey;
+
+		const liveMinute = getBangkokMinuteOfDay(new Date().toISOString());
+		let targetMinute = 9 * 60;
+
+		if (
+			selectedDate === todayIso &&
+			liveMinute >= CALENDAR_START_MINUTE &&
+			liveMinute <= CALENDAR_END_MINUTE
+		) {
+			targetMinute = Math.max(CALENDAR_START_MINUTE, liveMinute - 60);
+		} else if (earliestVisibleMinuteRef.current !== null) {
+			targetMinute = Math.max(
+				CALENDAR_START_MINUTE,
+				earliestVisibleMinuteRef.current - 60,
+			);
 		}
-	};
+
+		const targetTopPx = Math.max(
+			0,
+			(targetMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+		);
+
+		const prefersReducedMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+		const behavior: ScrollBehavior =
+			!hasScrolledOnMobileRef.current || prefersReducedMotion
+				? "auto"
+				: "smooth";
+		hasScrolledOnMobileRef.current = true;
+
+		requestAnimationFrame(() => {
+			scrollEl.scrollTo({
+				top: targetTopPx,
+				behavior,
+			});
+		});
+	}, [isMobile, scrollTriggerKey, selectedDate, todayIso]);
 
 	const isToday = selectedDate === todayIso;
 	const showCurrentTimeLine =
@@ -185,22 +294,16 @@ export function useCalendarDayView() {
 	};
 
 	return {
-		isMobile,
+		timelineScrollRef,
 		selectedDate,
 		dayClosure,
 		hourMarks,
 		hourHeightPx: CALENDAR_HOUR_HEIGHT_PX,
 		totalGridHeightPx,
 		columns: displayedColumns,
-		hasNoColumnsSelected: allColumns.length === 0,
+		hasNoColumnsSelected: displayedColumns.length === 0,
 		selectAllVets,
 		goToNextOpenDay,
-		mobileVetOptions,
-		mobileVetValue:
-			mobileSelectedVetKey === "UNASSIGNED"
-				? "UNASSIGNED"
-				: String(mobileSelectedVetKey),
-		handleMobileVetChange,
 		showCurrentTimeLine,
 		currentTimeTopPx,
 		currentTimeLabel,

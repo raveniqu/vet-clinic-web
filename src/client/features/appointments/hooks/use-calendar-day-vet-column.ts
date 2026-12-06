@@ -52,10 +52,11 @@ export function useCalendarDayVetColumn() {
 	const { activeDrag, registerDropColumn } = useCalendarDndContext();
 
 	const columnBodyRef = useRef<HTMLDivElement | null>(null);
+	const isAllVetsColumn = Boolean(column.isAllVetsColumn);
 	const columnId = useMemo(
 		() =>
-			`day:${selectedDate}:${column.veterinarianId === null ? "UNASSIGNED" : column.veterinarianId}`,
-		[column.veterinarianId, selectedDate],
+			`day:${selectedDate}:${isAllVetsColumn ? "ALL" : column.veterinarianId === null ? "UNASSIGNED" : column.veterinarianId}`,
+		[column.veterinarianId, isAllVetsColumn, selectedDate],
 	);
 
 	useEffect(() => {
@@ -66,9 +67,15 @@ export function useCalendarDayVetColumn() {
 			element: el,
 			appointmentDate: selectedDate,
 			veterinarianId: column.veterinarianId,
-			keepSourceVeterinarian: false,
+			keepSourceVeterinarian: isAllVetsColumn,
 		});
-	}, [column.veterinarianId, columnId, registerDropColumn, selectedDate]);
+	}, [
+		column.veterinarianId,
+		columnId,
+		isAllVetsColumn,
+		registerDropColumn,
+		selectedDate,
+	]);
 
 	const positionedEvents = useMemo(
 		() => layoutOverlappingEvents(column.appointments),
@@ -308,11 +315,11 @@ export function useCalendarDayVetColumn() {
 		(startMinute: number) => {
 			openCreateBooking({
 				appointmentDate: selectedDate,
-				veterinarianId: column.veterinarianId,
+				...(isAllVetsColumn ? {} : { veterinarianId: column.veterinarianId }),
 				startMinuteOfDay: startMinute,
 			});
 		},
-		[column.veterinarianId, openCreateBooking, selectedDate],
+		[column.veterinarianId, isAllVetsColumn, openCreateBooking, selectedDate],
 	);
 
 	const handleBlockFromSlot = useCallback(
@@ -337,6 +344,8 @@ export function useCalendarDayVetColumn() {
 		columnId,
 		columnBodyRef,
 		column,
+		isAllVetsColumn,
+		canBlockFromSlot: column.veterinarianId !== null && !isAllVetsColumn,
 		positionedEvents,
 		overlayZones,
 		clickableSlots,

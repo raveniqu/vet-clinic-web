@@ -47,6 +47,7 @@ import type {
 	CalendarMode,
 	CalendarVetKey,
 	ListDatePreset,
+	MobileVetFilterKey,
 } from "#/client/features/appointments/models/appointments.model";
 import {
 	addDaysToIsoDate,
@@ -181,6 +182,8 @@ export interface AppointmentsWorkspaceContextValue {
 	setSelectedDate: (isoDate: string) => void;
 	navigateCalendarPeriod: (direction: -1 | 1) => void;
 	jumpToToday: () => void;
+	mobileVetFilter: MobileVetFilterKey;
+	setMobileVetFilter: (key: MobileVetFilterKey) => void;
 	visibleVetKeys: readonly CalendarVetKey[];
 	toggleVisibleVetKey: (key: CalendarVetKey) => void;
 	selectAllVets: () => void;
@@ -303,6 +306,9 @@ export function AppointmentsWorkspaceProvider({
 	);
 	const [selectedDate, setSelectedDateState] = useState<string>(
 		() => parsedSearch.date ?? todayIso,
+	);
+	const [mobileVetFilter, setMobileVetFilter] = useState<MobileVetFilterKey>(
+		() => parsedSearch.vetId ?? "ALL",
 	);
 	const [visibleVetKeys, setVisibleVetKeys] = useState<CalendarVetKey[]>(() => {
 		if (parsedSearch.vetId !== undefined) {
@@ -1473,6 +1479,7 @@ export function AppointmentsWorkspaceProvider({
 		resetCoreMockMutation.mutate();
 		setDomain(createInitialDomainState(todayIso));
 		setSelectedDate(todayIso);
+		setMobileVetFilter("ALL");
 		toast.add({
 			title: "รีเซ็ตข้อมูลจำลองตารางนัดหมายแล้ว",
 			description: "คืนค่าข้อมูลตัวอย่างประจำวันและทะเบียนบริการเรียบร้อย",
@@ -1507,6 +1514,8 @@ export function AppointmentsWorkspaceProvider({
 			setSelectedDate,
 			navigateCalendarPeriod,
 			jumpToToday,
+			mobileVetFilter,
+			setMobileVetFilter,
 			visibleVetKeys,
 			toggleVisibleVetKey,
 			selectAllVets,
@@ -1572,6 +1581,7 @@ export function AppointmentsWorkspaceProvider({
 			setSelectedDate,
 			navigateCalendarPeriod,
 			jumpToToday,
+			mobileVetFilter,
 			visibleVetKeys,
 			toggleVisibleVetKey,
 			selectAllVets,

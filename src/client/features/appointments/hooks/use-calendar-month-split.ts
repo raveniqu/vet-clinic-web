@@ -2,11 +2,15 @@ import { useCallback, useMemo } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
 import { getClinicClosuresForDate } from "#/client/features/appointments/models/appointment-availability.helpers";
-import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/models/appointments.model";
+import {
+	APPOINTMENT_TYPE_VISUAL_MAP,
+	INACTIVE_BOOKING_STATUSES,
+} from "#/client/features/appointments/models/appointments.model";
 import {
 	buildMonthGridCells,
 	formatThaiLongDateHeading,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 
 const THAI_WEEKDAY_HEADERS = [
@@ -20,6 +24,7 @@ const THAI_WEEKDAY_HEADERS = [
 ] as const;
 
 export function useCalendarMonthSplit() {
+	const isMobile = useIsMobile();
 	const {
 		todayIso,
 		selectedDate,
@@ -29,6 +34,7 @@ export function useCalendarMonthSplit() {
 		closures,
 		scheduleExceptions,
 		visibleVetKeys,
+		mobileVetFilter,
 		showInactiveAppointments,
 		getVetShortName,
 	} = useAppointmentsWorkspaceContext();
@@ -48,11 +54,25 @@ export function useCalendarMonthSplit() {
 			) {
 				return false;
 			}
+
+			if (isMobile && mobileVetFilter !== "ALL") {
+				if (mobileVetFilter === "UNASSIGNED") {
+					return item.veterinarianId === null;
+				}
+				return item.veterinarianId === mobileVetFilter;
+			}
+
 			const vetKey =
 				item.veterinarianId === null ? "UNASSIGNED" : item.veterinarianId;
 			return visibleVetSet.has(vetKey);
 		});
-	}, [appointments, showInactiveAppointments, visibleVetSet]);
+	}, [
+		appointments,
+		isMobile,
+		mobileVetFilter,
+		showInactiveAppointments,
+		visibleVetSet,
+	]);
 
 	const appointmentsByDate = useMemo(() => {
 		const map = new Map<string, AppointmentItemDto[]>();
@@ -82,6 +102,11 @@ export function useCalendarMonthSplit() {
 				closure: dayClosures[0] ?? null,
 				appointments: dayAppointments,
 				visiblePills: dayAppointments.slice(0, 3),
+				mobileDots: dayAppointments.slice(0, 3).map((apt) => ({
+					appointmentId: apt.appointmentId,
+					dotClass:
+						APPOINTMENT_TYPE_VISUAL_MAP[apt.appointmentType].badgeDotClass,
+				})),
 				overflowCount: Math.max(0, dayAppointments.length - 3),
 			};
 		});
@@ -99,13 +124,23 @@ export function useCalendarMonthSplit() {
 
 	const selectedDateExceptions = useMemo(
 		() =>
-			scheduleExceptions.filter(
-				(exc) =>
-					exc.status === "ACTIVE" &&
-					exc.exceptionDate === selectedDate &&
-					visibleVetSet.has(exc.veterinarianId),
-			),
-		[scheduleExceptions, selectedDate, visibleVetSet],
+			scheduleExceptions.filter((exc) => {
+				if (exc.status !== "ACTIVE" || exc.exceptionDate !== selectedDate) {
+					return false;
+				}
+				if (isMobile && mobileVetFilter !== "ALL") {
+					if (mobileVetFilter === "UNASSIGNED") return false;
+					return exc.veterinarianId === mobileVetFilter;
+				}
+				return visibleVetSet.has(exc.veterinarianId);
+			}),
+		[
+			isMobile,
+			mobileVetFilter,
+			scheduleExceptions,
+			selectedDate,
+			visibleVetSet,
+		],
 	);
 
 	const selectedDateHeading = useMemo(

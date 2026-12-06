@@ -11,6 +11,7 @@ export interface CalendarVetColumnContextValue {
 	columnLabel: string;
 	columnSubtitle: string;
 	appointments: readonly AppointmentItemDto[];
+	isAllVetsColumn?: boolean;
 }
 
 const CalendarVetColumnContext =

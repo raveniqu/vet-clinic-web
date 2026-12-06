@@ -43,10 +43,13 @@ export function CalendarEventBlock() {
 		appointmentTypeLabel,
 		bookingMeta,
 		vetShortName,
+		showVetName,
 		timeRangeLabel,
 		canDrag,
 		isBeingDragged,
+		isSub30Min,
 		isCompactHeight,
+		isNarrowOverlap,
 		geometryStyle,
 		handlePointerDown,
 		handleClick,
@@ -122,7 +125,7 @@ export function CalendarEventBlock() {
 
 					<div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
 						<span className="inline-flex items-center gap-2 truncate">
-							<TypeIcon className="size-3.5 shrink-0" aria-hidden="true" />
+							<TypeIcon className="size-3 shrink-0" aria-hidden="true" />
 							<span className="truncate">{appointmentTypeLabel}</span>
 						</span>
 						<span className="shrink-0">{vetShortName}</span>
@@ -132,15 +135,37 @@ export function CalendarEventBlock() {
 		);
 	}
 
+	const statusBadgeNode =
+		bookingMeta.tone === "warning" ? (
+			<WarningBadge className="max-w-full truncate">
+				{bookingMeta.label}
+			</WarningBadge>
+		) : bookingMeta.tone === "info" ? (
+			<InfoBadge className="max-w-full truncate">{bookingMeta.label}</InfoBadge>
+		) : bookingMeta.tone === "success" ? (
+			<SuccessBadge className="max-w-full truncate">
+				{bookingMeta.label}
+			</SuccessBadge>
+		) : bookingMeta.tone === "negative" ? (
+			<NegativeBadge className="max-w-full truncate">
+				{bookingMeta.label}
+			</NegativeBadge>
+		) : (
+			<GhostBadge className="max-w-full truncate">
+				{bookingMeta.label}
+			</GhostBadge>
+		);
+
 	return (
 		<button
 			type="button"
 			style={geometryStyle}
 			onPointerDown={handlePointerDown}
 			onClick={handleClick}
-			aria-label={`${appointment.petName} เวลา ${timeRangeLabel} ${appointmentTypeLabel} สถานะ ${bookingMeta.label}`}
+			aria-label={`${appointment.petName} เวลา ${timeRangeLabel} ${appointmentTypeLabel} ${vetShortName} สถานะ ${bookingMeta.label}`}
 			className={cn(
-				"group/event absolute z-10 flex items-stretch gap-2 overflow-hidden rounded-xl p-2 text-left shadow-xs transition-[opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
+				"group/event absolute z-10 flex items-stretch gap-2 overflow-hidden rounded-xl text-left shadow-xs transition-[opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
+				isCompactHeight ? "px-2 py-1" : "p-2",
 				typeMeta.surfaceClass,
 				canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
 				isBeingDragged && "opacity-40",
@@ -151,68 +176,97 @@ export function CalendarEventBlock() {
 				aria-hidden="true"
 			/>
 
-			<div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-				<div className="flex items-start justify-between gap-2">
-					<div className="flex min-w-0 flex-1 flex-col">
-						<div className="flex items-center gap-2">
+			{isSub30Min ? (
+				<div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+					<div className="flex min-w-0 flex-1 items-center gap-1">
+						<AppSpeciesIcon
+							code={appointment.speciesGroup}
+							className="size-3 shrink-0 text-primary"
+						/>
+						<span className="truncate text-xs font-semibold text-foreground">
+							{appointment.petName}
+						</span>
+					</div>
+					<span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+						{timeRangeLabel}
+					</span>
+				</div>
+			) : isCompactHeight ? (
+				<div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+					<div className="flex min-w-0 items-center justify-between gap-1">
+						<div className="flex min-w-0 flex-1 items-center gap-1">
 							<AppSpeciesIcon
 								code={appointment.speciesGroup}
-								className="size-3.5 shrink-0 text-primary"
+								className="size-3 shrink-0 text-primary"
 							/>
-							<span className="truncate text-sm font-semibold text-foreground">
+							<span
+								className={cn(
+									"truncate font-semibold text-foreground",
+									isNarrowOverlap ? "text-xs" : "text-sm",
+								)}
+							>
 								{appointment.petName}
 							</span>
-							{appointment.linkedQueueNumber ? (
+							{!isNarrowOverlap && appointment.linkedQueueNumber ? (
 								<InfoBadge className="shrink-0 font-mono">
 									{appointment.linkedQueueNumber}
 								</InfoBadge>
 							) : null}
 						</div>
+						<div className="shrink-0">{statusBadgeNode}</div>
+					</div>
 
-						{!isCompactHeight ? (
+					<span className="truncate text-xs text-muted-foreground tabular-nums">
+						{timeRangeLabel}
+						{showVetName ? ` · ${vetShortName}` : ` · ${appointmentTypeLabel}`}
+					</span>
+				</div>
+			) : (
+				<div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+					<div className="flex items-start justify-between gap-2">
+						<div className="flex min-w-0 flex-1 flex-col">
+							<div className="flex items-center gap-2">
+								<AppSpeciesIcon
+									code={appointment.speciesGroup}
+									className="size-3 shrink-0 text-primary"
+								/>
+								<span className="truncate text-sm font-semibold text-foreground">
+									{appointment.petName}
+								</span>
+								{appointment.linkedQueueNumber ? (
+									<InfoBadge className="shrink-0 font-mono">
+										{appointment.linkedQueueNumber}
+									</InfoBadge>
+								) : null}
+							</div>
+
 							<span className="truncate text-xs leading-relaxed text-muted-foreground">
 								{timeRangeLabel} · {appointment.ownerName}
 							</span>
-						) : (
-							<span className="truncate text-xs text-muted-foreground tabular-nums">
-								{timeRangeLabel}
-							</span>
-						)}
+						</div>
+
+						{canDrag ? (
+							<GripVertical
+								className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/event:opacity-100"
+								aria-hidden="true"
+							/>
+						) : null}
 					</div>
 
-					{canDrag ? (
-						<GripVertical
-							className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/event:opacity-100"
-							aria-hidden="true"
-						/>
-					) : null}
-				</div>
-
-				{!isCompactHeight ? (
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span className="inline-flex items-center gap-2 truncate text-xs text-foreground/80">
-							<TypeIcon className="size-3.5 shrink-0" aria-hidden="true" />
+						<span className="inline-flex min-w-0 items-center gap-1 truncate text-xs text-foreground/80">
+							<TypeIcon className="size-3 shrink-0" aria-hidden="true" />
 							<span className="truncate">
-								{layoutMode === "week"
+								{layoutMode === "week" || showVetName
 									? `${appointmentTypeLabel} · ${vetShortName}`
 									: appointmentTypeLabel}
 							</span>
 						</span>
 
-						{bookingMeta.tone === "warning" ? (
-							<WarningBadge>{bookingMeta.label}</WarningBadge>
-						) : bookingMeta.tone === "info" ? (
-							<InfoBadge>{bookingMeta.label}</InfoBadge>
-						) : bookingMeta.tone === "success" ? (
-							<SuccessBadge>{bookingMeta.label}</SuccessBadge>
-						) : bookingMeta.tone === "negative" ? (
-							<NegativeBadge>{bookingMeta.label}</NegativeBadge>
-						) : (
-							<GhostBadge>{bookingMeta.label}</GhostBadge>
-						)}
+						{statusBadgeNode}
 					</div>
-				) : null}
-			</div>
+				</div>
+			)}
 		</button>
 	);
 }

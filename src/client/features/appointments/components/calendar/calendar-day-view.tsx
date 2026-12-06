@@ -1,11 +1,7 @@
-import { CalendarOff, CalendarPlus, Stethoscope } from "lucide-react";
+import { CalendarOff, Stethoscope } from "lucide-react";
 import { Fragment } from "react";
 import { CalendarVetColumnProvider } from "#/client/features/appointments/contexts/calendar-vet-column.context";
 import { useCalendarDayView } from "#/client/features/appointments/hooks/use-calendar-day-view";
-import {
-	AppSelectContent,
-	AppSelectTrigger,
-} from "#/client/shared/components/app-select";
 import {
 	Alert,
 	AlertDescription,
@@ -20,18 +16,12 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
-import {
-	Select,
-	SelectGroup,
-	SelectItem,
-	SelectValue,
-} from "#/client/shared/shadcn/components/ui/select";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { CalendarDayVetColumn } from "./calendar-day-vet-column";
 
 export function CalendarDayView() {
 	const {
-		isMobile,
+		timelineScrollRef,
 		dayClosure,
 		hourMarks,
 		hourHeightPx,
@@ -40,13 +30,9 @@ export function CalendarDayView() {
 		hasNoColumnsSelected,
 		selectAllVets,
 		goToNextOpenDay,
-		mobileVetOptions,
-		mobileVetValue,
-		handleMobileVetChange,
 		showCurrentTimeLine,
 		currentTimeTopPx,
 		currentTimeLabel,
-		openCreateToday,
 	} = useCalendarDayView();
 
 	if (hasNoColumnsSelected) {
@@ -73,73 +59,45 @@ export function CalendarDayView() {
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
+		<div className="flex h-full min-h-0 flex-col gap-0 md:h-auto md:gap-4">
 			{dayClosure ? (
-				<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
-					<CalendarOff className="size-4" aria-hidden="true" />
-					<AlertTitle className="text-sm font-semibold">
-						คลินิกปิดทำการ: {dayClosure.closureName}
-					</AlertTitle>
-					<AlertDescription className="flex flex-wrap items-center justify-between gap-4 text-sm leading-relaxed">
-						<span>
-							{dayClosure.closureReason ??
-								"ไม่สามารถสร้างหรือย้ายนัดหมายมาในวันที่คลินิกปิดทำการได้"}
-						</span>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={goToNextOpenDay}
-						>
-							ไปวันถัดไป
-						</Button>
-					</AlertDescription>
-				</Alert>
-			) : null}
-
-			{isMobile && mobileVetOptions.length > 1 ? (
-				<div className="flex items-center justify-between gap-2">
-					<Select
-						items={mobileVetOptions}
-						value={mobileVetValue}
-						onValueChange={handleMobileVetChange}
-					>
-						<AppSelectTrigger className="w-full">
-							<SelectValue />
-						</AppSelectTrigger>
-						<AppSelectContent align="start">
-							<SelectGroup>
-								{mobileVetOptions.map((option) => (
-									<SelectItem key={option.value} value={option.value}>
-										{option.label}
-									</SelectItem>
-								))}
-							</SelectGroup>
-						</AppSelectContent>
-					</Select>
-
-					<Button
-						type="button"
-						size="sm"
-						className="shrink-0"
-						onClick={openCreateToday}
-					>
-						<CalendarPlus data-icon="inline-start" aria-hidden="true" />
-						<span>จองนัด</span>
-					</Button>
+				<div className="hidden md:block">
+					<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
+						<CalendarOff className="size-4" aria-hidden="true" />
+						<AlertTitle className="text-sm font-semibold">
+							คลินิกปิดทำการ: {dayClosure.closureName}
+						</AlertTitle>
+						<AlertDescription className="flex flex-wrap items-center justify-between gap-4 text-sm leading-relaxed">
+							<span>
+								{dayClosure.closureReason ??
+									"ไม่สามารถสร้างหรือย้ายนัดหมายมาในวันที่คลินิกปิดทำการได้"}
+							</span>
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={goToNextOpenDay}
+							>
+								ไปวันถัดไป
+							</Button>
+						</AlertDescription>
+					</Alert>
 				</div>
 			) : null}
 
-			<div className="min-w-0 scrollbar-thin overflow-x-auto">
+			<div
+				ref={timelineScrollRef}
+				className="min-h-0 min-w-0 flex-1 scrollbar-thin overflow-x-auto overflow-y-auto overscroll-contain md:overflow-y-visible"
+			>
 				<div className="relative flex min-w-full items-stretch">
 					{/* Time Gutter */}
-					<div className="flex w-16 shrink-0 flex-col bg-card">
-						<div className="sticky top-0 z-20 flex h-18 items-center justify-center bg-card p-2">
+					<div className="flex w-14 shrink-0 flex-col bg-background md:w-16 md:bg-card">
+						<div className="sticky top-0 z-20 hidden h-18 items-center justify-center bg-card p-2 md:flex">
 							<span className="text-xs font-medium text-muted-foreground">
 								เวลา
 							</span>
 						</div>
-						<Separator />
+						<Separator className="hidden md:block" />
 						<div
 							className="relative mt-2 w-full"
 							style={{ height: `${totalGridHeightPx}px` }}
@@ -160,14 +118,16 @@ export function CalendarDayView() {
 
 					<Separator orientation="vertical" />
 
-					{/* Multi-Vet Columns + Current Time Indicator */}
+					{/* Vet Columns + Current Time Indicator */}
 					<div className="relative flex min-w-0 flex-1 items-stretch">
 						{columns.map((col, idx) => (
 							<Fragment
 								key={
-									col.veterinarianId === null
-										? "UNASSIGNED"
-										: col.veterinarianId
+									col.isAllVetsColumn
+										? "ALL"
+										: col.veterinarianId === null
+											? "UNASSIGNED"
+											: col.veterinarianId
 								}
 							>
 								{idx > 0 ? <Separator orientation="vertical" /> : null}
@@ -179,15 +139,19 @@ export function CalendarDayView() {
 
 						{showCurrentTimeLine ? (
 							<div
-								style={{ top: `${73 + currentTimeTopPx}px` }}
-								className="pointer-events-none absolute inset-x-0 z-30 flex items-center"
+								className="pointer-events-none absolute inset-x-0 top-2 bottom-0 z-30 md:top-[73px]"
 								aria-hidden="true"
 							>
-								<span className="size-2 shrink-0 -translate-x-1 rounded-full bg-destructive" />
-								<div className="h-0.5 flex-1 bg-destructive" />
-								<span className="rounded-full bg-destructive px-2 text-xs font-semibold text-primary-foreground tabular-nums">
-									{currentTimeLabel}
-								</span>
+								<div
+									style={{ top: `${currentTimeTopPx}px` }}
+									className="absolute inset-x-0 flex items-center"
+								>
+									<span className="size-2 shrink-0 -translate-x-1 rounded-full bg-destructive" />
+									<div className="h-0.5 flex-1 bg-destructive" />
+									<span className="rounded-full bg-destructive px-2 text-xs font-semibold text-primary-foreground tabular-nums">
+										{currentTimeLabel}
+									</span>
+								</div>
 							</div>
 						) : null}
 					</div>
