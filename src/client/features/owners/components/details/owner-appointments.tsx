@@ -17,7 +17,7 @@ import {
 
 export function OwnerAppointments() {
 	return (
-		<AppCard className="mt-4">
+		<AppCard>
 			<AppCardHeader>
 				<AppCardTitle>
 					<Calendar className="size-4 text-primary" aria-hidden="true" />
@@ -33,8 +33,10 @@ export function OwnerAppointments() {
 						<EmptyMedia variant="icon">
 							<Calendar aria-hidden="true" />
 						</EmptyMedia>
-						<EmptyTitle>รอเชื่อมต่อข้อมูลระบบนัดหมาย</EmptyTitle>
-						<EmptyDescription>
+						<EmptyTitle className="text-base">
+							รอเชื่อมต่อข้อมูลระบบนัดหมาย
+						</EmptyTitle>
+						<EmptyDescription className="text-sm leading-relaxed">
 							รายการนัดหมายและคิวตรวจของเจ้าของรายนี้จะแสดงที่นี่เมื่อ Appointments API
 							พร้อมใช้งาน
 						</EmptyDescription>

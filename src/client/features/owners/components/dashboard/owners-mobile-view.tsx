@@ -1,16 +1,20 @@
 import { cn } from "cn";
 import {
+	AlertCircle,
 	Building2,
 	Check,
 	Copy,
 	Eye,
+	Loader2,
 	PawPrint,
 	Phone,
+	RotateCw,
+	Search,
+	UserRoundPlus,
 	UsersRound,
 } from "lucide-react";
 import { useOwnersMobile } from "#/client/features/owners/hooks/use-owners-mobile";
 import { AppButtonLink } from "#/client/shared/components/app-link";
-import { AppPagination } from "#/client/shared/components/app-pagination";
 import {
 	Avatar,
 	AvatarFallback,
@@ -45,22 +49,140 @@ import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 export function OwnersMobileView() {
 	const {
 		cards,
-		currentPage,
-		totalPages,
 		totalItems,
-		canGoPrevious,
-		canGoNext,
-		goToPage,
-		goToPreviousPage,
-		goToNextPage,
-		isPending,
-		isPlaceholderData,
+		remainingCount,
+		isSearchIdle,
 		isEmptyDataset,
-		hasActiveFilter,
-		clearFilters,
+		isPending,
+		isError,
+		isFetching,
+		hasNextPage,
+		isFetchingNextPage,
+		loadMore,
+		retrySearch,
+		clearSearch,
+		focusSearchInput,
+		openCreateOwner,
 		copyPhone,
 		isPhoneCopied,
 	} = useOwnersMobile();
+
+	if (isEmptyDataset) {
+		return (
+			<Card className="col-span-full py-6">
+				<Empty>
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<UsersRound aria-hidden="true" />
+						</EmptyMedia>
+						<EmptyTitle className="text-base">
+							ยังไม่มีข้อมูลเจ้าของสัตว์เลี้ยงในระบบ
+						</EmptyTitle>
+						<EmptyDescription className="text-sm leading-relaxed">
+							เริ่มต้นด้วยการลงทะเบียนเจ้าของสัตว์เลี้ยงรายแรกเข้าสู่ระบบคลินิก
+						</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button
+							type="button"
+							size="sm"
+							className="min-h-11"
+							onClick={openCreateOwner}
+						>
+							<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
+							<span>เพิ่มเจ้าของใหม่</span>
+						</Button>
+					</EmptyContent>
+				</Empty>
+			</Card>
+		);
+	}
+
+	if (isSearchIdle) {
+		return (
+			<Card className="col-span-full py-6">
+				<Empty>
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<Search aria-hidden="true" />
+						</EmptyMedia>
+						<EmptyTitle className="text-base">ค้นหาเพื่อดูรายชื่อเจ้าของ</EmptyTitle>
+						<EmptyDescription className="text-sm leading-relaxed">
+							พิมพ์ชื่อ-นามสกุล, รหัสลูกค้า, เบอร์โทรศัพท์ หรือเลขประจำตัวผู้เสียภาษี
+							ในช่องค้นหาด้านบน
+						</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button type="button" onClick={focusSearchInput}>
+							<Search data-icon="inline-start" aria-hidden="true" />
+							<span>เริ่มพิมพ์ค้นหา</span>
+						</Button>
+					</EmptyContent>
+				</Empty>
+			</Card>
+		);
+	}
+
+	if (isEmptyDataset) {
+		return (
+			<Card className="col-span-full py-6">
+				<Empty>
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<UsersRound aria-hidden="true" />
+						</EmptyMedia>
+						<EmptyTitle className="text-base">
+							ยังไม่มีข้อมูลเจ้าของสัตว์เลี้ยงในระบบ
+						</EmptyTitle>
+						<EmptyDescription className="text-sm leading-relaxed">
+							เริ่มต้นด้วยการลงทะเบียนเจ้าของสัตว์เลี้ยงรายแรกเข้าสู่ระบบคลินิก
+						</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button
+							type="button"
+							size="sm"
+							className="min-h-11"
+							onClick={openCreateOwner}
+						>
+							<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
+							<span>เพิ่มเจ้าของใหม่</span>
+						</Button>
+					</EmptyContent>
+				</Empty>
+			</Card>
+		);
+	}
+
+	if (isSearchIdle) {
+		return (
+			<Card className="col-span-full py-6">
+				<Empty>
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<Search aria-hidden="true" />
+						</EmptyMedia>
+						<EmptyTitle className="text-base">ค้นหาเพื่อดูรายชื่อเจ้าของ</EmptyTitle>
+						<EmptyDescription className="text-sm leading-relaxed">
+							พิมพ์ชื่อ-นามสกุล, รหัสลูกค้า (OWN-...), เบอร์โทรศัพท์ หรือเลขประจำตัวผู้เสียภาษี
+							13 หลัก ในช่องค้นหาด้านบน
+						</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button
+							type="button"
+							size="sm"
+							className="min-h-11"
+							onClick={focusSearchInput}
+						>
+							<Search data-icon="inline-start" aria-hidden="true" />
+							<span>เริ่มพิมพ์ค้นหา</span>
+						</Button>
+					</EmptyContent>
+				</Empty>
+			</Card>
+		);
+	}
 
 	if (isPending) {
 		return (
@@ -72,6 +194,38 @@ export function OwnersMobileView() {
 		);
 	}
 
+	if (isError) {
+		return (
+			<Card className="col-span-full py-6">
+				<Empty>
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<AlertCircle aria-hidden="true" />
+						</EmptyMedia>
+						<EmptyTitle className="text-base">
+							ไม่สามารถค้นหาข้อมูลเจ้าของสัตว์เลี้ยงได้
+						</EmptyTitle>
+						<EmptyDescription className="text-sm leading-relaxed">
+							เกิดข้อผิดพลาดระหว่างเชื่อมต่อข้อมูล กรุณาลองใหม่อีกครั้ง
+						</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button
+							type="button"
+							size="sm"
+							variant="outline"
+							className="min-h-11"
+							onClick={retrySearch}
+						>
+							<RotateCw data-icon="inline-start" aria-hidden="true" />
+							<span>ลองใหม่</span>
+						</Button>
+					</EmptyContent>
+				</Empty>
+			</Card>
+		);
+	}
+
 	if (cards.length === 0) {
 		return (
 			<Card className="col-span-full py-6">
@@ -80,29 +234,24 @@ export function OwnersMobileView() {
 						<EmptyMedia variant="icon">
 							<UsersRound aria-hidden="true" />
 						</EmptyMedia>
-						<EmptyTitle>
-							{isEmptyDataset
-								? "ยังไม่มีข้อมูลเจ้าของสัตว์เลี้ยงในระบบ"
-								: "ไม่พบข้อมูลเจ้าของสัตว์เลี้ยงที่ตรงกับตัวกรอง"}
+						<EmptyTitle className="text-base">
+							ไม่พบข้อมูลเจ้าของสัตว์เลี้ยงที่ตรงกับคำค้นหา
 						</EmptyTitle>
-						<EmptyDescription className="leading-relaxed">
-							{isEmptyDataset
-								? "เริ่มต้นด้วยการลงทะเบียนเจ้าของสัตว์เลี้ยงใหม่จากปุ่มด้านบน"
-								: "ลองปรับคำค้นหา ประเภทลูกค้า หรือช่องทางที่รู้จักใหม่อีกครั้ง"}
+						<EmptyDescription className="text-sm leading-relaxed">
+							ลองตรวจสอบคำสะกด รหัสลูกค้า หรือเปลี่ยนไปค้นหาด้วยเบอร์โทรศัพท์แทน
 						</EmptyDescription>
 					</EmptyHeader>
-					{hasActiveFilter ? (
-						<EmptyContent>
-							<Button
-								type="button"
-								variant="outline"
-								className="min-h-11"
-								onClick={clearFilters}
-							>
-								ล้างตัวกรองทั้งหมด
-							</Button>
-						</EmptyContent>
-					) : null}
+					<EmptyContent>
+						<Button
+							type="button"
+							size="sm"
+							variant="outline"
+							className="min-h-11"
+							onClick={clearSearch}
+						>
+							ล้างคำค้นหา
+						</Button>
+					</EmptyContent>
 				</Empty>
 			</Card>
 		);
@@ -112,9 +261,17 @@ export function OwnersMobileView() {
 		<div
 			className={cn(
 				"col-span-full flex flex-col gap-4",
-				isPlaceholderData && "opacity-60 transition-opacity",
+				isFetching && !isFetchingNextPage && "opacity-75 transition-opacity",
 			)}
 		>
+			<div className="flex items-center justify-between gap-2 px-2">
+				<span className="text-xs font-medium text-muted-foreground tabular-nums">
+					{totalItems > cards.length
+						? `กำลังแสดง ${cards.length} จาก ${totalItems} รายการ`
+						: `พบทั้งหมด ${totalItems} รายการ`}
+				</span>
+			</div>
+
 			{cards.map((card) => {
 				const phoneCopied = isPhoneCopied(card.ownerId);
 
@@ -135,19 +292,22 @@ export function OwnersMobileView() {
 									</AvatarFallback>
 								</Avatar>
 								<div className="flex min-w-0 flex-1 flex-col gap-2">
-									<CardTitle className="flex flex-wrap items-center gap-2 text-base">
+									<CardTitle className="flex flex-wrap items-center gap-2 text-base leading-snug">
 										<span>{card.displayName}</span>
 										{card.isJuristic ? (
 											<Badge variant="outline">นิติบุคคล</Badge>
 										) : null}
 									</CardTitle>
 									<CardDescription className="flex flex-wrap items-center gap-2">
-										<Badge variant="outline" className="font-mono text-xs">
+										<Badge
+											variant="outline"
+											className="font-mono text-xs tabular-nums"
+										>
 											{card.ownerCode}
 										</Badge>
 										<Badge
 											variant="outline"
-											className="font-normal text-muted-foreground"
+											className="text-xs font-normal text-muted-foreground tabular-nums"
 										>
 											เลขผู้เสียภาษี: {card.formattedTaxId}
 										</Badge>
@@ -158,8 +318,9 @@ export function OwnersMobileView() {
 								<AppButtonLink
 									to="/owners/$ownerId"
 									params={{ ownerId: String(card.ownerId) }}
-									size="sm"
+									size="xs"
 									variant="link"
+									className="shrink-0"
 								>
 									<Eye data-icon="inline-start" aria-hidden="true" />
 									<span>ดูประวัติ</span>
@@ -169,16 +330,16 @@ export function OwnersMobileView() {
 
 						<CardContent className="flex flex-col gap-2 px-4">
 							<Item className="gap-4 px-4 py-2" variant="muted">
-								<ItemContent className="gap-2">
+								<ItemContent className="gap-1">
 									<ItemTitle className="flex flex-wrap items-center gap-2">
-										<span className="flex items-center gap-2 font-mono text-sm">
+										<span className="flex items-center gap-2 font-mono text-sm tabular-nums">
 											<Phone
 												className="size-4 text-muted-foreground"
 												aria-hidden="true"
 											/>
 											<span>{card.formattedPhone}</span>
 										</span>
-										<span className="text-sm font-normal text-muted-foreground">
+										<span className="text-xs font-normal text-muted-foreground">
 											· {card.acquisitionChannelLabel}
 										</span>
 									</ItemTitle>
@@ -206,8 +367,8 @@ export function OwnersMobileView() {
 								</ItemActions>
 							</Item>
 
-							<div className="flex items-center gap-2 px-2 py-1 text-sm text-muted-foreground">
-								<PawPrint className="size-4" aria-hidden="true" />
+							<div className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground">
+								<PawPrint className="size-4 shrink-0" aria-hidden="true" />
 								<span>ข้อมูลสัตว์เลี้ยง: รอเชื่อมต่อ API</span>
 							</div>
 						</CardContent>
@@ -215,20 +376,35 @@ export function OwnersMobileView() {
 				);
 			})}
 
-			<div className="flex flex-col items-center gap-2 pt-2">
-				<span className="text-sm text-muted-foreground">
-					ทั้งหมด {totalItems} รายการ
-				</span>
-				<AppPagination
-					currentPage={currentPage}
-					totalPages={totalPages}
-					canGoPrevious={canGoPrevious}
-					canGoNext={canGoNext}
-					onPageChange={goToPage}
-					goToPreviousPage={goToPreviousPage}
-					goToNextPage={goToNextPage}
-				/>
-			</div>
+			{hasNextPage ? (
+				<Button
+					type="button"
+					size="sm"
+					variant="outline"
+					className="min-h-11 w-full"
+					onClick={loadMore}
+					disabled={isFetchingNextPage}
+				>
+					{isFetchingNextPage ? (
+						<>
+							<Loader2
+								data-icon="inline-start"
+								className="animate-spin"
+								aria-hidden="true"
+							/>
+							<span>กำลังโหลดเพิ่มเติม...</span>
+						</>
+					) : (
+						<span className="tabular-nums">
+							โหลดเพิ่มเติม (เหลืออีก {remainingCount} รายการ)
+						</span>
+					)}
+				</Button>
+			) : (
+				<p className="text-center text-xs text-muted-foreground tabular-nums">
+					แสดงครบทั้ง {totalItems} รายการแล้ว
+				</p>
+			)}
 		</div>
 	);
 }

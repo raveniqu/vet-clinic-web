@@ -12,14 +12,15 @@ export function OwnerFormActions() {
 		useOwnerFormShell();
 
 	return (
-		<div className="flex w-full items-center justify-between gap-4">
-			<div>
+		<div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+			<div className="w-full sm:w-auto">
 				{currentStep > 1 ? (
 					<Button
 						key="owner-form-prev-step"
 						type="button"
 						variant="outline"
 						size="sm"
+						className="min-h-11 w-full sm:min-h-8 sm:w-auto"
 						onClick={prevStep}
 						disabled={isSubmitting}
 					>
@@ -32,6 +33,7 @@ export function OwnerFormActions() {
 						type="button"
 						variant="ghost"
 						size="sm"
+						className="min-h-11 w-full sm:min-h-8 sm:w-auto"
 						onClick={() => setIsOpen(false)}
 						disabled={isSubmitting}
 					>
@@ -40,7 +42,7 @@ export function OwnerFormActions() {
 				)}
 			</div>
 
-			<div className="flex items-center gap-2">
+			<div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
 				{isEdit ? (
 					<>
 						{currentStep < 3 ? (
@@ -49,6 +51,7 @@ export function OwnerFormActions() {
 								type="button"
 								variant="outline"
 								size="sm"
+								className="min-h-11 w-full sm:min-h-8 sm:w-auto"
 								onClick={nextStep}
 								disabled={isSubmitting}
 							>
@@ -60,6 +63,7 @@ export function OwnerFormActions() {
 							key="owner-form-edit-submit"
 							type="submit"
 							size="sm"
+							className="min-h-11 w-full sm:min-h-8 sm:w-auto"
 							disabled={isSubmitting}
 						>
 							{isSubmitting ? (
@@ -84,6 +88,7 @@ export function OwnerFormActions() {
 						key="owner-form-create-next"
 						type="button"
 						size="sm"
+						className="min-h-11 w-full sm:min-h-8 sm:w-auto"
 						onClick={nextStep}
 						disabled={isSubmitting}
 					>
@@ -95,6 +100,7 @@ export function OwnerFormActions() {
 						key="owner-form-create-submit"
 						type="submit"
 						size="sm"
+						className="min-h-11 w-full sm:min-h-8 sm:w-auto"
 						disabled={isSubmitting}
 					>
 						{isSubmitting ? (

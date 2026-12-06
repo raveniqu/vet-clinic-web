@@ -54,10 +54,7 @@ export function AppThaiAddressFields({
 		<div className="flex flex-col gap-6">
 			<FieldContent className="gap-2">
 				<AppFieldLabel htmlFor={`${idPrefix}-geo-search`}>
-					<SparklesIcon
-						className="size-3.5 text-amber-500"
-						aria-hidden="true"
-					/>
+					<SparklesIcon className="size-4 text-amber-500" aria-hidden="true" />
 					<span>ค้นหาที่อยู่อัตโนมัติ (รหัสไปรษณีย์ / แขวง / เขต)</span>
 				</AppFieldLabel>
 				<Combobox<GeoAddressSuggestion>
@@ -110,9 +107,14 @@ export function AppThaiAddressFields({
 					onChange={handleAddressLineChange}
 					placeholder={addressLinePlaceholder}
 					aria-invalid={Boolean(errors.addressLine)}
+					aria-describedby={
+						errors.addressLine ? `${idPrefix}-address-line-error` : undefined
+					}
 				/>
 				{errors.addressLine ? (
-					<AppFieldError>{errors.addressLine}</AppFieldError>
+					<AppFieldError id={`${idPrefix}-address-line-error`}>
+						{errors.addressLine}
+					</AppFieldError>
 				) : null}
 			</Field>
 
@@ -136,6 +138,9 @@ export function AppThaiAddressFields({
 							showClear
 							className="w-full"
 							aria-invalid={Boolean(errors.subdistrict)}
+							aria-describedby={
+								errors.subdistrict ? `${idPrefix}-subdistrict-error` : undefined
+							}
 						/>
 						<ComboboxContent
 							align="start"
@@ -155,7 +160,9 @@ export function AppThaiAddressFields({
 						</ComboboxContent>
 					</Combobox>
 					{errors.subdistrict ? (
-						<AppFieldError>{errors.subdistrict}</AppFieldError>
+						<AppFieldError id={`${idPrefix}-subdistrict-error`}>
+							{errors.subdistrict}
+						</AppFieldError>
 					) : null}
 				</Field>
 
@@ -178,6 +185,9 @@ export function AppThaiAddressFields({
 							showClear
 							className="w-full"
 							aria-invalid={Boolean(errors.district)}
+							aria-describedby={
+								errors.district ? `${idPrefix}-district-error` : undefined
+							}
 						/>
 						<ComboboxContent
 							align="start"
@@ -197,7 +207,9 @@ export function AppThaiAddressFields({
 						</ComboboxContent>
 					</Combobox>
 					{errors.district ? (
-						<AppFieldError>{errors.district}</AppFieldError>
+						<AppFieldError id={`${idPrefix}-district-error`}>
+							{errors.district}
+						</AppFieldError>
 					) : null}
 				</Field>
 
@@ -218,6 +230,9 @@ export function AppThaiAddressFields({
 							showClear
 							className="w-full"
 							aria-invalid={Boolean(errors.province)}
+							aria-describedby={
+								errors.province ? `${idPrefix}-province-error` : undefined
+							}
 						/>
 						<ComboboxContent
 							align="start"
@@ -237,7 +252,9 @@ export function AppThaiAddressFields({
 						</ComboboxContent>
 					</Combobox>
 					{errors.province ? (
-						<AppFieldError>{errors.province}</AppFieldError>
+						<AppFieldError id={`${idPrefix}-province-error`}>
+							{errors.province}
+						</AppFieldError>
 					) : null}
 				</Field>
 
@@ -254,10 +271,15 @@ export function AppThaiAddressFields({
 						onChange={handlePostalCodeChange}
 						placeholder="เช่น 10110"
 						aria-invalid={Boolean(errors.postalCode)}
-						className="tracking-wider"
+						aria-describedby={
+							errors.postalCode ? `${idPrefix}-postal-code-error` : undefined
+						}
+						className="tracking-wider sm:max-w-36"
 					/>
 					{errors.postalCode ? (
-						<AppFieldError>{errors.postalCode}</AppFieldError>
+						<AppFieldError id={`${idPrefix}-postal-code-error`}>
+							{errors.postalCode}
+						</AppFieldError>
 					) : null}
 				</Field>
 			</FieldGroup>

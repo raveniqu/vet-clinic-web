@@ -1,6 +1,7 @@
 import {
 	Check,
 	ClipboardList,
+	Copy,
 	Home,
 	Receipt,
 	ShieldCheck,
@@ -19,6 +20,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
 	ItemContent,
@@ -43,10 +45,15 @@ export function OwnerGeneralInfo() {
 		isResidentialDefault,
 		isBillingDefault,
 		pdpaSummary,
+		canCopyTaxId,
+		isOwnerCodeCopied,
+		isTaxIdCopied,
+		handleCopyOwnerCode,
+		handleCopyTaxId,
 	} = useOwnerDetails();
 
 	return (
-		<div className="flex flex-col gap-4 pt-4">
+		<div className="flex flex-col gap-4">
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 				<AppCard>
 					<AppCardHeader>
@@ -80,7 +87,13 @@ export function OwnerGeneralInfo() {
 						) : null}
 					</AppCardHeader>
 					<AppCardContent>
-						<p className="text-sm leading-relaxed text-muted-foreground">
+						<p
+							className={
+								billingFullAddress
+									? "text-sm leading-relaxed text-foreground"
+									: "text-sm leading-relaxed text-muted-foreground"
+							}
+						>
 							{billingFullAddress ?? "ไม่ได้ระบุแยก (ใช้ที่อยู่ปัจจุบัน)"}
 						</p>
 					</AppCardContent>
@@ -97,55 +110,85 @@ export function OwnerGeneralInfo() {
 				<AppCardContent>
 					<ItemGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">รหัสลูกค้า</ItemDescription>
-								<ItemTitle className="font-mono leading-relaxed">
-									{owner.ownerCode}
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">รหัสลูกค้า</ItemDescription>
+								<ItemTitle className="flex items-center gap-1 font-mono text-sm leading-relaxed font-medium text-foreground tabular-nums">
+									<span>{owner.ownerCode}</span>
+									<Button
+										type="button"
+										size="icon-xs"
+										variant="ghost"
+										aria-label="คัดลอกรหัสลูกค้า"
+										onClick={() => void handleCopyOwnerCode()}
+									>
+										{isOwnerCodeCopied ? (
+											<Check className="text-primary" aria-hidden="true" />
+										) : (
+											<Copy aria-hidden="true" />
+										)}
+									</Button>
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">
 									ประเภทลูกค้า
 								</ItemDescription>
-								<ItemTitle className="leading-relaxed">
+								<ItemTitle className="text-sm leading-relaxed font-medium text-foreground">
 									{ownerTypeLabel}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">
 									คำนำหน้า / ประเภทองค์กร
 								</ItemDescription>
-								<ItemTitle className="leading-relaxed">{prefixLabel}</ItemTitle>
+								<ItemTitle className="text-sm leading-relaxed font-medium text-foreground">
+									{prefixLabel}
+								</ItemTitle>
 							</ItemContent>
 						</Item>
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">
 									เลขประจำตัวผู้เสียภาษี
 								</ItemDescription>
-								<ItemTitle className="font-mono leading-relaxed">
-									{formattedTaxId}
+								<ItemTitle className="flex items-center gap-1 font-mono text-sm leading-relaxed font-medium text-foreground tabular-nums">
+									<span>{formattedTaxId}</span>
+									{canCopyTaxId ? (
+										<Button
+											type="button"
+											size="icon-xs"
+											variant="ghost"
+											aria-label="คัดลอกเลขประจำตัวผู้เสียภาษี"
+											onClick={() => void handleCopyTaxId()}
+										>
+											{isTaxIdCopied ? (
+												<Check className="text-primary" aria-hidden="true" />
+											) : (
+												<Copy aria-hidden="true" />
+											)}
+										</Button>
+									) : null}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 						{owner.ownerType === "INDIVIDUAL" ? (
 							<>
 								<Item className="gap-2 p-0">
-									<ItemContent className="gap-2">
-										<ItemDescription className="text-sm">วันเกิด</ItemDescription>
-										<ItemTitle className="leading-relaxed">
+									<ItemContent className="gap-1">
+										<ItemDescription className="text-xs">วันเกิด</ItemDescription>
+										<ItemTitle className="text-sm leading-relaxed font-medium text-foreground tabular-nums">
 											{formattedDob}
 										</ItemTitle>
 									</ItemContent>
 								</Item>
 								<Item className="gap-2 p-0">
-									<ItemContent className="gap-2">
-										<ItemDescription className="text-sm">เพศ</ItemDescription>
-										<ItemTitle className="leading-relaxed">
+									<ItemContent className="gap-1">
+										<ItemDescription className="text-xs">เพศ</ItemDescription>
+										<ItemTitle className="text-sm leading-relaxed font-medium text-foreground">
 											{genderLabel}
 										</ItemTitle>
 									</ItemContent>
@@ -153,47 +196,47 @@ export function OwnerGeneralInfo() {
 							</>
 						) : null}
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">
 									ช่องทางที่รู้จักคลินิก
 								</ItemDescription>
-								<ItemTitle className="leading-relaxed">
+								<ItemTitle className="text-sm leading-relaxed font-medium text-foreground">
 									{acquisitionChannelLabel}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">LINE ID</ItemDescription>
-								<ItemTitle className="leading-relaxed">
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">LINE ID</ItemDescription>
+								<ItemTitle className="text-sm leading-relaxed font-medium text-foreground">
 									{owner.lineId || "—"}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">อีเมล</ItemDescription>
-								<ItemTitle className="leading-relaxed">
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">อีเมล</ItemDescription>
+								<ItemTitle className="text-sm leading-relaxed font-medium text-foreground">
 									{owner.email || "—"}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">
 									วันที่ลงทะเบียน
 								</ItemDescription>
-								<ItemTitle className="leading-relaxed">
+								<ItemTitle className="text-sm leading-relaxed font-medium text-foreground tabular-nums">
 									{formattedCreatedAt}
 								</ItemTitle>
 							</ItemContent>
 						</Item>
 						<Item className="gap-2 p-0">
-							<ItemContent className="gap-2">
-								<ItemDescription className="text-sm">
+							<ItemContent className="gap-1">
+								<ItemDescription className="text-xs">
 									แก้ไขข้อมูลล่าสุด
 								</ItemDescription>
-								<ItemTitle className="leading-relaxed">
+								<ItemTitle className="text-sm leading-relaxed font-medium text-foreground tabular-nums">
 									{formattedUpdatedAt}
 								</ItemTitle>
 							</ItemContent>
@@ -222,7 +265,7 @@ export function OwnerGeneralInfo() {
 							<Item
 								key={item.key}
 								variant="outline"
-								className="gap-4 px-4 py-2"
+								className="min-h-11 gap-4 px-4 py-2"
 							>
 								<ItemContent className="flex flex-row items-center justify-between gap-2">
 									<ItemDescription className="text-sm leading-relaxed text-foreground">

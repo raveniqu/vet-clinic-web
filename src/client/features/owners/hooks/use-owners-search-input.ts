@@ -1,5 +1,6 @@
 import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useOwnersDashboardContext } from "../contexts/owners-dashboard.context";
 import { useOwnersSearch } from "./use-owners-search";
 
 /**
@@ -28,11 +29,19 @@ export function reconcileSearchInputSync(
 
 export function useOwnersSearchInput() {
 	const { apiSearch, updateSearch } = useOwnersSearch();
+	const { registerSearchInput } = useOwnersDashboardContext();
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const currentQuerySearch = apiSearch.search ?? "";
 	const [searchInput, setSearchInput] = useState(currentQuerySearch);
 	const lastQuerySearchRef = useRef(currentQuerySearch);
 	const dispatchedQueueRef = useRef<string[]>([]);
+
+	useEffect(() => {
+		registerSearchInput(inputRef.current);
+		return () => {
+			registerSearchInput(null);
+		};
+	}, [registerSearchInput]);
 
 	useEffect(() => {
 		if (lastQuerySearchRef.current === currentQuerySearch) {
