@@ -15,11 +15,11 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
+import { AppSheetHeader } from "#/client/shared/components/app-sheet";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	SheetDescription,
-	SheetHeader,
 	SheetTitle,
 } from "#/client/shared/shadcn/components/ui/sheet";
 
@@ -44,7 +44,7 @@ export function QueueDetailHeader() {
 	} = useQueueDetailHeader();
 
 	return (
-		<SheetHeader className="gap-2 px-4 pt-6 pr-12 pb-4 text-left sm:px-6 sm:pr-16">
+		<AppSheetHeader className="bg-background">
 			{hasEntry && petIdentity ? (
 				<>
 					<div className="flex flex-wrap items-center gap-2">
@@ -133,14 +133,12 @@ export function QueueDetailHeader() {
 					<div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
 						<span className="font-medium text-foreground">{ownerName}</span>
 						{ownerCode ? (
-							<span className="font-mono text-muted-foreground">
-								({ownerCode})
-							</span>
+							<span className="text-muted-foreground">({ownerCode})</span>
 						) : null}
 						<span aria-hidden="true" className="text-muted-foreground">
 							·
 						</span>
-						<span className="inline-flex items-center gap-2 font-mono text-foreground tabular-nums">
+						<span className="inline-flex items-center gap-2 text-foreground tabular-nums">
 							<Phone
 								className="size-4 text-muted-foreground"
 								aria-hidden="true"
@@ -176,6 +174,6 @@ export function QueueDetailHeader() {
 					</SheetDescription>
 				</>
 			)}
-		</SheetHeader>
+		</AppSheetHeader>
 	);
 }

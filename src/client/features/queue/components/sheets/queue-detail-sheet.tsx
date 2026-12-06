@@ -1,7 +1,6 @@
 import { useQueueDetailSheet } from "#/client/features/queue/hooks/use-queue-detail-sheet";
 import { AppConfirmDialog } from "#/client/shared/components/app-confirm-dialog";
 import { AppSheetContent } from "#/client/shared/components/app-sheet";
-import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { QueueDetailAppointmentSection } from "./queue-detail-appointment-section";
 import { QueueDetailAuditSection } from "./queue-detail-audit-section";
@@ -46,8 +45,6 @@ export function QueueDetailSheet() {
 									</div>
 								)}
 							</div>
-
-							<Separator />
 							<QueueDetailFooter />
 						</>
 					) : null}
