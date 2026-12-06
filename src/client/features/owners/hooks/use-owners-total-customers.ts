@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import type { OwnerTypeDto } from "#/shared/schemas/owners.schema";
 import { OWNER_TYPE_LABEL_MAP } from "../models/owners-table.model";
 import { useOwnersSearch } from "./use-owners-search";
 
 export function useOwnersTotalCustomers() {
+	const isMobile = useIsMobile();
 	const { apiSearch, updateSearch } = useOwnersSearch();
 
 	const individualQuery = useQuery({
@@ -35,7 +37,7 @@ export function useOwnersTotalCustomers() {
 			? individualCount + juristicCount
 			: null;
 
-	const activeOwnerType = apiSearch.ownerType ?? null;
+	const activeOwnerType = isMobile ? null : (apiSearch.ownerType ?? null);
 	const activeOwnerTypeLabel = activeOwnerType
 		? OWNER_TYPE_LABEL_MAP[activeOwnerType]
 		: null;
@@ -77,6 +79,7 @@ export function useOwnersTotalCustomers() {
 	}, [isIndividualError, isJuristicError, refetchIndividual, refetchJuristic]);
 
 	return {
+		isMobile,
 		totalOwnersCount,
 		individualCount,
 		juristicCount,

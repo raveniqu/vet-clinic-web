@@ -15,7 +15,10 @@ import {
 	AppDashboardFooter,
 	AppDashboardRoot,
 } from "#/client/shared/components/app-dashboard";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import {
 	Tabs,
 	TabsContent,
@@ -84,7 +87,12 @@ export function PetDetailsScreen() {
 							</AppDashboardContent>
 							{isMobile ? (
 								<AppDashboardFooter className="mt-auto">
-									<AppButtonLink to="/pets" size="sm" variant="outline">
+									<AppButtonLink
+										to="/pets"
+										size="xs"
+										variant="ghost"
+										className={BUTTON_TRANSLUCENT_CLASSNAME}
+									>
 										<Undo2 aria-hidden="true" />
 										<span>กลับไปหน้าสัตว์เลี้ยง</span>
 									</AppButtonLink>

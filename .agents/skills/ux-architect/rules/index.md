@@ -92,7 +92,7 @@ Always read [global.md](./global.md) for the RFC 2119 contract, Decision Priorit
 | `TYPO-09` | `L195-L214` | Use comfortable near-black/near-white neutral inks meeting WCAG contrast |
 | `TYPO-10` | `L216-L236` | Offset inline link underlines cleanly below descenders and lower diacritics |
 | `TYPO-11` | `L238-L258` | Restrain text emphasis (`strong`/`em`) rather than stacking conflicting highlights |
-| `TYPO-12` | `L260-L279` | Use `tabular-nums` in tables/timers/prices and `proportional-nums` in prose |
+| `TYPO-12` | `L260-L280` | Use `tabular-nums` on the primary UI font (no `font-mono` hacks) and `proportional-nums` in prose |
 
 *(Reference Implementations & Pre-Delivery Checklist: `L281-L364`)*
 
@@ -109,7 +109,7 @@ Always read [global.md](./global.md) for the RFC 2119 contract, Decision Priorit
 | `USAB-05` | `L106-L126` | Clear (`×`) button on populated search inputs restoring focus when activated |
 | `USAB-06` | `L128-L147` | Keep slider value readouts positioned above tracks where fingers cannot block |
 | `USAB-07` | `L149-L169` | Expose small option sets (`2–5` choices) directly instead of nesting dropdowns |
-| `USAB-08` | `L171-L191` | Enforce comfortable touch hit targets (`>= 44 x 44 px`) and safe gaps |
+| `USAB-08` | `L171-L191` | Respect Design System control sizing, clickable labels/rows, and safe target gaps |
 | `USAB-09` | `L193-L212` | Provide editable one-click preset chips for common input values |
 | `USAB-10` | `L214-L236` | Match input `type` and `inputmode` to data (never `type="number"` for IDs/ZIPs) |
 | `USAB-11` | `L238-L258` | Position password reveal toggles outside `<input>` box bounds via flex container |
@@ -135,7 +135,7 @@ Always read [global.md](./global.md) for the RFC 2119 contract, Decision Priorit
 | `ICON-05` | `L102-L123` | Choose familiar, conventional icon metaphors rather than invented symbols |
 | `ICON-06` | `L125-L144` | Pair icons with visible labels, or supply `aria-label` on icon-only controls |
 | `ICON-07` | `L146-L168` | Pair status icons with explanatory text and hide decorative glyphs (`aria-hidden`) |
-| `ICON-08` | `L170-L189` | Provide `>= 44 x 44 px` touch hit targets, focus rings, and `aria-pressed` states |
+| `ICON-08` | `L170-L190` | Reuse Design System icon-button sizing, clear focus rings, and `aria-pressed` states |
 
 *(Default Icon Size Token Table & Pre-Delivery Checklist: `L191-L214`)*
 

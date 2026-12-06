@@ -112,10 +112,10 @@ export function OwnersNewCustomers() {
 				) : (
 					<>
 						<div className="flex items-baseline gap-2">
-							<span className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+							<span className="text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
 								{newOwnersCount ?? 0}
 							</span>
-							<span>ราย</span>
+							<span className="text-sm text-muted-foreground">ราย</span>
 						</div>
 
 						{recentNewOwners.length === 0 ? (
@@ -158,11 +158,11 @@ export function OwnersNewCustomers() {
 												)}
 											</AvatarFallback>
 										</Avatar>
-										<ItemContent className="min-w-0 gap-2">
+										<ItemContent className="min-w-0 gap-1">
 											<ItemTitle className="block w-full truncate text-sm">
 												{item.displayName}
 											</ItemTitle>
-											<ItemDescription className="truncate text-xs">
+											<ItemDescription className="truncate text-xs tabular-nums">
 												{item.ownerCode} · {item.registeredDateLabel}
 											</ItemDescription>
 										</ItemContent>

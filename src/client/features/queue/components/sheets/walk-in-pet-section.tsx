@@ -245,7 +245,7 @@ export function WalkInPetSection() {
 								onClick={handleOpenNewClientModal}
 							>
 								<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
-								<span>ลูกค้าใหม่</span>
+								<span className="sr-only md:not-sr-only">ลูกค้าใหม่</span>
 							</Button>
 							<Button
 								type="button"
@@ -257,7 +257,7 @@ export function WalkInPetSection() {
 								onClick={handleOpenEmergencyClientModal}
 							>
 								<Siren data-icon="inline-start" aria-hidden="true" />
-								<span>ฉุกเฉิน</span>
+								<span className="sr-only md:not-sr-only">ฉุกเฉิน</span>
 							</Button>
 						</>
 					}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef } from "react";
 import { usePersistedColumns } from "#/client/shared/hooks/use-persisted-columns";
 import type { OwnerColumnKey } from "../models/owners-table.model";
 import {
@@ -13,12 +13,15 @@ interface OwnersDashboardContextValue {
 	visibleColumns: OwnerColumnKey[];
 	toggleColumn: (column: OwnerColumnKey) => void;
 	resetColumns: () => void;
+	registerSearchInput: (element: HTMLInputElement | null) => void;
+	focusSearchInput: () => void;
 }
 
 const OwnersDashboardContext =
 	createContext<OwnersDashboardContextValue | null>(null);
 
 export function OwnersDashboardProvider({ children }: { children: ReactNode }) {
+	const searchInputRef = useRef<HTMLInputElement | null>(null);
 	const { visibleColumns, toggleColumn, resetColumns } =
 		usePersistedColumns<OwnerColumnKey>({
 			storageKey: OWNER_COLUMNS_STORAGE_KEY,
@@ -27,13 +30,42 @@ export function OwnersDashboardProvider({ children }: { children: ReactNode }) {
 			lockedColumns: LOCKED_OWNER_COLUMNS,
 		});
 
+	const registerSearchInput = useCallback(
+		(element: HTMLInputElement | null) => {
+			searchInputRef.current = element;
+		},
+		[],
+	);
+
+	const focusSearchInput = useCallback(() => {
+		const input = searchInputRef.current;
+		if (!input) return;
+
+		const prefersReducedMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+		input.scrollIntoView({
+			behavior: prefersReducedMotion ? "auto" : "smooth",
+			block: "center",
+		});
+		input.focus();
+	}, []);
+
 	const value = useMemo<OwnersDashboardContextValue>(
 		() => ({
 			visibleColumns,
 			toggleColumn,
 			resetColumns,
+			registerSearchInput,
+			focusSearchInput,
 		}),
-		[visibleColumns, toggleColumn, resetColumns],
+		[
+			visibleColumns,
+			toggleColumn,
+			resetColumns,
+			registerSearchInput,
+			focusSearchInput,
+		],
 	);
 
 	return (

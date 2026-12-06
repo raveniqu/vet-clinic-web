@@ -19,7 +19,10 @@ import {
 	AppDashboardHeader,
 	AppDashboardTitle,
 } from "#/client/shared/components/app-dashboard";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { PetHeaderActions } from "./pet-header-actions";
 
@@ -38,7 +41,12 @@ export function PetDetailsHeader() {
 	return (
 		<>
 			{!isMobile ? (
-				<AppButtonLink to="/pets" size="sm" variant="outline" className="w-fit">
+				<AppButtonLink
+					to="/pets"
+					size="xs"
+					variant="ghost"
+					className={`w-fit ${BUTTON_TRANSLUCENT_CLASSNAME}`}
+				>
 					<Undo2 aria-hidden="true" />
 					<span>กลับไปหน้าสัตว์เลี้ยง</span>
 				</AppButtonLink>
@@ -48,7 +56,7 @@ export function PetDetailsHeader() {
 					asChild
 					className="line-clamp-none flex min-w-0 flex-wrap items-center gap-2"
 				>
-					<h1 className="truncate">{pet.petName}</h1>
+					<h1 className="truncate py-2">{pet.petName}</h1>
 					<GhostBadge className="font-mono tabular-nums">
 						{pet.petCode}
 					</GhostBadge>

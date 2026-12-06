@@ -65,7 +65,7 @@ export function AppPetOwnerCombobox({
 				{label}
 			</AppFieldLabel>
 
-			<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+			<div className="flex gap-2 sm:flex-row sm:items-center">
 				<div className="min-w-0 flex-1">
 					<Combobox<PetOwnerLookupOption>
 						items={lookupGroups}
@@ -91,7 +91,7 @@ export function AppPetOwnerCombobox({
 							</InputGroupAddon>
 						</AppComboboxInput>
 
-						<ComboboxContent>
+						<ComboboxContent className="w-fit">
 							<ComboboxList>
 								<ComboboxEmpty className="px-4 py-6 text-center text-sm leading-relaxed text-muted-foreground">
 									{emptyMessage}

@@ -16,17 +16,17 @@ export function OwnersTableEmpty() {
 	const { resetFilters } = useOwnersSearch();
 
 	return (
-		<Empty className="py-10">
+		<Empty className="px-6 py-10">
 			<EmptyHeader>
 				<EmptyMedia variant="icon">
 					<UsersRound aria-hidden="true" />
 				</EmptyMedia>
-				<EmptyTitle>
+				<EmptyTitle className="text-base">
 					{isEmptyDataset
 						? "ยังไม่มีข้อมูลเจ้าของสัตว์เลี้ยงในระบบ"
 						: "ไม่พบข้อมูลเจ้าของสัตว์เลี้ยงที่ตรงกับตัวกรอง"}
 				</EmptyTitle>
-				<EmptyDescription>
+				<EmptyDescription className="text-sm leading-relaxed">
 					{isEmptyDataset
 						? "เริ่มต้นด้วยการลงทะเบียนเจ้าของสัตว์เลี้ยงใหม่จากปุ่มด้านบน"
 						: "ลองปรับคำค้นหา ประเภทลูกค้า หรือช่องทางที่รู้จักใหม่อีกครั้ง"}

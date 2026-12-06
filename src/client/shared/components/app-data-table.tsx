@@ -77,6 +77,7 @@ interface AppDataTableProps<TData extends RowData> {
 	emptyMessage?: string;
 	itemLabel?: string;
 	pageSizeOptions?: readonly number[];
+	horizontalScrollFade?: boolean;
 	className?: string;
 	rowClassName?: string;
 	renderCell?: (
@@ -92,6 +93,7 @@ export function AppDataTable<TData extends RowData>({
 	emptyMessage = "ไม่พบข้อมูล",
 	itemLabel = "รายการ",
 	pageSizeOptions = PAGE_SIZE_OPTIONS,
+	horizontalScrollFade = false,
 	className,
 	rowClassName = "group/row",
 	renderCell,
@@ -163,13 +165,18 @@ export function AppDataTable<TData extends RowData>({
 	}
 
 	const rows = table.getRowModel().rows;
-	const visibleColumnCount = Math.max(1, table.getVisibleLeafColumns().length);
 
 	return (
 		<AppCard className={className}>
-			<AppCardContent className="p-0">
+			<AppCardContent
+				className={cn(
+					"gap-0! overflow-hidden p-0!",
+					horizontalScrollFade &&
+						"**:data-[slot=table-container]:scroll-fade-x",
+				)}
+			>
 				<Table>
-					<TableHeader>
+					<TableHeader className="bg-secondary/50">
 						{table.getHeaderGroups().map((headerGroup) => (
 							<TableRow key={headerGroup.id}>
 								{headerGroup.headers.map((header) => {
@@ -179,7 +186,10 @@ export function AppDataTable<TData extends RowData>({
 										return (
 											<TableHead
 												key={header.id}
-												className={meta?.headClassName}
+												className={cn(
+													"h-11 text-xs font-semibold text-muted-foreground first:pl-4 last:pr-4 sm:first:pl-6 sm:last:pr-6",
+													meta?.headClassName,
+												)}
 											/>
 										);
 									}
@@ -205,7 +215,10 @@ export function AppDataTable<TData extends RowData>({
 										<TableHead
 											key={header.id}
 											aria-sort={ariaSort}
-											className={meta?.headClassName}
+											className={cn(
+												"h-11 text-xs font-semibold text-muted-foreground first:pl-4 last:pr-4 sm:first:pl-6 sm:last:pr-6",
+												meta?.headClassName,
+											)}
 										>
 											{meta?.headerSrOnly ? (
 												<span className="sr-only">
@@ -219,25 +232,22 @@ export function AppDataTable<TData extends RowData>({
 																type="button"
 																variant="ghost"
 																size="sm"
-																className="-ml-2 h-8 px-2 font-medium"
+																className="-ml-2 h-8 px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
 																onClick={header.column.getToggleSortingHandler()}
 															/>
 														}
 													>
 														<table.FlexRender header={header} />
 														{sortedState === "asc" ? (
-															<ArrowUp
-																className="size-3.5"
-																aria-hidden="true"
-															/>
+															<ArrowUp className="size-4" aria-hidden="true" />
 														) : sortedState === "desc" ? (
 															<ArrowDown
-																className="size-3.5"
+																className="size-4"
 																aria-hidden="true"
 															/>
 														) : (
 															<ArrowUpDown
-																className="size-3.5 text-muted-foreground"
+																className="size-4 text-muted-foreground"
 																aria-hidden="true"
 															/>
 														)}
@@ -253,28 +263,21 @@ export function AppDataTable<TData extends RowData>({
 							</TableRow>
 						))}
 					</TableHeader>
-					<TableBody
-						className={cn(
-							isFetchingPlaceholder && "opacity-60 transition-opacity",
-						)}
-					>
-						{rows.length === 0 ? (
-							<TableRow>
-								<TableCell colSpan={visibleColumnCount} className="p-0">
-									{emptyState ?? (
-										<div className="flex h-24 items-center justify-center text-sm text-muted-foreground">
-											{emptyMessage}
-										</div>
-									)}
-								</TableCell>
-							</TableRow>
-						) : (
-							rows.map((row) => (
+					{rows.length > 0 ? (
+						<TableBody
+							className={cn(
+								isFetchingPlaceholder && "opacity-60 transition-opacity",
+							)}
+						>
+							{rows.map((row) => (
 								<TableRow key={row.id} className={rowClassName}>
 									{row.getVisibleCells().map((cell) => (
 										<TableCell
 											key={cell.id}
-											className={cell.column.columnDef.meta?.cellClassName}
+											className={cn(
+												"py-4 align-middle first:pl-4 last:pr-4 sm:first:pl-6 sm:last:pr-6",
+												cell.column.columnDef.meta?.cellClassName,
+											)}
 										>
 											{renderCell ? (
 												renderCell(cell)
@@ -284,14 +287,29 @@ export function AppDataTable<TData extends RowData>({
 										</TableCell>
 									))}
 								</TableRow>
-							))
-						)}
-					</TableBody>
+							))}
+						</TableBody>
+					) : null}
 				</Table>
+
+				{rows.length === 0 ? (
+					<div
+						className={cn(
+							"w-full",
+							isFetchingPlaceholder && "opacity-60 transition-opacity",
+						)}
+					>
+						{emptyState ?? (
+							<div className="flex h-24 items-center justify-center text-sm text-muted-foreground">
+								{emptyMessage}
+							</div>
+						)}
+					</div>
+				) : null}
 			</AppCardContent>
 
 			{totalRows > 0 ? (
-				<AppCardFooter className="flex-wrap gap-4 py-4">
+				<AppCardFooter className="flex-wrap gap-4 px-4 py-4 sm:px-6">
 					<AppRowsPerPageSelector
 						pagination={paginationAdapter}
 						pageSizeItems={pageSizeItems}

@@ -1,23 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import {
-	Building2,
 	Check,
 	Copy,
 	ExternalLink,
 	MapPin,
 	PawPrint,
+	Phone,
 } from "lucide-react";
 import { OwnerRowProvider } from "#/client/features/owners/contexts/owner-row.context";
 import { useOwnersTable } from "#/client/features/owners/hooks/use-owners-table";
 import { AppDataTable } from "#/client/shared/components/app-data-table";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
-import {
-	Avatar,
-	AvatarFallback,
-} from "#/client/shared/shadcn/components/ui/avatar";
+import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -25,7 +18,9 @@ import {
 	PopoverDescription,
 	PopoverHeader,
 	PopoverTitle,
+	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
+import { OwnerRowActions } from "./owner-row-actions";
 import { OwnersPdpaPopover } from "./owners-pdpa-popover";
 import { OwnersTableEmpty } from "./owners-table-empty";
 
@@ -35,6 +30,8 @@ export function OwnersTableView() {
 		isPending,
 		isFetchingPlaceholder,
 		getRowPresentation,
+		copyPhone,
+		isPhoneCopied,
 		copyTaxId,
 		isTaxIdCopied,
 	} = useOwnersTable();
@@ -44,6 +41,7 @@ export function OwnersTableView() {
 			table={table}
 			isLoading={isPending}
 			isFetchingPlaceholder={isFetchingPlaceholder}
+			horizontalScrollFade
 			itemLabel="รายการ"
 			emptyState={<OwnersTableEmpty />}
 			renderCell={(cell) => {
@@ -52,43 +50,58 @@ export function OwnersTableView() {
 
 				if (cell.column.id === "owner") {
 					return (
-						<div className="flex items-center gap-4">
-							<Avatar className="size-9 shrink-0">
-								<AvatarFallback className="text-sm font-medium">
-									{rowView.isJuristic ? (
-										<Building2
-											className="size-4 text-muted-foreground"
-											aria-hidden="true"
-										/>
-									) : (
-										rowView.initials
-									)}
-								</AvatarFallback>
-							</Avatar>
-							<div className="flex min-w-0 flex-col gap-0">
-								<div className="flex items-center gap-2">
-									<Link
-										to="/owners/$ownerId"
-										params={{ ownerId: owner.ownerId.toString() }}
-										className="inline-flex items-center gap-2 text-base font-semibold group-hover/row:text-primary"
-									>
-										<span>{rowView.displayName}</span>
-										<ExternalLink className="size-4 stroke-1 opacity-0 transition-opacity group-hover/row:opacity-100" />
-									</Link>
-								</div>
-								<span className="font-mono text-sm text-muted-foreground">
+						<div className="flex min-w-0 flex-col gap-1">
+							<Link
+								to="/owners/$ownerId"
+								params={{ ownerId: owner.ownerId.toString() }}
+								className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground transition-colors group-hover/row:text-primary focus-visible:underline focus-visible:outline-hidden"
+							>
+								<span className="truncate">{rowView.displayName}</span>
+								<ExternalLink
+									className="size-4 shrink-0 text-muted-foreground opacity-45 transition-opacity group-hover/row:text-primary group-hover/row:opacity-100"
+									aria-hidden="true"
+								/>
+							</Link>
+							<div className="flex flex-wrap items-center gap-2">
+								<span className="font-mono text-xs text-muted-foreground tabular-nums">
 									{owner.ownerCode}
 								</span>
+								{rowView.isJuristic ? (
+									<Badge variant="secondary" className="text-xs font-medium">
+										นิติบุคคล
+									</Badge>
+								) : null}
 							</div>
 						</div>
 					);
 				}
 
 				if (cell.column.id === "contact") {
+					const phoneCopied = isPhoneCopied(owner.ownerId);
 					return (
-						<span className="font-mono text-base text-foreground">
-							{rowView.formattedPhone}
-						</span>
+						<div className="flex items-center gap-2">
+							<Phone
+								className="size-4 shrink-0 text-muted-foreground"
+								aria-hidden="true"
+							/>
+							<span className="font-mono text-sm text-foreground tabular-nums">
+								{rowView.formattedPhone}
+							</span>
+							<Button
+								type="button"
+								size="icon-xs"
+								variant="ghost"
+								className="text-muted-foreground opacity-75 transition-opacity group-hover/row:opacity-100 hover:text-foreground"
+								aria-label={`คัดลอกเบอร์โทรศัพท์ของ ${rowView.displayName}`}
+								onClick={() => void copyPhone(owner.ownerId, owner.phoneNumber)}
+							>
+								{phoneCopied ? (
+									<Check className="text-primary" aria-hidden="true" />
+								) : (
+									<Copy aria-hidden="true" />
+								)}
+							</Button>
+						</div>
 					);
 				}
 
@@ -112,15 +125,16 @@ export function OwnersTableView() {
 				if (cell.column.id === "taxId") {
 					const taxIdCopied = isTaxIdCopied(owner.ownerId);
 					return (
-						<div className="flex items-center gap-2">
-							<span className="font-mono text-sm text-foreground">
+						<div className="flex items-center gap-1">
+							<span className="font-mono text-sm text-foreground tabular-nums">
 								{rowView.formattedTaxId}
 							</span>
 							{rowView.canCopyFullTaxId ? (
 								<Button
 									type="button"
-									size="icon-sm"
+									size="icon-xs"
 									variant="ghost"
+									className="text-muted-foreground opacity-75 transition-opacity group-hover/row:opacity-100 hover:text-foreground"
 									aria-label={`คัดลอกเลขประจำตัวผู้เสียภาษีของ ${rowView.displayName}`}
 									onClick={() => void copyTaxId(owner.ownerId, owner.taxId)}
 								>
@@ -137,7 +151,7 @@ export function OwnersTableView() {
 
 				if (cell.column.id === "additionalContacts") {
 					return rowView.hasAdditionalContact ? (
-						<div className="flex max-w-48 flex-col gap-0 text-sm">
+						<div className="flex max-w-48 flex-col gap-1 text-xs">
 							{owner.lineId ? (
 								<span className="truncate text-muted-foreground">
 									LINE: {owner.lineId}
@@ -150,14 +164,14 @@ export function OwnersTableView() {
 							) : null}
 						</div>
 					) : (
-						<span className="text-sm text-muted-foreground">—</span>
+						<span className="text-xs text-muted-foreground">—</span>
 					);
 				}
 
 				if (cell.column.id === "address") {
 					return rowView.addressAreaLabel ? (
 						<Popover>
-							<AppPopoverTrigger
+							<PopoverTrigger
 								render={
 									<Button
 										type="button"
@@ -172,7 +186,7 @@ export function OwnersTableView() {
 								<span className="truncate text-sm text-foreground">
 									{rowView.addressAreaLabel}
 								</span>
-							</AppPopoverTrigger>
+							</PopoverTrigger>
 							<AppPopoverContent align="start" className="w-80">
 								<PopoverHeader className="gap-2">
 									<PopoverTitle className="text-sm">
@@ -199,9 +213,17 @@ export function OwnersTableView() {
 
 				if (cell.column.id === "createdAt") {
 					return (
-						<span className="text-sm text-muted-foreground">
+						<span className="text-xs text-muted-foreground tabular-nums">
 							{rowView.createdAtLabel}
 						</span>
+					);
+				}
+
+				if (cell.column.id === "actions") {
+					return (
+						<OwnerRowProvider owner={owner}>
+							<OwnerRowActions />
+						</OwnerRowProvider>
 					);
 				}
 

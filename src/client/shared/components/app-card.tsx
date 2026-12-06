@@ -27,7 +27,7 @@ export function AppCard({ className, ...props }: ComponentProps<typeof Card>) {
 		<Card
 			{...props}
 			className={cn(
-				"gap-0 bg-card-foreground/2.5 py-0 dark:bg-transparent dark:ring-card/75",
+				"gap-0 bg-card-foreground/2.5 py-0 shadow-md/10 ring-card/25 dark:bg-transparent dark:ring-card/75",
 				className,
 			)}
 		/>
@@ -39,7 +39,10 @@ export function AppCardHeader({
 	...props
 }: ComponentProps<typeof CardHeader>) {
 	return (
-		<CardHeader {...props} className={cn("w-full gap-2 py-4", className)} />
+		<CardHeader
+			{...props}
+			className={cn("w-full gap-2 p-4 xl:p-6", className)}
+		/>
 	);
 }
 
@@ -51,7 +54,7 @@ export function AppCardTitle({
 		<CardTitle
 			{...props}
 			className={cn(
-				"flex max-w-48 items-center gap-2 text-sm font-semibold sm:max-w-full",
+				"col-start-1 flex min-w-0 items-center gap-2 text-sm font-semibold",
 				className,
 			)}
 		/>
@@ -106,7 +109,10 @@ export function AppCardDescription({
 	return (
 		<CardDescription
 			{...props}
-			className={cn("truncate text-sm text-muted-foreground", className)}
+			className={cn(
+				"col-start-1 min-w-0 text-xs leading-relaxed text-muted-foreground sm:text-sm",
+				className,
+			)}
 		/>
 	);
 }
@@ -199,7 +205,10 @@ export function AppCardFooterDescription({
 	return (
 		<p
 			{...props}
-			className={cn("line-clamp-1 text-sm text-muted-foreground", className)}
+			className={cn(
+				"line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-1",
+				className,
+			)}
 		/>
 	);
 }

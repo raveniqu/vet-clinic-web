@@ -1,14 +1,20 @@
 import { UserPlus } from "lucide-react";
 import { useQueueScreen } from "#/client/features/queue/hooks/use-queue-screen";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function QueueWalkInTrigger() {
 	const { openWalkInSheet } = useQueueScreen();
+	const isMobile = useIsMobile();
 
 	return (
-		<Button type="button" onClick={openWalkInSheet}>
+		<Button
+			type="button"
+			onClick={openWalkInSheet}
+			size={isMobile ? "icon-sm" : "default"}
+		>
 			<UserPlus data-icon="inline-start" aria-hidden="true" />
-			<span>รับคิว Walk-in</span>
+			<span className="sr-only md:not-sr-only">รับคิว Walk-in</span>
 		</Button>
 	);
 }

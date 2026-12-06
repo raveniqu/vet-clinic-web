@@ -28,6 +28,7 @@ import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 
 export function OwnersTotalCustomers() {
 	const {
+		isMobile,
 		totalOwnersCount,
 		individualCount,
 		juristicCount,
@@ -57,10 +58,10 @@ export function OwnersTotalCustomers() {
 						<Skeleton className="h-9 w-20" />
 					) : (
 						<div className="flex items-baseline gap-2">
-							<span className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+							<span className="text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
 								{totalOwnersCount ?? "—"}
 							</span>
-							<span>ราย</span>
+							<span className="text-sm text-muted-foreground">ราย</span>
 						</div>
 					)}
 					{isError ? (
@@ -85,19 +86,22 @@ export function OwnersTotalCustomers() {
 					) : null}
 				</div>
 
-				<ItemGroup className="grid grid-cols-2 gap-2">
+				<ItemGroup className="grid grid-cols-1 gap-2 xs:grid-cols-2">
 					<Item
 						variant="outline"
 						render={
-							<button
-								type="button"
-								aria-pressed={isIndividualSelected}
-								aria-label={`กรองเฉพาะบุคคลธรรมดา (${individualCount ?? 0} ราย)`}
-								onClick={handleToggleIndividual}
-							/>
+							isMobile ? undefined : (
+								<button
+									type="button"
+									aria-pressed={isIndividualSelected}
+									aria-label={`กรองเฉพาะบุคคลธรรมดา (${individualCount ?? 0} ราย)`}
+									onClick={handleToggleIndividual}
+								/>
+							)
 						}
 						className={cn(
-							"min-h-11 cursor-pointer gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted/60",
+							"min-h-11 gap-2 rounded-xl px-3 py-2 text-left transition-colors",
+							!isMobile && "cursor-pointer hover:bg-muted/60",
 							isIndividualSelected &&
 								"bg-primary/10 text-primary hover:bg-primary/15",
 						)}
@@ -134,15 +138,18 @@ export function OwnersTotalCustomers() {
 					<Item
 						variant="outline"
 						render={
-							<button
-								type="button"
-								aria-pressed={isJuristicSelected}
-								aria-label={`กรองเฉพาะนิติบุคคล (${juristicCount ?? 0} ราย)`}
-								onClick={handleToggleJuristic}
-							/>
+							isMobile ? undefined : (
+								<button
+									type="button"
+									aria-pressed={isJuristicSelected}
+									aria-label={`กรองเฉพาะนิติบุคคล (${juristicCount ?? 0} ราย)`}
+									onClick={handleToggleJuristic}
+								/>
+							)
 						}
 						className={cn(
-							"min-h-11 cursor-pointer gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted/60",
+							"min-h-11 gap-2 rounded-xl px-3 py-2 text-left transition-colors",
+							!isMobile && "cursor-pointer hover:bg-muted/60",
 							isJuristicSelected &&
 								"bg-primary/10 text-primary hover:bg-primary/15",
 						)}
@@ -177,15 +184,17 @@ export function OwnersTotalCustomers() {
 					</Item>
 				</ItemGroup>
 			</AppCardContent>
-			<AppCardFooter>
-				<AppCardFooterDescription>
-					{isError
-						? "ไม่สามารถโหลดข้อมูลสรุปล่าสุดได้ กรุณากดลองใหม่"
-						: activeOwnerTypeLabel
-							? `กำลังกรอง: ${activeOwnerTypeLabel} · คลิกซ้ำเพื่อแสดงทั้งหมด`
-							: "คลิกประเภทลูกค้าเพื่อกรองรายชื่อในตาราง"}
-				</AppCardFooterDescription>
-			</AppCardFooter>
+			{isError || !isMobile ? (
+				<AppCardFooter>
+					<AppCardFooterDescription className="tabular-nums">
+						{isError
+							? "ไม่สามารถโหลดข้อมูลสรุปล่าสุดได้ กรุณากดลองใหม่"
+							: activeOwnerTypeLabel
+								? `กำลังกรอง: ${activeOwnerTypeLabel} · คลิกซ้ำเพื่อแสดงทั้งหมด`
+								: "คลิกประเภทลูกค้าเพื่อกรองรายชื่อในตาราง"}
+					</AppCardFooterDescription>
+				</AppCardFooter>
+			) : null}
 		</AppCard>
 	);
 }

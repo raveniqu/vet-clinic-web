@@ -114,11 +114,7 @@ export function PetVaccineBook() {
 								</EmptyDescription>
 							</EmptyHeader>
 							<EmptyContent>
-								<Button
-									type="button"
-									className="min-h-11"
-									onClick={onOpenMedicalRecord}
-								>
+								<Button type="button" onClick={onOpenMedicalRecord}>
 									<Stethoscope data-icon="inline-start" aria-hidden="true" />
 									<span>ไปบันทึกข้อมูลในเวชระเบียน</span>
 									<ArrowUpRight data-icon="inline-end" aria-hidden="true" />

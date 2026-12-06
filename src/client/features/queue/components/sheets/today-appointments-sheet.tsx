@@ -13,7 +13,10 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import { AppSheetContent } from "#/client/shared/components/app-sheet";
 import {
 	AppTabsList,
@@ -55,8 +58,8 @@ export function TodayAppointmentsSheet() {
 	return (
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
 			<AppSheetContent>
-				<SheetHeader className="gap-2 p-6 pb-4">
-					<AppCard className="rounded-4xl bg-transparent p-0 ring-0">
+				<SheetHeader className="mt-8 gap-2 p-6 pb-4 sm:mt-0">
+					<AppCard className="rounded-4xl bg-transparent p-px shadow-none ring-0">
 						<AppCardHeader className="px-2 pt-0 pb-4">
 							<AppCardTitle>
 								<CalendarCheck
@@ -72,7 +75,8 @@ export function TodayAppointmentsSheet() {
 								<AppButtonLink
 									to="/appointments"
 									search={{ view: "calendar", calendarMode: "day" }}
-									variant="outline"
+									variant="ghost"
+									className={BUTTON_TRANSLUCENT_CLASSNAME}
 									size="sm"
 								>
 									<ExternalLink data-icon="inline-start" aria-hidden="true" />
@@ -113,20 +117,29 @@ export function TodayAppointmentsSheet() {
 
 							<Tabs value={activeTab} onValueChange={handleTabChange}>
 								<AppTabsList className="w-full">
-									<AppTabsTrigger value="PENDING_CHECK_IN">
-										<span>รอเช็คอิน</span>
+									<AppTabsTrigger
+										value="PENDING_CHECK_IN"
+										className="justify-between pr-1 pl-2 sm:justify-center sm:gap-4"
+									>
+										<span className="text-xs md:text-sm">รอเช็คอิน</span>
 										<Badge variant="secondary" className="tabular-nums">
 											{counts.pendingCheckIn}
 										</Badge>
 									</AppTabsTrigger>
-									<AppTabsTrigger value="CHECKED_IN">
-										<span>เช็คอิน/เสร็จ</span>
+									<AppTabsTrigger
+										value="CHECKED_IN"
+										className="justify-between pr-1 pl-2 sm:justify-center sm:gap-4"
+									>
+										<span className="text-xs md:text-sm">เช็คอิน/เสร็จ</span>
 										<Badge variant="secondary" className="tabular-nums">
 											{counts.checkedIn}
 										</Badge>
 									</AppTabsTrigger>
-									<AppTabsTrigger value="OTHER">
-										<span>ไม่มา/อื่น ๆ</span>
+									<AppTabsTrigger
+										value="OTHER"
+										className="justify-between pr-1 pl-2 sm:justify-center sm:gap-4"
+									>
+										<span className="text-xs md:text-sm">ไม่มา/อื่น ๆ</span>
 										<Badge variant="secondary" className="tabular-nums">
 											{counts.other}
 										</Badge>

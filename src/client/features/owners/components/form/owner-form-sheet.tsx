@@ -27,13 +27,16 @@ export function OwnerFormSheet() {
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
 			<AppSheetContent>
 				<form className="contents" noValidate onSubmit={handleFormSubmit}>
-					<SheetHeader className="gap-2 pt-6 pb-4 text-left">
+					<SheetHeader className="gap-2 pt-4 pb-2 text-left sm:pt-6 sm:pb-4">
 						<div className="flex flex-wrap items-center gap-2">
 							<SheetTitle className="text-base sm:text-lg">
 								{isEdit ? "แก้ไขข้อมูลเจ้าของสัตว์เลี้ยง" : "ลงทะเบียนเจ้าของสัตว์เลี้ยงใหม่"}
 							</SheetTitle>
 							{isEdit && ownerCode ? (
-								<Badge variant="outline" className="font-mono text-xs">
+								<Badge
+									variant="outline"
+									className="font-mono text-xs tabular-nums"
+								>
 									{ownerCode}
 								</Badge>
 							) : null}
@@ -45,7 +48,7 @@ export function OwnerFormSheet() {
 						</SheetDescription>
 					</SheetHeader>
 
-					<div className="flex flex-col p-4">
+					<div className="flex flex-col px-4 py-2 md:p-4">
 						<OwnerStepIndicator />
 					</div>
 

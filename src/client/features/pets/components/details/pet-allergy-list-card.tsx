@@ -35,6 +35,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Collapsible,
@@ -70,8 +71,8 @@ export function PetAllergyListCard() {
 	} = usePetAllergyRecordsContext();
 
 	return (
-		<AppCard>
-			<AppCardHeader>
+		<AppCard className="h-full">
+			<AppCardHeader className="flex items-center">
 				<AppCardTitle>
 					<TriangleAlert className="size-4 text-primary" aria-hidden="true" />
 					<span>ประวัติการแพ้</span>
@@ -119,8 +120,9 @@ export function PetAllergyListCard() {
 						<EmptyContent>
 							<Button
 								type="button"
-								variant="outline"
-								className="min-h-11"
+								variant="ghost"
+								size="sm"
+								className={BUTTON_TRANSLUCENT_CLASSNAME}
 								onClick={onOpenMedicalRecord}
 							>
 								<Stethoscope data-icon="inline-start" aria-hidden="true" />

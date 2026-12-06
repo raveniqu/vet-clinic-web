@@ -169,11 +169,12 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 
 ## ICON-08 — Interactive Hit Area and States for Icon Buttons
 
-**Principle:** Icon buttons need touch targets large enough for comfortable finger selection and clear hover and keyboard focus feedback.
+**Principle:** Icon buttons need clear hover/focus feedback, explicit toggle states, and comfortable clickability while staying consistent with the repository's Design System icon-button sizing.
 
 ### Requirements
 
-- **MUST** ensure touch-target area of at least `44 x 44 px` on touch interfaces even when the visible glyph inside measures only `20 px`.
+- **MUST** use the project's existing Design System icon-button primitive and size variants rather than forcing hardcoded pixel minimums that break layout density.
+- **SHOULD** apply comfortable inner padding around the glyph only when building a raw custom icon button from scratch without a Design System primitive.
 - **MUST** render hover and keyboard focus indicators covering the entire interactive button surface.
 - **MUST** reflect active toggle state programmatically using `aria-pressed` on toggle icon buttons.
 
@@ -181,10 +182,10 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 
 | Stack or Context | Recommended Pattern | Example Classes, Code, or Structure |
 | :--- | :--- | :--- |
-| **Tailwind CSS** | Standard hit area with states | `size-11 grid place-items-center rounded-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` |
-| **Raw CSS** | Minimum touch target | `min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 0.5rem;` |
+| **Tailwind CSS** | Design-system icon button (or custom padded fallback) | Reuse existing DS icon button (e.g., `<Button variant="ghost" size="icon">`); if custom from scratch: `inline-grid place-items-center p-2 rounded-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` |
+| **Raw CSS** | Custom icon button fallback | `display: inline-grid; place-items: center; padding: 0.5rem; border-radius: 0.5rem;` |
 
-**Verification:** Icon buttons tap reliably on touch screens and display unmistakable focus outlines during keyboard navigation.
+**Verification:** Icon buttons match the project's Design System sizing, show unmistakable hover and keyboard focus states across the full button surface, and expose `aria-pressed` on toggles.
 
 ---
 
@@ -196,7 +197,6 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 | **Standard menu & button icon** | `20 x 20 px` | `size-5` | `width: 20px; height: 20px;` |
 | **Large section heading icon** | `24 x 24 px` | `size-6` | `width: 24px; height: 24px;` |
 | **Standard icon box wrapper** | `40 x 40 px` | `grid size-10 place-items-center` | `width: 40px; height: 40px; display: grid;` |
-| **Minimum touch button target** | `44 x 44 px` | `min-h-11 min-w-11` | `min-width: 44px; min-height: 44px;` |
 
 ---
 
@@ -209,4 +209,4 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 - [ ] **ICON-05:** Symbols match familiar user conventions and intended actions.
 - [ ] **ICON-06:** Visible text labels appear alongside icons, or explicit `aria-label` names protect icon-only buttons.
 - [ ] **ICON-07:** Status icons always accompany descriptive text and carry `aria-hidden="true"`.
-- [ ] **ICON-08:** Icon buttons enforce at least a `44 x 44 px` touch target with clear focus states.
+- [ ] **ICON-08:** Icon buttons reuse Design System sizing, show clear hover/focus states, and expose `aria-pressed` for toggles.

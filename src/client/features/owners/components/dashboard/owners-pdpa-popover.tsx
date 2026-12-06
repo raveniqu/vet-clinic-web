@@ -4,16 +4,14 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
+import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Popover,
 	PopoverDescription,
 	PopoverHeader,
 	PopoverTitle,
+	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
@@ -23,7 +21,7 @@ export function OwnersPdpaPopover() {
 
 	return (
 		<Popover open={isOpen} onOpenChange={setIsOpen}>
-			<AppPopoverTrigger
+			<PopoverTrigger
 				render={
 					<Button
 						type="button"
@@ -45,7 +43,7 @@ export function OwnersPdpaPopover() {
 						<span>{pdpa.badgeLabel}</span>
 					</WarningBadge>
 				)}
-			</AppPopoverTrigger>
+			</PopoverTrigger>
 			<AppPopoverContent align="start" className="w-76 gap-4">
 				<PopoverHeader className="gap-2">
 					<PopoverTitle className="text-sm">สถานะความยินยอม PDPA</PopoverTitle>

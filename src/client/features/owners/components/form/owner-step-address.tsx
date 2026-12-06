@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Copy, Home, MapPinIcon, Receipt } from "lucide-react";
 import { useOwnerAddressForm } from "#/client/features/owners/hooks/use-owner-address-form";
 import {
@@ -7,6 +8,7 @@ import {
 	AppFieldSet,
 	AppFieldTitle,
 } from "#/client/shared/components/app-field";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { AppThaiAddressFields } from "#/client/shared/components/app-thai-address-fields";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -19,6 +21,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/radio-group";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { Switch } from "#/client/shared/shadcn/components/ui/switch";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function OwnerStepAddress() {
 	const {
@@ -30,6 +33,7 @@ export function OwnerStepAddress() {
 		handleCopyResidentialToBilling,
 		handleDefaultAddressTypeChange,
 	} = useOwnerAddressForm();
+	const isMobile = useIsMobile();
 
 	return (
 		<div className="flex flex-col gap-8">
@@ -45,24 +49,24 @@ export function OwnerStepAddress() {
 			</AppFieldSet>
 
 			<AppFieldSet>
-				<div className="flex flex-wrap items-center justify-between gap-4">
-					<AppFieldLegend>
-						<Receipt aria-hidden="true" />
-						<span>ที่อยู่สำหรับออกใบเสร็จ</span>
-					</AppFieldLegend>
-					<div className="flex items-center gap-2">
-						<AppFieldLabel
-							htmlFor="owner-has-billing-address"
-							className="cursor-pointer"
-						>
-							เพิ่มที่อยู่ออกใบเสร็จแยกต่างหาก
-						</AppFieldLabel>
-						<Switch
-							id="owner-has-billing-address"
-							checked={hasBillingAddress}
-							onCheckedChange={handleHasBillingAddressChange}
-						/>
-					</div>
+				<AppFieldLegend>
+					<Receipt aria-hidden="true" />
+					<span>ที่อยู่สำหรับออกใบเสร็จ</span>
+				</AppFieldLegend>
+
+				<div className="flex items-center justify-between gap-2">
+					<AppFieldLabel
+						htmlFor="owner-has-billing-address"
+						className="cursor-pointer"
+					>
+						เพิ่มที่อยู่ออกใบเสร็จแยกต่างหาก
+					</AppFieldLabel>
+					<Switch
+						id="owner-has-billing-address"
+						checked={hasBillingAddress}
+						size={isMobile ? "sm" : "default"}
+						onCheckedChange={handleHasBillingAddressChange}
+					/>
 				</div>
 
 				{hasBillingAddress ? (
@@ -71,7 +75,11 @@ export function OwnerStepAddress() {
 							<Button
 								type="button"
 								size="sm"
-								variant="outline"
+								variant="ghost"
+								className={cn(
+									"min-h-11 w-full sm:min-h-8 sm:w-auto",
+									BUTTON_TRANSLUCENT_CLASSNAME,
+								)}
 								onClick={handleCopyResidentialToBilling}
 							>
 								<Copy data-icon="inline-start" aria-hidden="true" />
@@ -90,7 +98,7 @@ export function OwnerStepAddress() {
 						<Field className="gap-2">
 							<AppFieldLabel>
 								<MapPinIcon className="size-4" aria-hidden="true" />
-								<span>กำหนดที่อยู่หลักในการติดต่อ (isDefault)</span>
+								<span>กำหนดที่อยู่หลักในการติดต่อ</span>
 							</AppFieldLabel>
 							<RadioGroup
 								value={defaultAddressType}
@@ -105,7 +113,7 @@ export function OwnerStepAddress() {
 										orientation="horizontal"
 										className="w-full items-center justify-between gap-4"
 									>
-										<FieldContent className="gap-2">
+										<FieldContent className="gap-1">
 											<AppFieldTitle>ที่อยู่ปัจจุบัน</AppFieldTitle>
 											<AppFieldDescription>
 												ใช้เป็นค่าเริ่มต้นในการติดต่อ
@@ -126,7 +134,7 @@ export function OwnerStepAddress() {
 										orientation="horizontal"
 										className="w-full items-center justify-between gap-4"
 									>
-										<FieldContent className="gap-2">
+										<FieldContent className="gap-1">
 											<AppFieldTitle>ที่อยู่ออกใบเสร็จ</AppFieldTitle>
 											<AppFieldDescription>
 												ใช้เป็นค่าเริ่มต้นแทนที่อยู่ปัจจุบัน

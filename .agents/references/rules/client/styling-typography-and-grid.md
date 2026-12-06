@@ -1,6 +1,6 @@
-# Styling, Component Granularity, Typography & 8px Grid Reference (`CLI-17` – `CLI-21`)
+# Styling, Component Granularity, Responsive Typography & Spacing Reference (`CLI-17` – `CLI-21`)
 
-เอกสารอธิบายเหตุผลและตัวอย่างของการจัดการ CSS Infrastructure, กฎ 1 Component ต่อไฟล์, ลำดับชั้นตัวอักษร (`text-sm`) และระบบระยะห่าง 8px Grid (`gap-*`)
+เอกสารอธิบายเหตุผลและตัวอย่างของการจัดการ CSS Infrastructure, กฎ 1 Component ต่อไฟล์, ลำดับชั้นตัวอักษรแบบ Responsive (`text-xs` Floor) และระยะห่าง Flex/Grid ฐาน 4px/8px
 
 ---
 
@@ -25,51 +25,66 @@
 
 ---
 
-## `CLI-20`: รักษาลำดับชั้นตัวอักษร (`text-sm` Base — ห้ามบีบข้อความหลักเป็น `text-xs`)
+## `CLI-20`: Responsive Typography & Control Sizing (`text-xs` Floor, Role-Based)
 
 - **แนวทางปฏิบัติ**:
-  - ใช้ `text-sm` (14px) เป็นฐานมาตรฐานตาม shadcn สำหรับเนื้อหาหลัก, `Input`/`ComboboxInput` (`text-base md:text-sm`, placeholder `text-sm`), คำอธิบาย (`SheetDescription`, `DialogDescription`, `ItemTitle`, `ItemDescription`), แจ้งเตือน (`AlertTitle`, `AlertDescription`), `ComboboxItem`, Label (`AppFieldLabel`/`FieldLegend`), ปุ่มโต้ตอบ (`size="sm"` ขึ้นไป) และสรุป Footer โดยแยกน้ำหนักด้วย `font-semibold`/`font-medium`, สี semantic และ `leading-relaxed` เพื่อสระ/วรรณยุกต์ไทย
-  - ใช้ `text-xs` (12px) **เฉพาะข้อมูลรองไมโคร**: `Badge`, `AppFieldDescription`, Error, คำบรรยายย่อยใน Stepper และ `ComboboxLabel`
-  - ห้ามลดขนาดข้อความหลัก, คำอธิบาย, ปุ่มหลัก (`Button size="xs"`), รายการค้นหา หรือ `ComboboxInput` เป็น `text-xs`, `text-[11px]` หรือ `text-[10px]`
-- **เหตุผล (WHY)**: การบีบทุกส่วนเป็น `text-xs` ทำลาย Hierarchy และทำให้ภาษาไทยที่มีสระ/วรรณยุกต์ซ้อนกันอ่านยาก การคงฐาน `text-sm` ช่วยให้สแกนเร็วและเป็นระบบ
+  - **เพดานขั้นต่ำ (Minimum Floor)**: ห้ามใช้ตัวอักษรที่เล็กกว่า `text-xs` (`12px`) เช่น `text-[11px]`, `text-[10px]` โดยเด็ดขาด
+  - **แยกตามบทบาทข้อความ (Role-Based) และเปิดอิสระข้าม Breakpoint (`xs:` / `sm:` / `md:` / `lg:`)**: สามารถปรับขนาดขึ้นหรือลงข้าม breakpoint ได้ตามความเหมาะสมของ layout ตราบใดที่ทุกขนาดจอยังคงผ่านเกณฑ์ของ Role นั้น:
+    - **Primary Copy & Main Controls (`>= text-sm`)**: เนื้อหาหลัก, Form Labels (`AppFieldLabel`, `FieldLegend`), คำอธิบายหลักของ Sheet/Dialog, Alerts, รายการเลือก (`ComboboxItem`) และสรุป Footer ต้องใช้ฐาน `text-sm` (14px) ขึ้นไป โดยแยกน้ำหนักด้วย `font-semibold`/`font-medium` และสี semantic
+    - **Inputs & Placeholders (`>= text-xs md:text-sm`)**: `Input`, `Textarea` และ `ComboboxInput` (รวมถึง `placeholder`) ต้องไม่เล็กกว่า `text-xs` บนจอเล็ก (`< md`) และต้อง `>= text-sm` บนเดสก์ท็อป (`md:`+) *(ค่า default ของ shadcn คือ `text-base md:text-sm` ซึ่งช่วยกัน iOS auto-zoom บนมือถือด้วย)*
+    - **Secondary Metadata & Dense UI (`>= text-xs`)**: อนุญาตให้ใช้ `text-xs` (12px) ได้อย่างอิสระสำหรับข้อมูลรอง, `Badge`, `AppFieldDescription`, Error, `ItemDescription`/`PopoverDescription` รอง, Stepper/Combobox sublabels, timestamps และมุมมองข้อมูลแน่น (เช่น Calendar, Table cells)
+    - **การอ่านภาษาไทย (`leading-relaxed`)**: เนื้อหาและคำอธิบายภาษาไทยแบบหลายบรรทัดต้องใส่ `leading-relaxed` เพื่อกันสระและวรรณยุกต์ซ้อนกัน ส่วนหัวข้อ/Title สามารถใช้ `leading-tight` หรือ `leading-snug` ได้
+  - **ขนาดปุ่มและ Controls ตามบทบาท**:
+    - **Primary CTAs** (ปุ่มส่งฟอร์ม, Footer ใน Dialog/Sheet): ใช้ `size="sm"` (`h-8`) หรือ `default` (`h-9`) ขึ้นไป
+    - **Page Header Actions** (ปุ่มประจำหน้าหลัก เช่นใน `AppDashboardActions`): ใช้ `size="icon-sm"` บน Mobile (`< md`) และ `size="default"` บน `md:` ขึ้นไป (เช่น `size={isMobile ? "icon-sm" : "default"}` คู่กับ `<span className="sr-only md:not-sr-only">`)
+    - **Secondary / Dense Controls**: อนุญาต `Button size="xs"`, `size="icon-xs"` และ `Item size="xs"` สำหรับปุ่มรองในแถวตาราง, chip, inline action หรือปฏิทิน (คำนึงถึงระยะกดบนมือถือให้ใช้งานถนัด)
+- **เหตุผล (WHY)**: การแบ่งตามบทบาทแทนการล็อกชื่อ Component ทำให้หน้าจอข้อมูลแน่น (เช่น ปฏิทิน ตาราง หรือ Header บนมือถือ) จัดวางได้สมดุลทุกระดับหน้าจอโดยไม่เสีย Typographic Hierarchy ขณะเดียวกันการคุมเพดาน `>= 12px` และ `leading-relaxed` ยังคงรักษาความชัดเจนของตัวอักษรภาษาไทยได้ครบถ้วน
 
 ### ตัวอย่าง (`CLI-20`)
 
 ```tsx
-// ❌ Bad: ลดข้อความหลัก/คำอธิบาย/ปุ่มหลักเป็น text-xs หรือ pixel เล็กกว่า
-<p className="text-xs text-muted-foreground">รายละเอียดเจ้าของสัตว์เลี้ยง</p>
-<Button size="xs">บันทึกข้อมูล</Button>
+// ❌ Bad: เล็กกว่า 12px, ย่อข้อความหลักเป็น text-xs, หรือไม่ปรับปุ่ม Header บน Mobile
 <span className="text-[11px]">ยอดรวมสุทธิ</span>
+<p className="text-xs text-muted-foreground">เนื้อหารายละเอียดหลักของหน้า...</p>
+<AppInputGroupInput className="text-xs md:text-xs" placeholder="ค้นหา..." />
 
-// ✅ Good: คงฐาน text-sm + leading-relaxed, ใช้ text-xs เฉพาะ micro metadata
-<p className="text-sm leading-relaxed text-muted-foreground">รายละเอียดเจ้าของสัตว์เลี้ยง</p>
-<Button size="sm">บันทึกข้อมูล</Button>
-<Badge className="text-xs">ใช้งานอยู่</Badge>
-<AppFieldDescription className="text-xs">กรอกตัวเลข 13 หลัก</AppFieldDescription>
+// ✅ Good: ยึด Role Floor, Responsive ตามบริบท, และ Header Actions ใช้ icon-sm / default
+<p className="text-sm leading-relaxed text-foreground">เนื้อหารายละเอียดหลักของหน้า</p>
+<InfoBadge className="text-xs md:text-sm">081-234-5678</InfoBadge>
+<AppFieldDescription className="text-xs leading-relaxed">กรอกตัวเลข 13 หลัก</AppFieldDescription>
+<AppInputGroupInput className="text-xs placeholder:text-xs md:text-sm md:placeholder:text-sm" />
+
+// Page Header Action (เช่นใน AppDashboardActions)
+<Button type="button" size={isMobile ? "icon-sm" : "default"} onClick={handleAction}>
+  <Plus aria-hidden="true" />
+  <span className="sr-only md:not-sr-only">เพิ่มรายการ</span>
+</Button>
+
+// Secondary / Compact row action
+<Button type="button" variant="ghost" size="xs">คัดลอก</Button>
 ```
 
 ---
 
-## `CLI-21`: คุมระยะห่างด้วย Flex/Grid `gap-*` บนสเกล 8px Grid และปลอด `space-*`
+## `CLI-21`: Responsive Flex/Grid Spacing (4px+ Integer Scale และปลอด `space-*` / `.5`)
 
 - **แนวทางปฏิบัติ**:
-  - ใช้ `flex`/`grid` กับ `gap-2` (8px), `gap-4` (16px), `gap-6` (24px), `gap-8` (32px) เท่านั้น (ในฟิลด์ `gap-2`, กลุ่มปุ่ม/ชิป `gap-2`–`gap-4`, ระหว่าง Section `gap-6`)
-  - ยึด Default ของ shadcn Primitive เมื่อตรง 8px Grid (`FieldSet` `gap-6`, `DialogHeader`/`DialogFooter`/`ItemActions` `gap-2`)
-  - หาก Default เป็นเลขคี่/ทศนิยม (`Field` `gap-3`, `FieldGroup` `gap-7`, `Item` `gap-3.5`, `ItemContent` `gap-1`, `Alert` `gap-0.5`/`gap-x-2.5`, `SheetHeader` `gap-1.5`, `ComboboxItem` `gap-2.5`) **ให้ส่ง `className` (`gap-2`, `gap-4`, `gap-6`) กำกับที่ Feature โดยไม่แก้ `src/client/shared/shadcn/**`**
-  - ห้ามใช้ `space-y-*`/`space-x-*` (ใช้ `flex flex-col gap-*` แทน) และห้ามใช้ `gap-*` ทศนิยม/เลขคี่ (`0.5`, `1`, `1.5`, `2.5`, `3`, `3.5`, `5`, `7`) หรือ padding/margin ครึ่งหน่วย (`py-2.5`, `mt-1.5`) บน Feature Layout
-- **เหตุผล (WHY)**: ค่าระยะห่างที่เป็นทศนิยม/เลขคี่ทำให้จังหวะสายตาเพี้ยน สเกล `gap-2`/`4`/`6`/`8` บน Flex/Grid ช่วยให้โครงสร้างตรงกริดและตามมาตรฐาน shadcn
+  - ใช้ `flex`/`grid` กับค่า `gap-*` และ `p-*`/`m-*` ที่เป็นจำนวนเต็มบนสเกลฐาน 4px+ (`gap-1` 4px, `gap-2` 8px, `gap-3` 12px, `gap-4` 16px, `gap-6` 24px, `gap-8` 32px) รวมถึงใช้ร่วมกับ responsive prefix ได้อย่างยืดหยุ่น (เช่น `gap-2 md:gap-4`, `p-2 md:p-4`) โดยยังคงแนะนำจังหวะ **8px (`gap-2`/`4`/`6`/`8`)** สำหรับโครงสร้างหลักของหน้าและ Section
+  - เมื่อต้องปรับแต่ง Component ของ shadcn ที่มีค่า default เป็น `.5` (`Item` `gap-3.5`, `Alert` `gap-0.5`/`gap-x-2.5`, `SheetHeader` `gap-1.5`, `ComboboxItem` `gap-2.5`) ให้ส่ง `className` ด้วยจำนวนเต็ม (เช่น `gap-2`, `gap-4`) กำกับที่ Feature โดยไม่แก้ไข `src/client/shared/shadcn/**`
+  - **ห้าม** ใช้ `space-y-*` / `space-x-*` (ใช้ `flex flex-col gap-*` แทน) และ **ห้าม** ใช้ระยะห่างทศนิยม `.5` (`0.5`, `1.5`, `2.5`, `3.5`, `py-2.5`, `mt-1.5`) บน Feature Layout
+- **เหตุผล (WHY)**: การใช้ Flex/Grid `gap-*` แทน `space-*` ป้องกันบั๊ก margin ค้างเมื่อซ่อน element หรือ wrap บรรทัดแบบ Responsive ส่วนการงดค่าทศนิยม `.5` ช่วยคุมจังหวะสายตาให้เป็นระเบียบ ขณะที่การเปิดใช้สเกลจำนวนเต็ม 4px+ (`gap-1`, `gap-3` และ responsive prefixes) ช่วยให้จัดวาง UI บนจอเล็กหรือส่วนที่แน่นได้อย่างคล่องตัว
 
 ### ตัวอย่าง (`CLI-21`)
 
 ```tsx
-// ❌ Bad: ใช้ space-y-* หรือค่าครึ่งหน่วย/เลขคี่
+// ❌ Bad: ใช้ space-y-* หรือค่าทศนิยม .5 บน Feature Layout
 <div className="space-y-3 mt-1.5">
-  <Field>...</Field>
+  <div className="flex gap-2.5 py-2.5">...</div>
 </div>
 
-// ✅ Good: ใช้ flex/grid + สเกล 8px และ override shadcn default ที่ Feature โดยไม่แก้ shared/shadcn
-<div className="flex flex-col gap-4 mt-2">
-  <Field className="gap-2">...</Field>
-  <FieldGroup className="gap-6">...</FieldGroup>
+// ✅ Good: ใช้ flex/grid + integer scale (4px/8px) แบบ Responsive และ override .5 ของ shadcn เมื่อต้องการ
+<div className="flex flex-col gap-2 md:gap-4 mt-2">
+  <Alert className="gap-2 has-[>svg]:gap-x-4">...</Alert>
+  <div className="flex items-center gap-1 px-2 py-1 md:gap-2 md:py-2">...</div>
 </div>
 ```

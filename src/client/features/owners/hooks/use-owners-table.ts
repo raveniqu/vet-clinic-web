@@ -55,7 +55,7 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		enableSorting: false,
 		enableHiding: false,
 		meta: {
-			headClassName: "min-w-52",
+			headClassName: "min-w-44",
 		},
 	}),
 	ownerColumnHelper.display({
@@ -63,7 +63,7 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		header: OWNER_COLUMN_LABEL_MAP.contact,
 		enableSorting: false,
 		meta: {
-			headClassName: "min-w-44",
+			headClassName: "min-w-36",
 		},
 	}),
 	ownerColumnHelper.display({
@@ -77,6 +77,7 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		enableSorting: true,
 		sortDescFirst: true,
 		meta: {
+			headClassName: "min-w-28 whitespace-nowrap",
 			sortLabels: {
 				desc: "ล่าสุดก่อน — คลิกเพื่อเรียงเก่าสุดก่อน",
 				asc: "เก่าสุดก่อน — คลิกเพื่อเรียงล่าสุดก่อน",
@@ -89,7 +90,7 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		header: OWNER_COLUMN_LABEL_MAP.taxId,
 		enableSorting: false,
 		meta: {
-			headClassName: "min-w-44",
+			headClassName: "min-w-40",
 		},
 	}),
 	ownerColumnHelper.display({
@@ -97,7 +98,7 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		header: OWNER_COLUMN_LABEL_MAP.additionalContacts,
 		enableSorting: false,
 		meta: {
-			headClassName: "min-w-48",
+			headClassName: "min-w-40",
 		},
 	}),
 	ownerColumnHelper.display({
@@ -105,7 +106,7 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		header: OWNER_COLUMN_LABEL_MAP.address,
 		enableSorting: false,
 		meta: {
-			headClassName: "min-w-44",
+			headClassName: "min-w-40",
 		},
 	}),
 	ownerColumnHelper.accessor("acquisitionChannel", {
@@ -113,7 +114,7 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		header: OWNER_COLUMN_LABEL_MAP.acquisitionChannel,
 		enableSorting: false,
 		meta: {
-			headClassName: "min-w-40",
+			headClassName: "min-w-36",
 		},
 	}),
 	ownerColumnHelper.display({
@@ -121,7 +122,7 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		header: OWNER_COLUMN_LABEL_MAP.pdpaConsent,
 		enableSorting: false,
 		meta: {
-			headClassName: "min-w-36",
+			headClassName: "min-w-32",
 		},
 	}),
 	ownerColumnHelper.display({
@@ -131,10 +132,8 @@ const ownerTableColumns = ownerColumnHelper.columns([
 		enableHiding: false,
 		meta: {
 			headerSrOnly: true,
-			headClassName:
-				"sticky right-0 z-10 w-0 p-0 pointer-coarse:w-auto pointer-coarse:px-3",
-			cellClassName:
-				"sticky right-0 z-10 w-0 p-0 text-right align-middle pointer-coarse:w-auto pointer-coarse:px-3",
+			headClassName: "w-14 text-right",
+			cellClassName: "text-right align-middle",
 		},
 	}),
 ]);
