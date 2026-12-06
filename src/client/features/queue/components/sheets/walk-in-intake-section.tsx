@@ -17,15 +17,14 @@ import {
 	AppFieldSet,
 	AppFieldTitle,
 } from "#/client/shared/components/app-field";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
 import {
 	Alert,
-	AlertAction,
 	AlertDescription,
-	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -44,7 +43,6 @@ import {
 	SelectItem,
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
-import { Switch } from "#/client/shared/shadcn/components/ui/switch";
 import { Textarea } from "#/client/shared/shadcn/components/ui/textarea";
 
 export function WalkInIntakeSection() {
@@ -53,8 +51,6 @@ export function WalkInIntakeSection() {
 		lockBannerMessage,
 		nextQueueNumber,
 		priorityLevel,
-		isEmergencySelected,
-		callImmediately,
 		priorityImpactDescription,
 		visitReason,
 		visitReasonError,
@@ -65,7 +61,6 @@ export function WalkInIntakeSection() {
 		vetOptions,
 		notes,
 		handlePriorityChange,
-		handleCallImmediatelyChange,
 		toggleVisitReasonPreset,
 		handleVisitReasonChange,
 		handleVetChange,
@@ -124,6 +119,7 @@ export function WalkInIntakeSection() {
 										id: "walkin-priority-normal",
 										value: "NORMAL",
 										label: "ปกติ",
+										tone: "default",
 										icon: Footprints,
 										activeIconClass: "bg-primary text-primary-foreground",
 									},
@@ -131,6 +127,7 @@ export function WalkInIntakeSection() {
 										id: "walkin-priority-urgent",
 										value: "URGENT",
 										label: "เร่งด่วน",
+										tone: "warning",
 										icon: AlertTriangle,
 										activeIconClass: "bg-warning text-warning-foreground",
 									},
@@ -138,6 +135,7 @@ export function WalkInIntakeSection() {
 										id: "walkin-priority-emergency",
 										value: "EMERGENCY",
 										label: "ฉุกเฉิน",
+										tone: "destructive",
 										icon: Siren,
 										activeIconClass:
 											"bg-destructive text-destructive-foreground",
@@ -151,6 +149,7 @@ export function WalkInIntakeSection() {
 									<AppFieldLabel
 										key={option.value}
 										htmlFor={option.id}
+										tone={option.tone}
 										className={cn(
 											"min-h-16 justify-center",
 											isCard2Unlocked ? "cursor-pointer" : "cursor-not-allowed",
@@ -193,31 +192,7 @@ export function WalkInIntakeSection() {
 						</AppFieldDescription>
 					</FieldSet>
 
-					{isEmergencySelected ? (
-						<Alert
-							variant="destructive"
-							className="gap-2 rounded-2xl has-[>svg]:gap-x-4"
-						>
-							<Siren aria-hidden="true" />
-							<AlertTitle className="text-sm font-semibold">
-								เรียกคิวเข้าห้องตรวจทันทีหลังออกบัตร (CALLED)
-							</AlertTitle>
-							<AlertDescription className="text-sm leading-relaxed">
-								เปิดใช้เมื่อพร้อมรับตัวสัตว์ป่วยเข้าห้องตรวจทันทีโดยไม่ต้องพักรอในคอลัมน์รอเรียก
-							</AlertDescription>
-							<AlertAction>
-								<Switch
-									id="walkin-call-immediately"
-									checked={callImmediately}
-									disabled={!isCard2Unlocked}
-									onCheckedChange={handleCallImmediatelyChange}
-									aria-label="เรียกคิวเข้าห้องตรวจทันทีหลังออกบัตร"
-								/>
-							</AlertAction>
-						</Alert>
-					) : null}
-
-					<Field data-invalid={Boolean(visitReasonError)} className="gap-2">
+					<Field data-invalid={Boolean(visitReasonError)} className="gap-4">
 						<AppFieldLabel htmlFor="walkin-visit-reason" className="text-sm">
 							<span>อาการเบื้องต้น / บริการที่ต้องการ</span>
 							<span className="font-bold text-destructive">*</span>
@@ -230,10 +205,13 @@ export function WalkInIntakeSection() {
 										key={preset}
 										type="button"
 										size="sm"
-										variant={isSelected ? "default" : "outline"}
+										variant={isSelected ? "default" : "ghost"}
 										aria-pressed={isSelected}
 										disabled={!isCard2Unlocked}
-										className="rounded-full"
+										className={cn(
+											"rounded-full",
+											!isSelected && BUTTON_TRANSLUCENT_CLASSNAME,
+										)}
 										onClick={() => toggleVisitReasonPreset(preset)}
 									>
 										{isSelected ? (

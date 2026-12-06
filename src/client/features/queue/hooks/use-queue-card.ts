@@ -112,7 +112,7 @@ export function useQueueCard() {
 	]);
 
 	const isLongWait = useMemo(() => {
-		if (entry.queueStatus !== "WAITING" && entry.queueStatus !== "CALLED") {
+		if (entry.queueStatus !== "WAITING") {
 			return false;
 		}
 		const elapsedMinutes = getElapsedMinutes(entry.arrivedAt, simulatedNowIso);

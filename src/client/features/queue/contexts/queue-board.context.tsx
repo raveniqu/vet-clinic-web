@@ -148,7 +148,6 @@ function mapQueueStatusToBookingStatus(
 ): TodayAppointmentItem["bookingStatus"] | null {
 	switch (queueStatus) {
 		case "WAITING":
-		case "CALLED":
 		case "ON_HOLD":
 		case "SKIPPED":
 			return "CHECKED_IN";
@@ -379,13 +378,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 					...item,
 					veterinarianId: nextVetId,
 					queueStatus: targetStatus,
-					calledAt:
-						targetStatus === "CALLED"
-							? actionTime
-							: targetStatus === "WAITING"
-								? null
-								: (item.calledAt ??
-									(targetStatus === "IN_SERVICE" ? actionTime : null)),
 					serviceStartedAt: nextServiceStartedAt,
 					completedAt:
 						targetStatus === "COMPLETED"
@@ -665,7 +657,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				visitReason: appointment.appointmentReason,
 				queueStatus: "WAITING",
 				arrivedAt: arrivalTime,
-				calledAt: null,
 				serviceStartedAt: null,
 				completedAt: null,
 				notes: appointment.internalNotes,
@@ -780,8 +771,6 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				nextPets = [targetPet, ...snapshot.pets];
 			}
 
-			const shouldCallImmediately =
-				input.priorityLevel === "EMERGENCY" && input.callImmediately;
 			const registrationCompleteness =
 				targetOwner.registrationCompleteness === "EMERGENCY_MINIMAL" ||
 				targetPet.registrationCompleteness === "EMERGENCY_MINIMAL"
@@ -814,9 +803,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 				veterinarianId: input.veterinarianId,
 				priorityLevel: input.priorityLevel,
 				visitReason: input.visitReason.trim(),
-				queueStatus: shouldCallImmediately ? "CALLED" : "WAITING",
+				queueStatus: "WAITING",
 				arrivedAt: arrivalTime,
-				calledAt: shouldCallImmediately ? arrivalTime : null,
 				serviceStartedAt: null,
 				completedAt: null,
 				notes: input.notes.trim() || null,
@@ -840,12 +828,12 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			});
 
 			showUndoToast(
-				shouldCallImmediately
-					? `ออกคิวฉุกเฉิน ${queueNumber} และเรียกคิวทันที`
+				input.priorityLevel === "EMERGENCY"
+					? `ออกคิวฉุกเฉิน ${queueNumber} สำเร็จ`
 					: `ออกบัตรคิว Walk-in ${queueNumber} สำเร็จ`,
 				`${newEntry.petName} · ${newEntry.ownerName}`,
 				snapshot,
-				shouldCallImmediately ? "warning" : "success",
+				input.priorityLevel === "EMERGENCY" ? "warning" : "success",
 			);
 
 			return newEntry;

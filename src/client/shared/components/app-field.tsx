@@ -41,13 +41,28 @@ export function AppFieldLegend({
 	);
 }
 
+type AppFieldLabelTone = "default" | "warning" | "destructive";
+
+const APP_FIELD_LABEL_TONE_CLASSES: Record<AppFieldLabelTone, string> = {
+	default: "",
+	warning:
+		"[--primary:var(--warning)] [--primary-foreground:var(--warning-foreground)]",
+	destructive:
+		"[--primary:var(--destructive)] [--primary-foreground:var(--destructive-foreground)]",
+};
+
 export function AppFieldLabel({
 	className,
+	tone = "default",
 	...props
-}: ComponentProps<typeof FieldLabel>) {
+}: ComponentProps<typeof FieldLabel> & { tone?: AppFieldLabelTone }) {
 	return (
 		<FieldLabel
-			className={cn("text-sm text-muted-foreground", className)}
+			className={cn(
+				"text-sm text-muted-foreground",
+				APP_FIELD_LABEL_TONE_CLASSES[tone],
+				className,
+			)}
 			{...props}
 		/>
 	);

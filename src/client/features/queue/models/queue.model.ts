@@ -21,7 +21,6 @@ export type QueuePriorityLevel = "NORMAL" | "URGENT" | "EMERGENCY";
 
 export type QueueStatus =
 	| "WAITING"
-	| "CALLED"
 	| "IN_SERVICE"
 	| "ON_HOLD"
 	| "COMPLETED"
@@ -141,7 +140,6 @@ export type PetSpeciesGroup =
 
 export type QueueLaneId =
 	| "WAITING"
-	| "CALLED"
 	| "IN_SERVICE"
 	| "HOLD_OR_SKIPPED"
 	| "COMPLETED";
@@ -218,7 +216,6 @@ export interface QueueEntryItem {
 	visitReason: string;
 	queueStatus: QueueStatus;
 	arrivedAt: string;
-	calledAt: string | null;
 	serviceStartedAt: string | null;
 	completedAt: string | null;
 	notes: string | null;
@@ -272,7 +269,6 @@ export type WalkInFormInput =
 			kind: "EXISTING_PET";
 			petId: number;
 			priorityLevel: QueuePriorityLevel;
-			callImmediately: boolean;
 			visitReason: string;
 			veterinarianId: number | null;
 			notes: string;
@@ -282,7 +278,6 @@ export type WalkInFormInput =
 			ownerId: number;
 			pet: NewQueuePetDraft;
 			priorityLevel: QueuePriorityLevel;
-			callImmediately: boolean;
 			visitReason: string;
 			veterinarianId: number | null;
 			notes: string;
@@ -292,7 +287,6 @@ export type WalkInFormInput =
 			owner: NewQueueOwnerDraft;
 			pet: NewQueuePetDraft;
 			priorityLevel: QueuePriorityLevel;
-			callImmediately: boolean;
 			visitReason: string;
 			veterinarianId: number | null;
 			notes: string;
@@ -311,12 +305,6 @@ export const QUEUE_LANES: readonly QueueLaneMeta[] = [
 		title: "รอเรียกคิว",
 		description: "จัดลำดับตามความเร่งด่วนและเวลาที่มาถึง",
 		statuses: ["WAITING"],
-	},
-	{
-		id: "CALLED",
-		title: "กำลังเรียกคิว",
-		description: "เรียกเจ้าของแล้ว รอพาสัตว์เข้าห้องตรวจ",
-		statuses: ["CALLED"],
 	},
 	{
 		id: "IN_SERVICE",

@@ -3,17 +3,13 @@ import { useWalkInContext } from "#/client/features/queue/contexts/walk-in.conte
 export function useWalkInFooter() {
 	const {
 		isCard2Unlocked,
-		queueValues,
 		nextQueueNumber,
 		predictedPositionText,
 		requestCloseSheet,
 		submitWalkInQueue,
 	} = useWalkInContext();
 
-	const submitButtonLabel =
-		queueValues.priorityLevel === "EMERGENCY" && queueValues.callImmediately
-			? `ออกคิว ${nextQueueNumber} และเรียกทันที`
-			: `ออกบัตรคิว ${nextQueueNumber}`;
+	const submitButtonLabel = `ออกบัตรคิว ${nextQueueNumber}`;
 
 	return {
 		isCard2Unlocked,

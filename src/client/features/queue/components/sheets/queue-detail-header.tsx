@@ -55,7 +55,7 @@ export function QueueDetailHeader() {
 						{queueStatus === "WAITING" || queueStatus === "ON_HOLD" ? (
 							<WarningBadge>{statusLabel}</WarningBadge>
 						) : null}
-						{queueStatus === "CALLED" || queueStatus === "IN_SERVICE" ? (
+						{queueStatus === "IN_SERVICE" ? (
 							<InfoBadge>{statusLabel}</InfoBadge>
 						) : null}
 						{queueStatus === "COMPLETED" ? (

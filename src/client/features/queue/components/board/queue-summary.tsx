@@ -69,7 +69,7 @@ export function QueueSummary() {
 		emergencyActiveCount,
 		urgentActiveCount,
 		waitingCount,
-		activeCareCount,
+		inServiceCount,
 		holdOrSkippedCount,
 		pendingAppointmentsCount,
 		laneTiles,
@@ -79,7 +79,7 @@ export function QueueSummary() {
 
 	const proportionSegments = [
 		{ key: "waiting", count: waitingCount, barClassName: "bg-warning" },
-		{ key: "active-care", count: activeCareCount, barClassName: "bg-info" },
+		{ key: "in-service", count: inServiceCount, barClassName: "bg-info" },
 		{
 			key: "hold-or-skipped",
 			count: holdOrSkippedCount,

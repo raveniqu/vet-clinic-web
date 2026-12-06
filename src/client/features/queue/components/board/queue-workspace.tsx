@@ -35,7 +35,7 @@ export function QueueWorkspace() {
 						</GhostBadge>
 					</AppDashboardTitle>
 					<AppDashboardDescription className="col-span-full">
-						รับลูกค้ามาโดยไม่นัด เช็คอินผู้มาตามนัด เรียกคิว และส่งต่อเข้าห้องตรวจ OPD
+						รับลูกค้ามาโดยไม่นัด เช็คอินผู้มาตามนัด และส่งต่อเข้าห้องตรวจ OPD
 					</AppDashboardDescription>
 					<AppDashboardActions>
 						<QueueAppointmentsTrigger />

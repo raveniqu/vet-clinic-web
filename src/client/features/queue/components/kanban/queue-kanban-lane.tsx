@@ -3,7 +3,6 @@ import {
 	ArrowDownToLine,
 	CheckCircle2,
 	Clock,
-	Megaphone,
 	PauseCircle,
 	Stethoscope,
 } from "lucide-react";
@@ -39,13 +38,6 @@ function renderLaneBadge(laneId: QueueLaneId, count: number) {
 					<Clock aria-hidden="true" />
 					<span>{count}</span>
 				</WarningBadge>
-			);
-		case "CALLED":
-			return (
-				<InfoBadge className="tabular-nums">
-					<Megaphone aria-hidden="true" />
-					<span>{count}</span>
-				</InfoBadge>
 			);
 		case "IN_SERVICE":
 			return (

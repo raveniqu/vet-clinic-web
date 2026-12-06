@@ -51,22 +51,6 @@ export function QueueLaneEmpty() {
 		);
 	}
 
-	if (laneId === "CALLED") {
-		return (
-			<Empty className="p-6">
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						<Clock aria-hidden="true" />
-					</EmptyMedia>
-					<EmptyTitle className="text-sm">ไม่มีคิวที่กำลังเรียก</EmptyTitle>
-					<EmptyDescription className="text-sm leading-relaxed">
-						กด "เรียกคิว" หรือลากการ์ดจากคอลัมน์รอเรียกมาที่นี่เมื่อพร้อมตรวจ
-					</EmptyDescription>
-				</EmptyHeader>
-			</Empty>
-		);
-	}
-
 	if (laneId === "IN_SERVICE") {
 		return (
 			<Empty className="p-6">
@@ -76,7 +60,7 @@ export function QueueLaneEmpty() {
 					</EmptyMedia>
 					<EmptyTitle className="text-sm">ยังไม่มีเคสในห้องตรวจ</EmptyTitle>
 					<EmptyDescription className="text-sm leading-relaxed">
-						ส่งคิวที่กำลังเรียกเข้าสู่ห้องตรวจเพื่อเริ่มบันทึกการรักษา
+						ส่งคิวจากคอลัมน์รอเรียกคิวเข้าสู่ห้องตรวจเพื่อเริ่มบันทึกการรักษา
 					</EmptyDescription>
 				</EmptyHeader>
 			</Empty>
