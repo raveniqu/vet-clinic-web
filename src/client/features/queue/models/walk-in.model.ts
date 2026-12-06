@@ -70,7 +70,6 @@ export type WalkInRegistrationErrors = Partial<
 
 export interface WalkInQueueValues {
 	priorityLevel: QueuePriorityLevel;
-	callImmediately: boolean;
 	visitReason: string;
 	veterinarianId: string;
 	notes: string;
@@ -225,7 +224,6 @@ export const INITIAL_WALK_IN_REGISTRATION_VALUES: WalkInRegistrationValues = {
 
 export const INITIAL_WALK_IN_QUEUE_VALUES: WalkInQueueValues = {
 	priorityLevel: "NORMAL",
-	callImmediately: false,
 	visitReason: "",
 	veterinarianId: "UNASSIGNED",
 	notes: "",

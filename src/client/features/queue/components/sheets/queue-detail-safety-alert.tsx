@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { useQueueDetailSafetyAlert } from "#/client/features/queue/hooks/use-queue-detail-clinical";
 import {
@@ -25,47 +26,51 @@ export function QueueDetailSafetyAlert() {
 	return (
 		<Alert
 			variant={tone === "destructive" ? "destructive" : "default"}
-			className="gap-2 rounded-3xl shadow-sm has-[>svg]:gap-x-4"
+			className={cn(
+				"rounded-xl border-0 shadow-sm ring has-[>svg]:gap-x-4",
+				tone === "destructive"
+					? "bg-destructive/10 ring-destructive/30"
+					: "bg-warning/10 ring-warning/30",
+			)}
 		>
 			{tone === "destructive" ? (
-				<ShieldAlert aria-hidden="true" />
+				<AlertTriangle className="stroke-destructive" aria-hidden="true" />
 			) : (
-				<AlertTriangle className="text-warning" aria-hidden="true" />
+				<ShieldAlert className="stroke-warning" aria-hidden="true" />
 			)}
-			<AlertTitle className="text-sm font-semibold">
+			<AlertTitle
+				className={cn(
+					"text-base font-semibold",
+					tone === "destructive" ? "text-destructive" : "text-warning",
+				)}
+			>
 				ข้อควรระวังและข้อมูลสำคัญทางคลินิก
 			</AlertTitle>
-			<AlertDescription className="mt-2 flex flex-col gap-2 text-sm leading-relaxed">
+			<AlertDescription className="mt-2 flex flex-col gap-2 text-sm leading-relaxed text-warning">
 				{temperamentCautionLabel ? (
 					<p className="mb-0!">
-						<span className="font-medium text-foreground">
-							นิสัยและการจับบังคับ:{" "}
-						</span>
+						<span className="font-medium">นิสัยและการจับบังคับ: </span>
 						<span>{temperamentCautionLabel}</span>
 					</p>
 				) : null}
 
 				{criticalAlerts.length > 0 ? (
 					<p className="mb-0!">
-						<span className="font-medium text-foreground">
-							คำเตือนเฉพาะทาง:{" "}
-						</span>
+						<span className="font-medium">คำเตือนเฉพาะทาง: </span>
 						<span>{criticalAlerts.join(" · ")}</span>
 					</p>
 				) : null}
 
 				{allergies.length > 0 ? (
 					<p className="mb-0!">
-						<span className="font-medium text-foreground">
-							ประวัติแพ้ยา / อาหาร:{" "}
-						</span>
+						<span className="font-medium">ประวัติแพ้ยา / อาหาร: </span>
 						<span>{allergies.join(", ")}</span>
 					</p>
 				) : null}
 
 				{chronicConditions.length > 0 ? (
 					<p className="mb-0!">
-						<span className="font-medium text-foreground">โรคประจำตัว: </span>
+						<span className="font-medium">โรคประจำตัว: </span>
 						<span>{chronicConditions.join(", ")}</span>
 					</p>
 				) : null}

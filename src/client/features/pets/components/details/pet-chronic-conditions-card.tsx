@@ -34,6 +34,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Collapsible,
@@ -69,8 +70,8 @@ export function PetChronicConditionsCard() {
 	} = usePetAllergyRecordsContext();
 
 	return (
-		<AppCard>
-			<AppCardHeader>
+		<AppCard className="h-full">
+			<AppCardHeader className="flex items-center">
 				<AppCardTitle>
 					<HeartPulse className="size-4 text-primary" aria-hidden="true" />
 					<span>โรคประจำตัวและโรคเรื้อรัง</span>
@@ -117,8 +118,9 @@ export function PetChronicConditionsCard() {
 						<EmptyContent>
 							<Button
 								type="button"
-								variant="outline"
-								className="min-h-11"
+								variant="ghost"
+								size="sm"
+								className={BUTTON_TRANSLUCENT_CLASSNAME}
 								onClick={onOpenMedicalRecord}
 							>
 								<Stethoscope data-icon="inline-start" aria-hidden="true" />

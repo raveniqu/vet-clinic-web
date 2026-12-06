@@ -10,7 +10,10 @@ import {
 	formatThaiWeekRangeHeading,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
 
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
+
 export function useCalendarToolbar() {
+	const isMobile = useIsMobile();
 	const {
 		todayIso,
 		selectedDate,
@@ -72,6 +75,7 @@ export function useCalendarToolbar() {
 	}, [appointments, selectedDate, todayIso]);
 
 	return {
+		isMobile,
 		calendarMode,
 		handleModeChange,
 		periodHeading,

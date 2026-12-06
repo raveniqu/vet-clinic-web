@@ -1,61 +1,144 @@
 import { useCallback, useMemo } from "react";
 import { useQueueBoardContext } from "#/client/features/queue/contexts/queue-board.context";
+import { computeQueueSummaryMetrics } from "#/client/features/queue/models/queue.helpers";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
+export type QueueSummaryTileTone = "warning" | "info" | "neutral";
+
+export interface QueueSummaryTile {
+	id: "WAITING" | "IN_SERVICE" | "HOLD_OR_SKIPPED";
+	label: string;
+	count: number;
+	sublabel: string;
+	tone: QueueSummaryTileTone;
+	isActive: boolean;
+	ariaPressed: boolean | undefined;
+	ariaLabel: string;
+	onSelect: () => void;
+}
+
+/**
+ * Provides container-responsive pulse metrics and dual-mode lane navigation:
+ * switches active mobile tabs on mobile viewports and scrolls the Kanban board
+ * horizontally to the target lane on tablet/desktop viewports.
+ */
 export function useQueueSummary() {
-	const { queueEntries, todayAppointments, setIsAppointmentsSheetOpen } =
-		useQueueBoardContext();
+	const isMobile = useIsMobile();
+	const {
+		queueEntries,
+		todayAppointments,
+		mobileActiveLane,
+		setMobileActiveLane,
+		scrollToKanbanLane,
+		setIsAppointmentsSheetOpen,
+	} = useQueueBoardContext();
 
-	const metrics = useMemo(() => {
-		let waitingCount = 0;
-		let priorityWaitingCount = 0;
-		let activeCareCount = 0;
-		let calledCount = 0;
-		let inServiceCount = 0;
-		let holdOrSkippedCount = 0;
+	const metrics = useMemo(
+		() => computeQueueSummaryMetrics(queueEntries, todayAppointments),
+		[queueEntries, todayAppointments],
+	);
 
-		for (const entry of queueEntries) {
-			if (entry.queueStatus === "WAITING") {
-				waitingCount += 1;
-				if (entry.priorityLevel !== "NORMAL") {
-					priorityWaitingCount += 1;
-				}
-			} else if (entry.queueStatus === "CALLED") {
-				calledCount += 1;
-				activeCareCount += 1;
-			} else if (entry.queueStatus === "IN_SERVICE") {
-				inServiceCount += 1;
-				activeCareCount += 1;
-			} else if (
-				entry.queueStatus === "ON_HOLD" ||
-				entry.queueStatus === "SKIPPED"
-			) {
-				holdOrSkippedCount += 1;
-			}
+	const selectWaitingLane = useCallback(() => {
+		if (isMobile) {
+			setMobileActiveLane("WAITING");
+			return;
 		}
+		scrollToKanbanLane("WAITING");
+	}, [isMobile, scrollToKanbanLane, setMobileActiveLane]);
 
-		const pendingAppointmentsCount = todayAppointments.filter(
-			(item) =>
-				item.bookingStatus === "PENDING_CONFIRMATION" ||
-				item.bookingStatus === "CONFIRMED",
-		).length;
+	const selectInServiceLane = useCallback(() => {
+		if (isMobile) {
+			setMobileActiveLane("IN_SERVICE");
+			return;
+		}
+		scrollToKanbanLane("IN_SERVICE");
+	}, [isMobile, scrollToKanbanLane, setMobileActiveLane]);
 
-		return {
-			waitingCount,
-			priorityWaitingCount,
-			activeCareCount,
-			calledCount,
-			inServiceCount,
-			holdOrSkippedCount,
-			pendingAppointmentsCount,
-		};
-	}, [queueEntries, todayAppointments]);
+	const selectHoldLane = useCallback(() => {
+		if (isMobile) {
+			setMobileActiveLane("HOLD_OR_SKIPPED");
+			return;
+		}
+		scrollToKanbanLane("HOLD_OR_SKIPPED");
+	}, [isMobile, scrollToKanbanLane, setMobileActiveLane]);
 
 	const openAppointmentsDrawer = useCallback(() => {
 		setIsAppointmentsSheetOpen(true);
 	}, [setIsAppointmentsSheetOpen]);
 
+	const laneTiles = useMemo<readonly QueueSummaryTile[]>(() => {
+		const isWaitingActive = isMobile && mobileActiveLane === "WAITING";
+		const isInServiceActive = isMobile && mobileActiveLane === "IN_SERVICE";
+		const isHoldActive = isMobile && mobileActiveLane === "HOLD_OR_SKIPPED";
+
+		const actionVerb = isMobile ? "ดูแท็บ" : "เลื่อนไปคอลัมน์";
+
+		return [
+			{
+				id: "WAITING",
+				label: "รอเรียกคิว",
+				count: metrics.waitingCount,
+				sublabel:
+					metrics.priorityWaitingCount > 0
+						? `ด่วน/ฉุกเฉิน ${metrics.priorityWaitingCount}`
+						: "คิวปกติทั้งหมด",
+				tone: "warning",
+				isActive: isWaitingActive,
+				ariaPressed: isMobile ? isWaitingActive : undefined,
+				ariaLabel: `รอเรียกคิว ${metrics.waitingCount} คิว แตะเพื่อ${actionVerb}รอเรียกคิว`,
+				onSelect: selectWaitingLane,
+			},
+			{
+				id: "IN_SERVICE",
+				label: "กำลังตรวจ",
+				count: metrics.inServiceCount,
+				sublabel: "ในห้องตรวจ OPD",
+				tone: "info",
+				isActive: isInServiceActive,
+				ariaPressed: isMobile ? isInServiceActive : undefined,
+				ariaLabel: `กำลังตรวจ ${metrics.inServiceCount} คิว แตะเพื่อ${actionVerb}กำลังตรวจ`,
+				onSelect: selectInServiceLane,
+			},
+			{
+				id: "HOLD_OR_SKIPPED",
+				label: "พัก/ข้าม",
+				count: metrics.holdOrSkippedCount,
+				sublabel: "รอผล/ข้ามคิว",
+				tone: "neutral",
+				isActive: isHoldActive,
+				ariaPressed: isMobile ? isHoldActive : undefined,
+				ariaLabel: `พักหรือข้ามคิว ${metrics.holdOrSkippedCount} คิว แตะเพื่อ${actionVerb}พักหรือข้ามคิว`,
+				onSelect: selectHoldLane,
+			},
+		];
+	}, [
+		isMobile,
+		metrics.waitingCount,
+		metrics.priorityWaitingCount,
+		metrics.inServiceCount,
+		metrics.holdOrSkippedCount,
+		mobileActiveLane,
+		selectWaitingLane,
+		selectInServiceLane,
+		selectHoldLane,
+	]);
+
+	const appointmentsAriaLabel =
+		metrics.pendingAppointmentsCount > 0
+			? `นัดหมายวันนี้รอเช็คอิน ${metrics.pendingAppointmentsCount} รายการ แตะเพื่อดูและเช็คอิน`
+			: "นัดหมายวันนี้เช็คอินครบแล้ว แตะเพื่อดูรายการทั้งหมด";
+
 	return {
-		...metrics,
+		isMobile,
+		activeTotalCount: metrics.activeTotalCount,
+		emergencyActiveCount: metrics.emergencyActiveCount,
+		urgentActiveCount: metrics.urgentActiveCount,
+		waitingCount: metrics.waitingCount,
+		inServiceCount: metrics.inServiceCount,
+		holdOrSkippedCount: metrics.holdOrSkippedCount,
+		pendingAppointmentsCount: metrics.pendingAppointmentsCount,
+		laneTiles,
+		appointmentsAriaLabel,
 		openAppointmentsDrawer,
 	};
 }

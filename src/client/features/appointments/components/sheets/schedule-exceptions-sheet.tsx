@@ -2,6 +2,7 @@ import {
 	AlertTriangle,
 	Calendar,
 	ClockAlert,
+	ClockPlus,
 	Plus,
 	Trash2,
 } from "lucide-react";
@@ -21,7 +22,12 @@ import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
-import { AppSheetContent } from "#/client/shared/components/app-sheet";
+import {
+	AppSheetContent,
+	AppSheetDescription,
+	AppSheetHeader,
+	AppSheetTitle,
+} from "#/client/shared/components/app-sheet";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import {
 	Alert,
@@ -46,12 +52,7 @@ import {
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
-import {
-	Sheet,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from "#/client/shared/shadcn/components/ui/sheet";
+import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Textarea } from "#/client/shared/shadcn/components/ui/textarea";
 
 export function ScheduleExceptionsSheet() {
@@ -91,23 +92,23 @@ export function ScheduleExceptionsSheet() {
 				if (!nextOpen) closeSheet();
 			}}
 		>
-			<AppSheetContent className="flex h-full w-full! flex-col gap-0 p-0 sm:max-w-xl">
-				<SheetHeader className="gap-2 px-4 pt-6 pr-12 pb-4 text-left sm:px-6 sm:pr-16">
-					<SheetTitle className="flex items-center gap-2 text-base sm:text-lg">
-						<ClockAlert className="size-5 text-primary" aria-hidden="true" />
-						<span>จัดการบล็อกเวลา / เปิดรับนัดพิเศษ</span>
-					</SheetTitle>
-					<SheetDescription className="text-sm leading-relaxed">
+			<AppSheetContent>
+				<AppSheetHeader className="bg-transparent">
+					<AppSheetTitle icon={ClockAlert}>
+						จัดการบล็อกเวลา / เปิดรับนัดพิเศษ
+					</AppSheetTitle>
+					<AppSheetDescription>
 						กำหนดข้อยกเว้นตารางเวรสัตวแพทย์รายวัน เช่น กันเวลาผ่าตัด พักเที่ยง
 						หรือเปิดรับนัดเพิ่มพิเศษนอกเวลาเวรปกติ
-					</SheetDescription>
-				</SheetHeader>
-
-				<Separator />
+					</AppSheetDescription>
+				</AppSheetHeader>
 
 				<div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-4 sm:px-6">
 					<AppFieldSet className="gap-4">
-						<AppFieldLegend>เพิ่มช่วงเวลาพิเศษใหม่</AppFieldLegend>
+						<AppFieldLegend>
+							<ClockPlus />
+							<span>เพิ่มช่วงเวลาพิเศษใหม่</span>
+						</AppFieldLegend>
 
 						<FieldGroup className="gap-4">
 							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

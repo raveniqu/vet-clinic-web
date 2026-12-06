@@ -17,7 +17,7 @@ import {
 
 export function OwnerPetsOwned() {
 	return (
-		<AppCard className="mt-4">
+		<AppCard>
 			<AppCardHeader>
 				<AppCardTitle>
 					<PawPrint className="size-4 text-primary" aria-hidden="true" />
@@ -33,8 +33,10 @@ export function OwnerPetsOwned() {
 						<EmptyMedia variant="icon">
 							<PawPrint aria-hidden="true" />
 						</EmptyMedia>
-						<EmptyTitle>รอเชื่อมต่อข้อมูลโมดูลสัตว์เลี้ยง (Pets)</EmptyTitle>
-						<EmptyDescription>
+						<EmptyTitle className="text-base">
+							รอเชื่อมต่อข้อมูลโมดูลสัตว์เลี้ยง (Pets)
+						</EmptyTitle>
+						<EmptyDescription className="text-sm leading-relaxed">
 							รายการสัตว์เลี้ยง ประวัติพันธุ์ และน้ำหนักจะแสดงที่นี่เมื่อ Pets API พร้อมใช้งาน
 						</EmptyDescription>
 					</EmptyHeader>

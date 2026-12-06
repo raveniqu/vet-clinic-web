@@ -1,6 +1,7 @@
 import {
 	CalendarPlus,
 	Check,
+	Dot,
 	Link2,
 	PhoneCall,
 	ShieldAlert,
@@ -14,15 +15,17 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
+import {
+	AppCard,
+	AppCardContent,
+	AppCardDescription,
+	AppCardHeader,
+	AppCardTitle,
+} from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "#/client/shared/shadcn/components/ui/card";
 import { Input } from "#/client/shared/shadcn/components/ui/input";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
@@ -53,20 +56,16 @@ export function RecallItemCard() {
 	if (!item) return null;
 
 	return (
-		<Card className="gap-4 py-4">
-			<CardHeader className="gap-2 px-4">
+		<AppCard>
+			<AppCardHeader>
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<div className="flex flex-wrap items-center gap-2">
 						<AppSpeciesIcon
 							code={item.speciesGroup}
 							className="size-4 shrink-0 text-primary"
 						/>
-						<CardTitle className="text-sm font-semibold">
-							{item.petName}
-						</CardTitle>
-						<Badge variant="outline" className="font-mono text-xs">
-							{item.petCode}
-						</Badge>
+						<AppCardTitle>{item.petName}</AppCardTitle>
+						<GhostBadge>{item.petCode}</GhostBadge>
 					</div>
 
 					{isFollowUp && followUp ? (
@@ -94,21 +93,22 @@ export function RecallItemCard() {
 					) : null}
 				</div>
 
-				<div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-					<span>
-						{item.ownerName} ·{" "}
-						<span className="font-mono tabular-nums">{formattedPhone}</span>
-					</span>
+				<AppCardDescription className="flex items-center gap-2">
+					<p className="flex items-center">
+						<span>{item.ownerName}</span>
+						<Dot />
+						<span className="tabular-nums">{formattedPhone}</span>
+					</p>
 					{!item.ownerAppointmentConsent ? (
 						<GhostBadge>
 							<ShieldAlert aria-hidden="true" />
 							<span>งดข้อความอัตโนมัติ (โทรเท่านั้น)</span>
 						</GhostBadge>
 					) : null}
-				</div>
-			</CardHeader>
+				</AppCardDescription>
+			</AppCardHeader>
 
-			<CardContent className="flex flex-col gap-4 px-4">
+			<AppCardContent>
 				<div className="flex flex-col gap-2 text-sm leading-relaxed">
 					<div className="flex flex-wrap items-center gap-2">
 						<Badge variant="secondary">
@@ -184,7 +184,8 @@ export function RecallItemCard() {
 							<>
 								<Button
 									type="button"
-									variant="outline"
+									variant="ghost"
+									className={BUTTON_TRANSLUCENT_CLASSNAME}
 									size="sm"
 									onClick={() => setActionMode("CONTACT_LOG")}
 								>
@@ -233,7 +234,7 @@ export function RecallItemCard() {
 						</Button>
 					) : null}
 				</div>
-			</CardContent>
-		</Card>
+			</AppCardContent>
+		</AppCard>
 	);
 }

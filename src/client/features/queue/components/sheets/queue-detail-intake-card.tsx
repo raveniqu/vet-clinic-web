@@ -36,9 +36,21 @@ export function QueueDetailIntakeCard() {
 
 	return (
 		<AppFieldSet className="gap-4">
-			<AppFieldLegend>
+			<AppFieldLegend className="w-full">
 				<Stethoscope aria-hidden="true" />
-				<span>อาการและผู้รับผิดชอบ</span>
+				<span className="mr-auto">อาการและผู้รับผิดชอบ</span>
+				{encounterMeta?.canOpenWorkspace ? (
+					<Button
+						type="button"
+						variant="link"
+						size="xs"
+						className="w-fit"
+						onClick={handleOpenEncounterMock}
+					>
+						<ClipboardPlus data-icon="inline-start" aria-hidden="true" />
+						<span>เปิดเวชระเบียน OPD</span>
+					</Button>
+				) : null}
 			</AppFieldLegend>
 
 			<div className="flex flex-col gap-2 px-2">
@@ -96,13 +108,13 @@ export function QueueDetailIntakeCard() {
 
 				{encounterMeta ? (
 					<div className="flex flex-col gap-2">
-						<span className="text-sm font-medium text-muted-foreground">
-							เวชระเบียน OPD
+						<span className="flex items-center justify-between text-sm font-medium text-muted-foreground">
+							<span>เวชระเบียน OPD</span>
 						</span>
 						{encounterMeta.hasEncounter ? (
 							<div className="flex flex-col gap-2">
 								<div className="flex flex-wrap items-center gap-2">
-									<span className="font-mono text-sm font-semibold text-foreground tabular-nums">
+									<span className="text-sm font-semibold text-foreground tabular-nums">
 										{encounterMeta.encounterNumber}
 									</span>
 									{encounterMeta.statusTone === "success" ? (
@@ -118,22 +130,6 @@ export function QueueDetailIntakeCard() {
 										<NegativeBadge>{encounterMeta.statusLabel}</NegativeBadge>
 									) : null}
 								</div>
-
-								{encounterMeta.canOpenWorkspace ? (
-									<Button
-										type="button"
-										variant="outline"
-										size="sm"
-										className="w-fit"
-										onClick={handleOpenEncounterMock}
-									>
-										<ClipboardPlus
-											data-icon="inline-start"
-											aria-hidden="true"
-										/>
-										<span>เปิดเวชระเบียน OPD</span>
-									</Button>
-								) : null}
 							</div>
 						) : (
 							<p className="text-sm leading-relaxed text-muted-foreground">

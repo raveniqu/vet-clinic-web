@@ -6,6 +6,7 @@ import {
 } from "#/client/shared/components/app-card";
 import { CalendarDayView } from "./calendar-day-view";
 import { CalendarMobileSidebarSheet } from "./calendar-mobile-sidebar-sheet";
+import { CalendarMobileView } from "./calendar-mobile-view";
 import { CalendarMonthSplitView } from "./calendar-month-split-view";
 import { CalendarSidebar } from "./calendar-sidebar";
 import { CalendarToolbar } from "./calendar-toolbar";
@@ -18,7 +19,9 @@ export function CalendarWorkspace() {
 		<>
 			<CalendarMobileSidebarSheet />
 
-			<div className="flex min-w-0 items-start gap-6">
+			<CalendarMobileView />
+
+			<div className="hidden min-w-0 items-start gap-6 @5xl/appointments:flex">
 				<CalendarSidebar />
 
 				<AppCard className="min-w-0 flex-1">

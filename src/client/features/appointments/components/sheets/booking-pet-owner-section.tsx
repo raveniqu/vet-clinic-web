@@ -22,7 +22,6 @@ import {
 	AlertDescription,
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
-import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -32,6 +31,7 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function BookingPetOwnerSection() {
 	const {
@@ -46,6 +46,8 @@ export function BookingPetOwnerSection() {
 		handleOpenNewPet,
 		handleAddPetForSelectedOwner,
 	} = useAppointmentBookingSheet();
+
+	const isMobile = useIsMobile();
 
 	return (
 		<AppFieldSet className="gap-4" data-booking-section="pet">
@@ -66,11 +68,11 @@ export function BookingPetOwnerSection() {
 							/>
 						</ItemMedia>
 						<ItemContent className="gap-2">
-							<ItemTitle className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+							<ItemTitle className="flex flex-wrap items-center gap-2 p-px text-sm font-semibold">
 								<span>{selectedPetOption.petName}</span>
-								<Badge variant="outline" className="font-mono text-xs">
+								<GhostBadge className="text-xs">
 									{selectedPetOption.petCode}
-								</Badge>
+								</GhostBadge>
 								{petCautionLabel ? (
 									<WarningBadge>{petCautionLabel}</WarningBadge>
 								) : null}
@@ -86,7 +88,7 @@ export function BookingPetOwnerSection() {
 								· อายุ {selectedPetOption.ageLabel}
 								<br />
 								เจ้าของ: {selectedPetOption.ownerName} (
-								<span className="font-mono tabular-nums">
+								<span className="tabular-nums">
 									{formatPhoneNumber(selectedPetOption.ownerPhone)}
 								</span>
 								)
@@ -169,20 +171,22 @@ export function BookingPetOwnerSection() {
 								<Button
 									type="button"
 									variant="ghost"
+									size={isMobile ? "icon" : "default"}
 									className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
 									onClick={handleOpenNewOwner}
 								>
 									<UserPlus data-icon="inline-start" aria-hidden="true" />
-									<span>เจ้าของใหม่</span>
+									<span className="sr-only md:not-sr-only">เจ้าของใหม่</span>
 								</Button>
 								<Button
 									type="button"
 									variant="ghost"
+									size={isMobile ? "icon" : "default"}
 									className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
 									onClick={handleOpenNewPet}
 								>
 									<Plus data-icon="inline-start" aria-hidden="true" />
-									<span>เพิ่มสัตว์เลี้ยง</span>
+									<span className="sr-only md:not-sr-only">เพิ่มสัตว์เลี้ยง</span>
 								</Button>
 							</>
 						}

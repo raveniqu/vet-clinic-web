@@ -3,6 +3,7 @@ import {
 	AlertTriangle,
 	CalendarCheck,
 	ClockAlert,
+	Dot,
 	PawPrint,
 	Plus,
 	Siren,
@@ -63,7 +64,10 @@ export function WalkInPetSection() {
 
 			{selectedPetSummary ? (
 				<div className="flex flex-col gap-4">
-					<Item variant="outline" className="gap-4 bg-primary/5">
+					<Item
+						variant="outline"
+						className="gap-4 border-0 bg-primary/5 ring ring-primary/30"
+					>
 						<ItemMedia variant="icon">
 							<AppSpeciesIcon
 								code={selectedPetSummary.speciesGroup}
@@ -71,10 +75,11 @@ export function WalkInPetSection() {
 							/>
 						</ItemMedia>
 						<ItemContent className="gap-2">
-							<ItemTitle className="flex-wrap">
+							<ItemTitle className="flex-wrap p-px">
 								<span className="font-bold">{selectedPetSummary.petName}</span>
-								<span className="text-sm font-normal text-muted-foreground">
-									({selectedPetSummary.speciesName} ·{" "}
+								<span className="flex items-center text-sm font-normal text-muted-foreground">
+									({selectedPetSummary.speciesName}
+									<Dot />
 									{selectedPetSummary.breedName})
 								</span>
 								<InfoBadge>{selectedPetSummary.petCode}</InfoBadge>
@@ -245,19 +250,19 @@ export function WalkInPetSection() {
 								onClick={handleOpenNewClientModal}
 							>
 								<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
-								<span>ลูกค้าใหม่</span>
+								<span className="sr-only md:not-sr-only">ลูกค้าใหม่</span>
 							</Button>
 							<Button
 								type="button"
 								variant="destructive"
 								className={cn(
-									"shrink-0 inset-shadow-destructive",
 									BUTTON_TRANSLUCENT_CLASSNAME,
+									"shrink-0 bg-destructive/10 inset-shadow-destructive dark:ring-0",
 								)}
 								onClick={handleOpenEmergencyClientModal}
 							>
 								<Siren data-icon="inline-start" aria-hidden="true" />
-								<span>ฉุกเฉิน</span>
+								<span className="sr-only md:not-sr-only">ฉุกเฉิน</span>
 							</Button>
 						</>
 					}

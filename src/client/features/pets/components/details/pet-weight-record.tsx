@@ -10,7 +10,7 @@ import { PetWeightRecordTable } from "./pet-weight-record-table";
 
 export function PetWeightRecord() {
 	return (
-		<AppCard className="col-span-5">
+		<AppCard className="col-span-full lg:col-span-5">
 			<AppCardHeader>
 				<AppCardTitle>
 					<Plus className="size-4 text-primary" aria-hidden="true" />

@@ -14,6 +14,7 @@ import {
 } from "#/client/features/queue/models/queue.helpers";
 import type { QueueStatus } from "#/client/features/queue/models/queue.model";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 const LONG_WAIT_THRESHOLD_MINUTES = 30;
 
@@ -26,6 +27,7 @@ export type QueueStatusSubBadgeKind =
 	| null;
 
 export function useQueueCard() {
+	const isMobile = useIsMobile();
 	const entry = useQueueCardContext();
 	const {
 		simulatedNowIso,
@@ -112,7 +114,7 @@ export function useQueueCard() {
 	]);
 
 	const isLongWait = useMemo(() => {
-		if (entry.queueStatus !== "WAITING" && entry.queueStatus !== "CALLED") {
+		if (entry.queueStatus !== "WAITING") {
 			return false;
 		}
 		const elapsedMinutes = getElapsedMinutes(entry.arrivedAt, simulatedNowIso);
@@ -167,6 +169,7 @@ export function useQueueCard() {
 	}, [setDragOverLaneId, setDraggedQueueId]);
 
 	return {
+		isMobile,
 		queueNumber: entry.queueNumber,
 		cardTone,
 		priorityBadgeKind,

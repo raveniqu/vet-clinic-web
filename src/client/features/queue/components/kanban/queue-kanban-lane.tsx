@@ -3,7 +3,6 @@ import {
 	ArrowDownToLine,
 	CheckCircle2,
 	Clock,
-	Megaphone,
 	PauseCircle,
 	Stethoscope,
 } from "lucide-react";
@@ -40,13 +39,6 @@ function renderLaneBadge(laneId: QueueLaneId, count: number) {
 					<span>{count}</span>
 				</WarningBadge>
 			);
-		case "CALLED":
-			return (
-				<InfoBadge className="tabular-nums">
-					<Megaphone aria-hidden="true" />
-					<span>{count}</span>
-				</InfoBadge>
-			);
 		case "IN_SERVICE":
 			return (
 				<InfoBadge className="tabular-nums">
@@ -79,6 +71,7 @@ export function QueueKanbanLane() {
 		entries,
 		visibleCount,
 		isDragOver,
+		setLaneRef,
 		handleDragOver,
 		handleDragLeave,
 		handleDrop,
@@ -86,6 +79,7 @@ export function QueueKanbanLane() {
 
 	return (
 		<AppCard
+			ref={setLaneRef}
 			className={cn(
 				"transition-colors duration-150 motion-reduce:transition-none",
 				isDragOver ? "bg-primary/10" : undefined,
@@ -93,7 +87,9 @@ export function QueueKanbanLane() {
 		>
 			<AppCardHeader className="px-4">
 				<AppCardTitle>{title}</AppCardTitle>
-				<AppCardDescription>{description}</AppCardDescription>
+				<AppCardDescription className="truncate">
+					{description}
+				</AppCardDescription>
 				<AppCardAction>{renderLaneBadge(laneId, visibleCount)}</AppCardAction>
 			</AppCardHeader>
 			<AppCardContent

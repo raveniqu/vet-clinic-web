@@ -135,7 +135,7 @@ export function OwnerStepIdentityContact() {
 								>
 									<UserRound className="size-4" aria-hidden="true" />
 								</div>
-								<FieldContent className="gap-2">
+								<FieldContent className="gap-1">
 									<AppFieldTitle>บุคคลธรรมดา</AppFieldTitle>
 									<AppFieldDescription>ลูกค้าทั่วไป</AppFieldDescription>
 								</FieldContent>
@@ -163,7 +163,7 @@ export function OwnerStepIdentityContact() {
 								>
 									<Building2 className="size-4" aria-hidden="true" />
 								</div>
-								<FieldContent className="gap-2">
+								<FieldContent className="gap-1">
 									<AppFieldTitle>นิติบุคคล / องค์กร</AppFieldTitle>
 									<AppFieldDescription>
 										บริษัท / ห้างหุ้นส่วน / มูลนิธิ
@@ -202,7 +202,14 @@ export function OwnerStepIdentityContact() {
 							items={prefixItems}
 							onValueChange={handlePrefixChange}
 						>
-							<AppSelectTrigger id="owner-prefix" className="w-full gap-2">
+							<AppSelectTrigger
+								id="owner-prefix"
+								className="w-full gap-2"
+								aria-invalid={Boolean(errors.prefix)}
+								aria-describedby={
+									errors.prefix ? "owner-prefix-error" : undefined
+								}
+							>
 								<SelectValue />
 							</AppSelectTrigger>
 							<AppSelectContent>
@@ -214,7 +221,9 @@ export function OwnerStepIdentityContact() {
 							</AppSelectContent>
 						</Select>
 						{errors.prefix ? (
-							<AppFieldError>{errors.prefix}</AppFieldError>
+							<AppFieldError id="owner-prefix-error">
+								{errors.prefix}
+							</AppFieldError>
 						) : null}
 					</Field>
 
@@ -235,10 +244,14 @@ export function OwnerStepIdentityContact() {
 							onChange={handleFirstNameChange}
 							placeholder={isJuristic ? "เช่น บริษัท สยามเพ็ท จำกัด" : "เช่น เอกนิติ"}
 							aria-invalid={Boolean(errors.firstName)}
-							className="placeholder:text-sm"
+							aria-describedby={
+								errors.firstName ? "owner-first-name-error" : undefined
+							}
 						/>
 						{errors.firstName ? (
-							<AppFieldError>{errors.firstName}</AppFieldError>
+							<AppFieldError id="owner-first-name-error">
+								{errors.firstName}
+							</AppFieldError>
 						) : null}
 					</Field>
 
@@ -257,10 +270,14 @@ export function OwnerStepIdentityContact() {
 								onChange={handleLastNameChange}
 								placeholder="เช่น เลี้ยงหมา"
 								aria-invalid={Boolean(errors.lastName)}
-								className="placeholder:text-sm"
+								aria-describedby={
+									errors.lastName ? "owner-last-name-error" : undefined
+								}
 							/>
 							{errors.lastName ? (
-								<AppFieldError>{errors.lastName}</AppFieldError>
+								<AppFieldError id="owner-last-name-error">
+									{errors.lastName}
+								</AppFieldError>
 							) : null}
 						</Field>
 					) : null}
@@ -287,10 +304,13 @@ export function OwnerStepIdentityContact() {
 								isJuristic ? "0-XXXX-XXXXX-XX-X" : "X-XXXX-XXXXX-XX-X"
 							}
 							aria-invalid={Boolean(errors.taxId)}
-							className="tracking-wide placeholder:text-sm"
+							aria-describedby={errors.taxId ? "owner-tax-id-error" : undefined}
+							className="tracking-wide sm:max-w-md"
 						/>
 						{errors.taxId ? (
-							<AppFieldError>{errors.taxId}</AppFieldError>
+							<AppFieldError id="owner-tax-id-error">
+								{errors.taxId}
+							</AppFieldError>
 						) : null}
 						{duplicateTaxIdOwner ? (
 							<Alert
@@ -323,16 +343,20 @@ export function OwnerStepIdentityContact() {
 									render={
 										<Button
 											type="button"
-											variant="ghost"
+											variant="outline"
+											aria-invalid={Boolean(errors.dateOfBirth)}
+											aria-describedby={
+												errors.dateOfBirth ? "owner-dob-error" : undefined
+											}
 											className={cn(
-												"w-full justify-start border-0 px-3 text-left font-normal",
+												"w-full justify-start gap-2 bg-input/30 px-3 text-left font-normal",
 												!values.dateOfBirth && "text-muted-foreground",
 											)}
 										/>
 									}
 								>
 									<CalendarIcon
-										className="mr-2 size-4 text-muted-foreground"
+										className="size-4 shrink-0 text-muted-foreground"
 										aria-hidden="true"
 									/>
 									{formattedDobLabel || (
@@ -354,7 +378,9 @@ export function OwnerStepIdentityContact() {
 								</AppPopoverContent>
 							</Popover>
 							{errors.dateOfBirth ? (
-								<AppFieldError>{errors.dateOfBirth}</AppFieldError>
+								<AppFieldError id="owner-dob-error">
+									{errors.dateOfBirth}
+								</AppFieldError>
 							) : null}
 						</Field>
 
@@ -368,7 +394,14 @@ export function OwnerStepIdentityContact() {
 								items={GENDER_SELECT_ITEMS}
 								onValueChange={handleGenderChange}
 							>
-								<AppSelectTrigger id="owner-gender" className="gap-2">
+								<AppSelectTrigger
+									id="owner-gender"
+									className="w-full gap-2"
+									aria-invalid={Boolean(errors.gender)}
+									aria-describedby={
+										errors.gender ? "owner-gender-error" : undefined
+									}
+								>
 									<SelectValue />
 								</AppSelectTrigger>
 								<AppSelectContent>
@@ -380,7 +413,9 @@ export function OwnerStepIdentityContact() {
 								</AppSelectContent>
 							</Select>
 							{errors.gender ? (
-								<AppFieldError>{errors.gender}</AppFieldError>
+								<AppFieldError id="owner-gender-error">
+									{errors.gender}
+								</AppFieldError>
 							) : null}
 						</Field>
 					</div>
@@ -424,10 +459,15 @@ export function OwnerStepIdentityContact() {
 								onChange={handlePhoneNumberChange}
 								placeholder="08X-XXX-XXXX"
 								aria-invalid={Boolean(errors.phoneNumber)}
-								className="tracking-wide placeholder:text-sm"
+								aria-describedby={
+									errors.phoneNumber ? "owner-phone-number-error" : undefined
+								}
+								className="tracking-wide sm:max-w-sm"
 							/>
 							{errors.phoneNumber ? (
-								<AppFieldError>{errors.phoneNumber}</AppFieldError>
+								<AppFieldError id="owner-phone-number-error">
+									{errors.phoneNumber}
+								</AppFieldError>
 							) : null}
 						</Field>
 
@@ -439,9 +479,14 @@ export function OwnerStepIdentityContact() {
 								onChange={handleLineIdChange}
 								placeholder="เช่น a.line"
 								aria-invalid={Boolean(errors.lineId)}
+								aria-describedby={
+									errors.lineId ? "owner-line-id-error" : undefined
+								}
 							/>
 							{errors.lineId ? (
-								<AppFieldError>{errors.lineId}</AppFieldError>
+								<AppFieldError id="owner-line-id-error">
+									{errors.lineId}
+								</AppFieldError>
 							) : null}
 						</Field>
 
@@ -454,9 +499,14 @@ export function OwnerStepIdentityContact() {
 								onChange={handleEmailChange}
 								placeholder="example@email.com"
 								aria-invalid={Boolean(errors.email)}
+								aria-describedby={
+									errors.email ? "owner-email-error" : undefined
+								}
 							/>
 							{errors.email ? (
-								<AppFieldError>{errors.email}</AppFieldError>
+								<AppFieldError id="owner-email-error">
+									{errors.email}
+								</AppFieldError>
 							) : null}
 						</Field>
 					</FieldGroup>

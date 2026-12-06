@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { Context, ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
 import type {
 	WizardFormApi,
@@ -39,7 +39,14 @@ export interface OwnerFormContextValue {
 	retryLoadOwner: () => void;
 }
 
-const OwnerFormContext = createContext<OwnerFormContextValue | null>(null);
+const OwnerFormContext: Context<OwnerFormContextValue | null> =
+	(import.meta.hot?.data.ownerFormContext as
+		| Context<OwnerFormContextValue | null>
+		| undefined) ?? createContext<OwnerFormContextValue | null>(null);
+
+if (import.meta.hot) {
+	import.meta.hot.data.ownerFormContext = OwnerFormContext;
+}
 
 export interface OwnerFormProviderProps {
 	children: ReactNode;

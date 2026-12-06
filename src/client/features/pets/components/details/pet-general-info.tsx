@@ -25,7 +25,10 @@ export function PetGeneralInfo() {
 	return (
 		<div className="flex flex-col gap-6 pt-4">
 			{isLost ? (
-				<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
+				<Alert
+					variant="destructive"
+					className="gap-2 border-0 bg-destructive/5 ring ring-destructive/20 has-[>svg]:gap-x-4"
+				>
 					<OctagonAlert aria-hidden="true" />
 					<AlertTitle>สัตว์เลี้ยงอยู่ในสถานะแจ้งสูญหาย</AlertTitle>
 					<AlertDescription className="leading-relaxed">
@@ -36,7 +39,10 @@ export function PetGeneralInfo() {
 			) : null}
 
 			{isDeceased ? (
-				<Alert className="gap-2 has-[>svg]:gap-x-4">
+				<Alert
+					variant="destructive"
+					className="gap-2 border-0 bg-destructive/5 ring ring-destructive/20 has-[>svg]:gap-x-4"
+				>
 					<Info aria-hidden="true" />
 					<AlertTitle>สัตว์เลี้ยงอยู่ในสถานะเสียชีวิต</AlertTitle>
 					<AlertDescription className="leading-relaxed">

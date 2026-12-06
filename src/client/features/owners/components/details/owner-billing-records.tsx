@@ -17,7 +17,7 @@ import {
 
 export function OwnerBillingRecords() {
 	return (
-		<AppCard className="mt-4">
+		<AppCard>
 			<AppCardHeader>
 				<AppCardTitle>
 					<Receipt className="size-4 text-primary" aria-hidden="true" />
@@ -33,8 +33,10 @@ export function OwnerBillingRecords() {
 						<EmptyMedia variant="icon">
 							<Receipt aria-hidden="true" />
 						</EmptyMedia>
-						<EmptyTitle>รอเชื่อมต่อข้อมูลระบบการเงิน</EmptyTitle>
-						<EmptyDescription>
+						<EmptyTitle className="text-base">
+							รอเชื่อมต่อข้อมูลระบบการเงิน
+						</EmptyTitle>
+						<EmptyDescription className="text-sm leading-relaxed">
 							ใบเสร็จรับเงินและรายการชำระค่าบริการจะแสดงที่นี่เมื่อ Billing API พร้อมใช้งาน
 						</EmptyDescription>
 					</EmptyHeader>

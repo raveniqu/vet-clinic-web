@@ -47,7 +47,7 @@ export function CalendarSidebar() {
 	return (
 		<aside
 			aria-label="แถบควบคุมปฏิทินและสัตวแพทย์"
-			className="hidden w-80 shrink-0 flex-col gap-6 lg:flex"
+			className="hidden w-80 shrink-0 flex-col gap-6 @6xl/appointments:flex"
 		>
 			<AppCard>
 				<AppCardHeader>

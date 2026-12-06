@@ -364,7 +364,6 @@ export function WalkInProvider({ children }: { children: ReactNode }) {
 		setQueueValues((prev) => ({
 			...prev,
 			priorityLevel: priority,
-			callImmediately: priority === "EMERGENCY" ? prev.callImmediately : false,
 		}));
 	}, []);
 
@@ -772,7 +771,6 @@ export function WalkInProvider({ children }: { children: ReactNode }) {
 			kind: "EXISTING_PET",
 			petId: selectedPetId,
 			priorityLevel: queueValues.priorityLevel,
-			callImmediately: queueValues.callImmediately,
 			visitReason: queueValues.visitReason,
 			veterinarianId: vetId,
 			notes: queueValues.notes,
@@ -784,7 +782,6 @@ export function WalkInProvider({ children }: { children: ReactNode }) {
 	}, [
 		createWalkInQueue,
 		isCard2Unlocked,
-		queueValues.callImmediately,
 		queueValues.notes,
 		queueValues.priorityLevel,
 		queueValues.veterinarianId,
@@ -823,10 +820,7 @@ export function WalkInProvider({ children }: { children: ReactNode }) {
 			if (!bucket) continue;
 			if (item.queueStatus === "IN_SERVICE") {
 				bucket.inService += 1;
-			} else if (
-				item.queueStatus === "WAITING" ||
-				item.queueStatus === "CALLED"
-			) {
+			} else if (item.queueStatus === "WAITING") {
 				bucket.waiting += 1;
 			}
 		}
@@ -866,12 +860,6 @@ export function WalkInProvider({ children }: { children: ReactNode }) {
 		if (!isCard2Unlocked) {
 			return `รอระบุสัตว์เลี้ยงเพื่อเตรียมออกคิว ${nextQueueNumber}`;
 		}
-		if (
-			queueValues.priorityLevel === "EMERGENCY" &&
-			queueValues.callImmediately
-		) {
-			return `ออกบัตรคิว ${nextQueueNumber} และเรียกเข้าห้องตรวจทันที`;
-		}
 		const { waitingRank, totalWaitingAfterAdd } = computeEstimatedQueuePosition(
 			queueEntries,
 			queueValues.priorityLevel,
@@ -881,7 +869,6 @@ export function WalkInProvider({ children }: { children: ReactNode }) {
 		isCard2Unlocked,
 		nextQueueNumber,
 		queueEntries,
-		queueValues.callImmediately,
 		queueValues.priorityLevel,
 	]);
 

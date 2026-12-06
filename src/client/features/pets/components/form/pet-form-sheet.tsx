@@ -1,20 +1,20 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AlertTriangle, PawPrint, RotateCcw, SquarePen } from "lucide-react";
 import { usePetFormShell } from "#/client/features/pets/hooks/use-pet-form-shell";
-import { AppSheetContent } from "#/client/shared/components/app-sheet";
+import { GhostBadge } from "#/client/shared/components/app-badge";
+import {
+	AppSheetContent,
+	AppSheetDescription,
+	AppSheetFooter,
+	AppSheetHeader,
+	AppSheetTitle,
+} from "#/client/shared/components/app-sheet";
 import {
 	Alert,
 	AlertDescription,
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
-import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Sheet,
-	SheetDescription,
-	SheetFooter,
-	SheetHeader,
-	SheetTitle,
-} from "#/client/shared/shadcn/components/ui/sheet";
+import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 import { PetFormActions } from "./pet-form-actions";
 import { PetStepCaution } from "./pet-step-caution";
@@ -44,23 +44,21 @@ export function PetFormSheet() {
 					noValidate
 					onSubmit={handleFormSubmit}
 				>
-					<SheetHeader className="gap-2 pt-6 pb-4 text-left">
+					<AppSheetHeader>
 						<div className="flex flex-wrap items-center gap-2">
-							<SheetTitle className="text-base sm:text-lg">
+							<AppSheetTitle icon={isEdit ? SquarePen : PawPrint}>
 								{isEdit ? "แก้ไขข้อมูลสัตว์เลี้ยง" : "ลงทะเบียนสัตว์เลี้ยงใหม่"}
-							</SheetTitle>
+							</AppSheetTitle>
 							{isEdit && petCode ? (
-								<Badge variant="outline" className="font-mono text-xs">
-									{petCode}
-								</Badge>
+								<GhostBadge className="text-xs">{petCode}</GhostBadge>
 							) : null}
 						</div>
-						<SheetDescription className="leading-relaxed">
+						<AppSheetDescription>
 							{isEdit
 								? "อัปเดตประวัติสัตว์เลี้ยง ลักษณะทางกายภาพ และนิสัยการจับบังคับ"
 								: "สร้างประวัติสัตว์เลี้ยง เชื่อมโยงเจ้าของหลัก และบันทึกข้อมูลเบื้องต้น"}
-						</SheetDescription>
-					</SheetHeader>
+						</AppSheetDescription>
+					</AppSheetHeader>
 
 					<div className="flex flex-col p-4">
 						<PetStepIndicator />
@@ -100,9 +98,9 @@ export function PetFormSheet() {
 					</div>
 
 					{!isLoadingPet && !isLoadPetError ? (
-						<SheetFooter>
+						<AppSheetFooter>
 							<PetFormActions />
-						</SheetFooter>
+						</AppSheetFooter>
 					) : null}
 				</form>
 			</AppSheetContent>

@@ -263,9 +263,10 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 
 ### Requirements
 
-- **SHOULD** apply tabular numerals for tables, metric dashboards, pricing columns, invoices, and live countdowns.
+- **SHOULD** apply tabular numerals (`tabular-nums`) for tables, metric dashboards, pricing columns, invoices, and live countdowns while keeping the project's primary UI font family.
+- **MUST NOT** switch UI numbers (prices, metrics, counts, dates, table figures) to `font-mono` / monospace fonts just to force tabular alignment — reserve monospace fonts strictly for code, API keys, hashes, or cases where the project's Design System explicitly specifies monospace numerals.
 - **SHOULD** apply proportional numerals inside regular prose paragraphs.
-- **MUST NOT** assume every font family ships OpenType tabular/lining figures — test rendered glyphs directly.
+- **MUST NOT** assume every font family ships OpenType tabular/lining figures — test rendered glyphs directly (and keep the primary UI font even if a font lacks tabular figures, rather than swapping to a mismatched monospace font).
 
 ### Numeric Variant Reference
 
@@ -365,4 +366,4 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 - [ ] **TYPO-09:** Text colors stay comfortable on the eyes while passing WCAG `4.5:1` contrast.
 - [ ] **TYPO-10:** Inline link underlines clear descenders cleanly and display strong focus outlines.
 - [ ] **TYPO-11:** Text emphasis is restrained to key terms using semantic markup.
-- [ ] **TYPO-12:** Tabular numerals align vertically inside tables, pricing, and live counters.
+- [ ] **TYPO-12:** Tabular numerals align vertically inside tables, pricing, and live counters using the primary UI font (never swapping to `font-mono` for general UI numbers).

@@ -57,6 +57,12 @@ export function OwnerStepPreferencesPdpa() {
 							<AppSelectTrigger
 								id="owner-acquisition-channel"
 								className="w-full gap-2"
+								aria-invalid={Boolean(errors.acquisitionChannel)}
+								aria-describedby={
+									errors.acquisitionChannel
+										? "owner-acquisition-channel-error"
+										: undefined
+								}
 							>
 								<SelectValue />
 							</AppSelectTrigger>
@@ -69,7 +75,9 @@ export function OwnerStepPreferencesPdpa() {
 							</AppSelectContent>
 						</Select>
 						{errors.acquisitionChannel ? (
-							<AppFieldError>{errors.acquisitionChannel}</AppFieldError>
+							<AppFieldError id="owner-acquisition-channel-error">
+								{errors.acquisitionChannel}
+							</AppFieldError>
 						) : null}
 					</Field>
 				</FieldContent>
@@ -81,30 +89,45 @@ export function OwnerStepPreferencesPdpa() {
 					<span>การคุ้มครองข้อมูลส่วนบุคคล</span>
 				</AppFieldLegend>
 				<FieldGroup className="gap-4">
-					<Field orientation="horizontal" className="items-start gap-2">
+					<Field
+						orientation="horizontal"
+						data-invalid={Boolean(errors.privacyPolicy)}
+						className="min-h-11 items-start gap-3"
+					>
 						<Checkbox
 							id="pdpa-privacy-policy"
 							checked={values.privacyPolicy}
 							disabled
+							aria-invalid={Boolean(errors.privacyPolicy)}
+							aria-describedby={
+								errors.privacyPolicy ? "pdpa-privacy-policy-error" : undefined
+							}
 							className="mt-1"
 						/>
-						<AppFieldLabel
-							htmlFor="pdpa-privacy-policy"
-							className="flex cursor-not-allowed flex-col items-start gap-0"
-						>
-							<AppFieldTitle>
-								รับทราบนโยบายความเป็นส่วนตัวและนโยบายการรักษาพยาบาลสัตว์
-							</AppFieldTitle>
-							<AppFieldDescription>
-								จำเป็นสำหรับการเปิดประวัติเวชระเบียนสัตว์เลี้ยงตามมาตรฐานของคลินิก
-							</AppFieldDescription>
-						</AppFieldLabel>
-						{errors.privacyPolicy ? (
-							<AppFieldError>{errors.privacyPolicy}</AppFieldError>
-						) : null}
+						<div className="flex flex-col gap-1">
+							<AppFieldLabel
+								htmlFor="pdpa-privacy-policy"
+								className="flex cursor-not-allowed flex-col items-start gap-1"
+							>
+								<AppFieldTitle>
+									รับทราบนโยบายความเป็นส่วนตัวและนโยบายการรักษาพยาบาลสัตว์
+								</AppFieldTitle>
+								<AppFieldDescription>
+									จำเป็นสำหรับการเปิดประวัติเวชระเบียนสัตว์เลี้ยงตามมาตรฐานของคลินิก
+								</AppFieldDescription>
+							</AppFieldLabel>
+							{errors.privacyPolicy ? (
+								<AppFieldError id="pdpa-privacy-policy-error">
+									{errors.privacyPolicy}
+								</AppFieldError>
+							) : null}
+						</div>
 					</Field>
 
-					<Field orientation="horizontal" className="items-start gap-2">
+					<Field
+						orientation="horizontal"
+						className="min-h-11 items-start gap-3"
+					>
 						<Checkbox
 							id="pdpa-appointment"
 							checked={values.appointment}
@@ -113,9 +136,9 @@ export function OwnerStepPreferencesPdpa() {
 						/>
 						<AppFieldLabel
 							htmlFor="pdpa-appointment"
-							className="cursor-pointer"
+							className="cursor-pointer leading-relaxed"
 						>
-							<AppFieldTitle>
+							<AppFieldTitle className="leading-relaxed">
 								ยินยอมให้แจ้งเตือนนัดหมาย การฉีดวัคซีน และผลตรวจทางห้องปฏิบัติการ
 							</AppFieldTitle>
 						</AppFieldLabel>

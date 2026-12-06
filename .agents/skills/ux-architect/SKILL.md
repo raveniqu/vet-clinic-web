@@ -77,7 +77,7 @@ This skill holds **30 Cognitive UX Laws** and **100 RFC 2119 Engineering Rules**
 | **Visuals & Contrast** | [rules/visuals.md](./rules/visuals.md) | `VIS-01` – `VIS-11` | Contrast ratios, image overlays/crops, cards, action vs. chip styling, charts |
 | **Layout & Alignment** | [rules/layout-and-alignment.md](./rules/layout-and-alignment.md) | `LAY-01` – `LAY-12` | Sidebars, attribute groups, dialog ordering, section rhythm, table whitespace |
 | **Typography & Scannability** | [rules/typography.md](./rules/typography.md) | `TYPO-01` – `TYPO-12` | Line measures, line heights (incl. stacked diacritics), hierarchy, `tabular-nums` |
-| **Usability & Ergonomics** | [rules/usability.md](./rules/usability.md) | `USAB-01` – `USAB-17` | Filter visibility, `44px` hit targets, password toggles, modal discipline, Caps Lock |
+| **Usability & Ergonomics** | [rules/usability.md](./rules/usability.md) | `USAB-01` – `USAB-17` | Filter visibility, comfortable hit targets & spacing, password toggles, modal discipline, Caps Lock |
 | **Icons & Indicators** | [rules/icons.md](./rules/icons.md) | `ICON-01` – `ICON-08` | Optical centering, visual weight, fixed icon boxes, labels paired with status icons |
 | **Language & Microcopy** | [rules/language-and-perception.md](./rules/language-and-perception.md) | `LANG-01` – `LANG-06` | Clear errors/CTAs, descriptive links, new-tab cues, positive checkboxes, sorting |
 | **Misc & Edge States** | [rules/misc.md](./rules/misc.md) | `MISC-01` – `MISC-17` | OTP copy, `100–300ms` reduced-motion animation, Undo vs. confirm, empty/error states |
@@ -123,7 +123,7 @@ Select the mode matching the user's request so responses stay razor-sharp and na
 1. Perform **Project Context Discovery** (Section 5) and read targeted `./rules/` sections via [rules/index.md](./rules/index.md).
 2. Build semantic HTML structure first (`<main>`, `<form>`, `<label for>`, `<button>`, `<dialog>`, `<dl>`), never faking controls with `<div>` or `<span>`.
 3. Style with project tokens honoring responsive breakpoints (`min-w-0`, zero unintended horizontal scroll) and full state parity (*default, hover, focus-visible, active, loading, empty, error, disabled*).
-4. Verify keyboard traversal, contrast, touch target size (`>= 44px`), realistic long/empty text, and `prefers-reduced-motion`.
+4. Verify keyboard traversal, contrast, comfortable spacing and hit-target ergonomics (within project design-system sizing), realistic long/empty text, and `prefers-reduced-motion`.
 5. Summarize structural decisions cleanly with **`Law of UX` + `Rule ID`** citations where meaningful choices occurred (keep trivial tweaks concise — example citation: *"Per **Jakob's Law** and **FORM-08** / **LAY-11**, keep visible labels positioned directly above inputs so context persists while typing and eyes scan vertically without zigzagging."*).
 
 ---
@@ -133,6 +133,6 @@ Select the mode matching the user's request so responses stay razor-sharp and na
 1. **No Visual Layout Without Cognitive Framing**: Never propose UI components before identifying user goals, cognitive load, and edge states.
 2. **Preserve Decision Priority**: Never trade accessibility (`VIS-01`, semantic HTML, keyboard focus) or data safety (`MISC-11`, `FORM-06`) for decorative aesthetics.
 3. **Never Guess Rule IDs or Bulk-Load Files**: Consult [rules/index.md](./rules/index.md) and read only relevant rules cleanly; verify exact Rule IDs before citing them.
-4. **Never Invent Foreign Tokens**: Inspect existing design tokens, CSS version, and UI primitives in the codebase before outputting component styling.
+4. **Never Invent Foreign Tokens or Override Design System Sizing**: Inspect existing design tokens, CSS version, and UI primitives in the codebase before outputting component styling. Never override existing Design System component dimensions (button heights, input heights, padding, icon-button sizes) with arbitrary sizing utilities (e.g., `min-h-*`, `min-w-*`, fixed pixel floors) — always reuse the repository's existing component primitives and size variants.
 5. **Design Complete States by Default**: Account for mobile + desktop viewports, long/unpredictable strings, empty states (`MISC-15`), slow loads > 400ms (`MISC-13`), errors (`FORM-06`, `MISC-16`), and reduced motion (`MISC-04`, `MISC-17`).
 6. **Keep Rationale Natural & Focused**: Pair `Law of UX` + `Rule ID` cleanly on meaningful architectural, layout, and audit decisions without bloating trivial replies.

@@ -18,7 +18,10 @@ import {
 	AppComboboxInput,
 	AppInput,
 } from "#/client/shared/components/app-input-group";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import {
 	Alert,
@@ -224,8 +227,9 @@ export function PetPrimaryInfoField() {
 							<Button
 								type="button"
 								size={isMobile ? "icon" : "default"}
+								variant="ghost"
 								onClick={openNewOwnerModal}
-								className="shrink-0"
+								className={`shrink-0 ${BUTTON_TRANSLUCENT_CLASSNAME}`}
 							>
 								<UserRoundPlus
 									data-icon={isMobile ? undefined : "inline-start"}

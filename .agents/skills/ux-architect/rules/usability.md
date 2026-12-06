@@ -28,8 +28,8 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 
 | Stack or Context | Recommended Pattern | Example Classes, Code, or Structure |
 | :--- | :--- | :--- |
-| **Tailwind CSS** | Label and input group | `flex flex-col gap-1.5 min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` |
-| **Raw CSS** | Label layout and spacing | `display: block; margin-bottom: 0.375rem; min-height: 2.75rem;` |
+| **Tailwind CSS** | Label and input group | `flex flex-col gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` |
+| **Raw CSS** | Label layout and spacing | `display: block; margin-bottom: 0.375rem;` |
 | **HTML & A11y** | Bound `<label>` and `<input>` | `<label for="full-name">Full name</label><input id="full-name">` |
 
 **Verification:** Clicking or tapping the label text immediately places keyboard focus inside the input control.
@@ -168,25 +168,25 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 
 ---
 
-## USAB-08 — Enlarge Touch Hit Targets Comfortably
+## USAB-08 — Keep Interactive Hit Targets Comfortable and Safely Spaced
 
-**Principle:** Compact controls — such as checkboxes, switches, and icon buttons — need generous interactive hit targets so touch users tap accurately without frustration.
+**Principle:** Interactive controls — such as checkboxes, switches, and icon buttons — should be effortless to activate without misclicks while honoring the repository's established Design System dimensions.
 
 ### Requirements
 
-- **MUST** ensure clickable/tappable hit regions are generously sized, especially on touchscreen devices.
+- **MUST** respect the existing Design System's component primitives and size variants (never force arbitrary `min-h-*` / `min-w-*` or hardcoded pixel overrides onto standard buttons or inputs).
 - **MUST** ensure tapping an option's text label or surrounding row toggles its checkbox or radio button.
-- **SHOULD** enforce a minimum touch target area of roughly `44 x 44 px` on mobile controls.
 - **MUST** separate neighboring interactive targets with sufficient spacing to avoid accidental mistaps.
+- **SHOULD** provide comfortable padding or a clickable wrapper when building raw custom controls from scratch without an existing Design System primitive.
 
 ### Implementation Guidance
 
 | Stack or Context | Recommended Pattern | Example Classes, Code, or Structure |
 | :--- | :--- | :--- |
-| **Tailwind CSS** | Enforce minimum hit dimensions | `min-h-11 min-w-11 inline-flex items-center justify-center p-2` |
-| **Raw CSS** | Minimum touch dimensions | `min-height: 44px; min-width: 44px; display: inline-flex; align-items: center;` |
+| **Tailwind CSS** | Design-system primitive + safe spacing | Reuse existing `<Button>` / `<Checkbox>` size variants; group adjacent actions with `flex items-center gap-2`; wrap custom inputs in `<label class="inline-flex cursor-pointer items-center gap-2">` |
+| **Raw CSS** | Clickable label wrapper and gap | `.action-group { display: inline-flex; gap: 0.5rem; } .choice-label { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }` |
 
-**Verification:** Interactive controls tap accurately on small mobile displays without triggering adjacent targets.
+**Verification:** Interactive controls activate reliably via label/row clicks without triggering adjacent targets, while preserving the project's visual density and Design System sizing.
 
 ---
 
@@ -272,8 +272,8 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 
 | Stack or Context | Recommended Pattern | Example Classes, Code, or Structure |
 | :--- | :--- | :--- |
-| **Tailwind CSS** | Expanded invisible hit padding | `relative p-3 min-h-11 min-w-11 inline-flex items-center justify-center` |
-| **Raw CSS** | Hit area wrapper | `display: inline-flex; padding: 0.75rem; min-width: 44px; min-height: 44px;` |
+| **Tailwind CSS** | Expanded invisible hit padding (custom handle) | `relative inline-flex items-center justify-center p-2` (or use existing DS drag-handle primitive) |
+| **Raw CSS** | Hit area wrapper (custom handle) | `display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem;` |
 
 **Verification:** Users initiate drags reliably near the grip without pixel-hunting, and keyboard alternatives operate cleanly.
 
@@ -388,11 +388,11 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 
 ## Reference Usability Component Examples
 
-### Large-Target Checkbox Example for `USAB-01` and `USAB-08`
+### Clickable-Label Checkbox Example for `USAB-01` and `USAB-08`
 
 ```html
 <!-- Tailwind CSS -->
-<label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg p-3 hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
+<label class="flex cursor-pointer items-center gap-3 rounded-lg p-2.5 hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
   <input type="checkbox" name="notifications" class="size-4 rounded text-primary focus-visible:ring-ring" />
   <span class="text-sm font-medium text-foreground">Receive email newsletter updates</span>
 </label>
@@ -411,8 +411,7 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 44px;
-  padding: 0.75rem;
+  padding: 0.625rem;
   border-radius: 0.5rem;
   cursor: pointer;
 }
@@ -443,7 +442,7 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
       type="button"
       id="toggle-password"
       aria-label="Show password"
-      class="min-h-11 shrink-0 border-l border-input px-4 bg-muted hover:bg-muted/80 text-sm font-medium text-foreground"
+      class="shrink-0 border-l border-input px-3 bg-muted hover:bg-muted/80 text-sm font-medium text-foreground"
     >
       Show
     </button>
@@ -463,7 +462,7 @@ applies_to: [tailwind-css, raw-css, html, accessibility]
 - [ ] **USAB-05:** Search fields surface functional Clear buttons with focus return once populated.
 - [ ] **USAB-06:** Range slider values sit cleanly above touch tracks rather than beneath fingers.
 - [ ] **USAB-07:** Small option sets (`2–5` choices) display visibly rather than inside dropdowns.
-- [ ] **USAB-08:** Touch hit targets enforce at least `44 x 44 px` on mobile interfaces.
+- [ ] **USAB-08:** Interactive controls respect Design System sizing, bind clickable labels/rows, and keep safe spacing between neighbors.
 - [ ] **USAB-09:** Common input presets populate editable controls smoothly.
 - [ ] **USAB-10:** Semantic input `type` and `inputmode` trigger optimal mobile keypads.
 - [ ] **USAB-11:** Password reveal buttons sit as sibling controls outside the input text box.

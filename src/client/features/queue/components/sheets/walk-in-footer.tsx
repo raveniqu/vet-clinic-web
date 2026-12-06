@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { useWalkInFooter } from "#/client/features/queue/hooks/use-walk-in-footer";
+import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { SheetFooter } from "#/client/shared/shadcn/components/ui/sheet";
 
 export function WalkInFooter() {
 	const {
@@ -13,7 +13,7 @@ export function WalkInFooter() {
 	} = useWalkInFooter();
 
 	return (
-		<SheetFooter className="flex flex-col gap-2 bg-background p-4 sm:px-6">
+		<AppSheetFooter>
 			<p className="text-sm text-muted-foreground tabular-nums">
 				{predictedPositionText}
 			</p>
@@ -31,6 +31,6 @@ export function WalkInFooter() {
 					<span>{submitButtonLabel}</span>
 				</Button>
 			</div>
-		</SheetFooter>
+		</AppSheetFooter>
 	);
 }
