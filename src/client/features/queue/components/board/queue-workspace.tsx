@@ -1,5 +1,4 @@
 import { QueueAppointmentsTrigger } from "#/client/features/queue/components/board/queue-appointments-trigger";
-import { QueueMobileSummary } from "#/client/features/queue/components/board/queue-mobile-summary";
 import { QueueSummary } from "#/client/features/queue/components/board/queue-summary";
 import { QueueToolbar } from "#/client/features/queue/components/board/queue-toolbar";
 import { QueueWalkInTrigger } from "#/client/features/queue/components/board/queue-walk-in-trigger";
@@ -28,7 +27,7 @@ export function QueueWorkspace() {
 
 	return (
 		<>
-			<AppDashboardRoot>
+			<AppDashboardRoot className="max-w-full min-w-0">
 				<AppDashboardHeader>
 					<AppDashboardTitle className="flex flex-wrap items-center gap-2">
 						<span>คิวตรวจวันนี้</span>
@@ -46,7 +45,7 @@ export function QueueWorkspace() {
 				</AppDashboardHeader>
 
 				<AppDashboardContent>
-					{isMobile ? <QueueMobileSummary /> : <QueueSummary />}
+					<QueueSummary />
 				</AppDashboardContent>
 
 				<AppDashboardContent>

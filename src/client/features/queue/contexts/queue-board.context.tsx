@@ -183,6 +183,11 @@ interface QueueBoardContextValue {
 	clearAllFilters: () => void;
 	mobileActiveLane: QueueLaneId;
 	setMobileActiveLane: (laneId: QueueLaneId) => void;
+	registerKanbanLaneRef: (
+		laneId: QueueLaneId,
+		element: HTMLElement | null,
+	) => void;
+	scrollToKanbanLane: (laneId: QueueLaneId) => void;
 	isAppointmentsSheetOpen: boolean;
 	setIsAppointmentsSheetOpen: (open: boolean) => void;
 	isWalkInSheetOpen: boolean;
@@ -240,6 +245,29 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 	const [quickFilters, setQuickFilters] = useState<QueueQuickFilterKey[]>([]);
 	const [mobileActiveLane, setMobileActiveLane] =
 		useState<QueueLaneId>("WAITING");
+	const kanbanLaneRefs = useRef<
+		Partial<Record<QueueLaneId, HTMLElement | null>>
+	>({});
+
+	const registerKanbanLaneRef = useCallback(
+		(laneId: QueueLaneId, element: HTMLElement | null) => {
+			kanbanLaneRefs.current[laneId] = element;
+		},
+		[],
+	);
+
+	const scrollToKanbanLane = useCallback((laneId: QueueLaneId) => {
+		const laneElement = kanbanLaneRefs.current[laneId];
+		if (!laneElement) return;
+		const prefersReducedMotion =
+			typeof window !== "undefined" &&
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		laneElement.scrollIntoView({
+			behavior: prefersReducedMotion ? "auto" : "smooth",
+			inline: "start",
+			block: "nearest",
+		});
+	}, []);
 
 	const [isAppointmentsSheetOpen, setIsAppointmentsSheetOpen] = useState(false);
 	const [isWalkInSheetOpen, setIsWalkInSheetOpen] = useState(false);
@@ -1106,6 +1134,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			clearAllFilters,
 			mobileActiveLane,
 			setMobileActiveLane,
+			registerKanbanLaneRef,
+			scrollToKanbanLane,
 			isAppointmentsSheetOpen,
 			setIsAppointmentsSheetOpen,
 			isWalkInSheetOpen,
@@ -1152,6 +1182,8 @@ export function QueueBoardProvider({ children }: { children: ReactNode }) {
 			showCancelledInBoard,
 			clearAllFilters,
 			mobileActiveLane,
+			registerKanbanLaneRef,
+			scrollToKanbanLane,
 			isAppointmentsSheetOpen,
 			isWalkInSheetOpen,
 			detailQueueEntryId,

@@ -79,6 +79,7 @@ export function QueueKanbanLane() {
 		entries,
 		visibleCount,
 		isDragOver,
+		setLaneRef,
 		handleDragOver,
 		handleDragLeave,
 		handleDrop,
@@ -86,6 +87,7 @@ export function QueueKanbanLane() {
 
 	return (
 		<AppCard
+			ref={setLaneRef}
 			className={cn(
 				"transition-colors duration-150 motion-reduce:transition-none",
 				isDragOver ? "bg-primary/10" : undefined,

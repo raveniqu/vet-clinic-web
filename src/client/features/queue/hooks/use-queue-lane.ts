@@ -23,7 +23,15 @@ export function useQueueLane() {
 		requestStatusTransition,
 		setIsWalkInSheetOpen,
 		setIsAppointmentsSheetOpen,
+		registerKanbanLaneRef,
 	} = useQueueBoardContext();
+
+	const setLaneRef = useCallback(
+		(element: HTMLDivElement | null) => {
+			registerKanbanLaneRef(laneId, element);
+		},
+		[laneId, registerKanbanLaneRef],
+	);
 
 	const laneMeta = useMemo(
 		() => QUEUE_LANES.find((lane) => lane.id === laneId) ?? QUEUE_LANES[0],
@@ -139,6 +147,7 @@ export function useQueueLane() {
 		hasActiveFilters,
 		isDragOver,
 		canDropCurrentDrag,
+		setLaneRef,
 		handleDragOver,
 		handleDragLeave,
 		handleDrop,
