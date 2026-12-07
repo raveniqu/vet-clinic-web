@@ -72,6 +72,23 @@ export type PetSpeciesListResponse = z.infer<
 	typeof petSpeciesListResponseSchema
 >;
 
+export const petIdParamSchema = z.object({
+	petId: z.coerce.number<number | string>().int().positive(),
+});
+export type PetIdParam = z.infer<typeof petIdParamSchema>;
+
+export const speciesIdParamSchema = z.object({
+	speciesId: z.coerce.number<number | string>().int().positive(),
+});
+export type SpeciesIdParam = z.infer<typeof speciesIdParamSchema>;
+
+export const createdPetResourceSchema = z.object({
+	id: z.int().positive(),
+});
+export type CreatedPetResourceResponse = z.infer<
+	typeof createdPetResourceSchema
+>;
+
 export const createPetSpeciesInputSchema = z.object({
 	speciesCode: z.string().trim().min(1).max(PET_SPECIES_CODE_MAX_LENGTH),
 });
@@ -218,6 +235,17 @@ const petWeightValueSchema = z
 		{ message: "Weight may have at most 3 decimal places." },
 	);
 
+function trimNullableString(maxLength?: number) {
+	const base =
+		maxLength === undefined
+			? z.string().trim()
+			: z.string().trim().max(maxLength);
+	return base
+		.transform((value) => (value.length === 0 ? null : value))
+		.nullable()
+		.default(null);
+}
+
 const petCommonWriteFields = {
 	ownerId: z.int().positive(),
 	name: z.string().trim().min(1).max(PET_NAME_MAX_LENGTH),
@@ -233,7 +261,7 @@ const petCommonWriteFields = {
 		.nullable()
 		.default(null),
 	isEstimatedDateOfBirth: z.boolean().default(false),
-	color: z.string().trim().max(PET_COLOR_MAX_LENGTH).nullable().default(null),
+	color: trimNullableString(PET_COLOR_MAX_LENGTH),
 	temperament: petTemperamentSchema,
 	microchipNumber: z
 		.string()
@@ -262,8 +290,8 @@ function validateEstimatedDobConsistency(
 export const registerPetInputSchema = z
 	.object({
 		...petCommonWriteFields,
-		initialAllergyHistory: z.string().trim().nullable().default(null),
-		initialMedicalHistory: z.string().trim().nullable().default(null),
+		initialAllergyHistory: trimNullableString(),
+		initialMedicalHistory: trimNullableString(),
 		registrationWeightKg: petWeightValueSchema.nullable().default(null),
 	})
 	.superRefine(validateEstimatedDobConsistency);

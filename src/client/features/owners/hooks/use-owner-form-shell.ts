@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import { useCallback } from "react";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 
@@ -23,7 +23,7 @@ export function useOwnerFormShell() {
 	} = useOwnerFormContext();
 
 	const handleFormSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		(event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			event.stopPropagation();
 

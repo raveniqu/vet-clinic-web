@@ -34,12 +34,12 @@ export function usePetPrimaryInfo() {
 		form,
 		isOpen,
 		isEdit,
+		isOwnerLocked,
 		initialOwnerId,
 		setFieldValue,
 		selectedOwnerSummary,
 		setSelectedOwnerSummary,
 		setSelectedOwnerDetail,
-		availableOwners,
 		requestCreateOwner,
 	} = usePetFormContext();
 
@@ -47,7 +47,6 @@ export function usePetPrimaryInfo() {
 	const errors = useFormErrors(form, PET_PRIMARY_KEYS);
 	const [searchQuery, setSearchQuery] = useState("");
 	const debouncedSearchQuery = useDebouncedValue(searchQuery.trim(), 300);
-	const hasLocalOwners = availableOwners !== undefined;
 
 	const ownersQuery = useQuery({
 		...getOwnersQuery({
@@ -57,31 +56,13 @@ export function usePetPrimaryInfo() {
 				debouncedSearchQuery.length > 0 ? debouncedSearchQuery : undefined,
 			sort: "created_at:desc",
 		}),
-		enabled: isOpen && !selectedOwnerSummary && !hasLocalOwners,
+		enabled: isOpen && !selectedOwnerSummary && !isOwnerLocked,
 	});
 
-	const owners = useMemo(() => {
-		if (!hasLocalOwners) {
-			return ownersQuery.data?.data ?? [];
-		}
-		const query = debouncedSearchQuery.toLowerCase();
-		if (!query) {
-			return [...availableOwners];
-		}
-		return availableOwners.filter((owner) => {
-			const displayName = getOwnerDisplayName(owner).toLowerCase();
-			return (
-				displayName.includes(query) ||
-				owner.phoneNumber.toLowerCase().includes(query) ||
-				owner.ownerCode.toLowerCase().includes(query)
-			);
-		});
-	}, [
-		availableOwners,
-		debouncedSearchQuery,
-		hasLocalOwners,
-		ownersQuery.data?.data,
-	]);
+	const owners = useMemo(
+		() => ownersQuery.data?.data ?? [],
+		[ownersQuery.data?.data],
+	);
 
 	const selectedOwner = useMemo(
 		() => owners.find((owner) => owner.ownerId === values.ownerId) ?? null,
@@ -113,11 +94,17 @@ export function usePetPrimaryInfo() {
 	);
 
 	const handleClearOwner = useCallback(() => {
+		if (isOwnerLocked) return;
 		setSelectedOwnerSummary(null);
 		setSelectedOwnerDetail(null);
 		setFieldValue("ownerId", null);
 		setSearchQuery("");
-	}, [setFieldValue, setSelectedOwnerDetail, setSelectedOwnerSummary]);
+	}, [
+		isOwnerLocked,
+		setFieldValue,
+		setSelectedOwnerDetail,
+		setSelectedOwnerSummary,
+	]);
 
 	const openNewOwnerModal = useCallback(() => {
 		requestCreateOwner();
@@ -141,13 +128,14 @@ export function usePetPrimaryInfo() {
 
 	return {
 		isEdit,
+		isOwnerLocked,
 		hasOwnerChanged,
 		petName: values.petName,
 		petNameError: errors.petName,
 		handlePetNameChange,
 		owners,
-		isLoadingOwners: hasLocalOwners ? false : ownersQuery.isFetching,
-		isOwnersError: hasLocalOwners ? false : ownersQuery.isError,
+		isLoadingOwners: ownersQuery.isFetching,
+		isOwnersError: ownersQuery.isError,
 		setSearchQuery,
 		selectedOwner,
 		selectedOwnerSummary,

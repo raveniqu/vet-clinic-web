@@ -28,7 +28,7 @@ export interface ApiClientConfig {
 }
 
 export type ApiQueryParams = Record<string, string | number | undefined>;
-export type ApiHttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+export type ApiHttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export interface ApiGetOptions {
 	readonly query?: ApiQueryParams;
@@ -102,18 +102,30 @@ export class ApiClient {
 		body: unknown,
 		options?: ApiGetOptions,
 	): Promise<void> {
-		const response = await this.executeRequest("PUT", path, {
-			query: options?.query,
-			body,
-		});
-		if (!response.ok) {
-			throw await this.mapHttpError(path, response);
-		}
+		await this.sendNoContent("PUT", path, body, options);
+	}
+
+	async patchNoContent(
+		path: string,
+		body: unknown,
+		options?: ApiGetOptions,
+	): Promise<void> {
+		await this.sendNoContent("PATCH", path, body, options);
 	}
 
 	async deleteNoContent(path: string, options?: ApiGetOptions): Promise<void> {
-		const response = await this.executeRequest("DELETE", path, {
+		await this.sendNoContent("DELETE", path, undefined, options);
+	}
+
+	private async sendNoContent(
+		method: "PUT" | "PATCH" | "DELETE",
+		path: string,
+		body?: unknown,
+		options?: ApiGetOptions,
+	): Promise<void> {
+		const response = await this.executeRequest(method, path, {
 			query: options?.query,
+			body,
 		});
 		if (!response.ok) {
 			throw await this.mapHttpError(path, response);

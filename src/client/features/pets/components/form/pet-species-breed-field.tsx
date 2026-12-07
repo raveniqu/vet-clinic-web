@@ -6,6 +6,7 @@ import {
 	Dna,
 	Dog,
 	Info,
+	Loader2,
 	Plus,
 	Search,
 	X,
@@ -64,10 +65,16 @@ export function PetSpeciesBreedField() {
 		colorError,
 		handleColorChange,
 		speciesId,
+		dogSpeciesId,
+		catSpeciesId,
 		selectedSpecies,
 		selectedSpeciesLabel,
 		isDog,
 		isCat,
+		isLoadingSpecies,
+		isLoadingBreeds,
+		isCreatingSpecies,
+		isCreatingBreed,
 		isExoticMode,
 		isExoticPopoverOpen,
 		setIsExoticPopoverOpen,
@@ -149,7 +156,10 @@ export function PetSpeciesBreedField() {
 												</AppFieldTitle>
 											</FieldContent>
 										</div>
-										<RadioGroupItem value="1" id="species-dog" />
+										<RadioGroupItem
+											value={String(dogSpeciesId)}
+											id="species-dog"
+										/>
 									</Field>
 								</AppFieldLabel>
 
@@ -175,7 +185,10 @@ export function PetSpeciesBreedField() {
 												</AppFieldTitle>
 											</FieldContent>
 										</div>
-										<RadioGroupItem value="2" id="species-cat" />
+										<RadioGroupItem
+											value={String(catSpeciesId)}
+											id="species-cat"
+										/>
 									</Field>
 								</AppFieldLabel>
 							</RadioGroup>
@@ -246,7 +259,11 @@ export function PetSpeciesBreedField() {
 											}
 										>
 											<div className="max-h-48 overflow-y-auto">
-												{filteredExoticSpecies.length === 0 ? (
+												{isLoadingSpecies ? (
+													<div className="py-4 text-center text-sm text-muted-foreground">
+														กำลังโหลดชนิดสัตว์...
+													</div>
+												) : filteredExoticSpecies.length === 0 ? (
 													<div className="py-4 text-center text-sm text-muted-foreground">
 														ไม่พบชนิดสัตว์ที่ตรงกับ &quot;{exoticSearchQuery}&quot;
 													</div>
@@ -301,16 +318,26 @@ export function PetSpeciesBreedField() {
 													<Button
 														type="button"
 														size="sm"
-														disabled={!newSpeciesName.trim()}
-														onClick={handleCreateCustomSpecies}
+														disabled={
+															!newSpeciesName.trim() || isCreatingSpecies
+														}
+														onClick={() => void handleCreateCustomSpecies()}
 														className="px-4"
 													>
-														เพิ่ม
+														{isCreatingSpecies ? (
+															<Loader2
+																className="size-4 animate-spin"
+																aria-hidden="true"
+															/>
+														) : (
+															"เพิ่ม"
+														)}
 													</Button>
 													<Button
 														type="button"
 														variant="ghost"
 														size="sm"
+														disabled={isCreatingSpecies}
 														onClick={handleCancelNewSpeciesInline}
 														className="px-2"
 													>
@@ -411,7 +438,11 @@ export function PetSpeciesBreedField() {
 										}}
 									>
 										<div className="max-h-56 overflow-y-auto">
-											{filteredBreeds.length === 0 ? (
+											{isLoadingBreeds ? (
+												<div className="py-4 text-center text-sm text-muted-foreground">
+													กำลังโหลดรายการสายพันธุ์...
+												</div>
+											) : filteredBreeds.length === 0 ? (
 												<div className="py-4 text-center text-sm text-muted-foreground">
 													{breedSearchQuery.trim()
 														? `ไม่พบสายพันธุ์ที่ตรงกับ "${breedSearchQuery}"`
@@ -440,12 +471,20 @@ export function PetSpeciesBreedField() {
 												type="button"
 												size="sm"
 												variant="link"
+												disabled={isCreatingBreed}
 												className="w-full justify-end"
 												onClick={() =>
-													handleCreateCustomBreed(breedSearchQuery)
+													void handleCreateCustomBreed(breedSearchQuery)
 												}
 											>
-												<Plus aria-hidden="true" />
+												{isCreatingBreed ? (
+													<Loader2
+														className="size-4 animate-spin"
+														aria-hidden="true"
+													/>
+												) : (
+													<Plus aria-hidden="true" />
+												)}
 												<span className="truncate">
 													เพิ่ม &quot;{breedSearchQuery.trim()}&quot; เป็นสายพันธุ์ใหม่
 												</span>
@@ -482,18 +521,28 @@ export function PetSpeciesBreedField() {
 													<Button
 														type="button"
 														size="sm"
-														disabled={!newCustomBreedInput.trim()}
+														disabled={
+															!newCustomBreedInput.trim() || isCreatingBreed
+														}
 														onClick={() =>
-															handleCreateCustomBreed(newCustomBreedInput)
+															void handleCreateCustomBreed(newCustomBreedInput)
 														}
 														className="px-4"
 													>
-														เพิ่ม
+														{isCreatingBreed ? (
+															<Loader2
+																className="size-4 animate-spin"
+																aria-hidden="true"
+															/>
+														) : (
+															"เพิ่ม"
+														)}
 													</Button>
 													<Button
 														type="button"
 														variant="ghost"
 														size="sm"
+														disabled={isCreatingBreed}
 														onClick={handleCancelCustomBreedInline}
 														className="px-2"
 													>

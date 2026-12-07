@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
 import type { PetStatus } from "#/client/features/pets/models/pet-form.model";
@@ -43,6 +43,7 @@ export function usePetStatusDialog() {
 		pet,
 		statusLabel,
 		isStatusDialogOpen,
+		isUpdatingStatus,
 		closeStatusDialog,
 		changePetStatus,
 	} = usePetGeneralInfoContext();
@@ -75,13 +76,13 @@ export function usePetStatusDialog() {
 	}, []);
 
 	const handleSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		async (event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			if (selectedStatus === pet.status) {
 				setValidationError("กรุณาเลือกสถานะใหม่ที่แตกต่างจากสถานะปัจจุบัน");
 				return;
 			}
-			changePetStatus(selectedStatus);
+			await changePetStatus(selectedStatus);
 		},
 		[changePetStatus, pet.status, selectedStatus],
 	);
@@ -98,6 +99,7 @@ export function usePetStatusDialog() {
 		currentStatus: pet.status,
 		currentStatusLabel: statusLabel,
 		isOpen: isStatusDialogOpen,
+		isUpdatingStatus,
 		selectedStatus,
 		validationError,
 		showDeceasedWarning,

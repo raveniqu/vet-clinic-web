@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useQueueBoardContext } from "#/client/features/queue/contexts/queue-board.context";
 import {
@@ -37,7 +37,7 @@ export function useAssignVetDialog() {
 	);
 
 	const handleSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		(event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			if (!selectedVetId) {
 				setErrorMessage("กรุณาเลือกสัตวแพทย์ผู้รับผิดชอบก่อนส่งเข้าห้องตรวจ");
@@ -94,7 +94,7 @@ export function useCancelQueueDialog() {
 	}, []);
 
 	const handleSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		(event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			if (reason.trim().length === 0) {
 				setErrorMessage("กรุณาระบุเหตุผลประกอบการดำเนินการ");

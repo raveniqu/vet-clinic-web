@@ -53,6 +53,7 @@ import type { OwnerListItem } from "#/shared/schemas/owners.schema";
 export function PetPrimaryInfoField() {
 	const {
 		isEdit,
+		isOwnerLocked,
 		hasOwnerChanged,
 		petName,
 		petNameError,
@@ -124,16 +125,18 @@ export function PetPrimaryInfoField() {
 									: ""}
 							</ItemDescription>
 						</ItemContent>
-						<ItemActions>
-							<Button
-								type="button"
-								variant="link"
-								size="sm"
-								onClick={handleClearOwner}
-							>
-								เปลี่ยน
-							</Button>
-						</ItemActions>
+						{!isOwnerLocked ? (
+							<ItemActions>
+								<Button
+									type="button"
+									variant="link"
+									size="sm"
+									onClick={handleClearOwner}
+								>
+									เปลี่ยน
+								</Button>
+							</ItemActions>
+						) : null}
 					</Item>
 				) : (
 					<div className="flex items-center gap-2">

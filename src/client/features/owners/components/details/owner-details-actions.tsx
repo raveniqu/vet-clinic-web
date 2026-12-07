@@ -6,7 +6,7 @@ import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function OwnerDetailsActions() {
 	const isMobile = useIsMobile();
-	const { handleEditOwner, handleDeleteOwner, handleAddPetComingSoon } =
+	const { handleEditOwner, handleDeleteOwner, handleAddPetForOwner } =
 		useOwnerDetails();
 
 	return (
@@ -34,7 +34,7 @@ export function OwnerDetailsActions() {
 			<Button
 				type="button"
 				size={isMobile ? "icon-sm" : "default"}
-				onClick={handleAddPetComingSoon}
+				onClick={handleAddPetForOwner}
 			>
 				<Plus aria-hidden="true" />
 				<span className="sr-only md:not-sr-only">เพิ่มสัตว์เลี้ยง</span>

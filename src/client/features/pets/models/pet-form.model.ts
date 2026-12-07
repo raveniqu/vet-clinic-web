@@ -10,11 +10,15 @@ import type {
 } from "#/shared/schemas/owners.schema";
 import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 import type {
+	PetDetailOwnerSummaryDto,
+	PetDetailResponse,
 	PetReproductiveStatusDto,
 	PetSexDto,
 	PetSpeciesGroupDto,
 	PetStatusDto,
 	PetTemperamentDto,
+	RegisterPetInput,
+	UpdatePetInput,
 } from "#/shared/schemas/pets.schema";
 import {
 	PET_BREED_CODE_MAX_LENGTH,
@@ -27,6 +31,8 @@ import {
 	petSpeciesGroupSchema,
 	petStatusSchema,
 	petTemperamentSchema,
+	registerPetInputSchema,
+	updatePetPayloadSchema,
 } from "#/shared/schemas/pets.schema";
 
 export {
@@ -107,57 +113,6 @@ export interface PetEditableRecord extends PetFormValues {
 	ownerSummary?: SelectedOwnerSummary;
 	ownerDetail?: PetOwnerSnapshot;
 }
-
-export const INITIAL_SPECIES_SEEDS: readonly PetSpeciesOption[] = [
-	{ id: 1, speciesCode: "สุนัข" },
-	{ id: 2, speciesCode: "แมว" },
-	{ id: 3, speciesCode: "กระต่าย" },
-	{ id: 4, speciesCode: "แฮมสเตอร์" },
-	{ id: 5, speciesCode: "นก" },
-	{ id: 6, speciesCode: "งู" },
-	{ id: 7, speciesCode: "เต่า" },
-];
-
-export const INITIAL_BREED_SEEDS: readonly PetBreedOption[] = [
-	{ id: 101, speciesId: 1, breedCode: "พันธุ์ผสม / พันธุ์ไทย" },
-	{ id: 102, speciesId: 1, breedCode: "ไม่ระบุ" },
-	{ id: 103, speciesId: 1, breedCode: "โกลเด้น รีทรีฟเวอร์" },
-	{ id: 104, speciesId: 1, breedCode: "ปอมเมอเรเนียน" },
-	{ id: 105, speciesId: 1, breedCode: "เฟรนช์ บูลด็อก" },
-	{ id: 106, speciesId: 1, breedCode: "พุดเดิ้ล / ทอย พุดเดิ้ล" },
-	{ id: 107, speciesId: 1, breedCode: "ไซบีเรียน ฮัสกี้" },
-	{ id: 108, speciesId: 1, breedCode: "เวลช์ คอร์กี้" },
-	{ id: 109, speciesId: 1, breedCode: "บีเกิ้ล" },
-	{ id: 110, speciesId: 1, breedCode: "ไทยหลังอาน" },
-	{ id: 111, speciesId: 1, breedCode: "ชิสุ" },
-	{ id: 112, speciesId: 1, breedCode: "ลาบราดอร์ รีทรีฟเวอร์" },
-	{ id: 201, speciesId: 2, breedCode: "พันธุ์ผสม / แมวไทยขนสั้น" },
-	{ id: 202, speciesId: 2, breedCode: "ไม่ระบุ" },
-	{ id: 203, speciesId: 2, breedCode: "บริติช ชอร์ตแฮร์" },
-	{ id: 204, speciesId: 2, breedCode: "เปอร์เซีย" },
-	{ id: 205, speciesId: 2, breedCode: "สก็อตติช โฟลด์" },
-	{ id: 206, speciesId: 2, breedCode: "อเมริกัน ชอร์ตแฮร์" },
-	{ id: 207, speciesId: 2, breedCode: "วิเชียรมาศ" },
-	{ id: 208, speciesId: 2, breedCode: "เมนคูน" },
-	{ id: 209, speciesId: 2, breedCode: "สฟิงซ์" },
-	{ id: 210, speciesId: 2, breedCode: "โคราช (สีสวาด)" },
-	{ id: 301, speciesId: 3, breedCode: "พันธุ์ผสม" },
-	{ id: 302, speciesId: 3, breedCode: "ไม่ระบุ" },
-	{ id: 303, speciesId: 3, breedCode: "ฮอลแลนด์ ลอป" },
-	{ id: 304, speciesId: 3, breedCode: "เนเธอร์แลนด์ ดวอร์ฟ" },
-	{ id: 305, speciesId: 3, breedCode: "มินิเร็กซ์" },
-	{ id: 401, speciesId: 4, breedCode: "วินเทอร์ไวท์" },
-	{ id: 402, speciesId: 4, breedCode: "ซีเรียนแฮมสเตอร์" },
-	{ id: 403, speciesId: 4, breedCode: "โรโบรอฟสกี้" },
-	{ id: 501, speciesId: 5, breedCode: "ค็อกคาเทล" },
-	{ id: 502, speciesId: 5, breedCode: "หงส์หยก" },
-	{ id: 503, speciesId: 5, breedCode: "ซันคอนัวร์" },
-	{ id: 504, speciesId: 5, breedCode: "เลิฟเบิร์ด" },
-	{ id: 601, speciesId: 6, breedCode: "งูคอร์นสเน็ก" },
-	{ id: 602, speciesId: 6, breedCode: "งูบอลไพธอน" },
-	{ id: 701, speciesId: 7, breedCode: "เต่าญี่ปุ่น (แก้มแดง)" },
-	{ id: 702, speciesId: 7, breedCode: "เต่าซูคาต้า" },
-];
 
 export const INITIAL_PET_FORM_VALUES: PetFormValues = {
 	ownerId: null,
@@ -354,6 +309,200 @@ export function mapPetRecordToFormValues(
 		allergies: pet.allergies,
 		medicalNotes: pet.medicalNotes,
 	};
+}
+
+export function mapPetDetailOwnerToSummary(
+	owner: PetDetailOwnerSummaryDto,
+): SelectedOwnerSummary {
+	return {
+		ownerId: owner.ownerId,
+		ownerCode: owner.ownerCode,
+		displayName: getOwnerDisplayName({
+			ownerType: owner.ownerType,
+			prefix: owner.prefix,
+			firstName: owner.firstName,
+			lastName: owner.lastName,
+		}),
+		phoneNumber: owner.phoneNumber,
+	};
+}
+
+export function mapPetDetailOwnerToSnapshot(
+	owner: PetDetailOwnerSummaryDto,
+): PetOwnerSnapshot {
+	return {
+		ownerId: owner.ownerId,
+		ownerCode: owner.ownerCode,
+		ownerType: owner.ownerType,
+		prefix: owner.prefix,
+		firstName: owner.firstName,
+		lastName: owner.lastName,
+		phoneNumber: owner.phoneNumber,
+		lineId: owner.lineId,
+		email: owner.email,
+		residentialAddress: owner.residentialAddress,
+	};
+}
+
+export function mapPetDetailsToFormValues(
+	pet: PetDetailResponse,
+): PetFormValues {
+	return {
+		ownerId: pet.owner.ownerId,
+		petName: pet.petName,
+		speciesId: pet.speciesId,
+		breedId: pet.breedId,
+		sex: pet.sex,
+		reproductiveStatus: pet.reproductiveStatus,
+		birthDateIsEstimated: pet.isEstimatedDateOfBirth,
+		dateOfBirth: pet.dateOfBirth ?? "",
+		color: pet.color ?? "",
+		weight:
+			pet.registrationWeightKg !== null ? String(pet.registrationWeightKg) : "",
+		microchipNumber: pet.microchipNumber ?? "",
+		temperament: pet.temperament,
+		allergies: pet.initialAllergyHistory ?? "",
+		medicalNotes: pet.initialMedicalHistory ?? "",
+	};
+}
+
+function mapCommonPetFormValues(values: PetFormValues) {
+	if (!values.ownerId || values.ownerId <= 0) {
+		throw new Error("ownerId is required.");
+	}
+	const trimmedDob = values.dateOfBirth.trim();
+	const trimmedColor = values.color.trim();
+	const trimmedMicrochip = values.microchipNumber.trim();
+
+	return {
+		ownerId: values.ownerId,
+		name: values.petName.trim(),
+		speciesId: values.speciesId,
+		breedId: values.breedId,
+		sex: values.sex,
+		reproductiveStatus: values.reproductiveStatus,
+		dateOfBirth: trimmedDob.length > 0 ? trimmedDob : null,
+		isEstimatedDateOfBirth:
+			trimmedDob.length > 0 ? values.birthDateIsEstimated : false,
+		color: trimmedColor.length > 0 ? trimmedColor : null,
+		temperament: values.temperament,
+		microchipNumber: trimmedMicrochip.length > 0 ? trimmedMicrochip : null,
+	};
+}
+
+export function mapPetFormValuesToRegisterInput(
+	values: PetFormValues,
+): RegisterPetInput {
+	const trimmedWeight = values.weight.trim();
+	const parsedWeight =
+		trimmedWeight.length > 0 ? Number.parseFloat(trimmedWeight) : null;
+	const trimmedAllergies = values.allergies.trim();
+	const trimmedNotes = values.medicalNotes.trim();
+
+	return registerPetInputSchema.parse({
+		...mapCommonPetFormValues(values),
+		initialAllergyHistory:
+			trimmedAllergies.length > 0 ? trimmedAllergies : null,
+		initialMedicalHistory: trimmedNotes.length > 0 ? trimmedNotes : null,
+		registrationWeightKg:
+			parsedWeight !== null && Number.isFinite(parsedWeight)
+				? parsedWeight
+				: null,
+	});
+}
+
+export function mapPetFormValuesToUpdateInput(
+	petId: number,
+	values: PetFormValues,
+): UpdatePetInput {
+	return {
+		petId,
+		payload: updatePetPayloadSchema.parse(mapCommonPetFormValues(values)),
+	};
+}
+
+export interface PetConflictFieldError {
+	readonly field: "microchipNumber";
+	readonly message: string;
+}
+
+export interface PetUnprocessableFieldError {
+	readonly field:
+		| "ownerId"
+		| "petName"
+		| "speciesId"
+		| "breedId"
+		| "dateOfBirth"
+		| "weight";
+	readonly step: WizardStepNumber;
+	readonly message: string;
+}
+
+export function parsePetConflictError(
+	detail: string,
+): PetConflictFieldError | null {
+	const normalized = detail.toLowerCase();
+	if (normalized.includes("microchip")) {
+		return {
+			field: "microchipNumber",
+			message: "หมายเลขไมโครชิปนี้ถูกลงทะเบียนกับสัตว์เลี้ยงตัวอื่นในระบบแล้ว",
+		};
+	}
+	return null;
+}
+
+export function parsePetUnprocessableError(
+	detail: string,
+): PetUnprocessableFieldError | null {
+	const normalized = detail.toLowerCase();
+
+	if (normalized.includes("owner")) {
+		return {
+			field: "ownerId",
+			step: 1,
+			message: "ไม่พบเจ้าของสัตว์เลี้ยงที่เลือก หรือเจ้าของอาจถูกลบออกจากระบบแล้ว",
+		};
+	}
+	if (normalized.includes("breed")) {
+		return {
+			field: "breedId",
+			step: 1,
+			message: "สายพันธุ์ที่เลือกไม่ตรงกับชนิดสัตว์ กรุณาเลือกใหม่อีกครั้ง",
+		};
+	}
+	if (normalized.includes("species")) {
+		return {
+			field: "speciesId",
+			step: 1,
+			message: "ไม่พบชนิดสัตว์ที่เลือกในระบบ",
+		};
+	}
+	if (
+		normalized.includes("date_of_birth") ||
+		normalized.includes("estimated")
+	) {
+		return {
+			field: "dateOfBirth",
+			step: 1,
+			message: "วันเกิดไม่ถูกต้อง หรือต้องไม่เป็นวันในอนาคต",
+		};
+	}
+	if (normalized.includes("weight")) {
+		return {
+			field: "weight",
+			step: 1,
+			message: "น้ำหนักแรกรับต้องมากกว่า 0 และไม่เกิน 9,999.999 กก.",
+		};
+	}
+	if (normalized.includes("name")) {
+		return {
+			field: "petName",
+			step: 1,
+			message: "กรุณาระบุชื่อสัตว์เลี้ยงให้ถูกต้อง",
+		};
+	}
+
+	return null;
 }
 
 export function formatMicrochipNumber(

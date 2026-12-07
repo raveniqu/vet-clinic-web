@@ -1,7 +1,9 @@
-import type { ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { useCallback, useMemo, useState } from "react";
+import { useRecordPetWeightMutation } from "#/client/caches/pets/mutates/record-pet-weight.mutate";
+import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
-import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets.schema";
 
 export interface PetWeightRecordValidationResult {
@@ -54,9 +56,13 @@ export function validatePetWeightRecord(input: {
 		weightError = "น้ำหนักต้องไม่เกิน 9,999.999 กก.";
 	}
 
-	const recordedAtError = parseLocalCalendarDate(input.recordedAt)
-		? null
-		: "กรุณาเลือกวันที่บันทึก";
+	const parsedDate = parseLocalCalendarDate(input.recordedAt);
+	let recordedAtError: string | null = null;
+	if (!parsedDate) {
+		recordedAtError = "กรุณาเลือกวันที่บันทึก";
+	} else if (input.recordedAt > getTodayBangkokIsoDate()) {
+		recordedAtError = "วันที่บันทึกต้องไม่เกินวันปัจจุบัน";
+	}
 
 	return {
 		weightError,
@@ -65,10 +71,11 @@ export function validatePetWeightRecord(input: {
 }
 
 export function usePetWeightRecord() {
+	const { numericPetId } = usePetGeneralInfoContext();
+	const recordWeightMutation = useRecordPetWeightMutation();
+
 	const [weight, setWeight] = useState("");
-	const [recordedAt, setRecordedAt] = useState(() =>
-		formatLocalIsoDate(new Date()),
-	);
+	const [recordedAt, setRecordedAt] = useState(() => getTodayBangkokIsoDate());
 	const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 	const [weightError, setWeightError] = useState<string | null>(null);
 	const [recordedAtError, setRecordedAtError] = useState<string | null>(null);
@@ -119,7 +126,7 @@ export function usePetWeightRecord() {
 	}, []);
 
 	const handleSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		async (event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			const validation = validatePetWeightRecord({ weight, recordedAt });
 			setWeightError(validation.weightError);
@@ -129,13 +136,22 @@ export function usePetWeightRecord() {
 				return;
 			}
 
-			toast.add({
-				title: "รอเชื่อม API",
-				description: "ระบบบันทึกน้ำหนักสัตว์เลี้ยงกำลังอยู่ในระหว่างพัฒนา API",
-				type: "info",
-			});
+			const todayBangkok = getTodayBangkokIsoDate();
+			const measuredAt =
+				recordedAt === todayBangkok ? null : `${recordedAt}T12:00:00+07:00`;
+
+			try {
+				await recordWeightMutation.mutateAsync({
+					petId: numericPetId,
+					newWeightKg: Number.parseFloat(weight.trim()),
+					measuredAt,
+				});
+				setWeight("");
+			} catch {
+				// Error toast is centrally handled by MutationCache in client/caches/global.ts
+			}
 		},
-		[recordedAt, weight],
+		[numericPetId, recordWeightMutation, recordedAt, weight],
 	);
 
 	return {
@@ -151,6 +167,7 @@ export function usePetWeightRecord() {
 		defaultMonth,
 		isCalendarOpen,
 		setIsCalendarOpen,
+		isSubmitting: recordWeightMutation.isPending,
 		handleWeightChange,
 		handleDateSelect,
 		handleSubmit,

@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode, RefObject } from "react";
+import type { ReactNode, RefObject, SubmitEvent } from "react";
 import {
 	createContext,
 	useCallback,
@@ -51,7 +51,7 @@ interface QueueDetailContextValue {
 	requestCloseSheet: () => void;
 	confirmDiscardChanges: () => void;
 	cancelDiscardDialog: () => void;
-	handleSaveDetails: (event: FormEvent<HTMLFormElement>) => void;
+	handleSaveDetails: (event: SubmitEvent<HTMLFormElement>) => void;
 	triggerStatusTransition: (targetStatus: QueueStatus) => void;
 	getVetDisplayName: (veterinarianId: number | null) => string;
 }
@@ -221,7 +221,7 @@ export function QueueDetailProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const handleSaveDetails = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		(event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			if (!detailQueueEntry || isTerminalStatus) return;
 

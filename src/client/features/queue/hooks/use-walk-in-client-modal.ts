@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { useCallback, useMemo, useState } from "react";
 import { useQueueBoardContext } from "#/client/features/queue/contexts/queue-board.context";
 import { useWalkInContext } from "#/client/features/queue/contexts/walk-in.context";
@@ -111,7 +111,7 @@ export function useWalkInClientModal() {
 	);
 
 	const handleFormSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		(event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			submitClientModal();
 		},

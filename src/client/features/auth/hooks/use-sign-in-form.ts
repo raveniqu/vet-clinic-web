@@ -1,6 +1,6 @@
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import type { FormEvent, KeyboardEvent } from "react";
+import type { KeyboardEvent, SubmitEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	createZodStepValidatorErrors,
@@ -214,7 +214,7 @@ export function useSignInForm() {
 	}, []);
 
 	const handleFormSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		(event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			event.stopPropagation();
 			void form.handleSubmit();

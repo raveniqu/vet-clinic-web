@@ -11,6 +11,7 @@ import type {
 import type {
 	PetCreatedPayload,
 	PetCreateOpenOptions,
+	PetLockedOwnerOption,
 	PetUpdatedPayload,
 } from "../hooks/use-pet-form";
 import { usePetForm } from "../hooks/use-pet-form";
@@ -35,8 +36,10 @@ export interface PetFormContextValue {
 	isOpen: boolean;
 	isLoadingPet: boolean;
 	isLoadPetError: boolean;
+	conflictBanner: string | null;
 	currentStep: WizardStepNumber;
 	isSubmitting: boolean;
+	isOwnerLocked: boolean;
 	selectedOwnerSummary: SelectedOwnerSummary | null;
 	selectedOwnerDetail: PetOwnerSnapshot | null;
 	availableOwners?: readonly OwnerListItem[];
@@ -82,6 +85,7 @@ export interface PetFormProviderProps {
 	onPetCreated?: (payload: PetCreatedPayload) => void;
 	availableOwners?: readonly OwnerListItem[];
 	onRequestCreateOwner?: () => void;
+	lockedOwner?: PetLockedOwnerOption | null;
 }
 
 export function PetFormProvider({
@@ -91,6 +95,7 @@ export function PetFormProvider({
 	onPetCreated,
 	availableOwners,
 	onRequestCreateOwner,
+	lockedOwner,
 }: PetFormProviderProps) {
 	const formController = usePetForm({
 		editablePet,
@@ -98,6 +103,7 @@ export function PetFormProvider({
 		onPetCreated,
 		availableOwners,
 		onRequestCreateOwner,
+		lockedOwner,
 	});
 
 	const value = useMemo<PetFormContextValue>(

@@ -1,3 +1,5 @@
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
 	createContext,
@@ -8,18 +10,15 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useUpdatePetStatusMutation } from "#/client/caches/pets/mutates/update-pet-status.mutate";
+import { getPetByIdQuery } from "#/client/caches/pets/queries/get-pet-by-id.query";
+import { getPetWeightsQuery } from "#/client/caches/pets/queries/get-pet-weights.query";
 import {
 	formatFullAddress,
 	getOwnerDisplayName,
 	OWNER_TYPE_LABEL_MAP,
 	PREFIX_LABEL_MAP,
 } from "#/client/features/owners/models/owners-table.model";
-import type {
-	PetGeneralInfoMock,
-	PetStatusDto,
-	UpdatePetMockInput,
-} from "#/client/features/pets/hooks/use-pet-general-info.mock";
-import { usePetGeneralInfoMock } from "#/client/features/pets/hooks/use-pet-general-info.mock";
 import {
 	formatPetSexLabel,
 	formatPetStatusLabel,
@@ -36,6 +35,12 @@ import {
 	formatThaiLongDate,
 } from "#/client/shared/helpers/formatters";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import type {
+	PetDetailResponse,
+	PetStatusDto,
+	PetWeightItemDto,
+} from "#/shared/schemas/pets.schema";
+import { usePetDeleteContext } from "./pet-delete.context";
 
 export type CopyFieldKey =
 	| "petCode"
@@ -46,7 +51,11 @@ export type CopyFieldKey =
 
 export interface PetGeneralInfoContextValue {
 	petId: string;
-	pet: PetGeneralInfoMock;
+	numericPetId: number;
+	pet: PetDetailResponse;
+	weights: readonly PetWeightItemDto[];
+	isLoadingWeights: boolean;
+	isWeightsError: boolean;
 	isDeceased: boolean;
 	isLost: boolean;
 	hasTemperamentCaution: boolean;
@@ -74,10 +83,10 @@ export interface PetGeneralInfoContextValue {
 	copiedField: CopyFieldKey | null;
 	copyField: (key: CopyFieldKey, rawValue: string, fieldLabel: string) => void;
 	isStatusDialogOpen: boolean;
+	isUpdatingStatus: boolean;
 	openStatusDialog: () => void;
 	closeStatusDialog: () => void;
-	changePetStatus: (nextStatus: PetStatusDto) => void;
-	applyPetUpdate: (input: UpdatePetMockInput) => void;
+	changePetStatus: (nextStatus: PetStatusDto) => Promise<void>;
 	onDeletePet: () => void;
 }
 
@@ -88,8 +97,14 @@ const PetGeneralInfoContext = createContext<PetGeneralInfoContextValue | null>(
 const COPY_RESET_MS = 1800;
 
 export function PetGeneralInfoProvider({ children }: { children: ReactNode }) {
-	const { petId, pet, updatePetMock, updatePetStatusMock } =
-		usePetGeneralInfoMock();
+	const { petId } = useParams({ from: "/_private/pets/$petId" });
+	const numericPetId = Number(petId);
+	const { requestDelete } = usePetDeleteContext();
+
+	const { data: pet } = useSuspenseQuery(getPetByIdQuery(numericPetId));
+	const weightsQuery = useQuery(getPetWeightsQuery(numericPetId));
+	const updateStatusMutation = useUpdatePetStatusMutation();
+
 	const [copiedField, setCopiedField] = useState<CopyFieldKey | null>(null);
 	const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
 	const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -142,36 +157,39 @@ export function PetGeneralInfoProvider({ children }: { children: ReactNode }) {
 	);
 
 	const onDeletePet = useCallback(() => {
-		toast.add({
-			title: "รอเชื่อมต่อระบบลบข้อมูลสัตว์เลี้ยง",
-			description: `การลบประวัติของ "${pet.petName}" จะตรวจสอบนัดหมายและเวชระเบียนค้างก่อนดำเนินการเมื่อเชื่อม API แล้ว`,
-			type: "info",
+		requestDelete({
+			petId: pet.petId,
+			petName: pet.petName,
+			petCode: pet.petCode,
+			redirectToList: true,
 		});
-	}, [pet.petName]);
+	}, [pet.petCode, pet.petId, pet.petName, requestDelete]);
 
 	const openStatusDialog = useCallback(() => {
 		setIsStatusDialogOpen(true);
 	}, []);
 
 	const closeStatusDialog = useCallback(() => {
+		if (updateStatusMutation.isPending) return;
 		setIsStatusDialogOpen(false);
-	}, []);
+	}, [updateStatusMutation.isPending]);
 
 	const changePetStatus = useCallback(
-		(nextStatus: PetStatusDto) => {
-			updatePetStatusMock(nextStatus);
-			setIsStatusDialogOpen(false);
-			toast.add({
-				title: `เปลี่ยนสถานะของ "${pet.petName}" เป็น ${formatPetStatusLabel(nextStatus)} แล้ว`,
-				description:
-					nextStatus === "DECEASED"
-						? "ระบบได้ล็อกการแก้ไขข้อมูลประจำตัวและระงับนัดหมายล่วงหน้า (จำลอง)"
-						: "อัปเดตสถานะในหน้าโปรไฟล์สัตว์เลี้ยงแล้ว",
-				type: nextStatus === "DECEASED" ? "warning" : "success",
-			});
+		async (nextStatus: PetStatusDto) => {
+			try {
+				await updateStatusMutation.mutateAsync({
+					petId: pet.petId,
+					status: nextStatus,
+				});
+				setIsStatusDialogOpen(false);
+			} catch {
+				// Error toast is centrally handled by MutationCache in client/caches/global.ts
+			}
 		},
-		[pet.petName, updatePetStatusMock],
+		[pet.petId, updateStatusMutation],
 	);
+
+	const weights = weightsQuery.data?.weights ?? [];
 
 	const value = useMemo<PetGeneralInfoContextValue>(() => {
 		const isDeceased = pet.status === "DECEASED";
@@ -220,7 +238,11 @@ export function PetGeneralInfoProvider({ children }: { children: ReactNode }) {
 
 		return {
 			petId,
+			numericPetId,
 			pet,
+			weights,
+			isLoadingWeights: weightsQuery.isPending,
+			isWeightsError: weightsQuery.isError,
 			isDeceased,
 			isLost,
 			hasTemperamentCaution,
@@ -248,22 +270,26 @@ export function PetGeneralInfoProvider({ children }: { children: ReactNode }) {
 			copiedField,
 			copyField,
 			isStatusDialogOpen,
+			isUpdatingStatus: updateStatusMutation.isPending,
 			openStatusDialog,
 			closeStatusDialog,
 			changePetStatus,
-			applyPetUpdate: updatePetMock,
 			onDeletePet,
 		};
 	}, [
 		petId,
+		numericPetId,
 		pet,
+		weights,
+		weightsQuery.isPending,
+		weightsQuery.isError,
 		copiedField,
 		copyField,
 		isStatusDialogOpen,
+		updateStatusMutation.isPending,
 		openStatusDialog,
 		closeStatusDialog,
 		changePetStatus,
-		updatePetMock,
 		onDeletePet,
 	]);
 

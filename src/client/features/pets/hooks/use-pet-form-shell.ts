@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import { useCallback } from "react";
 import { usePetFormContext } from "../contexts/pet-form.context";
 
@@ -10,6 +10,7 @@ export function usePetFormShell() {
 		isOpen,
 		isLoadingPet,
 		isLoadPetError,
+		conflictBanner,
 		currentStep,
 		isSubmitting,
 		handleOwnerCreated,
@@ -23,7 +24,7 @@ export function usePetFormShell() {
 	} = usePetFormContext();
 
 	const handleFormSubmit = useCallback(
-		(event: FormEvent<HTMLFormElement>) => {
+		(event: SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
 			event.stopPropagation();
 
@@ -44,6 +45,7 @@ export function usePetFormShell() {
 		isOpen,
 		isLoadingPet,
 		isLoadPetError,
+		conflictBanner,
 		currentStep,
 		isSubmitting,
 		handleOwnerCreated,
