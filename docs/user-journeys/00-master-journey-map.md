@@ -122,10 +122,10 @@ flowchart TB
 
 | รหัส | ชื่อ Journey | โดเมนที่เกี่ยวข้อง | ตัวละครหลัก (Mode 1 → Mode 2) | สถานะเอกสาร | ความพร้อม UI ปัจจุบัน |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **J-05** | **First-Time Walk-in & Vaccination / Preventive Care** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณชาตรี & ม็อคค่า *(Mode 2: `RECEPTIONIST` → `VET_ASSISTANT` → `VETERINARIAN` → `RECEPTIONIST`)* | เป้าหมายถัดไป (**Wave 1**) | ครึ่งแรกพร้อม (`owners`, `pets`, `queue`) • ครึ่งหลังรอพัฒนา (`clinical`, `pharmacy`, `billing`) |
-| **J-06** | **Recall, Appointment Lifecycle & Booster Visit** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณชาตรี & ม็อคค่า *(Mode 2: `RECEPTIONIST` Recall/Check-in → `VET_ASSISTANT` → `VETERINARIAN` → `RECEPTIONIST`)* | เป้าหมายถัดไป (**Wave 1**) | ครึ่งแรกพร้อม (`appointments`, `queue`, `pets`) • ครึ่งหลังรอพัฒนา (`clinical`, `pharmacy`, `billing`) |
-| **J-07** | **General Illness OPD, Prescription & Dispensing** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณเมย์ & ถุงเงิน *(Mode 2: ครบ 4 บทบาท รวมห้องยา `VET_ASSISTANT`)* | รอจัดทำ (Wave 2) | มีเฉพาะ Intake/Queue • ส่วน `clinical` + `pharmacy` + `billing` รอพัฒนา |
-| **J-08** | **Diagnostic Lab & Imaging Workflow** | `02`, `03`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณเมย์ & ถุงเงิน *(Mode 2: `VETERINARIAN` สั่ง/รับรองผล ↔ `VET_ASSISTANT` เก็บตัวอย่าง/ลงผล/แนบไฟล์)* | รอจัดทำ (Wave 2) | ยังไม่เริ่ม (`clinical` lab/imaging + `billing`) |
+| **J-05** | **[First-Time Walk-in & Vaccination / Preventive Care](./journeys/J05-first-visit-walkin-vaccination.md)** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณชาตรี & ม็อคค่า *(Mode 2: `RECEPTIONIST` → `VET_ASSISTANT` → `VETERINARIAN` → `RECEPTIONIST`)* | **เสร็จสมบูรณ์ (Wave 1)** | ครึ่งแรกพร้อม (`owners`, `pets`, `queue`) • ครึ่งหลังรอพัฒนา (`clinical`, `pharmacy`, `billing`) |
+| **J-06** | **[Recall, Appointment Lifecycle & Booster Visit](./journeys/J06-recall-appointment-booster-visit.md)** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณชาตรี & ม็อคค่า *(Mode 2: `RECEPTIONIST` Recall/Check-in → `VET_ASSISTANT` → `VETERINARIAN` → `RECEPTIONIST`)* | **เสร็จสมบูรณ์ (Wave 1)** | ครึ่งแรกพร้อม (`appointments`, `queue`, `pets`) • ครึ่งหลังรอพัฒนา (`clinical`, `pharmacy`, `billing`) |
+| **J-07** | **[General Illness OPD, Prescription & Dispensing](./journeys/J07-general-opd-prescription-dispensing.md)** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณเมย์ & ถุงเงิน *(Mode 2: ครบ 4 บทบาท รวมห้องยา `VET_ASSISTANT`)* | **เสร็จสมบูรณ์ (Wave 2)** | มีเฉพาะ Intake/Queue • ส่วน `clinical` + `pharmacy` + `billing` รอพัฒนา |
+| **J-08** | **[Diagnostic Lab & Imaging Workflow](./journeys/J08-diagnostic-lab-imaging.md)** | `02`, `03`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณเมย์ & ถุงเงิน *(Mode 2: `VETERINARIAN` สั่ง/รับรองผล ↔ `VET_ASSISTANT` เก็บตัวอย่าง/ลงผล/แนบไฟล์)* | **เสร็จสมบูรณ์ (Wave 2)** | ยังไม่เริ่ม (`clinical` lab/imaging + `billing`) |
 
 ### กลุ่ม C: เคสซับซ้อน ความเสี่ยงสูง และเคสพิเศษ (Complex, High-Risk & Edge Cases)
 
@@ -133,7 +133,7 @@ flowchart TB
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **J-09** | **Surgery, Dental & Same-Day Recovery (No IPD)** | `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณต้น & บราวนี่ *(Mode 2: `RECEPTIONIST` ใบประเมินราคา → `VETERINARIAN` + `VET_ASSISTANT` ผ่าตัด/พักฟื้น)* | รอจัดทำ (Wave 4) | ยังไม่เริ่ม (`cost_estimates`, `surgery`, `monitoring`) |
 | **J-10** | **Emergency Walk-in & External Referral** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณเอก & เฉาก๊วย *(Mode 2: `RECEPTIONIST` ตั้งธง `EMERGENCY` → ทีมแพทย์ช่วยชีวิตทันที)* | รอจัดทำ (Wave 4) | มีเฉพาะธงคิว `EMERGENCY` ใน `queue` • ส่วนฉุกเฉิน/ส่งต่อรอพัฒนา |
-| **J-11** | **Counter OTC Retail Sale (No Encounter)** | `01`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + ลูกค้า Walk-in / คุณชาตรี *(Mode 2: `RECEPTIONIST` ขายจบหน้าเคาน์เตอร์)* | รอจัดทำ (Wave 2) | ยังไม่เริ่ม (`pharmacy` OTC + `billing` POS) |
+| **J-11** | **[Counter OTC Retail Sale (No Encounter)](./journeys/J11-counter-otc-retail-sale.md)** | `01`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + ลูกค้า Walk-in / คุณชาตรี *(Mode 2: `RECEPTIONIST` ขายจบหน้าเคาน์เตอร์)* | **เสร็จสมบูรณ์ (Wave 2)** | ยังไม่เริ่ม (`pharmacy` OTC + `billing` POS) |
 | **J-12** | **Special Owner/Pet Lifecycle & Edge Cases** | `00`, `01`, `02`, `03`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + มูลนิธิบ้านหมาจร (`JURISTIC`) / คุณแป้ง *(Mode 2: `RECEPTIONIST` + `CLINIC_OWNER`)* | รอจัดทำ (Wave 4) | ส่วนใหญ่มีแล้วใน `owners`/`pets` • ขาดการเชื่อมล็อกข้ามโดเมน (`billing` `FULL_TAX_INVOICE`, ยกเลิก `vaccination_plans`) |
 
 ---
@@ -240,15 +240,16 @@ flowchart TB
 
 ## 6. มาตรฐานโครงสร้างเอกสาร Journey Blueprint (`journeys/J01` – `J12`)
 
-เอกสารแต่ละ Journey จะใช้โครงสร้างมาตรฐาน **7 ส่วน** เพื่อให้ทีม Product, UX และ Engineering นำไปต่อยอดออกแบบ Wireframe และพัฒนาโค้ดได้ทันที:
+เอกสารแต่ละ Journey แบ่งออกเป็น **2 เลเยอร์ชัดเจน (6 ส่วน)** เพื่อลด Cognitive Load ของผู้อ่าน — **ครึ่งแรก (ส่วนที่ 1–5) ใช้ภาษาธุรกิจและการทำงานหน้างานจริงล้วน** (อ่านง่าย ไม่ปนศัพท์เทคนิค/ชื่อตารางฐานข้อมูล/รหัส ENUM) และ **ครึ่งหลัง (ส่วนที่ 6) แยกภาคผนวกเทคนิคสำหรับนักพัฒนาออกมาชัดเจน**:
 
-1. **Scenario & Entry Context:** เรื่องเล่าสถานการณ์จริง, Preconditions (เงื่อนไขก่อนเริ่ม), Trigger (จุดเริ่ม), และ Definition of Done (ผลลัพธ์เมื่อจบเคส)
-2. **End-to-End Flow Diagram (Mermaid):** แผนภาพเชื่อมโยงการกระทำหน้างานจริง (Physical) ↔ หน้าจอระบบ (UI) ↔ การไหลข้ามโดเมน (Domains)
-3. **Step-by-Step UX & System Blueprint:** ลำดับขั้นละเอียดใน Mode 1 (Solo-Owner + เจ้าของ/สัตว์เลี้ยง) ระบุครบ: *การกระทำหน้างาน → หน้าจอ/เส้นทาง → ข้อมูลที่กรอก/Smart Defaults → ตาราง DB & การเปลี่ยนสถานะ ENUM*
-4. **UX Strategy, Cognitive Laws & Complete States:** จุดเสียดทาน (Friction Points), การประยุกต์ใช้ UX Laws + Verified Rule IDs และสถานะครบทุกมิติ (*Empty / Loading >400ms / Validation Error / Undo & Recovery*)
-5. **Edge Cases, Alternative Branches & Business Rules:** ทางแยกสำคัญที่ไม่ใช่ Happy Path (เช่น สต็อกไม่พอ, ล็อตหมดอายุ, แพ้ยา, ปฏิเสธ PDPA, ลืมพกสมุด, จ่ายไม่ครบ/Split Payment)
-6. **Multi-Role Handoff & Approval Matrix (Mode 2):** ตารางแบ่งหน้าที่เมื่อคลินิกมีทีมครบ 4 บทบาท พร้อมจุดส่งไม้ต่อและจุดติดสิทธิ์ที่ต้องขออนุมัติ
-7. **UI / API Gap & Roadmap Notes:** สิ่งที่มีอยู่แล้วในโค้ดเบส vs สิ่งที่ต้องออกแบบ/พัฒนาเพิ่ม พร้อมข้อควรระวังเชิง Schema
+- **เลเยอร์ที่ 1: มุมมองผู้ใช้งานและธุรกิจ (Human-Readable — ภาษาไทยล้วน ไม่มีศัพท์ Schema)**
+  1. **สถานการณ์จำลองและเป้าหมายความสำเร็จ (Scenario & Context):** เรื่องเล่าหน้างานจริง, เงื่อนไขตั้งต้น, จุดเริ่ม และผลลัพธ์เมื่อจบเคส
+  2. **แผนภาพลำดับเหตุการณ์ตั้งแต่ต้นจนจบ (End-to-End Flow Diagram — Mermaid `flowchart`):** เล่าลำดับเวลาหน้างานจริงด้วยภาษาง่าย ๆ แยกช่วงจับสัตว์ตรวจจริงกับช่วงบันทึกข้อมูลชัดเจน (แสดงผลได้ทุกแพลตฟอร์ม)
+  3. **ลำดับขั้นตอนการทำงานจริง (Step-by-Step User Journey):** ลำดับขั้นใน Mode 1 (Solo-Vet + เจ้าของ/สัตว์เลี้ยง) ระบุ *การกระทำหน้างาน → สิ่งที่ทำบนหน้าจอ → ข้อมูลที่กรอกและตัวช่วยอัตโนมัติ*
+  4. **แนวคิด UX และกรณีพิเศษ (UX Highlights & Edge Cases):** หลักการลดภาระงานหน้างานจริง + ทางแยกนอกเหนือจาก Happy Path ในภาษาเข้าใจง่าย
+  5. **การแบ่งหน้าที่เมื่อขยายเป็นทีมครบ 4 บทบาท (Multi-Role Handoff — Mode 2):** ตารางแบ่งหน้าที่ จุดส่งไม้ต่อ และจุดติดสิทธิ์ขออนุมัติ
+- **เลเยอร์ที่ 2: ภาคผนวกเทคนิคสำหรับทีมพัฒนา (Technical & Schema Appendix — แยกไว้ท้ายเอกสาร)**
+  6. **Technical & Schema Appendix:** ตารางจับคู่รายขั้นตอน (`1.1` – `4.x`) และ Edge Cases (`E-01`+) → *Route, ชื่อตาราง DB, คอลัมน์, ค่า ENUM, Atomic Transactions* + *UX Rule IDs & Complete States Matrix* + *UI / API Gap & Roadmap Notes*
 
 ### แกน UX Principles & Rule IDs ที่ใช้กำกับทุก Journey
 
@@ -277,6 +278,26 @@ flowchart TB
    | **ไซริงค์/เข็ม/วัสดุเหมาบริการ** *(J-05, J-09)* | *(รวมในค่าบริการแล้ว)* | ตัดสต็อก `IN_CLINIC_USE` → **`is_billable = FALSE`** | *(ไม่ขึ้นบิล แต่ตัดสต็อกและเก็บต้นทุนครบ)* |
    | **ยาฉีดรักษาโรค/น้ำเกลือคิดเพิ่ม** *(J-07, J-09)* | ค่าหัตถการ (`CLINICAL_SERVICE`) | ตัดสต็อกตามปริมาณจริง → **`is_billable = TRUE`** | ค่าหัตถการ + **`DISPENSED_MED`** ตามจริง |
    | **ยากลับบ้าน (`PRESCRIPTION`) / ขายปลีก (`OTC_SALE`)** | `prescriptions` *(Rx)* หรือไม่มี *(OTC)* | ตัดสต็อก FEFO → **`is_billable = TRUE`** เสมอ | **`DISPENSED_MED`** / **`OTC_PRODUCT`** ตามจริง |
+3. **จังหวะการตรวจและการบันทึกหลังตรวจ (Hands-on / Screen-off → Post-Exam Batch Recording — ข้อตกลง Wave 1):**
+   - **ระหว่างตรวจจริง:** สัตวแพทย์กวาดตาดู Safety Header ~5 วินาทีก่อนเข้าห้อง แล้วตรวจร่างกาย/ฉีดวัคซีนจริงแบบ **Screen-off** ไม่พิมพ์คอมคั่นจังหวะ → เมื่อเสร็จให้เจ้าของอุ้มสัตว์ออกมารอหน้าเคาน์เตอร์แล้วค่อยบันทึกสรุปรวดเดียวใน 1 หน้าจอ
+   - **ยืดหยุ่น 2 ทาง:** ค่าหลักคือสรุปเคสไว (Safety Gate + Vitals พื้นฐาน + 1-Click SOAP Preset + รายการที่ทำ) แล้วลงนามปิดเคส `CLOSED` + ไปคิดเงินทันที • กรณีคิวแน่นสามารถกด **"ส่งคิดเงินก่อน (`READY_FOR_DISCHARGE`)"** เพื่อเก็บเงินส่งลูกค้ากลับบ้านก่อน แล้วค่อยกลับมาเติม SOAP/ปิดเคสทีหลัง (มีคิวแจ้งเตือนเคสค้างปิดเวชระเบียน)
+   - **กันน้ำหนักซ้ำ (`owner.pet_weights` ↔ `clinical.vital_signs`):** หากเพิ่งบันทึกน้ำหนักตั้งต้นตอน `Create Pet` ในวันเดียวกันและน้ำหนักในห้องตรวจเท่าเดิม ให้ Pre-fill โดยไม่ Insert แถวซ้ำเข้า `owner.pet_weights` (ซิงค์แถวใหม่เฉพาะเมื่อน้ำหนักเปลี่ยนหรือชั่งต่างวัน)
+4. **กลไกตัดสต็อกวัคซีน/ไซริงค์, นโยบายค่าบริการวัคซีน & ฐานภาษีคลินิกกลาง (ข้อตกลง Wave 1):**
+   - **วัคซีน & ไซริงค์:** บันทึกแบบ **Service-First + Auto-FEFO ใน 1 ขั้นตอน** (เลือกบริการวัคซีน → Pre-select ยี่ห้อ/ล็อต FEFO พร้อมสลับเทียบสติกเกอร์ขวดจริงได้ → Atomic บันทึก+ตัดสต็อก `is_billable = FALSE`+สร้างแผน) • ไซริงค์/เข็ม/สำลีคุมสต็อกแบบ **เบิกยกล็อตเมื่อเปิดกล่องเข้าห้องตรวจ (`J-02`)** ไม่คีย์ตัดรายเข็มหน้าเคส
+   - **บิลวัคซีน & นโยบาย Flexible VAT Switch (ปรับให้สอดคล้องใน Wave 2):** ค่าวัคซีนคิดเหมาเบ็ดเสร็จต่อเข็ม (ไม่บวกค่าตรวจแพทย์แยกเว้นแต่ตรวจป่วย/ขอตรวจสุขภาพเพิ่ม) • ค่าเริ่มต้นคลินิกจำลองกลางตั้ง **`core.clinic_profile.is_vat_registered = FALSE`** (Non-VAT 0.00, ออก `RECEIPT` ทุกบิล เพื่อไม่เพิ่มภาระบัญชี AP/GL และราคาทุนก่อน VAT ในคลินิกขนาดเล็ก) และรองรับเปิดสวิตช์เป็น **`TRUE` (`7%`)** เมื่อคลินิกจดบริษัทหรือรายได้เกิน 1.8 ล้านบาท/ปี โดยยกเว้นภาษีให้ค่ารักษา/แล็บ/วัคซีน/ค่ายารักษาโรค (`MEDICATION` `is_taxable = FALSE`) และคิด VAT 7% เฉพาะสินค้าปลีก (`RETAIL_OTC` `is_taxable = TRUE`) พร้อมออก `ABB_TAX_INVOICE` / `FULL_TAX_INVOICE` อัตโนมัติ
+5. **กลไก Recall กึ่งอัตโนมัติ, Adaptive Clinical Pivot & Post-Close Adverse Reaction (ข้อตกลง Wave 1):**
+   - **Recall & PDPA Reminder:** Background Job ปรับ `vaccination_plans` เป็น `DUE` (ล่วงหน้า 7 วัน) / `OVERDUE` (พ้น `latest_valid_date`) และยิง `appointment_reminders` ล่วงหน้า 1–2 วันโดยเช็ก `owner_consents (APPOINTMENT)` อัตโนมัติ (ถ้าไม่ยินยอมตั้ง `BLOCKED_NO_CONSENT` ให้พนักงานโทรบันทึก `PHONE` แทน)
+   - **Adaptive Pivot ก่อนปิดเคส:** หากมาฉีดวัคซีนแต่ตรวจพบไข้/ป่วย สามารถปรับ `encounter_type` ของเคสเดิมจาก `VACCINATION` → `GENERAL_CONSULTATION` ได้ทันที (ไม่ต้องยกเลิกคิวเปิดใหม่) และคงแผนวัคซีนไว้ไม่ปิด `COMPLETED`
+   - **อาการแพ้วัคซีนหลังปิดเคส (`CLOSED`):** รักษา P-06 ห้ามแก้ทับ SOAP/บิลเดิม แต่ให้บันทึก `clinical_amendments` + เพิ่ม `clinical.pet_allergies` (`VACCINE`) + อนุญาตอัปเดตธงเตือน `adverse_reaction_observed = TRUE` / `adverse_reaction_summary` บน `vaccination_records` ต้นเหตุ (เพื่อให้ขึ้นแบนเนอร์เตือนสีแดงบนสมุดวัคซีนทันที) และเปิด Encounter ใหม่หากต้องรักษาอาการแพ้
+6. **ความปลอดภัยแพ้ยาแบบไร้แรงเสียดทาน & Dual-Speed Rx/Dispensing Bridge (`J-07` — ข้อตกลง Wave 2):**
+   - **Zero-Friction Safety Banners:** แสดงแบนเนอร์เตือน `pet_allergies`, `pet_chronic_conditions` (เช่น โรคไตเรื้อรัง) และ `pet_medical_alerts` เด่นชัดทั้งหน้าสั่งยา (D03) และห้องยา (D04) พร้อมสต็อกคงเหลือจริงโดย **ไม่ Hard Block** หรือบังคับกรอกเหตุผลฝืน • ห้องยาคงการติ๊ก `allergy_checked = TRUE` และห้าม `VET_ASSISTANT` แก้ไข `prescription_items` แทนสัตวแพทย์
+   - **Dual-Speed Bridge + Billing Gate:** ยาฉีด/น้ำเกลือ (`IN_CLINIC_USE` หมวด `MEDICATION`) ตัด FEFO ในห้องตรวจด้วย `is_billable = TRUE` • ยากลับบ้าน (`PRESCRIPTION`): Mode 1 (`CLINIC_OWNER`) มีปุ่มทางลัดจัดจ่ายยา FEFO + พิมพ์ฉลากต่อเนื่องเข้า `/pos` ในคลิกเดียว ส่วน Mode 2 ส่งคิว `/dispensing` รองรับ `PARTIALLY_DISPENSED` โดย `/pos` รอยอดจ่ายจริงจากห้องยา (ล็อกไม่ให้ปิดบิลระหว่างยัง `PENDING_DISPENSE`) • รองรับ **Split Payment** คำนวณยอดค้างชำระอัตโนมัติ
+7. **Two-Track Lab Lifecycle & Hybrid Dynamic Result Entry (`J-08` — ข้อตกลง Wave 2):**
+   - **In-House Hold vs Outsourced Close-Today:** แล็บ/ภาพในคลินิกใช้ `queue_entries = ON_HOLD` + `encounters = WAITING_RESULTS` เพื่อหมุนเวียนห้องตรวจ • ค่าแล็บนอก (`OUTSOURCED`) คิดเงินจบในบิลวันนี้ (Full Payment POS) และปิดเคส `CLOSED` ได้ โดยอนุญาตให้แนบไฟล์/ลงผล/รับรองผล (`REVIEWED`) บน `diagnostic_orders` ที่ค้างส่งต่อภายหลังได้โดยไม่แก้ทับ SOAP เดิม (ตรวจสอบ PDPA `APPOINTMENT` ก่อนแจ้งผลดิจิทัล; หากต้องปรับยาเปิด `FOLLOW_UP` Encounter ใหม่)
+   - **Hybrid Result Entry + Dynamic Custom Parameters:** มี Preset พารามิเตอร์ตาม `diagnostic_type` พร้อมปุ่ม `"+ เพิ่มพารามิเตอร์เฉพาะเคส"` ให้หมอ/ผู้ช่วยเพิ่มหัวข้อลง `diagnostic_results.parameter_name` (`VARCHAR(150)`) ได้อิสระตามโรคที่สนใจ ควบคู่ไฟล์ PDF และภาพ JPEG/PNG (ภาพ X-ray/Ultrasound ให้สัตวแพทย์เขียน `interpretation_notes` และกด `REVIEWED`)
+8. **Unified `/pos` OTC Mode & Walk-in Quick Tax Snapshot (`J-11` — ข้อตกลง Wave 2):**
+   - รวมโหมด `OTC_SALE` ไว้บน `/pos` เดียวกับคิดเงินเคสรักษา (สแกนบาร์โค้ด + Prescription Guard ล็อกยาที่ `requires_prescription = TRUE` + **Auto-FEFO Split** เบื้องหลังพร้อมปุ่มสลับล็อตเสริม)
+   - รองรับลูกค้า Walk-in ไม่ระบุชื่อ (`owner_id = NULL`), ผูกชื่อลูกค้าเดิม 1 คลิก, และ **Walk-in Quick Tax Snapshot** กรอกชื่อ/13 หลัก/ที่อยู่ลง `billing.receipts` ได้โดยไม่ต้องเปิดประวัติสัตว์/PDPA ใน Domain 01
 
 ### 7.2 ประเด็นที่ยังเปิดไว้สำหรับออกแบบใน Roadmap (Open Watchlist)
 
@@ -285,6 +306,9 @@ flowchart TB
    - **ข้อเสนอ Roadmap:** ใน `J-10` ควรออกแบบรูปแบบ **Quick Emergency Intake** (รับแค่ชื่อเจ้าของ + เบอร์โทร + ชื่อ/ชนิดสัตว์ เพื่อให้เปิดเคสช่วยชีวิตได้ภายใน 15 วินาที แล้วติดป้าย `"ข้อมูลเจ้าของยังไม่ครบ"` เพื่อกลับมาเติมเลขบัตรและที่อยู่หลังสัตว์พ้นขีดอันตราย)
 2. **การออกสมุดพกสัตว์เลี้ยงกรณีคลินิกต้องการคิดค่าธรรมเนียม (กระทบ `J-05`):**
    - ตามนโยบาย **P-05** ค่าเริ่มต้นถือว่าสมุดพกเป็น Physical Companion (ไม่บังคับคิดเงิน/ตัดสต็อก) แต่หากคลินิกใดต้องการเก็บค่าสมุดหรือคุมสต็อก สามารถสร้างเป็นรายการใน `core.service_catalogs` (`OTHER_SERVICES`) หรือ `pharmacy.products` (`RETAIL_OTC`) เพิ่มเติมได้ทันทีโดยไม่ต้องแก้โครงสร้างฐานข้อมูล
+3. **กติกาเพิ่มเติมสำหรับเอกสาร `BusinessDomain` / `Database` ก่อนพัฒนา Wave 2:**
+   - **Post-Close Lab Completion (`J-08`):** ระบุข้อยกเว้นใน D03 ว่า `clinical.diagnostic_orders` ที่สถานะยังไม่ถึง `REVIEWED` (`OUTSOURCED`) สามารถรับผลและกดรับรองผลต่อได้แม้ `Encounter` แม่จะ `CLOSED` แล้ว
+   - **Walk-in Quick Tax Snapshot (`J-11`):** ระบุใน D05 (`billing.receipts`) ว่ากรณี Walk-in `OTC_SALE` (`owner_id IS NULL`) สามารถกรอก `customer_name_snapshot` / `customer_tax_id_snapshot` / `customer_address_snapshot` บน `receipts` โดยตรงได้โดยไม่ต้องสร้างแถวใน `owner.owners`
 
 ---
 
@@ -292,8 +316,8 @@ flowchart TB
 
 | Wave | ชุด Journeys | เป้าหมายเชิงกลยุทธ์ |
 | :---: | :--- | :--- |
-| **Wave 0** *(ปัจจุบัน)* | `00-master-journey-map.md` + `01-personas-and-roles.md` | วางกรอบ 12 Journeys, นโยบายข้ามโดเมน, ตัวละครกลาง และ Coverage Matrix 64 ตารางให้ลงตัว 100% |
-| **Wave 1** *(ถัดไป)* | **`J-05`** (Walk-in & ฉีดวัคซีนครั้งแรก) + **`J-06`** (Recall, นัดหมาย & เข็มกระตุ้น 1 เดือนถัดมา) | เจาะเคสคุณชาตรี & ม็อคค่าครบวงจร ตั้งแต่รับลูกค้าใหม่จนถึงการกลับมาตามนัด เป็นต้นแบบความลึกสำหรับทุกเคสที่เหลือ |
-| **Wave 2** | **`J-07`** (OPD ป่วย/แพ้ยา/จ่ายยา Rx) + **`J-08`** (Lab & Imaging) + **`J-11`** (ขาย OTC หน้าร้าน) | ปิดงานรายได้หลักประจำวันของคลินิก (OPD + แล็บ + ห้องยา + POS) |
-| **Wave 3** | **`J-01`** (Day-0 Setup) + **`J-02`** (จัดซื้อ/รับของ/สต็อก) + **`J-03`** (เวร/ลา/ปิดคลินิก) + **`J-04`** (ปิดยอด/คืนเงิน/Audit) | ปิดงานหลังบ้าน การควบคุมต้นทุน สต็อก เงินสด และธรรมาภิบาลเจ้าของคลินิก |
+| **Wave 0** *(เสร็จสมบูรณ์)* | `00-master-journey-map.md` + `01-personas-and-roles.md` | วางกรอบ 12 Journeys, นโยบายข้ามโดเมน, ตัวละครกลาง และ Coverage Matrix 64 ตารางให้ลงตัว 100% |
+| **Wave 1** *(เสร็จสมบูรณ์)* | **[`J-05`](./journeys/J05-first-visit-walkin-vaccination.md)** (Walk-in & ฉีดวัคซีนครั้งแรก) + **[`J-06`](./journeys/J06-recall-appointment-booster-visit.md)** (Recall, นัดหมาย & เข็มกระตุ้น 1 เดือนถัดมา) | เจาะเคสคุณชาตรี & ม็อคค่าครบวงจร ตั้งแต่รับลูกค้าใหม่จนถึงการกลับมาตามนัด เป็นต้นแบบความลึกสำหรับทุกเคสที่เหลือ |
+| **Wave 2** *(เสร็จสมบูรณ์)* | **[`J-07`](./journeys/J07-general-opd-prescription-dispensing.md)** (OPD ป่วย/แพ้ยา/จ่ายยา Rx) + **[`J-08`](./journeys/J08-diagnostic-lab-imaging.md)** (Lab & Imaging) + **[`J-11`](./journeys/J11-counter-otc-retail-sale.md)** (ขาย OTC หน้าร้าน) | ปิดงานรายได้หลักประจำวันของคลินิก (OPD + แล็บ + ห้องยา + POS) |
+| **Wave 3** *(ถัดไป)* | **`J-01`** (Day-0 Setup) + **`J-02`** (จัดซื้อ/รับของ/สต็อก) + **`J-03`** (เวร/ลา/ปิดคลินิก) + **`J-04`** (ปิดยอด/คืนเงิน/Audit) | ปิดงานหลังบ้าน การควบคุมต้นทุน สต็อก เงินสด และธรรมาภิบาลเจ้าของคลินิก |
 | **Wave 4** | **`J-09`** (ผ่าตัด/ทันตกรรม/พักฟื้นวันเดียว) + **`J-10`** (ฉุกเฉิน/ส่งต่อ) + **`J-12`** (นิติบุคคล/1:N/สัตว์ดุ/เสียชีวิต) | ปิดเคสความเสี่ยงสูงและ Edge Cases เฉพาะทางทั้งหมด |
