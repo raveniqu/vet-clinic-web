@@ -113,10 +113,10 @@ flowchart TB
 
 | รหัส | ชื่อ Journey | โดเมนที่เกี่ยวข้อง | ตัวละครหลัก (Mode 1 → Mode 2) | สถานะเอกสาร | ความพร้อม UI ปัจจุบัน |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **J-01** | **Clinic Day-0 Setup & Master Data** | `00`, `03`, `04`, `06` | `CLINIC_OWNER` *(กำหนดค่าระบบทั้งหมด)* | รอจัดทำ (Wave 3) | ยังไม่เริ่ม (`core`/`staff`/`pharmacy` settings) |
-| **J-02** | **Purchasing, Receiving & Stock Control** | `04`, `00` | `CLINIC_OWNER` *(Mode 2: `VET_ASSISTANT` ร่าง PO/รับของ GR/นับสต็อก → `CLINIC_OWNER` อนุมัติ)* | รอจัดทำ (Wave 3) | ยังไม่เริ่ม (`pharmacy`) |
-| **J-03** | **Schedule, Leave & Clinic Disruption** | `00`, `02`, `06` | `CLINIC_OWNER` *(Mode 2: พนักงานยื่นลา → `CLINIC_OWNER` อนุมัติ → `RECEPTIONIST` ย้าย/เลื่อนนัด)* | รอจัดทำ (Wave 3) | บางส่วน (`appointments` schedule exceptions มีสเปกแล้ว; `staff`/`closures` ยังไม่เริ่ม) |
-| **J-04** | **Daily Cash Closing, Refund & Audit** | `00`, `03`, `05`, `06` | `CLINIC_OWNER` *(Mode 2: `RECEPTIONIST` ส่งยอด/ขอคืนเงิน → `CLINIC_OWNER` รับรอง/อนุมัติ)* | รอจัดทำ (Wave 3) | ยังไม่เริ่ม (`billing` / `audit`) |
+| **J-01** | **[Clinic Day-0 Setup & Master Data](./journeys/J01-clinic-day0-setup.md)** | `00`, `01`, `03`, `04`, `06` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) *(กำหนดค่าระบบทั้งหมด)* | **เสร็จสมบูรณ์ (Wave 3)** | ยังไม่เริ่ม (`settings`, `staff`, `inventory` master) |
+| **J-02** | **[Purchasing, Receiving & Stock Control](./journeys/J02-purchasing-receiving-inventory.md)** | `04`, `00` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) *(Mode 2: `VET_ASSISTANT` ร่าง PO/รับของ GR/นับสต็อก → `CLINIC_OWNER` อนุมัติ)* | **เสร็จสมบูรณ์ (Wave 3)** | ยังไม่เริ่ม (`inventory/purchasing`, `stock-control`) |
+| **J-03** | **[Schedule, Leave & Clinic Disruption](./journeys/J03-schedule-leave-clinic-disruption.md)** | `00`, `02`, `06` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) *(Mode 2: พนักงานยื่นลา → `CLINIC_OWNER` อนุมัติ → `RECEPTIONIST` ย้าย/เลื่อนนัด)* | **เสร็จสมบูรณ์ (Wave 3)** | บางส่วน (`appointments` schedule exceptions มีสเปกแล้ว; `staff/schedules`, `leaves`, `closures` ยังไม่เริ่ม) |
+| **J-04** | **[Daily Cash Closing, Refund & Audit](./journeys/J04-daily-closing-refund-audit.md)** | `00`, `03`, `04`, `05`, `06` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) *(Mode 2: `RECEPTIONIST` ส่งยอด/ขอคืนเงิน → หมอเพิ่ม Amendment → `CLINIC_OWNER` อนุมัติ/ตรวจ Audit)* | **เสร็จสมบูรณ์ (Wave 3)** | ยังไม่เริ่ม (`billing/daily-closing`, `refunds`, `approvals`, `audit`) |
 
 ### กลุ่ม B: งานบริการหน้างานหลัก — OPD และเวชศาสตร์ป้องกัน (Core Clinical & Preventive)
 
@@ -131,10 +131,10 @@ flowchart TB
 
 | รหัส | ชื่อ Journey | โดเมนที่เกี่ยวข้อง | ตัวละครหลัก (Mode 1 → Mode 2) | สถานะเอกสาร | ความพร้อม UI ปัจจุบัน |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **J-09** | **Surgery, Dental & Same-Day Recovery (No IPD)** | `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณต้น & บราวนี่ *(Mode 2: `RECEPTIONIST` ใบประเมินราคา → `VETERINARIAN` + `VET_ASSISTANT` ผ่าตัด/พักฟื้น)* | รอจัดทำ (Wave 4) | ยังไม่เริ่ม (`cost_estimates`, `surgery`, `monitoring`) |
-| **J-10** | **Emergency Walk-in & External Referral** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณเอก & เฉาก๊วย *(Mode 2: `RECEPTIONIST` ตั้งธง `EMERGENCY` → ทีมแพทย์ช่วยชีวิตทันที)* | รอจัดทำ (Wave 4) | มีเฉพาะธงคิว `EMERGENCY` ใน `queue` • ส่วนฉุกเฉิน/ส่งต่อรอพัฒนา |
+| **J-09** | **[Surgery, Dental & Same-Day Recovery (No IPD)](./journeys/J09-surgery-dental-day-recovery.md)** | `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณต้น & บราวนี่ *(Mode 2: `RECEPTIONIST` ใบประเมินราคา → `VETERINARIAN` + `VET_ASSISTANT` ผ่าตัด/พักฟื้น)* | **เสร็จสมบูรณ์ (Wave 4)** | ยังไม่เริ่ม (`estimates`, `surgeries`, `monitoring`) |
+| **J-10** | **[Emergency Walk-in & External Referral](./journeys/J10-emergency-walkin-referral.md)** | `01`, `02`, `03`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + คุณเอก & เฉาก๊วย *(Mode 2: `RECEPTIONIST` รับข้อมูลย่อ 15 วิ + ธง `EMERGENCY` → ทีมแพทย์ช่วยชีวิต/ใบส่งตัว)* | **เสร็จสมบูรณ์ (Wave 4)** | มีเฉพาะธงคิว `EMERGENCY` ใน `queue` • ส่วนข้อมูลย่อฉุกเฉิน/ส่งต่อรอพัฒนา |
 | **J-11** | **[Counter OTC Retail Sale (No Encounter)](./journeys/J11-counter-otc-retail-sale.md)** | `01`, `04`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + ลูกค้า Walk-in / คุณชาตรี *(Mode 2: `RECEPTIONIST` ขายจบหน้าเคาน์เตอร์)* | **เสร็จสมบูรณ์ (Wave 2)** | ยังไม่เริ่ม (`pharmacy` OTC + `billing` POS) |
-| **J-12** | **Special Owner/Pet Lifecycle & Edge Cases** | `00`, `01`, `02`, `03`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + มูลนิธิบ้านหมาจร (`JURISTIC`) / คุณแป้ง *(Mode 2: `RECEPTIONIST` + `CLINIC_OWNER`)* | รอจัดทำ (Wave 4) | ส่วนใหญ่มีแล้วใน `owners`/`pets` • ขาดการเชื่อมล็อกข้ามโดเมน (`billing` `FULL_TAX_INVOICE`, ยกเลิก `vaccination_plans`) |
+| **J-12** | **[Special Owner/Pet Lifecycle & Edge Cases](./journeys/J12-special-owner-pet-lifecycle.md)** | `00`, `01`, `02`, `03`, `05` | น.สพ. สมศักดิ์ (`CLINIC_OWNER`) + มูลนิธิบ้านหมาจร (`JURISTIC`) / คุณแป้ง *(Mode 2: `RECEPTIONIST` + `CLINIC_OWNER`)* | **เสร็จสมบูรณ์ (Wave 4)** | ส่วนใหญ่มีแล้วใน `owners`/`pets` • ขาดโอนเปลี่ยนเจ้าของ, Cascade `DECEASED`/`LOST`, Batch POS & `FULL_TAX_INVOICE` |
 
 ---
 
@@ -158,7 +158,7 @@ flowchart TB
 | :---: | :--- | :--- | :--- |
 | 8 | `owner.owners` | ข้อมูลหลักเจ้าของสัตว์ (`INDIVIDUAL` / `JURISTIC`, Soft Delete) | **J-05**, **J-12**, J-06, J-07, J-09, J-10, J-11 |
 | 9 | `owner.owner_addresses` | ที่อยู่ปัจจุบัน (`RESIDENTIAL`) และที่อยู่ออกใบกำกับภาษี (`BILLING`) | **J-05**, **J-12**, J-07, J-11 |
-| 10 | `owner.owner_consents` | ประวัติความยินยอม PDPA (`PRIVACY_POLICY`, `APPOINTMENT`) Append-only | **J-05**, **J-06**, J-12 |
+| 10 | `owner.owner_consents` | ประวัติความยินยอม PDPA (`PRIVACY_POLICY`, `APPOINTMENT`) Append-only | **J-05**, **J-06**, J-10, J-12 |
 | 11 | `owner.species` | ทะเบียนชนิดสัตว์ (`CANINE`, `FELINE`, `EXOTIC`) | **J-01**, **J-05**, J-12 |
 | 12 | `owner.breeds` | ทะเบียนสายพันธุ์สัตว์ (รองรับเพิ่มกำหนดเอง) | **J-01**, **J-05**, J-12 |
 | 13 | `owner.pets` | ข้อมูลหลักสัตว์เลี้ยง, นิสัยจับบังคับ, ไมโครชิป, สถานะสัตว์ | **J-05**, **J-12**, J-06, J-07, J-08, J-09, J-10 |
@@ -196,7 +196,7 @@ flowchart TB
 | 37 | `clinical.treatment_consents` | ใบยินยอมผ่าตัด/วางยาสลบ/หัตถการเสี่ยง (`TCN-...`) | **J-09**, **J-10** |
 | 38 | `clinical.surgery_records` | บันทึกการผ่าตัด/ทันตกรรม/ยาสลบ และผลพักฟื้นระหว่างวัน (`SUR-...`) | **J-09**, J-10 |
 | 39 | `clinical.anesthesia_monitoring_logs` | บันทึกสัญญาณชีพ `PRE_OP` / `INTRA_OP` / `RECOVERY` | **J-09** |
-| 40 | `clinical.follow_ups` | คำสั่งติดตามผล (`RECHECK`, `SUTURE_REMOVAL`, `LAB_RECHECK`, `VACCINE_NEXT`, `PHONE_CHECK`) | **J-05**, **J-06**, J-07, J-08, J-09 |
+| 40 | `clinical.follow_ups` | คำสั่งติดตามผล (`RECHECK`, `SUTURE_REMOVAL`, `LAB_RECHECK`, `VACCINE_NEXT`, `PHONE_CHECK`) | **J-05**, **J-06**, J-07, J-08, J-09, J-12 |
 | 41 | `clinical.medical_documents` | ใบรับรองสุขภาพ/วัคซีน, ใบส่งตัว, สรุปคำแนะนำกลับบ้าน (`MED-...`) | **J-05**, **J-09**, **J-10**, J-06, J-07 |
 
 ### Domain 04: `pharmacy` Schema (11 ตาราง)
@@ -209,10 +209,10 @@ flowchart TB
 | 46 | `pharmacy.purchase_order_items` | รายการสินค้าในใบสั่งซื้อ (หน่วยซื้อ + อัตราแปลงหน่วย) | **J-02** |
 | 47 | `pharmacy.goods_receipts` | ใบตรวจรับสินค้าเข้าคลัง (`GR-...`) + อุณหภูมิ Cold-chain | **J-02** |
 | 48 | `pharmacy.goods_receipt_items` | รายละเอียดล็อต/วันหมดอายุ/จำนวนแปลงหน่วยฐานที่รับเข้า | **J-02** |
-| 49 | `pharmacy.dispensings` | ใบจ่ายยา (`PRESCRIPTION`), เบิกคลินิก (`IN_CLINIC_USE`), ขายปลีก (`OTC_SALE`) | **J-05**, **J-06**, **J-07**, **J-09**, **J-11**, J-10 |
-| 50 | `pharmacy.dispensing_items` | รายการยา/สินค้าที่ตัดจ่ายจริงรายล็อต + ธง `is_billable` + คำสั่งพิมพ์ฉลากยา | **J-05**, **J-06**, **J-07**, **J-09**, **J-11**, J-10 |
-| 51 | `pharmacy.stock_movements` | สมุดบัญชีความเคลื่อนไหวสต็อกแบบ Append-only (Immutable Ledger) | **J-02**, J-05, J-06, J-07, J-09, J-10, J-11 |
-| 52 | `pharmacy.stock_adjustments` | คำขอปรับยอดตรวจนับและตัดจำหน่ายหมดอายุ/ชำรุด (`ADJ-...`) | **J-02** |
+| 49 | `pharmacy.dispensings` | ใบจ่ายยา (`PRESCRIPTION`), เบิกคลินิก (`IN_CLINIC_USE`), ขายปลีก (`OTC_SALE`) | **J-05**, **J-06**, **J-07**, **J-09**, **J-11**, J-02, J-10 |
+| 50 | `pharmacy.dispensing_items` | รายการยา/สินค้าที่ตัดจ่ายจริงรายล็อต + ธง `is_billable` + คำสั่งพิมพ์ฉลากยา | **J-05**, **J-06**, **J-07**, **J-09**, **J-11**, J-02, J-10 |
+| 51 | `pharmacy.stock_movements` | สมุดบัญชีความเคลื่อนไหวสต็อกแบบ Append-only (Immutable Ledger) | **J-02**, J-04, J-05, J-06, J-07, J-09, J-10, J-11 |
+| 52 | `pharmacy.stock_adjustments` | คำขอปรับยอดตรวจนับและตัดจำหน่ายหมดอายุ/ชำรุด (`ADJ-...`) | **J-02**, J-04 |
 
 ### Domain 05: `billing` Schema (8 ตาราง)
 | # | ชื่อตาราง | หน้าที่หลัก | Journeys ที่ครอบคลุม |
@@ -221,8 +221,8 @@ flowchart TB
 | 54 | `billing.cost_estimate_items` | รายการบริการและยาประมาณการช่วงราคาต่ำสุด-สูงสุด | **J-09**, J-08, J-10 |
 | 55 | `billing.invoices` | ใบแจ้งหนี้/บิลรวมรายการ (`INV-...`) ส่วนลดและ VAT | **J-05**, **J-06**, **J-07**, **J-08**, **J-09**, **J-10**, **J-11**, J-04, J-12 |
 | 56 | `billing.invoice_items` | รายการย่อยในบิลพร้อม Snapshot ชื่อ ราคา และภาษี | **J-05**, **J-06**, **J-07**, **J-08**, **J-09**, **J-10**, **J-11** |
-| 57 | `billing.payments` | การรับชำระเต็มจำนวน (รองรับ Split Payment เงินสด/QR/โอน/บัตร) | **J-05**, **J-06**, **J-07**, **J-08**, **J-09**, **J-10**, **J-11**, J-04 |
-| 58 | `billing.receipts` | ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ / ใบกำกับภาษีเต็มรูป | **J-05**, **J-06**, **J-07**, **J-11**, **J-12**, J-09, J-10 |
+| 57 | `billing.payments` | การรับชำระเต็มจำนวน (รองรับ Split Payment เงินสด/QR/โอน/บัตร) | **J-05**, **J-06**, **J-07**, **J-08**, **J-09**, **J-10**, **J-11**, J-04, J-12 |
+| 58 | `billing.receipts` | ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ / ใบกำกับภาษีเต็มรูป | **J-05**, **J-06**, **J-07**, **J-11**, **J-12**, J-04, J-09, J-10 |
 | 59 | `billing.refunds` | คำขอคืนเงินและอนุมัติคืนเงินสำหรับบิลที่ชำระแล้ว (`RFD-...`) | **J-04** |
 | 60 | `billing.daily_cash_closings` | กระทบยอดและปิดยอดเงินประจำวัน (`CLS-...`) | **J-04** |
 
@@ -298,17 +298,46 @@ flowchart TB
 8. **Unified `/pos` OTC Mode & Walk-in Quick Tax Snapshot (`J-11` — ข้อตกลง Wave 2):**
    - รวมโหมด `OTC_SALE` ไว้บน `/pos` เดียวกับคิดเงินเคสรักษา (สแกนบาร์โค้ด + Prescription Guard ล็อกยาที่ `requires_prescription = TRUE` + **Auto-FEFO Split** เบื้องหลังพร้อมปุ่มสลับล็อตเสริม)
    - รองรับลูกค้า Walk-in ไม่ระบุชื่อ (`owner_id = NULL`), ผูกชื่อลูกค้าเดิม 1 คลิก, และ **Walk-in Quick Tax Snapshot** กรอกชื่อ/13 หลัก/ที่อยู่ลง `billing.receipts` ได้โดยไม่ต้องเปิดประวัติสัตว์/PDPA ใน Domain 01
+9. **Guided Day-0 Readiness Checklist & Direct Opening Stock Receipt (`J-01` ↔ `J-02` — ข้อตกลง Wave 3):**
+   - `/settings` ใช้ **Guided Readiness Checklist 2 ระดับ** (*ขั้นต่ำเปิดรับเคสได้ทันที* vs *ตั้งค่าเสริม*) พร้อมข้อมูลตั้งต้นภาษาไทย (`11 service_categories`, `species`/`breeds`, ชุดตรวจแล็บ, บริการพื้นฐาน, `default_product_id` ใน `core.service_catalogs.metadata` สำหรับวัคซีน `J-05`/`J-06`) และปุ่มกระโดดไปเมนูใช้งานจริงโดยไม่สร้าง Wizard ล็อกขั้นตอนตายตัว
+   - การยกยอดสต็อกตั้งต้นวันแรกไม่แก้ไข `product_lots.qty_on_hand` โดยตรง แต่ส่งต่อจาก `J-01` → `J-02` ผ่าน **Direct GR (`goods_receipts` ที่ `purchase_order_id = NULL`)** โดยเลือกผู้จำหน่ายเดิมหรือผู้จำหน่ายตั้งต้น `"ยอดยกมาตั้งต้นระบบ"` เพื่อให้มีเลข Lot, วันหมดอายุ, ต้นทุนฐาน, และลง `stock_movements (RECEIVE)` ถูกต้องตั้งแต่วันแรก
+10. **Dual-Path Purchasing, Cold-Chain Quarantine & Consumables Box Issue (`J-02` — ข้อตกลง Wave 3):**
+    - รองรับทั้งวงจร PO 2 ขั้น (`VET_ASSISTANT` ร่าง `PENDING_APPROVAL` → `CLINIC_OWNER` อนุมัติ → `GR` รองรับรับบางส่วน `PARTIALLY_RECEIVED` และแปลงหน่วยซื้อ→จ่าย) + ปุ่มลัด *"สร้างและอนุมัติทันที"* สำหรับ Mode 1 + **Direct GR** รับของเร่งด่วนไม่มี PO
+    - สินค้าแช่เย็นที่ `cold_chain_temp_c` หลุดช่วง `2.0–8.0°C` หรือชำรุดสามารถแยกรับเฉพาะล็อตเข้า **`lot_status = 'QUARANTINED'`** เพื่อล็อกห้ามจ่ายใน D03/D04/POS ทันทีจนกว่าจะเคลมหรืออนุมัติ `DAMAGED_WRITE_OFF` • วัสดุสิ้นเปลือง (ไซริงค์/เข็ม/สำลี) ใช้ **Bulk Box Issue** ผ่าน `dispensings (IN_CLINIC_USE)` ที่ตั้ง **`is_billable = FALSE`**
+11. **Non-Blocking Leave/Closure + Impacted Appointments Queue (`J-03` — ข้อตกลง Wave 3):**
+    - การอนุมัติวันลา (`staff_leaves`), ปรับเวรเฉพาะวัน (`SPECIFIC_DATE` ทับ `RECURRING_WEEKLY`), บล็อกเวลา (`veterinarian_schedule_exceptions`), และปิดคลินิกฉุกเฉิน (`core.clinic_closures`) แสดงจำนวนนัดที่ชนก่อนยืนยันและ **ไม่บล็อกรอเคลียร์นัดเดิม** เพื่อปิดสล็อตห้ามจองใหม่ทันที แล้วผลักนัดที่ชนเข้า **"คิวจัดการนัดที่ได้รับผลกระทบ"** บน `/appointments` (Reassign Vet / Reschedule / Cancel `VET_UNAVAILABLE` หรือ `CLINIC_CLOSURE`) พร้อมตรวจ PDPA `APPOINTMENT` (`BLOCKED_NO_CONSENT` → โทรแจ้ง `PHONE`)
+12. **Two-Step Blind Closing, Unified Refund, Dual Approvals & Vet Amendments (`J-04` — ข้อตกลง Wave 3):**
+    - **ปิดยอดวัน (`CLS-...`):** แสดง Pre-Closing Checklist เตือนงานค้างแบบไม่ล็อกปิดวัน • Mode 2 (`RECEPTIONIST`) กรอกแบบ **Blind Count** ก่อนจึงเปิดเทียบยอดคาดหวังและผลต่าง (ถ้าโดนตีกลับ `NEEDS_REVIEW` ให้ **`UPDATE` บนใบปิดยอด `closing_date` เดิม** ไม่สร้างซ้ำ) • Mode 1 (`CLINIC_OWNER`) เทียบและรับรองจบในขั้นเดียว
+    - **คืนเงิน (`RFD-...`) & คืนสต็อก:** รองรับทั้งคืนเต็มจำนวน (`receipt_status = 'CANCELLED'`) และคืนบางส่วน (`invoices.invoice_status = 'REFUNDED'` พร้อม UI แสดงยอดสุทธิคงเหลือ) + ตัวเลือกเชื่อม `stock_adjustments (STOCK_COUNT_ADJUST)` → `ADJUST_IN` คืนล็อตเดิม + นับหักยอดคืนเงินในปิดยอดตามวันที่จ่ายคืนจริง (**`refunded_at`**) ไม่ย้อนแก้ปิดยอดวันเก่า
+    - **ธรรมาภิบาลข้ามโดเมน:** อนุมัติได้ทั้งศูนย์รวม **`/approvals`** และในหน้าโมดูลจริง (ซิงค์ SSOT), สัตวแพทย์บันทึก `clinical.clinical_amendments` แบบ Append-only ได้โดยตรงหลัง `CLOSED`, และ `core.audit_logs` (รวม `ACCESS_DENIED`) ดูได้เฉพาะ `CLINIC_OWNER` เท่านั้น
+13. **Two-Stage Emergency Quick Intake & Auto-Composed Referral (`J-10` — ข้อตกลง Wave 4 — ปิดปม Watchlist #1):**
+    - **Quick Intake 15 วินาที:** สำหรับลูกค้าใหม่ในเคสฉุกเฉิน ใช้โหมดรับ **4 ข้อมูลวิกฤต** (ชื่อเจ้าของ, เบอร์โทร, ชื่อ/ชนิดสัตว์, อาการนำ + ยืนยัน PDPA ทางวาจา) โดยผ่อนปรน `tax_id`, `date_of_birth`, `gender` และ `owner.owner_addresses` เป็นว่างชั่วคราว (ติดธงเตือนโปรไฟล์ไม่ครบและล็อก `FULL_TAX_INVOICE` จนกว่าจะเติมข้อมูลครบ — ไม่สร้างเลข Dummy ขยะ)
+    - **Screen-Off Resuscitation + Auto Referral + Same-Visit POS:** ไม่ขวางด้วยใบประเมินราคา/ใบยินยอมก่อนช่วยชีวิต; เมื่อส่งต่อ รพ.สัตว์ 24 ชม. ระบบดึง Vitals + ยาฉีด/สารน้ำพร้อมเวลาที่ให้ + ผลตรวจเข้าเป็นร่าง `REFERRAL_LETTER` อัตโนมัติพร้อมเลขใบอนุญาตสัตวแพทย์ และคิดเงินจบหน้างานตามหลัก Full Payment POS
+14. **Risk-Tiered Surgery Consent, Flexible Monitoring & Strict No-IPD Referral Pivot (`J-09` — ข้อตกลง Wave 4):**
+    - **Consent Gate ตามระดับความเสี่ยง:** บังคับมี `treatment_consents` ที่ลงนามแล้ว (เซ็นหน้าจอหรือสแกนอัปโหลด) เฉพาะ `SURGERY` / `DENTAL` หรือ `anesthesia_type IN ('GENERAL', 'SEDATION')` โดยเชื่อมข้อมูลจาก `cost_estimates` (`EST-...`) อัตโนมัติแบบยืดหยุ่น; หากผลเลือด Pre-Op ไม่ผ่าน (`surgery_status = 'CANCELLED'`) คิดเงินเฉพาะค่าตรวจ/แล็บจริงและคืน `SURGERY_BLOCK`
+    - **Flexible Monitoring & Same-Day Discharge / `REFERRED`:** รองรับทั้งผู้ช่วยจด `anesthesia_monitoring_logs` สดและหมอคนเดียวบันทึกสรุปหลังถอดถุงมือ; ตัดวัสดุผ่าตัดด้วย `is_billable = FALSE` และยาเสริม/ยากลับบ้านด้วย `is_billable = TRUE`; อัปเดต `NEUTERED` อัตโนมัติเมื่อทำหมัน; หากใกล้ปิดร้านแล้วยังไม่ฟื้นดีให้กดเปลี่ยนเป็น `REFERRED` + ออก `REFERRAL_LETTER` ส่งต่อค้างคืนโดยห้ามปล่อยค้างคืนในคลินิก
+15. **VAT-Accurate Juristic Billing, Batch Multi-Invoice POS & Guarded Ownership Transfer / Compassionate Cascade (`J-12` — ข้อตกลง Wave 4):**
+    - **นิติบุคคล & Batch Checkout:** คงโครงสร้าง `1 Encounter = 1 Invoice` ใน DB แต่ให้ `/pos` เลือกจ่ายรวบหลายใบแจ้งหนี้ของ `owner_id` เดียวกันในครั้งเดียว; ออก `RECEIPT` ระบุชื่อ/เลข 13 หลัก/ที่อยู่ `BILLING` (หรือ `RESIDENTIAL`) เมื่อ `is_vat_registered = FALSE` และออก `FULL_TAX_INVOICE` อัตโนมัติเมื่อ `is_vat_registered = TRUE`
+    - **Ownership Transfer vs `TRANSFERRED` & `LOST`/`DECEASED` Cascade:** แยกคำสั่ง **"โอนเปลี่ยนเจ้าของ (`owner_id`)"** (ทั้ง `RECEPTIONIST` และ `CLINIC_OWNER` ทำได้เมื่อไม่มีเคส/บิลค้าง + บันทึก `core.audit_logs` + คงชื่อเจ้าของเดิมในบิลเก่า) ออกจาก `status = 'TRANSFERRED'`; เมื่อสัตว์เป็น `LOST` ระงับ Recall Reminder อัตโนมัติและแสดงเบอร์เจ้าของคู่ไมโครชิป; เมื่อเป็น `DECEASED` ล็อกโปรไฟล์/ห้ามลบ `pet_documents` + ยกเลิกนัด/เตือนนัด (`appointments`, `appointment_reminders`) + ยกเลิกแผนวัคซีน/ติดตามผล (`vaccination_plans`, `follow_ups`) ข้าม 3 โดเมนในคราวเดียว (แก้กลับได้หากคลิกผิดตัว)
 
-### 7.2 ประเด็นที่ยังเปิดไว้สำหรับออกแบบใน Roadmap (Open Watchlist)
+### 7.2 รายการอัปเดตเอกสาร `BusinessDomain` / `Database` / `Schema` ก่อนเริ่มลงมือพัฒนา (Implementation Alignment Backlog)
 
-1. **Emergency Quick Intake vs `owner.owners` Mandatory Fields (กระทบ `J-10`):**
-   - ปัจจุบัน `owner.owners` บังคับ `tax_id` (13 หลัก), `date_of_birth`, `gender`, `phone_no` และ `owner.owner_addresses` บังคับที่อยู่เต็ม (`NOT NULL`) ทุกช่อง ขณะที่ `clinical.encounters` ยอมให้ `queue_entry_id = NULL` เพื่อข้ามคิวฉุกเฉินได้ แต่ยังบังคับ `owner_id` และ `pet_id`
-   - **ข้อเสนอ Roadmap:** ใน `J-10` ควรออกแบบรูปแบบ **Quick Emergency Intake** (รับแค่ชื่อเจ้าของ + เบอร์โทร + ชื่อ/ชนิดสัตว์ เพื่อให้เปิดเคสช่วยชีวิตได้ภายใน 15 วินาที แล้วติดป้าย `"ข้อมูลเจ้าของยังไม่ครบ"` เพื่อกลับมาเติมเลขบัตรและที่อยู่หลังสัตว์พ้นขีดอันตราย)
-2. **การออกสมุดพกสัตว์เลี้ยงกรณีคลินิกต้องการคิดค่าธรรมเนียม (กระทบ `J-05`):**
+> ประเด็นออกแบบเชิง UX ทั้ง **12 Journeys (Wave 0–4)** ได้ข้อยุติครบ 100% แล้ว รายการด้านล่างนี้คือจุดปรับจูนสเปกทางเทคนิคที่ต้องนำไปอัปเดตใน `docs/BusinessDomain/`, `docs/Database/` และ `src/shared/schemas/` ตอนเริ่มพัฒนาแต่ละเฟส:
+
+1. **Emergency Quick Intake Optional Fields (ผลจาก `J-10` — ปิด Watchlist #1 เดิม):**
+   - อัปเดต `docs/Database/01.owner_and_pet.md` และ `src/shared/schemas/owners.schema.ts`: อนุญาตให้ `tax_id`, `date_of_birth`, `gender` บน `owner.owners` และแถวใน `owner.owner_addresses` เป็นค่าว่างชั่วคราวเฉพาะโหมด `EMERGENCY_QUICK_INTAKE` พร้อมเพิ่ม `is_profile_complete BOOLEAN NOT NULL DEFAULT TRUE` (ล็อก `FULL_TAX_INVOICE` และเตือนให้กรอกครบเมื่อเข้าหน้าแก้ไขโปรไฟล์ปกติ)
+2. **การออกสมุดพกสัตว์เลี้ยงกรณีคลินิกต้องการคิดค่าธรรมเนียม (`J-05`):**
    - ตามนโยบาย **P-05** ค่าเริ่มต้นถือว่าสมุดพกเป็น Physical Companion (ไม่บังคับคิดเงิน/ตัดสต็อก) แต่หากคลินิกใดต้องการเก็บค่าสมุดหรือคุมสต็อก สามารถสร้างเป็นรายการใน `core.service_catalogs` (`OTHER_SERVICES`) หรือ `pharmacy.products` (`RETAIL_OTC`) เพิ่มเติมได้ทันทีโดยไม่ต้องแก้โครงสร้างฐานข้อมูล
-3. **กติกาเพิ่มเติมสำหรับเอกสาร `BusinessDomain` / `Database` ก่อนพัฒนา Wave 2:**
+3. **กติกาเพิ่มเติมสำหรับพัฒนา Wave 2 (`J-08`, `J-11`):**
    - **Post-Close Lab Completion (`J-08`):** ระบุข้อยกเว้นใน D03 ว่า `clinical.diagnostic_orders` ที่สถานะยังไม่ถึง `REVIEWED` (`OUTSOURCED`) สามารถรับผลและกดรับรองผลต่อได้แม้ `Encounter` แม่จะ `CLOSED` แล้ว
    - **Walk-in Quick Tax Snapshot (`J-11`):** ระบุใน D05 (`billing.receipts`) ว่ากรณี Walk-in `OTC_SALE` (`owner_id IS NULL`) สามารถกรอก `customer_name_snapshot` / `customer_tax_id_snapshot` / `customer_address_snapshot` บน `receipts` โดยตรงได้โดยไม่ต้องสร้างแถวใน `owner.owners`
+4. **กติกาเพิ่มเติมสำหรับพัฒนา Wave 3 (`J-01`–`J-04`):**
+   - **Opening Stock Baseline Supplier (`J-01` ↔ `J-02`):** เนื่องจาก `pharmacy.goods_receipts.supplier_id` เป็น `NOT NULL` ให้ Seed แถวผู้จำหน่ายตั้งต้น (เช่น `"ยอดยกมาตั้งต้นระบบ"`) ใน `pharmacy.suppliers` รองรับการรับ Direct GR (`purchase_order_id = NULL`) กรณีไม่ทราบผู้จำหน่ายของสต็อกเก่า
+   - **Vaccine Service-to-Product Default Mapping (`J-01` ↔ `J-05`):** เก็บ `default_product_id` ใน `core.service_catalogs.metadata` (JSONB) ของบริการหมวด `VACCINATION` เพื่อพรีโหลดขวดวัคซีนและล็อต FEFO อัตโนมัติในห้องตรวจ
+   - **Daily Cash Closing Unique Date & Cross-Day Refunds (`J-04`):** เมื่อ `closing_status = 'NEEDS_REVIEW'` ต้องอัปเดตแถว `closing_date` เดิม (ห้าม Insert ซ้ำวันที่) และคิดยอดหัก `refunds` เฉพาะรายการที่ `refund_status = 'COMPLETED'` ตามวันที่ `DATE(refunded_at AT TIME ZONE 'Asia/Bangkok')` ส่วนหน้าแสดงผล `billing.invoices` ต้องแยกป้าย *"คืนบางส่วน"* กับ *"คืนเต็มจำนวน"* จากผลรวม `refund_amount` ภายใต้สถานะ `REFUNDED`
+5. **กติกาเพิ่มเติมสำหรับพัฒนา Wave 4 (`J-09`, `J-10`, `J-12`):**
+   - **Risk-Tiered Consent Gate (`J-09`):** บังคับ `treatment_consents (is_granted = TRUE)` ระดับ API เฉพาะ `procedure_category IN ('SURGERY', 'DENTAL')` หรือ `anesthesia_type IN ('GENERAL', 'SEDATION')` และเตือน `surgery_status IN ('IN_PROGRESS', 'IN_RECOVERY')` ใน Pre-Closing Checklist (`No IPD`)
+   - **Ownership Transfer & `DECEASED` Cascade (`J-12`):** เพิ่ม Use Case เปลี่ยน `owner.pets.owner_id` (ห้ามเมื่อมีคิว/เคส/บิลค้าง, ลง `core.audit_logs`, ไม่แก้บิลเก่า) และทำ Atomic Cascade ยกเลิกนัด/เตือนนัด/แผนวัคซีน/ติดตามผลเมื่อตั้ง `status = 'DECEASED'`
 
 ---
 
@@ -319,5 +348,5 @@ flowchart TB
 | **Wave 0** *(เสร็จสมบูรณ์)* | `00-master-journey-map.md` + `01-personas-and-roles.md` | วางกรอบ 12 Journeys, นโยบายข้ามโดเมน, ตัวละครกลาง และ Coverage Matrix 64 ตารางให้ลงตัว 100% |
 | **Wave 1** *(เสร็จสมบูรณ์)* | **[`J-05`](./journeys/J05-first-visit-walkin-vaccination.md)** (Walk-in & ฉีดวัคซีนครั้งแรก) + **[`J-06`](./journeys/J06-recall-appointment-booster-visit.md)** (Recall, นัดหมาย & เข็มกระตุ้น 1 เดือนถัดมา) | เจาะเคสคุณชาตรี & ม็อคค่าครบวงจร ตั้งแต่รับลูกค้าใหม่จนถึงการกลับมาตามนัด เป็นต้นแบบความลึกสำหรับทุกเคสที่เหลือ |
 | **Wave 2** *(เสร็จสมบูรณ์)* | **[`J-07`](./journeys/J07-general-opd-prescription-dispensing.md)** (OPD ป่วย/แพ้ยา/จ่ายยา Rx) + **[`J-08`](./journeys/J08-diagnostic-lab-imaging.md)** (Lab & Imaging) + **[`J-11`](./journeys/J11-counter-otc-retail-sale.md)** (ขาย OTC หน้าร้าน) | ปิดงานรายได้หลักประจำวันของคลินิก (OPD + แล็บ + ห้องยา + POS) |
-| **Wave 3** *(ถัดไป)* | **`J-01`** (Day-0 Setup) + **`J-02`** (จัดซื้อ/รับของ/สต็อก) + **`J-03`** (เวร/ลา/ปิดคลินิก) + **`J-04`** (ปิดยอด/คืนเงิน/Audit) | ปิดงานหลังบ้าน การควบคุมต้นทุน สต็อก เงินสด และธรรมาภิบาลเจ้าของคลินิก |
-| **Wave 4** | **`J-09`** (ผ่าตัด/ทันตกรรม/พักฟื้นวันเดียว) + **`J-10`** (ฉุกเฉิน/ส่งต่อ) + **`J-12`** (นิติบุคคล/1:N/สัตว์ดุ/เสียชีวิต) | ปิดเคสความเสี่ยงสูงและ Edge Cases เฉพาะทางทั้งหมด |
+| **Wave 3** *(เสร็จสมบูรณ์)* | **[`J-01`](./journeys/J01-clinic-day0-setup.md)** (Day-0 Setup) + **[`J-02`](./journeys/J02-purchasing-receiving-inventory.md)** (จัดซื้อ/รับของ/สต็อก) + **[`J-03`](./journeys/J03-schedule-leave-clinic-disruption.md)** (เวร/ลา/ปิดคลินิก) + **[`J-04`](./journeys/J04-daily-closing-refund-audit.md)** (ปิดยอด/คืนเงิน/Audit) | ปิดงานหลังบ้าน การควบคุมต้นทุน สต็อก เงินสด และธรรมาภิบาลเจ้าของคลินิก |
+| **Wave 4** *(เสร็จสมบูรณ์)* | **[`J-09`](./journeys/J09-surgery-dental-day-recovery.md)** (ผ่าตัด/ทันตกรรม/พักฟื้นวันเดียว) + **[`J-10`](./journeys/J10-emergency-walkin-referral.md)** (ฉุกเฉิน/ส่งต่อ) + **[`J-12`](./journeys/J12-special-owner-pet-lifecycle.md)** (นิติบุคคล/1:N/สัตว์ดุ/เสียชีวิต) | ปิดเคสความเสี่ยงสูงและ Edge Cases เฉพาะทางทั้งหมด — **ครบทั้ง 12 / 12 Journeys และ 64 / 64 ตาราง 100%** |
