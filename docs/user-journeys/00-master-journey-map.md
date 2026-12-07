@@ -41,10 +41,10 @@ docs/user-journeys/
 | :--- | :--- | :--- |
 | **P-01** | **Dual-Layer Persona Architecture** | ทุกไฟล์ Journey เล่าเส้นทางหลักผ่าน **Mode 1: คลินิกขนาดเล็ก (`CLINIC_OWNER` น.สพ. สมศักดิ์ ทำครบทุกขั้นตอนไม่ติดสิทธิ์ + เจ้าของ/สัตว์เลี้ยง)** เพื่อให้ Flow กระชับและครบทุกโมดูล จากนั้นแนบ **Mode 2: Multi-Role Handoff & Approval Matrix** แยก 4 บทบาท (`RECEPTIONIST`, `VET_ASSISTANT`, `VETERINARIAN`, `CLINIC_OWNER`) ท้ายเอกสารเพื่อรองรับการพัฒนาสิทธิ์ในอนาคต |
 | **P-02** | **Contextual Fast-Track บนหน้าจอมาตรฐาน** | ใช้ชุดหน้าจอและตารางฐานข้อมูลชุดเดียวทั้งคลินิกเล็กและทีมใหญ่ (ไม่แยกโหมด Quick Wizard ต่างหาก) แต่เพิ่ม **ปุ่มส่งต่ออัตโนมัติในคลิกเดียว (1-Click Contextual Handoff)** เช่น สร้างสัตว์ใหม่เสร็จ → *"เปิดห้องตรวจทันที"* (สร้าง `queue_entries` สถานะ `IN_SERVICE` + เปิด `encounters` พร้อมกัน), บันทึกฉีดวัคซีน → ตัดสต็อก FEFO (`IN_CLINIC_USE`) อัตโนมัติ, ปิดเคส → *"ไปหน้าคิดเงินเคสนี้เลย"* (พรีโหลดรายการเข้าบิลทันที) เพื่อลด Context Switching ตามหลัก `Flow`, `Fitts's Law`, `Tesler's Law` และ `Working Memory` |
-| **P-03** | **Hybrid Pricing (`IN_CLINIC_USE` ↔ Billing)** | ป้องกันการคิดเงินซ้ำระหว่าง Domain 03 กับ Domain 04:<br>1. **วัคซีน:** คิดราคาเหมาต่อเข็ม 1 บรรทัดบนบิล (`item_source_type = 'VACCINATION'`) ขณะที่หลังบ้านตัดสต็อกวัคซีน/เข็มผ่าน `pharmacy.dispensings` (`IN_CLINIC_USE`) เพื่อคุมล็อต FEFO และต้นทุนโดยไม่บวกราคาสินค้าซ้ำบนบิล<br>2. **ยาฉีดรักษาโรค / น้ำเกลือ / ยาผ่าตัด:** แยกค่าหัตถการ (`CLINICAL_SERVICE` / `SURGERY`) + ค่ายา/เวชภัณฑ์ตามปริมาณใช้จริง (`DISPENSED_MED`)<br>3. **ค่าตรวจแพทย์ (`CONSULTATION`):** แสดงเป็นรายการแยกได้ตามนโยบายคลินิกในแต่ละเคส |
+| **P-03** | **Hybrid Pricing & `is_billable` Guard (`IN_CLINIC_USE` ↔ Billing)** | ป้องกันการคิดเงินซ้ำระหว่าง Domain 03 กับ Domain 04 ด้วยคอลัมน์ **`pharmacy.dispensing_items.is_billable` (`BOOLEAN NOT NULL DEFAULT TRUE`)** พร้อม Smart Defaults:<br>1. **วัคซีน (`J-05`, `J-06`):** คิดราคาเหมาต่อเข็ม 1 บรรทัดบนบิล (`VACCINATION` จาก `core.service_prices`) โดยหลังบ้านตัดสต็อกขวดวัคซีนและไซริงค์ผ่าน `IN_CLINIC_USE` และตั้ง **`is_billable = FALSE`** อัตโนมัติ (ตัดสต็อก FEFO + เก็บต้นทุนโดยไม่ขึ้นบิลซ้ำ)<br>2. **ยาฉีดรักษาโรค / น้ำเกลือ / ยาสลบที่คิดเพิ่ม:** แยกค่าหัตถการ (`CLINICAL_SERVICE`/`SURGERY`) + ตัดสต็อก `IN_CLINIC_USE` ที่ตั้ง **`is_billable = TRUE`** ส่งเข้าบิลเป็น `DISPENSED_MED` ตามจำนวนจริง<br>3. **ยากลับบ้าน (`PRESCRIPTION`) และขายปลีก (`OTC_SALE`):** ตั้ง **`is_billable = TRUE`** เสมอ • Billing Engine ดึงจาก `dispensing_items` เฉพาะแถวที่ `is_billable = TRUE` เท่านั้น |
 | **P-04** | **Auto-Plan + 1-Click Follow-up Booking** | เมื่อบันทึกวัคซีนที่มีเข็มถัดไปหรือสั่งติดตามอาการ ระบบสร้าง `clinical.vaccination_plans` / `clinical.follow_ups` ให้อัตโนมัติเป็นฐาน Recall เสมอ และหน้าจบเคส/ชำระเงินมีปุ่มลัด **"ลงวัน-เวลานัดหมายทันที"** ให้เลือกได้ 2 ทาง: (ก) ลูกค้าสะดวกนัดเลย → สร้าง `appointment.appointments` ผูก `linked_appointment_id` ทันที หรือ (ข) ลูกค้ายังไม่แน่ใจตาราง → ปล่อยเข้าคิว Recall (`PLANNED` → `DUE` → `OVERDUE`) เพื่อให้คลินิกติดต่อนัดใกล้ถึงกำหนด |
 | **P-05** | **Digital SSOT + Physical Booklet ควบคู่กัน** | ยึดสมุดวัคซีนดิจิทัล (`clinical.vaccination_records` + `vaccination_plans`) เป็น **Single Source of Truth (SSOT)** ส่วน **สมุดพกสัตว์เลี้ยงกระดาษ** เป็น Physical Companion ที่คลินิกออกให้ตอนมาครั้งแรก (ไม่บังคับตัดสต็อกเป็นสินค้าเว้นแต่คลินิกตั้งค่าคิดเงิน) และรองรับกรณีลูกค้าลืมพกสมุดในครั้งถัดไปได้ 100% พร้อมพิมพ์ใบรับรองวัคซีน (`clinical.medical_documents`: `VACCINATION_CERTIFICATE`) เมื่อต้องการ |
-| **P-06** | **Domain Boundaries & Safety Guardrails** | - **จุดชั่งน้ำหนัก & Vitals:** อยู่ที่ Domain 03 (`clinical.vital_signs` ซิงค์กลับ `owner.pet_weights`) ไม่ทำ Triage ใน Domain 02<br>- **Safety Passport SSOT:** แพ้ยา/โรคประจำตัวรับเบื้องต้นตอนสร้างสัตว์ใหม่เท่านั้น (`Create-only Intake` → `SUSPECTED`) หากไม่กรอกต้องคงสถานะ `UNASSESSED` ห้ามสมมติว่าไม่แพ้ (`NO_KNOWN_ALLERGIES`)<br>- **PDPA Guard:** `PRIVACY_POLICY` บังคับยอมรับก่อนเปิดประวัติ; `APPOINTMENT` สมัครใจและคุมการส่งแจ้งเตือนอัตโนมัติ (หากไม่ยินยอมให้ตั้ง `BLOCKED_NO_CONSENT` และห้ามส่งดิจิทัลอัตโนมัติ)<br>- **Clinical Immutability:** ปิดเคสแล้ว (`CLOSED`) ห้ามแก้ทับ ต้องบันทึกผ่าน `clinical_amendments`; บิลที่จ่ายแล้ว (`PAID`) ห้ามแก้ทับ ต้องคืนเงินผ่าน `billing.refunds` ที่เจ้าของคลินิกอนุมัติ |
+| **P-06** | **Domain Boundaries & Safety Guardrails** | - **จุดชั่งน้ำหนัก & Vitals:** อยู่ที่ Domain 03 (`clinical.vital_signs` ซิงค์กลับ `owner.pet_weights`) ไม่ทำ Triage ใน Domain 02<br>- **Two-Stage Intake + Clinical Promotion (แยก 2 ขยัก):** ขยักที่ 1 เก็บคำบอกเล่าแรกรับจากเจ้าของแบบ Write-Once บน `owner.pets` (`initial_allergy_history` / `initial_medical_history` — ห้ามแก้ตอน Edit) → ขยักที่ 2 สัตวแพทย์เห็นกล่องเตือนในห้องตรวจครั้งแรกแล้วกดคัดแยก/ยืนยันเป็นรายการย่อยลง `clinical.pet_allergies` & `clinical.pet_chronic_conditions` (SSOT — ห้ามเขียนคำวินิจฉัยกลับไปทับ `owner.pets`); หากยังไม่ประเมินคงสถานะ `UNASSESSED` เสมอ ห้ามสมมติว่า `NO_KNOWN_ALLERGIES`<br>- **PDPA Guard:** `PRIVACY_POLICY` บังคับยอมรับก่อนเปิดประวัติ; `APPOINTMENT` สมัครใจและคุมการส่งแจ้งเตือนอัตโนมัติ (หากไม่ยินยอมให้ตั้ง `BLOCKED_NO_CONSENT` และห้ามส่งดิจิทัลอัตโนมัติ)<br>- **Clinical Immutability:** ปิดเคสแล้ว (`CLOSED`) ห้ามแก้ทับ ต้องบันทึกผ่าน `clinical_amendments`; บิลที่จ่ายแล้ว (`PAID`) ห้ามแก้ทับ ต้องคืนเงินผ่าน `billing.refunds` ที่เจ้าของคลินิกอนุมัติ |
 
 ---
 
@@ -182,8 +182,8 @@ flowchart TB
 | 23 | `clinical.soap_notes` | บันทึกเวชระเบียน S-O-A-P และการลงนามรับรอง | **J-05**, **J-06**, **J-07**, J-08, J-09, J-10 |
 | 24 | `clinical.diagnoses` | คำวินิจฉัยโรค (`PRELIMINARY`, `DIFFERENTIAL`, `CONFIRMED`, `SYMPTOMATIC`) | **J-07**, **J-08**, J-09, J-10 |
 | 25 | `clinical.clinical_amendments` | การแก้ไขเพิ่มเติมเวชระเบียนหลังปิดเคส (Append-only) | **J-04**, J-07 |
-| 26 | `clinical.pet_allergies` | ประวัติแพ้ยา/วัคซีน/อาหาร (SSOT + Create-only Intake) | **J-05**, **J-07**, J-06, J-09, J-10 |
-| 27 | `clinical.pet_chronic_conditions` | โรคประจำตัวและภาวะเรื้อรัง (SSOT + Create-only Intake) | **J-05**, **J-07**, J-08, J-09 |
+| 26 | `clinical.pet_allergies` | ประวัติแพ้ยา/วัคซีน/อาหาร (SSOT — รับคัดแยกจาก `owner.pets.initial_allergy_history`) | **J-05**, **J-07**, J-06, J-09, J-10 |
+| 27 | `clinical.pet_chronic_conditions` | โรคประจำตัวและภาวะเรื้อรัง (SSOT — รับคัดแยกจาก `owner.pets.initial_medical_history`) | **J-05**, **J-07**, J-08, J-09 |
 | 28 | `clinical.pet_medical_alerts` | แบนเนอร์คำเตือนความเสี่ยงสูง (`ANESTHESIA_RISK`, `INFECTIOUS_RISK` ฯลฯ) | **J-07**, **J-09**, **J-10**, J-12 |
 | 29 | `clinical.vaccination_plans` | แผนวัคซีน/ถ่ายพยาธิ/ป้องกันปรสิตล่วงหน้า (Recall Engine) | **J-05**, **J-06**, J-12 |
 | 30 | `clinical.vaccination_records` | ประวัติการฉีดวัคซีนจริง (`IN_CLINIC`, `EXTERNAL_CLINIC`, `OWNER_REPORTED`) | **J-05**, **J-06** |
@@ -210,7 +210,7 @@ flowchart TB
 | 47 | `pharmacy.goods_receipts` | ใบตรวจรับสินค้าเข้าคลัง (`GR-...`) + อุณหภูมิ Cold-chain | **J-02** |
 | 48 | `pharmacy.goods_receipt_items` | รายละเอียดล็อต/วันหมดอายุ/จำนวนแปลงหน่วยฐานที่รับเข้า | **J-02** |
 | 49 | `pharmacy.dispensings` | ใบจ่ายยา (`PRESCRIPTION`), เบิกคลินิก (`IN_CLINIC_USE`), ขายปลีก (`OTC_SALE`) | **J-05**, **J-06**, **J-07**, **J-09**, **J-11**, J-10 |
-| 50 | `pharmacy.dispensing_items` | รายการยา/สินค้าที่ตัดจ่ายจริงรายล็อต + คำสั่งพิมพ์ฉลากยา | **J-05**, **J-06**, **J-07**, **J-09**, **J-11**, J-10 |
+| 50 | `pharmacy.dispensing_items` | รายการยา/สินค้าที่ตัดจ่ายจริงรายล็อต + ธง `is_billable` + คำสั่งพิมพ์ฉลากยา | **J-05**, **J-06**, **J-07**, **J-09**, **J-11**, J-10 |
 | 51 | `pharmacy.stock_movements` | สมุดบัญชีความเคลื่อนไหวสต็อกแบบ Append-only (Immutable Ledger) | **J-02**, J-05, J-06, J-07, J-09, J-10, J-11 |
 | 52 | `pharmacy.stock_adjustments` | คำขอปรับยอดตรวจนับและตัดจำหน่ายหมดอายุ/ชำรุด (`ADJ-...`) | **J-02** |
 
@@ -261,18 +261,29 @@ flowchart TB
 
 ---
 
-## 7. ช่องว่างข้ามโดเมนและข้อควรระวังที่ตรวจพบล่วงหน้า (Schema & UX Watchlist)
+## 7. ข้อยุติทางสถาปัตยกรรมและรายการเฝ้าระวังข้ามโดเมน (Resolved Decisions & Watchlist)
 
-จากการวิเคราะห์เอกสาร `BusinessDomain` และ `Database` อย่างละเอียด พบ 4 ประเด็นสำคัญที่ควรบันทึกไว้ใน Roadmap ตั้งแต่เริ่มต้น:
+### 7.1 ประเด็นที่ตกผลึกและปรับเอกสาร `BusinessDomain` / `Database` ให้ตรงกันแล้ว (Resolved)
+
+1. **Two-Stage Intake + Clinical Promotion สำหรับประวัติแพ้ยาและโรคประจำตัว (อัปเดตแล้วใน D01 & D03):**
+   - **ขยักที่ 1 (D01 — `owner.pets`):** คงคอลัมน์ `initial_allergy_history` และ `initial_medical_history` ไว้เป็น **Write-Once Intake Note** เก็บคำบอกเล่าเจ้าของเฉพาะตอนลงทะเบียนสัตว์ใหม่ (ห้ามแก้ในหน้า Edit Pet) เพื่อให้ D01 ทำงานอิสระและไม่เกิดแถวข้อความยาวปนกันใน D03
+   - **ขยักที่ 2 (D03 — SSOT):** เมื่อเข้าห้องตรวจครั้งแรก ระบบแสดงกล่องเตือนคำบอกเล่าแรกรับแยกต่างหาก ให้สัตวแพทย์กดคัดแยกและยืนยันเป็นรายการย่อยลง `clinical.pet_allergies` / `clinical.pet_chronic_conditions` พร้อมอัปเดตสถานะประเมินใน `clinical.encounters` (`allergy_assessment_status` / `condition_assessment_status`) และ **ห้าม** นำคำวินิจฉัยล่าสุดกลับไปเขียนรวมใน `owner.pets`
+2. **กลไก `pharmacy.dispensing_items.is_billable` ป้องกันการคิดเงินซ้ำ (`IN_CLINIC_USE` ↔ D05 — อัปเดตแล้วใน D03, D04 & D05):**
+   - เพิ่มคอลัมน์ `is_billable (BOOLEAN NOT NULL DEFAULT TRUE)` บน `pharmacy.dispensing_items` พร้อม Smart Defaults อัตโนมัติ:
+
+   | สถานการณ์จริง | Domain 03 (Clinical) | Domain 04 (`dispensing_items`) | Domain 05 (`invoice_items`) |
+   | :--- | :--- | :--- | :--- |
+   | **ฉีดวัคซีนในคลินิก** *(J-05, J-06)* | `vaccination_records` (`service_catalog_id` 150 บ.) | ตัดสต็อก 1 โดส FEFO → **`is_billable = FALSE`** | **`VACCINATION`**: 150.00 บ. *(1 บรรทัด ไม่ซ้ำ)* |
+   | **ไซริงค์/เข็ม/วัสดุเหมาบริการ** *(J-05, J-09)* | *(รวมในค่าบริการแล้ว)* | ตัดสต็อก `IN_CLINIC_USE` → **`is_billable = FALSE`** | *(ไม่ขึ้นบิล แต่ตัดสต็อกและเก็บต้นทุนครบ)* |
+   | **ยาฉีดรักษาโรค/น้ำเกลือคิดเพิ่ม** *(J-07, J-09)* | ค่าหัตถการ (`CLINICAL_SERVICE`) | ตัดสต็อกตามปริมาณจริง → **`is_billable = TRUE`** | ค่าหัตถการ + **`DISPENSED_MED`** ตามจริง |
+   | **ยากลับบ้าน (`PRESCRIPTION`) / ขายปลีก (`OTC_SALE`)** | `prescriptions` *(Rx)* หรือไม่มี *(OTC)* | ตัดสต็อก FEFO → **`is_billable = TRUE`** เสมอ | **`DISPENSED_MED`** / **`OTC_PRODUCT`** ตามจริง |
+
+### 7.2 ประเด็นที่ยังเปิดไว้สำหรับออกแบบใน Roadmap (Open Watchlist)
 
 1. **Emergency Quick Intake vs `owner.owners` Mandatory Fields (กระทบ `J-10`):**
    - ปัจจุบัน `owner.owners` บังคับ `tax_id` (13 หลัก), `date_of_birth`, `gender`, `phone_no` และ `owner.owner_addresses` บังคับที่อยู่เต็ม (`NOT NULL`) ทุกช่อง ขณะที่ `clinical.encounters` ยอมให้ `queue_entry_id = NULL` เพื่อข้ามคิวฉุกเฉินได้ แต่ยังบังคับ `owner_id` และ `pet_id`
    - **ข้อเสนอ Roadmap:** ใน `J-10` ควรออกแบบรูปแบบ **Quick Emergency Intake** (รับแค่ชื่อเจ้าของ + เบอร์โทร + ชื่อ/ชนิดสัตว์ เพื่อให้เปิดเคสช่วยชีวิตได้ภายใน 15 วินาที แล้วติดป้าย `"ข้อมูลเจ้าของยังไม่ครบ"` เพื่อกลับมาเติมเลขบัตรและที่อยู่หลังสัตว์พ้นขีดอันตราย)
-2. **กลไกป้องกันการคิดเงินซ้ำสำหรับวัคซีนที่ตัดสต็อก `IN_CLINIC_USE` (กระทบ `J-05`, `J-06`, `J-09`):**
-   - ตามนโยบาย **P-03 (Hybrid Pricing)** ระบบ Billing เมื่อดึงรายการเข้า `billing.invoices` ต้องแยกได้ชัดเจนว่า `dispensing_item_id` ใดถูกผูกอยู่ใน `clinical.vaccination_records` (ซึ่งคิดราคาเหมาแล้วใน `item_source_type = 'VACCINATION'`) เพื่อไม่ดึงมาคิดเป็น `DISPENSED_MED` ซ้ำอีกบรรทัด
-3. **ความสอดคล้องของ Create-only Intake บนตาราง `owner.pets` (กระทบ `J-05`, `J-07`):**
-   - ใน `docs/Database/01.owner_and_pet.md` ตาราง Field ของ `owner.pets` ยังมีคอลัมน์ `initial_allergy_history` และ `initial_medical_history` ปรากฏอยู่ ขณะที่กฎข้อ 4 ระบุว่า `owner.pets` ไม่เก็บประวัติแพ้ยา/โรคประจำตัวแต่ให้ส่งไปสร้างแถวตั้งต้นใน Domain 03 แทน — ควรตรวจยืนยันกับทีม Backend (`vet-clinic-server`) ตอนเชื่อม Domain 03 เพื่อไม่ให้เกิด Dual Source of Truth
-4. **การออกสมุดพกสัตว์เลี้ยงกรณีคลินิกต้องการคิดค่าธรรมเนียม (กระทบ `J-05`):**
+2. **การออกสมุดพกสัตว์เลี้ยงกรณีคลินิกต้องการคิดค่าธรรมเนียม (กระทบ `J-05`):**
    - ตามนโยบาย **P-05** ค่าเริ่มต้นถือว่าสมุดพกเป็น Physical Companion (ไม่บังคับคิดเงิน/ตัดสต็อก) แต่หากคลินิกใดต้องการเก็บค่าสมุดหรือคุมสต็อก สามารถสร้างเป็นรายการใน `core.service_catalogs` (`OTHER_SERVICES`) หรือ `pharmacy.products` (`RETAIL_OTC`) เพิ่มเติมได้ทันทีโดยไม่ต้องแก้โครงสร้างฐานข้อมูล
 
 ---

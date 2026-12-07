@@ -133,7 +133,7 @@ flowchart LR
 | **D00: ตรวจสอบประวัติระบบ (`core.audit_logs`)** | No | No | No | **Full (Read)** |
 | **D01: ค้นหา / ลงทะเบียน / แก้ไข เจ้าของ & สัตว์เลี้ยง / PDPA** | **Create/Edit** | Read | Read | **Full (+Soft Delete)** |
 | **D01: บันทึกน้ำหนักเพิ่ม & อัปโหลดเอกสารสัตว์** | **Create/Edit** | **Create/Edit** *(น้ำหนัก)* | Read | **Full** |
-| **D01: กรอกแพ้ยา/โรคประจำตัวเบื้องต้น (Create Pet เท่านั้น)** | **Create-only** | Read | Read | **Full** |
+| **D01: กรอกแพ้ยา/โรคประจำตัวเบื้องต้น (Create Pet — Write-Once Intake)** | **Create-only** | Read | Read | **Full** |
 | **D02: จอง / แก้ไข / เลื่อน / ยกเลิก / ยืนยันนัด / แจ้งเตือน PDPA** | **Create/Edit** | Read | Read *(ตารางตน)* | **Full** |
 | **D02: รับ Walk-in / เช็คอิน / จัดคิว / ตั้งธงด่วน-ฉุกเฉิน** | **Create/Edit** | **Execute** *(ส่งเข้าห้องตรวจ)* | **Execute** *(รับเคสเปิดตรวจ)* | **Full** |
 | **D02: บล็อกเวลาสัตวแพทย์ (`schedule_exceptions`)** | Read | Read | **Self** | **Full (ทุกคน)** |
