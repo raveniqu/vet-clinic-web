@@ -1,7 +1,12 @@
 import { cn } from "cn";
 import { ChevronRight, Dot, Search } from "lucide-react";
 import { usePetSearchResultsMock } from "#/client/features/pets/hooks/use-pet-search-results.mock";
-import { getSpeciesBadgeToneClass } from "#/client/features/pets/models/pet-display.model";
+import {
+	formatPetOwnerDisplayName,
+	formatSpeciesDisplayLabel,
+	getSpeciesBadgeToneClass,
+	resolveSpeciesGroupFromCode,
+} from "#/client/features/pets/models/pet-display.model";
 import { InfoBadge } from "#/client/shared/components/app-badge";
 import {
 	AppButtonLink,
@@ -59,45 +64,53 @@ export function PetsSearchInfo() {
 						<PetSearchInput />
 						<ItemGroup className="gap-2">
 							{petSearchResultsMock.length !== 0 ? (
-								petSearchResultsMock.map((item) => (
-									<Item key={item.petId} variant="outline" className="gap-4">
-										<ItemMedia
-											variant="icon"
-											className={cn(
-												"size-10 rounded-xl",
-												getSpeciesBadgeToneClass(item.speciesGroup),
-											)}
-										>
-											<AppSpeciesIcon
-												code={item.speciesCode}
-												className="size-5 stroke-1"
-												aria-hidden="true"
-											/>
-										</ItemMedia>
-										<ItemContent className="gap-2">
-											<ItemTitle>
-												{item.petName}
-												<InfoBadge>{item.ownerName}</InfoBadge>
-											</ItemTitle>
-											<ItemDescription className="flex items-center">
-												{item.speciesName}
-												<Dot aria-hidden="true" />
-												{item.breedName}
-											</ItemDescription>
-										</ItemContent>
-										<ItemActions>
-											<AppButtonLink
-												to="/pets/$petId"
-												params={{ petId: item.petId.toString() }}
-												variant="ghost"
-												size="icon-sm"
-												aria-label={`ดูรายละเอียดของ ${item.petName}`}
+								petSearchResultsMock.map((item) => {
+									const speciesGroup = resolveSpeciesGroupFromCode(
+										item.speciesCode,
+									);
+									const ownerDisplayName = formatPetOwnerDisplayName(
+										item.owner,
+									);
+									return (
+										<Item key={item.petId} variant="outline" className="gap-4">
+											<ItemMedia
+												variant="icon"
+												className={cn(
+													"size-10 rounded-xl",
+													getSpeciesBadgeToneClass(speciesGroup),
+												)}
 											>
-												<ChevronRight aria-hidden="true" />
-											</AppButtonLink>
-										</ItemActions>
-									</Item>
-								))
+												<AppSpeciesIcon
+													code={item.speciesCode}
+													className="size-5 stroke-1"
+													aria-hidden="true"
+												/>
+											</ItemMedia>
+											<ItemContent className="gap-2">
+												<ItemTitle>
+													{item.petName}
+													<InfoBadge>{ownerDisplayName}</InfoBadge>
+												</ItemTitle>
+												<ItemDescription className="flex items-center">
+													{formatSpeciesDisplayLabel(item.speciesCode)}
+													<Dot aria-hidden="true" />
+													{item.breedCode ?? "ไม่ระบุ"}
+												</ItemDescription>
+											</ItemContent>
+											<ItemActions>
+												<AppButtonLink
+													to="/pets/$petId"
+													params={{ petId: item.petId.toString() }}
+													variant="ghost"
+													size="icon-sm"
+													aria-label={`ดูรายละเอียดของ ${item.petName}`}
+												>
+													<ChevronRight aria-hidden="true" />
+												</AppButtonLink>
+											</ItemActions>
+										</Item>
+									);
+								})
 							) : (
 								<PetsNotFound />
 							)}

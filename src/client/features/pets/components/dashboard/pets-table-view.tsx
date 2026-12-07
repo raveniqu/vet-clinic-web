@@ -8,6 +8,10 @@ import {
 } from "lucide-react";
 import { usePetsDataMock } from "#/client/features/pets/hooks/use-pets-data.mock";
 import {
+	formatPetOwnerDisplayName,
+	formatSpeciesDisplayLabel,
+} from "#/client/features/pets/models/pet-display.model";
+import {
 	GhostBadge,
 	NegativeBadge,
 	SuccessBadge,
@@ -73,13 +77,20 @@ export function PetsTableView() {
 										</div>
 									</TableCell>
 									<TableCell className="min-w-16 text-muted-foreground">
-										{item.speciesName} ({item.breedName})
+										{formatSpeciesDisplayLabel(item.speciesCode)} (
+										{item.breedCode ?? "ไม่ระบุ"})
 									</TableCell>
 									<TableCell>
-										{formatPetAge(item.dateOfBirth, item.birthDateIsEstimated)}
+										{formatPetAge(
+											item.dateOfBirth,
+											item.isEstimatedDateOfBirth,
+											"—",
+										)}
 									</TableCell>
-									<TableCell>
-										{item.initialWeight.toFixed(1)} {item.weightUnit}
+									<TableCell className="tabular-nums">
+										{item.latestWeightKg !== null
+											? `${item.latestWeightKg} kg`
+											: "—"}
 									</TableCell>
 									<TableCell>
 										{item.reproductiveStatus === "NEUTERED" ? (
@@ -98,8 +109,10 @@ export function PetsTableView() {
 											<span>รอเชื่อม API</span>
 										</WarningBadge>
 									</TableCell>
-									<TableCell>{item.ownerName}</TableCell>
-									<TableCell>{formatPhoneNumber(item.ownerContact)}</TableCell>
+									<TableCell>{formatPetOwnerDisplayName(item.owner)}</TableCell>
+									<TableCell>
+										{formatPhoneNumber(item.owner.phoneNumber)}
+									</TableCell>
 								</TableRow>
 							))
 						) : (

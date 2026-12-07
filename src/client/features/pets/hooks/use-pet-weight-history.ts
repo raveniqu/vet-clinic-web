@@ -15,12 +15,12 @@ export interface WeightAxisScale {
 }
 
 const MOCK_WEIGHT_HISTORY: readonly PetWeightHistoryPoint[] = [
-	{ date: "21/09/2569", weight: 28.8 },
-	{ date: "05/10/2569", weight: 28.2 },
-	{ date: "19/10/2569", weight: 27.6 },
-	{ date: "02/11/2569", weight: 29.2 },
-	{ date: "16/11/2569", weight: 28.7 },
-	{ date: "30/11/2569", weight: 29.4 },
+	{ date: "2026-09-21T08:50:00+07:00", weight: 28.8 },
+	{ date: "2026-10-05T16:40:00+07:00", weight: 28.2 },
+	{ date: "2026-10-19T11:00:00+07:00", weight: 27.6 },
+	{ date: "2026-11-02T14:20:00+07:00", weight: 29.2 },
+	{ date: "2026-11-16T09:15:00+07:00", weight: 28.7 },
+	{ date: "2026-11-30T10:30:00+07:00", weight: 29.4 },
 ];
 
 const WEIGHT_CHART_CONFIG = {

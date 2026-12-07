@@ -2,6 +2,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { useCallback, useMemo, useState } from "react";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets.schema";
 
 export interface PetWeightRecordValidationResult {
 	weightError: string | null;
@@ -45,10 +46,12 @@ export function validatePetWeightRecord(input: {
 	let weightError: string | null = null;
 	if (!trimmedWeight) {
 		weightError = "กรุณาระบุน้ำหนัก";
+	} else if (!/^\d+(\.\d{1,3})?$/.test(trimmedWeight)) {
+		weightError = "น้ำหนักต้องเป็นตัวเลข (ทศนิยมไม่เกิน 3 ตำแหน่ง)";
 	} else if (!Number.isFinite(numericWeight) || numericWeight <= 0) {
 		weightError = "น้ำหนักต้องมากกว่า 0 กก.";
-	} else if (numericWeight > 500) {
-		weightError = "น้ำหนักต้องไม่เกิน 500 กก.";
+	} else if (numericWeight > PET_MAX_WEIGHT_KG) {
+		weightError = "น้ำหนักต้องไม่เกิน 9,999.999 กก.";
 	}
 
 	const recordedAtError = parseLocalCalendarDate(input.recordedAt)

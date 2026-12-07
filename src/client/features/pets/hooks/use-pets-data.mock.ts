@@ -1,199 +1,205 @@
-import { useParams } from "@tanstack/react-router";
-import type {
-	PetSex,
-	ReproductiveStatus,
-	SpeciesGroup,
-} from "#/client/features/pets/models/pet-form.model";
-import { formatPetAge } from "#/client/shared/helpers/formatters";
+import type { PetListItem } from "#/shared/schemas/pets.schema";
 
-export interface PetListMockItem {
-	petId: number;
-	petCode: string;
-	petName: string;
-	speciesCode: string;
-	speciesName: string;
-	speciesGroup: SpeciesGroup;
-	breedName: string;
-	dateOfBirth: string;
-	birthDateIsEstimated: boolean;
-	sex: PetSex;
-	reproductiveStatus: ReproductiveStatus;
-	initialWeight: number;
-	weightUnit: string;
-	ownerName: string;
-	ownerContact: string;
-}
-
-const MOCK_PET_DATA: readonly PetListMockItem[] = [
+const MOCK_PET_DATA: readonly PetListItem[] = [
 	{
 		petId: 1,
 		petCode: "PET-202611-KA0001",
 		petName: "มอคค่า",
-		speciesCode: "CANINE",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "บีเกิ้ล",
+		speciesCode: "สุนัข",
+		breedCode: "บีเกิ้ล",
 		dateOfBirth: "2023-05-14",
-		birthDateIsEstimated: false,
-		sex: "MALE",
+		isEstimatedDateOfBirth: false,
+		latestWeightKg: 11.4,
 		reproductiveStatus: "NEUTERED",
-		initialWeight: 11.4,
-		weightUnit: "kg",
-		ownerName: "นายอานนท์ กิตติพงษ์",
-		ownerContact: "0814529310",
+		status: "ACTIVE",
+		createdAt: "2025-11-20T19:12:00+07:00",
+		owner: {
+			ownerId: 1,
+			prefix: "MR",
+			firstName: "อานนท์",
+			lastName: "กิตติพงษ์",
+			phoneNumber: "0814529310",
+		},
 	},
 	{
 		petId: 2,
 		petCode: "PET-202611-BM0002",
 		petName: "ส้มจี๊ด",
-		speciesCode: "FELINE",
-		speciesName: "แมว",
-		speciesGroup: "FELINE",
-		breedName: "พันธุ์ผสม / แมวไทยขนสั้น",
+		speciesCode: "แมว",
+		breedCode: "พันธุ์ผสม / แมวไทยขนสั้น",
 		dateOfBirth: "2024-03-01",
-		birthDateIsEstimated: true,
-		sex: "FEMALE",
+		isEstimatedDateOfBirth: true,
+		latestWeightKg: 4.2,
 		reproductiveStatus: "NEUTERED",
-		initialWeight: 4.2,
-		weightUnit: "kg",
-		ownerName: "นางสาวปณิตา แสงทอง",
-		ownerContact: "0897634125",
+		status: "ACTIVE",
+		createdAt: "2026-11-30T10:05:00+07:00",
+		owner: {
+			ownerId: 2,
+			prefix: "MS",
+			firstName: "ปณิตา",
+			lastName: "แสงทอง",
+			phoneNumber: "0897634125",
+		},
 	},
 	{
 		petId: 3,
 		petCode: "PET-202611-CR0003",
 		petName: "ลัคกี้",
-		speciesCode: "CANINE",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "โกลเด้น รีทรีฟเวอร์",
+		speciesCode: "สุนัข",
+		breedCode: "โกลเด้น รีทรีฟเวอร์",
 		dateOfBirth: "2021-08-22",
-		birthDateIsEstimated: false,
-		sex: "FEMALE",
+		isEstimatedDateOfBirth: false,
+		latestWeightKg: 29.6,
 		reproductiveStatus: "INTACT",
-		initialWeight: 29.6,
-		weightUnit: "kg",
-		ownerName: "นายธนากร เจริญสุข",
-		ownerContact: "0923847156",
+		status: "DECEASED",
+		createdAt: "2025-09-14T11:15:00+07:00",
+		owner: {
+			ownerId: 3,
+			prefix: "MR",
+			firstName: "ธนากร",
+			lastName: "เจริญสุข",
+			phoneNumber: "0923847156",
+		},
 	},
 	{
 		petId: 4,
 		petCode: "PET-202611-DL0004",
 		petName: "ปุยฝ้าย",
-		speciesCode: "RABBIT",
-		speciesName: "กระต่าย",
-		speciesGroup: "EXOTIC",
-		breedName: "ฮอลแลนด์ ลอป",
+		speciesCode: "กระต่าย",
+		breedCode: "ฮอลแลนด์ ลอป",
 		dateOfBirth: "2024-10-12",
-		birthDateIsEstimated: false,
-		sex: "MALE",
+		isEstimatedDateOfBirth: false,
+		latestWeightKg: 1.65,
 		reproductiveStatus: "NEUTERED",
-		initialWeight: 1.65,
-		weightUnit: "kg",
-		ownerName: "นางสาวนภัสสร พงษ์ไพบูลย์",
-		ownerContact: "0639182745",
+		status: "ACTIVE",
+		createdAt: "2026-11-18T13:45:00+07:00",
+		owner: {
+			ownerId: 5,
+			prefix: "NON_PROFIT",
+			firstName: "มูลนิธิเพื่อสุนัขและแมวจรจัดแห่งประเทศไทย",
+			lastName: null,
+			phoneNumber: "0639182745",
+		},
 	},
 	{
 		petId: 5,
 		petCode: "PET-202611-FT0005",
 		petName: "ชาไทย",
-		speciesCode: "FELINE",
-		speciesName: "แมว",
-		speciesGroup: "FELINE",
-		breedName: "บริติช ชอร์ตแฮร์",
+		speciesCode: "แมว",
+		breedCode: "บริติช ชอร์ตแฮร์",
 		dateOfBirth: "2022-11-05",
-		birthDateIsEstimated: false,
-		sex: "FEMALE",
+		isEstimatedDateOfBirth: false,
+		latestWeightKg: 5.4,
 		reproductiveStatus: "NEUTERED",
-		initialWeight: 5.4,
-		weightUnit: "kg",
-		ownerName: "นายวรพจน์ อินทรกำแหง",
-		ownerContact: "0865248901",
+		status: "LOST",
+		createdAt: "2026-11-21T10:00:00+07:00",
+		owner: {
+			ownerId: 4,
+			prefix: "COMMERCIAL",
+			firstName: "บริษัท สยามเพ็ท จำกัด",
+			lastName: null,
+			phoneNumber: "0865248901",
+		},
 	},
 	{
 		petId: 6,
 		petCode: "PET-202611-GP0006",
 		petName: "ถุงเงิน",
-		speciesCode: "CANINE",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "ปอมเมอเรเนียน",
+		speciesCode: "สุนัข",
+		breedCode: "ปอมเมอเรเนียน",
 		dateOfBirth: "2020-02-19",
-		birthDateIsEstimated: false,
-		sex: "MALE",
+		isEstimatedDateOfBirth: false,
+		latestWeightKg: 2.65,
 		reproductiveStatus: "INTACT",
-		initialWeight: 2.65,
-		weightUnit: "kg",
-		ownerName: "นางรัตนาภรณ์ สุขวิวัฒน์",
-		ownerContact: "0841937652",
+		status: "ACTIVE",
+		createdAt: "2026-11-22T09:30:00+07:00",
+		owner: {
+			ownerId: 6,
+			prefix: "MRS",
+			firstName: "รัตนาภรณ์",
+			lastName: "สุขวิวัฒน์",
+			phoneNumber: "0841937652",
+		},
 	},
 	{
 		petId: 7,
 		petCode: "PET-202611-HQ0007",
 		petName: "ซันนี่",
-		speciesCode: "AVIAN",
-		speciesName: "นก",
-		speciesGroup: "EXOTIC",
-		breedName: "ซันคอนัวร์",
+		speciesCode: "นก",
+		breedCode: "ซันคอนัวร์",
 		dateOfBirth: "2023-07-01",
-		birthDateIsEstimated: true,
-		sex: "UNKNOWN",
+		isEstimatedDateOfBirth: true,
+		latestWeightKg: 0.12,
 		reproductiveStatus: "INTACT",
-		initialWeight: 0.12,
-		weightUnit: "kg",
-		ownerName: "นายภาคิน เลิศปัญญา",
-		ownerContact: "0958214370",
+		status: "ACTIVE",
+		createdAt: "2026-11-24T14:10:00+07:00",
+		owner: {
+			ownerId: 7,
+			prefix: "MR",
+			firstName: "ภาคิน",
+			lastName: "เลิศปัญญา",
+			phoneNumber: "0958214370",
+		},
 	},
 	{
 		petId: 8,
 		petCode: "PET-202611-JN0008",
 		petName: "เฉาก๊วย",
-		speciesCode: "FELINE",
-		speciesName: "แมว",
-		speciesGroup: "FELINE",
-		breedName: "วิเชียรมาศ",
+		speciesCode: "แมว",
+		breedCode: "วิเชียรมาศ",
 		dateOfBirth: "2025-04-08",
-		birthDateIsEstimated: false,
-		sex: "MALE",
+		isEstimatedDateOfBirth: false,
+		latestWeightKg: 3.85,
 		reproductiveStatus: "NEUTERED",
-		initialWeight: 3.85,
-		weightUnit: "kg",
-		ownerName: "นางสาวกมลชนก ธรรมรักษ์",
-		ownerContact: "0876402198",
+		status: "ACTIVE",
+		createdAt: "2026-11-25T16:00:00+07:00",
+		owner: {
+			ownerId: 8,
+			prefix: "MS",
+			firstName: "กมลชนก",
+			lastName: "ธรรมรักษ์",
+			phoneNumber: "0876402198",
+		},
 	},
 	{
 		petId: 9,
 		petCode: "PET-202611-LW0009",
 		petName: "สมชาย",
-		speciesCode: "TURTLE",
-		speciesName: "เต่า",
-		speciesGroup: "EXOTIC",
-		breedName: "เต่าซูคาต้า",
+		speciesCode: "เต่า",
+		breedCode: "เต่าซูคาต้า",
 		dateOfBirth: "2020-09-01",
-		birthDateIsEstimated: true,
-		sex: "UNKNOWN",
+		isEstimatedDateOfBirth: true,
+		latestWeightKg: 6.4,
 		reproductiveStatus: "INTACT",
-		initialWeight: 6.4,
-		weightUnit: "kg",
-		ownerName: "นายณัฐพล บุญญฤทธิ์",
-		ownerContact: "0915378426",
+		status: "ACTIVE",
+		createdAt: "2026-11-26T11:20:00+07:00",
+		owner: {
+			ownerId: 9,
+			prefix: "MR",
+			firstName: "ณัฐพล",
+			lastName: "บุญญฤทธิ์",
+			phoneNumber: "0915378426",
+		},
 	},
 	{
 		petId: 10,
 		petCode: "PET-202611-MX0010",
 		petName: "บราวนี่",
-		speciesCode: "CANINE",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "เวลช์ คอร์กี้",
+		speciesCode: "สุนัข",
+		breedCode: "เวลช์ คอร์กี้",
 		dateOfBirth: "2022-06-27",
-		birthDateIsEstimated: false,
-		sex: "FEMALE",
+		isEstimatedDateOfBirth: false,
+		latestWeightKg: null,
 		reproductiveStatus: "NEUTERED",
-		initialWeight: 12.1,
-		weightUnit: "kg",
-		ownerName: "นางสาวพิชญาภา รัตนากร",
-		ownerContact: "0647852391",
+		status: "ACTIVE",
+		createdAt: "2026-11-27T15:00:00+07:00",
+		owner: {
+			ownerId: 10,
+			prefix: "MS",
+			firstName: "พิชญาภา",
+			lastName: "รัตนากร",
+			phoneNumber: "0647852391",
+		},
 	},
 ];
 
@@ -201,36 +207,5 @@ export function usePetsDataMock() {
 	const petsDataMock = MOCK_PET_DATA;
 	return {
 		petsDataMock,
-	};
-}
-
-function formatPetSexLabel(sex: string): string {
-	switch (sex) {
-		case "MALE":
-			return "ผู้";
-		case "FEMALE":
-			return "เมีย";
-		default:
-			return "ไม่ทราบ";
-	}
-}
-
-export function usePetDetailsHeaderMock() {
-	const { petId } = useParams({ from: "/_private/pets/$petId" });
-	const numericId = Number(petId);
-	const pet =
-		MOCK_PET_DATA.find((item) => item.petId === numericId) ?? MOCK_PET_DATA[0];
-
-	const isDeceased = pet.petId === 3;
-
-	return {
-		petName: pet.petName,
-		speciesName: pet.speciesName,
-		breedName: pet.breedName,
-		sexLabel: formatPetSexLabel(pet.sex),
-		weightLabel: `${pet.initialWeight} ${pet.weightUnit}`,
-		ageLabel: formatPetAge(pet.dateOfBirth, pet.birthDateIsEstimated),
-		reproductiveStatus: pet.reproductiveStatus,
-		isDeceased,
 	};
 }

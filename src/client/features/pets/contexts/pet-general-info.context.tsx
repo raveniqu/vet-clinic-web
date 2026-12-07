@@ -25,6 +25,7 @@ import {
 	formatPetStatusLabel,
 	formatPetStatusShortLabel,
 	formatReproductiveStatusLabel,
+	formatSpeciesDisplayLabel,
 	formatTemperamentGuidance,
 	formatTemperamentLabel,
 } from "#/client/features/pets/models/pet-display.model";
@@ -52,6 +53,8 @@ export interface PetGeneralInfoContextValue {
 	isHighTemperamentRisk: boolean;
 	sexLabel: string;
 	reproductiveLabel: string;
+	speciesDisplayLabel: string;
+	breedDisplayLabel: string;
 	statusLabel: string;
 	statusShortLabel: string;
 	temperamentLabel: string;
@@ -178,7 +181,7 @@ export function PetGeneralInfoProvider({ children }: { children: ReactNode }) {
 			pet.temperament === "AGGRESSIVE" || pet.temperament === "NEEDS_MUZZLE";
 
 		const ageLabel = pet.dateOfBirth
-			? formatPetAge(pet.dateOfBirth, pet.birthDateIsEstimated, "ไม่ทราบอายุ")
+			? formatPetAge(pet.dateOfBirth, pet.isEstimatedDateOfBirth, "ไม่ทราบอายุ")
 			: "ไม่ทราบอายุ";
 
 		const formattedDobLabel = pet.dateOfBirth
@@ -190,18 +193,18 @@ export function PetGeneralInfoProvider({ children }: { children: ReactNode }) {
 			: null;
 
 		const initialWeightLabel =
-			pet.initialWeightKg !== null
-				? `${pet.initialWeightKg.toLocaleString("th-TH", {
+			pet.registrationWeightKg !== null
+				? `${pet.registrationWeightKg.toLocaleString("th-TH", {
 						minimumFractionDigits: 1,
-						maximumFractionDigits: 2,
+						maximumFractionDigits: 3,
 					})} กก.`
 				: "—";
 
 		const currentWeightLabel =
-			pet.currentWeightKg !== null
-				? `${pet.currentWeightKg} kg`
-				: pet.initialWeightKg !== null
-					? `${pet.initialWeightKg} kg`
+			pet.latestWeightKg !== null
+				? `${pet.latestWeightKg} kg`
+				: pet.registrationWeightKg !== null
+					? `${pet.registrationWeightKg} kg`
 					: "ไม่ระบุน้ำหนัก";
 
 		const ownerDisplayName = getOwnerDisplayName({
@@ -211,8 +214,8 @@ export function PetGeneralInfoProvider({ children }: { children: ReactNode }) {
 			lastName: pet.owner.lastName,
 		});
 
-		const ownerFullAddress = pet.owner.defaultAddress
-			? formatFullAddress(pet.owner.defaultAddress)
+		const ownerFullAddress = pet.owner.residentialAddress
+			? formatFullAddress(pet.owner.residentialAddress)
 			: null;
 
 		return {
@@ -224,6 +227,8 @@ export function PetGeneralInfoProvider({ children }: { children: ReactNode }) {
 			isHighTemperamentRisk,
 			sexLabel: formatPetSexLabel(pet.sex),
 			reproductiveLabel: formatReproductiveStatusLabel(pet.reproductiveStatus),
+			speciesDisplayLabel: formatSpeciesDisplayLabel(pet.speciesCode),
+			breedDisplayLabel: pet.breedCode ?? "ไม่ระบุ",
 			statusLabel: formatPetStatusLabel(pet.status),
 			statusShortLabel: formatPetStatusShortLabel(pet.status),
 			temperamentLabel: formatTemperamentLabel(pet.temperament),

@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 import { PetFormProvider } from "#/client/features/pets/contexts/pet-form.context";
 import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
 import type { PetUpdatedPayload } from "#/client/features/pets/hooks/use-pet-form";
+import { resolveSpeciesGroupFromCode } from "#/client/features/pets/models/pet-display.model";
 import type { PetEditableRecord } from "#/client/features/pets/models/pet-form.model";
 
 export function PetDetailsFormProvider({ children }: { children: ReactNode }) {
@@ -14,34 +15,31 @@ export function PetDetailsFormProvider({ children }: { children: ReactNode }) {
 			petCode: pet.petCode,
 			ownerId: pet.owner.ownerId,
 			petName: pet.petName,
-			speciesId: pet.species.speciesId,
-			breedId: pet.breed.breedId,
-			customBreedName: pet.breed.isCustom ? pet.breed.breedName : "",
+			speciesId: pet.speciesId,
+			breedId: pet.breedId,
 			sex: pet.sex,
 			reproductiveStatus: pet.reproductiveStatus,
-			birthDateIsEstimated: pet.birthDateIsEstimated,
+			birthDateIsEstimated: pet.isEstimatedDateOfBirth,
 			dateOfBirth: pet.dateOfBirth ?? "",
 			color: pet.color ?? "",
-			weight: pet.initialWeightKg !== null ? String(pet.initialWeightKg) : "",
+			weight:
+				pet.registrationWeightKg !== null
+					? String(pet.registrationWeightKg)
+					: "",
 			microchipNumber: pet.microchipNumber ?? "",
 			temperament: pet.temperament,
-			allergies: "",
-			medicalNotes: "",
+			allergies: pet.initialAllergyHistory ?? "",
+			medicalNotes: pet.initialMedicalHistory ?? "",
 			speciesOption: {
-				id: pet.species.speciesId,
-				code: pet.species.code,
-				name: pet.species.name,
-				nameTh: pet.species.nameTh,
-				group: pet.species.group,
-				isCustom: pet.species.isCustom,
+				id: pet.speciesId,
+				speciesCode: pet.speciesCode,
 			},
 			breedOption:
-				pet.breed.breedId !== null
+				pet.breedId !== null && pet.breedCode
 					? {
-							id: pet.breed.breedId,
-							speciesId: pet.species.speciesId,
-							breedName: pet.breed.breedName,
-							isCustom: pet.breed.isCustom,
+							id: pet.breedId,
+							speciesId: pet.speciesId,
+							breedCode: pet.breedCode,
 						}
 					: undefined,
 			ownerSummary: {
@@ -62,54 +60,36 @@ export function PetDetailsFormProvider({ children }: { children: ReactNode }) {
 			resolvedSpecies,
 			resolvedBreed,
 		}: PetUpdatedPayload) => {
-			const nextSpecies = resolvedSpecies
-				? {
-						speciesId: resolvedSpecies.id,
-						code: resolvedSpecies.code,
-						name: resolvedSpecies.name,
-						nameTh: resolvedSpecies.nameTh,
-						group: resolvedSpecies.group,
-						isCustom: resolvedSpecies.isCustom,
-					}
-				: pet.species;
+			const nextSpeciesId = resolvedSpecies?.id ?? pet.speciesId;
+			const nextSpeciesCode = resolvedSpecies?.speciesCode ?? pet.speciesCode;
+			const nextSpeciesGroup = resolveSpeciesGroupFromCode(nextSpeciesCode);
 
-			const trimmedCustomBreed = values.customBreedName.trim();
-			const nextBreed = resolvedBreed
-				? {
-						breedId: resolvedBreed.id,
-						breedName: resolvedBreed.breedName,
-						isCustom: Boolean(resolvedBreed.isCustom),
-					}
-				: trimmedCustomBreed
-					? {
-							breedId: values.breedId,
-							breedName: trimmedCustomBreed,
-							isCustom: true,
-						}
-					: {
-							breedId: null,
-							breedName: "ไม่ระบุ",
-							isCustom: false,
-						};
+			const nextBreedId =
+				values.breedId !== null ? (resolvedBreed?.id ?? values.breedId) : null;
+			const nextBreedCode =
+				values.breedId !== null ? (resolvedBreed?.breedCode ?? null) : null;
 
 			const cleanColor = values.color.trim();
 			const cleanMicrochip = values.microchipNumber.trim();
 
 			applyPetUpdate({
 				petName: values.petName.trim(),
-				species: nextSpecies,
-				breed: nextBreed,
+				speciesId: nextSpeciesId,
+				speciesCode: nextSpeciesCode,
+				speciesGroup: nextSpeciesGroup,
+				breedId: nextBreedId,
+				breedCode: nextBreedCode,
 				sex: values.sex,
 				reproductiveStatus: values.reproductiveStatus,
 				dateOfBirth: values.dateOfBirth.trim() || null,
-				birthDateIsEstimated: values.birthDateIsEstimated,
+				isEstimatedDateOfBirth: values.birthDateIsEstimated,
 				color: cleanColor || null,
 				microchipNumber: cleanMicrochip || null,
 				temperament: values.temperament,
 				owner: selectedOwnerDetail ?? pet.owner,
 			});
 		},
-		[applyPetUpdate, pet.owner, pet.species],
+		[applyPetUpdate, pet.owner, pet.speciesCode, pet.speciesId],
 	);
 
 	return (

@@ -8,54 +8,58 @@ import type {
 	OwnerSummaryAddressDto,
 	OwnerTypeDto,
 } from "#/shared/schemas/owners.schema";
+import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+import type {
+	PetReproductiveStatusDto,
+	PetSexDto,
+	PetSpeciesGroupDto,
+	PetStatusDto,
+	PetTemperamentDto,
+} from "#/shared/schemas/pets.schema";
+import {
+	PET_BREED_CODE_MAX_LENGTH,
+	PET_COLOR_MAX_LENGTH,
+	PET_MAX_WEIGHT_KG,
+	PET_NAME_MAX_LENGTH,
+	PET_SPECIES_CODE_MAX_LENGTH,
+	petReproductiveStatusSchema,
+	petSexSchema,
+	petSpeciesGroupSchema,
+	petStatusSchema,
+	petTemperamentSchema,
+} from "#/shared/schemas/pets.schema";
 
-export const PET_NAME_MAX_LENGTH = 150;
-export const PET_COLOR_MAX_LENGTH = 50;
+export {
+	PET_BREED_CODE_MAX_LENGTH,
+	PET_COLOR_MAX_LENGTH,
+	PET_MAX_WEIGHT_KG,
+	PET_NAME_MAX_LENGTH,
+	PET_SPECIES_CODE_MAX_LENGTH,
+	petSexSchema,
+	petStatusSchema,
+};
 
-export const petSexSchema = z.enum(["MALE", "FEMALE", "UNKNOWN"]);
-export type PetSex = z.infer<typeof petSexSchema>;
+export const reproductiveStatusSchema = petReproductiveStatusSchema;
+export const speciesGroupSchema = petSpeciesGroupSchema;
+export const temperamentAlertSchema = petTemperamentSchema;
 
-export const reproductiveStatusSchema = z.enum([
-	"NEUTERED",
-	"INTACT",
-	"UNKNOWN",
-]);
-export type ReproductiveStatus = z.infer<typeof reproductiveStatusSchema>;
-
-export const speciesGroupSchema = z.enum(["CANINE", "FELINE", "EXOTIC"]);
-export type SpeciesGroup = z.infer<typeof speciesGroupSchema>;
-
-export const temperamentAlertSchema = z.enum([
-	"DOCILE",
-	"NERVOUS",
-	"AGGRESSIVE",
-	"NEEDS_MUZZLE",
-]);
-export type TemperamentAlert = z.infer<typeof temperamentAlertSchema>;
-
-export const petStatusSchema = z.enum([
-	"ACTIVE",
-	"INACTIVE",
-	"LOST",
-	"TRANSFERRED",
-	"DECEASED",
-]);
-export type PetStatus = z.infer<typeof petStatusSchema>;
+export type PetSex = PetSexDto;
+export type ReproductiveStatus = PetReproductiveStatusDto;
+export type SpeciesGroup = PetSpeciesGroupDto;
+export type TemperamentAlert = PetTemperamentDto;
+export type PetStatus = PetStatusDto;
 
 export interface PetSpeciesOption {
 	id: number;
-	code: string;
-	name: string;
-	nameTh: string;
-	group: SpeciesGroup;
-	isCustom?: boolean;
+	speciesCode: string;
+	createdAt?: string;
 }
 
 export interface PetBreedOption {
 	id: number;
 	speciesId: number;
-	breedName: string;
-	isCustom?: boolean;
+	breedCode: string;
+	createdAt?: string;
 }
 
 export interface SelectedOwnerSummary {
@@ -75,7 +79,7 @@ export interface PetOwnerSnapshot {
 	phoneNumber: string;
 	lineId: string | null;
 	email: string | null;
-	defaultAddress: OwnerSummaryAddressDto | null;
+	residentialAddress: OwnerSummaryAddressDto | null;
 }
 
 export interface PetFormValues extends Record<string, unknown> {
@@ -83,7 +87,6 @@ export interface PetFormValues extends Record<string, unknown> {
 	petName: string;
 	speciesId: number;
 	breedId: number | null;
-	customBreedName: string;
 	sex: PetSex;
 	reproductiveStatus: ReproductiveStatus;
 	birthDateIsEstimated: boolean;
@@ -106,96 +109,54 @@ export interface PetEditableRecord extends PetFormValues {
 }
 
 export const INITIAL_SPECIES_SEEDS: readonly PetSpeciesOption[] = [
-	{
-		id: 1,
-		code: "CANINE",
-		name: "Dog",
-		nameTh: "สุนัข",
-		group: "CANINE",
-	},
-	{
-		id: 2,
-		code: "FELINE",
-		name: "Cat",
-		nameTh: "แมว",
-		group: "FELINE",
-	},
-	{
-		id: 3,
-		code: "RABBIT",
-		name: "Rabbit",
-		nameTh: "กระต่าย",
-		group: "EXOTIC",
-	},
-	{
-		id: 4,
-		code: "HAMSTER",
-		name: "Hamster",
-		nameTh: "แฮมสเตอร์",
-		group: "EXOTIC",
-	},
-	{
-		id: 5,
-		code: "AVIAN",
-		name: "Bird",
-		nameTh: "นก",
-		group: "EXOTIC",
-	},
-	{
-		id: 6,
-		code: "SNAKE",
-		name: "Snake",
-		nameTh: "งู",
-		group: "EXOTIC",
-	},
-	{
-		id: 7,
-		code: "TURTLE",
-		name: "Turtle",
-		nameTh: "เต่า",
-		group: "EXOTIC",
-	},
+	{ id: 1, speciesCode: "สุนัข" },
+	{ id: 2, speciesCode: "แมว" },
+	{ id: 3, speciesCode: "กระต่าย" },
+	{ id: 4, speciesCode: "แฮมสเตอร์" },
+	{ id: 5, speciesCode: "นก" },
+	{ id: 6, speciesCode: "งู" },
+	{ id: 7, speciesCode: "เต่า" },
 ];
 
 export const INITIAL_BREED_SEEDS: readonly PetBreedOption[] = [
-	{ id: 101, speciesId: 1, breedName: "พันธุ์ผสม / พันธุ์ไทย" },
-	{ id: 102, speciesId: 1, breedName: "ไม่ระบุ" },
-	{ id: 103, speciesId: 1, breedName: "โกลเด้น รีทรีฟเวอร์" },
-	{ id: 104, speciesId: 1, breedName: "ปอมเมอเรเนียน" },
-	{ id: 105, speciesId: 1, breedName: "เฟรนช์ บูลด็อก" },
-	{ id: 106, speciesId: 1, breedName: "พุดเดิ้ล / ทอย พุดเดิ้ล" },
-	{ id: 107, speciesId: 1, breedName: "ไซบีเรียน ฮัสกี้" },
-	{ id: 108, speciesId: 1, breedName: "เวลช์ คอร์กี้" },
-	{ id: 109, speciesId: 1, breedName: "บีเกิ้ล" },
-	{ id: 110, speciesId: 1, breedName: "ไทยหลังอาน" },
-	{ id: 111, speciesId: 1, breedName: "ชิสุ" },
-	{ id: 112, speciesId: 1, breedName: "ลาบราดอร์ รีทรีฟเวอร์" },
-	{ id: 201, speciesId: 2, breedName: "พันธุ์ผสม / แมวไทยขนสั้น" },
-	{ id: 202, speciesId: 2, breedName: "ไม่ระบุ" },
-	{ id: 203, speciesId: 2, breedName: "บริติช ชอร์ตแฮร์" },
-	{ id: 204, speciesId: 2, breedName: "เปอร์เซีย" },
-	{ id: 205, speciesId: 2, breedName: "สก็อตติช โฟลด์" },
-	{ id: 206, speciesId: 2, breedName: "อเมริกัน ชอร์ตแฮร์" },
-	{ id: 207, speciesId: 2, breedName: "วิเชียรมาศ" },
-	{ id: 208, speciesId: 2, breedName: "เมนคูน" },
-	{ id: 209, speciesId: 2, breedName: "สฟิงซ์" },
-	{ id: 210, speciesId: 2, breedName: "โคราช (สีสวาด)" },
-	{ id: 301, speciesId: 3, breedName: "พันธุ์ผสม" },
-	{ id: 302, speciesId: 3, breedName: "ไม่ระบุ" },
-	{ id: 303, speciesId: 3, breedName: "ฮอลแลนด์ ลอป" },
-	{ id: 304, speciesId: 3, breedName: "เนเธอร์แลนด์ ดวอร์ฟ" },
-	{ id: 305, speciesId: 3, breedName: "มินิเร็กซ์" },
-	{ id: 401, speciesId: 4, breedName: "วินเทอร์ไวท์" },
-	{ id: 402, speciesId: 4, breedName: "ซีเรียนแฮมสเตอร์" },
-	{ id: 403, speciesId: 4, breedName: "โรโบรอฟสกี้" },
-	{ id: 501, speciesId: 5, breedName: "ค็อกคาเทล" },
-	{ id: 502, speciesId: 5, breedName: "หงส์หยก" },
-	{ id: 503, speciesId: 5, breedName: "ซันคอนัวร์" },
-	{ id: 504, speciesId: 5, breedName: "เลิฟเบิร์ด" },
-	{ id: 601, speciesId: 6, breedName: "งูคอร์นสเน็ก" },
-	{ id: 602, speciesId: 6, breedName: "งูบอลไพธอน" },
-	{ id: 701, speciesId: 7, breedName: "เต่าญี่ปุ่น (แก้มแดง)" },
-	{ id: 702, speciesId: 7, breedName: "เต่าซูคาต้า" },
+	{ id: 101, speciesId: 1, breedCode: "พันธุ์ผสม / พันธุ์ไทย" },
+	{ id: 102, speciesId: 1, breedCode: "ไม่ระบุ" },
+	{ id: 103, speciesId: 1, breedCode: "โกลเด้น รีทรีฟเวอร์" },
+	{ id: 104, speciesId: 1, breedCode: "ปอมเมอเรเนียน" },
+	{ id: 105, speciesId: 1, breedCode: "เฟรนช์ บูลด็อก" },
+	{ id: 106, speciesId: 1, breedCode: "พุดเดิ้ล / ทอย พุดเดิ้ล" },
+	{ id: 107, speciesId: 1, breedCode: "ไซบีเรียน ฮัสกี้" },
+	{ id: 108, speciesId: 1, breedCode: "เวลช์ คอร์กี้" },
+	{ id: 109, speciesId: 1, breedCode: "บีเกิ้ล" },
+	{ id: 110, speciesId: 1, breedCode: "ไทยหลังอาน" },
+	{ id: 111, speciesId: 1, breedCode: "ชิสุ" },
+	{ id: 112, speciesId: 1, breedCode: "ลาบราดอร์ รีทรีฟเวอร์" },
+	{ id: 201, speciesId: 2, breedCode: "พันธุ์ผสม / แมวไทยขนสั้น" },
+	{ id: 202, speciesId: 2, breedCode: "ไม่ระบุ" },
+	{ id: 203, speciesId: 2, breedCode: "บริติช ชอร์ตแฮร์" },
+	{ id: 204, speciesId: 2, breedCode: "เปอร์เซีย" },
+	{ id: 205, speciesId: 2, breedCode: "สก็อตติช โฟลด์" },
+	{ id: 206, speciesId: 2, breedCode: "อเมริกัน ชอร์ตแฮร์" },
+	{ id: 207, speciesId: 2, breedCode: "วิเชียรมาศ" },
+	{ id: 208, speciesId: 2, breedCode: "เมนคูน" },
+	{ id: 209, speciesId: 2, breedCode: "สฟิงซ์" },
+	{ id: 210, speciesId: 2, breedCode: "โคราช (สีสวาด)" },
+	{ id: 301, speciesId: 3, breedCode: "พันธุ์ผสม" },
+	{ id: 302, speciesId: 3, breedCode: "ไม่ระบุ" },
+	{ id: 303, speciesId: 3, breedCode: "ฮอลแลนด์ ลอป" },
+	{ id: 304, speciesId: 3, breedCode: "เนเธอร์แลนด์ ดวอร์ฟ" },
+	{ id: 305, speciesId: 3, breedCode: "มินิเร็กซ์" },
+	{ id: 401, speciesId: 4, breedCode: "วินเทอร์ไวท์" },
+	{ id: 402, speciesId: 4, breedCode: "ซีเรียนแฮมสเตอร์" },
+	{ id: 403, speciesId: 4, breedCode: "โรโบรอฟสกี้" },
+	{ id: 501, speciesId: 5, breedCode: "ค็อกคาเทล" },
+	{ id: 502, speciesId: 5, breedCode: "หงส์หยก" },
+	{ id: 503, speciesId: 5, breedCode: "ซันคอนัวร์" },
+	{ id: 504, speciesId: 5, breedCode: "เลิฟเบิร์ด" },
+	{ id: 601, speciesId: 6, breedCode: "งูคอร์นสเน็ก" },
+	{ id: 602, speciesId: 6, breedCode: "งูบอลไพธอน" },
+	{ id: 701, speciesId: 7, breedCode: "เต่าญี่ปุ่น (แก้มแดง)" },
+	{ id: 702, speciesId: 7, breedCode: "เต่าซูคาต้า" },
 ];
 
 export const INITIAL_PET_FORM_VALUES: PetFormValues = {
@@ -203,7 +164,6 @@ export const INITIAL_PET_FORM_VALUES: PetFormValues = {
 	petName: "",
 	speciesId: 1,
 	breedId: null,
-	customBreedName: "",
 	sex: "UNKNOWN",
 	reproductiveStatus: "UNKNOWN",
 	birthDateIsEstimated: false,
@@ -215,14 +175,6 @@ export const INITIAL_PET_FORM_VALUES: PetFormValues = {
 	allergies: "",
 	medicalNotes: "",
 };
-
-function getTodayIsoDate(): string {
-	const now = new Date();
-	const year = now.getFullYear();
-	const month = String(now.getMonth() + 1).padStart(2, "0");
-	const day = String(now.getDate()).padStart(2, "0");
-	return `${year}-${month}-${day}`;
-}
 
 const step1Shape = {
 	ownerId: z
@@ -243,9 +195,8 @@ const step1Shape = {
 		),
 	speciesId: z.number().int().positive("กรุณาเลือกชนิดสัตว์"),
 	breedId: z.number().int().positive("กรุณาเลือกสายพันธุ์ให้ถูกต้อง").nullable(),
-	customBreedName: z.string(),
 	sex: petSexSchema,
-	reproductiveStatus: reproductiveStatusSchema,
+	reproductiveStatus: petReproductiveStatusSchema,
 	birthDateIsEstimated: z.boolean(),
 	dateOfBirth: z
 		.string()
@@ -255,7 +206,7 @@ const step1Shape = {
 				if (!val) return true;
 				const parsedDate = z.iso.date().safeParse(val);
 				if (!parsedDate.success) return false;
-				return val <= getTodayIsoDate();
+				return val <= getTodayBangkokIsoDate();
 			},
 			{ message: "วันเกิดต้องเป็นวันที่ถูกต้องและไม่เกินวันปัจจุบัน" },
 		),
@@ -274,11 +225,11 @@ const step1Shape = {
 				if (!val) return true;
 				if (!/^\d+(\.\d{1,3})?$/.test(val)) return false;
 				const num = Number.parseFloat(val);
-				return Number.isFinite(num) && num > 0 && num < 500;
+				return Number.isFinite(num) && num > 0 && num <= PET_MAX_WEIGHT_KG;
 			},
 			{
 				message:
-					"น้ำหนักต้องเป็นตัวเลขมากกว่า 0 และน้อยกว่า 500 กก. (ทศนิยมไม่เกิน 3 ตำแหน่ง)",
+					"น้ำหนักต้องเป็นตัวเลขมากกว่า 0 และไม่เกิน 9,999.999 กก. (ทศนิยมไม่เกิน 3 ตำแหน่ง)",
 			},
 		),
 };
@@ -292,7 +243,7 @@ const step2Shape = {
 		},
 		{ message: "หมายเลขไมโครชิปต้องเป็นตัวเลข 15 หลัก (มาตรฐาน ISO)" },
 	),
-	temperament: temperamentAlertSchema,
+	temperament: petTemperamentSchema,
 	allergies: z.string(),
 	medicalNotes: z.string(),
 };
@@ -338,7 +289,7 @@ export function mapOwnerListItemToSnapshot(
 		phoneNumber: owner.phoneNumber,
 		lineId: owner.lineId,
 		email: owner.email,
-		defaultAddress: owner.defaultAddress,
+		residentialAddress: owner.defaultAddress,
 	};
 }
 
@@ -356,19 +307,17 @@ export function mapOwnerDetailsToSummary(
 export function mapOwnerDetailsToSnapshot(
 	owner: OwnerDetailsResponse,
 ): PetOwnerSnapshot {
-	const rawDefault = owner.addresses.billing?.isDefault
-		? owner.addresses.billing
-		: owner.addresses.residential;
+	const rawResidential = owner.addresses.residential;
 
-	const defaultAddress =
-		rawDefault && rawDefault.addressId !== null
+	const residentialAddress =
+		rawResidential && rawResidential.addressId !== null
 			? {
-					addressId: rawDefault.addressId,
-					addressLine: rawDefault.addressLine,
-					subdistrict: rawDefault.subdistrict,
-					district: rawDefault.district,
-					province: rawDefault.province,
-					postalCode: rawDefault.postalCode,
+					addressId: rawResidential.addressId,
+					addressLine: rawResidential.addressLine,
+					subdistrict: rawResidential.subdistrict,
+					district: rawResidential.district,
+					province: rawResidential.province,
+					postalCode: rawResidential.postalCode,
 				}
 			: null;
 
@@ -382,7 +331,7 @@ export function mapOwnerDetailsToSnapshot(
 		phoneNumber: owner.phoneNumber,
 		lineId: owner.lineId,
 		email: owner.email,
-		defaultAddress,
+		residentialAddress,
 	};
 }
 
@@ -394,7 +343,6 @@ export function mapPetRecordToFormValues(
 		petName: pet.petName,
 		speciesId: pet.speciesId,
 		breedId: pet.breedId,
-		customBreedName: pet.customBreedName,
 		sex: pet.sex,
 		reproductiveStatus: pet.reproductiveStatus,
 		birthDateIsEstimated: pet.birthDateIsEstimated,

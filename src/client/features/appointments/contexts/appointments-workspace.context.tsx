@@ -60,6 +60,7 @@ import {
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments/models/appointments-route-search.model";
 import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
+import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import type {
@@ -142,15 +143,31 @@ function createInitialDomainState(todayIso: string): AppointmentsDomainState {
 function mapPetGroupToAppointmentSpecies(
 	speciesCode: string | undefined,
 ): CoreSpeciesGroupDto {
-	switch (speciesCode) {
+	switch (speciesCode?.trim().toUpperCase()) {
 		case "CANINE":
+		case "DOG":
+		case "สุนัข":
+			return "CANINE";
 		case "FELINE":
+		case "CAT":
+		case "แมว":
+			return "FELINE";
 		case "RABBIT":
+		case "กระต่าย":
+			return "RABBIT";
 		case "HAMSTER":
+		case "แฮมสเตอร์":
+			return "HAMSTER";
 		case "AVIAN":
+		case "BIRD":
+		case "นก":
+			return "AVIAN";
 		case "SNAKE":
+		case "งู":
+			return "SNAKE";
 		case "TURTLE":
-			return speciesCode;
+		case "เต่า":
+			return "TURTLE";
 		default:
 			return "EXOTIC";
 	}
@@ -1433,14 +1450,13 @@ export function AppointmentsWorkspaceProvider({
 				petCode: payload.petCode,
 				ownerId: targetOwnerId,
 				petName: payload.values.petName.trim(),
-				speciesName: payload.resolvedSpecies?.nameTh ?? "สัตว์เลี้ยง",
+				speciesName: payload.resolvedSpecies
+					? formatSpeciesDisplayLabel(payload.resolvedSpecies.speciesCode)
+					: "สัตว์เลี้ยง",
 				speciesGroup: mapPetGroupToAppointmentSpecies(
-					payload.resolvedSpecies?.code,
+					payload.resolvedSpecies?.speciesCode,
 				),
-				breedName:
-					payload.values.customBreedName.trim() ||
-					payload.resolvedBreed?.breedName ||
-					"ไม่ระบุสายพันธุ์",
+				breedName: payload.resolvedBreed?.breedCode || "ไม่ระบุสายพันธุ์",
 				ageLabel: payload.values.dateOfBirth
 					? formatPetAge(
 							payload.values.dateOfBirth,

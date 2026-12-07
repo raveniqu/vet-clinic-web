@@ -5,6 +5,7 @@ import {
 	AlertDescription,
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
+import { PetInitialHealthCard } from "./pet-initial-health-card";
 import { PetOwnerSummaryCard } from "./pet-owner-summary-card";
 import { PetProfileDetailsCard } from "./pet-profile-details-card";
 import { PetStatusDialog } from "./pet-status-dialog";
@@ -85,8 +86,9 @@ export function PetGeneralInfo() {
 			) : null}
 
 			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-				<div className="lg:col-span-7">
+				<div className="flex flex-col gap-6 lg:col-span-7">
 					<PetProfileDetailsCard />
+					<PetInitialHealthCard />
 				</div>
 				<div className="lg:col-span-5">
 					<PetOwnerSummaryCard />

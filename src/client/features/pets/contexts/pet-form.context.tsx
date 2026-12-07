@@ -31,7 +31,7 @@ export interface PetFormContextValue {
 	petCode: string | null;
 	initialOwnerId: number | null;
 	initialSpeciesId: number | null;
-	initialSpeciesName: string | null;
+	initialSpeciesCode: string | null;
 	isOpen: boolean;
 	isLoadingPet: boolean;
 	isLoadPetError: boolean;

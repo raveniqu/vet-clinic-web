@@ -22,6 +22,7 @@ import {
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
 import { Popover } from "#/client/shared/shadcn/components/ui/popover";
+import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets.schema";
 
 export function PetWeightRecordForm() {
 	const {
@@ -53,9 +54,9 @@ export function PetWeightRecordForm() {
 							id="pet-weight-value"
 							type="number"
 							inputMode="decimal"
-							step="0.01"
-							min="0.01"
-							max="500"
+							step="0.001"
+							min="0.001"
+							max={PET_MAX_WEIGHT_KG}
 							placeholder="น้ำหนักตัว"
 							value={weight}
 							onChange={handleWeightChange}

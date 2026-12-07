@@ -1,5 +1,6 @@
 import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
+import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
 import {
 	mapOwnerDetailsToSnapshot,
 	mapOwnerDetailsToSummary,
@@ -18,15 +19,31 @@ import type {
 } from "#/shared/schemas/owners.schema";
 
 function mapSpeciesCodeToQueueGroup(code: string | undefined): PetSpeciesGroup {
-	switch (code) {
+	switch (code?.trim().toUpperCase()) {
 		case "CANINE":
+		case "DOG":
+		case "สุนัข":
+			return "CANINE";
 		case "FELINE":
+		case "CAT":
+		case "แมว":
+			return "FELINE";
 		case "RABBIT":
+		case "กระต่าย":
+			return "RABBIT";
 		case "HAMSTER":
+		case "แฮมสเตอร์":
+			return "HAMSTER";
 		case "AVIAN":
+		case "BIRD":
+		case "นก":
+			return "AVIAN";
 		case "SNAKE":
+		case "งู":
+			return "SNAKE";
 		case "TURTLE":
-			return code;
+		case "เต่า":
+			return "TURTLE";
 		default:
 			return "EXOTIC";
 	}
@@ -189,23 +206,20 @@ export function mapQueueOwnerToPetPrefill(
 export function mapPetCreatedPayloadToQueueDraft(
 	payload: PetCreatedPayload,
 ): NewQueuePetDraft {
-	const rawWeight = payload.values.initialWeightKg;
+	const rawWeight = payload.values.weight;
 	const parsedWeight =
-		typeof rawWeight === "number"
-			? rawWeight
-			: typeof rawWeight === "string" && rawWeight.trim().length > 0
-				? Number.parseFloat(rawWeight.trim())
-				: null;
+		rawWeight.trim().length > 0 ? Number.parseFloat(rawWeight.trim()) : null;
 	const dob = payload.values.dateOfBirth.trim() || null;
 
 	return {
 		petName: payload.values.petName.trim(),
-		speciesName: payload.resolvedSpecies?.nameTh ?? "สัตว์เลี้ยง",
-		speciesGroup: mapSpeciesCodeToQueueGroup(payload.resolvedSpecies?.code),
-		breedName:
-			payload.values.customBreedName.trim() ||
-			payload.resolvedBreed?.breedName ||
-			"ไม่ระบุสายพันธุ์",
+		speciesName: payload.resolvedSpecies
+			? formatSpeciesDisplayLabel(payload.resolvedSpecies.speciesCode)
+			: "สัตว์เลี้ยง",
+		speciesGroup: mapSpeciesCodeToQueueGroup(
+			payload.resolvedSpecies?.speciesCode,
+		),
+		breedName: payload.resolvedBreed?.breedCode || "ไม่ระบุสายพันธุ์",
 		status: "ACTIVE",
 		demographics: {
 			sex: payload.values.sex,

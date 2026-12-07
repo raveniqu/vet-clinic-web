@@ -30,6 +30,8 @@ export function PetDetailsHeader() {
 	const isMobile = useIsMobile();
 	const {
 		pet,
+		speciesDisplayLabel,
+		breedDisplayLabel,
 		statusShortLabel,
 		temperamentLabel,
 		sexLabel,
@@ -85,16 +87,16 @@ export function PetDetailsHeader() {
 					) : null}
 				</AppDashboardTitle>
 				<AppDashboardDescription className="flex flex-wrap items-center">
-					<span>{pet.species.nameTh}</span>
+					<span>{speciesDisplayLabel}</span>
 					<Dot aria-hidden="true" />
-					<span>{pet.breed.breedName}</span>
+					<span>{breedDisplayLabel}</span>
 					<Dot aria-hidden="true" />
 					<span>เพศ: {sexLabel}</span>
 				</AppDashboardDescription>
 				<AppDashboardDescription className="flex flex-wrap items-center gap-2 p-px">
 					<InfoBadge className="tabular-nums">{currentWeightLabel}</InfoBadge>
 					<GhostBadge className="tabular-nums">{ageLabel}</GhostBadge>
-					{pet.birthDateIsEstimated ? (
+					{pet.isEstimatedDateOfBirth ? (
 						<GhostBadge>อายุโดยประมาณ</GhostBadge>
 					) : null}
 					{pet.reproductiveStatus === "NEUTERED" ? (

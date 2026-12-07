@@ -11,6 +11,7 @@ import {
 	X,
 } from "lucide-react";
 import { usePetSpeciesBreed } from "#/client/features/pets/hooks/use-pet-species-breed";
+import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
 import { PET_COLOR_MAX_LENGTH } from "#/client/features/pets/models/pet-form.model";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import {
@@ -56,7 +57,7 @@ import {
 export function PetSpeciesBreedField() {
 	const {
 		hasSpeciesChanged,
-		initialSpeciesName,
+		initialSpeciesLabel,
 		color,
 		colorLength,
 		isColorOverLimit,
@@ -64,6 +65,7 @@ export function PetSpeciesBreedField() {
 		handleColorChange,
 		speciesId,
 		selectedSpecies,
+		selectedSpeciesLabel,
 		isDog,
 		isCat,
 		isExoticMode,
@@ -207,11 +209,11 @@ export function PetSpeciesBreedField() {
 									}
 								>
 									<span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
-										<AppSpeciesIcon code={selectedSpecies?.code} />
+										<AppSpeciesIcon code={selectedSpecies?.speciesCode} />
 									</span>
 									<span className="flex flex-col items-start gap-0">
 										<AppFieldTitle className="md:text-base">
-											{selectedSpecies?.nameTh || selectedSpecies?.name}
+											{selectedSpeciesLabel}
 										</AppFieldTitle>
 									</span>
 									<ChevronsUpDown
@@ -256,8 +258,10 @@ export function PetSpeciesBreedField() {
 															className="gap-2"
 															closeOnClick
 														>
-															<AppSpeciesIcon code={species.code} />
-															<span>{species.nameTh || species.name}</span>
+															<AppSpeciesIcon code={species.speciesCode} />
+															<span>
+																{formatSpeciesDisplayLabel(species.speciesCode)}
+															</span>
 														</DropdownMenuRadioItem>
 													))
 												)}
@@ -340,7 +344,7 @@ export function PetSpeciesBreedField() {
 							<Info aria-hidden="true" />
 							<AlertTitle className="leading-relaxed">
 								เปลี่ยนชนิดสัตว์เลี้ยง
-								{initialSpeciesName ? ` (เดิม: ${initialSpeciesName})` : ""}
+								{initialSpeciesLabel ? ` (เดิม: ${initialSpeciesLabel})` : ""}
 							</AlertTitle>
 							<AlertDescription className="leading-relaxed">
 								การเปลี่ยนชนิดสัตว์จะล้างค่าสายพันธุ์เดิม และอาจส่งผลต่อเกณฑ์วัคซีนหรือเวชระเบียน
@@ -422,7 +426,7 @@ export function PetSpeciesBreedField() {
 														closeOnClick
 													>
 														<span className="font-medium text-foreground">
-															{breed.breedName}
+															{breed.breedCode}
 														</span>
 													</DropdownMenuRadioItem>
 												))
@@ -463,8 +467,7 @@ export function PetSpeciesBreedField() {
 													htmlFor="new-breed-input"
 													className="pl-2"
 												>
-													เพิ่มสายพันธุ์ใหม่สำหรับ{" "}
-													{selectedSpecies?.nameTh || selectedSpecies?.name}
+													เพิ่มสายพันธุ์ใหม่สำหรับ {selectedSpeciesLabel}
 												</AppFieldLabel>
 												<div className="flex items-center gap-2">
 													<AppInput

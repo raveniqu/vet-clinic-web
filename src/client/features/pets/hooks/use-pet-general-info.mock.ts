@@ -1,60 +1,34 @@
 import { useParams } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import type {
-	PetOwnerSnapshot,
-	PetSex,
-	PetStatus,
-	ReproductiveStatus,
-	SpeciesGroup,
-	TemperamentAlert,
-} from "#/client/features/pets/models/pet-form.model";
+	PetDetailResponse,
+	PetReproductiveStatusDto,
+	PetSexDto,
+	PetSpeciesGroupDto,
+	PetStatusDto,
+	PetTemperamentDto,
+} from "#/shared/schemas/pets.schema";
 
-export type PetSexDto = PetSex;
-export type PetReproductiveStatusDto = ReproductiveStatus;
-export type PetTemperamentDto = TemperamentAlert;
-export type PetStatusDto = PetStatus;
-export type PetOwnerSummaryMock = PetOwnerSnapshot;
-
-export interface PetGeneralInfoMock {
-	petId: number;
-	petCode: string;
-	petName: string;
-	species: {
-		speciesId: number;
-		code: string;
-		name: string;
-		nameTh: string;
-		group: SpeciesGroup;
-		isCustom?: boolean;
-	};
-	breed: {
-		breedId: number | null;
-		breedName: string;
-		isCustom: boolean;
-	};
-	sex: PetSexDto;
-	reproductiveStatus: PetReproductiveStatusDto;
-	dateOfBirth: string | null;
-	birthDateIsEstimated: boolean;
-	color: string | null;
-	initialWeightKg: number | null;
-	currentWeightKg: number | null;
-	microchipNumber: string | null;
-	temperament: PetTemperamentDto;
-	status: PetStatusDto;
-	owner: PetOwnerSummaryMock;
-	createdAt: string;
-	updatedAt: string;
-}
+export type {
+	PetReproductiveStatusDto,
+	PetSexDto,
+	PetStatusDto,
+	PetTemperamentDto,
+};
+export type PetGeneralInfoMock = PetDetailResponse;
+export type PetOwnerSummaryMock = PetDetailResponse["owner"];
 
 export interface UpdatePetMockInput {
 	petName: string;
-	species: PetGeneralInfoMock["species"];
-	breed: PetGeneralInfoMock["breed"];
+	speciesId: number;
+	speciesCode: string;
+	speciesGroup: PetSpeciesGroupDto;
+	breedId: number | null;
+	breedCode: string | null;
 	sex: PetSexDto;
 	reproductiveStatus: PetReproductiveStatusDto;
 	dateOfBirth: string | null;
-	birthDateIsEstimated: boolean;
+	isEstimatedDateOfBirth: boolean;
 	color: string | null;
 	microchipNumber: string | null;
 	temperament: PetTemperamentDto;
@@ -66,28 +40,25 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		petId: 1,
 		petCode: "PET-202611-KA0001",
 		petName: "มอคค่า",
-		species: {
-			speciesId: 1,
-			code: "CANINE",
-			name: "Dog",
-			nameTh: "สุนัข",
-			group: "CANINE",
-		},
-		breed: {
-			breedId: 109,
-			breedName: "บีเกิ้ล",
-			isCustom: false,
-		},
+		speciesId: 1,
+		speciesCode: "สุนัข",
+		speciesGroup: "CANINE",
+		breedId: 109,
+		breedCode: "บีเกิ้ล",
 		sex: "MALE",
 		reproductiveStatus: "NEUTERED",
 		dateOfBirth: "2023-05-14",
-		birthDateIsEstimated: false,
+		isEstimatedDateOfBirth: false,
 		color: "สามสี (ดำ-น้ำตาล-ขาว) จุดขาวปลายหาง",
-		initialWeightKg: 10.8,
-		currentWeightKg: 11.4,
+		registrationWeightKg: 10.8,
+		latestWeightKg: 11.4,
 		microchipNumber: "900115000482910",
 		temperament: "NERVOUS",
 		status: "ACTIVE",
+		initialAllergyHistory:
+			"เจ้าของแจ้งว่าเคยคันผิวหนังหลังรับประทานขนมที่มีส่วนผสมของเนื้อไก่",
+		initialMedicalHistory:
+			"เคยมีประวัติกระเพาะอาหารอักเสบและฉีดวัคซีนประจำปีครบเมื่อปี 2568",
 		owner: {
 			ownerId: 1,
 			ownerCode: "OWN-202611-ZW0001",
@@ -98,7 +69,7 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 			phoneNumber: "0921874669",
 			lineId: "a.line",
 			email: "qatest001@example.com",
-			defaultAddress: {
+			residentialAddress: {
 				addressId: 1,
 				addressLine: "88/12 ซอยสุขุมวิท 55",
 				subdistrict: "คลองตันเหนือ",
@@ -114,28 +85,23 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		petId: 2,
 		petCode: "PET-202611-BM0002",
 		petName: "ส้มจี๊ด",
-		species: {
-			speciesId: 2,
-			code: "FELINE",
-			name: "Cat",
-			nameTh: "แมว",
-			group: "FELINE",
-		},
-		breed: {
-			breedId: 201,
-			breedName: "พันธุ์ผสม / แมวไทยขนสั้น",
-			isCustom: false,
-		},
+		speciesId: 2,
+		speciesCode: "แมว",
+		speciesGroup: "FELINE",
+		breedId: 201,
+		breedCode: "พันธุ์ผสม / แมวไทยขนสั้น",
 		sex: "FEMALE",
 		reproductiveStatus: "NEUTERED",
 		dateOfBirth: "2024-03-01",
-		birthDateIsEstimated: true,
+		isEstimatedDateOfBirth: true,
 		color: "ส้มลายเสือ (Ginger Tabby) ถุงเท้าขาว 4 ข้าง",
-		initialWeightKg: 4.2,
-		currentWeightKg: 4.2,
+		registrationWeightKg: 4.2,
+		latestWeightKg: 4.2,
 		microchipNumber: null,
 		temperament: "DOCILE",
 		status: "ACTIVE",
+		initialAllergyHistory: null,
+		initialMedicalHistory: null,
 		owner: {
 			ownerId: 2,
 			ownerCode: "OWN-202611-PL0002",
@@ -146,7 +112,7 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 			phoneNumber: "0915454904",
 			lineId: null,
 			email: null,
-			defaultAddress: {
+			residentialAddress: {
 				addressId: 2,
 				addressLine: "120/8 หมู่ 4 ถนนเพชรเกษม",
 				subdistrict: "หนองค้างพลู",
@@ -162,28 +128,23 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		petId: 3,
 		petCode: "PET-202611-CR0003",
 		petName: "ลัคกี้",
-		species: {
-			speciesId: 1,
-			code: "CANINE",
-			name: "Dog",
-			nameTh: "สุนัข",
-			group: "CANINE",
-		},
-		breed: {
-			breedId: 103,
-			breedName: "โกลเด้น รีทรีฟเวอร์",
-			isCustom: false,
-		},
+		speciesId: 1,
+		speciesCode: "สุนัข",
+		speciesGroup: "CANINE",
+		breedId: 103,
+		breedCode: "โกลเด้น รีทรีฟเวอร์",
 		sex: "FEMALE",
 		reproductiveStatus: "INTACT",
 		dateOfBirth: "2021-08-22",
-		birthDateIsEstimated: false,
+		isEstimatedDateOfBirth: false,
 		color: "สีทองครีม (Golden Cream) แผลเป็นเหนือคิ้วซ้าย",
-		initialWeightKg: 29.6,
-		currentWeightKg: 29.6,
+		registrationWeightKg: 29.6,
+		latestWeightKg: 29.6,
 		microchipNumber: "900118000912345",
 		temperament: "DOCILE",
 		status: "DECEASED",
+		initialAllergyHistory: "แพ้ยากลุ่ม NSAIDs (Meloxicam)",
+		initialMedicalHistory: "โรคไตเรื้อรังระยะที่ 3 และภาวะลิ้นหัวใจรั่ว",
 		owner: {
 			ownerId: 3,
 			ownerCode: "OWN-202611-RT0003",
@@ -194,7 +155,7 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 			phoneNumber: "0819342218",
 			lineId: "kanyanat.pet",
 			email: "qatest003@example.com",
-			defaultAddress: {
+			residentialAddress: {
 				addressId: 3,
 				addressLine: "45/19 หมู่บ้านพฤกษา ซอยแจ้งวัฒนะ 14",
 				subdistrict: "ทุ่งสองห้อง",
@@ -210,28 +171,23 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		petId: 4,
 		petCode: "PET-202611-DL0004",
 		petName: "ปุยฝ้าย",
-		species: {
-			speciesId: 3,
-			code: "RABBIT",
-			name: "Rabbit",
-			nameTh: "กระต่าย",
-			group: "EXOTIC",
-		},
-		breed: {
-			breedId: 303,
-			breedName: "ฮอลแลนด์ ลอป",
-			isCustom: false,
-		},
+		speciesId: 3,
+		speciesCode: "กระต่าย",
+		speciesGroup: "EXOTIC",
+		breedId: 303,
+		breedCode: "ฮอลแลนด์ ลอป",
 		sex: "MALE",
 		reproductiveStatus: "NEUTERED",
 		dateOfBirth: "2024-10-12",
-		birthDateIsEstimated: false,
+		isEstimatedDateOfBirth: false,
 		color: "ขาวล้วน (Pure White) หูตกยาว จมูกชมพู",
-		initialWeightKg: 1.65,
-		currentWeightKg: 1.65,
+		registrationWeightKg: 1.65,
+		latestWeightKg: 1.65,
 		microchipNumber: null,
 		temperament: "DOCILE",
 		status: "ACTIVE",
+		initialAllergyHistory: null,
+		initialMedicalHistory: null,
 		owner: {
 			ownerId: 5,
 			ownerCode: "OWN-202611-KY0005",
@@ -242,7 +198,7 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 			phoneNumber: "0894462991",
 			lineId: null,
 			email: null,
-			defaultAddress: null,
+			residentialAddress: null,
 		},
 		createdAt: "2026-11-18T13:45:00+07:00",
 		updatedAt: "2026-11-18T14:00:00+07:00",
@@ -251,28 +207,23 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 		petId: 5,
 		petCode: "PET-202611-FT0005",
 		petName: "ชาไทย",
-		species: {
-			speciesId: 2,
-			code: "FELINE",
-			name: "Cat",
-			nameTh: "แมว",
-			group: "FELINE",
-		},
-		breed: {
-			breedId: 203,
-			breedName: "บริติช ชอร์ตแฮร์",
-			isCustom: false,
-		},
+		speciesId: 2,
+		speciesCode: "แมว",
+		speciesGroup: "FELINE",
+		breedId: 203,
+		breedCode: "บริติช ชอร์ตแฮร์",
 		sex: "FEMALE",
 		reproductiveStatus: "NEUTERED",
 		dateOfBirth: null,
-		birthDateIsEstimated: false,
+		isEstimatedDateOfBirth: false,
 		color: "ส้มอมน้ำตาล (Cinnamon) ตาสีทองแดง ขนแน่นสั้น",
-		initialWeightKg: 5.1,
-		currentWeightKg: 5.4,
+		registrationWeightKg: 5.1,
+		latestWeightKg: 5.4,
 		microchipNumber: "900115000774123",
 		temperament: "NEEDS_MUZZLE",
 		status: "LOST",
+		initialAllergyHistory: null,
+		initialMedicalHistory: null,
 		owner: {
 			ownerId: 4,
 			ownerCode: "OWN-202611-VN0004",
@@ -283,7 +234,7 @@ const INITIAL_GENERAL_INFO_BY_PET_ID: Record<string, PetGeneralInfoMock> = {
 			phoneNumber: "0870957124",
 			lineId: "c.line",
 			email: "qatest004@example.com",
-			defaultAddress: null,
+			residentialAddress: null,
 		},
 		createdAt: "2026-11-21T10:00:00+07:00",
 		updatedAt: "2026-11-29T18:30:00+07:00",
@@ -310,12 +261,15 @@ export function usePetGeneralInfoMock() {
 					[resolvedPetKey]: {
 						...target,
 						petName: input.petName,
-						species: input.species,
-						breed: input.breed,
+						speciesId: input.speciesId,
+						speciesCode: input.speciesCode,
+						speciesGroup: input.speciesGroup,
+						breedId: input.breedId,
+						breedCode: input.breedCode,
 						sex: input.sex,
 						reproductiveStatus: input.reproductiveStatus,
 						dateOfBirth: input.dateOfBirth,
-						birthDateIsEstimated: input.birthDateIsEstimated,
+						isEstimatedDateOfBirth: input.isEstimatedDateOfBirth,
 						color: input.color,
 						microchipNumber: input.microchipNumber,
 						temperament: input.temperament,

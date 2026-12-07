@@ -402,8 +402,8 @@ export function usePetForm(options?: UsePetFormOptions) {
 	const petCode = isEdit ? (editablePet?.petCode ?? null) : null;
 	const initialOwnerId = isEdit ? (editablePet?.ownerId ?? null) : null;
 	const initialSpeciesId = isEdit ? (editablePet?.speciesId ?? null) : null;
-	const initialSpeciesName = isEdit
-		? (editablePet?.speciesOption?.nameTh ?? null)
+	const initialSpeciesCode = isEdit
+		? (editablePet?.speciesOption?.speciesCode ?? null)
 		: null;
 	const isLoadingPet = false;
 	const isLoadPetError = false;
@@ -425,7 +425,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			petCode,
 			initialOwnerId,
 			initialSpeciesId,
-			initialSpeciesName,
+			initialSpeciesCode,
 			isOpen,
 			isLoadingPet,
 			isLoadPetError,
@@ -463,7 +463,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			petCode,
 			initialOwnerId,
 			initialSpeciesId,
-			initialSpeciesName,
+			initialSpeciesCode,
 			isOpen,
 			wizard.currentStep,
 			wizard.isSubmitting,
