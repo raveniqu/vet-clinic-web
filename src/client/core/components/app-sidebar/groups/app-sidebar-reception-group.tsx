@@ -15,16 +15,16 @@ const RECEPTION_MENUS: AppSidebarMenuItem[] = [
 		icon: CalendarCheck,
 	},
 	{
-		id: "owners",
-		title: "เจ้าของสัตว์",
-		href: "/owners",
-		icon: UsersRound,
-	},
-	{
 		id: "pets",
 		title: "สัตว์เลี้ยง",
 		href: "/pets",
 		icon: PawPrint,
+	},
+	{
+		id: "owners",
+		title: "เจ้าของสัตว์",
+		href: "/owners",
+		icon: UsersRound,
 	},
 ];
 
