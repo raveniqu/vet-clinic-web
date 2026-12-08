@@ -2,24 +2,26 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
 import type { CalendarVetColumnContextValue } from "#/client/features/appointments/contexts/calendar-vet-column.context";
+import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/models/appointments.model";
+import {
+	CALENDAR_END_MINUTE,
+	CALENDAR_HOUR_HEIGHT_PX,
+	CALENDAR_PX_PER_MINUTE,
+	CALENDAR_START_MINUTE,
+	getCalendarHourMarks,
+} from "#/client/features/appointments/models/appointments-calendar.helpers";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import {
 	getClinicBusinessIntervalsForDate,
 	getClinicClosuresForDate,
 	getVetDutyIntervalsForDate,
 	getVetLeavesForDate,
-} from "#/client/features/appointments/models/appointment-availability.helpers";
-import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/models/appointments.model";
+} from "#/shared/helpers/appointment-slot-availability.helper";
 import {
 	addDaysToIsoDate,
-	CALENDAR_END_MINUTE,
-	CALENDAR_HOUR_HEIGHT_PX,
-	CALENDAR_PX_PER_MINUTE,
-	CALENDAR_START_MINUTE,
 	formatMinutesToHhMm,
 	getBangkokMinuteOfDay,
-	getCalendarHourMarks,
-} from "#/client/features/appointments/models/appointments-calendar.helpers";
-import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
+} from "#/shared/helpers/bangkok-time.helper";
 
 export function useCalendarDayView() {
 	const isMobile = useIsMobile();
@@ -41,7 +43,7 @@ export function useCalendarDayView() {
 	const { openCreateBooking } = useAppointmentsOverlaysContext();
 
 	const timelineScrollRef = useRef<HTMLDivElement | null>(null);
-	const hasScrolledOnMobileRef = useRef(false);
+	const hasScrolledInitialRef = useRef(false);
 
 	const [currentMinuteOfDay, setCurrentMinuteOfDay] = useState(() =>
 		getBangkokMinuteOfDay(new Date().toISOString()),
@@ -229,14 +231,9 @@ export function useCalendarDayView() {
 	}, [displayedColumns]);
 
 	const lastScrolledKeyRef = useRef<string | null>(null);
-	const scrollTriggerKey = `${selectedDate}:${String(mobileVetFilter)}`;
+	const scrollTriggerKey = `${selectedDate}:${visibleVetKeys.join(",")}`;
 
 	useEffect(() => {
-		if (!isMobile) {
-			hasScrolledOnMobileRef.current = false;
-			lastScrolledKeyRef.current = null;
-			return;
-		}
 		if (lastScrolledKeyRef.current === scrollTriggerKey) return;
 		const scrollEl = timelineScrollRef.current;
 		if (!scrollEl) return;
@@ -267,10 +264,10 @@ export function useCalendarDayView() {
 			"(prefers-reduced-motion: reduce)",
 		).matches;
 		const behavior: ScrollBehavior =
-			!hasScrolledOnMobileRef.current || prefersReducedMotion
+			!hasScrolledInitialRef.current || prefersReducedMotion
 				? "auto"
 				: "smooth";
-		hasScrolledOnMobileRef.current = true;
+		hasScrolledInitialRef.current = true;
 
 		requestAnimationFrame(() => {
 			scrollEl.scrollTo({
@@ -278,7 +275,7 @@ export function useCalendarDayView() {
 				behavior,
 			});
 		});
-	}, [isMobile, scrollTriggerKey, selectedDate, todayIso]);
+	}, [scrollTriggerKey, selectedDate, todayIso]);
 
 	const isToday = selectedDate === todayIso;
 	const showCurrentTimeLine =

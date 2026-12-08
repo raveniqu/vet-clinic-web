@@ -68,7 +68,7 @@ export function ImpactedAppointmentsSheet() {
 								</Badge>
 							</AppTabsTrigger>
 							<AppTabsTrigger value="PDPA_PHONE" className="gap-2">
-								<span>ต้องโทรแจ้งเอง (PDPA)</span>
+								<span>ต้องโทรแจ้งเอง</span>
 								<Badge variant="secondary" className="tabular-nums">
 									{counts.pdpaPhone}
 								</Badge>

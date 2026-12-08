@@ -98,7 +98,7 @@ export function ImpactedAppointmentCard() {
 	const vetSelectId = `impacted-reassign-vet-${appointmentId}`;
 
 	return (
-		<Card className="gap-0 rounded-2xl py-0 shadow-sm">
+		<Card className="gap-0 rounded-4xl py-0 shadow-sm ring-0 inset-shadow-xs">
 			<CardHeader className="gap-3 p-4">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<div className="flex flex-wrap items-center gap-2">

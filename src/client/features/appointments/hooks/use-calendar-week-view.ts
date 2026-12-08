@@ -2,10 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
 import { useCalendarDndContext } from "#/client/features/appointments/contexts/calendar-dnd.context";
-import {
-	getClinicClosuresForDate,
-	layoutOverlappingEvents,
-} from "#/client/features/appointments/models/appointment-availability.helpers";
+import { layoutOverlappingEvents } from "#/client/features/appointments/models/appointment-availability.helpers";
 import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/models/appointments.model";
 import {
 	buildTimeSlotMinutes,
@@ -14,11 +11,19 @@ import {
 	CALENDAR_HOUR_HEIGHT_PX,
 	CALENDAR_PX_PER_MINUTE,
 	CALENDAR_START_MINUTE,
-	formatMinutesToHhMm,
 	formatThaiWeekdayShort,
 	getCalendarHourMarks,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
+import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import {
+	evaluateSlotAvailability,
+	getClinicClosuresForDate,
+} from "#/shared/helpers/appointment-slot-availability.helper";
+import {
+	formatMinutesToHhMm,
+	getBangkokMinuteOfDay,
+} from "#/shared/helpers/bangkok-time.helper";
 
 export function useCalendarWeekView() {
 	const {
@@ -28,13 +33,43 @@ export function useCalendarWeekView() {
 		setCalendarMode,
 		visibleVetKeys,
 		appointments,
+		businessHours,
 		closures,
+		workSchedules,
+		approvedLeaves,
+		scheduleExceptions,
 		showInactiveAppointments,
 	} = useAppointmentsWorkspaceContext();
 	const { openCreateBooking } = useAppointmentsOverlaysContext();
 	const { activeDrag, registerDropColumn } = useCalendarDndContext();
 
 	const weekDates = useMemo(() => buildWeekDates(selectedDate), [selectedDate]);
+	const timelineScrollRef = useRef<HTMLDivElement | null>(null);
+	const lastWeekScrollRef = useRef<string | null>(null);
+
+	useEffect(() => {
+		const weekKey = weekDates[0] ?? selectedDate;
+		if (lastWeekScrollRef.current === weekKey) return;
+		const scrollEl = timelineScrollRef.current;
+		if (!scrollEl) return;
+		lastWeekScrollRef.current = weekKey;
+
+		const liveMinute = getBangkokMinuteOfDay(new Date().toISOString());
+		const includesToday = weekDates.includes(todayIso);
+		const targetMinute =
+			includesToday &&
+			liveMinute >= CALENDAR_START_MINUTE &&
+			liveMinute <= CALENDAR_END_MINUTE
+				? Math.max(CALENDAR_START_MINUTE, liveMinute - 60)
+				: 9 * 60;
+		const targetTopPx = Math.max(
+			0,
+			(targetMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+		);
+		requestAnimationFrame(() => {
+			scrollEl.scrollTo({ top: targetTopPx, behavior: "auto" });
+		});
+	}, [selectedDate, todayIso, weekDates]);
 	const hourMarks = useMemo(() => getCalendarHourMarks(), []);
 	const totalGridHeightPx =
 		(CALENDAR_END_MINUTE - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE;
@@ -164,17 +199,87 @@ export function useCalendarWeekView() {
 
 	const bookSlotOnDate = useCallback(
 		(isoDate: string, startMinute: number) => {
-			const firstVet = visibleVetKeys.find((key) => typeof key === "number");
+			const candidateVetIds = visibleVetKeys.filter(
+				(key): key is number => typeof key === "number",
+			);
+			const availableVetId = candidateVetIds.find(
+				(vetId) =>
+					evaluateSlotAvailability({
+						appointmentDate: isoDate,
+						startMinuteOfDay: startMinute,
+						endMinuteOfDay: startMinute + 30,
+						veterinarianId: vetId,
+						petId: null,
+						appointmentType: "CONSULTATION",
+						businessHours,
+						closures,
+						workSchedules,
+						approvedLeaves,
+						scheduleExceptions,
+						appointments,
+					}).isAvailable,
+			);
+			if (availableVetId !== undefined) {
+				openCreateBooking({
+					appointmentDate: isoDate,
+					startMinuteOfDay: startMinute,
+					veterinarianId: availableVetId,
+				});
+				return;
+			}
+			const unassignedEval = evaluateSlotAvailability({
+				appointmentDate: isoDate,
+				startMinuteOfDay: startMinute,
+				endMinuteOfDay: startMinute + 30,
+				veterinarianId: null,
+				petId: null,
+				appointmentType: "CONSULTATION",
+				businessHours,
+				closures,
+				workSchedules,
+				approvedLeaves,
+				scheduleExceptions,
+				appointments,
+			});
+			if (!unassignedEval.isAvailable) {
+				toast.add({
+					title: "ไม่สามารถจองช่วงเวลานี้ได้",
+					description:
+						unassignedEval.hardConflicts[0]?.message ??
+						"ช่วงเวลาที่เลือกไม่พร้อมให้บริการ",
+					type: "warning",
+				});
+				return;
+			}
+			if (candidateVetIds.length > 0) {
+				toast.add({
+					title: "ไม่มีสัตวแพทย์ว่างในช่วงเวลานี้",
+					description:
+						"สัตวแพทย์ที่แสดงอยู่ติดนัดหมายหรือช่วงบล็อกเวลาทั้งหมด กรุณาเลือกเวลาอื่น",
+					type: "warning",
+				});
+				return;
+			}
 			openCreateBooking({
 				appointmentDate: isoDate,
 				startMinuteOfDay: startMinute,
-				veterinarianId: typeof firstVet === "number" ? firstVet : null,
+				veterinarianId: null,
 			});
 		},
-		[openCreateBooking, visibleVetKeys],
+		[
+			appointments,
+			approvedLeaves,
+			businessHours,
+			closures,
+			openCreateBooking,
+			scheduleExceptions,
+			visibleVetKeys,
+			workSchedules,
+		],
 	);
 
 	return {
+		timelineScrollRef,
 		hourMarks,
 		hourHeightPx: CALENDAR_HOUR_HEIGHT_PX,
 		totalGridHeightPx,

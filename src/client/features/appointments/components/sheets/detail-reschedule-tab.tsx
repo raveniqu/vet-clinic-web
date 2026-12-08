@@ -87,7 +87,11 @@ export function DetailRescheduleTab() {
 							<AppSelectContent>
 								<SelectGroup>
 									{rescheduleTimeOptions.map((opt) => (
-										<SelectItem key={opt.value} value={opt.value}>
+										<SelectItem
+											key={opt.value}
+											value={opt.value}
+											disabled={opt.disabled}
+										>
 											{opt.label}
 										</SelectItem>
 									))}

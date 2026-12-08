@@ -24,7 +24,7 @@ export function ImpactedAppointmentsBanner() {
 	return (
 		<Alert
 			variant="default"
-			className="col-span-full rounded-2xl border-0 bg-warning/10 p-4 ring ring-warning/30 has-[>svg]:gap-x-4"
+			className="col-span-full shrink-0 rounded-2xl border-0 bg-warning/10 p-4 ring ring-warning/30 has-[>svg]:gap-x-4"
 		>
 			<AlertTriangle className="stroke-warning" aria-hidden="true" />
 			<AlertTitle className="flex flex-wrap items-center gap-2 font-semibold text-foreground">

@@ -93,10 +93,14 @@ export function DetailWorkflowStepper() {
 				}
 				className={cn(
 					"gap-3 p-3 sm:p-4",
-					nextStep.tone === "warning" && "bg-warning/10",
-					nextStep.tone === "info" && "bg-primary/5",
-					nextStep.tone === "success" && "bg-success/10",
-					nextStep.tone === "negative" && "bg-destructive/10",
+					nextStep.tone === "warning" &&
+						"border-0 bg-warning/10 ring ring-warning/30",
+					nextStep.tone === "info" &&
+						"border-0 bg-primary/5 ring ring-primary/30",
+					nextStep.tone === "success" &&
+						"border-0 bg-success/10 ring ring-success/30",
+					nextStep.tone === "negative" &&
+						"border-0 bg-destructive/10 ring ring-destructive/30",
 				)}
 			>
 				<ItemContent className="min-w-0 gap-1">
@@ -120,7 +124,7 @@ export function DetailWorkflowStepper() {
 						{nextStep.showContactShortcut ? (
 							<Button
 								type="button"
-								variant="outline"
+								variant="ghost"
 								size="sm"
 								onClick={goToContactTab}
 							>

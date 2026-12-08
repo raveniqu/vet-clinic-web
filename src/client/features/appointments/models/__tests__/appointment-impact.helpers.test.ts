@@ -8,7 +8,7 @@ import {
 	buildSeedCoreClinicClosures,
 	SEED_CORE_CLINIC_BUSINESS_HOURS,
 } from "#/client/caches/core/core.mock-seed";
-import { addDaysToIsoDate } from "#/client/features/appointments/models/appointments-calendar.helpers";
+import { addDaysToIsoDate } from "#/shared/helpers/bangkok-time.helper";
 import { findAllImpactedAppointments } from "../appointment-impact.helpers";
 
 describe("appointment impact detection helpers (J-03)", () => {
@@ -16,7 +16,7 @@ describe("appointment impact detection helpers (J-03)", () => {
 		await resetAppointmentsMockStore();
 	});
 
-	it("detects J-03 seed appointments overlapping vet approved leave without false-flagging surgery blocks", () => {
+	it("detects all three J-03 impact kinds (VET_LEAVE, SCHEDULE_BLOCK, CLINIC_CLOSURE) without false-flagging surgery blocks", () => {
 		const snapshot = getAppointmentsWorkspaceSnapshotSync();
 		const impacted = findAllImpactedAppointments({
 			todayIso: snapshot.referenceTodayIso,
@@ -30,7 +30,7 @@ describe("appointment impact detection helpers (J-03)", () => {
 		});
 
 		const impactedIds = impacted.map((item) => item.appointment.appointmentId);
-		assert.deepEqual(impactedIds, [8, 9]);
+		assert.deepEqual(impactedIds, [8, 9, 20, 21, 22]);
 		assert.equal(impacted[0]?.impactKind, "VET_LEAVE");
 		assert.equal(impacted[1]?.impactKind, "VET_LEAVE");
 		assert.equal(impacted[1]?.appointment.ownerAppointmentConsent, false);
@@ -39,6 +39,17 @@ describe("appointment impact detection helpers (J-03)", () => {
 				(vet) => vet.veterinarianId !== 2,
 			),
 		);
+		assert.equal(impacted[2]?.impactKind, "SCHEDULE_BLOCK");
+		assert.ok(
+			(impacted[2]?.availableReplacementVets.length ?? 0) >= 1 &&
+				impacted[2]?.availableReplacementVets.every(
+					(vet) => vet.veterinarianId !== 1,
+				),
+		);
+		assert.equal(impacted[3]?.impactKind, "CLINIC_CLOSURE");
+		assert.equal(impacted[3]?.availableReplacementVets.length, 0);
+		assert.equal(impacted[4]?.impactKind, "CLINIC_CLOSURE");
+		assert.equal(impacted[4]?.suggestedCancellationType, "CLINIC_CLOSURE");
 	});
 
 	it("flags clinic closure conflicts with zero replacement vets and closure cancel default", () => {

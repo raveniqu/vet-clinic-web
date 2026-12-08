@@ -203,6 +203,28 @@ export const APPOINTMENT_TYPE_VISUAL_MAP: Record<
 	},
 };
 
+export interface AppointmentTypeLegendItem extends AppointmentTypeVisualMeta {
+	type: AppointmentTypeDto;
+}
+
+export const APPOINTMENT_TYPE_LEGEND_ORDER: readonly AppointmentTypeDto[] = [
+	"CONSULTATION",
+	"HEALTH_CHECK",
+	"VACCINATION",
+	"FOLLOW_UP",
+	"MEDICAL_TREATMENT",
+	"SURGERY",
+	"DENTAL",
+	"DIAGNOSTIC",
+	"OTHER",
+] as const;
+
+export const APPOINTMENT_TYPE_LEGEND_ITEMS: readonly AppointmentTypeLegendItem[] =
+	APPOINTMENT_TYPE_LEGEND_ORDER.map((type) => ({
+		type,
+		...APPOINTMENT_TYPE_VISUAL_MAP[type],
+	}));
+
 export interface AppointmentColumnDefinition {
 	key: AppointmentColumnKey;
 	label: string;
@@ -263,13 +285,6 @@ export const APPOINTMENT_COLUMNS_STORAGE_KEY =
 export const INACTIVE_BOOKING_STATUSES: ReadonlySet<BookingStatusDto> = new Set(
 	["COMPLETED", "CANCELLED", "NO_SHOW", "RESCHEDULED"],
 );
-
-export const ACTIVE_CONFLICT_STATUSES: ReadonlySet<BookingStatusDto> = new Set([
-	"PENDING_CONFIRMATION",
-	"CONFIRMED",
-	"CHECKED_IN",
-	"IN_SERVICE",
-]);
 
 export interface BookingStatusBadgeMeta {
 	label: string;

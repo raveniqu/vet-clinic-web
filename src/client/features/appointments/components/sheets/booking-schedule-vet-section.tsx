@@ -123,7 +123,11 @@ export function BookingScheduleVetSection() {
 							<AppSelectContent>
 								<SelectGroup>
 									{vetOptions.map((option) => (
-										<SelectItem key={option.value} value={option.value}>
+										<SelectItem
+											key={option.value}
+											value={option.value}
+											disabled={option.disabled}
+										>
 											{option.label}
 										</SelectItem>
 									))}
@@ -150,7 +154,11 @@ export function BookingScheduleVetSection() {
 								<AppSelectContent>
 									<SelectGroup>
 										{startTimeOptions.map((option) => (
-											<SelectItem key={option.value} value={option.value}>
+											<SelectItem
+												key={option.value}
+												value={option.value}
+												disabled={option.disabled}
+											>
 												{option.label}
 											</SelectItem>
 										))}
@@ -185,61 +193,62 @@ export function BookingScheduleVetSection() {
 					</div>
 				) : null}
 
-				{!isEdit ? (
-					slotEvaluation.isAvailable ? (
-						<Alert className="gap-2 has-[>svg]:gap-x-4">
-							<CheckCircle2
-								className="size-4 text-success"
-								aria-hidden="true"
-							/>
-							<AlertTitle className="text-sm font-semibold">
-								ช่วงเวลานี้ว่างและพร้อมนัดหมาย
-							</AlertTitle>
-							<AlertDescription className="text-sm leading-relaxed">
-								{slotEvaluation.advisories.length > 0
-									? slotEvaluation.advisories.join(" · ")
-									: "ผ่านการตรวจสอบเวลาทำการคลินิก ตารางเวร วันลา และไม่มีนัดซ้อน"}
-							</AlertDescription>
-						</Alert>
-					) : (
-						<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
-							<AlertTriangle className="size-4" aria-hidden="true" />
-							<AlertTitle className="text-sm font-semibold">
-								ช่วงเวลาที่เลือกไม่สามารถจองได้
-							</AlertTitle>
-							<AlertDescription className="flex flex-col gap-2 text-sm leading-relaxed">
-								{slotEvaluation.hardConflicts.map((conflict) => (
-									<span key={`${conflict.code}-${conflict.message}`}>
-										· {conflict.message}
+				{slotEvaluation.isAvailable ? (
+					<Alert className="gap-2 has-[>svg]:gap-x-4">
+						<CheckCircle2 className="size-4 text-success" aria-hidden="true" />
+						<AlertTitle className="text-sm font-semibold">
+							ช่วงเวลานี้ว่างและพร้อมนัดหมาย
+						</AlertTitle>
+						<AlertDescription className="text-sm leading-relaxed">
+							{slotEvaluation.advisories.length > 0
+								? slotEvaluation.advisories.join(" · ")
+								: "ผ่านการตรวจสอบเวลาทำการคลินิก ตารางเวร วันลา และไม่มีนัดซ้อน"}
+						</AlertDescription>
+					</Alert>
+				) : (
+					<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
+						<AlertTriangle className="size-4" aria-hidden="true" />
+						<AlertTitle className="text-sm font-semibold">
+							ช่วงเวลาที่เลือกไม่สามารถจองได้
+						</AlertTitle>
+						<AlertDescription className="flex flex-col gap-2 text-sm leading-relaxed">
+							{slotEvaluation.hardConflicts.map((conflict) => (
+								<span key={`${conflict.code}-${conflict.message}`}>
+									· {conflict.message}
+								</span>
+							))}
+							{isEdit ? (
+								<span className="text-muted-foreground">
+									โปรดเลือกสัตวแพทย์ท่านอื่นที่ว่างในเวลานี้ หรือใช้เมนู “เลื่อนนัดหมาย”
+									เพื่อย้ายวันและเวลาใหม่
+								</span>
+							) : null}
+							{suggestedSlots.length > 0 ? (
+								<div className="flex flex-col gap-2 pt-2">
+									<span className="font-medium text-foreground">
+										สล็อตว่างแนะนำในวันเดียวกัน:
 									</span>
-								))}
-								{suggestedSlots.length > 0 ? (
-									<div className="flex flex-col gap-2 pt-2">
-										<span className="font-medium text-foreground">
-											สล็อตว่างแนะนำในวันเดียวกัน:
-										</span>
-										<div className="flex flex-wrap gap-2">
-											{suggestedSlots.map((slot) => (
-												<Button
-													key={slot.startMinuteOfDay}
-													type="button"
-													variant="outline"
-													size="sm"
-													onClick={() =>
-														applySuggestedSlot(slot.startMinuteOfDay)
-													}
-													className="tabular-nums"
-												>
-													{slot.label}
-												</Button>
-											))}
-										</div>
+									<div className="flex flex-wrap gap-2">
+										{suggestedSlots.map((slot) => (
+											<Button
+												key={slot.startMinuteOfDay}
+												type="button"
+												variant="outline"
+												size="sm"
+												onClick={() =>
+													applySuggestedSlot(slot.startMinuteOfDay)
+												}
+												className="tabular-nums"
+											>
+												{slot.label}
+											</Button>
+										))}
 									</div>
-								) : null}
-							</AlertDescription>
-						</Alert>
-					)
-				) : null}
+								</div>
+							) : null}
+						</AlertDescription>
+					</Alert>
+				)}
 			</FieldGroup>
 		</AppFieldSet>
 	);

@@ -4,6 +4,7 @@ import { CalendarEventProvider } from "#/client/features/appointments/contexts/c
 import { useCalendarMonthSplit } from "#/client/features/appointments/hooks/use-calendar-month-split";
 import { getScheduleExceptionTypeLabel } from "#/client/features/appointments/models/appointment-transitions.helpers";
 import { formatThaiTimeRangeFromIsos } from "#/client/features/appointments/models/appointments-calendar.helpers";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import {
 	Alert,
 	AlertDescription,
@@ -50,7 +51,7 @@ export function CalendarMonthSplitView() {
 	} = useCalendarMonthSplit();
 
 	return (
-		<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain md:grid md:grid-cols-1 md:gap-6 md:overflow-visible xl:grid-cols-[minmax(0,1fr)_360px]">
+		<div className="flex min-h-0 flex-1 scrollbar-none flex-col gap-4 overflow-y-auto overscroll-contain md:grid md:grid-cols-1 md:gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
 			{/* Left Pane: Interactive Month Grid */}
 			<div className="flex min-w-0 flex-col gap-1 px-3 pt-2 md:gap-2 md:p-0">
 				<div className="grid grid-cols-7 gap-1 md:gap-2">
@@ -217,9 +218,9 @@ export function CalendarMonthSplitView() {
 							</div>
 							<Button
 								type="button"
-								variant="outline"
+								variant="ghost"
 								size="sm"
-								className="shrink-0"
+								className={`shrink-0 ${BUTTON_TRANSLUCENT_CLASSNAME}`}
 								onClick={switchSelectedDateToDayView}
 							>
 								ดูรายชั่วโมง
@@ -304,7 +305,8 @@ export function CalendarMonthSplitView() {
 									</Button>
 									<Button
 										type="button"
-										variant="outline"
+										variant="ghost"
+										className={`shrink-0 ${BUTTON_TRANSLUCENT_CLASSNAME}`}
 										size="sm"
 										onClick={switchSelectedDateToDayView}
 									>

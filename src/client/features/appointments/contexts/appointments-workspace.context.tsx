@@ -41,16 +41,16 @@ import type {
 	CalendarVetKey,
 	MobileVetFilterKey,
 } from "#/client/features/appointments/models/appointments.model";
-import {
-	addDaysToIsoDate,
-	addMonthsToIsoDate,
-	buildBangkokIsoDateTime,
-	getBangkokMinuteOfDay,
-} from "#/client/features/appointments/models/appointments-calendar.helpers";
+import { addMonthsToIsoDate } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments/models/appointments-route-search.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
 import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
+import {
+	addDaysToIsoDate,
+	buildBangkokIsoDateTime,
+	getBangkokMinuteOfDay,
+} from "#/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentDirectoryPetDto,
 	AppointmentItemDto,
@@ -179,8 +179,6 @@ export interface AppointmentsWorkspaceContextValue {
 	setShowScheduleOverlays: (show: boolean) => void;
 	showInactiveAppointments: boolean;
 	setShowInactiveAppointments: (show: boolean) => void;
-	isMobileSidebarOpen: boolean;
-	setIsMobileSidebarOpen: (open: boolean) => void;
 	getVetDisplayName: (veterinarianId: number | null) => string;
 	getVetShortName: (veterinarianId: number | null) => string;
 	getRemindersForAppointment: (
@@ -326,7 +324,6 @@ export function AppointmentsWorkspaceProvider({
 	const [showScheduleOverlays, setShowScheduleOverlays] = useState(true);
 	const [showInactiveAppointments, setShowInactiveAppointments] =
 		useState(false);
-	const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
 	const syncSearchParams = useCallback(
 		(patch: Record<string, string | number | boolean | undefined>) => {
@@ -828,8 +825,6 @@ export function AppointmentsWorkspaceProvider({
 			setShowScheduleOverlays,
 			showInactiveAppointments,
 			setShowInactiveAppointments,
-			isMobileSidebarOpen,
-			setIsMobileSidebarOpen,
 			getVetDisplayName,
 			getVetShortName,
 			getRemindersForAppointment,
@@ -889,7 +884,6 @@ export function AppointmentsWorkspaceProvider({
 			clearAllVets,
 			showScheduleOverlays,
 			showInactiveAppointments,
-			isMobileSidebarOpen,
 			getVetDisplayName,
 			getVetShortName,
 			getRemindersForAppointment,

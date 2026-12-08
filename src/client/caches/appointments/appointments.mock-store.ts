@@ -1,3 +1,6 @@
+import { getCoreScheduleConfigSnapshot } from "#/client/caches/core/core.mock-store";
+import { evaluateSlotAvailability } from "#/shared/helpers/appointment-slot-availability.helper";
+import { getBangkokMinuteOfDay } from "#/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentDirectoryOwnerDto,
 	AppointmentDirectoryPetDto,
@@ -154,6 +157,35 @@ function createInitialMockState(): AppointmentsMockState {
 	const followUps = [...buildSeedFollowUps(todayIso)];
 	const vaccinePlans = [...buildSeedVaccinePlans(todayIso)];
 
+	const maxOwnerId = SEED_DIRECTORY_OWNERS.reduce(
+		(max, item) => Math.max(max, item.ownerId),
+		0,
+	);
+	const maxPetId = SEED_DIRECTORY_PETS.reduce(
+		(max, item) => Math.max(max, item.petId),
+		0,
+	);
+	const maxAppointmentId = appointments.reduce(
+		(max, item) => Math.max(max, item.appointmentId),
+		0,
+	);
+	const maxQueueEntryId = queueEntries.reduce(
+		(max, item) => Math.max(max, item.queueEntryId),
+		0,
+	);
+	const maxQueueSequence = queueEntries.reduce(
+		(max, item) => Math.max(max, item.sequenceNumber),
+		0,
+	);
+	const maxReminderId = reminders.reduce(
+		(max, item) => Math.max(max, item.reminderId),
+		0,
+	);
+	const maxExceptionId = scheduleExceptions.reduce(
+		(max, item) => Math.max(max, item.scheduleExceptionId),
+		0,
+	);
+
 	return {
 		snapshot: {
 			referenceTodayIso: todayIso,
@@ -169,19 +201,53 @@ function createInitialMockState(): AppointmentsMockState {
 			followUps,
 			vaccinePlans,
 		},
-		nextOwnerId: 108,
-		nextPetId: 211,
-		nextAppointmentId: appointments.length + 1,
-		nextAppointmentSeq: 11,
-		nextQueueEntryId: queueEntries.length + 1,
-		nextQueueSequence: queueEntries.length + 1,
-		nextReminderId: reminders.length + 1,
-		nextExceptionId: scheduleExceptions.length + 1,
-		nextEncounterSeq: 20,
+		nextOwnerId: maxOwnerId + 1,
+		nextPetId: maxPetId + 1,
+		nextAppointmentId: maxAppointmentId + 1,
+		nextAppointmentSeq: maxAppointmentId + 1,
+		nextQueueEntryId: maxQueueEntryId + 1,
+		nextQueueSequence: maxQueueSequence + 1,
+		nextReminderId: maxReminderId + 1,
+		nextExceptionId: maxExceptionId + 1,
+		nextEncounterSeq: 25,
 	};
 }
 
 let mockState: AppointmentsMockState = createInitialMockState();
+
+function assertAppointmentSlotAvailable(params: {
+	appointmentDate: string;
+	scheduledStartAt: string;
+	scheduledEndAt: string;
+	veterinarianId: number | null;
+	petId: number;
+	petStatus: AppointmentDirectoryPetDto["status"];
+	appointmentType: AppointmentItemDto["appointmentType"];
+	ignoreAppointmentId?: number | null;
+}): void {
+	const coreSchedule = getCoreScheduleConfigSnapshot();
+	const evaluation = evaluateSlotAvailability({
+		appointmentDate: params.appointmentDate,
+		startMinuteOfDay: getBangkokMinuteOfDay(params.scheduledStartAt),
+		endMinuteOfDay: getBangkokMinuteOfDay(params.scheduledEndAt),
+		veterinarianId: params.veterinarianId,
+		petId: params.petId,
+		petStatus: params.petStatus,
+		appointmentType: params.appointmentType,
+		ignoreAppointmentId: params.ignoreAppointmentId ?? null,
+		businessHours: coreSchedule.businessHours,
+		closures: coreSchedule.closures,
+		workSchedules: mockState.snapshot.workSchedules,
+		approvedLeaves: mockState.snapshot.approvedLeaves,
+		scheduleExceptions: mockState.snapshot.scheduleExceptions,
+		appointments: mockState.snapshot.appointments,
+	});
+	if (!evaluation.isAvailable) {
+		throw new Error(
+			evaluation.hardConflicts[0]?.message ?? "ช่วงเวลาที่เลือกไม่สามารถจองนัดหมายได้",
+		);
+	}
+}
 
 function cloneSnapshot(
 	snapshot: AppointmentsWorkspaceSnapshotDto,
@@ -1075,6 +1141,15 @@ export async function createAppointmentInStore(
 		throw new Error("ไม่พบข้อมูลเจ้าของหรือสัตว์เลี้ยงที่สอดคล้องกัน");
 	}
 	assertPetEligibleForVisit(pet);
+	assertAppointmentSlotAvailable({
+		appointmentDate: parsed.appointmentDate,
+		scheduledStartAt: parsed.scheduledStartAt,
+		scheduledEndAt: parsed.scheduledEndAt,
+		veterinarianId: parsed.veterinarianId,
+		petId: pet.petId,
+		petStatus: pet.status,
+		appointmentType: parsed.appointmentType,
+	});
 
 	const nowIso = getBangkokNowIso();
 	const appointmentId = mockState.nextAppointmentId;
@@ -1188,6 +1263,19 @@ export async function updateAppointmentInStore(
 	) {
 		throw new Error("ไม่สามารถแก้ไขรายละเอียดนัดหมายในสถานะปัจจุบันได้");
 	}
+	const petRecord = mockState.snapshot.pets.find(
+		(item) => item.petId === existing.petId,
+	);
+	assertAppointmentSlotAvailable({
+		appointmentDate: existing.appointmentDate,
+		scheduledStartAt: existing.scheduledStartAt,
+		scheduledEndAt: existing.scheduledEndAt,
+		veterinarianId: parsed.veterinarianId,
+		petId: existing.petId,
+		petStatus: petRecord?.status ?? existing.petStatus,
+		appointmentType: parsed.appointmentType,
+		ignoreAppointmentId: existing.appointmentId,
+	});
 
 	const nowIso = getBangkokNowIso();
 	const updatedAppointment: AppointmentItemDto = {
@@ -1234,6 +1322,19 @@ export async function rescheduleAppointmentInStore(
 	if (!existing) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการเลื่อน");
 	}
+	const petRecord = mockState.snapshot.pets.find(
+		(item) => item.petId === existing.petId,
+	);
+	assertAppointmentSlotAvailable({
+		appointmentDate: parsed.newAppointmentDate,
+		scheduledStartAt: parsed.newScheduledStartAt,
+		scheduledEndAt: parsed.newScheduledEndAt,
+		veterinarianId: parsed.newVeterinarianId,
+		petId: existing.petId,
+		petStatus: petRecord?.status ?? existing.petStatus,
+		appointmentType: existing.appointmentType,
+		ignoreAppointmentId: existing.appointmentId,
+	});
 
 	const nowIso = getBangkokNowIso();
 	const newAppointmentId = mockState.nextAppointmentId;
@@ -1369,6 +1470,19 @@ export async function reassignAppointmentVetInStore(
 	if (!targetVet) {
 		throw new Error("ไม่พบสัตวแพทย์ปลายทาง");
 	}
+	const petRecord = mockState.snapshot.pets.find(
+		(item) => item.petId === existing.petId,
+	);
+	assertAppointmentSlotAvailable({
+		appointmentDate: existing.appointmentDate,
+		scheduledStartAt: existing.scheduledStartAt,
+		scheduledEndAt: existing.scheduledEndAt,
+		veterinarianId: parsed.newVeterinarianId,
+		petId: existing.petId,
+		petStatus: petRecord?.status ?? existing.petStatus,
+		appointmentType: existing.appointmentType,
+		ignoreAppointmentId: existing.appointmentId,
+	});
 
 	const nowIso = getBangkokNowIso();
 	const updatedAppointment: AppointmentItemDto = {

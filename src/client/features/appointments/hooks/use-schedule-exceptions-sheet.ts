@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
-import { findExceptionImpactedAppointments } from "#/client/features/appointments/models/appointment-availability.helpers";
 import { getScheduleExceptionTypeLabel } from "#/client/features/appointments/models/appointment-transitions.helpers";
 import {
-	buildBangkokIsoDateTime,
 	buildTimeSlotMinutes,
 	CALENDAR_END_MINUTE,
 	CALENDAR_START_MINUTE,
-	formatDateToIsoDate,
-	formatMinutesToHhMm,
 	formatThaiTimeRangeFromIsos,
-	parseIsoDateToUtcNoon,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
+import { findExceptionImpactedAppointments } from "#/shared/helpers/appointment-slot-availability.helper";
+import {
+	buildBangkokIsoDateTime,
+	formatDateToIsoDate,
+	formatMinutesToHhMm,
+	parseIsoDateToUtcNoon,
+} from "#/shared/helpers/bangkok-time.helper";
 import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments.schema";
 
 const EXCEPTION_TYPES: readonly ScheduleExceptionTypeDto[] = [

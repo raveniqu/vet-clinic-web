@@ -33,6 +33,7 @@ import {
 	Item,
 	ItemContent,
 	ItemDescription,
+	ItemGroup,
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
@@ -137,103 +138,98 @@ export function AppointmentsQuickSearch() {
 				<Separator />
 
 				{hits.length === 0 ? (
-					<div className="p-4">
-						<Empty className="gap-3 p-4">
-							<EmptyHeader className="gap-2">
-								<EmptyMedia variant="icon">
-									<Search className="size-4" aria-hidden="true" />
-								</EmptyMedia>
-								<EmptyTitle className="text-sm">
-									ไม่พบนัดหมายหรือคิวที่ตรงกับคำค้น
-								</EmptyTitle>
-								<EmptyDescription className="text-xs leading-relaxed">
-									ลองค้นด้วยชื่อสัตว์เลี้ยง เบอร์โทรศัพท์ 4 ตัวท้าย หรือรหัส APT / Q
-								</EmptyDescription>
-							</EmptyHeader>
-							<EmptyContent>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									onClick={handleClearQuery}
-								>
-									ล้างคำค้นหา
-								</Button>
-							</EmptyContent>
-						</Empty>
-					</div>
+					<Empty className="gap-3 p-8">
+						<EmptyHeader className="gap-2">
+							<EmptyMedia variant="icon">
+								<Search className="size-4" aria-hidden="true" />
+							</EmptyMedia>
+							<EmptyTitle className="text-sm">
+								ไม่พบนัดหมายหรือคิวที่ตรงกับคำค้น
+							</EmptyTitle>
+							<EmptyDescription className="text-xs leading-relaxed">
+								ลองค้นด้วยชื่อสัตว์เลี้ยง เบอร์โทรศัพท์ 4 ตัวท้าย หรือรหัส APT / Q
+							</EmptyDescription>
+						</EmptyHeader>
+						<EmptyContent>
+							<Button
+								type="button"
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_CLASSNAME}
+								size="sm"
+								onClick={handleClearQuery}
+							>
+								ล้างคำค้นหา
+							</Button>
+						</EmptyContent>
+					</Empty>
 				) : (
-					<ul className="m-0 flex max-h-80 list-none flex-col gap-1 overflow-y-auto p-2">
+					<ItemGroup className="m-0 flex max-h-80 list-none flex-col gap-1 overflow-y-auto p-2">
 						{hits.map((hit) => (
-							<li key={hit.id}>
-								<Item
-									size="xs"
-									className="gap-2 rounded-xl p-0"
-									render={
-										<button
-											type="button"
-											onClick={() => handleSelectHit(hit)}
-											className="w-full cursor-pointer text-left hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
-										/>
-									}
-								>
-									<ItemMedia className="pt-1 pl-2">
-										<AppSpeciesIcon
-											code={hit.speciesGroup}
-											className="size-4 text-primary"
-										/>
-									</ItemMedia>
-									<ItemContent className="min-w-0 gap-1 py-2 pr-2">
-										<div className="flex flex-wrap items-center justify-between gap-2">
-											<div className="flex min-w-0 items-center gap-2">
-												<Badge
-													variant="outline"
-													className="shrink-0 gap-1 font-mono text-xs tabular-nums"
-												>
-													{hit.kind === "QUEUE" ? (
-														<ClipboardList
-															className="size-3"
-															aria-hidden="true"
-														/>
-													) : (
-														<CalendarDays
-															className="size-3"
-															aria-hidden="true"
-														/>
-													)}
-													<span>{hit.codeLabel}</span>
-												</Badge>
-												<span className="text-xs font-medium text-muted-foreground tabular-nums">
-													{hit.dateLabel}
-												</span>
-											</div>
-											{renderStatusBadge(hit.statusTone, hit.statusLabel)}
+							<Item
+								key={hit.id}
+								size="xs"
+								className="gap-2 rounded-xl p-0"
+								render={
+									<button
+										type="button"
+										onClick={() => handleSelectHit(hit)}
+										className="w-full cursor-pointer text-left hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
+									/>
+								}
+							>
+								<ItemMedia className="pt-1 pl-2">
+									<AppSpeciesIcon
+										code={hit.speciesGroup}
+										className="size-4 text-primary"
+									/>
+								</ItemMedia>
+								<ItemContent className="min-w-0 gap-1 py-2 pr-2">
+									<div className="flex flex-wrap items-center justify-between gap-2">
+										<div className="flex min-w-0 items-center gap-2">
+											<Badge
+												variant="outline"
+												className="shrink-0 gap-1 font-mono text-xs tabular-nums"
+											>
+												{hit.kind === "QUEUE" ? (
+													<ClipboardList
+														className="size-3"
+														aria-hidden="true"
+													/>
+												) : (
+													<CalendarDays className="size-3" aria-hidden="true" />
+												)}
+												<span>{hit.codeLabel}</span>
+											</Badge>
+											<span className="text-xs font-medium text-muted-foreground tabular-nums">
+												{hit.dateLabel}
+											</span>
 										</div>
+										{renderStatusBadge(hit.statusTone, hit.statusLabel)}
+									</div>
 
-										<ItemTitle className="truncate text-sm font-semibold text-foreground">
-											{hit.titleLabel}
-										</ItemTitle>
+									<ItemTitle className="truncate text-sm font-semibold text-foreground">
+										{hit.titleLabel}
+									</ItemTitle>
 
-										<ItemDescription className="line-clamp-1 text-xs leading-relaxed">
-											{hit.subtitleLabel}
-										</ItemDescription>
+									<ItemDescription className="line-clamp-1 text-xs leading-relaxed">
+										{hit.subtitleLabel}
+									</ItemDescription>
 
-										<div className="flex flex-wrap items-center justify-between gap-2 text-xs leading-relaxed text-muted-foreground tabular-nums">
-											<span className="truncate">{hit.metaLabel}</span>
-											{hit.badgeHint ? (
-												<Badge
-													variant="secondary"
-													className="text-xs tabular-nums"
-												>
-													{hit.badgeHint}
-												</Badge>
-											) : null}
-										</div>
-									</ItemContent>
-								</Item>
-							</li>
+									<div className="flex flex-wrap items-center justify-between gap-2 text-xs leading-relaxed text-muted-foreground tabular-nums">
+										<span className="truncate">{hit.metaLabel}</span>
+										{hit.badgeHint ? (
+											<Badge
+												variant="secondary"
+												className="text-xs tabular-nums"
+											>
+												{hit.badgeHint}
+											</Badge>
+										) : null}
+									</div>
+								</ItemContent>
+							</Item>
 						))}
-					</ul>
+					</ItemGroup>
 				)}
 			</AppPopoverContent>
 		</Popover>

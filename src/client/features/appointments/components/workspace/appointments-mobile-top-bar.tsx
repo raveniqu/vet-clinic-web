@@ -42,7 +42,7 @@ export function AppointmentsMobileTopBar() {
 	} = useAppointmentsMobileTopBar();
 
 	return (
-		<header className="flex items-center justify-between gap-2 @5xl/appointments:hidden">
+		<header className="flex shrink-0 items-center justify-between gap-2 @5xl/appointments:hidden">
 			{activeTab === "today" ? (
 				<div className="flex min-w-0 items-center gap-2">
 					<h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">

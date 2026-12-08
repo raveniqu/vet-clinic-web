@@ -24,6 +24,7 @@ import type {
 import { CALENDAR_START_MINUTE } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments/models/appointments-route-search.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
+import { findNextAvailableSlots } from "#/shared/helpers/appointment-slot-availability.helper";
 import type {
 	AppointmentTypeDto,
 	CancellationTypeDto,
@@ -159,6 +160,11 @@ export function AppointmentsOverlaysProvider({
 		selectedDate,
 		appointments,
 		pets,
+		businessHours,
+		closures,
+		workSchedules,
+		approvedLeaves,
+		scheduleExceptions,
 		followUps,
 		vaccinePlans,
 		serviceCategories,
@@ -195,10 +201,45 @@ export function AppointmentsOverlaysProvider({
 		(partial?: Partial<BookingPrefillDraft>) => {
 			setSlotActionPopover(null);
 			setBookingValidationError(null);
-			setBookingDraft(buildDefaultBookingDraft(selectedDate, partial));
+			const draft = buildDefaultBookingDraft(selectedDate, partial);
+			if (partial?.startMinuteOfDay === undefined) {
+				const matchedPet =
+					draft.petId !== null
+						? pets.find((item) => item.petId === draft.petId)
+						: null;
+				const nextOpenSlots = findNextAvailableSlots({
+					appointmentDate: draft.appointmentDate,
+					durationMinutes: draft.durationMinutes,
+					fromMinuteOfDay: draft.startMinuteOfDay,
+					limit: 1,
+					veterinarianId: draft.veterinarianId,
+					petId: draft.petId,
+					petStatus: matchedPet?.status ?? null,
+					appointmentType: draft.appointmentType,
+					businessHours,
+					closures,
+					workSchedules,
+					approvedLeaves,
+					scheduleExceptions,
+					appointments,
+				});
+				if (nextOpenSlots[0]) {
+					draft.startMinuteOfDay = nextOpenSlots[0].startMinuteOfDay;
+				}
+			}
+			setBookingDraft(draft);
 			setActiveOverlay({ kind: "BOOKING" });
 		},
-		[selectedDate],
+		[
+			appointments,
+			approvedLeaves,
+			businessHours,
+			closures,
+			pets,
+			scheduleExceptions,
+			selectedDate,
+			workSchedules,
+		],
 	);
 
 	const openEditBooking = useCallback(

@@ -1,11 +1,12 @@
+import { getScheduleExceptionTypeLabel } from "#/client/features/appointments/models/appointment-transitions.helpers";
 import {
 	evaluateSlotAvailability,
 	getClinicClosuresForDate,
 	getVetExceptionsForDate,
 	getVetLeavesForDate,
-} from "#/client/features/appointments/models/appointment-availability.helpers";
-import { getScheduleExceptionTypeLabel } from "#/client/features/appointments/models/appointment-transitions.helpers";
-import { getBangkokMinuteOfDay } from "#/client/features/appointments/models/appointments-calendar.helpers";
+	SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES,
+} from "#/shared/helpers/appointment-slot-availability.helper";
+import { getBangkokMinuteOfDay } from "#/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentItemDto,
 	AppointmentVetSummaryDto,
@@ -107,6 +108,7 @@ function findAvailableReplacementVets(params: {
 			veterinarianId: vet.employeeId,
 			petId: appointment.petId,
 			petStatus: appointment.petStatus,
+			appointmentType: appointment.appointmentType,
 			ignoreAppointmentId: appointment.appointmentId,
 			businessHours: params.businessHours,
 			closures: params.closures,
@@ -238,9 +240,11 @@ export function findAllImpactedAppointments(params: {
 			if (exc.exceptionType === "EXTRA_OPEN_SLOT") return false;
 			if (
 				exc.exceptionType === "SURGERY_BLOCK" &&
-				appointment.appointmentType === "SURGERY"
+				SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES.has(
+					appointment.appointmentType,
+				)
 			) {
-				// Reserved surgery block matches its intended surgical booking
+				// Reserved surgery block matches its intended surgical/dental booking
 				return false;
 			}
 			return timestampsOverlap(

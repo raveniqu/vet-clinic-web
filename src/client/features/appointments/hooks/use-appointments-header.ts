@@ -75,6 +75,7 @@ export function useAppointmentsHeader() {
 
 	return {
 		activeTab,
+		isCalendarViewportLocked: activeTab === "calendar",
 		todayIso,
 		todayDateLabel,
 		...summary,

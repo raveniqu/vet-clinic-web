@@ -17,10 +17,6 @@ import { useRegisterDirectoryPetMutation } from "#/client/caches/appointments/mu
 import { useTransitionQueueStatusMutation } from "#/client/caches/appointments/mutates/transition-queue-status.mutate";
 import { useUpdateQueueEntryMutation } from "#/client/caches/appointments/mutates/update-queue-entry.mutate";
 import { getAppointmentsWorkspaceQuery } from "#/client/caches/appointments/queries/get-appointments-workspace.query";
-import {
-	buildBangkokIsoDateTime,
-	getBangkokMinuteOfDay,
-} from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { sortQueueEntries } from "#/client/features/appointments/models/queue.helpers";
 import type {
 	MockQueueVet,
@@ -36,6 +32,10 @@ import type {
 	TodayAppointmentItem,
 	WalkInFormInput,
 } from "#/client/features/appointments/models/queue.model";
+import {
+	buildBangkokIsoDateTime,
+	getBangkokMinuteOfDay,
+} from "#/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentDirectoryOwnerDto,
 	AppointmentDirectoryPetDto,

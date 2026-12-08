@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
-import { getClinicClosuresForDate } from "#/client/features/appointments/models/appointment-availability.helpers";
 import {
 	getAppointmentTypeLabel,
 	getBookingStatusMeta,
@@ -12,15 +11,18 @@ import {
 	INACTIVE_BOOKING_STATUSES,
 } from "#/client/features/appointments/models/appointments.model";
 import {
-	addDaysToIsoDate,
 	addMonthsToIsoDate,
 	buildMonthGridCells,
 	formatThaiShortMonthYearHeading,
 	formatThaiTimeOnly,
 	formatThaiTimeRangeFromIsos,
-	getIsoDayOfWeek,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
+import { getClinicClosuresForDate } from "#/shared/helpers/appointment-slot-availability.helper";
+import {
+	addDaysToIsoDate,
+	getIsoDayOfWeek,
+} from "#/shared/helpers/bangkok-time.helper";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 
 const THAI_WEEKDAY_HEADERS = ["จ", "อ", "พ", "พฤ", "ศ", "ส", "อา"] as const;

@@ -4,8 +4,8 @@ import {
 	getAppointmentsWorkspaceSnapshotSync,
 	resetAppointmentsMockStore,
 } from "#/client/caches/appointments/appointments.mock-store";
-import { addDaysToIsoDate } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import type { QueueEntryItem } from "#/client/features/appointments/models/queue.model";
+import { addDaysToIsoDate } from "#/shared/helpers/bangkok-time.helper";
 import { searchAppointmentsAndQueues } from "../appointments-quick-search.helpers";
 
 describe("appointments quick search helpers", () => {
