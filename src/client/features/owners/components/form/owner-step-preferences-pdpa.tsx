@@ -92,7 +92,7 @@ export function OwnerStepPreferencesPdpa() {
 					<Field
 						orientation="horizontal"
 						data-invalid={Boolean(errors.privacyPolicy)}
-						className="min-h-11 items-start gap-3"
+						className="items-start gap-3"
 					>
 						<Checkbox
 							id="pdpa-privacy-policy"
@@ -124,10 +124,7 @@ export function OwnerStepPreferencesPdpa() {
 						</div>
 					</Field>
 
-					<Field
-						orientation="horizontal"
-						className="min-h-11 items-start gap-3"
-					>
+					<Field orientation="horizontal" className="items-start gap-3">
 						<Checkbox
 							id="pdpa-appointment"
 							checked={values.appointment}

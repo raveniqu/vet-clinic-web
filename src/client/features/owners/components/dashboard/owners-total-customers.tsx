@@ -100,7 +100,7 @@ export function OwnersTotalCustomers() {
 							)
 						}
 						className={cn(
-							"min-h-11 gap-2 rounded-xl px-3 py-2 text-left transition-colors",
+							"gap-2 rounded-xl px-3 py-2 text-left transition-colors",
 							!isMobile && "cursor-pointer hover:bg-muted/60",
 							isIndividualSelected &&
 								"bg-primary/10 text-primary hover:bg-primary/15",
@@ -148,7 +148,7 @@ export function OwnersTotalCustomers() {
 							)
 						}
 						className={cn(
-							"min-h-11 gap-2 rounded-xl px-3 py-2 text-left transition-colors",
+							"gap-2 rounded-xl px-3 py-2 text-left transition-colors",
 							!isMobile && "cursor-pointer hover:bg-muted/60",
 							isJuristicSelected &&
 								"bg-primary/10 text-primary hover:bg-primary/15",

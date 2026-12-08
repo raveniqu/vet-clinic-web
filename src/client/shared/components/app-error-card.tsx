@@ -177,7 +177,6 @@ export function AppErrorCard({
 									variant={
 										primaryActionKey === "sign-in" ? "default" : "outline"
 									}
-									className="min-h-11 sm:min-h-9"
 								>
 									<LogIn data-icon="inline-start" aria-hidden="true" />
 									<span>เข้าสู่ระบบใหม่</span>
@@ -188,7 +187,6 @@ export function AppErrorCard({
 								<Button
 									type="button"
 									variant="default"
-									className="min-h-11 sm:min-h-9"
 									disabled={isRetrying}
 									onClick={() => void onRetry()}
 								>
@@ -211,7 +209,6 @@ export function AppErrorCard({
 									variant={
 										primaryActionKey === "destination" ? "default" : "outline"
 									}
-									className="min-h-11 sm:min-h-9"
 								>
 									<BackDestinationIcon
 										data-icon="inline-start"
@@ -225,7 +222,6 @@ export function AppErrorCard({
 								<Button
 									type="button"
 									variant={primaryActionKey === "back" ? "default" : "outline"}
-									className="min-h-11 sm:min-h-9"
 									onClick={onGoBack}
 								>
 									<ArrowLeft data-icon="inline-start" aria-hidden="true" />
@@ -237,7 +233,6 @@ export function AppErrorCard({
 								<Button
 									type="button"
 									variant="ghost"
-									className="min-h-11 sm:min-h-9"
 									disabled={isRetrying}
 									onClick={() => void onRetry()}
 								>
@@ -266,7 +261,7 @@ export function AppErrorCard({
 										type="button"
 										variant="ghost"
 										size="sm"
-										className="min-h-11 text-muted-foreground sm:min-h-8"
+										className="text-muted-foreground sm:min-h-8"
 									/>
 								}
 							>
@@ -293,7 +288,7 @@ export function AppErrorCard({
 										ข้อมูลทางเทคนิคสำหรับการตรวจสอบ
 									</AlertTitle>
 									<AlertDescription className="flex flex-col gap-4 text-sm leading-relaxed">
-										<p className="font-mono text-sm break-words">
+										<p className="font-mono text-sm wrap-break-word">
 											{presentation.technicalMessage}
 										</p>
 										{presentation.technicalStack ? (
@@ -311,7 +306,6 @@ export function AppErrorCard({
 														? "คัดลอกรายละเอียดทางเทคนิคแล้ว"
 														: "คัดลอกรายละเอียดทางเทคนิค"
 												}
-												className="min-h-11 sm:min-h-8"
 												onClick={() => void onCopyTechnicalDetails()}
 											>
 												{isTechnicalCopied ? (

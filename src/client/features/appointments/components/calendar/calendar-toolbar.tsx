@@ -114,7 +114,7 @@ export function CalendarToolbar() {
 						size="sm"
 						onClick={() => setSelectedDate(day.isoDate)}
 						className={cn(
-							"flex h-auto min-h-11 flex-col gap-0 py-2",
+							"flex h-auto flex-col gap-0 py-2",
 							!day.isSelected && day.isToday
 								? "bg-primary/10 text-primary"
 								: "",

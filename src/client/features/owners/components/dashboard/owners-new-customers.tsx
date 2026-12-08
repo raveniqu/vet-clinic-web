@@ -138,7 +138,7 @@ export function OwnersNewCustomers() {
 									<Item
 										key={item.ownerId}
 										variant="muted"
-										className="min-h-11 gap-2 rounded-xl px-4 py-2 transition-colors"
+										className="gap-2 rounded-xl px-4 py-2 transition-colors"
 										render={
 											<Link
 												to="/owners/$ownerId"

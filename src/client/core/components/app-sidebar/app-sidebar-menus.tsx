@@ -63,7 +63,7 @@ export function AppSidebarMenus({ menus }: { menus: AppSidebarMenuItem[] }) {
 										tooltip={menu.title}
 										aria-label={menu.title}
 										className={cn(
-											"justify-between max-md:min-h-11",
+											"justify-between",
 											activeChild &&
 												"font-medium text-primary dark:text-sidebar-primary",
 										)}
@@ -90,7 +90,7 @@ export function AppSidebarMenus({ menus }: { menus: AppSidebarMenuItem[] }) {
 													to={parsedItem.to}
 													search={parsedItem.search}
 													onClick={handleNavigate}
-													className="h-auto min-h-8 py-1.5 text-[13px] leading-relaxed text-sidebar-foreground/80 data-[status=active]:bg-primary/10 data-[status=active]:font-medium data-[status=active]:text-primary data-[status=active]:hover:bg-primary/15 data-[status=active]:hover:text-primary max-md:min-h-11 dark:data-[status=active]:bg-sidebar-primary/8 dark:data-[status=active]:text-sidebar-primary dark:data-[status=active]:hover:bg-sidebar-primary/12 dark:data-[status=active]:hover:text-sidebar-primary"
+													className="h-auto min-h-8 py-1.5 text-[13px] leading-relaxed text-sidebar-foreground/80 data-[status=active]:bg-primary/10 data-[status=active]:font-medium data-[status=active]:text-primary data-[status=active]:hover:bg-primary/15 data-[status=active]:hover:text-primary dark:data-[status=active]:bg-sidebar-primary/8 dark:data-[status=active]:text-sidebar-primary dark:data-[status=active]:hover:bg-sidebar-primary/12 dark:data-[status=active]:hover:text-sidebar-primary"
 													activeOptions={{
 														exact: Boolean(item.exact),
 														includeSearch: parsedItem.hasSearch,
@@ -118,7 +118,6 @@ export function AppSidebarMenus({ menus }: { menus: AppSidebarMenuItem[] }) {
 							tooltip={menu.title}
 							aria-label={menu.title}
 							onClick={handleNavigate}
-							className="max-md:min-h-11"
 							activeProps={{
 								className: ACTIVE_MENU_CLASSES,
 							}}

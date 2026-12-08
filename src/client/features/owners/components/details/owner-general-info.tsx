@@ -265,7 +265,7 @@ export function OwnerGeneralInfo() {
 							<Item
 								key={item.key}
 								variant="outline"
-								className="min-h-11 gap-4 px-4 py-2"
+								className="gap-4 px-4 py-2"
 							>
 								<ItemContent className="flex flex-row items-center justify-between gap-2">
 									<ItemDescription className="text-sm leading-relaxed text-foreground">

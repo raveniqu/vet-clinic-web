@@ -43,7 +43,7 @@ export function OwnerDetailsNotFoundCard() {
 					</EmptyHeader>
 					<EmptyContent className="max-w-lg">
 						<div className="flex flex-wrap items-center justify-center gap-4">
-							<AppButtonLink to="/owners" className="min-h-11 sm:min-h-9">
+							<AppButtonLink to="/owners">
 								<Undo2 data-icon="inline-start" aria-hidden="true" />
 								<span>กลับไปหน้ารายชื่อเจ้าของ</span>
 							</AppButtonLink>
@@ -51,7 +51,6 @@ export function OwnerDetailsNotFoundCard() {
 								to="/owners"
 								search={{ openAddNewForm: true }}
 								variant="outline"
-								className="min-h-11 sm:min-h-9"
 							>
 								<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
 								<span>เพิ่มเจ้าของใหม่</span>

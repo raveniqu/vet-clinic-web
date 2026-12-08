@@ -54,6 +54,7 @@ import {
 	RadioGroup,
 	RadioGroupItem,
 } from "#/client/shared/shadcn/components/ui/radio-group";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function PetSpeciesBreedField() {
 	const {
@@ -114,6 +115,8 @@ export function PetSpeciesBreedField() {
 		handleNewSpeciesNameKeyDown,
 	} = usePetSpeciesBreed();
 
+	const isMobile = useIsMobile();
+
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>
@@ -132,9 +135,12 @@ export function PetSpeciesBreedField() {
 							<RadioGroup
 								value={String(speciesId)}
 								onValueChange={(value) => handleSelectSpecies(Number(value))}
-								className="grid h-18 grid-cols-1 gap-4 md:grid-cols-2"
+								className="grid grid-cols-1 gap-3 md:grid-cols-2"
 							>
-								<AppFieldLabel htmlFor="species-dog" className="cursor-pointer">
+								<AppFieldLabel
+									htmlFor="species-dog"
+									className="min-h-18 cursor-pointer justify-center"
+								>
 									<Field
 										orientation="horizontal"
 										className="w-full items-center justify-between gap-2"
@@ -163,7 +169,10 @@ export function PetSpeciesBreedField() {
 									</Field>
 								</AppFieldLabel>
 
-								<AppFieldLabel htmlFor="species-cat" className="cursor-pointer">
+								<AppFieldLabel
+									htmlFor="species-cat"
+									className="min-h-18 cursor-pointer justify-center"
+								>
 									<Field
 										orientation="horizontal"
 										className="w-full items-center justify-between gap-2"
@@ -291,7 +300,7 @@ export function PetSpeciesBreedField() {
 											<Button
 												type="button"
 												variant="link"
-												size="sm"
+												size={isMobile ? "xs" : "sm"}
 												className="w-full justify-end"
 												onClick={handleStartAddNewSpecies}
 											>
@@ -313,11 +322,11 @@ export function PetSpeciesBreedField() {
 														value={newSpeciesName}
 														onChange={handleNewSpeciesNameChange}
 														onKeyDown={handleNewSpeciesNameKeyDown}
-														className="h-8 text-sm placeholder:text-xs"
+														className={`text-sm placeholder:text-xs ${isMobile ? "h-6" : "h-8"}`}
 													/>
 													<Button
 														type="button"
-														size="sm"
+														size={isMobile ? "xs" : "sm"}
 														disabled={
 															!newSpeciesName.trim() || isCreatingSpecies
 														}
@@ -336,7 +345,7 @@ export function PetSpeciesBreedField() {
 													<Button
 														type="button"
 														variant="ghost"
-														size="sm"
+														size={isMobile ? "xs" : "sm"}
 														disabled={isCreatingSpecies}
 														onClick={handleCancelNewSpeciesInline}
 														className="px-2"
@@ -492,7 +501,7 @@ export function PetSpeciesBreedField() {
 										) : !isAddingCustomBreedInline ? (
 											<Button
 												type="button"
-												size="sm"
+												size={isMobile ? "xs" : "sm"}
 												onClick={handleStartAddCustomBreed}
 												className="w-full justify-end"
 												variant="link"
@@ -515,12 +524,12 @@ export function PetSpeciesBreedField() {
 														value={newCustomBreedInput}
 														onChange={handleNewCustomBreedInputChange}
 														onKeyDown={handleCustomBreedInputKeyDown}
-														className="h-8 flex-1 text-sm placeholder:text-xs"
+														className={`flex-1 text-sm placeholder:text-xs ${isMobile ? "h-6" : "h-8"}`}
 														autoFocus
 													/>
 													<Button
 														type="button"
-														size="sm"
+														size={isMobile ? "xs" : "sm"}
 														disabled={
 															!newCustomBreedInput.trim() || isCreatingBreed
 														}
@@ -541,7 +550,7 @@ export function PetSpeciesBreedField() {
 													<Button
 														type="button"
 														variant="ghost"
-														size="sm"
+														size={isMobile ? "xs" : "sm"}
 														disabled={isCreatingBreed}
 														onClick={handleCancelCustomBreedInline}
 														className="px-2"

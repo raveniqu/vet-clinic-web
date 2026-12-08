@@ -57,10 +57,7 @@ export function SignInForgotPasswordDialog() {
 				<DialogFooter>
 					<DialogClose
 						render={
-							<Button
-								type="button"
-								className="min-h-11 w-full sm:min-h-9 sm:w-auto"
-							/>
+							<Button type="button" className="w-full sm:min-h-9 sm:w-auto" />
 						}
 					>
 						เข้าใจแล้ว

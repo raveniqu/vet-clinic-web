@@ -82,7 +82,7 @@ export function OwnerDetailsScreen() {
 									to="/owners"
 									size="sm"
 									variant="outline"
-									className="min-h-11 w-full sm:w-fit"
+									className="w-full sm:w-fit"
 								>
 									<Undo2 aria-hidden="true" />
 									<span>กลับไปหน้ารายชื่อเจ้าของ</span>

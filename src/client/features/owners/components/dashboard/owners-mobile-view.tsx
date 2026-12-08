@@ -83,12 +83,7 @@ export function OwnersMobileView() {
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						<Button
-							type="button"
-							size="sm"
-							className="min-h-11"
-							onClick={openCreateOwner}
-						>
+						<Button type="button" size="sm" onClick={openCreateOwner}>
 							<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
 							<span>เพิ่มเจ้าของใหม่</span>
 						</Button>
@@ -139,12 +134,7 @@ export function OwnersMobileView() {
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						<Button
-							type="button"
-							size="sm"
-							className="min-h-11"
-							onClick={openCreateOwner}
-						>
+						<Button type="button" size="sm" onClick={openCreateOwner}>
 							<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
 							<span>เพิ่มเจ้าของใหม่</span>
 						</Button>
@@ -169,12 +159,7 @@ export function OwnersMobileView() {
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						<Button
-							type="button"
-							size="sm"
-							className="min-h-11"
-							onClick={focusSearchInput}
-						>
+						<Button type="button" size="sm" onClick={focusSearchInput}>
 							<Search data-icon="inline-start" aria-hidden="true" />
 							<span>เริ่มพิมพ์ค้นหา</span>
 						</Button>
@@ -214,7 +199,6 @@ export function OwnersMobileView() {
 							type="button"
 							size="sm"
 							variant="outline"
-							className="min-h-11"
 							onClick={retrySearch}
 						>
 							<RotateCw data-icon="inline-start" aria-hidden="true" />
@@ -246,7 +230,6 @@ export function OwnersMobileView() {
 							type="button"
 							size="sm"
 							variant="outline"
-							className="min-h-11"
 							onClick={clearSearch}
 						>
 							ล้างคำค้นหา
@@ -352,7 +335,6 @@ export function OwnersMobileView() {
 										type="button"
 										size="icon"
 										variant="ghost"
-										className="min-h-11 min-w-11"
 										aria-label={`คัดลอกเบอร์โทรศัพท์ของ ${card.displayName}`}
 										onClick={() =>
 											void copyPhone(card.ownerId, card.raw.phoneNumber)
@@ -381,7 +363,7 @@ export function OwnersMobileView() {
 					type="button"
 					size="sm"
 					variant="outline"
-					className="min-h-11 w-full"
+					className="w-full"
 					onClick={loadMore}
 					disabled={isFetchingNextPage}
 				>

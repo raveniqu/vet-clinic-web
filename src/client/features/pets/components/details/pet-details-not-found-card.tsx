@@ -43,7 +43,7 @@ export function PetDetailsNotFoundCard() {
 					</EmptyHeader>
 					<EmptyContent className="max-w-lg">
 						<div className="flex flex-wrap items-center justify-center gap-4">
-							<AppButtonLink to="/pets" className="min-h-11 sm:min-h-9">
+							<AppButtonLink to="/pets">
 								<Undo2 data-icon="inline-start" aria-hidden="true" />
 								<span>กลับไปหน้าทะเบียนสัตว์เลี้ยง</span>
 							</AppButtonLink>
@@ -51,7 +51,6 @@ export function PetDetailsNotFoundCard() {
 								to="/pets"
 								search={{ openAddNewForm: true }}
 								variant="outline"
-								className="min-h-11 sm:min-h-9"
 							>
 								<Plus data-icon="inline-start" aria-hidden="true" />
 								<span>ลงทะเบียนสัตว์ใหม่</span>

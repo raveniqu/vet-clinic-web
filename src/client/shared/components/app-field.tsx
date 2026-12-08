@@ -32,7 +32,7 @@ export function AppFieldLegend({
 		<FieldLegend
 			className={cn(
 				"mb-0 flex items-center gap-2 px-2 pt-1",
-				"text-lg! font-semibold md:text-xl!",
+				"text-base font-semibold md:text-lg! lg:text-xl!",
 				"[&_svg]:size-4 [&_svg]:text-primary md:[&_svg]:size-5",
 				className,
 			)}

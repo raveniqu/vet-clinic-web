@@ -77,7 +77,7 @@ export function OwnerStepAddress() {
 								size="sm"
 								variant="ghost"
 								className={cn(
-									"min-h-11 w-full sm:min-h-8 sm:w-auto",
+									"w-full sm:min-h-8 sm:w-auto",
 									BUTTON_TRANSLUCENT_CLASSNAME,
 								)}
 								onClick={handleCopyResidentialToBilling}

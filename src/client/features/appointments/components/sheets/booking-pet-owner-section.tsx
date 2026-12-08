@@ -4,7 +4,7 @@ import {
 	PawPrint,
 	Plus,
 	ShieldAlert,
-	UserPlus,
+	UserRoundPlus,
 	X,
 } from "lucide-react";
 import { useAppointmentBookingSheet } from "#/client/features/appointments/hooks/use-appointment-booking-sheet";
@@ -60,7 +60,7 @@ export function BookingPetOwnerSection() {
 
 			{selectedPetOption ? (
 				<div className="flex flex-col gap-2">
-					<Item variant="outline" className="gap-4 bg-primary/5 p-4">
+					<Item className="gap-4 border-0 bg-primary/5 p-4 ring ring-primary/30">
 						<ItemMedia variant="icon">
 							<AppSpeciesIcon
 								code={selectedPetOption.speciesGroup}
@@ -95,11 +95,12 @@ export function BookingPetOwnerSection() {
 							</ItemDescription>
 						</ItemContent>
 						{!isEdit ? (
-							<ItemActions className="flex flex-wrap items-center">
+							<ItemActions className="flex w-full flex-wrap items-center justify-end">
 								<Button
 									type="button"
 									variant="ghost"
-									size="sm"
+									className={BUTTON_TRANSLUCENT_CLASSNAME}
+									size={isMobile ? "xs" : "sm"}
 									onClick={handleAddPetForSelectedOwner}
 								>
 									<Plus data-icon="inline-start" aria-hidden="true" />
@@ -107,8 +108,8 @@ export function BookingPetOwnerSection() {
 								</Button>
 								<Button
 									type="button"
-									variant="outline"
-									size="sm"
+									variant="ghost"
+									size={isMobile ? "xs" : "sm"}
 									onClick={handleClearSelectedPet}
 								>
 									<X data-icon="inline-start" aria-hidden="true" />
@@ -175,7 +176,7 @@ export function BookingPetOwnerSection() {
 									className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
 									onClick={handleOpenNewOwner}
 								>
-									<UserPlus data-icon="inline-start" aria-hidden="true" />
+									<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
 									<span className="sr-only md:not-sr-only">เจ้าของใหม่</span>
 								</Button>
 								<Button

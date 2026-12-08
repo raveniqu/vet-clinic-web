@@ -12,7 +12,7 @@ export function SignInThemeToggle() {
 			size="sm"
 			aria-label={ariaLabel}
 			onClick={toggleTheme}
-			className="min-h-11 border-0 shadow-sm/10 inset-shadow-xs/10 sm:min-h-9 dark:ring dark:ring-border"
+			className="border-0 shadow-sm/10 inset-shadow-xs/10 sm:min-h-9 dark:ring dark:ring-border"
 		>
 			{isDark ? (
 				<Sun data-icon="inline-start" aria-hidden="true" />

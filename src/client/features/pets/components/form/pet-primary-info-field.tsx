@@ -107,7 +107,7 @@ export function PetPrimaryInfoField() {
 				</AppFieldLabel>
 
 				{selectedOwnerSummary ? (
-					<Item variant="outline" className="gap-4 bg-primary/5">
+					<Item className="gap-4 border-0 bg-primary/5 ring ring-primary/30">
 						<ItemMedia
 							variant="icon"
 							className="size-8 rounded-full bg-primary/10 text-primary"
@@ -120,9 +120,6 @@ export function PetPrimaryInfoField() {
 							</ItemTitle>
 							<ItemDescription className="text-xs">
 								โทร: {formatPhoneNumber(selectedOwnerSummary.phoneNumber)}
-								{selectedOwnerSummary.ownerCode
-									? ` (${selectedOwnerSummary.ownerCode})`
-									: ""}
 							</ItemDescription>
 						</ItemContent>
 						{!isOwnerLocked ? (
@@ -214,7 +211,9 @@ export function PetPrimaryInfoField() {
 								target="_blank"
 								rel="noopener noreferrer"
 								size={isMobile ? "icon" : "default"}
-								className="shrink-0"
+								variant="ghost"
+								className={`shrink-0 ${BUTTON_TRANSLUCENT_CLASSNAME}`}
+								onClick={openNewOwnerModal}
 							>
 								<UserRoundPlus
 									data-icon={isMobile ? undefined : "inline-start"}

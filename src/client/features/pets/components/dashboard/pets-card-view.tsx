@@ -28,7 +28,10 @@ import {
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -111,12 +114,7 @@ export function PetsCardView() {
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						<Button
-							type="button"
-							size="sm"
-							className="min-h-11"
-							onClick={openCreatePet}
-						>
+						<Button type="button" size="sm" onClick={openCreatePet}>
 							<Plus data-icon="inline-start" aria-hidden="true" />
 							<span>ลงทะเบียนสัตว์ใหม่</span>
 						</Button>
@@ -140,12 +138,7 @@ export function PetsCardView() {
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						<Button
-							type="button"
-							size="sm"
-							className="min-h-11"
-							onClick={focusSearchInput}
-						>
+						<Button type="button" size="sm" onClick={focusSearchInput}>
 							<Search data-icon="inline-start" aria-hidden="true" />
 							<span>เริ่มพิมพ์ค้นหา</span>
 						</Button>
@@ -184,8 +177,8 @@ export function PetsCardView() {
 						<Button
 							type="button"
 							size="sm"
-							variant="outline"
-							className="min-h-11"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_CLASSNAME}
 							onClick={retrySearch}
 						>
 							<RotateCw data-icon="inline-start" aria-hidden="true" />
@@ -217,7 +210,6 @@ export function PetsCardView() {
 							type="button"
 							size="sm"
 							variant="outline"
-							className="min-h-11"
 							onClick={clearSearch}
 						>
 							ล้างคำค้นหา
@@ -377,7 +369,6 @@ export function PetsCardView() {
 										type="button"
 										size="icon"
 										variant="ghost"
-										className="min-h-11 min-w-11"
 										aria-label={`คัดลอกเบอร์โทรศัพท์ของ ${card.ownerDisplayName}`}
 										onClick={() =>
 											void copyPhone(card.petId, card.raw.owner.phoneNumber)
@@ -418,7 +409,7 @@ export function PetsCardView() {
 					type="button"
 					size="sm"
 					variant="outline"
-					className="min-h-11 w-full"
+					className="w-full"
 					onClick={loadMore}
 					disabled={isFetchingNextPage}
 				>

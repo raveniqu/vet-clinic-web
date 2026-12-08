@@ -211,7 +211,6 @@ export function PetVaccineHistoryCard() {
 								<Button
 									type="button"
 									variant="outline"
-									className="min-h-11"
 									onClick={clearAllFilters}
 								>
 									ล้างตัวกรองทั้งหมด
@@ -231,7 +230,7 @@ export function PetVaccineHistoryCard() {
 										onClick={() => openRecordDetail(record.recordId)}
 									/>
 								}
-								className="min-h-11 w-full cursor-pointer flex-col items-stretch gap-2 text-left hover:bg-muted/40"
+								className="w-full cursor-pointer flex-col items-stretch gap-2 text-left hover:bg-muted/40"
 							>
 								<div className="flex flex-wrap items-center justify-between gap-2">
 									<time
