@@ -4,7 +4,7 @@ import {
 	Clock,
 	PauseCircle,
 	Stethoscope,
-	UserPlus,
+	UserRoundPlus,
 } from "lucide-react";
 import { useQueueLane } from "#/client/features/queue/hooks/use-queue-lane";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -34,7 +34,7 @@ export function QueueLaneEmpty() {
 				</EmptyHeader>
 				<EmptyContent className="flex-row flex-wrap justify-center gap-2">
 					<Button type="button" size="sm" onClick={openWalkIn}>
-						<UserPlus data-icon="inline-start" aria-hidden="true" />
+						<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
 						<span>รับ Walk-in</span>
 					</Button>
 					<Button

@@ -33,6 +33,7 @@ export function PetFormDialog() {
 		petCode,
 		isLoadingPet,
 		isLoadPetError,
+		conflictBanner,
 		currentStep,
 		handleFormSubmit,
 		retryLoadPet,
@@ -100,6 +101,18 @@ export function PetFormDialog() {
 							</Alert>
 						) : (
 							<>
+								{conflictBanner ? (
+									<Alert
+										variant="destructive"
+										className="mb-4 gap-2 has-[>svg]:gap-x-4"
+									>
+										<AlertTriangle className="size-4" aria-hidden="true" />
+										<AlertTitle>ไม่สามารถบันทึกข้อมูลได้</AlertTitle>
+										<AlertDescription className="leading-relaxed">
+											{conflictBanner}
+										</AlertDescription>
+									</Alert>
+								) : null}
 								{currentStep === 1 ? <PetStepIdentityPhysical /> : null}
 								{currentStep === 2 ? <PetStepCaution /> : null}
 							</>

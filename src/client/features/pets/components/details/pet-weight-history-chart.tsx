@@ -20,9 +20,11 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
+import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 
 export function PetWeightHistoryChart() {
 	const {
+		isLoadingWeights,
 		chartData,
 		chartConfig,
 		yAxisDomain,
@@ -49,7 +51,9 @@ export function PetWeightHistoryChart() {
 				) : null}
 			</AppCardHeader>
 			<AppCardContent>
-				{chartData.length === 0 ? (
+				{isLoadingWeights ? (
+					<Skeleton className="h-64 w-full rounded-2xl sm:h-72" />
+				) : chartData.length === 0 ? (
 					<Empty className="py-10">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">

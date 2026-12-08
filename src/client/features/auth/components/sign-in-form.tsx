@@ -237,7 +237,7 @@ export function SignInForm() {
 					size="sm"
 					disabled={isSubmitting}
 					onClick={openForgotPassword}
-					className="h-auto min-h-11 px-1 sm:min-h-8"
+					className="h-auto px-1 sm:min-h-8"
 				>
 					ลืมรหัสผ่าน?
 				</Button>
@@ -247,7 +247,7 @@ export function SignInForm() {
 				type="submit"
 				size="lg"
 				disabled={isSubmitting}
-				className="min-h-11 w-full"
+				className="w-full"
 			>
 				{isSubmitting ? (
 					<>

@@ -21,6 +21,7 @@ import {
 	AppInputGroupInput,
 	INPUT_GROUP_CLASSNAME,
 } from "#/client/shared/components/app-input-group";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import {
 	AppPopoverContent,
 	AppPopoverTrigger,
@@ -37,6 +38,7 @@ import {
 	Popover,
 	PopoverHeader,
 } from "#/client/shared/shadcn/components/ui/popover";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function PetWeightAgeField() {
 	const {
@@ -66,6 +68,8 @@ export function PetWeightAgeField() {
 		handleApplyApproxAge,
 		handleClearDob,
 	} = usePetWeightAgeForm();
+
+	const isMobile = useIsMobile();
 
 	return (
 		<AppFieldSet>
@@ -232,102 +236,109 @@ export function PetWeightAgeField() {
 							>
 								<X className="size-4" aria-hidden="true" />
 							</Button>
-						) : null}
-
-						<Popover open={isApproxOpen} onOpenChange={handleOpenApproxChange}>
-							<AppPopoverTrigger
-								render={
-									<Button
-										type="button"
-										size="default"
-										variant={birthDateIsEstimated ? "default" : "outline"}
-										className="shrink-0"
-									/>
-								}
+						) : (
+							<Popover
+								open={isApproxOpen}
+								onOpenChange={handleOpenApproxChange}
 							>
-								<ClockFading data-icon="inline-start" aria-hidden="true" />
-								<span>ประมาณ</span>
-							</AppPopoverTrigger>
-							<AppPopoverContent align="end" side="top" className="w-72 p-4">
-								<PopoverHeader className="flex flex-row items-center justify-between gap-2 pb-1">
-									<div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-										<Clock className="size-4 text-primary" aria-hidden="true" />
-										<span>คำนวณวันเกิดโดยประมาณ</span>
-									</div>
-									<Badge variant="secondary" className="tabular-nums">
-										{formatThaiShortDate(tempEstimatedDob)}
-									</Badge>
-								</PopoverHeader>
-								<p className="pb-2 text-sm leading-relaxed text-muted-foreground">
-									ระบุอายุโดยประมาณของสัตว์เลี้ยงเพื่อคำนวณวันเกิดอัตโนมัติ
-								</p>
-								<div className="grid grid-cols-2 gap-4">
-									<div className="flex flex-col gap-2">
-										<AppFieldLabel htmlFor="estimated-years">ปี</AppFieldLabel>
-										<AppInput
-											id="estimated-years"
-											type="number"
-											inputMode="numeric"
-											min={0}
-											max={50}
-											value={tempYears || ""}
-											placeholder="0"
-											onChange={handleTempYearsChange}
-											className="h-8 text-sm tabular-nums"
+								<AppPopoverTrigger
+									render={
+										<Button
+											type="button"
+											size="default"
+											variant={birthDateIsEstimated ? "default" : "outline"}
+											className="shrink-0"
 										/>
+									}
+								>
+									<ClockFading data-icon="inline-start" aria-hidden="true" />
+									<span>ประมาณ</span>
+								</AppPopoverTrigger>
+								<AppPopoverContent align="end" side="top" className="w-72 p-4">
+									<PopoverHeader className="flex flex-row items-center justify-between gap-2 pb-1">
+										<div className="flex items-center gap-2 truncate font-semibold text-foreground">
+											<Clock
+												className="size-4 shrink-0 text-primary"
+												aria-hidden="true"
+											/>
+											<span className="text-sm">คำนวณวันเกิดโดยประมาณ</span>
+										</div>
+										<Badge variant="secondary" className="tabular-nums">
+											{formatThaiShortDate(tempEstimatedDob)}
+										</Badge>
+									</PopoverHeader>
+									<p className="pb-2 text-xs leading-relaxed text-muted-foreground">
+										ระบุอายุโดยประมาณของสัตว์เลี้ยงเพื่อคำนวณวันเกิดอัตโนมัติ
+									</p>
+									<div className="grid grid-cols-2 gap-4">
+										<div className="flex flex-col gap-2">
+											<AppFieldLabel htmlFor="estimated-years">ปี</AppFieldLabel>
+											<AppInput
+												id="estimated-years"
+												type="number"
+												inputMode="numeric"
+												min={0}
+												max={50}
+												value={tempYears || ""}
+												placeholder="0"
+												onChange={handleTempYearsChange}
+												className="h-8 text-sm"
+											/>
+										</div>
+										<div className="flex flex-col gap-2">
+											<AppFieldLabel htmlFor="estimated-months">
+												เดือน
+											</AppFieldLabel>
+											<AppInput
+												id="estimated-months"
+												type="number"
+												inputMode="numeric"
+												min={0}
+												max={11}
+												value={tempMonths || ""}
+												placeholder="0"
+												onChange={handleTempMonthsChange}
+												className="h-8 text-sm"
+											/>
+										</div>
 									</div>
-									<div className="flex flex-col gap-2">
-										<AppFieldLabel htmlFor="estimated-months">
-											เดือน
-										</AppFieldLabel>
-										<AppInput
-											id="estimated-months"
-											type="number"
-											inputMode="numeric"
-											min={0}
-											max={11}
-											value={tempMonths || ""}
-											placeholder="0"
-											onChange={handleTempMonthsChange}
-											className="h-8 text-sm tabular-nums"
-										/>
+									<div className="flex items-center justify-between border-t pt-4">
+										{birthDateIsEstimated ? (
+											<Button
+												type="button"
+												variant="ghost"
+												size={isMobile ? "xs" : "sm"}
+												onClick={handleClearDob}
+												className="text-destructive hover:bg-destructive/10"
+											>
+												ล้างค่า
+											</Button>
+										) : (
+											<div />
+										)}
+										<div className="flex items-center gap-2">
+											<Button
+												type="button"
+												variant="ghost"
+												className={BUTTON_TRANSLUCENT_CLASSNAME}
+												size={isMobile ? "xs" : "sm"}
+												onClick={() => handleOpenApproxChange(false)}
+											>
+												ยกเลิก
+											</Button>
+											<Button
+												type="button"
+												variant="default"
+												size={isMobile ? "xs" : "sm"}
+												onClick={handleApplyApproxAge}
+											>
+												นำไปใช้
+											</Button>
+										</div>
 									</div>
-								</div>
-								<div className="flex items-center justify-between border-t pt-4">
-									{birthDateIsEstimated ? (
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											onClick={handleClearDob}
-											className="text-destructive hover:bg-destructive/10"
-										>
-											ล้างค่า
-										</Button>
-									) : (
-										<div />
-									)}
-									<div className="flex items-center gap-2">
-										<Button
-											type="button"
-											variant="outline"
-											size="sm"
-											onClick={() => handleOpenApproxChange(false)}
-										>
-											ยกเลิก
-										</Button>
-										<Button
-											type="button"
-											variant="default"
-											size="sm"
-											onClick={handleApplyApproxAge}
-										>
-											นำไปใช้
-										</Button>
-									</div>
-								</div>
-							</AppPopoverContent>
-						</Popover>
+								</AppPopoverContent>
+							</Popover>
+						)}
 					</div>
 
 					<AppFieldDescription id="pet-dob-description">

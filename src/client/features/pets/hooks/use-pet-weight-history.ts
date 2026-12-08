@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useCallback, useMemo } from "react";
+import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import type { ChartConfig } from "#/client/shared/shadcn/components/ui/chart";
 
@@ -13,15 +14,6 @@ export interface WeightAxisScale {
 	ticks: number[];
 	decimals: number;
 }
-
-const MOCK_WEIGHT_HISTORY: readonly PetWeightHistoryPoint[] = [
-	{ date: "21/09/2569", weight: 28.8 },
-	{ date: "05/10/2569", weight: 28.2 },
-	{ date: "19/10/2569", weight: 27.6 },
-	{ date: "02/11/2569", weight: 29.2 },
-	{ date: "16/11/2569", weight: 28.7 },
-	{ date: "30/11/2569", weight: 29.4 },
-];
 
 const WEIGHT_CHART_CONFIG = {
 	weight: {
@@ -41,23 +33,6 @@ const THAI_AXIS_DATE_FORMATTER = new Intl.DateTimeFormat("th-TH", {
 function parseChartDate(value: string): Date | null {
 	const trimmed = value.trim();
 	if (!trimmed) return null;
-
-	const slashMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
-	if (slashMatch) {
-		const day = Number(slashMatch[1]);
-		const month = Number(slashMatch[2]);
-		const rawYear = Number(slashMatch[3]);
-		const year = rawYear >= 2400 ? rawYear - 543 : rawYear;
-		const parsed = new Date(year, month - 1, day);
-		if (
-			parsed.getFullYear() === year &&
-			parsed.getMonth() === month - 1 &&
-			parsed.getDate() === day
-		) {
-			return parsed;
-		}
-		return null;
-	}
 
 	const isoDateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
 	if (isoDateMatch) {
@@ -165,7 +140,33 @@ export function computeWeightAxisScale(
 }
 
 export function usePetWeightHistory() {
-	const chartData = useMemo(() => [...MOCK_WEIGHT_HISTORY], []);
+	const { weights, isLoadingWeights, isWeightsError } =
+		usePetGeneralInfoContext();
+
+	const sortedAscendingWeights = useMemo(
+		() =>
+			[...weights].sort((left, right) => {
+				const timeDiff =
+					new Date(left.measuredAt).getTime() -
+					new Date(right.measuredAt).getTime();
+				return timeDiff !== 0 ? timeDiff : left.weightId - right.weightId;
+			}),
+		[weights],
+	);
+
+	const descendingWeights = useMemo(
+		() => [...sortedAscendingWeights].reverse(),
+		[sortedAscendingWeights],
+	);
+
+	const chartData = useMemo<PetWeightHistoryPoint[]>(
+		() =>
+			sortedAscendingWeights.map((item) => ({
+				date: item.measuredAt,
+				weight: item.weightKg,
+			})),
+		[sortedAscendingWeights],
+	);
 
 	const axisScale = useMemo(
 		() => computeWeightAxisScale(chartData.map((point) => point.weight)),
@@ -177,7 +178,7 @@ export function usePetWeightHistory() {
 		if (!latestPoint) return null;
 		return `${latestPoint.weight.toLocaleString("th-TH", {
 			minimumFractionDigits: 1,
-			maximumFractionDigits: 2,
+			maximumFractionDigits: 3,
 		})} กก.`;
 	}, [chartData]);
 
@@ -199,6 +200,9 @@ export function usePetWeightHistory() {
 	);
 
 	return {
+		descendingWeights,
+		isLoadingWeights,
+		isWeightsError,
 		chartData,
 		chartConfig: WEIGHT_CHART_CONFIG,
 		yAxisDomain: axisScale.domain,

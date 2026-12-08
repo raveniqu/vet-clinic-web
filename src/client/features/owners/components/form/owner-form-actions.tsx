@@ -5,6 +5,7 @@ import {
 	Loader2Icon,
 } from "lucide-react";
 import { useOwnerFormShell } from "#/client/features/owners/hooks/use-owner-form-shell";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function OwnerFormActions() {
@@ -12,15 +13,14 @@ export function OwnerFormActions() {
 		useOwnerFormShell();
 
 	return (
-		<div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+		<div className="flex items-center justify-between">
 			<div className="w-full sm:w-auto">
 				{currentStep > 1 ? (
 					<Button
 						key="owner-form-prev-step"
 						type="button"
-						variant="outline"
 						size="sm"
-						className="min-h-11 w-full sm:min-h-8 sm:w-auto"
+						variant="ghost"
 						onClick={prevStep}
 						disabled={isSubmitting}
 					>
@@ -33,7 +33,7 @@ export function OwnerFormActions() {
 						type="button"
 						variant="ghost"
 						size="sm"
-						className="min-h-11 w-full sm:min-h-8 sm:w-auto"
+						className="sm:w-auto"
 						onClick={() => setIsOpen(false)}
 						disabled={isSubmitting}
 					>
@@ -42,16 +42,16 @@ export function OwnerFormActions() {
 				)}
 			</div>
 
-			<div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+			<div className="flex w-full justify-end gap-2 sm:w-auto">
 				{isEdit ? (
 					<>
 						{currentStep < 3 ? (
 							<Button
 								key="owner-form-edit-next"
 								type="button"
-								variant="outline"
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_CLASSNAME}
 								size="sm"
-								className="min-h-11 w-full sm:min-h-8 sm:w-auto"
 								onClick={nextStep}
 								disabled={isSubmitting}
 							>
@@ -63,7 +63,7 @@ export function OwnerFormActions() {
 							key="owner-form-edit-submit"
 							type="submit"
 							size="sm"
-							className="min-h-11 w-full sm:min-h-8 sm:w-auto"
+							className="w-fit"
 							disabled={isSubmitting}
 						>
 							{isSubmitting ? (
@@ -88,7 +88,7 @@ export function OwnerFormActions() {
 						key="owner-form-create-next"
 						type="button"
 						size="sm"
-						className="min-h-11 w-full sm:min-h-8 sm:w-auto"
+						className="w-fit"
 						onClick={nextStep}
 						disabled={isSubmitting}
 					>
@@ -100,7 +100,7 @@ export function OwnerFormActions() {
 						key="owner-form-create-submit"
 						type="submit"
 						size="sm"
-						className="min-h-11 w-full sm:min-h-8 sm:w-auto"
+						className="w-fit"
 						disabled={isSubmitting}
 					>
 						{isSubmitting ? (

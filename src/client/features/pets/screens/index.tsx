@@ -7,39 +7,48 @@ import {
 	AppDashboardTitle,
 } from "#/client/shared/components/app-dashboard";
 import { PetsCardView } from "../components/dashboard/pets-card-view";
-import { PetsSearchInfo } from "../components/dashboard/pets-search-info";
+import { PetsDeleteAlertDialog } from "../components/dashboard/pets-delete-alert-dialog";
 import { PetsSummary } from "../components/dashboard/pets-summary";
 import { PetsTableView } from "../components/dashboard/pets-table-view";
+import { PetsToolbar } from "../components/dashboard/pets-toolbar";
 import { AddNewPetTrigger } from "../components/form/add-new-pet-trigger";
 import { PetFormSheet } from "../components/form/pet-form-sheet";
 import { PetOwnerCreateModal } from "../components/form/pet-owner-create-modal";
+import { PetDeleteProvider } from "../contexts/pet-delete.context";
 import { PetFormProvider } from "../contexts/pet-form.context";
+import { PetsDashboardProvider } from "../contexts/pets-dashboard.context";
 import { usePetsScreen } from "../hooks/use-pets-screen";
 
 export function PetsScreen() {
 	const { isMobile } = usePetsScreen();
+
 	return (
-		<PetFormProvider>
-			<AppDashboardRoot>
-				<AppDashboardHeader>
-					<AppDashboardTitle>ทะเบียนสัตว์เลี้ยง</AppDashboardTitle>
-					<AppDashboardDescription>
-						รายการสัตว์เลี้ยงทั้งหมดในระบบ ดูประวัติการรักษา และจัดการข้อมูลสัตว์เลี้ยง
-					</AppDashboardDescription>
-					<AppDashboardActions>
-						<PetsSearchInfo />
-						<AddNewPetTrigger />
-					</AppDashboardActions>
-				</AppDashboardHeader>
-				<AppDashboardContent>
-					<PetsSummary />
-				</AppDashboardContent>
-				<AppDashboardContent>
-					{isMobile ? <PetsCardView /> : <PetsTableView />}
-				</AppDashboardContent>
-			</AppDashboardRoot>
-			<PetFormSheet />
-			<PetOwnerCreateModal />
-		</PetFormProvider>
+		<PetsDashboardProvider>
+			<PetFormProvider>
+				<PetDeleteProvider>
+					<AppDashboardRoot className="mx-auto max-w-7xl">
+						<AppDashboardHeader>
+							<AppDashboardTitle>ทะเบียนสัตว์เลี้ยง</AppDashboardTitle>
+							<AppDashboardDescription>
+								รายการสัตว์เลี้ยงทั้งหมดในระบบ ดูประวัติการรักษา และจัดการข้อมูลสัตว์เลี้ยง
+							</AppDashboardDescription>
+							<AppDashboardActions>
+								<AddNewPetTrigger />
+							</AppDashboardActions>
+						</AppDashboardHeader>
+						<AppDashboardContent>
+							<PetsSummary />
+							<div className="col-span-full flex flex-col gap-6">
+								<PetsToolbar />
+								{isMobile ? <PetsCardView /> : <PetsTableView />}
+							</div>
+						</AppDashboardContent>
+					</AppDashboardRoot>
+					<PetFormSheet />
+					<PetOwnerCreateModal />
+					<PetsDeleteAlertDialog />
+				</PetDeleteProvider>
+			</PetFormProvider>
+		</PetsDashboardProvider>
 	);
 }

@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Loader2 } from "lucide-react";
 import { usePetWeightRecord } from "#/client/features/pets/hooks/use-pet-weight-record";
 import { AppCalendar } from "#/client/shared/components/app-calendar";
 import { AppFieldError } from "#/client/shared/components/app-field";
@@ -22,6 +22,7 @@ import {
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
 import { Popover } from "#/client/shared/shadcn/components/ui/popover";
+import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets.schema";
 
 export function PetWeightRecordForm() {
 	const {
@@ -37,6 +38,7 @@ export function PetWeightRecordForm() {
 		defaultMonth,
 		isCalendarOpen,
 		setIsCalendarOpen,
+		isSubmitting,
 		handleWeightChange,
 		handleDateSelect,
 		handleSubmit,
@@ -53,9 +55,9 @@ export function PetWeightRecordForm() {
 							id="pet-weight-value"
 							type="number"
 							inputMode="decimal"
-							step="0.01"
-							min="0.01"
-							max="500"
+							step="0.001"
+							min="0.001"
+							max={PET_MAX_WEIGHT_KG}
 							placeholder="น้ำหนักตัว"
 							value={weight}
 							onChange={handleWeightChange}
@@ -114,8 +116,23 @@ export function PetWeightRecordForm() {
 					) : null}
 				</Field>
 
-				<Button type="submit" className="w-full sm:w-auto">
-					บันทึก
+				<Button
+					type="submit"
+					disabled={isSubmitting}
+					className="w-full sm:w-auto"
+				>
+					{isSubmitting ? (
+						<>
+							<Loader2
+								data-icon="inline-start"
+								className="animate-spin"
+								aria-hidden="true"
+							/>
+							<span>กำลังบันทึก...</span>
+						</>
+					) : (
+						"บันทึก"
+					)}
 				</Button>
 			</FieldGroup>
 		</form>

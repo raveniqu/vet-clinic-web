@@ -43,7 +43,7 @@ export function BookingChannelSection() {
 						>
 							<Field
 								orientation="horizontal"
-								className="min-h-11 w-full items-center justify-between gap-2 px-4! py-2!"
+								className="w-full items-center justify-between gap-2 px-4! py-2!"
 							>
 								<div className="flex min-w-0 items-center gap-2">
 									<div

@@ -10,8 +10,12 @@ export function useRegisterOwnerMutation() {
 		mutationFn: (input: RegisterOwnerInput) => registerOwnerFn({ data: input }),
 		meta: {
 			successToast: "เพิ่มเจ้าของใหม่สำเร็จ",
-			errorToast: (error) =>
-				parseRpcError(error)?.code === "CONFLICT" ? false : undefined,
+			errorToast: (error) => {
+				const code = parseRpcError(error)?.code;
+				return code === "CONFLICT" || code === "UNPROCESSABLE_ENTITY"
+					? false
+					: undefined;
+			},
 		},
 		onSuccess: async (createdOwner) => {
 			queryClient.setQueryData(

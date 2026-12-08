@@ -85,14 +85,13 @@ export function OwnerDetailsErrorCard() {
 					<EmptyContent className="max-w-lg">
 						<div className="flex flex-wrap items-center justify-center gap-4">
 							{presentation.requiresSignIn ? (
-								<AppButtonLink to="/sign-in" className="min-h-11 sm:min-h-9">
+								<AppButtonLink to="/sign-in">
 									<LogIn data-icon="inline-start" aria-hidden="true" />
 									<span>เข้าสู่ระบบใหม่</span>
 								</AppButtonLink>
 							) : (
 								<Button
 									type="button"
-									className="min-h-11 sm:min-h-9"
 									disabled={isRetrying}
 									onClick={() => void retryLoadOwner()}
 								>
@@ -109,11 +108,7 @@ export function OwnerDetailsErrorCard() {
 								</Button>
 							)}
 
-							<AppButtonLink
-								to="/owners"
-								variant="outline"
-								className="min-h-11 sm:min-h-9"
-							>
+							<AppButtonLink to="/owners" variant="outline">
 								<Undo2 data-icon="inline-start" aria-hidden="true" />
 								<span>กลับไปหน้ารายชื่อเจ้าของ</span>
 							</AppButtonLink>
@@ -122,7 +117,6 @@ export function OwnerDetailsErrorCard() {
 								<Button
 									type="button"
 									variant="ghost"
-									className="min-h-11 sm:min-h-9"
 									disabled={isRetrying}
 									onClick={() => void retryLoadOwner()}
 								>
@@ -151,7 +145,7 @@ export function OwnerDetailsErrorCard() {
 										type="button"
 										variant="ghost"
 										size="sm"
-										className="min-h-11 text-muted-foreground sm:min-h-8"
+										className="text-muted-foreground sm:min-h-8"
 									/>
 								}
 							>

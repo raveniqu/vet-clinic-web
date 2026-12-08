@@ -76,7 +76,6 @@ export function AppSidebarCollapsedMenu({
 								<DropdownMenuItem
 									key={item.id}
 									className={cn(
-										"min-h-9 max-md:min-h-11",
 										active &&
 											"bg-primary/10 font-medium text-primary focus:bg-primary/15 focus:text-primary dark:bg-sidebar-primary/8 dark:text-sidebar-primary dark:focus:bg-sidebar-primary/12 dark:focus:text-sidebar-primary",
 									)}

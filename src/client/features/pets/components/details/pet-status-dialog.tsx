@@ -1,4 +1,4 @@
-import { AlertTriangle, Info } from "lucide-react";
+import { AlertTriangle, Info, Loader2 } from "lucide-react";
 import {
 	PET_STATUS_OPTIONS,
 	usePetStatusDialog,
@@ -42,6 +42,7 @@ export function PetStatusDialog() {
 		currentStatus,
 		currentStatusLabel,
 		isOpen,
+		isUpdatingStatus,
 		selectedStatus,
 		validationError,
 		showDeceasedWarning,
@@ -143,18 +144,38 @@ export function PetStatusDialog() {
 					) : null}
 
 					<DialogFooter>
-						<DialogClose render={<Button type="button" variant="outline" />}>
+						<DialogClose
+							render={
+								<Button
+									type="button"
+									variant="outline"
+									disabled={isUpdatingStatus}
+								/>
+							}
+						>
 							ยกเลิก
 						</DialogClose>
 						<Button
 							type="submit"
+							disabled={isUpdatingStatus}
 							variant={
 								selectedStatus === "DECEASED" ? "destructive" : "default"
 							}
 						>
-							{selectedStatus === "DECEASED"
-								? "ยืนยันสถานะเสียชีวิต"
-								: "ยืนยันการเปลี่ยนสถานะ"}
+							{isUpdatingStatus ? (
+								<>
+									<Loader2
+										data-icon="inline-start"
+										className="animate-spin"
+										aria-hidden="true"
+									/>
+									<span>กำลังบันทึก...</span>
+								</>
+							) : selectedStatus === "DECEASED" ? (
+								"ยืนยันสถานะเสียชีวิต"
+							) : (
+								"ยืนยันการเปลี่ยนสถานะ"
+							)}
 						</Button>
 					</DialogFooter>
 				</form>

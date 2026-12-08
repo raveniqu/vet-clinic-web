@@ -1,3 +1,6 @@
+import { usePetWeightHistory } from "#/client/features/pets/hooks/use-pet-weight-history";
+import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
+import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 import {
 	Table,
 	TableBody,
@@ -7,52 +10,19 @@ import {
 	TableRow,
 } from "#/client/shared/shadcn/components/ui/table";
 
-const MOCK_WEIGHT_RECORD_DATA = [
-	{
-		weightId: 6,
-		weightValue: 29.4,
-		unit: "กก.",
-		measuredAt: "30/11/2569",
-		measuredBy: "นพ. สมศักดิ์ มักแมวมาก",
-	},
-	{
-		weightId: 5,
-		weightValue: 28.7,
-		unit: "กก.",
-		measuredAt: "16/11/2569",
-		measuredBy: "นพ. สมศักดิ์ มักแมวมาก",
-	},
-	{
-		weightId: 4,
-		weightValue: 29.2,
-		unit: "กก.",
-		measuredAt: "02/11/2569",
-		measuredBy: "นพ. สมศักดิ์ มักแมวมาก",
-	},
-	{
-		weightId: 3,
-		weightValue: 27.6,
-		unit: "กก.",
-		measuredAt: "19/10/2569",
-		measuredBy: "นพ. สมศักดิ์ มักแมวมาก",
-	},
-	{
-		weightId: 2,
-		weightValue: 28.2,
-		unit: "กก.",
-		measuredAt: "05/10/2569",
-		measuredBy: "นพ. สมศักดิ์ มักแมวมาก",
-	},
-	{
-		weightId: 1,
-		weightValue: 28.8,
-		unit: "กก.",
-		measuredAt: "21/09/2569",
-		measuredBy: "นพ. สมศักดิ์ มักแมวมาก",
-	},
-];
-
 export function PetWeightRecordTable() {
+	const { descendingWeights, isLoadingWeights } = usePetWeightHistory();
+
+	if (isLoadingWeights) {
+		return (
+			<div className="flex flex-col gap-2 pt-2">
+				<Skeleton className="h-9 w-full rounded-lg" />
+				<Skeleton className="h-9 w-full rounded-lg" />
+				<Skeleton className="h-9 w-full rounded-lg" />
+			</div>
+		);
+	}
+
 	return (
 		<div className="**:data-[slot=table-container]:max-h-60 **:data-[slot=table-container]:overflow-y-auto">
 			<Table>
@@ -60,21 +30,30 @@ export function PetWeightRecordTable() {
 					<TableRow>
 						<TableHead>วันที่ชั่ง</TableHead>
 						<TableHead>น้ำหนักตัว</TableHead>
-						<TableHead>ผู้บันทึก</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
-					{MOCK_WEIGHT_RECORD_DATA.length !== 0
-						? MOCK_WEIGHT_RECORD_DATA.map((item) => (
-								<TableRow key={item.weightId}>
-									<TableCell>{item.measuredAt}</TableCell>
-									<TableCell>
-										{item.weightValue} {item.unit}
-									</TableCell>
-									<TableCell>{item.measuredBy}</TableCell>
-								</TableRow>
-							))
-						: null}
+					{descendingWeights.length !== 0 ? (
+						descendingWeights.map((item) => (
+							<TableRow key={item.weightId}>
+								<TableCell className="tabular-nums">
+									{formatThaiShortDate(item.measuredAt, "—")}
+								</TableCell>
+								<TableCell className="tabular-nums">
+									{item.weightKg} กก.
+								</TableCell>
+							</TableRow>
+						))
+					) : (
+						<TableRow className="hover:bg-transparent">
+							<TableCell
+								colSpan={2}
+								className="py-6 text-center text-sm text-muted-foreground"
+							>
+								ยังไม่มีประวัติการบันทึกน้ำหนัก
+							</TableCell>
+						</TableRow>
+					)}
 				</TableBody>
 			</Table>
 		</div>

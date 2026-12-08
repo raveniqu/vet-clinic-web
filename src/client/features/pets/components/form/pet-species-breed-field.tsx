@@ -6,11 +6,13 @@ import {
 	Dna,
 	Dog,
 	Info,
+	Loader2,
 	Plus,
 	Search,
 	X,
 } from "lucide-react";
 import { usePetSpeciesBreed } from "#/client/features/pets/hooks/use-pet-species-breed";
+import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
 import { PET_COLOR_MAX_LENGTH } from "#/client/features/pets/models/pet-form.model";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import {
@@ -52,20 +54,28 @@ import {
 	RadioGroup,
 	RadioGroupItem,
 } from "#/client/shared/shadcn/components/ui/radio-group";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function PetSpeciesBreedField() {
 	const {
 		hasSpeciesChanged,
-		initialSpeciesName,
+		initialSpeciesLabel,
 		color,
 		colorLength,
 		isColorOverLimit,
 		colorError,
 		handleColorChange,
 		speciesId,
+		dogSpeciesId,
+		catSpeciesId,
 		selectedSpecies,
+		selectedSpeciesLabel,
 		isDog,
 		isCat,
+		isLoadingSpecies,
+		isLoadingBreeds,
+		isCreatingSpecies,
+		isCreatingBreed,
 		isExoticMode,
 		isExoticPopoverOpen,
 		setIsExoticPopoverOpen,
@@ -105,6 +115,8 @@ export function PetSpeciesBreedField() {
 		handleNewSpeciesNameKeyDown,
 	} = usePetSpeciesBreed();
 
+	const isMobile = useIsMobile();
+
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>
@@ -123,9 +135,12 @@ export function PetSpeciesBreedField() {
 							<RadioGroup
 								value={String(speciesId)}
 								onValueChange={(value) => handleSelectSpecies(Number(value))}
-								className="grid h-18 grid-cols-1 gap-4 md:grid-cols-2"
+								className="grid grid-cols-1 gap-3 md:grid-cols-2"
 							>
-								<AppFieldLabel htmlFor="species-dog" className="cursor-pointer">
+								<AppFieldLabel
+									htmlFor="species-dog"
+									className="min-h-18 cursor-pointer justify-center"
+								>
 									<Field
 										orientation="horizontal"
 										className="w-full items-center justify-between gap-2"
@@ -147,11 +162,17 @@ export function PetSpeciesBreedField() {
 												</AppFieldTitle>
 											</FieldContent>
 										</div>
-										<RadioGroupItem value="1" id="species-dog" />
+										<RadioGroupItem
+											value={String(dogSpeciesId)}
+											id="species-dog"
+										/>
 									</Field>
 								</AppFieldLabel>
 
-								<AppFieldLabel htmlFor="species-cat" className="cursor-pointer">
+								<AppFieldLabel
+									htmlFor="species-cat"
+									className="min-h-18 cursor-pointer justify-center"
+								>
 									<Field
 										orientation="horizontal"
 										className="w-full items-center justify-between gap-2"
@@ -173,7 +194,10 @@ export function PetSpeciesBreedField() {
 												</AppFieldTitle>
 											</FieldContent>
 										</div>
-										<RadioGroupItem value="2" id="species-cat" />
+										<RadioGroupItem
+											value={String(catSpeciesId)}
+											id="species-cat"
+										/>
 									</Field>
 								</AppFieldLabel>
 							</RadioGroup>
@@ -207,11 +231,11 @@ export function PetSpeciesBreedField() {
 									}
 								>
 									<span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
-										<AppSpeciesIcon code={selectedSpecies?.code} />
+										<AppSpeciesIcon code={selectedSpecies?.speciesCode} />
 									</span>
 									<span className="flex flex-col items-start gap-0">
 										<AppFieldTitle className="md:text-base">
-											{selectedSpecies?.nameTh || selectedSpecies?.name}
+											{selectedSpeciesLabel}
 										</AppFieldTitle>
 									</span>
 									<ChevronsUpDown
@@ -244,7 +268,11 @@ export function PetSpeciesBreedField() {
 											}
 										>
 											<div className="max-h-48 overflow-y-auto">
-												{filteredExoticSpecies.length === 0 ? (
+												{isLoadingSpecies ? (
+													<div className="py-4 text-center text-sm text-muted-foreground">
+														กำลังโหลดชนิดสัตว์...
+													</div>
+												) : filteredExoticSpecies.length === 0 ? (
 													<div className="py-4 text-center text-sm text-muted-foreground">
 														ไม่พบชนิดสัตว์ที่ตรงกับ &quot;{exoticSearchQuery}&quot;
 													</div>
@@ -256,8 +284,10 @@ export function PetSpeciesBreedField() {
 															className="gap-2"
 															closeOnClick
 														>
-															<AppSpeciesIcon code={species.code} />
-															<span>{species.nameTh || species.name}</span>
+															<AppSpeciesIcon code={species.speciesCode} />
+															<span>
+																{formatSpeciesDisplayLabel(species.speciesCode)}
+															</span>
 														</DropdownMenuRadioItem>
 													))
 												)}
@@ -270,7 +300,7 @@ export function PetSpeciesBreedField() {
 											<Button
 												type="button"
 												variant="link"
-												size="sm"
+												size={isMobile ? "xs" : "sm"}
 												className="w-full justify-end"
 												onClick={handleStartAddNewSpecies}
 											>
@@ -292,21 +322,31 @@ export function PetSpeciesBreedField() {
 														value={newSpeciesName}
 														onChange={handleNewSpeciesNameChange}
 														onKeyDown={handleNewSpeciesNameKeyDown}
-														className="h-8 text-sm placeholder:text-xs"
+														className={`text-sm placeholder:text-xs ${isMobile ? "h-6" : "h-8"}`}
 													/>
 													<Button
 														type="button"
-														size="sm"
-														disabled={!newSpeciesName.trim()}
-														onClick={handleCreateCustomSpecies}
+														size={isMobile ? "xs" : "sm"}
+														disabled={
+															!newSpeciesName.trim() || isCreatingSpecies
+														}
+														onClick={() => void handleCreateCustomSpecies()}
 														className="px-4"
 													>
-														เพิ่ม
+														{isCreatingSpecies ? (
+															<Loader2
+																className="size-4 animate-spin"
+																aria-hidden="true"
+															/>
+														) : (
+															"เพิ่ม"
+														)}
 													</Button>
 													<Button
 														type="button"
 														variant="ghost"
-														size="sm"
+														size={isMobile ? "xs" : "sm"}
+														disabled={isCreatingSpecies}
 														onClick={handleCancelNewSpeciesInline}
 														className="px-2"
 													>
@@ -340,7 +380,7 @@ export function PetSpeciesBreedField() {
 							<Info aria-hidden="true" />
 							<AlertTitle className="leading-relaxed">
 								เปลี่ยนชนิดสัตว์เลี้ยง
-								{initialSpeciesName ? ` (เดิม: ${initialSpeciesName})` : ""}
+								{initialSpeciesLabel ? ` (เดิม: ${initialSpeciesLabel})` : ""}
 							</AlertTitle>
 							<AlertDescription className="leading-relaxed">
 								การเปลี่ยนชนิดสัตว์จะล้างค่าสายพันธุ์เดิม และอาจส่งผลต่อเกณฑ์วัคซีนหรือเวชระเบียน
@@ -407,7 +447,11 @@ export function PetSpeciesBreedField() {
 										}}
 									>
 										<div className="max-h-56 overflow-y-auto">
-											{filteredBreeds.length === 0 ? (
+											{isLoadingBreeds ? (
+												<div className="py-4 text-center text-sm text-muted-foreground">
+													กำลังโหลดรายการสายพันธุ์...
+												</div>
+											) : filteredBreeds.length === 0 ? (
 												<div className="py-4 text-center text-sm text-muted-foreground">
 													{breedSearchQuery.trim()
 														? `ไม่พบสายพันธุ์ที่ตรงกับ "${breedSearchQuery}"`
@@ -422,7 +466,7 @@ export function PetSpeciesBreedField() {
 														closeOnClick
 													>
 														<span className="font-medium text-foreground">
-															{breed.breedName}
+															{breed.breedCode}
 														</span>
 													</DropdownMenuRadioItem>
 												))
@@ -436,12 +480,20 @@ export function PetSpeciesBreedField() {
 												type="button"
 												size="sm"
 												variant="link"
+												disabled={isCreatingBreed}
 												className="w-full justify-end"
 												onClick={() =>
-													handleCreateCustomBreed(breedSearchQuery)
+													void handleCreateCustomBreed(breedSearchQuery)
 												}
 											>
-												<Plus aria-hidden="true" />
+												{isCreatingBreed ? (
+													<Loader2
+														className="size-4 animate-spin"
+														aria-hidden="true"
+													/>
+												) : (
+													<Plus aria-hidden="true" />
+												)}
 												<span className="truncate">
 													เพิ่ม &quot;{breedSearchQuery.trim()}&quot; เป็นสายพันธุ์ใหม่
 												</span>
@@ -449,7 +501,7 @@ export function PetSpeciesBreedField() {
 										) : !isAddingCustomBreedInline ? (
 											<Button
 												type="button"
-												size="sm"
+												size={isMobile ? "xs" : "sm"}
 												onClick={handleStartAddCustomBreed}
 												className="w-full justify-end"
 												variant="link"
@@ -463,8 +515,7 @@ export function PetSpeciesBreedField() {
 													htmlFor="new-breed-input"
 													className="pl-2"
 												>
-													เพิ่มสายพันธุ์ใหม่สำหรับ{" "}
-													{selectedSpecies?.nameTh || selectedSpecies?.name}
+													เพิ่มสายพันธุ์ใหม่สำหรับ {selectedSpeciesLabel}
 												</AppFieldLabel>
 												<div className="flex items-center gap-2">
 													<AppInput
@@ -473,24 +524,34 @@ export function PetSpeciesBreedField() {
 														value={newCustomBreedInput}
 														onChange={handleNewCustomBreedInputChange}
 														onKeyDown={handleCustomBreedInputKeyDown}
-														className="h-8 flex-1 text-sm placeholder:text-xs"
+														className={`flex-1 text-sm placeholder:text-xs ${isMobile ? "h-6" : "h-8"}`}
 														autoFocus
 													/>
 													<Button
 														type="button"
-														size="sm"
-														disabled={!newCustomBreedInput.trim()}
+														size={isMobile ? "xs" : "sm"}
+														disabled={
+															!newCustomBreedInput.trim() || isCreatingBreed
+														}
 														onClick={() =>
-															handleCreateCustomBreed(newCustomBreedInput)
+															void handleCreateCustomBreed(newCustomBreedInput)
 														}
 														className="px-4"
 													>
-														เพิ่ม
+														{isCreatingBreed ? (
+															<Loader2
+																className="size-4 animate-spin"
+																aria-hidden="true"
+															/>
+														) : (
+															"เพิ่ม"
+														)}
 													</Button>
 													<Button
 														type="button"
 														variant="ghost"
-														size="sm"
+														size={isMobile ? "xs" : "sm"}
+														disabled={isCreatingBreed}
 														onClick={handleCancelCustomBreedInline}
 														className="px-2"
 													>

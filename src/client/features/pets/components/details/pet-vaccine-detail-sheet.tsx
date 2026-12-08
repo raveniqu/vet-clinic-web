@@ -348,7 +348,7 @@ export function PetVaccineDetailSheet() {
 														onClick={() => onPreviewAttachment(file.fileName)}
 													/>
 												}
-												className="min-h-11 w-full cursor-pointer justify-between gap-4 text-left hover:bg-muted/40"
+												className="w-full cursor-pointer justify-between gap-4 text-left hover:bg-muted/40"
 											>
 												<div className="flex min-w-0 items-center gap-4">
 													<ItemMedia

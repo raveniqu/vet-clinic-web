@@ -1,3 +1,5 @@
+import { PetFormSheet } from "#/client/features/pets/components/form/pet-form-sheet";
+import { PetFormProvider } from "#/client/features/pets/contexts/pet-form.context";
 import {
 	AppDashboardActions,
 	AppDashboardContent,
@@ -27,30 +29,33 @@ export function OwnersScreen() {
 		<OwnersDashboardProvider>
 			<OwnerFormProvider>
 				<OwnerDeleteProvider>
-					<AppDashboardRoot className="mx-auto max-w-7xl">
-						<AppDashboardHeader>
-							<AppDashboardTitle>ข้อมูลเจ้าของสัตว์เลี้ยง</AppDashboardTitle>
-							<AppDashboardDescription>
-								จัดการประวัติเจ้าของสัตว์เลี้ยง ค้นหา แก้ไขข้อมูล และสถานะความยินยอม PDPA
-							</AppDashboardDescription>
-							<AppDashboardActions>
-								<OwnerAddNewTrigger />
-							</AppDashboardActions>
-						</AppDashboardHeader>
-						<AppDashboardContent>
-							<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-8">
-								<OwnersToolbar />
-								{isMobile ? <OwnersMobileView /> : <OwnersTableView />}
-							</div>
-							<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-4">
-								<OwnersTotalCustomers />
-								<OwnersNewCustomers />
-								<OwnersRecentVisits />
-							</div>
-						</AppDashboardContent>
-					</AppDashboardRoot>
-					<OwnerFormSheet />
-					<OwnersDeleteAlertDialog />
+					<PetFormProvider>
+						<AppDashboardRoot className="mx-auto max-w-7xl">
+							<AppDashboardHeader>
+								<AppDashboardTitle>ข้อมูลเจ้าของสัตว์เลี้ยง</AppDashboardTitle>
+								<AppDashboardDescription>
+									จัดการประวัติเจ้าของสัตว์เลี้ยง ค้นหา แก้ไขข้อมูล และสถานะความยินยอม PDPA
+								</AppDashboardDescription>
+								<AppDashboardActions>
+									<OwnerAddNewTrigger />
+								</AppDashboardActions>
+							</AppDashboardHeader>
+							<AppDashboardContent>
+								<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-8">
+									<OwnersToolbar />
+									{isMobile ? <OwnersMobileView /> : <OwnersTableView />}
+								</div>
+								<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-4">
+									<OwnersTotalCustomers />
+									<OwnersNewCustomers />
+									<OwnersRecentVisits />
+								</div>
+							</AppDashboardContent>
+						</AppDashboardRoot>
+						<OwnerFormSheet />
+						<PetFormSheet />
+						<OwnersDeleteAlertDialog />
+					</PetFormProvider>
 				</OwnerDeleteProvider>
 			</OwnerFormProvider>
 		</OwnersDashboardProvider>

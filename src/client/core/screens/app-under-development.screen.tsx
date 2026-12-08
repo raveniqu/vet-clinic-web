@@ -90,24 +90,16 @@ export function AppUnderDevelopmentScreen() {
 								) : null}
 								<Separator />
 								<div className="flex flex-wrap items-center justify-center gap-4">
-									<AppButtonLink to="/owners" className="min-h-11 sm:min-h-9">
+									<AppButtonLink to="/owners">
 										<UsersRound data-icon="inline-start" aria-hidden="true" />
 										<span>ไปหน้าเจ้าของสัตว์</span>
 									</AppButtonLink>
-									<AppButtonLink
-										to="/pets"
-										variant="outline"
-										className="min-h-11 sm:min-h-9"
-									>
+									<AppButtonLink to="/pets" variant="outline">
 										<PawPrint data-icon="inline-start" aria-hidden="true" />
 										<span>ไปหน้าสัตว์เลี้ยง</span>
 									</AppButtonLink>
 									{!isHomeRoute ? (
-										<AppButtonLink
-											to="/"
-											variant="ghost"
-											className="min-h-11 sm:min-h-9"
-										>
+										<AppButtonLink to="/" variant="ghost">
 											<LayoutDashboard
 												data-icon="inline-start"
 												aria-hidden="true"

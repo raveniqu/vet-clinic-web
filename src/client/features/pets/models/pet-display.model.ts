@@ -1,12 +1,78 @@
+import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
 import type {
-	PetSex,
-	PetStatus,
-	ReproductiveStatus,
-	SpeciesGroup,
-	TemperamentAlert,
-} from "#/client/features/pets/models/pet-form.model";
+	PetListOwnerSummaryDto,
+	PetReproductiveStatusDto,
+	PetSexDto,
+	PetSpeciesGroupDto,
+	PetStatusDto,
+	PetTemperamentDto,
+} from "#/shared/schemas/pets.schema";
 
-export function getSpeciesBadgeToneClass(group: SpeciesGroup): string {
+export function resolveSpeciesGroupFromCode(
+	speciesCode: string | null | undefined,
+): PetSpeciesGroupDto {
+	switch (speciesCode?.trim().toUpperCase()) {
+		case "CANINE":
+		case "DOG":
+		case "สุนัข":
+			return "CANINE";
+		case "FELINE":
+		case "CAT":
+		case "แมว":
+			return "FELINE";
+		default:
+			return "EXOTIC";
+	}
+}
+
+export function formatSpeciesDisplayLabel(
+	speciesCode: string | null | undefined,
+): string {
+	const trimmed = speciesCode?.trim();
+	if (!trimmed) {
+		return "ไม่ระบุชนิดสัตว์";
+	}
+
+	switch (trimmed.toUpperCase()) {
+		case "CANINE":
+		case "DOG":
+			return "สุนัข";
+		case "FELINE":
+		case "CAT":
+			return "แมว";
+		case "RABBIT":
+			return "กระต่าย";
+		case "HAMSTER":
+			return "แฮมสเตอร์";
+		case "AVIAN":
+		case "BIRD":
+			return "นก";
+		case "SNAKE":
+			return "งู";
+		case "TURTLE":
+			return "เต่า";
+		default:
+			return trimmed;
+	}
+}
+
+export function formatPetOwnerDisplayName(
+	owner: Pick<PetListOwnerSummaryDto, "prefix" | "firstName" | "lastName">,
+): string {
+	const isJuristic =
+		owner.prefix === "COMMERCIAL" ||
+		owner.prefix === "NON_PROFIT" ||
+		owner.prefix === "OTHER";
+
+	return getOwnerDisplayName({
+		ownerType: isJuristic ? "JURISTIC" : "INDIVIDUAL",
+		prefix: owner.prefix,
+		firstName: owner.firstName,
+		lastName: owner.lastName,
+	});
+}
+
+export function getSpeciesBadgeToneClass(group: PetSpeciesGroupDto): string {
 	switch (group) {
 		case "CANINE":
 			return "bg-info/10 text-info";
@@ -17,7 +83,7 @@ export function getSpeciesBadgeToneClass(group: SpeciesGroup): string {
 	}
 }
 
-export function formatPetSexLabel(sex: PetSex): string {
+export function formatPetSexLabel(sex: PetSexDto): string {
 	switch (sex) {
 		case "MALE":
 			return "ผู้";
@@ -29,7 +95,7 @@ export function formatPetSexLabel(sex: PetSex): string {
 }
 
 export function formatReproductiveStatusLabel(
-	status: ReproductiveStatus,
+	status: PetReproductiveStatusDto,
 ): string {
 	switch (status) {
 		case "NEUTERED":
@@ -41,7 +107,7 @@ export function formatReproductiveStatusLabel(
 	}
 }
 
-export function formatPetStatusLabel(status: PetStatus): string {
+export function formatPetStatusLabel(status: PetStatusDto): string {
 	switch (status) {
 		case "ACTIVE":
 			return "ปกติ (พร้อมรับบริการ)";
@@ -56,7 +122,7 @@ export function formatPetStatusLabel(status: PetStatus): string {
 	}
 }
 
-export function formatPetStatusShortLabel(status: PetStatus): string {
+export function formatPetStatusShortLabel(status: PetStatusDto): string {
 	switch (status) {
 		case "ACTIVE":
 			return "ปกติ";
@@ -71,7 +137,7 @@ export function formatPetStatusShortLabel(status: PetStatus): string {
 	}
 }
 
-export function formatTemperamentLabel(temperament: TemperamentAlert): string {
+export function formatTemperamentLabel(temperament: PetTemperamentDto): string {
 	switch (temperament) {
 		case "DOCILE":
 			return "เชื่อง / อ่อนโยน";
@@ -85,7 +151,7 @@ export function formatTemperamentLabel(temperament: TemperamentAlert): string {
 }
 
 export function formatTemperamentGuidance(
-	temperament: TemperamentAlert,
+	temperament: PetTemperamentDto,
 ): string {
 	switch (temperament) {
 		case "DOCILE":

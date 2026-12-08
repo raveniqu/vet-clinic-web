@@ -178,7 +178,7 @@ export function PetChronicConditionsCard() {
 										onClick={() => openConditionDetail(condition.conditionId)}
 									/>
 								}
-								className="min-h-11 w-full cursor-pointer flex-col items-stretch gap-2 text-left hover:bg-muted/40"
+								className="w-full cursor-pointer flex-col items-stretch gap-2 text-left hover:bg-muted/40"
 							>
 								<div className="flex flex-wrap items-center gap-2">
 									{condition.conditionStatus === "ACTIVE" ? (
@@ -312,7 +312,7 @@ export function PetChronicConditionsCard() {
 												}
 											/>
 										}
-										className="min-h-11 w-full cursor-pointer justify-between gap-4 text-left hover:bg-muted"
+										className="w-full cursor-pointer justify-between gap-4 text-left hover:bg-muted"
 									>
 										<ItemContent className="min-w-0 gap-2">
 											<ItemTitle className="line-clamp-none flex-wrap gap-2 text-muted-foreground">

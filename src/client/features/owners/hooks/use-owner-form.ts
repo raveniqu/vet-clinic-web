@@ -291,7 +291,21 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 				if (mapped) {
 					setFieldSubmitError(mapped.field, mapped.message);
 					goToStep(mapped.step);
+					return;
 				}
+				const normalized = parsed.detail.toLowerCase();
+				if (normalized.includes("owner type")) {
+					setConflictBanner("ไม่สามารถเปลี่ยนแปลงประเภทลูกค้าหลังจากลงทะเบียนได้");
+					goToStep(1);
+					return;
+				}
+				if (normalized.includes("default")) {
+					setConflictBanner("สามารถเลือกที่อยู่หลักได้เพียงรายการเดียวเท่านั้น");
+					goToStep(1);
+					return;
+				}
+				setConflictBanner("ข้อมูลบางส่วนไม่ผ่านเงื่อนไขของระบบ กรุณาตรวจสอบข้อมูลอีกครั้ง");
+				goToStep(1);
 			}
 		}
 	};

@@ -4,6 +4,11 @@ import {
 	getOwnersInfiniteQuery,
 	getOwnersQuery,
 } from "#/client/caches/owners/queries/get-owners.query";
+import { usePetFormContext } from "#/client/features/pets/contexts/pet-form.context";
+import {
+	mapOwnerListItemToSnapshot,
+	mapOwnerListItemToSummary,
+} from "#/client/features/pets/models/pet-form.model";
 import {
 	formatPhoneNumber,
 	formatTaxId,
@@ -20,6 +25,7 @@ import {
 	getOwnerInitials,
 } from "../models/owners-table.model";
 import { useOwnerClipboard } from "./use-owner-clipboard";
+import { useOwnersPetCounts } from "./use-owners-pet-counts";
 import { useOwnersSearch } from "./use-owners-search";
 
 export interface OwnerMobileCardItem {
@@ -33,14 +39,22 @@ export interface OwnerMobileCardItem {
 	readonly formattedPhone: string;
 	readonly acquisitionChannelLabel: string;
 	readonly fullAddressLabel: string;
+	readonly petCount: number;
 }
 
 export function useOwnersMobile() {
 	const { apiSearch, updateSearch } = useOwnersSearch();
 	const { focusSearchInput } = useOwnersDashboardContext();
 	const { openCreate, openEdit } = useOwnerFormContext();
+	const { openCreate: openCreatePet } = usePetFormContext();
 	const { requestDelete } = useOwnerDeleteContext();
 	const { copyPhone, isPhoneCopied } = useOwnerClipboard();
+	const {
+		isPending: isPetCountsPending,
+		isError: isPetCountsError,
+		isTruncated: isPetCountsTruncated,
+		getOwnerPetCount,
+	} = useOwnersPetCounts();
 
 	const trimmedSearch = apiSearch.search?.trim() ?? "";
 	const isSearchIdle = trimmedSearch.length === 0;
@@ -105,12 +119,13 @@ export function useOwnersMobile() {
 						owner.acquisitionChannel,
 					),
 					fullAddressLabel: formatFullAddress(owner.defaultAddress),
+					petCount: getOwnerPetCount(owner.ownerId),
 				});
 			}
 		}
 
 		return items;
-	}, [searchQuery.data?.pages]);
+	}, [getOwnerPetCount, searchQuery.data?.pages]);
 
 	const totalItems = searchQuery.data?.pages[0]?.totalItems ?? 0;
 	const remainingCount = Math.max(0, totalItems - cards.length);
@@ -144,6 +159,17 @@ export function useOwnersMobile() {
 		[requestDelete],
 	);
 
+	const openAddPetForOwner = useCallback(
+		(card: OwnerMobileCardItem) => {
+			openCreatePet({
+				initialOwnerSummary: mapOwnerListItemToSummary(card.raw),
+				initialOwnerDetail: mapOwnerListItemToSnapshot(card.raw),
+				lockOwner: true,
+			});
+		},
+		[openCreatePet],
+	);
+
 	return {
 		cards,
 		totalItems,
@@ -155,6 +181,9 @@ export function useOwnersMobile() {
 		isFetching: !isSearchIdle && searchQuery.isFetching,
 		hasNextPage: Boolean(searchQuery.hasNextPage),
 		isFetchingNextPage: searchQuery.isFetchingNextPage,
+		isPetCountsPending,
+		isPetCountsError,
+		isPetCountsTruncated,
 		loadMore,
 		retrySearch,
 		clearSearch,
@@ -163,6 +192,7 @@ export function useOwnersMobile() {
 		copyPhone,
 		isPhoneCopied,
 		openEditOwner: openEdit,
+		openAddPetForOwner,
 		requestDeleteOwner,
 	};
 }

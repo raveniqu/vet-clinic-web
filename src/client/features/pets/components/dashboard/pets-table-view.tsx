@@ -1,156 +1,180 @@
 import { Link } from "@tanstack/react-router";
+import { Check, Clock, Copy, ExternalLink, Phone } from "lucide-react";
+import { PetRowProvider } from "#/client/features/pets/contexts/pet-row.context";
+import { usePetsTable } from "#/client/features/pets/hooks/use-pets-table";
 import {
-	ChevronDown,
-	ChevronLeft,
-	ChevronRight,
-	Clock,
-	ExternalLink,
-} from "lucide-react";
-import { usePetsDataMock } from "#/client/features/pets/hooks/use-pets-data.mock";
+	getPetReproductiveBadgeVariant,
+	getPetStatusBadgeVariant,
+} from "#/client/features/pets/models/pets-table.model";
 import {
 	GhostBadge,
 	NegativeBadge,
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
-import {
-	AppCard,
-	AppCardContent,
-	AppCardFooter,
-	AppCardFooterDetails,
-} from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
-import {
-	formatPetAge,
-	formatPhoneNumber,
-} from "#/client/shared/helpers/formatters";
+import { AppDataTable } from "#/client/shared/components/app-data-table";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "#/client/shared/shadcn/components/ui/table";
-import { PetsEmpty } from "./pets-empty";
+import { PetRowActions } from "./pet-row-actions";
+import { PetsTableEmpty } from "./pets-table-empty";
+
+const BADGE_COMPONENT_MAP = {
+	success: SuccessBadge,
+	negative: NegativeBadge,
+	warning: WarningBadge,
+	ghost: GhostBadge,
+} as const;
 
 export function PetsTableView() {
-	const { petsDataMock } = usePetsDataMock();
+	const {
+		table,
+		isPending,
+		isFetchingPlaceholder,
+		getRowPresentation,
+		copyPhone,
+		isPhoneCopied,
+	} = usePetsTable();
+
 	return (
-		<AppCard className="col-span-full!">
-			<AppCardContent>
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead>ชื่อ/รหัส</TableHead>
-							<TableHead>ชนิด/สายพันธุ์</TableHead>
-							<TableHead>อายุ</TableHead>
-							<TableHead>น้ำหนัก</TableHead>
-							<TableHead>สถานะทำหมัน</TableHead>
-							<TableHead>ครบกำหนดวัคซีน</TableHead>
-							<TableHead>เจ้าของ</TableHead>
-							<TableHead>เบอร์ติดต่อ</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody className="w-full">
-						{petsDataMock.length !== 0 ? (
-							petsDataMock.map((item) => (
-								<TableRow key={item.petId} className="group/row">
-									<TableCell className="min-w-12">
-										<div className="flex flex-col">
-											<Link
-												to="/pets/$petId"
-												params={{ petId: item.petId.toString() }}
-												className="inline-flex items-center gap-2 text-base font-semibold group-hover/row:text-primary"
-											>
-												<span>{item.petName}</span>
-												<ExternalLink className="size-4 stroke-1 opacity-0 transition-opacity group-hover/row:opacity-100" />
-											</Link>
-											<span className="font-mono text-sm text-muted-foreground">
-												{item.petCode}
-											</span>
-										</div>
-									</TableCell>
-									<TableCell className="min-w-16 text-muted-foreground">
-										{item.speciesName} ({item.breedName})
-									</TableCell>
-									<TableCell>
-										{formatPetAge(item.dateOfBirth, item.birthDateIsEstimated)}
-									</TableCell>
-									<TableCell>
-										{item.initialWeight.toFixed(1)} {item.weightUnit}
-									</TableCell>
-									<TableCell>
-										{item.reproductiveStatus === "NEUTERED" ? (
-											<SuccessBadge>ทำแล้ว</SuccessBadge>
-										) : null}
-										{item.reproductiveStatus === "INTACT" ? (
-											<NegativeBadge>ยังไม่ทำ</NegativeBadge>
-										) : null}
-										{item.reproductiveStatus === "UNKNOWN" ? (
-											<GhostBadge>ยังไม่ทราบ</GhostBadge>
-										) : null}
-									</TableCell>
-									<TableCell>
-										<WarningBadge>
-											<Clock />
-											<span>รอเชื่อม API</span>
-										</WarningBadge>
-									</TableCell>
-									<TableCell>{item.ownerName}</TableCell>
-									<TableCell>{formatPhoneNumber(item.ownerContact)}</TableCell>
-								</TableRow>
-							))
-						) : (
-							<TableRow className="hover:bg-transparent">
-								<TableCell colSpan={8} className="p-0 whitespace-normal">
-									<PetsEmpty />
-								</TableCell>
-							</TableRow>
-						)}
-					</TableBody>
-				</Table>
-			</AppCardContent>
-			<AppCardFooter>
-				<AppCardFooterDetails className="flex items-center gap-2 text-muted-foreground">
-					<span className="text-sm">แสดงต่อหน้า</span>
-					<Button
-						variant="ghost"
-						size="sm"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
-					>
-						<span>10</span>
-						<ChevronDown />
-					</Button>
-					<span className="text-sm">แสดง 1-10 จาก 25 รายการ</span>
-				</AppCardFooterDetails>
-				<AppCardFooterDetails className="flex items-center gap-2 text-muted-foreground">
-					<ChevronLeft className="size-4" />
-					<Button
-						variant="ghost"
-						size="sm"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
-					>
-						1
-					</Button>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="border-0 dark:ring dark:ring-border"
-					>
-						2
-					</Button>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="border-0 dark:ring dark:ring-border"
-					>
-						3
-					</Button>
-					<ChevronRight className="size-4" />
-				</AppCardFooterDetails>
-			</AppCardFooter>
-		</AppCard>
+		<AppDataTable
+			table={table}
+			isLoading={isPending}
+			isFetchingPlaceholder={isFetchingPlaceholder}
+			horizontalScrollFade
+			itemLabel="รายการสัตว์เลี้ยง"
+			emptyState={<PetsTableEmpty />}
+			renderCell={(cell) => {
+				const pet = cell.row.original;
+				const rowView = getRowPresentation(pet);
+
+				if (cell.column.id === "pet") {
+					return (
+						<div className="flex min-w-0 flex-col gap-1">
+							<Link
+								to="/pets/$petId"
+								params={{ petId: pet.petId.toString() }}
+								className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground transition-colors group-hover/row:text-primary focus-visible:underline focus-visible:outline-hidden"
+							>
+								<span className="truncate">{pet.petName}</span>
+								<ExternalLink
+									className="size-4 shrink-0 text-muted-foreground opacity-45 transition-opacity group-hover/row:text-primary group-hover/row:opacity-100"
+									aria-hidden="true"
+								/>
+							</Link>
+							<span className="font-mono text-xs text-muted-foreground tabular-nums">
+								{pet.petCode}
+							</span>
+						</div>
+					);
+				}
+
+				if (cell.column.id === "speciesBreed") {
+					return (
+						<span className="text-sm text-muted-foreground">
+							{rowView.speciesBreedLabel}
+						</span>
+					);
+				}
+
+				if (cell.column.id === "age") {
+					return (
+						<span className="text-sm text-foreground tabular-nums">
+							{rowView.ageLabel}
+						</span>
+					);
+				}
+
+				if (cell.column.id === "weight") {
+					return (
+						<span className="text-sm text-foreground tabular-nums">
+							{rowView.weightLabel}
+						</span>
+					);
+				}
+
+				if (cell.column.id === "reproductiveStatus") {
+					const ReproductiveBadge =
+						BADGE_COMPONENT_MAP[
+							getPetReproductiveBadgeVariant(pet.reproductiveStatus)
+						];
+					return (
+						<ReproductiveBadge>{rowView.reproductiveLabel}</ReproductiveBadge>
+					);
+				}
+
+				if (cell.column.id === "vaccineDue") {
+					return (
+						<WarningBadge>
+							<Clock aria-hidden="true" />
+							<span>รอเชื่อม API</span>
+						</WarningBadge>
+					);
+				}
+
+				if (cell.column.id === "status") {
+					const StatusBadge =
+						BADGE_COMPONENT_MAP[getPetStatusBadgeVariant(pet.status)];
+					return <StatusBadge>{rowView.statusLabel}</StatusBadge>;
+				}
+
+				if (cell.column.id === "owner") {
+					return (
+						<Link
+							to="/owners/$ownerId"
+							params={{ ownerId: pet.owner.ownerId.toString() }}
+							className="text-sm text-foreground underline-offset-4 hover:text-primary hover:underline"
+						>
+							{rowView.ownerDisplayName}
+						</Link>
+					);
+				}
+
+				if (cell.column.id === "ownerPhone") {
+					const phoneCopied = isPhoneCopied(pet.petId);
+					return (
+						<div className="flex items-center gap-2">
+							<Phone
+								className="size-4 shrink-0 text-muted-foreground"
+								aria-hidden="true"
+							/>
+							<span className="font-mono text-sm text-foreground tabular-nums">
+								{rowView.ownerPhoneLabel}
+							</span>
+							<Button
+								type="button"
+								size="icon-xs"
+								variant="ghost"
+								className="text-muted-foreground opacity-75 transition-opacity group-hover/row:opacity-100 hover:text-foreground"
+								aria-label={`คัดลอกเบอร์โทรศัพท์ของ ${rowView.ownerDisplayName}`}
+								onClick={() => void copyPhone(pet.petId, pet.owner.phoneNumber)}
+							>
+								{phoneCopied ? (
+									<Check className="text-primary" aria-hidden="true" />
+								) : (
+									<Copy aria-hidden="true" />
+								)}
+							</Button>
+						</div>
+					);
+				}
+
+				if (cell.column.id === "createdAt") {
+					return (
+						<span className="text-xs text-muted-foreground tabular-nums">
+							{rowView.createdAtLabel}
+						</span>
+					);
+				}
+
+				if (cell.column.id === "actions") {
+					return (
+						<PetRowProvider pet={pet}>
+							<PetRowActions />
+						</PetRowProvider>
+					);
+				}
+
+				return <table.FlexRender cell={cell} />;
+			}}
+		/>
 	);
 }

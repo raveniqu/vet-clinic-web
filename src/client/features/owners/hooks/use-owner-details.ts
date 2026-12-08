@@ -1,14 +1,19 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { notFound, useParams } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { getOwnerByIdQuery } from "#/client/caches/owners/queries/get-owner-by-id.query";
+import { getPetsQuery } from "#/client/caches/pets/queries/get-pets.query";
+import { usePetFormContext } from "#/client/features/pets/contexts/pet-form.context";
+import {
+	mapOwnerDetailsToSnapshot,
+	mapOwnerDetailsToSummary,
+} from "#/client/features/pets/models/pet-form.model";
 import {
 	formatPhoneNumber,
 	formatTaxId,
 	formatThaiLongDate,
 } from "#/client/shared/helpers/formatters";
 import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
-import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import { useOwnerDeleteContext } from "../contexts/owner-delete.context";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 import {
@@ -33,8 +38,18 @@ export function useOwnerDetails() {
 	}
 
 	const { data: owner } = useSuspenseQuery(getOwnerByIdQuery(numericOwnerId));
+	const ownedPetsQuery = useQuery(
+		getPetsQuery({
+			ownerId: numericOwnerId,
+			page: 1,
+			limit: 50,
+			sort: "id:desc",
+		}),
+	);
+
 	const { openEdit } = useOwnerFormContext();
 	const { requestDelete } = useOwnerDeleteContext();
+	const { openCreate: openCreatePet } = usePetFormContext();
 	const { copyValue, isCopied } = useClipboardCopy<
 		"ownerCode" | "taxId" | "phone"
 	>();
@@ -103,15 +118,25 @@ export function useOwnerDetails() {
 		});
 	}, [displayName, owner.ownerCode, owner.ownerId, requestDelete]);
 
-	const handleAddPetComingSoon = useCallback(() => {
-		toast.add({
-			description: "ระบบลงทะเบียนสัตว์เลี้ยงกำลังอยู่ในระหว่างพัฒนา API",
-			type: "info",
+	const handleAddPetForOwner = useCallback(() => {
+		openCreatePet({
+			initialOwnerSummary: mapOwnerDetailsToSummary(owner),
+			initialOwnerDetail: mapOwnerDetailsToSnapshot(owner),
+			lockOwner: true,
 		});
-	}, []);
+	}, [openCreatePet, owner]);
+
+	const retryLoadOwnedPets = useCallback(() => {
+		void ownedPetsQuery.refetch();
+	}, [ownedPetsQuery]);
 
 	return {
 		owner,
+		ownedPets: ownedPetsQuery.data?.data ?? [],
+		ownedPetsTotal: ownedPetsQuery.data?.totalItems ?? 0,
+		isLoadingOwnedPets: ownedPetsQuery.isPending,
+		isOwnedPetsError: ownedPetsQuery.isError,
+		retryLoadOwnedPets,
 		displayName,
 		ownerTypeLabel: OWNER_TYPE_LABEL_MAP[owner.ownerType],
 		prefixLabel: PREFIX_LABEL_MAP[owner.prefix],
@@ -138,6 +163,6 @@ export function useOwnerDetails() {
 		handleCopyPhone,
 		handleEditOwner,
 		handleDeleteOwner,
-		handleAddPetComingSoon,
+		handleAddPetForOwner,
 	};
 }

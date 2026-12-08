@@ -37,6 +37,8 @@ import {
 export function PetProfileDetailsCard() {
 	const {
 		pet,
+		speciesDisplayLabel,
+		breedDisplayLabel,
 		statusLabel,
 		temperamentLabel,
 		temperamentGuidance,
@@ -214,15 +216,14 @@ export function PetProfileDetailsCard() {
 						<div className="flex min-w-0 flex-col gap-1">
 							<dt className="text-xs text-muted-foreground">ชนิดสัตว์</dt>
 							<dd className="text-sm font-medium text-foreground">
-								{pet.species.nameTh}
+								{speciesDisplayLabel}
 							</dd>
 						</div>
 
 						<div className="flex min-w-0 flex-col gap-1">
 							<dt className="text-xs text-muted-foreground">สายพันธุ์</dt>
-							<dd className="flex flex-wrap items-center gap-2 text-sm leading-relaxed font-medium text-foreground">
-								<span>{pet.breed.breedName}</span>
-								{pet.breed.isCustom ? <GhostBadge>กำหนดเอง</GhostBadge> : null}
+							<dd className="text-sm leading-relaxed font-medium text-foreground">
+								{breedDisplayLabel}
 							</dd>
 						</div>
 
@@ -259,7 +260,7 @@ export function PetProfileDetailsCard() {
 										</time>
 										<span className="text-xs text-muted-foreground">
 											อายุ {ageLabel}
-											{pet.birthDateIsEstimated ? " · โดยประมาณ" : ""}
+											{pet.isEstimatedDateOfBirth ? " · โดยประมาณ" : ""}
 										</span>
 									</>
 								) : (
