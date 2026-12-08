@@ -33,6 +33,7 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "../shadcn/components/ui/empty";
+import { useIsMobile } from "../shadcn/hooks/use-mobile";
 import { GhostBadge, NegativeBadge, WarningBadge } from "./app-badge";
 import {
 	AppCard,
@@ -41,7 +42,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "./app-card";
-import { AppButtonLink } from "./app-link";
+import { AppButtonLink, BUTTON_TRANSLUCENT_CLASSNAME } from "./app-link";
 
 export type AppErrorDestinationPath = "/" | "/pets" | "/owners";
 
@@ -127,6 +128,8 @@ export function AppErrorCard({
 						: "retry"
 				: "retry";
 
+	const isMobile = useIsMobile();
+
 	return (
 		<AppCard className="col-span-full w-full">
 			<AppCardHeader>
@@ -151,13 +154,10 @@ export function AppErrorCard({
 					) : (
 						<NegativeBadge>{presentation.badgeLabel}</NegativeBadge>
 					)}
-					<GhostBadge className="hidden font-mono sm:inline-flex">
-						{presentation.technicalCode ?? "ERROR"}
-					</GhostBadge>
 				</AppCardAction>
 			</AppCardHeader>
-			<AppCardContent className="gap-6">
-				<Empty className="py-8">
+			<AppCardContent className="min-w-0 gap-6">
+				<Empty className="px-0 py-6 sm:px-6 sm:py-8">
 					<EmptyHeader className="max-w-lg">
 						<EmptyMedia variant="icon">
 							<StatusIcon aria-hidden="true" />
@@ -169,45 +169,60 @@ export function AppErrorCard({
 							{presentation.description}
 						</EmptyDescription>
 					</EmptyHeader>
-					<EmptyContent className="max-w-lg">
+					<EmptyContent className="w-full max-w-lg min-w-0">
 						<div className="flex flex-wrap items-center justify-center gap-4">
-							{showSignIn ? (
-								<AppButtonLink
-									to="/sign-in"
-									variant={
-										primaryActionKey === "sign-in" ? "default" : "outline"
-									}
-								>
-									<LogIn data-icon="inline-start" aria-hidden="true" />
-									<span>เข้าสู่ระบบใหม่</span>
-								</AppButtonLink>
-							) : null}
-
-							{primaryActionKey === "retry" ? (
+							{canGoBack ? (
 								<Button
 									type="button"
-									variant="default"
-									disabled={isRetrying}
-									onClick={() => void onRetry()}
+									size={isMobile ? "xs" : "sm"}
+									variant={primaryActionKey === "back" ? "default" : "ghost"}
+									className={
+										primaryActionKey === "back"
+											? undefined
+											: BUTTON_TRANSLUCENT_CLASSNAME
+									}
+									onClick={onGoBack}
 								>
-									<RefreshCw
-										data-icon="inline-start"
-										className={cn(
-											isRetrying && "animate-spin motion-reduce:animate-none",
-										)}
-										aria-hidden="true"
-									/>
-									<span>
-										{isRetrying ? "กำลังลองโหลดใหม่..." : "ลองโหลดข้อมูลใหม่"}
-									</span>
+									<ArrowLeft data-icon="inline-start" aria-hidden="true" />
+									<span>ย้อนกลับ</span>
 								</Button>
 							) : null}
+
+							<Button
+								type="button"
+								variant={primaryActionKey === "retry" ? "default" : "ghost"}
+								size={isMobile ? "xs" : "sm"}
+								className={
+									primaryActionKey === "retry"
+										? undefined
+										: BUTTON_TRANSLUCENT_CLASSNAME
+								}
+								disabled={isRetrying}
+								onClick={() => void onRetry()}
+							>
+								<RefreshCw
+									data-icon="inline-start"
+									className={cn(
+										isRetrying && "animate-spin motion-reduce:animate-none",
+									)}
+									aria-hidden="true"
+								/>
+								<span>
+									{isRetrying ? "กำลังลองโหลดใหม่..." : "ลองโหลดข้อมูลใหม่"}
+								</span>
+							</Button>
 
 							{showBackDestination ? (
 								<AppButtonLink
 									to={backDestination.to}
 									variant={
-										primaryActionKey === "destination" ? "default" : "outline"
+										primaryActionKey === "destination" ? "default" : "ghost"
+									}
+									size={isMobile ? "xs" : "sm"}
+									className={
+										primaryActionKey === "destination"
+											? undefined
+											: BUTTON_TRANSLUCENT_CLASSNAME
 									}
 								>
 									<BackDestinationIcon
@@ -218,49 +233,31 @@ export function AppErrorCard({
 								</AppButtonLink>
 							) : null}
 
-							{canGoBack ? (
-								<Button
-									type="button"
-									variant={primaryActionKey === "back" ? "default" : "outline"}
-									onClick={onGoBack}
+							{showSignIn ? (
+								<AppButtonLink
+									to="/sign-in"
+									size={isMobile ? "xs" : "sm"}
+									variant={
+										primaryActionKey === "sign-in" ? "default" : "outline"
+									}
 								>
-									<ArrowLeft data-icon="inline-start" aria-hidden="true" />
-									<span>ย้อนกลับ</span>
-								</Button>
-							) : null}
-
-							{primaryActionKey !== "retry" ? (
-								<Button
-									type="button"
-									variant="ghost"
-									disabled={isRetrying}
-									onClick={() => void onRetry()}
-								>
-									<RefreshCw
-										data-icon="inline-start"
-										className={cn(
-											isRetrying && "animate-spin motion-reduce:animate-none",
-										)}
-										aria-hidden="true"
-									/>
-									<span>
-										{isRetrying ? "กำลังลองโหลดใหม่..." : "ลองโหลดข้อมูลใหม่"}
-									</span>
-								</Button>
+									<LogIn data-icon="inline-start" aria-hidden="true" />
+									<span>เข้าสู่ระบบใหม่</span>
+								</AppButtonLink>
 							) : null}
 						</div>
 
 						<Collapsible
 							open={isDetailsOpen}
 							onOpenChange={onDetailsOpenChange}
-							className="w-full pt-2"
+							className="w-full min-w-0 pt-2"
 						>
 							<CollapsibleTrigger
 								render={
 									<Button
 										type="button"
 										variant="ghost"
-										size="sm"
+										size={isMobile ? "xs" : "sm"}
 										className="text-muted-foreground sm:min-h-8"
 									/>
 								}
@@ -278,29 +275,29 @@ export function AppErrorCard({
 									aria-hidden="true"
 								/>
 							</CollapsibleTrigger>
-							<CollapsibleContent className="pt-4 text-left">
+							<CollapsibleContent className="w-full min-w-0 pt-4 text-left">
 								<Alert
 									variant="destructive"
-									className="gap-2 has-[>svg]:gap-x-4"
+									className="min-w-0 gap-2 has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-4"
 								>
 									<AlertTriangle aria-hidden="true" />
-									<AlertTitle className="text-sm font-semibold">
+									<AlertTitle className="min-w-0 text-sm font-semibold text-wrap">
 										ข้อมูลทางเทคนิคสำหรับการตรวจสอบ
 									</AlertTitle>
-									<AlertDescription className="flex flex-col gap-4 text-sm leading-relaxed">
-										<p className="font-mono text-sm wrap-break-word">
+									<AlertDescription className="flex w-full min-w-0 flex-col gap-4 text-sm leading-relaxed text-wrap md:text-wrap [&_p:not(:last-child)]:mb-0">
+										<p className="min-w-0 font-mono text-sm wrap-anywhere">
 											{presentation.technicalMessage}
 										</p>
 										{presentation.technicalStack ? (
-											<pre className="max-h-40 overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre-wrap text-destructive/85">
+											<pre className="max-h-40 w-full min-w-0 overflow-auto font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap text-destructive/85">
 												{presentation.technicalStack}
 											</pre>
 										) : null}
 										<div className="flex justify-end">
 											<Button
 												type="button"
-												size="sm"
-												variant="outline"
+												size={isMobile ? "xs" : "sm"}
+												variant="ghost"
 												aria-label={
 													isTechnicalCopied
 														? "คัดลอกรายละเอียดทางเทคนิคแล้ว"
