@@ -1,5 +1,5 @@
 import { Bell, Send, ShieldAlert, ShieldCheck } from "lucide-react";
-import { useAppointmentDetailSheet } from "#/client/features/appointments/hooks/use-appointment-detail-sheet";
+import { useDetailPdpaReminder } from "#/client/features/appointments/hooks/use-detail-pdpa-reminder";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -59,7 +59,7 @@ export function DetailPdpaReminderSection() {
 		reminderMessage,
 		setReminderMessage,
 		handleSendReminder,
-	} = useAppointmentDetailSheet();
+	} = useDetailPdpaReminder();
 
 	if (!appointment) return null;
 
@@ -230,7 +230,7 @@ export function DetailPdpaReminderSection() {
 						ประวัติการติดต่อและแจ้งเตือน ({reminders.length})
 					</span>
 					{reminders.map((rem) => (
-						<Item key={rem.reminderId} variant="outline" className="p-2">
+						<Item key={rem.reminderId} variant="outline" className="gap-2 p-3">
 							<ItemContent className="gap-2">
 								<ItemTitle className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
 									<span>
@@ -248,7 +248,7 @@ export function DetailPdpaReminderSection() {
 										<GhostBadge>{rem.deliveryMeta.label}</GhostBadge>
 									)}
 								</ItemTitle>
-								<ItemDescription className="text-sm leading-relaxed">
+								<ItemDescription className="line-clamp-none text-sm leading-relaxed">
 									{rem.messageContent}
 								</ItemDescription>
 								{rem.lastError ? (
