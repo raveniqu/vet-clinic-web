@@ -455,7 +455,7 @@ export function useAppointmentBookingSheet() {
 		[],
 	);
 
-	const handleSubmit = useCallback(() => {
+	const handleSubmit = useCallback(async () => {
 		if (!bookingDraft) return;
 		if (!bookingDraft.ownerId || !bookingDraft.petId) {
 			setBookingValidationError({
@@ -518,7 +518,7 @@ export function useAppointmentBookingSheet() {
 			}));
 
 		if (bookingDraft.mode === "edit" && bookingDraft.editingAppointmentId) {
-			const updated = updateAppointment({
+			const updated = await updateAppointment({
 				appointmentId: bookingDraft.editingAppointmentId,
 				appointmentType: bookingDraft.appointmentType,
 				veterinarianId: bookingDraft.veterinarianId,
@@ -542,7 +542,7 @@ export function useAppointmentBookingSheet() {
 			bookingDraft.startMinuteOfDay + bookingDraft.durationMinutes,
 		);
 
-		const created = createAppointment({
+		const created = await createAppointment({
 			ownerId: bookingDraft.ownerId,
 			petId: bookingDraft.petId,
 			appointmentType: bookingDraft.appointmentType,

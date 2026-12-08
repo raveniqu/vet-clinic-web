@@ -8,7 +8,7 @@ import type {
 } from "#/shared/schemas/appointments.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
 
-export type AppointmentsTab = "calendar" | "list";
+export type AppointmentsTab = "today" | "calendar";
 export type CalendarMode = "day" | "week" | "month";
 export type CalendarVetKey = number | "UNASSIGNED";
 export type MobileVetFilterKey = "ALL" | CalendarVetKey;

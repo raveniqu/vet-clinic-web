@@ -32,10 +32,15 @@ export interface DetailNextStepBannerView {
 }
 
 export function useDetailWorkflowStepper() {
-	const { appointments, confirmBooking } = useAppointmentsWorkspaceContext();
-	const { activeOverlay, openCheckInDialog, openDetailSheet } =
-		useAppointmentsOverlaysContext();
-	const { setActiveTab } = useAppointmentDetailTabContext();
+	const { appointments, confirmBooking, setActiveTab } =
+		useAppointmentsWorkspaceContext();
+	const {
+		activeOverlay,
+		closeActiveOverlay,
+		openCheckInDialog,
+		openDetailSheet,
+	} = useAppointmentsOverlaysContext();
+	const { setActiveTab: setDetailTab } = useAppointmentDetailTabContext();
 
 	const appointment = useMemo(() => {
 		if (activeOverlay?.kind !== "DETAIL") return null;
@@ -196,12 +201,17 @@ export function useDetailWorkflowStepper() {
 	}, [appointment, openCheckInDialog]);
 
 	const goToContactTab = useCallback(() => {
-		setActiveTab("contact");
-	}, [setActiveTab]);
+		setDetailTab("contact");
+	}, [setDetailTab]);
 
 	const goToRescheduleTab = useCallback(() => {
-		setActiveTab("reschedule");
-	}, [setActiveTab]);
+		setDetailTab("reschedule");
+	}, [setDetailTab]);
+
+	const handleGoToTodayQueue = useCallback(() => {
+		closeActiveOverlay();
+		setActiveTab("today");
+	}, [closeActiveOverlay, setActiveTab]);
 
 	const handleOpenRescheduledTarget = useCallback(() => {
 		if (appointment?.rescheduledToAppointmentId) {
@@ -217,6 +227,7 @@ export function useDetailWorkflowStepper() {
 		handleCheckIn,
 		goToContactTab,
 		goToRescheduleTab,
+		handleGoToTodayQueue,
 		handleOpenRescheduledTarget,
 	};
 }

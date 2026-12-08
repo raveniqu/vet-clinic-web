@@ -139,13 +139,13 @@ export function useScheduleExceptionsSheet() {
 		[],
 	);
 
-	const handleSubmit = useCallback(() => {
+	const handleSubmit = useCallback(async () => {
 		if (endMinuteOfDay <= startMinuteOfDay) {
 			setFormError("เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น");
 			return;
 		}
 		setFormError(null);
-		const ok = createScheduleException({
+		const ok = await createScheduleException({
 			veterinarianId,
 			exceptionType,
 			exceptionDate,

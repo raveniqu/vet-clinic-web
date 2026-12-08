@@ -1,6 +1,6 @@
-import { CalendarDays, List } from "lucide-react";
+import { CalendarDays, ClipboardList } from "lucide-react";
 import { CalendarWorkspace } from "#/client/features/appointments/components/calendar/calendar-workspace";
-import { AppointmentsListWorkspace } from "#/client/features/appointments/components/list/appointments-list-workspace";
+import { QueueWorkspace } from "#/client/features/appointments/components/queue/queue-workspace";
 import { useAppointmentsTabs } from "#/client/features/appointments/hooks/use-appointments-tabs";
 import {
 	AppTabsList,
@@ -20,29 +20,29 @@ export function AppointmentsViewTabs() {
 		>
 			<div className="hidden flex-wrap items-center justify-end gap-4 @5xl/appointments:flex">
 				<AppTabsList>
-					<AppTabsTrigger value="calendar" className="gap-2 px-4">
-						<CalendarDays className="size-4" aria-hidden="true" />
-						<span>ปฏิทิน</span>
+					<AppTabsTrigger value="today" className="gap-2 px-4">
+						<ClipboardList className="size-4" aria-hidden="true" />
+						<span>คิวตรวจวันนี้</span>
 						<Badge variant="secondary" className="tabular-nums">
-							{counts.selectedDateActive}
+							{counts.todayActiveQueues}
 						</Badge>
 					</AppTabsTrigger>
-					<AppTabsTrigger value="list" className="gap-2 px-4">
-						<List className="size-4" aria-hidden="true" />
-						<span>รายการ</span>
+					<AppTabsTrigger value="calendar" className="gap-2 px-4">
+						<CalendarDays className="size-4" aria-hidden="true" />
+						<span>ปฏิทินนัดหมาย</span>
 						<Badge variant="secondary" className="tabular-nums">
-							{counts.allActive}
+							{counts.selectedDateActive}
 						</Badge>
 					</AppTabsTrigger>
 				</AppTabsList>
 			</div>
 
-			<TabsContent value="calendar" className="mt-0 min-w-0">
-				<CalendarWorkspace />
+			<TabsContent value="today" className="mt-0 min-w-0">
+				<QueueWorkspace />
 			</TabsContent>
 
-			<TabsContent value="list" className="mt-0 min-w-0">
-				<AppointmentsListWorkspace />
+			<TabsContent value="calendar" className="mt-0 min-w-0">
+				<CalendarWorkspace />
 			</TabsContent>
 		</Tabs>
 	);

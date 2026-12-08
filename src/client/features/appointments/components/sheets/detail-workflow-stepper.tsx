@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { Fragment } from "react";
 import { useDetailWorkflowStepper } from "#/client/features/appointments/hooks/use-detail-workflow-stepper";
-import { AppButtonLink } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -30,6 +29,7 @@ export function DetailWorkflowStepper() {
 		handleCheckIn,
 		goToContactTab,
 		goToRescheduleTab,
+		handleGoToTodayQueue,
 		handleOpenRescheduledTarget,
 	} = useDetailWorkflowStepper();
 
@@ -159,10 +159,10 @@ export function DetailWorkflowStepper() {
 
 						{nextStep.primaryActionKind === "queue" &&
 						nextStep.primaryActionLabel ? (
-							<AppButtonLink to="/queue" size="sm">
+							<Button type="button" size="sm" onClick={handleGoToTodayQueue}>
 								<ExternalLink data-icon="inline-start" aria-hidden="true" />
 								<span>{nextStep.primaryActionLabel}</span>
-							</AppButtonLink>
+							</Button>
 						) : null}
 
 						{nextStep.primaryActionKind === "reschedule" &&

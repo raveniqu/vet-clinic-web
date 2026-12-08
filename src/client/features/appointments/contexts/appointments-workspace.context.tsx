@@ -6,9 +6,25 @@ import {
 	useCallback,
 	useContext,
 	useMemo,
-	useRef,
 	useState,
 } from "react";
+import { useCancelAppointmentMutation } from "#/client/caches/appointments/mutates/cancel-appointment.mutate";
+import { useCancelFollowUpMutation } from "#/client/caches/appointments/mutates/cancel-follow-up.mutate";
+import { useCancelScheduleExceptionMutation } from "#/client/caches/appointments/mutates/cancel-schedule-exception.mutate";
+import { useCheckInAppointmentMutation } from "#/client/caches/appointments/mutates/check-in-appointment.mutate";
+import { useCreateAppointmentMutation } from "#/client/caches/appointments/mutates/create-appointment.mutate";
+import { useCreateScheduleExceptionMutation } from "#/client/caches/appointments/mutates/create-schedule-exception.mutate";
+import { useMarkNoShowMutation } from "#/client/caches/appointments/mutates/mark-no-show.mutate";
+import { useRecordFollowUpContactMutation } from "#/client/caches/appointments/mutates/record-follow-up-contact.mutate";
+import { useRegisterDirectoryOwnerMutation } from "#/client/caches/appointments/mutates/register-directory-owner.mutate";
+import { useRegisterDirectoryPetMutation } from "#/client/caches/appointments/mutates/register-directory-pet.mutate";
+import { useRescheduleAppointmentMutation } from "#/client/caches/appointments/mutates/reschedule-appointment.mutate";
+import { useResetAppointmentsMockMutation } from "#/client/caches/appointments/mutates/reset-appointments-mock.mutate";
+import { useSendAppointmentReminderMutation } from "#/client/caches/appointments/mutates/send-appointment-reminder.mutate";
+import { useSkipVaccinePlanMutation } from "#/client/caches/appointments/mutates/skip-vaccine-plan.mutate";
+import { useUpdateAppointmentMutation } from "#/client/caches/appointments/mutates/update-appointment.mutate";
+import { useUpdateConfirmationMutation } from "#/client/caches/appointments/mutates/update-confirmation.mutate";
+import { getAppointmentsWorkspaceQuery } from "#/client/caches/appointments/queries/get-appointments-workspace.query";
 import { useCreateServiceCatalogMutation } from "#/client/caches/core/mutates/create-service-catalog.mutate";
 import { useCreateServiceCategoryMutation } from "#/client/caches/core/mutates/create-service-category.mutate";
 import { useResetCoreMockMutation } from "#/client/caches/core/mutates/reset-core-mock.mutate";
@@ -16,54 +32,26 @@ import { getClinicScheduleConfigQuery } from "#/client/caches/core/queries/get-c
 import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-service-catalogs.query";
 import { listServiceCategoriesQuery } from "#/client/caches/core/queries/list-service-categories.query";
 import { listServicePricesQuery } from "#/client/caches/core/queries/list-service-prices.query";
-import {
-	buildMockFollowUps,
-	buildMockInitialAppointments,
-	buildMockReminders,
-	buildMockScheduleExceptions,
-	buildMockVaccinePlans,
-	buildMockVetApprovedLeaves,
-	buildMockVetWorkSchedules,
-	getMockTodayIso,
-	MOCK_APPOINTMENT_VETS,
-	MOCK_INITIAL_OWNERS,
-	MOCK_INITIAL_PETS,
-	MOCK_STAFF_ACTOR_NAME,
-} from "#/client/features/appointments/hooks/use-appointments-data.mock";
-import { evaluateSlotAvailability } from "#/client/features/appointments/models/appointment-availability.helpers";
-import {
-	getAppointmentTypeLabel,
-	getBookingStatusMeta,
-	getCancellationTypeLabel,
-	getConfirmationStatusMeta,
-	getScheduleExceptionTypeLabel,
-	isDigitalReminderChannel,
-} from "#/client/features/appointments/models/appointment-transitions.helpers";
 import type {
-	AppointmentListQuickFilterKey,
 	AppointmentOwnerDirectoryRecord,
 	AppointmentPetDirectoryRecord,
 	AppointmentsTab,
 	CalendarMode,
 	CalendarVetKey,
-	ListDatePreset,
 	MobileVetFilterKey,
 } from "#/client/features/appointments/models/appointments.model";
 import {
 	addDaysToIsoDate,
 	addMonthsToIsoDate,
 	buildBangkokIsoDateTime,
-	formatMinutesToHhMm,
-	generateMockAppointmentNumber,
 	getBangkokMinuteOfDay,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments/models/appointments-route-search.model";
-import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
 import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
-import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import type {
+	AppointmentDirectoryPetDto,
 	AppointmentItemDto,
 	AppointmentReminderItemDto,
 	AppointmentVetSummaryDto,
@@ -98,48 +86,6 @@ import type {
 	OwnerWritePayload,
 } from "#/shared/schemas/owners.schema";
 
-interface AppointmentsDomainState {
-	owners: AppointmentOwnerDirectoryRecord[];
-	pets: AppointmentPetDirectoryRecord[];
-	appointments: AppointmentItemDto[];
-	reminders: AppointmentReminderItemDto[];
-	scheduleExceptions: VeterinarianScheduleExceptionDto[];
-	followUps: RecallFollowUpItemDto[];
-	vaccinePlans: RecallVaccinePlanItemDto[];
-	nextAppointmentId: number;
-	nextAppointmentSeq: number;
-	nextReminderId: number;
-	nextExceptionId: number;
-	nextQueueSequence: number;
-	nextOwnerId: number;
-	nextPetId: number;
-}
-
-function createInitialDomainState(todayIso: string): AppointmentsDomainState {
-	const appointments = [...buildMockInitialAppointments(todayIso)];
-	const reminders = [...buildMockReminders(todayIso)];
-	const scheduleExceptions = [...buildMockScheduleExceptions(todayIso)];
-	const followUps = [...buildMockFollowUps(todayIso)];
-	const vaccinePlans = [...buildMockVaccinePlans(todayIso)];
-
-	return {
-		owners: [...MOCK_INITIAL_OWNERS],
-		pets: [...MOCK_INITIAL_PETS],
-		appointments,
-		reminders,
-		scheduleExceptions,
-		followUps,
-		vaccinePlans,
-		nextAppointmentId: 1020,
-		nextAppointmentSeq: 20,
-		nextReminderId: 10,
-		nextExceptionId: 10,
-		nextQueueSequence: 3,
-		nextOwnerId: 200,
-		nextPetId: 200,
-	};
-}
-
 function mapPetGroupToAppointmentSpecies(
 	speciesCode: string | undefined,
 ): CoreSpeciesGroupDto {
@@ -171,6 +117,28 @@ function mapPetGroupToAppointmentSpecies(
 		default:
 			return "EXOTIC";
 	}
+}
+
+function mapDirectoryPetToRecord(
+	pet: AppointmentDirectoryPetDto,
+): AppointmentPetDirectoryRecord {
+	return {
+		petId: pet.petId,
+		petCode: pet.petCode,
+		ownerId: pet.ownerId,
+		petName: pet.petName,
+		speciesName: pet.speciesName,
+		speciesGroup: pet.speciesGroup,
+		breedName: pet.breedName,
+		ageLabel: pet.ageLabel,
+		status: pet.status,
+		temperament: pet.demographics.temperament,
+	};
+}
+
+export interface AppointmentsCheckInRequest
+	extends Omit<CheckInAppointmentInput, "openEncounterImmediately"> {
+	openEncounterImmediately?: boolean;
 }
 
 export interface AppointmentsWorkspaceContextValue {
@@ -211,20 +179,6 @@ export interface AppointmentsWorkspaceContextValue {
 	setShowInactiveAppointments: (show: boolean) => void;
 	isMobileSidebarOpen: boolean;
 	setIsMobileSidebarOpen: (open: boolean) => void;
-	listSearchQuery: string;
-	setListSearchQuery: (query: string) => void;
-	listDatePreset: ListDatePreset;
-	setListDatePreset: (preset: ListDatePreset) => void;
-	listCustomRange: { from: string | null; to: string | null };
-	setListCustomRange: (range: {
-		from: string | null;
-		to: string | null;
-	}) => void;
-	listVetFilter: string;
-	setListVetFilter: (value: string) => void;
-	listQuickFilters: AppointmentListQuickFilterKey[];
-	setListQuickFilters: (filters: AppointmentListQuickFilterKey[]) => void;
-	clearAllListFilters: () => void;
 	getVetDisplayName: (veterinarianId: number | null) => string;
 	getVetShortName: (veterinarianId: number | null) => string;
 	getRemindersForAppointment: (
@@ -232,23 +186,25 @@ export interface AppointmentsWorkspaceContextValue {
 	) => readonly AppointmentReminderItemDto[];
 	createAppointment: (
 		input: CreateAppointmentInput,
-	) => AppointmentItemDto | null;
+	) => Promise<AppointmentItemDto | null>;
 	updateAppointment: (
 		input: UpdateAppointmentInput,
-	) => AppointmentItemDto | null;
+	) => Promise<AppointmentItemDto | null>;
 	rescheduleAppointment: (
 		input: RescheduleAppointmentInput,
-	) => AppointmentItemDto | null;
+	) => Promise<AppointmentItemDto | null>;
 	updateConfirmationStatus: (
 		appointmentId: number,
 		status: ConfirmationStatusDto,
 	) => void;
 	confirmBooking: (appointmentId: number) => void;
-	checkInAppointment: (input: CheckInAppointmentInput) => void;
+	checkInAppointment: (input: AppointmentsCheckInRequest) => Promise<void>;
 	markNoShow: (input: MarkNoShowInput) => void;
 	cancelAppointment: (input: CancelAppointmentInput) => void;
 	createReminder: (input: CreateAppointmentReminderInput) => void;
-	createScheduleException: (input: CreateScheduleExceptionInput) => boolean;
+	createScheduleException: (
+		input: CreateScheduleExceptionInput,
+	) => Promise<boolean>;
 	cancelScheduleException: (scheduleExceptionId: number) => void;
 	skipVaccinePlan: (vaccinationPlanId: number, reason: string) => void;
 	recordFollowUpContact: (followUpId: number, note: string) => void;
@@ -285,39 +241,67 @@ export function AppointmentsWorkspaceProvider({
 		return res.success ? res.data : {};
 	}, [rawSearch]);
 
-	const todayIso = useMemo(() => getMockTodayIso(), []);
+	const workspaceQuery = useQuery(getAppointmentsWorkspaceQuery());
 	const serviceCategoriesQuery = useQuery(listServiceCategoriesQuery());
 	const serviceCatalogsQuery = useQuery(listServiceCatalogsQuery());
 	const servicePricesQuery = useQuery(listServicePricesQuery());
 	const clinicScheduleConfigQuery = useQuery(getClinicScheduleConfigQuery());
+
+	const createAppointmentMutation = useCreateAppointmentMutation();
+	const updateAppointmentMutation = useUpdateAppointmentMutation();
+	const rescheduleAppointmentMutation = useRescheduleAppointmentMutation();
+	const cancelAppointmentMutation = useCancelAppointmentMutation();
+	const markNoShowMutation = useMarkNoShowMutation();
+	const updateConfirmationMutation = useUpdateConfirmationMutation();
+	const checkInAppointmentMutation = useCheckInAppointmentMutation();
+	const sendReminderMutation = useSendAppointmentReminderMutation();
+	const createScheduleExceptionMutation = useCreateScheduleExceptionMutation();
+	const cancelScheduleExceptionMutation = useCancelScheduleExceptionMutation();
+	const skipVaccinePlanMutation = useSkipVaccinePlanMutation();
+	const recordFollowUpContactMutation = useRecordFollowUpContactMutation();
+	const cancelFollowUpMutation = useCancelFollowUpMutation();
+	const registerDirectoryOwnerMutation = useRegisterDirectoryOwnerMutation();
+	const registerDirectoryPetMutation = useRegisterDirectoryPetMutation();
+	const resetAppointmentsMockMutation = useResetAppointmentsMockMutation();
 	const createServiceCategoryMutation = useCreateServiceCategoryMutation();
 	const createServiceCatalogMutation = useCreateServiceCatalogMutation();
 	const resetCoreMockMutation = useResetCoreMockMutation();
 
+	const snapshot = workspaceQuery.data;
+	const todayIso = snapshot.referenceTodayIso;
+	const vets = snapshot.vets;
 	const serviceCategories = serviceCategoriesQuery.data;
 	const serviceCatalogs = serviceCatalogsQuery.data;
 	const servicePrices = servicePricesQuery.data;
 	const businessHours = clinicScheduleConfigQuery.data.businessHours;
 	const closures = clinicScheduleConfigQuery.data.closures;
 
-	const workSchedules = useMemo(
-		() => buildMockVetWorkSchedules(todayIso),
-		[todayIso],
-	);
-	const approvedLeaves = useMemo(
-		() => buildMockVetApprovedLeaves(todayIso),
-		[todayIso],
+	const owners = useMemo<readonly AppointmentOwnerDirectoryRecord[]>(
+		() =>
+			snapshot.owners.map((owner) => ({
+				ownerId: owner.ownerId,
+				ownerCode: owner.ownerCode,
+				displayName: owner.displayName,
+				phoneNumber: owner.phoneNumber,
+				lineId: owner.lineId,
+				email: owner.email,
+				appointmentConsent: owner.appointmentConsent,
+			})),
+		[snapshot.owners],
 	);
 
-	const [domain, setDomain] = useState<AppointmentsDomainState>(() =>
-		createInitialDomainState(todayIso),
+	const pets = useMemo<readonly AppointmentPetDirectoryRecord[]>(
+		() => snapshot.pets.map(mapDirectoryPetToRecord),
+		[snapshot.pets],
 	);
-	const domainRef = useRef(domain);
-	domainRef.current = domain;
 
-	const [activeTab, setActiveTabState] = useState<AppointmentsTab>(
-		() => parsedSearch.view ?? "calendar",
-	);
+	const [activeTab, setActiveTabState] = useState<AppointmentsTab>(() => {
+		if (parsedSearch.view) return parsedSearch.view;
+		if (parsedSearch.openCreate || parsedSearch.appointmentId !== undefined) {
+			return "calendar";
+		}
+		return "today";
+	});
 	const [calendarMode, setCalendarModeState] = useState<CalendarMode>(
 		() => parsedSearch.calendarMode ?? "day",
 	);
@@ -331,27 +315,12 @@ export function AppointmentsWorkspaceProvider({
 		if (parsedSearch.vetId !== undefined) {
 			return [parsedSearch.vetId];
 		}
-		return [
-			...MOCK_APPOINTMENT_VETS.map((vet) => vet.employeeId),
-			"UNASSIGNED",
-		];
+		return [...vets.map((vet) => vet.employeeId), "UNASSIGNED"];
 	});
 	const [showScheduleOverlays, setShowScheduleOverlays] = useState(true);
 	const [showInactiveAppointments, setShowInactiveAppointments] =
 		useState(false);
 	const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-	const [listSearchQuery, setListSearchQuery] = useState("");
-	const [listDatePreset, setListDatePreset] =
-		useState<ListDatePreset>("NEXT_7_DAYS");
-	const [listCustomRange, setListCustomRange] = useState<{
-		from: string | null;
-		to: string | null;
-	}>({ from: todayIso, to: addDaysToIsoDate(todayIso, 7) });
-	const [listVetFilter, setListVetFilter] = useState("ALL");
-	const [listQuickFilters, setListQuickFilters] = useState<
-		AppointmentListQuickFilterKey[]
-	>([]);
 
 	const syncSearchParams = useCallback(
 		(patch: Record<string, string | number | boolean | undefined>) => {
@@ -415,957 +384,260 @@ export function AppointmentsWorkspaceProvider({
 	}, []);
 
 	const selectAllVets = useCallback(() => {
-		setVisibleVetKeys([
-			...MOCK_APPOINTMENT_VETS.map((vet) => vet.employeeId),
-			"UNASSIGNED",
-		]);
-	}, []);
+		setVisibleVetKeys([...vets.map((vet) => vet.employeeId), "UNASSIGNED"]);
+	}, [vets]);
 
 	const clearAllVets = useCallback(() => {
 		setVisibleVetKeys([]);
 	}, []);
 
-	const clearAllListFilters = useCallback(() => {
-		setListSearchQuery("");
-		setListDatePreset("NEXT_7_DAYS");
-		setListVetFilter("ALL");
-		setListQuickFilters([]);
-	}, []);
+	const getVetDisplayName = useCallback(
+		(veterinarianId: number | null) => {
+			if (veterinarianId === null) return "ยังไม่ระบุสัตวแพทย์";
+			const vet = vets.find((item) => item.employeeId === veterinarianId);
+			return vet?.fullName ?? "ไม่ระบุชื่อ";
+		},
+		[vets],
+	);
 
-	const getVetDisplayName = useCallback((veterinarianId: number | null) => {
-		if (veterinarianId === null) return "ยังไม่ระบุสัตวแพทย์";
-		const vet = MOCK_APPOINTMENT_VETS.find(
-			(item) => item.employeeId === veterinarianId,
-		);
-		return vet?.fullName ?? "ไม่ระบุชื่อ";
-	}, []);
-
-	const getVetShortName = useCallback((veterinarianId: number | null) => {
-		if (veterinarianId === null) return "ยังไม่ระบุหมอ";
-		const vet = MOCK_APPOINTMENT_VETS.find(
-			(item) => item.employeeId === veterinarianId,
-		);
-		return vet?.shortName ?? "ไม่ระบุหมอ";
-	}, []);
+	const getVetShortName = useCallback(
+		(veterinarianId: number | null) => {
+			if (veterinarianId === null) return "ยังไม่ระบุหมอ";
+			const vet = vets.find((item) => item.employeeId === veterinarianId);
+			return vet?.shortName ?? "ไม่ระบุหมอ";
+		},
+		[vets],
+	);
 
 	const getRemindersForAppointment = useCallback(
 		(appointmentId: number) =>
-			domain.reminders
+			snapshot.reminders
 				.filter((item) => item.appointmentId === appointmentId)
 				.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
-		[domain.reminders],
-	);
-
-	const showUndoToast = useCallback(
-		(
-			title: string,
-			description: string,
-			snapshot: AppointmentsDomainState,
-			type: "success" | "info" | "warning" = "success",
-		) => {
-			let restored = false;
-			toast.add({
-				title,
-				description,
-				type,
-				actionProps: {
-					children: "เลิกทำ",
-					onClick: () => {
-						if (restored) return;
-						restored = true;
-						setDomain(snapshot);
-						toast.add({
-							title: "คืนค่าสถานะก่อนหน้าแล้ว",
-							description: "ย้อนกลับการเปลี่ยนแปลงเรียบร้อย",
-							type: "info",
-						});
-					},
-				},
-			});
-		},
-		[],
+		[snapshot.reminders],
 	);
 
 	const ownerListItemsForPetDialog = useMemo<readonly OwnerListItem[]>(() => {
-		return domain.owners.map((owner) => {
-			const parts = owner.displayName.split(" ");
-			return {
+		const fallbackCreatedAt = buildBangkokIsoDateTime(todayIso, 8 * 60);
+		return snapshot.owners.map((owner) => {
+			const base = {
 				ownerId: owner.ownerId,
 				ownerCode: owner.ownerCode as OwnerListItem["ownerCode"],
-				ownerType: "INDIVIDUAL",
-				prefix: "MR",
-				firstName: parts[0] ?? owner.displayName,
-				lastName: parts.slice(1).join(" ") || null,
+				firstName: owner.firstName,
 				phoneNumber: owner.phoneNumber,
 				lineId: owner.lineId,
 				email: owner.email,
-				taxId: "110XXXXXXX001",
-				acquisitionChannel:
-					"COUNTER" as unknown as OwnerListItem["acquisitionChannel"],
+				taxId: owner.taxId ?? "1100000000001",
+				acquisitionChannel: owner.acquisitionChannel,
 				defaultAddress: null,
 				consents: {
-					privacyPolicy: true,
+					privacyPolicy: owner.privacyPolicyConsent,
 					appointment: owner.appointmentConsent,
 				},
-				createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
+				createdAt: fallbackCreatedAt,
+			};
+			if (
+				owner.ownerType === "INDIVIDUAL" &&
+				(owner.prefix === "MR" ||
+					owner.prefix === "MRS" ||
+					owner.prefix === "MS")
+			) {
+				return {
+					...base,
+					ownerType: "INDIVIDUAL" as const,
+					prefix: owner.prefix,
+					lastName: owner.lastName,
+				};
+			}
+			const juristicPrefix =
+				owner.prefix === "COMMERCIAL" ||
+				owner.prefix === "NON_PROFIT" ||
+				owner.prefix === "OTHER"
+					? owner.prefix
+					: ("COMMERCIAL" as const);
+			return {
+				...base,
+				ownerType: "JURISTIC" as const,
+				prefix: juristicPrefix,
+				lastName: null,
 			};
 		});
-	}, [domain.owners, todayIso]);
+	}, [snapshot.owners, todayIso]);
 
 	const createAppointment = useCallback(
-		(input: CreateAppointmentInput): AppointmentItemDto | null => {
-			const snapshot = domainRef.current;
-			const owner = snapshot.owners.find(
-				(item) => item.ownerId === input.ownerId,
-			);
-			const pet = snapshot.pets.find((item) => item.petId === input.petId);
-			if (!owner || !pet) return null;
-
-			const evaluation = evaluateSlotAvailability({
-				appointmentDate: input.appointmentDate,
-				startMinuteOfDay: getBangkokMinuteOfDay(input.scheduledStartAt),
-				endMinuteOfDay: getBangkokMinuteOfDay(input.scheduledEndAt),
-				veterinarianId: input.veterinarianId,
-				petId: input.petId,
-				petStatus: pet.status,
-				businessHours,
-				closures,
-				workSchedules,
-				approvedLeaves,
-				scheduleExceptions: snapshot.scheduleExceptions,
-				appointments: snapshot.appointments,
-			});
-
-			if (!evaluation.isAvailable) {
-				toast.add({
-					title: "ไม่สามารถสร้างนัดหมายในช่วงเวลานี้ได้",
-					description:
-						evaluation.hardConflicts[0]?.message ?? "พบข้อขัดแย้งของตารางเวลา",
-					type: "error",
-				});
+		async (
+			input: CreateAppointmentInput,
+		): Promise<AppointmentItemDto | null> => {
+			try {
+				const result = await createAppointmentMutation.mutateAsync(input);
+				setSelectedDate(result.appointment.appointmentDate);
+				return result.appointment;
+			} catch {
 				return null;
 			}
-
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-			const newId = snapshot.nextAppointmentId;
-			const appointmentNumber = generateMockAppointmentNumber(
-				input.appointmentDate,
-				snapshot.nextAppointmentSeq,
-			);
-
-			const created: AppointmentItemDto = {
-				appointmentId: newId,
-				appointmentNumber,
-				rescheduledFromAppointmentId: null,
-				rescheduledFromAppointmentNumber: null,
-				rescheduledToAppointmentId: null,
-				rescheduledToAppointmentNumber: null,
-				ownerId: owner.ownerId,
-				ownerCode: owner.ownerCode,
-				ownerName: owner.displayName,
-				ownerPhone: owner.phoneNumber,
-				ownerLineId: owner.lineId,
-				ownerEmail: owner.email,
-				ownerAppointmentConsent: owner.appointmentConsent,
-				petId: pet.petId,
-				petCode: pet.petCode,
-				petName: pet.petName,
-				speciesName: pet.speciesName,
-				speciesGroup: pet.speciesGroup,
-				breedName: pet.breedName,
-				petAgeLabel: pet.ageLabel,
-				petStatus: pet.status,
-				petTemperament: pet.temperament,
-				appointmentType: input.appointmentType,
-				appointmentDate: input.appointmentDate,
-				scheduledStartAt: input.scheduledStartAt,
-				scheduledEndAt: input.scheduledEndAt,
-				veterinarianId: input.veterinarianId,
-				appointmentReason: input.appointmentReason,
-				bookingChannel: input.bookingChannel,
-				bookingStatus: input.confirmImmediately
-					? "CONFIRMED"
-					: "PENDING_CONFIRMATION",
-				confirmationStatus: input.confirmImmediately ? "CONFIRMED" : "PENDING",
-				confirmedAt: input.confirmImmediately ? nowIso : null,
-				cancellationType: null,
-				cancellationReason: null,
-				cancelledAt: null,
-				cancelledByName: null,
-				noShowMarkedAt: null,
-				noShowNotes: null,
-				internalNotes: input.internalNotes ?? null,
-				services: input.services,
-				linkedQueueEntryId: null,
-				linkedQueueNumber: null,
-				linkedFollowUpId: input.linkedFollowUpId ?? null,
-				linkedVaccinePlanId: input.linkedVaccinePlanId ?? null,
-				createdAt: nowIso,
-				updatedAt: nowIso,
-				createdByName: MOCK_STAFF_ACTOR_NAME,
-				updatedByName: null,
-			};
-
-			const updatedFollowUps = input.linkedFollowUpId
-				? snapshot.followUps.map((f) =>
-						f.followUpId === input.linkedFollowUpId
-							? {
-									...f,
-									status: "SCHEDULED" as const,
-									linkedAppointmentId: newId,
-									linkedAppointmentNumber: appointmentNumber,
-								}
-							: f,
-					)
-				: snapshot.followUps;
-
-			const updatedVaccinePlans = input.linkedVaccinePlanId
-				? snapshot.vaccinePlans.map((p) =>
-						p.vaccinationPlanId === input.linkedVaccinePlanId
-							? {
-									...p,
-									linkedAppointmentId: newId,
-									linkedAppointmentNumber: appointmentNumber,
-								}
-							: p,
-					)
-				: snapshot.vaccinePlans;
-
-			setDomain({
-				...snapshot,
-				appointments: [created, ...snapshot.appointments],
-				followUps: updatedFollowUps,
-				vaccinePlans: updatedVaccinePlans,
-				nextAppointmentId: newId + 1,
-				nextAppointmentSeq: snapshot.nextAppointmentSeq + 1,
-			});
-
-			setSelectedDate(input.appointmentDate);
-
-			toast.add({
-				title: `สร้างนัดหมาย ${appointmentNumber} สำเร็จ`,
-				description: `${pet.petName} · ${getAppointmentTypeLabel(input.appointmentType)}`,
-				type: "success",
-			});
-
-			return created;
 		},
-		[
-			approvedLeaves,
-			businessHours,
-			closures,
-			setSelectedDate,
-			todayIso,
-			workSchedules,
-		],
+		[createAppointmentMutation, setSelectedDate],
 	);
 
 	const updateAppointment = useCallback(
-		(input: UpdateAppointmentInput): AppointmentItemDto | null => {
-			const snapshot = domainRef.current;
-			const target = snapshot.appointments.find(
-				(item) => item.appointmentId === input.appointmentId,
-			);
-			if (!target) return null;
-
-			const evaluation = evaluateSlotAvailability({
-				appointmentDate: target.appointmentDate,
-				startMinuteOfDay: getBangkokMinuteOfDay(target.scheduledStartAt),
-				endMinuteOfDay: getBangkokMinuteOfDay(target.scheduledEndAt),
-				veterinarianId: input.veterinarianId,
-				petId: target.petId,
-				petStatus: target.petStatus,
-				ignoreAppointmentId: target.appointmentId,
-				businessHours,
-				closures,
-				workSchedules,
-				approvedLeaves,
-				scheduleExceptions: snapshot.scheduleExceptions,
-				appointments: snapshot.appointments,
-			});
-
-			if (!evaluation.isAvailable) {
-				toast.add({
-					title: "ไม่สามารถอัปเดตนัดหมายได้",
-					description:
-						evaluation.hardConflicts[0]?.message ?? "สัตวแพทย์ไม่ว่างในช่วงเวลานี้",
-					type: "error",
-				});
+		async (
+			input: UpdateAppointmentInput,
+		): Promise<AppointmentItemDto | null> => {
+			try {
+				const result = await updateAppointmentMutation.mutateAsync(input);
+				return result.appointment;
+			} catch {
 				return null;
 			}
-
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-
-			const updatedItem: AppointmentItemDto = {
-				...target,
-				appointmentType: input.appointmentType,
-				veterinarianId: input.veterinarianId,
-				appointmentReason: input.appointmentReason,
-				bookingChannel: input.bookingChannel,
-				internalNotes: input.internalNotes,
-				services: input.services,
-				updatedAt: nowIso,
-				updatedByName: MOCK_STAFF_ACTOR_NAME,
-			};
-
-			setDomain({
-				...snapshot,
-				appointments: snapshot.appointments.map((item) =>
-					item.appointmentId === target.appointmentId ? updatedItem : item,
-				),
-			});
-
-			toast.add({
-				title: `บันทึกรายละเอียด ${target.appointmentNumber} แล้ว`,
-				description: `${target.petName} · อัปเดตข้อมูลเรียบร้อย`,
-				type: "success",
-			});
-
-			return updatedItem;
 		},
-		[approvedLeaves, businessHours, closures, todayIso, workSchedules],
+		[updateAppointmentMutation],
 	);
 
 	const rescheduleAppointment = useCallback(
-		(input: RescheduleAppointmentInput): AppointmentItemDto | null => {
-			const snapshot = domainRef.current;
-			const oldAppointment = snapshot.appointments.find(
-				(item) => item.appointmentId === input.appointmentId,
-			);
-			if (!oldAppointment) return null;
-
-			const evaluation = evaluateSlotAvailability({
-				appointmentDate: input.newAppointmentDate,
-				startMinuteOfDay: getBangkokMinuteOfDay(input.newScheduledStartAt),
-				endMinuteOfDay: getBangkokMinuteOfDay(input.newScheduledEndAt),
-				veterinarianId: input.newVeterinarianId,
-				petId: oldAppointment.petId,
-				petStatus: oldAppointment.petStatus,
-				ignoreAppointmentId: oldAppointment.appointmentId,
-				businessHours,
-				closures,
-				workSchedules,
-				approvedLeaves,
-				scheduleExceptions: snapshot.scheduleExceptions,
-				appointments: snapshot.appointments,
-			});
-
-			if (!evaluation.isAvailable) {
-				toast.add({
-					title: "ไม่สามารถเลื่อนนัดไปช่วงเวลาดังกล่าวได้",
-					description:
-						evaluation.hardConflicts[0]?.message ?? "ช่วงเวลาปลายทางไม่ว่าง",
-					type: "error",
-				});
+		async (
+			input: RescheduleAppointmentInput,
+		): Promise<AppointmentItemDto | null> => {
+			try {
+				const result = await rescheduleAppointmentMutation.mutateAsync(input);
+				return result.newAppointment;
+			} catch {
 				return null;
 			}
-
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-			const newId = snapshot.nextAppointmentId;
-			const newNumber = generateMockAppointmentNumber(
-				input.newAppointmentDate,
-				snapshot.nextAppointmentSeq,
-			);
-
-			const shouldResetConfirmation = input.resetConfirmationToPending;
-			const newAppointment: AppointmentItemDto = {
-				...oldAppointment,
-				appointmentId: newId,
-				appointmentNumber: newNumber,
-				rescheduledFromAppointmentId: oldAppointment.appointmentId,
-				rescheduledFromAppointmentNumber: oldAppointment.appointmentNumber,
-				rescheduledToAppointmentId: null,
-				rescheduledToAppointmentNumber: null,
-				appointmentDate: input.newAppointmentDate,
-				scheduledStartAt: input.newScheduledStartAt,
-				scheduledEndAt: input.newScheduledEndAt,
-				veterinarianId: input.newVeterinarianId,
-				bookingStatus: shouldResetConfirmation
-					? "PENDING_CONFIRMATION"
-					: "CONFIRMED",
-				confirmationStatus: shouldResetConfirmation ? "PENDING" : "CONFIRMED",
-				confirmedAt: shouldResetConfirmation ? null : nowIso,
-				noShowMarkedAt: null,
-				noShowNotes: null,
-				internalNotes: input.rescheduleNotes
-					? [oldAppointment.internalNotes, `เลื่อนนัด: ${input.rescheduleNotes}`]
-							.filter(Boolean)
-							.join(" | ")
-					: oldAppointment.internalNotes,
-				linkedQueueEntryId: null,
-				linkedQueueNumber: null,
-				createdAt: nowIso,
-				updatedAt: nowIso,
-				createdByName: MOCK_STAFF_ACTOR_NAME,
-				updatedByName: null,
-			};
-
-			const updatedOld: AppointmentItemDto = {
-				...oldAppointment,
-				bookingStatus: "RESCHEDULED",
-				rescheduledToAppointmentId: newId,
-				rescheduledToAppointmentNumber: newNumber,
-				updatedAt: nowIso,
-				updatedByName: MOCK_STAFF_ACTOR_NAME,
-			};
-
-			let nextReminders = snapshot.reminders;
-			let nextReminderId = snapshot.nextReminderId;
-			if (input.sendReminderUpdate) {
-				const blocked =
-					isDigitalReminderChannel(input.reminderChannel) &&
-					!oldAppointment.ownerAppointmentConsent;
-				const reminderRow: AppointmentReminderItemDto = {
-					reminderId: nextReminderId,
-					appointmentId: newId,
-					ownerId: oldAppointment.ownerId,
-					reminderType: "APPOINTMENT_UPDATE",
-					channel: input.reminderChannel,
-					recipient:
-						input.reminderChannel === "LINE_OA"
-							? (oldAppointment.ownerLineId ?? oldAppointment.ownerPhone)
-							: input.reminderChannel === "EMAIL"
-								? (oldAppointment.ownerEmail ?? oldAppointment.ownerPhone)
-								: oldAppointment.ownerPhone,
-					messageContent: `แจ้งเปลี่ยนนัดหมายจาก ${oldAppointment.appointmentNumber} เป็น ${newNumber} เวลา ${formatMinutesToHhMm(getBangkokMinuteOfDay(input.newScheduledStartAt))} น.`,
-					scheduledAt: nowIso,
-					sentAt: blocked ? null : nowIso,
-					deliveryStatus: blocked ? "BLOCKED_NO_CONSENT" : "SENT",
-					sentByName: blocked ? null : MOCK_STAFF_ACTOR_NAME,
-					lastError: blocked
-						? "เจ้าของไม่ได้ให้ความยินยอม PDPA ประเภท APPOINTMENT"
-						: null,
-					createdAt: nowIso,
-				};
-				nextReminders = [reminderRow, ...snapshot.reminders];
-				nextReminderId += 1;
-			}
-
-			setDomain({
-				...snapshot,
-				appointments: [
-					newAppointment,
-					...snapshot.appointments.map((item) =>
-						item.appointmentId === oldAppointment.appointmentId
-							? updatedOld
-							: item,
-					),
-				],
-				reminders: nextReminders,
-				nextAppointmentId: newId + 1,
-				nextAppointmentSeq: snapshot.nextAppointmentSeq + 1,
-				nextReminderId,
-			});
-
-			showUndoToast(
-				`เลื่อนนัดเป็น ${newNumber} สำเร็จ`,
-				`ใบนัดเดิม ${oldAppointment.appointmentNumber} ถูกปรับเป็น "เลื่อนนัดแล้ว"`,
-				snapshot,
-				"success",
-			);
-
-			return newAppointment;
 		},
-		[
-			approvedLeaves,
-			businessHours,
-			closures,
-			showUndoToast,
-			todayIso,
-			workSchedules,
-		],
+		[rescheduleAppointmentMutation],
 	);
 
 	const updateConfirmationStatus = useCallback(
 		(appointmentId: number, status: ConfirmationStatusDto) => {
-			const snapshot = domainRef.current;
-			const target = snapshot.appointments.find(
-				(item) => item.appointmentId === appointmentId,
-			);
-			if (!target) return;
-
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-			const nextBookingStatus =
-				status === "CONFIRMED" &&
-				target.bookingStatus === "PENDING_CONFIRMATION"
-					? ("CONFIRMED" as const)
-					: target.bookingStatus;
-
-			setDomain({
-				...snapshot,
-				appointments: snapshot.appointments.map((item) =>
-					item.appointmentId === appointmentId
-						? {
-								...item,
-								confirmationStatus: status,
-								bookingStatus: nextBookingStatus,
-								confirmedAt: status === "CONFIRMED" ? nowIso : item.confirmedAt,
-								updatedAt: nowIso,
-								updatedByName: MOCK_STAFF_ACTOR_NAME,
-							}
-						: item,
-				),
+			updateConfirmationMutation.mutate({
+				appointmentId,
+				confirmationStatus: status,
 			});
-
-			showUndoToast(
-				`อัปเดตผลติดต่อ ${target.appointmentNumber}`,
-				`สถานะการยืนยัน: "${getConfirmationStatusMeta(status).label}"`,
-				snapshot,
-				status === "DECLINED" ? "warning" : "success",
-			);
 		},
-		[showUndoToast, todayIso],
+		[updateConfirmationMutation],
 	);
 
 	const confirmBooking = useCallback(
 		(appointmentId: number) => {
-			updateConfirmationStatus(appointmentId, "CONFIRMED");
+			updateConfirmationMutation.mutate({
+				appointmentId,
+				confirmationStatus: "CONFIRMED",
+			});
 		},
-		[updateConfirmationStatus],
+		[updateConfirmationMutation],
 	);
 
 	const checkInAppointment = useCallback(
-		(input: CheckInAppointmentInput) => {
-			const snapshot = domainRef.current;
-			const target = snapshot.appointments.find(
-				(item) => item.appointmentId === input.appointmentId,
-			);
-			if (!target) return;
-
-			if (
-				target.bookingStatus !== "PENDING_CONFIRMATION" &&
-				target.bookingStatus !== "CONFIRMED"
-			) {
-				toast.add({
-					title: "ไม่สามารถเช็คอินนัดหมายนี้ได้",
-					description: `สถานะปัจจุบันคือ "${getBookingStatusMeta(target.bookingStatus).label}"`,
-					type: "warning",
-				});
-				return;
-			}
-
-			const seq = snapshot.nextQueueSequence;
-			const queueNumber = `Q-${String(seq).padStart(3, "0")}`;
-			const queueEntryId = 300 + seq;
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-
-			setDomain({
-				...snapshot,
-				appointments: snapshot.appointments.map((item) =>
-					item.appointmentId === input.appointmentId
-						? {
-								...item,
-								bookingStatus: "CHECKED_IN",
-								linkedQueueEntryId: queueEntryId,
-								linkedQueueNumber: queueNumber,
-								internalNotes: input.notes
-									? [item.internalNotes, `เช็คอิน: ${input.notes}`]
-											.filter(Boolean)
-											.join(" | ")
-									: item.internalNotes,
-								updatedAt: nowIso,
-								updatedByName: MOCK_STAFF_ACTOR_NAME,
-							}
-						: item,
-				),
-				nextQueueSequence: seq + 1,
+		async (input: AppointmentsCheckInRequest) => {
+			const openEncounterImmediately = input.openEncounterImmediately ?? false;
+			await checkInAppointmentMutation.mutateAsync({
+				appointmentId: input.appointmentId,
+				priorityLevel: input.priorityLevel,
+				veterinarianId: input.veterinarianId,
+				notes: input.notes,
+				openEncounterImmediately,
 			});
-
-			showUndoToast(
-				`เช็คอินสำเร็จ · ออกบัตรคิว ${queueNumber}`,
-				`${target.petName} (${target.appointmentNumber}) พร้อมเข้าคิวตรวจแล้ว`,
-				snapshot,
-				"success",
-			);
+			if (openEncounterImmediately) {
+				void navigate({ to: "/encounters" });
+			}
 		},
-		[showUndoToast, todayIso],
+		[checkInAppointmentMutation, navigate],
 	);
 
 	const markNoShow = useCallback(
 		(input: MarkNoShowInput) => {
-			const snapshot = domainRef.current;
-			const target = snapshot.appointments.find(
-				(item) => item.appointmentId === input.appointmentId,
-			);
-			if (!target) return;
-
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-
-			setDomain({
-				...snapshot,
-				appointments: snapshot.appointments.map((item) =>
-					item.appointmentId === input.appointmentId
-						? {
-								...item,
-								bookingStatus: "NO_SHOW",
-								noShowMarkedAt: nowIso,
-								noShowNotes: input.noShowNotes ?? null,
-								updatedAt: nowIso,
-								updatedByName: MOCK_STAFF_ACTOR_NAME,
-							}
-						: item,
-				),
-			});
-
-			showUndoToast(
-				`บันทึกไม่มาตามนัด · ${target.appointmentNumber}`,
-				`${target.petName} ถูกปรับสถานะเป็น "ไม่มาตามนัด"`,
-				snapshot,
-				"warning",
-			);
+			markNoShowMutation.mutate(input);
 		},
-		[showUndoToast, todayIso],
+		[markNoShowMutation],
 	);
 
 	const cancelAppointment = useCallback(
 		(input: CancelAppointmentInput) => {
-			const snapshot = domainRef.current;
-			const target = snapshot.appointments.find(
-				(item) => item.appointmentId === input.appointmentId,
-			);
-			if (!target) return;
-
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-
-			let nextReminders = snapshot.reminders;
-			let nextReminderId = snapshot.nextReminderId;
-			if (input.sendCancellationNotice) {
-				const blocked =
-					isDigitalReminderChannel(input.noticeChannel) &&
-					!target.ownerAppointmentConsent;
-				const noticeRow: AppointmentReminderItemDto = {
-					reminderId: nextReminderId,
-					appointmentId: target.appointmentId,
-					ownerId: target.ownerId,
-					reminderType: "APPOINTMENT_CANCELLATION",
-					channel: input.noticeChannel,
-					recipient:
-						input.noticeChannel === "LINE_OA"
-							? (target.ownerLineId ?? target.ownerPhone)
-							: input.noticeChannel === "EMAIL"
-								? (target.ownerEmail ?? target.ownerPhone)
-								: target.ownerPhone,
-					messageContent: `แจ้งยกเลิกนัดหมาย ${target.appointmentNumber} (${getCancellationTypeLabel(input.cancellationType)}: ${input.cancellationReason})`,
-					scheduledAt: nowIso,
-					sentAt: blocked ? null : nowIso,
-					deliveryStatus: blocked ? "BLOCKED_NO_CONSENT" : "SENT",
-					sentByName: blocked ? null : MOCK_STAFF_ACTOR_NAME,
-					lastError: blocked
-						? "เจ้าของไม่ได้ให้ความยินยอม PDPA ประเภท APPOINTMENT"
-						: null,
-					createdAt: nowIso,
-				};
-				nextReminders = [noticeRow, ...snapshot.reminders];
-				nextReminderId += 1;
-			}
-
-			setDomain({
-				...snapshot,
-				appointments: snapshot.appointments.map((item) =>
-					item.appointmentId === input.appointmentId
-						? {
-								...item,
-								bookingStatus: "CANCELLED",
-								cancellationType: input.cancellationType,
-								cancellationReason: input.cancellationReason,
-								cancelledAt: nowIso,
-								cancelledByName: MOCK_STAFF_ACTOR_NAME,
-								updatedAt: nowIso,
-								updatedByName: MOCK_STAFF_ACTOR_NAME,
-							}
-						: item,
-				),
-				reminders: nextReminders,
-				nextReminderId,
-			});
-
-			showUndoToast(
-				`ยกเลิกนัดหมาย ${target.appointmentNumber}`,
-				`${getCancellationTypeLabel(input.cancellationType)} — ${input.cancellationReason}`,
-				snapshot,
-				"warning",
-			);
+			cancelAppointmentMutation.mutate(input);
 		},
-		[showUndoToast, todayIso],
+		[cancelAppointmentMutation],
 	);
 
 	const createReminder = useCallback(
 		(input: CreateAppointmentReminderInput) => {
-			const snapshot = domainRef.current;
-			const target = snapshot.appointments.find(
-				(item) => item.appointmentId === input.appointmentId,
-			);
-			if (!target) return;
-
-			const blocked =
-				isDigitalReminderChannel(input.channel) &&
-				!target.ownerAppointmentConsent;
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-
-			const reminder: AppointmentReminderItemDto = {
-				reminderId: snapshot.nextReminderId,
-				appointmentId: target.appointmentId,
-				ownerId: target.ownerId,
-				reminderType: input.reminderType,
-				channel: input.channel,
-				recipient:
-					input.channel === "LINE_OA"
-						? (target.ownerLineId ?? target.ownerPhone)
-						: input.channel === "EMAIL"
-							? (target.ownerEmail ?? target.ownerPhone)
-							: target.ownerPhone,
-				messageContent: input.messageContent,
-				scheduledAt: nowIso,
-				sentAt: blocked ? null : nowIso,
-				deliveryStatus: blocked
-					? "BLOCKED_NO_CONSENT"
-					: input.channel === "PHONE"
-						? "DELIVERED"
-						: "SENT",
-				sentByName: blocked ? null : MOCK_STAFF_ACTOR_NAME,
-				lastError: blocked
-					? "เจ้าของไม่ได้ให้ความยินยอม PDPA ประเภท APPOINTMENT"
-					: null,
-				createdAt: nowIso,
-			};
-
-			setDomain({
-				...snapshot,
-				reminders: [reminder, ...snapshot.reminders],
-				nextReminderId: snapshot.nextReminderId + 1,
-			});
-
-			if (blocked) {
-				toast.add({
-					title: "ระงับการส่งข้อความอัตโนมัติ (PDPA)",
-					description:
-						"เจ้าของไม่ยินยอมรับแจ้งเตือนดิจิทัล — บันทึกสถานะ BLOCKED_NO_CONSENT แล้ว กรุณาใช้การโทรแจ้งแทน",
-					type: "warning",
-				});
-				return;
-			}
-
-			toast.add({
-				title:
-					input.channel === "PHONE"
-						? "บันทึกผลการโทรติดตามแล้ว"
-						: "ส่งข้อความแจ้งเตือนนัดหมายแล้ว",
-				description: `${target.ownerName} (${target.appointmentNumber})`,
-				type: "success",
-			});
+			sendReminderMutation.mutate(input);
 		},
-		[todayIso],
+		[sendReminderMutation],
 	);
 
 	const createScheduleException = useCallback(
-		(input: CreateScheduleExceptionInput): boolean => {
-			const snapshot = domainRef.current;
-			const nowIso = buildBangkokIsoDateTime(
-				todayIso,
-				getBangkokMinuteOfDay(new Date().toISOString()),
-			);
-
-			const created: VeterinarianScheduleExceptionDto = {
-				scheduleExceptionId: snapshot.nextExceptionId,
-				veterinarianId: input.veterinarianId,
-				exceptionType: input.exceptionType,
-				exceptionDate: input.exceptionDate,
-				startAt: input.startAt,
-				endAt: input.endAt,
-				reason: input.reason ?? null,
-				status: "ACTIVE",
-				createdAt: nowIso,
-				updatedAt: nowIso,
-				createdByName: MOCK_STAFF_ACTOR_NAME,
-			};
-
-			setDomain({
-				...snapshot,
-				scheduleExceptions: [created, ...snapshot.scheduleExceptions],
-				nextExceptionId: snapshot.nextExceptionId + 1,
-			});
-
-			toast.add({
-				title: `บันทึก${getScheduleExceptionTypeLabel(input.exceptionType)}สำเร็จ`,
-				description: getVetDisplayName(input.veterinarianId),
-				type: "success",
-			});
-			return true;
+		async (input: CreateScheduleExceptionInput): Promise<boolean> => {
+			try {
+				await createScheduleExceptionMutation.mutateAsync(input);
+				return true;
+			} catch {
+				return false;
+			}
 		},
-		[getVetDisplayName, todayIso],
+		[createScheduleExceptionMutation],
 	);
 
 	const cancelScheduleException = useCallback(
 		(scheduleExceptionId: number) => {
-			const snapshot = domainRef.current;
-			const target = snapshot.scheduleExceptions.find(
-				(item) => item.scheduleExceptionId === scheduleExceptionId,
-			);
-			if (!target) return;
+			cancelScheduleExceptionMutation.mutate({ scheduleExceptionId });
+		},
+		[cancelScheduleExceptionMutation],
+	);
 
+	const skipVaccinePlan = useCallback(
+		(vaccinationPlanId: number, reason: string) => {
+			skipVaccinePlanMutation.mutate({ vaccinationPlanId, reason });
+		},
+		[skipVaccinePlanMutation],
+	);
+
+	const recordFollowUpContact = useCallback(
+		(followUpId: number, note: string) => {
+			recordFollowUpContactMutation.mutate({ followUpId, note });
+		},
+		[recordFollowUpContactMutation],
+	);
+
+	const cancelFollowUp = useCallback(
+		(followUpId: number, reason: string) => {
+			cancelFollowUpMutation.mutate({ followUpId, reason });
+		},
+		[cancelFollowUpMutation],
+	);
+
+	const registerOwnerFromDialog = useCallback(
+		async (payload: OwnerWritePayload): Promise<OwnerDetailsResponse> => {
+			const result = await registerDirectoryOwnerMutation.mutateAsync({
+				ownerType: payload.ownerType,
+				prefix: payload.prefix,
+				firstName: payload.firstName,
+				lastName: payload.ownerType === "INDIVIDUAL" ? payload.lastName : null,
+				phoneNumber: payload.phoneNumber,
+				taxId: payload.taxId,
+				dateOfBirth:
+					payload.ownerType === "INDIVIDUAL" ? payload.dateOfBirth : null,
+				gender: payload.ownerType === "INDIVIDUAL" ? payload.gender : null,
+				lineId: payload.lineId,
+				email: payload.email,
+				acquisitionChannel: payload.acquisitionChannel,
+				hasResidentialAddress: Boolean(
+					payload.addresses.residential.addressLine,
+				),
+				hasBillingAddress: payload.addresses.billing !== null,
+				privacyPolicyConsent: payload.consents.privacyPolicy,
+				appointmentConsent: payload.consents.appointment,
+				registrationCompleteness: "COMPLETE",
+			});
+
+			const owner = result.owner;
 			const nowIso = buildBangkokIsoDateTime(
 				todayIso,
 				getBangkokMinuteOfDay(new Date().toISOString()),
 			);
 
-			setDomain({
-				...snapshot,
-				scheduleExceptions: snapshot.scheduleExceptions.map((item) =>
-					item.scheduleExceptionId === scheduleExceptionId
-						? { ...item, status: "CANCELLED", updatedAt: nowIso }
-						: item,
-				),
-			});
-
-			showUndoToast(
-				"ยกเลิกช่วงเวลาพิเศษแล้ว",
-				`${getScheduleExceptionTypeLabel(target.exceptionType)} (${getVetDisplayName(target.veterinarianId)})`,
-				snapshot,
-				"info",
-			);
-		},
-		[getVetDisplayName, showUndoToast, todayIso],
-	);
-
-	const skipVaccinePlan = useCallback(
-		(vaccinationPlanId: number, reason: string) => {
-			const snapshot = domainRef.current;
-			setDomain({
-				...snapshot,
-				vaccinePlans: snapshot.vaccinePlans.map((item) =>
-					item.vaccinationPlanId === vaccinationPlanId
-						? {
-								...item,
-								planStatus: "SKIPPED",
-								skipOrCancelReason: reason.trim(),
-							}
-						: item,
-				),
-			});
-			showUndoToast(
-				"ข้ามรอบแผนวัคซีน/ป้องกันปรสิตแล้ว",
-				reason.trim(),
-				snapshot,
-				"info",
-			);
-		},
-		[showUndoToast],
-	);
-
-	const recordFollowUpContact = useCallback(
-		(followUpId: number, note: string) => {
-			const snapshot = domainRef.current;
-			setDomain({
-				...snapshot,
-				followUps: snapshot.followUps.map((item) =>
-					item.followUpId === followUpId
-						? { ...item, contactLogNotes: note.trim() }
-						: item,
-				),
-			});
-			toast.add({
-				title: "บันทึกผลการโทรติดตามนัดซ้ำแล้ว",
-				description: note.trim(),
-				type: "success",
-			});
-		},
-		[],
-	);
-
-	const cancelFollowUp = useCallback(
-		(followUpId: number, reason: string) => {
-			const snapshot = domainRef.current;
-			setDomain({
-				...snapshot,
-				followUps: snapshot.followUps.map((item) =>
-					item.followUpId === followUpId
-						? {
-								...item,
-								status: "CANCELLED",
-								contactLogNotes: reason.trim(),
-							}
-						: item,
-				),
-			});
-			showUndoToast("ปิดรายการนัดติดตามแล้ว", reason.trim(), snapshot, "info");
-		},
-		[showUndoToast],
-	);
-
-	const registerOwnerFromDialog = useCallback(
-		async (payload: OwnerWritePayload): Promise<OwnerDetailsResponse> => {
-			const snapshot = domainRef.current;
-			const cleanPhone = payload.phoneNumber.replace(/\D/g, "");
-			const duplicatePhone = snapshot.owners.find(
-				(item) => item.phoneNumber.replace(/\D/g, "") === cleanPhone,
-			);
-			if (duplicatePhone) {
-				toast.add({
-					title: "เบอร์โทรศัพท์ซ้ำในระบบ",
-					description: `เบอร์นี้เป็นของ ${duplicatePhone.displayName} (${duplicatePhone.ownerCode})`,
-					type: "warning",
-				});
-				throw new Error("Duplicate phoneNumber in mock store");
-			}
-
-			const newOwnerId = snapshot.nextOwnerId;
-			const monthToken = todayIso.replaceAll("-", "").slice(0, 6);
-			const ownerCode = `OWN-${monthToken}-NW${String(newOwnerId).padStart(4, "0")}`;
-			const nowIso = buildBangkokIsoDateTime(todayIso, 10 * 60);
-
-			const displayName =
-				payload.ownerType === "INDIVIDUAL"
-					? getOwnerDisplayName({
-							ownerType: "INDIVIDUAL",
-							prefix: payload.prefix,
-							firstName: payload.firstName,
-							lastName: payload.lastName,
-						})
-					: payload.firstName.trim();
-
-			const newDirectoryRecord: AppointmentOwnerDirectoryRecord = {
-				ownerId: newOwnerId,
-				ownerCode,
-				displayName,
-				phoneNumber: payload.phoneNumber,
-				lineId: payload.lineId,
-				email: payload.email,
-				appointmentConsent: payload.consents.appointment,
-			};
-
-			setDomain({
-				...snapshot,
-				owners: [newDirectoryRecord, ...snapshot.owners],
-				nextOwnerId: newOwnerId + 1,
-			});
-
 			const baseDetails = {
-				ownerId: newOwnerId,
-				ownerCode,
+				ownerId: owner.ownerId,
+				ownerCode: owner.ownerCode,
 				firstName: payload.firstName,
 				taxId: payload.taxId,
 				phoneNumber: payload.phoneNumber,
@@ -1374,12 +646,12 @@ export function AppointmentsWorkspaceProvider({
 				acquisitionChannel: payload.acquisitionChannel,
 				addresses: {
 					residential: {
-						addressId: newOwnerId * 10 + 1,
+						addressId: owner.ownerId * 10 + 1,
 						...payload.addresses.residential,
 					},
 					billing: payload.addresses.billing
 						? {
-								addressId: newOwnerId * 10 + 2,
+								addressId: owner.ownerId * 10 + 2,
 								...payload.addresses.billing,
 							}
 						: null,
@@ -1388,12 +660,6 @@ export function AppointmentsWorkspaceProvider({
 				createdAt: nowIso,
 				updatedAt: nowIso,
 			};
-
-			toast.add({
-				title: `ลงทะเบียนเจ้าของ ${displayName} สำเร็จ`,
-				description: ownerCode,
-				type: "success",
-			});
 
 			if (payload.ownerType === "INDIVIDUAL") {
 				return {
@@ -1415,68 +681,70 @@ export function AppointmentsWorkspaceProvider({
 				gender: null,
 			};
 		},
-		[todayIso],
+		[registerDirectoryOwnerMutation, todayIso],
 	);
 
 	const registerPetFromDialog = useCallback(
 		(payload: PetCreatedPayload): AppointmentPetDirectoryRecord | null => {
-			const snapshot = domainRef.current;
 			const targetOwnerId =
 				payload.values.ownerId ?? payload.selectedOwnerSummary?.ownerId ?? null;
 			if (targetOwnerId === null) return null;
 
-			const existingOwner = snapshot.owners.find(
-				(item) => item.ownerId === targetOwnerId,
+			const speciesName = payload.resolvedSpecies
+				? formatSpeciesDisplayLabel(payload.resolvedSpecies.speciesCode)
+				: "สัตว์เลี้ยง";
+			const speciesGroup = mapPetGroupToAppointmentSpecies(
+				payload.resolvedSpecies?.speciesCode,
 			);
-			const nextOwners = existingOwner
-				? snapshot.owners
-				: payload.selectedOwnerSummary
-					? [
-							{
-								ownerId: payload.selectedOwnerSummary.ownerId,
-								ownerCode: payload.selectedOwnerSummary.ownerCode,
-								displayName: payload.selectedOwnerSummary.displayName,
-								phoneNumber: payload.selectedOwnerSummary.phoneNumber,
-								lineId: payload.selectedOwnerDetail?.lineId ?? null,
-								email: payload.selectedOwnerDetail?.email ?? null,
-								appointmentConsent: true,
-							},
-							...snapshot.owners,
-						]
-					: snapshot.owners;
+			const breedName = payload.resolvedBreed?.breedCode || "ไม่ระบุสายพันธุ์";
+			const ageLabel = payload.values.dateOfBirth
+				? formatPetAge(
+						payload.values.dateOfBirth,
+						payload.values.birthDateIsEstimated,
+						"ไม่ระบุอายุ",
+					)
+				: "ไม่ระบุอายุ";
 
-			const createdPet: AppointmentPetDirectoryRecord = {
+			void registerDirectoryPetMutation.mutateAsync({
+				ownerId: targetOwnerId,
+				petId: payload.petId,
+				petCode: payload.petCode,
+				petName: payload.values.petName.trim(),
+				speciesGroup,
+				speciesName,
+				breedName,
+				sex: payload.values.sex,
+				reproductiveStatus: payload.values.reproductiveStatus,
+				ageLabel,
+				dateOfBirth: payload.values.dateOfBirth || null,
+				birthDateIsEstimated: payload.values.birthDateIsEstimated,
+				color: payload.values.color || null,
+				initialWeightKg:
+					payload.values.initialWeightKg !== ""
+						? Number(payload.values.initialWeightKg)
+						: null,
+				temperament: payload.values.temperament,
+				microchipNumber: payload.values.microchipNumber || null,
+				initialAllergyNotes: null,
+				initialMedicalNotes: null,
+				status: "ACTIVE",
+				registrationCompleteness: "COMPLETE",
+			});
+
+			return {
 				petId: payload.petId,
 				petCode: payload.petCode,
 				ownerId: targetOwnerId,
 				petName: payload.values.petName.trim(),
-				speciesName: payload.resolvedSpecies
-					? formatSpeciesDisplayLabel(payload.resolvedSpecies.speciesCode)
-					: "สัตว์เลี้ยง",
-				speciesGroup: mapPetGroupToAppointmentSpecies(
-					payload.resolvedSpecies?.speciesCode,
-				),
-				breedName: payload.resolvedBreed?.breedCode || "ไม่ระบุสายพันธุ์",
-				ageLabel: payload.values.dateOfBirth
-					? formatPetAge(
-							payload.values.dateOfBirth,
-							payload.values.birthDateIsEstimated,
-							"ไม่ระบุอายุ",
-						)
-					: "ไม่ระบุอายุ",
+				speciesName,
+				speciesGroup,
+				breedName,
+				ageLabel,
 				status: "ACTIVE",
 				temperament: payload.values.temperament,
 			};
-
-			setDomain({
-				...snapshot,
-				owners: nextOwners,
-				pets: [createdPet, ...snapshot.pets],
-			});
-
-			return createdPet;
 		},
-		[],
+		[registerDirectoryPetMutation],
 	);
 
 	const createServiceCategory = useCallback(
@@ -1493,35 +761,35 @@ export function AppointmentsWorkspaceProvider({
 
 	const resetMockData = useCallback(() => {
 		resetCoreMockMutation.mutate();
-		setDomain(createInitialDomainState(todayIso));
+		resetAppointmentsMockMutation.mutate();
 		setSelectedDate(todayIso);
 		setMobileVetFilter("ALL");
-		toast.add({
-			title: "รีเซ็ตข้อมูลจำลองตารางนัดหมายแล้ว",
-			description: "คืนค่าข้อมูลตัวอย่างประจำวันและทะเบียนบริการเรียบร้อย",
-			type: "info",
-		});
-	}, [resetCoreMockMutation, setSelectedDate, todayIso]);
+	}, [
+		resetAppointmentsMockMutation,
+		resetCoreMockMutation,
+		setSelectedDate,
+		todayIso,
+	]);
 
 	const value = useMemo<AppointmentsWorkspaceContextValue>(
 		() => ({
 			todayIso,
-			vets: MOCK_APPOINTMENT_VETS,
+			vets,
 			serviceCategories,
 			serviceCatalogs,
 			servicePrices,
 			businessHours,
 			closures,
-			workSchedules,
-			approvedLeaves,
-			owners: domain.owners,
+			workSchedules: snapshot.workSchedules,
+			approvedLeaves: snapshot.approvedLeaves,
+			owners,
 			ownerListItemsForPetDialog,
-			pets: domain.pets,
-			appointments: domain.appointments,
-			reminders: domain.reminders,
-			scheduleExceptions: domain.scheduleExceptions,
-			followUps: domain.followUps,
-			vaccinePlans: domain.vaccinePlans,
+			pets,
+			appointments: snapshot.appointments,
+			reminders: snapshot.reminders,
+			scheduleExceptions: snapshot.scheduleExceptions,
+			followUps: snapshot.followUps,
+			vaccinePlans: snapshot.vaccinePlans,
 			activeTab,
 			setActiveTab,
 			calendarMode,
@@ -1542,17 +810,6 @@ export function AppointmentsWorkspaceProvider({
 			setShowInactiveAppointments,
 			isMobileSidebarOpen,
 			setIsMobileSidebarOpen,
-			listSearchQuery,
-			setListSearchQuery,
-			listDatePreset,
-			setListDatePreset,
-			listCustomRange,
-			setListCustomRange,
-			listVetFilter,
-			setListVetFilter,
-			listQuickFilters,
-			setListQuickFilters,
-			clearAllListFilters,
 			getVetDisplayName,
 			getVetShortName,
 			getRemindersForAppointment,
@@ -1580,15 +837,22 @@ export function AppointmentsWorkspaceProvider({
 		}),
 		[
 			todayIso,
+			vets,
 			serviceCategories,
 			serviceCatalogs,
 			servicePrices,
 			businessHours,
 			closures,
-			workSchedules,
-			approvedLeaves,
-			domain,
+			snapshot.workSchedules,
+			snapshot.approvedLeaves,
+			snapshot.appointments,
+			snapshot.reminders,
+			snapshot.scheduleExceptions,
+			snapshot.followUps,
+			snapshot.vaccinePlans,
+			owners,
 			ownerListItemsForPetDialog,
+			pets,
 			activeTab,
 			setActiveTab,
 			calendarMode,
@@ -1605,12 +869,6 @@ export function AppointmentsWorkspaceProvider({
 			showScheduleOverlays,
 			showInactiveAppointments,
 			isMobileSidebarOpen,
-			listSearchQuery,
-			listDatePreset,
-			listCustomRange,
-			listVetFilter,
-			listQuickFilters,
-			clearAllListFilters,
 			getVetDisplayName,
 			getVetShortName,
 			getRemindersForAppointment,

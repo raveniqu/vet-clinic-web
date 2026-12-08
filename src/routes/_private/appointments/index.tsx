@@ -5,7 +5,7 @@ import { AppointmentsScreen } from "#/client/features/appointments/screen";
 export const Route = createFileRoute("/_private/appointments/")({
 	validateSearch: appointmentsRouteSearchSchema,
 	head: () => ({
-		meta: [{ title: "ตารางนัดหมาย | VetCare" }],
+		meta: [{ title: "นัดหมายและคิวตรวจ | VetCare" }],
 	}),
 	component: AppointmentsScreen,
 });

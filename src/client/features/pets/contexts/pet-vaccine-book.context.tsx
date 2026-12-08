@@ -467,7 +467,7 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 			void navigate({
 				to: "/appointments",
 				search: {
-					view: "list",
+					view: "today",
 				},
 			});
 		},

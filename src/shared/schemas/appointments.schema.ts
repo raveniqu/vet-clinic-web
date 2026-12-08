@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "./core.schema";
+import {
+	acquisitionChannelSchema,
+	ownerGenderSchema,
+	ownerPrefixSchema,
+	ownerTypeSchema,
+} from "./owners.schema";
 
 export const APPOINTMENT_NUMBER_MAX_LENGTH = 30;
 export const APPOINTMENT_NUMBER_PATTERN = /^APT-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
@@ -10,6 +16,13 @@ export const appointmentNumberSchema = z
 	.max(APPOINTMENT_NUMBER_MAX_LENGTH)
 	.regex(APPOINTMENT_NUMBER_PATTERN);
 export type AppointmentNumberDto = z.infer<typeof appointmentNumberSchema>;
+
+export const queueNumberSchema = z
+	.string()
+	.trim()
+	.max(20)
+	.regex(/^Q-[0-9]{3,}$/);
+export type QueueNumberDto = z.infer<typeof queueNumberSchema>;
 
 export const appointmentTypeSchema = z.enum([
 	"CONSULTATION",
@@ -138,12 +151,33 @@ export const vaccinePlanStatusSchema = z.enum([
 ]);
 export type VaccinePlanStatusDto = z.infer<typeof vaccinePlanStatusSchema>;
 
+export const queueEntryTypeSchema = z.enum(["APPOINTMENT", "WALK_IN"]);
+export type QueueEntryTypeDto = z.infer<typeof queueEntryTypeSchema>;
+
 export const queuePriorityLevelSchema = z.enum([
 	"NORMAL",
 	"URGENT",
 	"EMERGENCY",
 ]);
 export type QueuePriorityLevelDto = z.infer<typeof queuePriorityLevelSchema>;
+
+export const queueStatusSchema = z.enum([
+	"WAITING",
+	"IN_SERVICE",
+	"ON_HOLD",
+	"COMPLETED",
+	"SKIPPED",
+	"CANCELLED",
+]);
+export type QueueStatusDto = z.infer<typeof queueStatusSchema>;
+
+export const ownerRegistrationCompletenessSchema = z.enum([
+	"COMPLETE",
+	"EMERGENCY_MINIMAL",
+]);
+export type OwnerRegistrationCompletenessDto = z.infer<
+	typeof ownerRegistrationCompletenessSchema
+>;
 
 export const appointmentPetStatusSchema = z.enum([
 	"ACTIVE",
@@ -164,6 +198,114 @@ export const appointmentPetTemperamentSchema = z.enum([
 ]);
 export type AppointmentPetTemperamentDto = z.infer<
 	typeof appointmentPetTemperamentSchema
+>;
+
+export const petSexSchema = z.enum(["MALE", "FEMALE", "UNKNOWN"]);
+export type PetSexDto = z.infer<typeof petSexSchema>;
+
+export const petReproductiveStatusSchema = z.enum([
+	"NEUTERED",
+	"INTACT",
+	"UNKNOWN",
+]);
+export type PetReproductiveStatusDto = z.infer<
+	typeof petReproductiveStatusSchema
+>;
+
+export const allergyAssessmentStatusSchema = z.enum([
+	"HAS_ALLERGIES",
+	"NO_KNOWN_ALLERGIES",
+	"UNASSESSED",
+]);
+export type AllergyAssessmentStatusDto = z.infer<
+	typeof allergyAssessmentStatusSchema
+>;
+
+export const conditionAssessmentStatusSchema = z.enum([
+	"HAS_CONDITIONS",
+	"NO_KNOWN_CONDITIONS",
+	"UNASSESSED",
+]);
+export type ConditionAssessmentStatusDto = z.infer<
+	typeof conditionAssessmentStatusSchema
+>;
+
+export const encounterStatusSchema = z.enum([
+	"IN_PROGRESS",
+	"WAITING_RESULTS",
+	"READY_FOR_DISCHARGE",
+	"CLOSED",
+	"CANCELLED",
+]);
+export type EncounterStatusDto = z.infer<typeof encounterStatusSchema>;
+
+export const appointmentClinicalSafetySchema = z.object({
+	allergyAssessmentStatus: allergyAssessmentStatusSchema,
+	allergies: z.array(z.string().trim().min(1)),
+	conditionAssessmentStatus: conditionAssessmentStatusSchema,
+	chronicConditions: z.array(z.string().trim().min(1)),
+	criticalAlerts: z.array(z.string().trim().min(1)),
+});
+export type AppointmentClinicalSafetyDto = z.infer<
+	typeof appointmentClinicalSafetySchema
+>;
+
+export const appointmentPetDemographicsSchema = z.object({
+	sex: petSexSchema,
+	reproductiveStatus: petReproductiveStatusSchema,
+	ageLabel: z.string().trim().min(1).max(50),
+	dateOfBirth: z.iso.date().nullable().default(null),
+	birthDateIsEstimated: z.boolean().default(false),
+	color: z.string().trim().max(100).nullable().default(null),
+	initialWeightKg: z.number().positive().nullable().default(null),
+	temperament: appointmentPetTemperamentSchema,
+	microchipNumber: z.string().trim().max(30).nullable().default(null),
+});
+export type AppointmentPetDemographicsDto = z.infer<
+	typeof appointmentPetDemographicsSchema
+>;
+
+export const appointmentDirectoryOwnerSchema = z.object({
+	ownerId: z.int().positive(),
+	ownerCode: z.string().trim().min(1).max(30),
+	ownerType: ownerTypeSchema,
+	prefix: ownerPrefixSchema,
+	firstName: z.string().trim().min(1).max(255),
+	lastName: z.string().trim().max(255).nullable(),
+	displayName: z.string().trim().min(1).max(255),
+	phoneNumber: z.string().trim().min(1).max(30),
+	taxId: z.string().trim().max(13).nullable(),
+	dateOfBirth: z.iso.date().nullable(),
+	gender: ownerGenderSchema.nullable(),
+	lineId: z.string().max(100).nullable(),
+	email: z.string().max(255).nullable(),
+	acquisitionChannel: acquisitionChannelSchema,
+	hasResidentialAddress: z.boolean(),
+	hasBillingAddress: z.boolean(),
+	appointmentConsent: z.boolean(),
+	privacyPolicyConsent: z.boolean(),
+	registrationCompleteness: ownerRegistrationCompletenessSchema,
+});
+export type AppointmentDirectoryOwnerDto = z.infer<
+	typeof appointmentDirectoryOwnerSchema
+>;
+
+export const appointmentDirectoryPetSchema = z.object({
+	petId: z.int().positive(),
+	petCode: z.string().trim().min(1).max(30),
+	ownerId: z.int().positive(),
+	petName: z.string().trim().min(1).max(150),
+	speciesName: z.string().trim().min(1).max(100),
+	speciesGroup: coreSpeciesGroupSchema,
+	breedName: z.string().trim().min(1).max(150),
+	ageLabel: z.string().trim().min(1).max(50),
+	status: appointmentPetStatusSchema,
+	demographics: appointmentPetDemographicsSchema,
+	clinicalSafety: appointmentClinicalSafetySchema,
+	registrationCompleteness: ownerRegistrationCompletenessSchema,
+});
+export type AppointmentDirectoryPetDto = z.infer<
+	typeof appointmentDirectoryPetSchema
 >;
 
 export const appointmentServiceSnapshotSchema = z.object({
@@ -295,7 +437,7 @@ export const appointmentItemSchema = z.object({
 	internalNotes: z.string().nullable(),
 	services: z.array(appointmentServiceSnapshotSchema),
 	linkedQueueEntryId: z.int().positive().nullable(),
-	linkedQueueNumber: z.string().nullable(),
+	linkedQueueNumber: queueNumberSchema.nullable(),
 	linkedFollowUpId: z.int().positive().nullable(),
 	linkedVaccinePlanId: z.int().positive().nullable(),
 	createdAt: z.iso.datetime({ offset: true }),
@@ -304,6 +446,57 @@ export const appointmentItemSchema = z.object({
 	updatedByName: z.string().nullable(),
 });
 export type AppointmentItemDto = z.infer<typeof appointmentItemSchema>;
+
+export const queueLinkedEncounterSchema = z.object({
+	encounterNumber: z.string().trim().min(1).max(30),
+	encounterStatus: encounterStatusSchema,
+	startedAt: z.iso.datetime({ offset: true }),
+	closedAt: z.iso.datetime({ offset: true }).nullable(),
+});
+export type QueueLinkedEncounterDto = z.infer<
+	typeof queueLinkedEncounterSchema
+>;
+
+export const queueEntryItemSchema = z.object({
+	queueEntryId: z.int().positive(),
+	queueDate: z.iso.date(),
+	queueNumber: queueNumberSchema,
+	sequenceNumber: z.int().positive(),
+	entryType: queueEntryTypeSchema,
+	appointmentId: z.int().positive().nullable(),
+	appointmentNumber: appointmentNumberSchema.nullable(),
+	appointmentType: appointmentTypeSchema.nullable(),
+	ownerId: z.int().positive(),
+	ownerCode: z.string().trim().min(1).max(30),
+	ownerName: z.string().trim().min(1).max(255),
+	ownerPhone: z.string().trim().min(1).max(30),
+	ownerAppointmentConsent: z.boolean(),
+	petId: z.int().positive(),
+	petCode: z.string().trim().min(1).max(30),
+	petName: z.string().trim().min(1).max(150),
+	speciesName: z.string().trim().min(1).max(100),
+	speciesGroup: coreSpeciesGroupSchema,
+	breedName: z.string().trim().min(1).max(150),
+	petStatus: appointmentPetStatusSchema,
+	petDemographics: appointmentPetDemographicsSchema,
+	clinicalSafety: appointmentClinicalSafetySchema,
+	registrationCompleteness: ownerRegistrationCompletenessSchema,
+	veterinarianId: z.int().positive().nullable(),
+	priorityLevel: queuePriorityLevelSchema,
+	visitReason: z.string().trim().max(1000),
+	queueStatus: queueStatusSchema,
+	arrivedAt: z.iso.datetime({ offset: true }),
+	serviceStartedAt: z.iso.datetime({ offset: true }).nullable(),
+	completedAt: z.iso.datetime({ offset: true }).nullable(),
+	notes: z.string().nullable(),
+	cancellationReason: z.string().nullable(),
+	linkedEncounter: queueLinkedEncounterSchema.nullable(),
+	createdAt: z.iso.datetime({ offset: true }),
+	updatedAt: z.iso.datetime({ offset: true }),
+	createdByName: z.string().trim().min(1),
+	updatedByName: z.string().nullable(),
+});
+export type QueueEntryItemDto = z.infer<typeof queueEntryItemSchema>;
 
 export const recallFollowUpItemSchema = z.object({
 	followUpId: z.int().positive(),
@@ -441,6 +634,17 @@ export type RescheduleAppointmentInput = z.infer<
 	typeof rescheduleAppointmentInputSchema
 >;
 
+export const reassignAppointmentVetInputSchema = z.object({
+	appointmentId: z.int().positive(),
+	newVeterinarianId: z.int().positive("กรุณาเลือกสัตวแพทย์ผู้รับช่วงต่อ"),
+	reason: z.string().trim().max(500).nullable().default(null),
+	sendNoticeIfConsented: z.boolean().default(true),
+	noticeChannel: reminderChannelSchema.default("LINE_OA"),
+});
+export type ReassignAppointmentVetInput = z.infer<
+	typeof reassignAppointmentVetInputSchema
+>;
+
 export const cancelAppointmentInputSchema = z.object({
 	appointmentId: z.int().positive(),
 	cancellationType: cancellationTypeSchema,
@@ -501,11 +705,244 @@ export type CreateScheduleExceptionInput = z.infer<
 	typeof createScheduleExceptionInputSchema
 >;
 
+export const cancelScheduleExceptionInputSchema = z.object({
+	scheduleExceptionId: z.int().positive(),
+});
+export type CancelScheduleExceptionInput = z.infer<
+	typeof cancelScheduleExceptionInputSchema
+>;
+
 export const checkInAppointmentInputSchema = z.object({
 	appointmentId: z.int().positive(),
 	priorityLevel: queuePriorityLevelSchema.default("NORMAL"),
+	veterinarianId: z.int().positive().nullable().optional(),
 	notes: z.string().trim().max(500).nullable().default(null),
+	openEncounterImmediately: z.boolean().default(false),
 });
 export type CheckInAppointmentInput = z.infer<
 	typeof checkInAppointmentInputSchema
+>;
+
+export const inlineNewOwnerInputSchema = z.object({
+	ownerType: ownerTypeSchema,
+	prefix: ownerPrefixSchema,
+	firstName: z.string().trim().min(1, "กรุณากรอกชื่อเจ้าของสัตว์").max(255),
+	lastName: z.string().trim().max(255).nullable().default(null),
+	phoneNumber: z
+		.string()
+		.trim()
+		.regex(/^[0-9]{9,15}$/, "กรุณากรอกเบอร์โทรศัพท์เป็นตัวเลข 9–15 หลัก"),
+	taxId: z
+		.string()
+		.trim()
+		.regex(/^[0-9]{13}$/, "กรุณากรอกเลขประจำตัว 13 หลัก")
+		.nullable()
+		.default(null),
+	dateOfBirth: z.iso.date().nullable().default(null),
+	gender: ownerGenderSchema.nullable().default(null),
+	lineId: z.string().trim().max(100).nullable().default(null),
+	email: z.string().trim().max(255).nullable().default(null),
+	acquisitionChannel: acquisitionChannelSchema.default("WALK_IN"),
+	hasResidentialAddress: z.boolean().default(true),
+	hasBillingAddress: z.boolean().default(false),
+	privacyPolicyConsent: z.literal(true, {
+		error: "ต้องยืนยันการรับทราบนโยบายความเป็นส่วนตัว (PDPA) ก่อนลงทะเบียน",
+	}),
+	appointmentConsent: z.boolean().default(true),
+});
+export type InlineNewOwnerInput = z.infer<typeof inlineNewOwnerInputSchema>;
+
+export const inlineNewPetInputSchema = z.object({
+	petName: z.string().trim().min(1, "กรุณากรอกชื่อสัตว์เลี้ยง").max(150),
+	speciesGroup: coreSpeciesGroupSchema,
+	speciesName: z.string().trim().min(1).max(100),
+	breedName: z.string().trim().min(1).max(150).default("ไม่ระบุสายพันธุ์"),
+	sex: petSexSchema.default("UNKNOWN"),
+	reproductiveStatus: petReproductiveStatusSchema.default("UNKNOWN"),
+	ageLabel: z.string().trim().min(1).max(50).default("ไม่ระบุอายุ"),
+	initialWeightKg: z.number().positive().max(999.999).nullable().default(null),
+	temperament: appointmentPetTemperamentSchema.default("DOCILE"),
+	microchipNumber: z.string().trim().max(30).nullable().default(null),
+	initialAllergyNotes: z.string().trim().max(500).nullable().default(null),
+	initialMedicalNotes: z.string().trim().max(500).nullable().default(null),
+});
+export type InlineNewPetInput = z.infer<typeof inlineNewPetInputSchema>;
+
+export const createWalkInQueueInputSchema = z.discriminatedUnion("mode", [
+	z.object({
+		mode: z.literal("EXISTING_PET"),
+		petId: z.int().positive("กรุณาเลือกสัตว์เลี้ยง"),
+		priorityLevel: queuePriorityLevelSchema.default("NORMAL"),
+		visitReason: z
+			.string()
+			.trim()
+			.min(1, "กรุณาระบุอาการเบื้องต้นหรือบริการที่มารับ")
+			.max(1000),
+		veterinarianId: z.int().positive().nullable().default(null),
+		notes: z.string().trim().max(500).nullable().default(null),
+		openEncounterImmediately: z.boolean().default(false),
+	}),
+	z.object({
+		mode: z.literal("NEW_PET_EXISTING_OWNER"),
+		ownerId: z.int().positive("กรุณาเลือกเจ้าของสัตว์เลี้ยง"),
+		pet: inlineNewPetInputSchema,
+		priorityLevel: queuePriorityLevelSchema.default("NORMAL"),
+		visitReason: z
+			.string()
+			.trim()
+			.min(1, "กรุณาระบุอาการเบื้องต้นหรือบริการที่มารับ")
+			.max(1000),
+		veterinarianId: z.int().positive().nullable().default(null),
+		notes: z.string().trim().max(500).nullable().default(null),
+		openEncounterImmediately: z.boolean().default(false),
+	}),
+	z.object({
+		mode: z.literal("NEW_OWNER_AND_PET"),
+		owner: inlineNewOwnerInputSchema,
+		pet: inlineNewPetInputSchema,
+		priorityLevel: queuePriorityLevelSchema.default("NORMAL"),
+		visitReason: z
+			.string()
+			.trim()
+			.min(1, "กรุณาระบุอาการเบื้องต้นหรือบริการที่มารับ")
+			.max(1000),
+		veterinarianId: z.int().positive().nullable().default(null),
+		notes: z.string().trim().max(500).nullable().default(null),
+		openEncounterImmediately: z.boolean().default(false),
+	}),
+]);
+export type CreateWalkInQueueInput = z.infer<
+	typeof createWalkInQueueInputSchema
+>;
+
+export const createEmergencyQuickIntakeInputSchema = z.object({
+	existingPetId: z.int().positive().nullable().default(null),
+	ownerName: z.string().trim().min(1, "กรุณากรอกชื่อเจ้าของหรือผู้นำส่งสัตว์").max(200),
+	phoneNumber: z
+		.string()
+		.trim()
+		.regex(/^[0-9]{9,15}$/, "กรุณากรอกเบอร์โทรศัพท์เป็นตัวเลข 9–15 หลัก"),
+	petName: z.string().trim().min(1, "กรุณากรอกชื่อสัตว์เลี้ยง").max(150),
+	speciesGroup: coreSpeciesGroupSchema,
+	visitReason: z.string().trim().min(1, "กรุณาระบุอาการฉุกเฉินเบื้องต้น").max(1000),
+	verbalPrivacyAccepted: z.literal(true, {
+		error: "กรุณายืนยันการรับทราบสิทธิ์ PDPA ทางวาจาสำหรับกรณีฉุกเฉิน",
+	}),
+	veterinarianId: z.int().positive().nullable().default(null),
+	notes: z.string().trim().max(500).nullable().default(null),
+	openEncounterImmediately: z.boolean().default(false),
+});
+export type CreateEmergencyQuickIntakeInput = z.infer<
+	typeof createEmergencyQuickIntakeInputSchema
+>;
+
+export const transitionQueueStatusInputSchema = z.object({
+	queueEntryId: z.int().positive(),
+	targetStatus: queueStatusSchema,
+	veterinarianId: z.int().positive().nullable().optional(),
+	cancellationReason: z.string().trim().max(500).nullable().optional(),
+});
+export type TransitionQueueStatusInput = z.infer<
+	typeof transitionQueueStatusInputSchema
+>;
+
+export const updateQueueEntryInputSchema = z.object({
+	queueEntryId: z.int().positive(),
+	priorityLevel: queuePriorityLevelSchema,
+	veterinarianId: z.int().positive().nullable(),
+	visitReason: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุอาการเบื้องต้นหรือเหตุผลที่มาคลินิก")
+		.max(1000),
+	notes: z.string().trim().max(500).nullable(),
+});
+export type UpdateQueueEntryInput = z.infer<typeof updateQueueEntryInputSchema>;
+
+export const completeEmergencyProfileInputSchema = z.object({
+	ownerId: z.int().positive(),
+	petId: z.int().positive(),
+	lastName: z.string().trim().max(255).nullable().default(null),
+	taxId: z
+		.string()
+		.trim()
+		.regex(/^[0-9]{13}$/, "กรุณากรอกเลขประจำตัวประชาชน 13 หลัก"),
+	dateOfBirth: z.iso.date().nullable().default(null),
+	gender: ownerGenderSchema.nullable().default(null),
+	addressLine: z.string().trim().min(1, "กรุณากรอกที่อยู่").max(255),
+	subdistrict: z.string().trim().min(1, "กรุณากรอกแขวง/ตำบล").max(100),
+	district: z.string().trim().min(1, "กรุณากรอกเขต/อำเภอ").max(100),
+	province: z.string().trim().min(1, "กรุณากรอกจังหวัด").max(100),
+	postalCode: z
+		.string()
+		.trim()
+		.regex(/^[0-9]{5}$/, "กรุณากรอกรหัสไปรษณีย์ 5 หลัก"),
+	appointmentConsent: z.boolean().default(true),
+});
+export type CompleteEmergencyProfileInput = z.infer<
+	typeof completeEmergencyProfileInputSchema
+>;
+
+export const skipVaccinePlanInputSchema = z.object({
+	vaccinationPlanId: z.int().positive(),
+	reason: z.string().trim().min(1, "กรุณาระบุเหตุผลในการข้ามรอบ").max(500),
+});
+export type SkipVaccinePlanInput = z.infer<typeof skipVaccinePlanInputSchema>;
+
+export const recordFollowUpContactInputSchema = z.object({
+	followUpId: z.int().positive(),
+	note: z.string().trim().min(1, "กรุณาระบุบันทึกผลการติดต่อ").max(500),
+});
+export type RecordFollowUpContactInput = z.infer<
+	typeof recordFollowUpContactInputSchema
+>;
+
+export const cancelFollowUpInputSchema = z.object({
+	followUpId: z.int().positive(),
+	reason: z.string().trim().min(1, "กรุณาระบุเหตุผลในการปิดรายการ").max(500),
+});
+export type CancelFollowUpInput = z.infer<typeof cancelFollowUpInputSchema>;
+
+export const registerDirectoryOwnerInputSchema = inlineNewOwnerInputSchema
+	.omit({ privacyPolicyConsent: true })
+	.extend({
+		privacyPolicyConsent: z.boolean().default(true),
+		registrationCompleteness:
+			ownerRegistrationCompletenessSchema.default("COMPLETE"),
+	});
+export type RegisterDirectoryOwnerInput = z.infer<
+	typeof registerDirectoryOwnerInputSchema
+>;
+
+export const registerDirectoryPetInputSchema = inlineNewPetInputSchema.extend({
+	ownerId: z.int().positive(),
+	petId: z.int().positive().optional(),
+	petCode: z.string().trim().min(1).max(30).optional(),
+	dateOfBirth: z.iso.date().nullable().default(null),
+	birthDateIsEstimated: z.boolean().default(false),
+	color: z.string().trim().max(100).nullable().default(null),
+	status: appointmentPetStatusSchema.default("ACTIVE"),
+	registrationCompleteness:
+		ownerRegistrationCompletenessSchema.default("COMPLETE"),
+});
+export type RegisterDirectoryPetInput = z.infer<
+	typeof registerDirectoryPetInputSchema
+>;
+
+export const appointmentsWorkspaceSnapshotSchema = z.object({
+	referenceTodayIso: z.iso.date(),
+	vets: z.array(appointmentVetSummarySchema),
+	workSchedules: z.array(vetWorkScheduleSchema),
+	approvedLeaves: z.array(vetApprovedLeaveSchema),
+	scheduleExceptions: z.array(veterinarianScheduleExceptionSchema),
+	owners: z.array(appointmentDirectoryOwnerSchema),
+	pets: z.array(appointmentDirectoryPetSchema),
+	appointments: z.array(appointmentItemSchema),
+	reminders: z.array(appointmentReminderItemSchema),
+	queueEntries: z.array(queueEntryItemSchema),
+	followUps: z.array(recallFollowUpItemSchema),
+	vaccinePlans: z.array(recallVaccinePlanItemSchema),
+});
+export type AppointmentsWorkspaceSnapshotDto = z.infer<
+	typeof appointmentsWorkspaceSnapshotSchema
 >;

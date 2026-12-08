@@ -1,9 +1,4 @@
-import {
-	CalendarCheck,
-	ClipboardList,
-	PawPrint,
-	UsersRound,
-} from "lucide-react";
+import { CalendarCheck, PawPrint, UsersRound } from "lucide-react";
 import type { AppSidebarMenuItem } from "#/client/core/models/app-sidebar.model";
 import {
 	SidebarGroup,
@@ -14,15 +9,8 @@ import { AppSidebarMenus } from "../app-sidebar-menus";
 
 const RECEPTION_MENUS: AppSidebarMenuItem[] = [
 	{
-		id: "queue",
-		title: "คิวตรวจวันนี้",
-		href: "/queue",
-		icon: ClipboardList,
-		badge: { tone: "warning" },
-	},
-	{
 		id: "appointments",
-		title: "ตารางนัดหมาย",
+		title: "นัดหมายและคิวตรวจ",
 		href: "/appointments",
 		icon: CalendarCheck,
 	},
