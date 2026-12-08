@@ -172,6 +172,8 @@ export function getFastPathServices(params: {
 	petSpeciesGroup: CoreSpeciesGroupDto | null | undefined;
 	serviceCatalogs: readonly ServiceCatalogItemDto[];
 	categories: readonly ServiceCategoryDto[];
+	excludeServiceIds?: ReadonlySet<number>;
+	selectedCategoryId?: number | "ALL";
 	limit?: number;
 }): readonly FastPathServiceOption[] {
 	const {
@@ -179,6 +181,8 @@ export function getFastPathServices(params: {
 		petSpeciesGroup,
 		serviceCatalogs,
 		categories,
+		excludeServiceIds,
+		selectedCategoryId = "ALL",
 		limit = 5,
 	} = params;
 	const categoriesById = buildCategoriesByIdMap(categories);
@@ -194,6 +198,7 @@ export function getFastPathServices(params: {
 	const companionCandidates: FastPathServiceOption[] = [];
 
 	for (const srv of activeCatalogs) {
+		if (excludeServiceIds?.has(srv.serviceCatalogId)) continue;
 		if (!isServiceApplicableToSpecies(srv, petSpeciesGroup)) continue;
 
 		const category = categoriesById.get(srv.serviceCategoryId);
@@ -205,11 +210,16 @@ export function getFastPathServices(params: {
 		const categoryName = category?.categoryName ?? "บริการอื่น ๆ";
 
 		if (srvAppointmentType === appointmentType) {
-			primaryCandidates.push({
-				service: srv,
-				categoryName,
-				matchRole: "PRIMARY",
-			});
+			if (
+				selectedCategoryId === "ALL" ||
+				srv.serviceCategoryId === selectedCategoryId
+			) {
+				primaryCandidates.push({
+					service: srv,
+					categoryName,
+					matchRole: "PRIMARY",
+				});
+			}
 		} else if (companionCodes.has(rootCode)) {
 			companionCandidates.push({
 				service: srv,

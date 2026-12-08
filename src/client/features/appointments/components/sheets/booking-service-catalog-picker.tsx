@@ -1,7 +1,6 @@
 import {
 	AlertTriangle,
 	ArrowLeft,
-	Check,
 	ChevronsUpDown,
 	Plus,
 	Search,
@@ -60,6 +59,8 @@ export function BookingServiceCatalogPicker() {
 		handleSearchKeyDown,
 		activeCategories,
 		groupedCatalogs,
+		hasOnlySelectedMatches,
+		selectedCount,
 		isQuickAddServiceVisible,
 		triggerLabel,
 		toggleService,
@@ -135,10 +136,21 @@ export function BookingServiceCatalogPicker() {
 							) : null}
 						</AppInputGroup>
 
+						{selectedCount > 0 ? (
+							<div className="flex items-center justify-between gap-2 px-2 text-xs text-muted-foreground">
+								<span>คลิกเพื่อเพิ่มลงรายการที่เลือก</span>
+								<Badge variant="secondary" className="tabular-nums">
+									เลือกแล้ว {selectedCount} รายการ
+								</Badge>
+							</div>
+						) : null}
+
 						<div className="flex max-h-72 flex-col gap-2 overflow-y-auto py-2">
 							{groupedCatalogs.length === 0 ? (
-								<p className="px-4 py-4 text-center text-sm text-muted-foreground">
-									ไม่พบรายการบริการในหมวดที่เลือก
+								<p className="px-4 py-4 text-center text-sm leading-relaxed text-muted-foreground">
+									{hasOnlySelectedMatches
+										? "รายการบริการที่ตรงกับเงื่อนไขถูกเลือกไว้ด้านล่างแล้ว"
+										: "ไม่พบรายการบริการในหมวดที่เลือก"}
 								</p>
 							) : (
 								groupedCatalogs.map((group) => (
@@ -153,21 +165,17 @@ export function BookingServiceCatalogPicker() {
 											<Button
 												key={row.service.serviceCatalogId}
 												type="button"
-												variant={row.isSelected ? "secondary" : "ghost"}
+												variant="ghost"
 												onClick={() =>
 													toggleService(row.service.serviceCatalogId)
 												}
 												className="h-auto min-h-10 w-full justify-between gap-2 px-4 py-2 text-sm font-normal"
 											>
 												<span className="flex min-w-0 items-center gap-2">
-													<span className="flex size-4 shrink-0 items-center justify-center">
-														{row.isSelected ? (
-															<Check
-																className="size-4 text-primary"
-																aria-hidden="true"
-															/>
-														) : null}
-													</span>
+													<Plus
+														className="shrink-0 text-primary"
+														aria-hidden="true"
+													/>
 													<span className="truncate font-medium">
 														{row.service.serviceName}
 													</span>
@@ -182,7 +190,10 @@ export function BookingServiceCatalogPicker() {
 														</Badge>
 													) : null}
 												</span>
-												<Badge variant="outline" className="shrink-0 text-xs">
+												<Badge
+													variant="outline"
+													className="shrink-0 text-xs tabular-nums"
+												>
 													{row.totalDurationMinutes} น.
 												</Badge>
 											</Button>
