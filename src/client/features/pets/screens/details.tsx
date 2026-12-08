@@ -89,7 +89,7 @@ export function PetDetailsScreen() {
 									</Tabs>
 								</AppDashboardContent>
 								{isMobile ? (
-									<AppDashboardFooter className="mt-auto">
+									<AppDashboardFooter className="fixed bottom-4 mt-auto w-fit bg-background!">
 										<AppButtonLink
 											to="/pets"
 											size="xs"
