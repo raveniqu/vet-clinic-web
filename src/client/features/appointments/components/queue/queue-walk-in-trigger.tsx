@@ -14,7 +14,7 @@ export function QueueWalkInTrigger() {
 			size={isMobile ? "icon-sm" : "default"}
 		>
 			<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
-			<span className="sr-only md:not-sr-only">รับคิว Walk-in</span>
+			<span className="sr-only md:not-sr-only">เปิดเคสใหม่</span>
 		</Button>
 	);
 }

@@ -7,6 +7,7 @@ import { NoShowDialog } from "#/client/features/appointments/components/dialogs/
 import { RescheduleConfirmDialog } from "#/client/features/appointments/components/dialogs/reschedule-confirm-dialog";
 import { AppointmentBookingSheet } from "#/client/features/appointments/components/sheets/appointment-booking-sheet";
 import { AppointmentDetailSheet } from "#/client/features/appointments/components/sheets/appointment-detail-sheet";
+import { ImpactedAppointmentsSheet } from "#/client/features/appointments/components/sheets/impacted-appointments-sheet";
 import { QueueDetailSheet } from "#/client/features/appointments/components/sheets/queue-detail-sheet";
 import { RecallSheet } from "#/client/features/appointments/components/sheets/recall-sheet";
 import { ScheduleExceptionsSheet } from "#/client/features/appointments/components/sheets/schedule-exceptions-sheet";
@@ -31,6 +32,7 @@ import {
 import { AppointmentsHeaderActions } from "./appointments-header-actions";
 import { AppointmentsMobileTopBar } from "./appointments-mobile-top-bar";
 import { AppointmentsViewTabs } from "./appointments-view-tabs";
+import { ImpactedAppointmentsBanner } from "./impacted-appointments-banner";
 
 export function AppointmentsWorkspace() {
 	const {
@@ -83,6 +85,7 @@ export function AppointmentsWorkspace() {
 				<AppointmentsMobileTopBar />
 
 				<AppDashboardContent>
+					<ImpactedAppointmentsBanner />
 					<AppointmentsViewTabs />
 				</AppDashboardContent>
 			</AppDashboardRoot>
@@ -99,6 +102,7 @@ export function AppointmentsWorkspace() {
 
 			<AppointmentBookingSheet />
 			<AppointmentDetailSheet />
+			<ImpactedAppointmentsSheet />
 			<ScheduleExceptionsSheet />
 			<RecallSheet />
 			<AppointmentClientCreationModals />

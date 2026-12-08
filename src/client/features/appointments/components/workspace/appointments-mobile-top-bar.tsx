@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { QueueAppointmentsTrigger } from "#/client/features/appointments/components/queue/queue-appointments-trigger";
 import { QueueWalkInTrigger } from "#/client/features/appointments/components/queue/queue-walk-in-trigger";
+import { AppointmentsQuickSearch } from "#/client/features/appointments/components/workspace/appointments-quick-search";
 import { useAppointmentsMobileTopBar } from "#/client/features/appointments/hooks/use-appointments-mobile-top-bar";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
@@ -73,6 +74,7 @@ export function AppointmentsMobileTopBar() {
 			)}
 
 			<div className="flex shrink-0 items-center gap-2">
+				<AppointmentsQuickSearch />
 				{activeTab === "today" ? (
 					<>
 						<Button

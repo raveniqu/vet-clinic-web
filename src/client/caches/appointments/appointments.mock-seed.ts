@@ -826,7 +826,7 @@ export function buildSeedAppointments(
 			cancelledByName: null,
 			noShowMarkedAt: null,
 			noShowNotes: null,
-			internalNotes: "เตรียมตะกร้อครอบปากก่อนรับเข้าตรวจ; ลูกค้าไม่ยินยอมรับข้อความ PDPA",
+			internalNotes: "เตรียมตะกร้อครอบปากก่อนรับเข้าตรวจ; ลูกค้าไม่ยินยอมรับข้อความ",
 			services: [
 				{
 					appointmentServiceId: 3,
@@ -1170,7 +1170,7 @@ export function buildSeedAppointments(
 			scheduledStartAt: buildBangkokIso(tomorrowIso, 15 * 60 + 30),
 			scheduledEndAt: buildBangkokIso(tomorrowIso, 17 * 60),
 			veterinarianId: 2,
-			appointmentReason: "ขูดหินปูนและตรวจช่องปาก (ไม่ยินยอมรับข้อความ PDPA)",
+			appointmentReason: "ขูดหินปูนและตรวจช่องปาก (ไม่ยินยอมรับข้อความ)",
 			bookingChannel: "COUNTER",
 			bookingStatus: "PENDING_CONFIRMATION",
 			confirmationStatus: "PENDING",

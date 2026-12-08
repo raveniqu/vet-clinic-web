@@ -15,6 +15,7 @@ import { useCheckInAppointmentMutation } from "#/client/caches/appointments/muta
 import { useCreateAppointmentMutation } from "#/client/caches/appointments/mutates/create-appointment.mutate";
 import { useCreateScheduleExceptionMutation } from "#/client/caches/appointments/mutates/create-schedule-exception.mutate";
 import { useMarkNoShowMutation } from "#/client/caches/appointments/mutates/mark-no-show.mutate";
+import { useReassignAppointmentVetMutation } from "#/client/caches/appointments/mutates/reassign-appointment-vet.mutate";
 import { useRecordFollowUpContactMutation } from "#/client/caches/appointments/mutates/record-follow-up-contact.mutate";
 import { useRegisterDirectoryOwnerMutation } from "#/client/caches/appointments/mutates/register-directory-owner.mutate";
 import { useRegisterDirectoryPetMutation } from "#/client/caches/appointments/mutates/register-directory-pet.mutate";
@@ -62,6 +63,7 @@ import type {
 	CreateAppointmentReminderInput,
 	CreateScheduleExceptionInput,
 	MarkNoShowInput,
+	ReassignAppointmentVetInput,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
 	RescheduleAppointmentInput,
@@ -193,6 +195,9 @@ export interface AppointmentsWorkspaceContextValue {
 	rescheduleAppointment: (
 		input: RescheduleAppointmentInput,
 	) => Promise<AppointmentItemDto | null>;
+	reassignAppointmentVet: (
+		input: ReassignAppointmentVetInput,
+	) => Promise<AppointmentItemDto | null>;
 	updateConfirmationStatus: (
 		appointmentId: number,
 		status: ConfirmationStatusDto,
@@ -252,6 +257,7 @@ export function AppointmentsWorkspaceProvider({
 	const rescheduleAppointmentMutation = useRescheduleAppointmentMutation();
 	const cancelAppointmentMutation = useCancelAppointmentMutation();
 	const markNoShowMutation = useMarkNoShowMutation();
+	const reassignAppointmentVetMutation = useReassignAppointmentVetMutation();
 	const updateConfirmationMutation = useUpdateConfirmationMutation();
 	const checkInAppointmentMutation = useCheckInAppointmentMutation();
 	const sendReminderMutation = useSendAppointmentReminderMutation();
@@ -505,6 +511,20 @@ export function AppointmentsWorkspaceProvider({
 			}
 		},
 		[rescheduleAppointmentMutation],
+	);
+
+	const reassignAppointmentVet = useCallback(
+		async (
+			input: ReassignAppointmentVetInput,
+		): Promise<AppointmentItemDto | null> => {
+			try {
+				const result = await reassignAppointmentVetMutation.mutateAsync(input);
+				return result.appointment;
+			} catch {
+				return null;
+			}
+		},
+		[reassignAppointmentVetMutation],
 	);
 
 	const updateConfirmationStatus = useCallback(
@@ -816,6 +836,7 @@ export function AppointmentsWorkspaceProvider({
 			createAppointment,
 			updateAppointment,
 			rescheduleAppointment,
+			reassignAppointmentVet,
 			updateConfirmationStatus,
 			confirmBooking,
 			checkInAppointment,
@@ -875,6 +896,7 @@ export function AppointmentsWorkspaceProvider({
 			createAppointment,
 			updateAppointment,
 			rescheduleAppointment,
+			reassignAppointmentVet,
 			updateConfirmationStatus,
 			confirmBooking,
 			checkInAppointment,

@@ -3,6 +3,7 @@ import { beforeEach, describe, it } from "node:test";
 import {
 	cancelAppointmentInStore,
 	checkInAppointmentInStore,
+	completeEmergencyProfileInStore,
 	createEmergencyQuickIntakeInStore,
 	resetAppointmentsMockStore,
 	sendAppointmentReminderInStore,
@@ -69,6 +70,30 @@ describe("Unified Domain 02 mock store (Appointments + Queue SSOT)", () => {
 		assert.equal(res.queueEntry.priorityLevel, "EMERGENCY");
 		assert.equal(res.queueEntry.registrationCompleteness, "EMERGENCY_MINIMAL");
 		assert.equal(res.queueEntry.queueStatus, "WAITING");
+
+		const completed = await completeEmergencyProfileInStore({
+			ownerId: res.queueEntry.ownerId,
+			petId: res.queueEntry.petId,
+			lastName: "สมบูรณ์แล้ว",
+			taxId: "1100500999888",
+			dateOfBirth: "1990-05-10",
+			gender: "MALE",
+			addressLine: "88/12 ซ.สุขุมวิท 55",
+			subdistrict: "คลองตันเหนือ",
+			district: "วัฒนา",
+			province: "กรุงเทพมหานคร",
+			postalCode: "10110",
+			appointmentConsent: true,
+		});
+		const syncedOwner = completed.owners.find(
+			(o) => o.ownerId === res.queueEntry.ownerId,
+		);
+		const syncedQueue = completed.queueEntries.find(
+			(q) => q.queueEntryId === res.queueEntry.queueEntryId,
+		);
+		assert.equal(syncedOwner?.registrationCompleteness, "COMPLETE");
+		assert.equal(syncedQueue?.registrationCompleteness, "COMPLETE");
+		assert.equal(syncedQueue?.ownerAppointmentConsent, true);
 	});
 
 	it("enforces PDPA APPOINTMENT consent guard and returns recall on cancel", async () => {

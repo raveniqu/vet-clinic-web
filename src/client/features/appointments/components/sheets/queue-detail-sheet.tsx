@@ -4,6 +4,7 @@ import { AppSheetContent } from "#/client/shared/components/app-sheet";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { QueueDetailAppointmentSection } from "./queue-detail-appointment-section";
 import { QueueDetailAuditSection } from "./queue-detail-audit-section";
+import { QueueDetailCompleteProfileForm } from "./queue-detail-complete-profile-form";
 import { QueueDetailEditForm } from "./queue-detail-edit-form";
 import { QueueDetailFooter } from "./queue-detail-footer";
 import { QueueDetailHeader } from "./queue-detail-header";
@@ -38,6 +39,7 @@ export function QueueDetailSheet() {
 								) : (
 									<div className="flex flex-col gap-6">
 										<QueueDetailSafetyAlert />
+										<QueueDetailCompleteProfileForm />
 										<QueueDetailIntakeCard />
 										<QueueDetailAppointmentSection />
 										<QueueDetailTimelineSection />

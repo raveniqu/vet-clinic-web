@@ -35,6 +35,10 @@ export function AppointmentDetailTabProvider({
 
 	const activeAppointmentId =
 		activeOverlay?.kind === "DETAIL" ? activeOverlay.appointmentId : null;
+	const activeInitialTab =
+		activeOverlay?.kind === "DETAIL"
+			? (activeOverlay.initialTab ?? "overview")
+			: "overview";
 
 	const currentAppointment = useMemo(() => {
 		if (activeAppointmentId === null) return null;
@@ -53,9 +57,9 @@ export function AppointmentDetailTabProvider({
 	useEffect(() => {
 		if (prevAppointmentIdRef.current !== activeAppointmentId) {
 			prevAppointmentIdRef.current = activeAppointmentId;
-			setActiveTab("overview");
+			setActiveTab(activeInitialTab);
 		}
-	}, [activeAppointmentId]);
+	}, [activeAppointmentId, activeInitialTab]);
 
 	useEffect(() => {
 		if (activeTab === "reschedule" && !canReschedule) {

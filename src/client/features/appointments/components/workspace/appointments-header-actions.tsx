@@ -1,6 +1,7 @@
 import { BellRing, CalendarPlus, ClockAlert, RotateCcw } from "lucide-react";
 import { QueueAppointmentsTrigger } from "#/client/features/appointments/components/queue/queue-appointments-trigger";
 import { QueueWalkInTrigger } from "#/client/features/appointments/components/queue/queue-walk-in-trigger";
+import { AppointmentsQuickSearch } from "#/client/features/appointments/components/workspace/appointments-quick-search";
 import { useAppointmentsHeader } from "#/client/features/appointments/hooks/use-appointments-header";
 import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
@@ -27,6 +28,8 @@ export function AppointmentsHeaderActions() {
 				<RotateCcw data-icon="inline-start" aria-hidden="true" />
 				<span>รีเซ็ตข้อมูลทดลอง</span>
 			</Button>
+
+			<AppointmentsQuickSearch />
 
 			{activeTab === "today" ? (
 				<>
