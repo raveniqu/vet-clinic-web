@@ -10,6 +10,7 @@ import {
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { PetSearchInput } from "./pet-search-input";
 import { PetsColumnPicker } from "./pets-column-picker";
+import { PetsOwnerFilterChip } from "./pets-owner-filter-chip";
 
 export function PetsToolbar() {
 	const isMobile = useIsMobile();
@@ -30,8 +31,9 @@ export function PetsToolbar() {
 					</AppCardAction>
 				)}
 			</AppCardHeader>
-			<AppCardContent className="flex-col gap-2 sm:flex-row sm:items-center">
+			<AppCardContent className="flex-col gap-3">
 				<PetSearchInput />
+				<PetsOwnerFilterChip />
 			</AppCardContent>
 		</AppCard>
 	);

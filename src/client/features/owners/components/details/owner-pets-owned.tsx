@@ -31,7 +31,10 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -63,6 +66,7 @@ const BADGE_COMPONENT_MAP = {
 
 export function OwnerPetsOwned() {
 	const {
+		owner,
 		ownedPets,
 		ownedPetsTotal,
 		isLoadingOwnedPets,
@@ -78,11 +82,25 @@ export function OwnerPetsOwned() {
 					<PawPrint className="size-4 text-primary" aria-hidden="true" />
 					<span>สัตว์เลี้ยงในความดูแล</span>
 				</AppCardTitle>
-				<AppCardAction>
+				<AppCardAction className="flex flex-wrap items-center justify-end gap-2">
 					{!isLoadingOwnedPets && !isOwnedPetsError ? (
-						<InfoBadge className="tabular-nums">
-							{ownedPetsTotal.toLocaleString("th-TH")} ตัว
-						</InfoBadge>
+						<>
+							<InfoBadge className="tabular-nums">
+								{ownedPetsTotal.toLocaleString("th-TH")} ตัว
+							</InfoBadge>
+							{ownedPetsTotal > 0 ? (
+								<AppButtonLink
+									to="/pets"
+									search={{ ownerId: owner.ownerId }}
+									size="xs"
+									variant="ghost"
+									className={BUTTON_TRANSLUCENT_CLASSNAME}
+								>
+									<span>ดูในทะเบียน</span>
+									<ChevronRight data-icon="inline-end" aria-hidden="true" />
+								</AppButtonLink>
+							) : null}
+						</>
 					) : null}
 				</AppCardAction>
 			</AppCardHeader>

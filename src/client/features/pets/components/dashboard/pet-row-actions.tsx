@@ -13,7 +13,8 @@ import {
 } from "#/client/shared/shadcn/components/ui/dropdown-menu";
 
 export function PetRowActions() {
-	const { pet, petIdParam, handleEdit, handleDelete } = usePetRowActions();
+	const { pet, petIdParam, canEdit, handleEdit, handleDelete } =
+		usePetRowActions();
 
 	return (
 		<DropdownMenu>
@@ -42,10 +43,12 @@ export function PetRowActions() {
 						<Eye aria-hidden="true" />
 						<span>ดูประวัติสัตว์เลี้ยง</span>
 					</DropdownMenuItem>
-					<DropdownMenuItem className="gap-2" onClick={handleEdit}>
-						<PencilLine aria-hidden="true" />
-						<span>แก้ไขข้อมูล</span>
-					</DropdownMenuItem>
+					{canEdit ? (
+						<DropdownMenuItem className="gap-2" onClick={handleEdit}>
+							<PencilLine aria-hidden="true" />
+							<span>แก้ไขข้อมูล</span>
+						</DropdownMenuItem>
+					) : null}
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>

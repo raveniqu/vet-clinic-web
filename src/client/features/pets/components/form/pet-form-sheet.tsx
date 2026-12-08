@@ -1,6 +1,7 @@
 import { AlertTriangle, PawPrint, RotateCcw, SquarePen } from "lucide-react";
 import { usePetFormShell } from "#/client/features/pets/hooks/use-pet-form-shell";
 import { GhostBadge } from "#/client/shared/components/app-badge";
+import { AppButtonLink } from "#/client/shared/components/app-link";
 import {
 	AppSheetContent,
 	AppSheetDescription,
@@ -27,7 +28,9 @@ export function PetFormSheet() {
 		isOpen,
 		setIsOpen,
 		isEdit,
+		editingPetId,
 		petCode,
+		isLockedDeceasedEdit,
 		isLoadingPet,
 		isLoadPetError,
 		conflictBanner,
@@ -61,9 +64,11 @@ export function PetFormSheet() {
 						</AppSheetDescription>
 					</AppSheetHeader>
 
-					<div className="flex flex-col p-4">
-						<PetStepIndicator />
-					</div>
+					{!isLoadingPet && !isLoadPetError && !isLockedDeceasedEdit ? (
+						<div className="flex flex-col p-4">
+							<PetStepIndicator />
+						</div>
+					) : null}
 
 					<div className="flex-1 overflow-y-auto px-4 py-4">
 						{isLoadingPet ? (
@@ -90,6 +95,29 @@ export function PetFormSheet() {
 									</Button>
 								</AlertDescription>
 							</Alert>
+						) : isLockedDeceasedEdit ? (
+							<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
+								<AlertTriangle className="size-4" aria-hidden="true" />
+								<AlertTitle>ไม่สามารถแก้ไขข้อมูลสัตว์เลี้ยงสถานะเสียชีวิตได้</AlertTitle>
+								<AlertDescription className="flex flex-col gap-4 leading-relaxed">
+									<span>
+										ระบบล็อกการแก้ไขข้อมูลประจำตัวเมื่อสัตว์เลี้ยงมีสถานะเสียชีวิต
+										หากต้องการแก้ไขกรุณาไปที่หน้าโปรไฟล์เพื่อเปลี่ยนสถานะก่อน
+									</span>
+									{editingPetId !== null ? (
+										<AppButtonLink
+											to="/pets/$petId"
+											params={{ petId: String(editingPetId) }}
+											size="sm"
+											variant="outline"
+											className="w-fit"
+											onClick={() => setIsOpen(false)}
+										>
+											ดูโปรไฟล์และเปลี่ยนสถานะ
+										</AppButtonLink>
+									) : null}
+								</AlertDescription>
+							</Alert>
 						) : (
 							<>
 								{conflictBanner ? (
@@ -110,7 +138,7 @@ export function PetFormSheet() {
 						)}
 					</div>
 
-					{!isLoadingPet && !isLoadPetError ? (
+					{!isLoadingPet && !isLoadPetError && !isLockedDeceasedEdit ? (
 						<AppSheetFooter>
 							<PetFormActions />
 						</AppSheetFooter>

@@ -10,10 +10,12 @@ export function usePetRowActions() {
 	const { requestDelete } = usePetDeleteContext();
 
 	const petIdParam = pet.petId.toString();
+	const canEdit = pet.status !== "DECEASED";
 
 	const handleEdit = useCallback(() => {
+		if (!canEdit) return;
 		openEdit(pet.petId);
-	}, [openEdit, pet.petId]);
+	}, [canEdit, openEdit, pet.petId]);
 
 	const handleDelete = useCallback(() => {
 		requestDelete({
@@ -26,6 +28,7 @@ export function usePetRowActions() {
 	return {
 		pet,
 		petIdParam,
+		canEdit,
 		handleEdit,
 		handleDelete,
 	};

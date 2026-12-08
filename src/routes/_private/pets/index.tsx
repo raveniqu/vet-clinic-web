@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getOwnerByIdQuery } from "#/client/caches/owners/queries/get-owner-by-id.query";
 import { getPetSpeciesQuery } from "#/client/caches/pets/queries/get-pet-species.query";
 import { getPetsQuery } from "#/client/caches/pets/queries/get-pets.query";
 import { getPetsStatisticsQuery } from "#/client/caches/pets/queries/get-pets-statistics.query";
@@ -13,6 +14,12 @@ export const Route = createFileRoute("/_private/pets/")({
 	validateSearch: petsRouteSearchSchema,
 	loaderDeps: ({ search }) => pickPetsApiSearchParams(search),
 	loader: async ({ context, deps, cause }) => {
+		if (deps.ownerId) {
+			void context.queryClient
+				.query(getOwnerByIdQuery(deps.ownerId))
+				.catch(() => undefined);
+		}
+
 		if (cause === "stay") {
 			void Promise.all([
 				context.queryClient.query(getPetsQuery(deps)).catch(() => undefined),

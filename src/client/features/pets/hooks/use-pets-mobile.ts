@@ -38,6 +38,7 @@ export interface PetMobileCardItem {
 	readonly weightLabel: string;
 	readonly reproductiveLabel: string;
 	readonly statusLabel: string;
+	readonly canEdit: boolean;
 	readonly ownerDisplayName: string;
 	readonly ownerPhoneLabel: string;
 }
@@ -103,6 +104,7 @@ export function usePetsMobile() {
 						pet.reproductiveStatus,
 					),
 					statusLabel: formatPetStatusShortLabel(pet.status),
+					canEdit: pet.status !== "DECEASED",
 					ownerDisplayName: formatPetOwnerDisplayName(pet.owner),
 					ownerPhoneLabel: formatPhoneNumber(pet.owner.phoneNumber),
 				});

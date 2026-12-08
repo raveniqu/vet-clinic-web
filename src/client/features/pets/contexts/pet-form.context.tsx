@@ -30,6 +30,7 @@ export interface PetFormContextValue {
 	isEdit: boolean;
 	editingPetId: number | null;
 	petCode: string | null;
+	isLockedDeceasedEdit: boolean;
 	initialOwnerId: number | null;
 	initialSpeciesId: number | null;
 	initialSpeciesCode: string | null;

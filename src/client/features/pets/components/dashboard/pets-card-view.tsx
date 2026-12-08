@@ -299,16 +299,20 @@ export function PetsCardView() {
 										<MoreHorizontal aria-hidden="true" />
 									</DropdownMenuTrigger>
 									<AppDropdownMenuContent align="end">
-										<DropdownMenuGroup>
-											<DropdownMenuItem
-												className="gap-2"
-												onClick={() => openEditPet(card.petId)}
-											>
-												<PencilLine aria-hidden="true" />
-												<span>แก้ไขข้อมูล</span>
-											</DropdownMenuItem>
-										</DropdownMenuGroup>
-										<DropdownMenuSeparator />
+										{card.canEdit ? (
+											<>
+												<DropdownMenuGroup>
+													<DropdownMenuItem
+														className="gap-2"
+														onClick={() => openEditPet(card.petId)}
+													>
+														<PencilLine aria-hidden="true" />
+														<span>แก้ไขข้อมูล</span>
+													</DropdownMenuItem>
+												</DropdownMenuGroup>
+												<DropdownMenuSeparator />
+											</>
+										) : null}
 										<DropdownMenuGroup>
 											<DropdownMenuItem
 												variant="destructive"

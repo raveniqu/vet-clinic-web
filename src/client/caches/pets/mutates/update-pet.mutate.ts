@@ -13,7 +13,9 @@ export function useUpdatePetMutation() {
 			successToast: "บันทึกการแก้ไขข้อมูลสัตว์เลี้ยงสำเร็จ",
 			errorToast: (error) => {
 				const code = parseRpcError(error)?.code;
-				return code === "CONFLICT" ? false : undefined;
+				return code === "CONFLICT" || code === "UNPROCESSABLE_ENTITY"
+					? false
+					: undefined;
 			},
 		},
 		onSuccess: async (_data, variables) => {

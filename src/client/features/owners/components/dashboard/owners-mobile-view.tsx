@@ -8,13 +8,17 @@ import {
 	Loader2,
 	PawPrint,
 	Phone,
+	Plus,
 	RotateCw,
 	Search,
 	UserRoundPlus,
 	UsersRound,
 } from "lucide-react";
 import { useOwnersMobile } from "#/client/features/owners/hooks/use-owners-mobile";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_CLASSNAME,
+} from "#/client/shared/components/app-link";
 import {
 	Avatar,
 	AvatarFallback,
@@ -58,11 +62,15 @@ export function OwnersMobileView() {
 		isFetching,
 		hasNextPage,
 		isFetchingNextPage,
+		isPetCountsPending,
+		isPetCountsError,
+		isPetCountsTruncated,
 		loadMore,
 		retrySearch,
 		clearSearch,
 		focusSearchInput,
 		openCreateOwner,
+		openAddPetForOwner,
 		copyPhone,
 		isPhoneCopied,
 	} = useOwnersMobile();
@@ -349,9 +357,52 @@ export function OwnersMobileView() {
 								</ItemActions>
 							</Item>
 
-							<div className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground">
-								<PawPrint className="size-4 shrink-0" aria-hidden="true" />
-								<span>ข้อมูลสัตว์เลี้ยง: รอเชื่อมต่อ API</span>
+							<div className="flex items-center justify-between gap-2 px-2 py-1">
+								<span className="flex items-center gap-2 text-xs text-muted-foreground">
+									<PawPrint className="size-4 shrink-0" aria-hidden="true" />
+									<span>สัตว์เลี้ยง</span>
+								</span>
+								{isPetCountsPending ? (
+									<Skeleton className="h-6 w-20 rounded-md" />
+								) : isPetCountsError ? (
+									<AppButtonLink
+										to="/pets"
+										search={{ ownerId: card.ownerId }}
+										size="xs"
+										variant="ghost"
+										className={BUTTON_TRANSLUCENT_CLASSNAME}
+									>
+										<PawPrint data-icon="inline-start" aria-hidden="true" />
+										<span>ดูสัตว์เลี้ยง</span>
+									</AppButtonLink>
+								) : card.petCount > 0 ? (
+									<AppButtonLink
+										to="/pets"
+										search={{ ownerId: card.ownerId }}
+										size="xs"
+										variant="ghost"
+										className={cn("tabular-nums", BUTTON_TRANSLUCENT_CLASSNAME)}
+									>
+										<PawPrint data-icon="inline-start" aria-hidden="true" />
+										<span>{card.petCount.toLocaleString("th-TH")} ตัว</span>
+									</AppButtonLink>
+								) : (
+									<Button
+										type="button"
+										size="xs"
+										variant="ghost"
+										className={BUTTON_TRANSLUCENT_CLASSNAME}
+										title={
+											isPetCountsTruncated
+												? "นับจากสัตว์เลี้ยง 100 ตัวล่าสุด (รอฟิลด์สรุปจำนวนจากระบบหลังบ้าน)"
+												: undefined
+										}
+										onClick={() => openAddPetForOwner(card)}
+									>
+										<Plus data-icon="inline-start" aria-hidden="true" />
+										<span>เพิ่มสัตว์เลี้ยง</span>
+									</Button>
+								)}
 							</div>
 						</CardContent>
 					</Card>

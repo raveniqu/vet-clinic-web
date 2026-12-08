@@ -8,7 +8,8 @@ export const petsKeys = {
 	infiniteList: (params: Omit<PetsSearchParams, "page">) =>
 		[...petsKeys.lists(), "infinite", params] as const,
 	statistics: () => [...petsKeys.all, "statistics"] as const,
-	detail: (petId: number) => [...petsKeys.all, "detail", petId] as const,
+	details: () => [...petsKeys.all, "detail"] as const,
+	detail: (petId: number) => [...petsKeys.details(), petId] as const,
 	weights: (petId: number) => [...petsKeys.detail(petId), "weights"] as const,
 	species: () => [...petsKeys.all, "species"] as const,
 	breeds: (speciesId: number) =>

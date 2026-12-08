@@ -388,6 +388,12 @@ export function usePetForm(options?: UsePetFormOptions) {
 
 		try {
 			if (isEdit && editingPetId !== null) {
+				if (petQuery.data?.status === "DECEASED") {
+					setConflictBanner(
+						"สัตว์เลี้ยงสถานะเสียชีวิตไม่สามารถแก้ไขข้อมูลประจำตัวได้ กรุณาเปลี่ยนสถานะก่อน",
+					);
+					return;
+				}
 				const updateInput = mapPetFormValuesToUpdateInput(editingPetId, values);
 				await updateMutation.mutateAsync(updateInput);
 
@@ -469,7 +475,9 @@ export function usePetForm(options?: UsePetFormOptions) {
 						},
 					}));
 					focusFirstInvalidControl();
+					return;
 				}
+				setConflictBanner("ข้อมูลบางส่วนไม่ผ่านเงื่อนไขของระบบ กรุณาตรวจสอบข้อมูลอีกครั้ง");
 			}
 		}
 	};
@@ -506,6 +514,9 @@ export function usePetForm(options?: UsePetFormOptions) {
 
 	const loadedPet = isEdit ? (petQuery.data ?? null) : null;
 	const petCode = loadedPet?.petCode ?? null;
+	const isLockedDeceasedEdit = Boolean(
+		isEdit && loadedPet?.status === "DECEASED",
+	);
 	const initialOwnerId = loadedPet?.owner.ownerId ?? null;
 	const initialSpeciesId = loadedPet?.speciesId ?? null;
 	const initialSpeciesCode = loadedPet?.speciesCode ?? null;
@@ -531,6 +542,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			isEdit,
 			editingPetId,
 			petCode,
+			isLockedDeceasedEdit,
 			initialOwnerId,
 			initialSpeciesId,
 			initialSpeciesCode,
@@ -571,6 +583,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			isEdit,
 			editingPetId,
 			petCode,
+			isLockedDeceasedEdit,
 			initialOwnerId,
 			initialSpeciesId,
 			initialSpeciesCode,

@@ -1,12 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-	Check,
-	Copy,
-	ExternalLink,
-	MapPin,
-	PawPrint,
-	Phone,
-} from "lucide-react";
+import { Check, Copy, ExternalLink, MapPin, Phone } from "lucide-react";
 import { OwnerRowProvider } from "#/client/features/owners/contexts/owner-row.context";
 import { useOwnersTable } from "#/client/features/owners/hooks/use-owners-table";
 import { AppDataTable } from "#/client/shared/components/app-data-table";
@@ -20,6 +13,7 @@ import {
 	PopoverTitle,
 	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
+import { OwnerPetsCell } from "./owner-pets-cell";
 import { OwnerRowActions } from "./owner-row-actions";
 import { OwnersPdpaPopover } from "./owners-pdpa-popover";
 import { OwnersTableEmpty } from "./owners-table-empty";
@@ -63,7 +57,7 @@ export function OwnersTableView() {
 								/>
 							</Link>
 							<div className="flex flex-wrap items-center gap-2">
-								<span className="font-mono text-xs text-muted-foreground tabular-nums">
+								<span className="text-xs text-muted-foreground tabular-nums">
 									{owner.ownerCode}
 								</span>
 								{rowView.isJuristic ? (
@@ -84,7 +78,7 @@ export function OwnersTableView() {
 								className="size-4 shrink-0 text-muted-foreground"
 								aria-hidden="true"
 							/>
-							<span className="font-mono text-sm text-foreground tabular-nums">
+							<span className="text-sm text-foreground tabular-nums">
 								{rowView.formattedPhone}
 							</span>
 							<Button
@@ -107,10 +101,9 @@ export function OwnersTableView() {
 
 				if (cell.column.id === "pets") {
 					return (
-						<Badge variant="secondary" className="text-muted-foreground">
-							<PawPrint data-icon="inline-start" aria-hidden="true" />
-							<span>รอเชื่อม API</span>
-						</Badge>
+						<OwnerRowProvider owner={owner}>
+							<OwnerPetsCell />
+						</OwnerRowProvider>
 					);
 				}
 
