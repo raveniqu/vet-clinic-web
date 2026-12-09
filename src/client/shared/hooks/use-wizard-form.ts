@@ -453,10 +453,14 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 
 	const resetWizardState = useCallback(
 		(customValues?: TValues) => {
-			form.reset(customValues ?? resetValues);
+			const nextValues = customValues ?? resetValues;
+			form.reset(nextValues);
+			if (customValues) {
+				setMultipleFields(customValues);
+			}
 			setCurrentStep(1);
 		},
-		[form, resetValues],
+		[form, resetValues, setMultipleFields],
 	);
 
 	return {

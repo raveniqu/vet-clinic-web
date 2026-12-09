@@ -123,6 +123,28 @@ export function usePetSpeciesBreed() {
 		setIsExoticMode(selectedSpeciesGroup === "EXOTIC");
 	}, [selectedSpeciesGroup]);
 
+	useEffect(() => {
+		if (isEdit || allSpecies.length === 0 || selectedSpecies) {
+			return;
+		}
+		const defaultSpeciesId =
+			dogSpeciesId > 0 ? dogSpeciesId : (allSpecies[0]?.id ?? 0);
+		if (defaultSpeciesId > 0) {
+			setFieldValue("speciesId", defaultSpeciesId);
+		}
+	}, [allSpecies, dogSpeciesId, isEdit, selectedSpecies, setFieldValue]);
+
+	useEffect(() => {
+		if (isEdit || allSpecies.length === 0 || selectedSpecies) {
+			return;
+		}
+		const defaultSpeciesId =
+			dogSpeciesId > 0 ? dogSpeciesId : allSpecies[0]?.id ?? 0;
+		if (defaultSpeciesId > 0) {
+			setFieldValue("speciesId", defaultSpeciesId);
+		}
+	}, [allSpecies, dogSpeciesId, isEdit, selectedSpecies, setFieldValue]);
+
 	const [isExoticPopoverOpen, setIsExoticPopoverOpen] = useState(false);
 	const [exoticSearchQuery, setExoticSearchQuery] = useState("");
 	const [isAddingNewSpeciesInline, setIsAddingNewSpeciesInline] =
@@ -161,7 +183,7 @@ export function usePetSpeciesBreed() {
 
 	const selectedSpeciesLabel = selectedSpecies
 		? formatSpeciesDisplayLabel(selectedSpecies.speciesCode)
-		: "";
+		: "เลือกหรือเพิ่มชนิดสัตว์";
 
 	const selectedBreed =
 		values.breedId !== null
@@ -232,7 +254,9 @@ export function usePetSpeciesBreed() {
 	const handleCreateCustomBreed = useCallback(
 		async (name: string) => {
 			const trimmed = name.trim().slice(0, PET_BREED_CODE_MAX_LENGTH);
-			if (!trimmed || createBreedMutation.isPending) return;
+			if (!trimmed || values.speciesId <= 0 || createBreedMutation.isPending) {
+				return;
+			}
 
 			const existing = breedsForSpecies.find(
 				(breed) => breed.breedCode.toLowerCase() === trimmed.toLowerCase(),

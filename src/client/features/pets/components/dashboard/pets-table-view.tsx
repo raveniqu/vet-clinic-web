@@ -136,7 +136,7 @@ export function PetsTableView() {
 								className="size-4 shrink-0 text-muted-foreground"
 								aria-hidden="true"
 							/>
-							<span className="font-mono text-sm text-foreground tabular-nums">
+							<span className="text-sm text-foreground tabular-nums">
 								{rowView.ownerPhoneLabel}
 							</span>
 							<Button
