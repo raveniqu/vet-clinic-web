@@ -59,6 +59,7 @@ export function PetPrimaryInfoField() {
 		petNameError,
 		handlePetNameChange,
 		owners,
+		totalOwners,
 		isLoadingOwners,
 		isOwnersError,
 		setSearchQuery,
@@ -201,6 +202,12 @@ export function PetPrimaryInfoField() {
 										)}
 									</ComboboxCollection>
 								</ComboboxList>
+								{totalOwners > owners.length ? (
+									<div className="px-3 py-2 text-center text-xs text-muted-foreground">
+										แสดง {owners.length} จาก {totalOwners} รายการ — พิมพ์ชื่อ
+										เบอร์โทร หรือรหัสลูกค้าเพื่อค้นหาเพิ่มเติม
+									</div>
+								) : null}
 							</ComboboxContent>
 						</Combobox>
 

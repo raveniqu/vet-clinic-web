@@ -117,7 +117,7 @@ export interface PetEditableRecord extends PetFormValues {
 export const INITIAL_PET_FORM_VALUES: PetFormValues = {
 	ownerId: null,
 	petName: "",
-	speciesId: 1,
+	speciesId: 0,
 	breedId: null,
 	sex: "UNKNOWN",
 	reproductiveStatus: "UNKNOWN",
