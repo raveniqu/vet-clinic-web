@@ -2,14 +2,16 @@ import { useCalendarToolbar } from "#/client/features/appointments/hooks/use-cal
 import {
 	AppCard,
 	AppCardContent,
+	AppCardFooter,
 	AppCardHeader,
 } from "#/client/shared/components/app-card";
 import { CalendarDayView } from "./calendar-day-view";
-import { CalendarMobileSidebarSheet } from "./calendar-mobile-sidebar-sheet";
+import { CalendarDisplayPopover } from "./calendar-display-popover";
 import { CalendarMobileView } from "./calendar-mobile-view";
 import { CalendarMonthSplitView } from "./calendar-month-split-view";
-import { CalendarSidebar } from "./calendar-sidebar";
+import { CalendarServiceLegend } from "./calendar-service-legend";
 import { CalendarToolbar } from "./calendar-toolbar";
+import { CalendarVetFilterStrip } from "./calendar-vet-filter-strip";
 import { CalendarWeekView } from "./calendar-week-view";
 
 export function CalendarWorkspace() {
@@ -17,18 +19,14 @@ export function CalendarWorkspace() {
 
 	return (
 		<>
-			<CalendarMobileSidebarSheet />
-
 			<CalendarMobileView />
 
-			<div className="hidden min-w-0 items-start gap-6 @5xl/appointments:flex">
-				<CalendarSidebar />
-
-				<AppCard className="min-w-0 flex-1">
-					<AppCardHeader className="p-4 lg:p-6">
+			<div className="hidden min-h-0 min-w-0 flex-1 flex-col @3xl/appointments:flex">
+				<AppCard className="flex min-h-0 min-w-0 flex-1 flex-col">
+					<AppCardHeader className="shrink-0 p-4 lg:px-6 lg:py-4">
 						<CalendarToolbar />
 					</AppCardHeader>
-					<AppCardContent className="p-4 lg:p-6">
+					<AppCardContent className="flex min-h-0 flex-1 flex-col px-4 pt-0 pb-4 lg:px-6 lg:pb-4">
 						{calendarMode === "day" ? (
 							<CalendarDayView />
 						) : calendarMode === "week" ? (
@@ -37,6 +35,13 @@ export function CalendarWorkspace() {
 							<CalendarMonthSplitView />
 						)}
 					</AppCardContent>
+					<AppCardFooter className="shrink-0 flex-wrap items-center justify-between gap-4 px-4 lg:px-6">
+						<CalendarVetFilterStrip />
+						<div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-4">
+							<CalendarServiceLegend />
+							<CalendarDisplayPopover />
+						</div>
+					</AppCardFooter>
 				</AppCard>
 			</div>
 		</>

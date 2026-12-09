@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
@@ -57,6 +57,7 @@ export function usePetPrimaryInfo() {
 			sort: "created_at:desc",
 		}),
 		enabled: isOpen && !selectedOwnerSummary && !isOwnerLocked,
+		placeholderData: keepPreviousData,
 	});
 
 	const owners = useMemo(
@@ -134,6 +135,7 @@ export function usePetPrimaryInfo() {
 		petNameError: errors.petName,
 		handlePetNameChange,
 		owners,
+		totalOwners: ownersQuery.data?.totalItems ?? 0,
 		isLoadingOwners: ownersQuery.isFetching,
 		isOwnersError: ownersQuery.isError,
 		setSearchQuery,

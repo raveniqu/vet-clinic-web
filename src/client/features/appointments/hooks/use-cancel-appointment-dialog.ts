@@ -27,8 +27,13 @@ const NOTICE_CHANNELS: readonly ReminderChannelDto[] = [
 
 export function useCancelAppointmentDialog() {
 	const { appointments, cancelAppointment } = useAppointmentsWorkspaceContext();
-	const { pendingCancelAppointmentId, closeCancelDialog, closeActiveOverlay } =
-		useAppointmentsOverlaysContext();
+	const {
+		activeOverlay,
+		pendingCancelAppointmentId,
+		pendingCancelDefaults,
+		closeCancelDialog,
+		closeActiveOverlay,
+	} = useAppointmentsOverlaysContext();
 
 	const appointment = useMemo(
 		() =>
@@ -50,8 +55,10 @@ export function useCancelAppointmentDialog() {
 
 	useEffect(() => {
 		if (!appointment) return;
-		setCancellationType("OWNER_REQUEST");
-		setCancellationReason("");
+		setCancellationType(
+			pendingCancelDefaults?.cancellationType ?? "OWNER_REQUEST",
+		);
+		setCancellationReason(pendingCancelDefaults?.cancellationReason ?? "");
 		setReasonError(null);
 		setSendCancellationNotice(appointment.ownerAppointmentConsent);
 		setNoticeChannel(
@@ -59,7 +66,7 @@ export function useCancelAppointmentDialog() {
 				? "LINE_OA"
 				: "PHONE",
 		);
-	}, [appointment]);
+	}, [appointment, pendingCancelDefaults]);
 
 	const hasPdpaConsent = appointment?.ownerAppointmentConsent ?? false;
 
@@ -105,8 +112,11 @@ export function useCancelAppointmentDialog() {
 			noticeChannel: safeChannel,
 		});
 		closeCancelDialog();
-		closeActiveOverlay();
+		if (activeOverlay?.kind === "DETAIL") {
+			closeActiveOverlay();
+		}
 	}, [
+		activeOverlay?.kind,
 		appointment,
 		cancelAppointment,
 		cancellationReason,

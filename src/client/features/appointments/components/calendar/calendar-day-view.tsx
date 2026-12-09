@@ -37,7 +37,7 @@ export function CalendarDayView() {
 
 	if (hasNoColumnsSelected) {
 		return (
-			<Empty className="py-12">
+			<Empty className="min-h-0 flex-1 overflow-y-auto py-12">
 				<EmptyHeader>
 					<EmptyMedia variant="icon">
 						<Stethoscope aria-hidden="true" />
@@ -59,9 +59,9 @@ export function CalendarDayView() {
 	}
 
 	return (
-		<div className="flex h-full min-h-0 flex-col gap-0 md:h-auto md:gap-4">
+		<div className="flex min-h-0 flex-1 flex-col gap-4">
 			{dayClosure ? (
-				<div className="hidden md:block">
+				<div className="shrink-0">
 					<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
 						<CalendarOff className="size-4" aria-hidden="true" />
 						<AlertTitle className="text-sm font-semibold">
@@ -87,26 +87,30 @@ export function CalendarDayView() {
 
 			<div
 				ref={timelineScrollRef}
-				className="min-h-0 min-w-0 flex-1 scrollbar-thin overflow-x-auto overflow-y-auto overscroll-contain md:overflow-y-visible"
+				className="min-h-0 min-w-0 flex-1 scrollbar-none overflow-auto overscroll-contain rounded-xl bg-background"
 			>
 				<div className="relative flex min-w-full items-stretch">
-					{/* Time Gutter */}
-					<div className="flex w-14 shrink-0 flex-col bg-background md:w-16 md:bg-card">
-						<div className="sticky top-0 z-20 hidden h-18 items-center justify-center bg-card p-2 md:flex">
+					{/* Sticky Left Time Gutter */}
+					<div className="sticky left-0 z-30 flex w-16 shrink-0 flex-col bg-card">
+						<div className="sticky top-0 z-40 flex h-18 shrink-0 items-center justify-center bg-card p-2">
 							<span className="text-xs font-medium text-muted-foreground">
 								เวลา
 							</span>
 						</div>
-						<Separator className="hidden md:block" />
+						<Separator />
 						<div
-							className="relative mt-2 w-full"
+							className="relative w-full"
 							style={{ height: `${totalGridHeightPx}px` }}
 						>
 							{hourMarks.slice(0, -1).map((hour, index) => (
 								<div
 									key={`gutter-${hour}`}
 									style={{ top: `${index * hourHeightPx}px` }}
-									className="absolute inset-x-0 -translate-y-2 pr-2 text-right"
+									className={
+										index === 0
+											? "absolute inset-x-0 top-1 pr-2 text-right"
+											: "absolute inset-x-0 -translate-y-2 pr-2 text-right"
+									}
 								>
 									<span className="text-xs font-medium text-muted-foreground tabular-nums">
 										{String(hour).padStart(2, "0")}:00
@@ -139,7 +143,7 @@ export function CalendarDayView() {
 
 						{showCurrentTimeLine ? (
 							<div
-								className="pointer-events-none absolute inset-x-0 top-2 bottom-0 z-30 md:top-[73px]"
+								className="pointer-events-none absolute inset-x-0 top-[73px] bottom-0 z-20"
 								aria-hidden="true"
 							>
 								<div

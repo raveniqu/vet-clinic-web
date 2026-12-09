@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
+import { useQueueBoardContext } from "#/client/features/appointments/contexts/queue-board.context";
 import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/models/appointments.model";
 
 export function useAppointmentsMobileTopBar() {
@@ -16,15 +17,27 @@ export function useAppointmentsMobileTopBar() {
 		setShowInactiveAppointments,
 		resetMockData,
 	} = useAppointmentsWorkspaceContext();
+	const { queueEntries } = useQueueBoardContext();
 	const { openCreateBooking, openExceptionsSheet, openRecallSheet } =
 		useAppointmentsOverlaysContext();
 
-	const allActiveCount = useMemo(
+	const activeQueueCount = useMemo(
+		() =>
+			queueEntries.filter(
+				(item) =>
+					item.queueStatus !== "COMPLETED" && item.queueStatus !== "CANCELLED",
+			).length,
+		[queueEntries],
+	);
+
+	const selectedDateActiveCount = useMemo(
 		() =>
 			appointments.filter(
-				(item) => !INACTIVE_BOOKING_STATUSES.has(item.bookingStatus),
+				(item) =>
+					item.appointmentDate === selectedDate &&
+					!INACTIVE_BOOKING_STATUSES.has(item.bookingStatus),
 			).length,
-		[appointments],
+		[appointments, selectedDate],
 	);
 
 	const recallBadgeCount = useMemo(() => {
@@ -39,8 +52,8 @@ export function useAppointmentsMobileTopBar() {
 		return pendingFollowUpsCount + urgentVaccinePlansCount;
 	}, [followUps, vaccinePlans]);
 
-	const openListView = useCallback(() => {
-		setActiveTab("list");
+	const openTodayQueueView = useCallback(() => {
+		setActiveTab("today");
 	}, [setActiveTab]);
 
 	const openCalendarView = useCallback(() => {
@@ -69,9 +82,10 @@ export function useAppointmentsMobileTopBar() {
 
 	return {
 		activeTab,
-		allActiveCount,
+		activeQueueCount,
+		selectedDateActiveCount,
 		recallBadgeCount,
-		openListView,
+		openTodayQueueView,
 		openCalendarView,
 		handleOpenCreateBooking,
 		handleOpenRecall,

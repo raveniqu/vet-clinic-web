@@ -8,18 +8,20 @@ import {
 	useRef,
 	useState,
 } from "react";
-import type { SlotAvailabilityEvaluation } from "#/client/features/appointments/models/appointment-availability.helpers";
-import { evaluateSlotAvailability } from "#/client/features/appointments/models/appointment-availability.helpers";
 import type { CalendarDragTarget } from "#/client/features/appointments/models/appointments.model";
 import {
-	buildBangkokIsoDateTime,
 	CALENDAR_END_MINUTE,
 	CALENDAR_PX_PER_MINUTE,
 	CALENDAR_START_MINUTE,
-	getBangkokMinuteOfDay,
 	snapMinutesToSlot,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import type { SlotAvailabilityEvaluation } from "#/shared/helpers/appointment-slot-availability.helper";
+import { evaluateSlotAvailability } from "#/shared/helpers/appointment-slot-availability.helper";
+import {
+	buildBangkokIsoDateTime,
+	getBangkokMinuteOfDay,
+} from "#/shared/helpers/bangkok-time.helper";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 import { useAppointmentsOverlaysContext } from "./appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "./appointments-workspace.context";
@@ -144,6 +146,7 @@ export function CalendarDndProvider({ children }: { children: ReactNode }) {
 				veterinarianId: targetVeterinarianId,
 				petId: session.appointment.petId,
 				petStatus: petRecord?.status ?? session.appointment.petStatus,
+				appointmentType: session.appointment.appointmentType,
 				ignoreAppointmentId: session.appointment.appointmentId,
 				businessHours,
 				closures,

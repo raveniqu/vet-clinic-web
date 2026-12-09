@@ -24,7 +24,6 @@ import { Route as PrivateOwnersOwnerIdRouteImport } from './routes/_private/owne
 import { Route as PrivatePetsIndexRouteImport } from './routes/_private/pets/index'
 import { Route as PrivatePetsPetIdRouteImport } from './routes/_private/pets/$petId'
 import { Route as PrivatePosIndexRouteImport } from './routes/_private/pos/index'
-import { Route as PrivateQueueIndexRouteImport } from './routes/_private/queue/index'
 import { Route as PrivateReportsIndexRouteImport } from './routes/_private/reports/index'
 import { Route as PrivateSettingsIndexRouteImport } from './routes/_private/settings/index'
 import { Route as PrivateSurgeriesIndexRouteImport } from './routes/_private/surgeries/index'
@@ -111,11 +110,6 @@ const PrivatePetsPetIdRoute = PrivatePetsPetIdRouteImport.update({
 const PrivatePosIndexRoute = PrivatePosIndexRouteImport.update({
   id: '/pos/',
   path: '/pos/',
-  getParentRoute: () => PrivateRouteRoute,
-} as any)
-const PrivateQueueIndexRoute = PrivateQueueIndexRouteImport.update({
-  id: '/queue/',
-  path: '/queue/',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
 const PrivateReportsIndexRoute = PrivateReportsIndexRouteImport.update({
@@ -207,7 +201,6 @@ export interface FileRoutesByFullPath {
   '/owners/': typeof PrivateOwnersIndexRoute
   '/pets/': typeof PrivatePetsIndexRoute
   '/pos/': typeof PrivatePosIndexRoute
-  '/queue/': typeof PrivateQueueIndexRoute
   '/reports/': typeof PrivateReportsIndexRoute
   '/settings/': typeof PrivateSettingsIndexRoute
   '/surgeries/': typeof PrivateSurgeriesIndexRoute
@@ -236,7 +229,6 @@ export interface FileRoutesByTo {
   '/owners': typeof PrivateOwnersIndexRoute
   '/pets': typeof PrivatePetsIndexRoute
   '/pos': typeof PrivatePosIndexRoute
-  '/queue': typeof PrivateQueueIndexRoute
   '/reports': typeof PrivateReportsIndexRoute
   '/settings': typeof PrivateSettingsIndexRoute
   '/surgeries': typeof PrivateSurgeriesIndexRoute
@@ -268,7 +260,6 @@ export interface FileRoutesById {
   '/_private/owners/': typeof PrivateOwnersIndexRoute
   '/_private/pets/': typeof PrivatePetsIndexRoute
   '/_private/pos/': typeof PrivatePosIndexRoute
-  '/_private/queue/': typeof PrivateQueueIndexRoute
   '/_private/reports/': typeof PrivateReportsIndexRoute
   '/_private/settings/': typeof PrivateSettingsIndexRoute
   '/_private/surgeries/': typeof PrivateSurgeriesIndexRoute
@@ -299,7 +290,6 @@ export interface FileRouteTypes {
     | '/owners/'
     | '/pets/'
     | '/pos/'
-    | '/queue/'
     | '/reports/'
     | '/settings/'
     | '/surgeries/'
@@ -328,7 +318,6 @@ export interface FileRouteTypes {
     | '/owners'
     | '/pets'
     | '/pos'
-    | '/queue'
     | '/reports'
     | '/settings'
     | '/surgeries'
@@ -359,7 +348,6 @@ export interface FileRouteTypes {
     | '/_private/owners/'
     | '/_private/pets/'
     | '/_private/pos/'
-    | '/_private/queue/'
     | '/_private/reports/'
     | '/_private/settings/'
     | '/_private/surgeries/'
@@ -487,13 +475,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivatePosIndexRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
-    '/_private/queue/': {
-      id: '/_private/queue/'
-      path: '/queue'
-      fullPath: '/queue/'
-      preLoaderRoute: typeof PrivateQueueIndexRouteImport
-      parentRoute: typeof PrivateRouteRoute
-    }
     '/_private/reports/': {
       id: '/_private/reports/'
       path: '/reports'
@@ -601,7 +582,6 @@ interface PrivateRouteRouteChildren {
   PrivateOwnersIndexRoute: typeof PrivateOwnersIndexRoute
   PrivatePetsIndexRoute: typeof PrivatePetsIndexRoute
   PrivatePosIndexRoute: typeof PrivatePosIndexRoute
-  PrivateQueueIndexRoute: typeof PrivateQueueIndexRoute
   PrivateReportsIndexRoute: typeof PrivateReportsIndexRoute
   PrivateSettingsIndexRoute: typeof PrivateSettingsIndexRoute
   PrivateSurgeriesIndexRoute: typeof PrivateSurgeriesIndexRoute
@@ -630,7 +610,6 @@ const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateOwnersIndexRoute: PrivateOwnersIndexRoute,
   PrivatePetsIndexRoute: PrivatePetsIndexRoute,
   PrivatePosIndexRoute: PrivatePosIndexRoute,
-  PrivateQueueIndexRoute: PrivateQueueIndexRoute,
   PrivateReportsIndexRoute: PrivateReportsIndexRoute,
   PrivateSettingsIndexRoute: PrivateSettingsIndexRoute,
   PrivateSurgeriesIndexRoute: PrivateSurgeriesIndexRoute,

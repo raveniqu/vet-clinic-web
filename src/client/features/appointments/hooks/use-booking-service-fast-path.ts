@@ -11,7 +11,6 @@ export interface BookingFastPathButtonItem {
 	readonly durationMinutes: number;
 	readonly matchRole: "PRIMARY" | "COMPANION";
 	readonly categoryName: string;
-	readonly isSelected: boolean;
 }
 
 export function useBookingServiceFastPath() {
@@ -38,19 +37,12 @@ export function useBookingServiceFastPath() {
 			petSpeciesGroup: selectedPet?.speciesGroup ?? null,
 			serviceCatalogs,
 			categories: serviceCategories,
+			excludeServiceIds: selectedSet,
+			selectedCategoryId,
 			limit: 5,
 		});
 
-		const filteredItems =
-			selectedCategoryId === "ALL"
-				? items
-				: items.filter(
-						(item) =>
-							item.matchRole === "COMPANION" ||
-							item.service.serviceCategoryId === selectedCategoryId,
-					);
-
-		return filteredItems.map(({ service, categoryName, matchRole }) => ({
+		return items.map(({ service, categoryName, matchRole }) => ({
 			serviceCatalogId: service.serviceCatalogId,
 			serviceName: service.serviceName,
 			durationMinutes:
@@ -59,7 +51,6 @@ export function useBookingServiceFastPath() {
 				service.postBufferMinutes,
 			matchRole,
 			categoryName,
-			isSelected: selectedSet.has(service.serviceCatalogId),
 		}));
 	}, [
 		bookingDraft,

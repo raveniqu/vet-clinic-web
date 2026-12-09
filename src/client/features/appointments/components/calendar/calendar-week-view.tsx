@@ -10,6 +10,7 @@ import { CalendarEventBlock } from "./calendar-event-block";
 
 export function CalendarWeekView() {
 	const {
+		timelineScrollRef,
 		hourMarks,
 		hourHeightPx,
 		totalGridHeightPx,
@@ -22,25 +23,32 @@ export function CalendarWeekView() {
 	} = useCalendarWeekView();
 
 	return (
-		<div className="min-w-0 scrollbar-thin overflow-x-auto">
+		<div
+			ref={timelineScrollRef}
+			className="min-h-0 min-w-0 flex-1 scrollbar-none overflow-auto overscroll-contain rounded-xl bg-background"
+		>
 			<div className="flex min-w-full items-stretch">
-				{/* Left Time Gutter */}
-				<div className="flex w-16 shrink-0 flex-col bg-card">
-					<div className="sticky top-0 z-20 flex h-20 items-center justify-center bg-card p-2">
+				{/* Sticky Left Time Gutter */}
+				<div className="sticky left-0 z-30 flex w-16 shrink-0 flex-col bg-card">
+					<div className="sticky top-0 z-40 flex h-20 shrink-0 items-center justify-center bg-card p-2">
 						<span className="text-xs font-medium text-muted-foreground">
 							เวลา
 						</span>
 					</div>
 					<Separator />
 					<div
-						className="relative mt-2 w-full"
+						className="relative w-full"
 						style={{ height: `${totalGridHeightPx}px` }}
 					>
 						{hourMarks.slice(0, -1).map((hour, index) => (
 							<div
 								key={`week-gutter-${hour}`}
 								style={{ top: `${index * hourHeightPx}px` }}
-								className="absolute inset-x-0 -translate-y-2 pr-2 text-right"
+								className={
+									index === 0
+										? "absolute inset-x-0 top-1 pr-2 text-right"
+										: "absolute inset-x-0 -translate-y-2 pr-2 text-right"
+								}
 							>
 								<span className="text-xs font-medium text-muted-foreground tabular-nums">
 									{String(hour).padStart(2, "0")}:00
@@ -62,9 +70,11 @@ export function CalendarWeekView() {
 								{idx > 0 ? <Separator orientation="vertical" /> : null}
 								<div className="flex min-w-44 flex-1 flex-col">
 									<Button
+										type="button"
+										variant="ghost"
 										onClick={() => jumpToDayView(col.isoDate)}
 										className={cn(
-											"sticky top-0 z-20 flex h-20 flex-col items-start justify-between rounded-none p-2 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
+											"sticky top-0 z-30 flex h-20 w-full shrink-0 flex-col items-start justify-between rounded-none p-2 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
 											col.isSelected
 												? "bg-primary/10"
 												: col.isToday

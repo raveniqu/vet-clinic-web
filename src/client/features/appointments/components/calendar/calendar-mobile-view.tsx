@@ -15,7 +15,11 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
-import { AppCard, AppCardContent } from "#/client/shared/components/app-card";
+import {
+	AppCard,
+	AppCardContent,
+	AppCardFooter,
+} from "#/client/shared/components/app-card";
 import {
 	AppSelectContent,
 	AppSelectTrigger,
@@ -52,6 +56,8 @@ import {
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 
+import { CalendarDisplayPopover } from "./calendar-display-popover";
+
 export function CalendarMobileView() {
 	const {
 		weekdayHeaders,
@@ -77,11 +83,11 @@ export function CalendarMobileView() {
 	} = useCalendarMobileView();
 
 	return (
-		<div className="grid grid-cols-1 gap-6 @2xl/appointments:grid-cols-[320px_minmax(0,1fr)] @2xl/appointments:items-start @4xl/appointments:grid-cols-[340px_minmax(0,1fr)] @5xl/appointments:hidden">
+		<div className="grid grid-cols-1 gap-6 @2xl/appointments:grid-cols-[320px_minmax(0,1fr)] @2xl/appointments:items-start @3xl/appointments:hidden">
 			{/* Left Pane: Month Calendar + Tablet Day Metrics */}
 			<div className="flex flex-col gap-4 @2xl/appointments:sticky @2xl/appointments:top-20">
 				<AppCard>
-					<AppCardContent className="gap-4 rounded-4xl p-4">
+					<AppCardContent className="gap-4 p-4">
 						<div className="flex items-center justify-between gap-2">
 							<div className="flex min-w-0 items-center gap-1">
 								<Button
@@ -199,6 +205,12 @@ export function CalendarMobileView() {
 							)}
 						</div>
 					</AppCardContent>
+					<AppCardFooter className="justify-between gap-2 px-4">
+						<span className="text-xs text-muted-foreground">
+							{"สีบริการ & ชั้นข้อมูล"}
+						</span>
+						<CalendarDisplayPopover />
+					</AppCardFooter>
 				</AppCard>
 
 				{/* Compact Day Summary Card (Tablet Split-View Left Pane) */}

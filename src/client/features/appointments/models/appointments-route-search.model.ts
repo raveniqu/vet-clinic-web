@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const appointmentsViewTabSchema = z.enum(["calendar", "list"]);
+export const appointmentsViewTabSchema = z.enum([
+	"today",
+	"calendar",
+	"kanban",
+]);
 export type AppointmentsViewTabSearch = z.infer<
 	typeof appointmentsViewTabSchema
 >;
@@ -19,7 +23,9 @@ export const appointmentsRouteSearchSchema = z.object({
 		])
 		.optional(),
 	appointmentId: z.coerce.number<number | string>().int().positive().optional(),
+	queueEntryId: z.coerce.number<number | string>().int().positive().optional(),
 	openCreate: z.boolean().optional(),
+	openIntake: z.boolean().optional(),
 	petId: z.coerce.number<number | string>().int().positive().optional(),
 	followUpId: z.coerce.number<number | string>().int().positive().optional(),
 	vaccinePlanId: z.coerce.number<number | string>().int().positive().optional(),

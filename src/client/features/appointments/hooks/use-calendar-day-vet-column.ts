@@ -3,23 +3,26 @@ import { useAppointmentsOverlaysContext } from "#/client/features/appointments/c
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
 import { useCalendarDndContext } from "#/client/features/appointments/contexts/calendar-dnd.context";
 import { useCalendarVetColumnContext } from "#/client/features/appointments/contexts/calendar-vet-column.context";
-import {
-	getClinicBusinessIntervalsForDate,
-	getClinicClosuresForDate,
-	getVetDutyIntervalsForDate,
-	getVetExceptionsForDate,
-	getVetLeavesForDate,
-	layoutOverlappingEvents,
-} from "#/client/features/appointments/models/appointment-availability.helpers";
+import { layoutOverlappingEvents } from "#/client/features/appointments/models/appointment-availability.helpers";
 import { getScheduleExceptionTypeLabel } from "#/client/features/appointments/models/appointment-transitions.helpers";
 import {
 	buildTimeSlotMinutes,
 	CALENDAR_END_MINUTE,
 	CALENDAR_PX_PER_MINUTE,
 	CALENDAR_START_MINUTE,
+} from "#/client/features/appointments/models/appointments-calendar.helpers";
+import {
+	evaluateSlotAvailability,
+	getClinicBusinessIntervalsForDate,
+	getClinicClosuresForDate,
+	getVetDutyIntervalsForDate,
+	getVetExceptionsForDate,
+	getVetLeavesForDate,
+} from "#/shared/helpers/appointment-slot-availability.helper";
+import {
 	formatMinutesToHhMm,
 	getBangkokMinuteOfDay,
-} from "#/client/features/appointments/models/appointments-calendar.helpers";
+} from "#/shared/helpers/bangkok-time.helper";
 
 export interface ColumnOverlayZone {
 	key: string;
@@ -35,6 +38,7 @@ export function useCalendarDayVetColumn() {
 	const column = useCalendarVetColumnContext();
 	const {
 		selectedDate,
+		appointments,
 		businessHours,
 		closures,
 		workSchedules,
@@ -250,17 +254,82 @@ export function useCalendarDayVetColumn() {
 	]);
 
 	const clickableSlots = useMemo(() => {
+		const targetVetId = isAllVetsColumn ? null : column.veterinarianId;
 		return buildTimeSlotMinutes(
 			CALENDAR_START_MINUTE,
 			CALENDAR_END_MINUTE - 30,
 			30,
-		).map((startMinute) => ({
-			startMinute,
-			label: formatMinutesToHhMm(startMinute),
-			topPx: (startMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
-			heightPx: 30 * CALENDAR_PX_PER_MINUTE,
-		}));
-	}, []);
+		).map((startMinute) => {
+			const defaultEval = evaluateSlotAvailability({
+				appointmentDate: selectedDate,
+				startMinuteOfDay: startMinute,
+				endMinuteOfDay: startMinute + 30,
+				veterinarianId: targetVetId,
+				petId: null,
+				appointmentType: "CONSULTATION",
+				businessHours,
+				closures,
+				workSchedules,
+				approvedLeaves,
+				scheduleExceptions,
+				appointments,
+			});
+
+			let canBook = defaultEval.isAvailable;
+			let surgeryBlockOnly = false;
+			let unavailableReason: string | null = null;
+
+			if (!defaultEval.isAvailable) {
+				const onlyExceptionBlock = defaultEval.hardConflicts.every(
+					(conflict) => conflict.code === "VET_EXCEPTION_BLOCK",
+				);
+				if (onlyExceptionBlock && targetVetId !== null) {
+					const surgeryEval = evaluateSlotAvailability({
+						appointmentDate: selectedDate,
+						startMinuteOfDay: startMinute,
+						endMinuteOfDay: startMinute + 30,
+						veterinarianId: targetVetId,
+						petId: null,
+						appointmentType: "SURGERY",
+						businessHours,
+						closures,
+						workSchedules,
+						approvedLeaves,
+						scheduleExceptions,
+						appointments,
+					});
+					if (surgeryEval.isAvailable) {
+						canBook = true;
+						surgeryBlockOnly = true;
+					}
+				}
+				if (!canBook) {
+					unavailableReason =
+						defaultEval.hardConflicts[0]?.message ?? "ช่วงเวลานี้ไม่ว่าง";
+				}
+			}
+
+			return {
+				startMinute,
+				label: formatMinutesToHhMm(startMinute),
+				topPx: (startMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+				heightPx: 30 * CALENDAR_PX_PER_MINUTE,
+				canBook,
+				surgeryBlockOnly,
+				unavailableReason,
+			};
+		});
+	}, [
+		appointments,
+		approvedLeaves,
+		businessHours,
+		closures,
+		column.veterinarianId,
+		isAllVetsColumn,
+		scheduleExceptions,
+		selectedDate,
+		workSchedules,
+	]);
 
 	const dragPreview = useMemo(() => {
 		if (!activeDrag || activeDrag.targetColumnId !== columnId) return null;
@@ -312,10 +381,11 @@ export function useCalendarDayVetColumn() {
 	);
 
 	const handleBookFromSlot = useCallback(
-		(startMinute: number) => {
+		(startMinute: number, surgeryBlockOnly = false) => {
 			openCreateBooking({
 				appointmentDate: selectedDate,
 				...(isAllVetsColumn ? {} : { veterinarianId: column.veterinarianId }),
+				...(surgeryBlockOnly ? { appointmentType: "SURGERY" } : {}),
 				startMinuteOfDay: startMinute,
 			});
 		},

@@ -31,7 +31,6 @@ const SPECIES_LABEL_MAP: Readonly<Record<CoreSpeciesGroupDto, string>> = {
 export interface ServiceCatalogPickerRow {
 	readonly service: ServiceCatalogItemDto;
 	readonly totalDurationMinutes: number;
-	readonly isSelected: boolean;
 	readonly isSpeciesCompatible: boolean;
 	readonly speciesLabel: string | null;
 	readonly isCustom: boolean;
@@ -145,9 +144,13 @@ export function useBookingServiceCatalogPicker() {
 		});
 	}, [activeCategories, bookingDraft, categoriesById, selectedCategoryId]);
 
-	const groupedCatalogs = useMemo<readonly ServiceCatalogPickerGroup[]>(() => {
+	const { groupedCatalogs, hasOnlySelectedMatches } = useMemo<{
+		groupedCatalogs: readonly ServiceCatalogPickerGroup[];
+		hasOnlySelectedMatches: boolean;
+	}>(() => {
 		const trimmedQuery = searchQuery.trim().toLowerCase();
 		const groups: ServiceCatalogPickerGroup[] = [];
+		let matchingSelectedCount = 0;
 
 		for (const cat of orderedTargetCategories) {
 			const categoryMatchesQuery =
@@ -167,13 +170,17 @@ export function useBookingServiceCatalogPicker() {
 					(srv.serviceNameEn?.toLowerCase().includes(trimmedQuery) ?? false);
 				if (!matchesQuery) continue;
 
+				if (selectedServiceSet.has(srv.serviceCatalogId)) {
+					matchingSelectedCount += 1;
+					continue;
+				}
+
 				rows.push({
 					service: srv,
 					totalDurationMinutes:
 						srv.defaultDurationMinutes +
 						srv.preBufferMinutes +
 						srv.postBufferMinutes,
-					isSelected: selectedServiceSet.has(srv.serviceCatalogId),
 					isSpeciesCompatible: isServiceApplicableToSpecies(
 						srv,
 						selectedPet?.speciesGroup,
@@ -195,7 +202,10 @@ export function useBookingServiceCatalogPicker() {
 			}
 		}
 
-		return groups;
+		return {
+			groupedCatalogs: groups,
+			hasOnlySelectedMatches: groups.length === 0 && matchingSelectedCount > 0,
+		};
 	}, [
 		activeCatalogs,
 		orderedTargetCategories,
@@ -338,6 +348,8 @@ export function useBookingServiceCatalogPicker() {
 		selectedCategory,
 		activeCategories,
 		groupedCatalogs,
+		hasOnlySelectedMatches,
+		selectedCount: bookingDraft?.selectedServiceIds.length ?? 0,
 		isQuickAddServiceVisible,
 		triggerLabel,
 		toggleService: toggleBookingServiceId,

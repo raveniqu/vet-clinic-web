@@ -1,12 +1,20 @@
 import { useCallback, useMemo } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
+import { useQueueBoardContext } from "#/client/features/appointments/contexts/queue-board.context";
 import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/models/appointments.model";
 import { formatThaiLongDateHeading } from "#/client/features/appointments/models/appointments-calendar.helpers";
 
 export function useAppointmentsHeader() {
-	const { todayIso, appointments, followUps, vaccinePlans, resetMockData } =
-		useAppointmentsWorkspaceContext();
+	const {
+		todayIso,
+		activeTab,
+		appointments,
+		followUps,
+		vaccinePlans,
+		resetMockData,
+	} = useAppointmentsWorkspaceContext();
+	const { queueEntries } = useQueueBoardContext();
 	const { openCreateBooking, openExceptionsSheet, openRecallSheet } =
 		useAppointmentsOverlaysContext();
 
@@ -25,6 +33,11 @@ export function useAppointmentsHeader() {
 				item.bookingStatus === "IN_SERVICE",
 		).length;
 
+		const activeQueueCount = queueEntries.filter(
+			(item) =>
+				item.queueStatus !== "COMPLETED" && item.queueStatus !== "CANCELLED",
+		).length;
+
 		const pendingFollowUpsCount = followUps.filter(
 			(item) => item.status === "PENDING",
 		).length;
@@ -35,12 +48,13 @@ export function useAppointmentsHeader() {
 		).length;
 
 		return {
+			activeQueueCount,
 			todayTotalCount: todayActive.length,
 			todayPendingConfirm,
 			todayCheckedIn,
 			recallBadgeCount: pendingFollowUpsCount + urgentVaccinePlansCount,
 		};
-	}, [appointments, followUps, todayIso, vaccinePlans]);
+	}, [appointments, followUps, queueEntries, todayIso, vaccinePlans]);
 
 	const todayDateLabel = useMemo(
 		() => formatThaiLongDateHeading(todayIso),
@@ -60,6 +74,8 @@ export function useAppointmentsHeader() {
 	}, [openCreateBooking]);
 
 	return {
+		activeTab,
+		isCalendarViewportLocked: activeTab === "calendar",
 		todayIso,
 		todayDateLabel,
 		...summary,

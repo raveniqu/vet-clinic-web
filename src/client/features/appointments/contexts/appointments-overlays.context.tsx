@@ -24,8 +24,10 @@ import type {
 import { CALENDAR_START_MINUTE } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments/models/appointments-route-search.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
+import { findNextAvailableSlots } from "#/shared/helpers/appointment-slot-availability.helper";
 import type {
 	AppointmentTypeDto,
+	CancellationTypeDto,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
 } from "#/shared/schemas/appointments.schema";
@@ -33,9 +35,20 @@ import type { ServiceCatalogItemDto } from "#/shared/schemas/core.schema";
 import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
 import { useAppointmentsWorkspaceContext } from "./appointments-workspace.context";
 
+export type DetailOverlayInitialTab = "overview" | "contact" | "reschedule";
+
+export interface PendingCancelDialogDefaults {
+	cancellationType?: CancellationTypeDto;
+	cancellationReason?: string;
+}
+
 export type ActivePrimaryOverlay =
 	| { kind: "BOOKING" }
-	| { kind: "DETAIL"; appointmentId: number }
+	| {
+			kind: "DETAIL";
+			appointmentId: number;
+			initialTab?: DetailOverlayInitialTab;
+	  }
 	| {
 			kind: "EXCEPTIONS";
 			prefillDate?: string;
@@ -43,6 +56,7 @@ export type ActivePrimaryOverlay =
 			prefillStartMinute?: number;
 	  }
 	| { kind: "RECALL"; initialTab: "FOLLOW_UPS" | "VACCINE_PLANS" }
+	| { kind: "IMPACTED" }
 	| { kind: "CREATE_OWNER" }
 	| { kind: "CREATE_PET"; initialOwnerId: number | null }
 	| null;
@@ -73,13 +87,17 @@ export interface AppointmentsOverlaysContextValue {
 	openEditBooking: (appointmentId: number) => void;
 	openBookFromFollowUp: (followUp: RecallFollowUpItemDto) => void;
 	openBookFromVaccinePlan: (plan: RecallVaccinePlanItemDto) => void;
-	openDetailSheet: (appointmentId: number) => void;
+	openDetailSheet: (
+		appointmentId: number,
+		initialTab?: DetailOverlayInitialTab,
+	) => void;
 	openExceptionsSheet: (prefill?: {
 		date?: string;
 		vetId?: number | null;
 		startMinute?: number;
 	}) => void;
 	openRecallSheet: (initialTab?: "FOLLOW_UPS" | "VACCINE_PLANS") => void;
+	openImpactedSheet: () => void;
 	closeActiveOverlay: () => void;
 	requestCreateOwnerFromBooking: () => void;
 	requestCreatePetFromBooking: (initialOwnerId: number | null) => void;
@@ -90,7 +108,11 @@ export interface AppointmentsOverlaysContextValue {
 	openRescheduleConfirm: (draft: PendingRescheduleDraft) => void;
 	closeRescheduleConfirm: () => void;
 	pendingCancelAppointmentId: number | null;
-	openCancelDialog: (appointmentId: number) => void;
+	pendingCancelDefaults: PendingCancelDialogDefaults | null;
+	openCancelDialog: (
+		appointmentId: number,
+		defaults?: PendingCancelDialogDefaults,
+	) => void;
 	closeCancelDialog: () => void;
 	pendingNoShowAppointmentId: number | null;
 	openNoShowDialog: (appointmentId: number) => void;
@@ -138,6 +160,11 @@ export function AppointmentsOverlaysProvider({
 		selectedDate,
 		appointments,
 		pets,
+		businessHours,
+		closures,
+		workSchedules,
+		approvedLeaves,
+		scheduleExceptions,
 		followUps,
 		vaccinePlans,
 		serviceCategories,
@@ -160,6 +187,8 @@ export function AppointmentsOverlaysProvider({
 	const [pendingCancelAppointmentId, setPendingCancelAppointmentId] = useState<
 		number | null
 	>(null);
+	const [pendingCancelDefaults, setPendingCancelDefaults] =
+		useState<PendingCancelDialogDefaults | null>(null);
 	const [pendingNoShowAppointmentId, setPendingNoShowAppointmentId] = useState<
 		number | null
 	>(null);
@@ -172,10 +201,45 @@ export function AppointmentsOverlaysProvider({
 		(partial?: Partial<BookingPrefillDraft>) => {
 			setSlotActionPopover(null);
 			setBookingValidationError(null);
-			setBookingDraft(buildDefaultBookingDraft(selectedDate, partial));
+			const draft = buildDefaultBookingDraft(selectedDate, partial);
+			if (partial?.startMinuteOfDay === undefined) {
+				const matchedPet =
+					draft.petId !== null
+						? pets.find((item) => item.petId === draft.petId)
+						: null;
+				const nextOpenSlots = findNextAvailableSlots({
+					appointmentDate: draft.appointmentDate,
+					durationMinutes: draft.durationMinutes,
+					fromMinuteOfDay: draft.startMinuteOfDay,
+					limit: 1,
+					veterinarianId: draft.veterinarianId,
+					petId: draft.petId,
+					petStatus: matchedPet?.status ?? null,
+					appointmentType: draft.appointmentType,
+					businessHours,
+					closures,
+					workSchedules,
+					approvedLeaves,
+					scheduleExceptions,
+					appointments,
+				});
+				if (nextOpenSlots[0]) {
+					draft.startMinuteOfDay = nextOpenSlots[0].startMinuteOfDay;
+				}
+			}
+			setBookingDraft(draft);
 			setActiveOverlay({ kind: "BOOKING" });
 		},
-		[selectedDate],
+		[
+			appointments,
+			approvedLeaves,
+			businessHours,
+			closures,
+			pets,
+			scheduleExceptions,
+			selectedDate,
+			workSchedules,
+		],
 	);
 
 	const openEditBooking = useCallback(
@@ -316,10 +380,13 @@ export function AppointmentsOverlaysProvider({
 		[openCreateBooking, selectedDate, serviceCatalogs, serviceCategories],
 	);
 
-	const openDetailSheet = useCallback((appointmentId: number) => {
-		setSlotActionPopover(null);
-		setActiveOverlay({ kind: "DETAIL", appointmentId });
-	}, []);
+	const openDetailSheet = useCallback(
+		(appointmentId: number, initialTab?: DetailOverlayInitialTab) => {
+			setSlotActionPopover(null);
+			setActiveOverlay({ kind: "DETAIL", appointmentId, initialTab });
+		},
+		[],
+	);
 
 	const openExceptionsSheet = useCallback(
 		(prefill?: {
@@ -345,6 +412,11 @@ export function AppointmentsOverlaysProvider({
 		},
 		[],
 	);
+
+	const openImpactedSheet = useCallback(() => {
+		setSlotActionPopover(null);
+		setActiveOverlay({ kind: "IMPACTED" });
+	}, []);
 
 	const closeActiveOverlay = useCallback(() => {
 		setActiveOverlay(null);
@@ -551,12 +623,17 @@ export function AppointmentsOverlaysProvider({
 		setPendingReschedule(null);
 	}, []);
 
-	const openCancelDialog = useCallback((appointmentId: number) => {
-		setPendingCancelAppointmentId(appointmentId);
-	}, []);
+	const openCancelDialog = useCallback(
+		(appointmentId: number, defaults?: PendingCancelDialogDefaults) => {
+			setPendingCancelDefaults(defaults ?? null);
+			setPendingCancelAppointmentId(appointmentId);
+		},
+		[],
+	);
 
 	const closeCancelDialog = useCallback(() => {
 		setPendingCancelAppointmentId(null);
+		setPendingCancelDefaults(null);
 	}, []);
 
 	const openNoShowDialog = useCallback((appointmentId: number) => {
@@ -595,6 +672,7 @@ export function AppointmentsOverlaysProvider({
 			openDetailSheet,
 			openExceptionsSheet,
 			openRecallSheet,
+			openImpactedSheet,
 			closeActiveOverlay,
 			requestCreateOwnerFromBooking,
 			requestCreatePetFromBooking,
@@ -605,6 +683,7 @@ export function AppointmentsOverlaysProvider({
 			openRescheduleConfirm,
 			closeRescheduleConfirm,
 			pendingCancelAppointmentId,
+			pendingCancelDefaults,
 			openCancelDialog,
 			closeCancelDialog,
 			pendingNoShowAppointmentId,
@@ -631,6 +710,7 @@ export function AppointmentsOverlaysProvider({
 			openDetailSheet,
 			openExceptionsSheet,
 			openRecallSheet,
+			openImpactedSheet,
 			closeActiveOverlay,
 			requestCreateOwnerFromBooking,
 			requestCreatePetFromBooking,
@@ -641,6 +721,7 @@ export function AppointmentsOverlaysProvider({
 			openRescheduleConfirm,
 			closeRescheduleConfirm,
 			pendingCancelAppointmentId,
+			pendingCancelDefaults,
 			openCancelDialog,
 			closeCancelDialog,
 			pendingNoShowAppointmentId,

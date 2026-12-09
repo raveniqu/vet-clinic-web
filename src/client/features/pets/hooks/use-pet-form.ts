@@ -258,6 +258,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 				...INITIAL_PET_FORM_VALUES,
 				ownerId: prefilledSummary?.ownerId ?? null,
 			});
+			setFieldValue("ownerId", prefilledSummary?.ownerId ?? null);
 
 			if (isPetsListRoute) {
 				void navigate({
@@ -282,7 +283,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			setLocalEditPetId(null);
 			setLocalOpen(true);
 		},
-		[isPetsListRoute, lockedOwner, navigate, resetWizardState],
+		[isPetsListRoute, lockedOwner, navigate, resetWizardState, setFieldValue],
 	);
 
 	const openEdit = useCallback(

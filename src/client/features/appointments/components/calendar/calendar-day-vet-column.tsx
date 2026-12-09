@@ -36,8 +36,8 @@ export function CalendarDayVetColumn() {
 
 	return (
 		<div className="flex min-w-0 flex-1 flex-col md:min-w-56">
-			{/* Column Header (Desktop / Tablet) */}
-			<div className="sticky top-0 z-20 hidden flex-col gap-1 bg-card p-4 md:flex">
+			{/* Sticky Vet Column Header */}
+			<div className="sticky top-0 z-30 flex h-18 shrink-0 flex-col justify-center gap-1 bg-card px-4 py-2">
 				<div className="flex items-center justify-between gap-2">
 					<span className="truncate text-sm font-semibold text-foreground">
 						{column.columnLabel}
@@ -51,12 +51,12 @@ export function CalendarDayVetColumn() {
 				</span>
 			</div>
 
-			<Separator className="hidden md:block" />
+			<Separator />
 
 			{/* Time-grid Body */}
 			<div
 				ref={columnBodyRef}
-				className="relative mt-2 w-full flex-1 bg-background md:mt-0"
+				className="relative w-full flex-1 bg-background"
 				style={{
 					height: `${(clickableSlots.length / 2) * CALENDAR_HOUR_HEIGHT_PX}px`,
 				}}
@@ -92,15 +92,26 @@ export function CalendarDayVetColumn() {
 										top: `${slot.topPx}px`,
 										height: `${slot.heightPx}px`,
 									}}
-									aria-label={`เลือกช่วงเวลา ${slot.label} น. ของ ${column.columnLabel}`}
-									className="group/slot absolute inset-x-0 z-0 flex items-center justify-center rounded-none text-xs text-transparent transition-colors hover:bg-primary/5 hover:text-primary focus-visible:bg-primary/10 focus-visible:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+									aria-label={
+										slot.canBook
+											? `เลือกช่วงเวลา ${slot.label} น. ของ ${column.columnLabel}`
+											: `ช่วงเวลา ${slot.label} น. ของ ${column.columnLabel} (${slot.unavailableReason ?? "ไม่ว่าง"})`
+									}
+									className={cn(
+										"group/slot absolute inset-x-0 z-0 flex items-center justify-center rounded-none text-xs text-transparent transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+										slot.canBook
+											? "hover:bg-primary/5 hover:text-primary focus-visible:bg-primary/10 focus-visible:text-primary"
+											: "cursor-not-allowed hover:bg-muted/35 focus-visible:bg-muted/35",
+									)}
 								/>
 							}
 						>
-							<span className="inline-flex items-center gap-2 font-medium opacity-0 transition-opacity group-hover/slot:opacity-100 group-focus-visible/slot:opacity-100">
-								<Plus className="size-3.5" aria-hidden="true" />
-								<span className="tabular-nums">{slot.label} น.</span>
-							</span>
+							{slot.canBook ? (
+								<span className="inline-flex items-center gap-2 font-medium opacity-0 transition-opacity group-hover/slot:opacity-100 group-focus-visible/slot:opacity-100">
+									<Plus className="size-3.5" aria-hidden="true" />
+									<span className="tabular-nums">{slot.label} น.</span>
+								</span>
+							) : null}
 						</PopoverTrigger>
 						<AppPopoverContent align="center" className="w-64 p-4">
 							<PopoverHeader className="gap-2">
@@ -108,18 +119,29 @@ export function CalendarDayVetColumn() {
 									เวลา {slot.label} น.
 								</PopoverTitle>
 								<PopoverDescription className="text-xs leading-relaxed">
-									{column.columnLabel}
+									{slot.unavailableReason
+										? `${column.columnLabel} · ${slot.unavailableReason}`
+										: slot.surgeryBlockOnly
+											? `${column.columnLabel} · ช่วงกันเวลาผ่าตัด (รับเฉพาะผ่าตัด/ทันตกรรม)`
+											: column.columnLabel}
 								</PopoverDescription>
 							</PopoverHeader>
 							<div className="flex flex-col gap-2">
 								<Button
 									type="button"
 									size="sm"
+									disabled={!slot.canBook}
 									className="w-full justify-start"
-									onClick={() => handleBookFromSlot(slot.startMinute)}
+									onClick={() =>
+										handleBookFromSlot(slot.startMinute, slot.surgeryBlockOnly)
+									}
 								>
 									<CalendarPlus data-icon="inline-start" aria-hidden="true" />
-									<span>สร้างนัดหมายเวลานี้</span>
+									<span>
+										{slot.surgeryBlockOnly
+											? "สร้างนัดผ่าตัดเวลานี้"
+											: "สร้างนัดหมายเวลานี้"}
+									</span>
 								</Button>
 								{canBlockFromSlot ? (
 									<Button

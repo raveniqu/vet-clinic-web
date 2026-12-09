@@ -37,7 +37,7 @@ export function AppShellHeader({
 			data-slot="app-shell-header"
 			data-scrolled={isScrolled}
 			className={cn(
-				"sticky top-0 z-30 flex h-16 w-full items-center border-b border-transparent bg-background/0 px-4 transition-all duration-200",
+				"sticky top-0 z-30 flex h-16 w-full shrink-0 items-center border-b border-transparent bg-background/0 px-4 transition-all duration-200",
 				"data-[scrolled=true]:border-border/40 data-[scrolled=true]:bg-background/80 data-[scrolled=true]:backdrop-blur-md data-[scrolled=true]:supports-backdrop-filter:bg-background/60",
 				className,
 			)}
@@ -52,7 +52,7 @@ export function AppShellContent({
 }: React.ComponentProps<"article">) {
 	return (
 		<article
-			className={cn("flex h-full flex-1 flex-col overflow-hidden", className)}
+			className={cn("flex min-h-0 flex-1 flex-col overflow-x-clip", className)}
 			{...props}
 		/>
 	);

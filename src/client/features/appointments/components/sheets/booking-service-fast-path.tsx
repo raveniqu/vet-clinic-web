@@ -1,4 +1,4 @@
-import { Check, Plus, Sparkles } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import { useBookingServiceFastPath } from "#/client/features/appointments/hooks/use-booking-service-fast-path";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -22,16 +22,11 @@ export function BookingServiceFastPath() {
 						key={item.serviceCatalogId}
 						type="button"
 						size="sm"
-						variant={item.isSelected ? "default" : "outline"}
-						aria-pressed={item.isSelected}
+						variant="outline"
 						onClick={() => toggleService(item.serviceCatalogId)}
-						className="h-auto min-h-10 gap-2 py-2 text-left whitespace-normal"
+						className="h-auto min-h-10 animate-in gap-2 py-2 text-left whitespace-normal duration-150 fade-in-0 motion-reduce:animate-none"
 					>
-						{item.isSelected ? (
-							<Check data-icon="inline-start" aria-hidden="true" />
-						) : (
-							<Plus data-icon="inline-start" aria-hidden="true" />
-						)}
+						<Plus data-icon="inline-start" aria-hidden="true" />
 						<span>{item.serviceName}</span>
 						{item.matchRole === "COMPANION" ? (
 							<Badge variant="secondary" className="shrink-0">

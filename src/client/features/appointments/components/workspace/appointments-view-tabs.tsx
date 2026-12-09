@@ -1,6 +1,6 @@
-import { CalendarDays, List } from "lucide-react";
+import { CalendarDays, ClipboardList } from "lucide-react";
 import { CalendarWorkspace } from "#/client/features/appointments/components/calendar/calendar-workspace";
-import { AppointmentsListWorkspace } from "#/client/features/appointments/components/list/appointments-list-workspace";
+import { QueueWorkspace } from "#/client/features/appointments/components/queue/queue-workspace";
 import { useAppointmentsTabs } from "#/client/features/appointments/hooks/use-appointments-tabs";
 import {
 	AppTabsList,
@@ -16,33 +16,36 @@ export function AppointmentsViewTabs() {
 		<Tabs
 			value={activeTab}
 			onValueChange={handleTabChange}
-			className="col-span-full flex min-w-0 flex-col gap-4 @5xl/appointments:gap-6"
+			className="col-span-full flex min-h-0 min-w-0 flex-1 flex-col gap-4 @5xl/appointments:gap-6"
 		>
-			<div className="hidden flex-wrap items-center justify-end gap-4 @5xl/appointments:flex">
+			<div className="hidden shrink-0 flex-wrap items-center justify-end gap-4 @5xl/appointments:flex">
 				<AppTabsList>
-					<AppTabsTrigger value="calendar" className="gap-2 px-4">
-						<CalendarDays className="size-4" aria-hidden="true" />
-						<span>ปฏิทิน</span>
+					<AppTabsTrigger value="today" className="gap-2 pr-1 pl-2">
+						<ClipboardList className="size-4" aria-hidden="true" />
+						<span>คิวตรวจวันนี้</span>
 						<Badge variant="secondary" className="tabular-nums">
-							{counts.selectedDateActive}
+							{counts.todayActiveQueues}
 						</Badge>
 					</AppTabsTrigger>
-					<AppTabsTrigger value="list" className="gap-2 px-4">
-						<List className="size-4" aria-hidden="true" />
-						<span>รายการ</span>
+					<AppTabsTrigger value="calendar" className="gap-2 pr-1 pl-2">
+						<CalendarDays className="size-4" aria-hidden="true" />
+						<span>ปฏิทินนัดหมาย</span>
 						<Badge variant="secondary" className="tabular-nums">
-							{counts.allActive}
+							{counts.selectedDateActive}
 						</Badge>
 					</AppTabsTrigger>
 				</AppTabsList>
 			</div>
 
-			<TabsContent value="calendar" className="mt-0 min-w-0">
-				<CalendarWorkspace />
+			<TabsContent value="today" className="mt-0 min-w-0">
+				<QueueWorkspace />
 			</TabsContent>
 
-			<TabsContent value="list" className="mt-0 min-w-0">
-				<AppointmentsListWorkspace />
+			<TabsContent
+				value="calendar"
+				className="mt-0 min-h-0 min-w-0 flex-1 flex-col [&:not([hidden])]:flex"
+			>
+				<CalendarWorkspace />
 			</TabsContent>
 		</Tabs>
 	);

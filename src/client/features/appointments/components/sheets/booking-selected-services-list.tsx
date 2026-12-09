@@ -69,7 +69,7 @@ export function BookingSelectedServicesList() {
 							<Item
 								key={item.serviceCatalogId}
 								variant="outline"
-								className="gap-4 p-4"
+								className="animate-in gap-4 p-4 duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:animate-none"
 							>
 								<ItemContent className="gap-2">
 									<ItemTitle className="flex flex-wrap items-center gap-2 text-sm font-medium">

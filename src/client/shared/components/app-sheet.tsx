@@ -6,6 +6,7 @@ import {
 	SheetFooter,
 	SheetHeader,
 	SheetTitle,
+	SheetTrigger,
 } from "../shadcn/components/ui/sheet";
 
 export function AppSheetContent({
@@ -71,4 +72,11 @@ export function AppSheetDescription({
 			{...props}
 		/>
 	);
+}
+
+export function AppSheetTrigger({
+	className,
+	...props
+}: React.ComponentProps<typeof SheetTrigger>) {
+	return <SheetTrigger className={cn("", className)} {...props} />;
 }

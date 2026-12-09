@@ -2,27 +2,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
 import {
-	evaluateSlotAvailability,
-	findNextAvailableSlots,
-} from "#/client/features/appointments/models/appointment-availability.helpers";
-import {
 	getPetStatusMeta,
 	getTemperamentCautionLabel,
 } from "#/client/features/appointments/models/appointment-transitions.helpers";
 import {
-	buildBangkokIsoDateTime,
 	buildTimeSlotMinutes,
 	CALENDAR_END_MINUTE,
 	CALENDAR_START_MINUTE,
-	formatDateToIsoDate,
-	formatMinutesToHhMm,
-	parseIsoDateToUtcNoon,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import type {
 	PetOwnerComboboxOwnerItem,
 	PetOwnerComboboxPetItem,
 } from "#/client/shared/hooks/use-pet-owner-combobox";
 import { usePetOwnerCombobox } from "#/client/shared/hooks/use-pet-owner-combobox";
+import {
+	evaluateSlotAvailability,
+	findNextAvailableSlots,
+} from "#/shared/helpers/appointment-slot-availability.helper";
+import {
+	buildBangkokIsoDateTime,
+	formatDateToIsoDate,
+	formatMinutesToHhMm,
+	parseIsoDateToUtcNoon,
+} from "#/shared/helpers/bangkok-time.helper";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
 
 export interface BookingPetOption {
@@ -253,11 +255,43 @@ export function useAppointmentBookingSheet() {
 				CALENDAR_START_MINUTE,
 				CALENDAR_END_MINUTE - 15,
 				15,
-			).map((min) => ({
-				value: String(min),
-				label: `${formatMinutesToHhMm(min)} น.`,
-			})),
-		[],
+			).map((min) => {
+				const timeLabel = `${formatMinutesToHhMm(min)} น.`;
+				if (!bookingDraft) {
+					return { value: String(min), label: timeLabel, disabled: false };
+				}
+				const evalSlot = evaluateSlotAvailability({
+					appointmentDate: bookingDraft.appointmentDate,
+					startMinuteOfDay: min,
+					endMinuteOfDay: min + bookingDraft.durationMinutes,
+					veterinarianId: bookingDraft.veterinarianId,
+					petId: bookingDraft.petId,
+					petStatus: selectedPetOption?.status ?? null,
+					appointmentType: bookingDraft.appointmentType,
+					ignoreAppointmentId: bookingDraft.editingAppointmentId,
+					businessHours,
+					closures,
+					workSchedules,
+					approvedLeaves,
+					scheduleExceptions,
+					appointments,
+				});
+				return {
+					value: String(min),
+					label: evalSlot.isAvailable ? timeLabel : `${timeLabel} (ไม่ว่าง)`,
+					disabled: !evalSlot.isAvailable,
+				};
+			}),
+		[
+			appointments,
+			approvedLeaves,
+			bookingDraft,
+			businessHours,
+			closures,
+			scheduleExceptions,
+			selectedPetOption?.status,
+			workSchedules,
+		],
 	);
 
 	const handleStartTimeChange = useCallback(
@@ -301,13 +335,58 @@ export function useAppointmentBookingSheet() {
 
 	const vetOptions = useMemo(
 		() => [
-			{ value: "UNASSIGNED", label: "ยังไม่ระบุสัตวแพทย์" },
-			...vets.map((vet) => ({
-				value: String(vet.employeeId),
-				label: `${vet.fullName} (${vet.specialty})`,
-			})),
+			{
+				value: "UNASSIGNED",
+				label: "ยังไม่ระบุสัตวแพทย์",
+				disabled: false,
+			},
+			...vets.map((vet) => {
+				const baseLabel = `${vet.fullName} (${vet.specialty})`;
+				if (!bookingDraft) {
+					return {
+						value: String(vet.employeeId),
+						label: baseLabel,
+						disabled: false,
+					};
+				}
+				const evalVet = evaluateSlotAvailability({
+					appointmentDate: bookingDraft.appointmentDate,
+					startMinuteOfDay: bookingDraft.startMinuteOfDay,
+					endMinuteOfDay:
+						bookingDraft.startMinuteOfDay + bookingDraft.durationMinutes,
+					veterinarianId: vet.employeeId,
+					petId: bookingDraft.petId,
+					petStatus: selectedPetOption?.status ?? null,
+					appointmentType: bookingDraft.appointmentType,
+					ignoreAppointmentId: bookingDraft.editingAppointmentId,
+					businessHours,
+					closures,
+					workSchedules,
+					approvedLeaves,
+					scheduleExceptions,
+					appointments,
+				});
+				const isCurrentVetInEdit =
+					isEdit && bookingDraft.veterinarianId === vet.employeeId;
+				return {
+					value: String(vet.employeeId),
+					label: evalVet.isAvailable ? baseLabel : `${baseLabel} — ไม่ว่างเวลานี้`,
+					disabled: isEdit && !isCurrentVetInEdit && !evalVet.isAvailable,
+				};
+			}),
 		],
-		[vets],
+		[
+			appointments,
+			approvedLeaves,
+			bookingDraft,
+			businessHours,
+			closures,
+			isEdit,
+			scheduleExceptions,
+			selectedPetOption?.status,
+			vets,
+			workSchedules,
+		],
 	);
 
 	const handleVetChange = useCallback(
@@ -368,6 +447,7 @@ export function useAppointmentBookingSheet() {
 			veterinarianId: bookingDraft.veterinarianId,
 			petId: bookingDraft.petId,
 			petStatus: selectedPetOption?.status ?? null,
+			appointmentType: bookingDraft.appointmentType,
 			ignoreAppointmentId: bookingDraft.editingAppointmentId,
 			businessHours,
 			closures,
@@ -388,7 +468,7 @@ export function useAppointmentBookingSheet() {
 	]);
 
 	const suggestedSlots = useMemo(() => {
-		if (!bookingDraft || slotEvaluation.isAvailable) return [];
+		if (!bookingDraft || isEdit || slotEvaluation.isAvailable) return [];
 		return findNextAvailableSlots({
 			appointmentDate: bookingDraft.appointmentDate,
 			durationMinutes: bookingDraft.durationMinutes,
@@ -397,6 +477,7 @@ export function useAppointmentBookingSheet() {
 			veterinarianId: bookingDraft.veterinarianId,
 			petId: bookingDraft.petId,
 			petStatus: selectedPetOption?.status ?? null,
+			appointmentType: bookingDraft.appointmentType,
 			ignoreAppointmentId: bookingDraft.editingAppointmentId,
 			businessHours,
 			closures,
@@ -414,6 +495,7 @@ export function useAppointmentBookingSheet() {
 		bookingDraft,
 		businessHours,
 		closures,
+		isEdit,
 		scheduleExceptions,
 		selectedPetOption?.status,
 		slotEvaluation.isAvailable,
@@ -455,7 +537,7 @@ export function useAppointmentBookingSheet() {
 		[],
 	);
 
-	const handleSubmit = useCallback(() => {
+	const handleSubmit = useCallback(async () => {
 		if (!bookingDraft) return;
 		if (!bookingDraft.ownerId || !bookingDraft.petId) {
 			setBookingValidationError({
@@ -484,7 +566,7 @@ export function useAppointmentBookingSheet() {
 			focusInvalidTarget("services");
 			return;
 		}
-		if (!bookingDraft.editingAppointmentId && !slotEvaluation.isAvailable) {
+		if (!slotEvaluation.isAvailable) {
 			setBookingValidationError({
 				field: "schedule",
 				message:
@@ -518,7 +600,7 @@ export function useAppointmentBookingSheet() {
 			}));
 
 		if (bookingDraft.mode === "edit" && bookingDraft.editingAppointmentId) {
-			const updated = updateAppointment({
+			const updated = await updateAppointment({
 				appointmentId: bookingDraft.editingAppointmentId,
 				appointmentType: bookingDraft.appointmentType,
 				veterinarianId: bookingDraft.veterinarianId,
@@ -542,7 +624,7 @@ export function useAppointmentBookingSheet() {
 			bookingDraft.startMinuteOfDay + bookingDraft.durationMinutes,
 		);
 
-		const created = createAppointment({
+		const created = await createAppointment({
 			ownerId: bookingDraft.ownerId,
 			petId: bookingDraft.petId,
 			appointmentType: bookingDraft.appointmentType,

@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments/contexts/appointments-workspace.context";
-import { getClinicClosuresForDate } from "#/client/features/appointments/models/appointment-availability.helpers";
 import {
 	APPOINTMENT_TYPE_VISUAL_MAP,
 	INACTIVE_BOOKING_STATUSES,
@@ -11,6 +10,7 @@ import {
 	formatThaiLongDateHeading,
 } from "#/client/features/appointments/models/appointments-calendar.helpers";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
+import { getClinicClosuresForDate } from "#/shared/helpers/appointment-slot-availability.helper";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 
 const THAI_WEEKDAY_HEADERS = [

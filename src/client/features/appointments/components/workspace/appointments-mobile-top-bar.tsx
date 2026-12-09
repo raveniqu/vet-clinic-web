@@ -1,13 +1,15 @@
-import { cn } from "cn";
 import {
 	BellRing,
+	CalendarDays,
 	ChevronLeft,
 	ClockAlert,
 	Ellipsis,
 	Plus,
 	RotateCcw,
-	Search,
 } from "lucide-react";
+import { QueueAppointmentsTrigger } from "#/client/features/appointments/components/queue/queue-appointments-trigger";
+import { QueueWalkInTrigger } from "#/client/features/appointments/components/queue/queue-walk-in-trigger";
+import { AppointmentsQuickSearch } from "#/client/features/appointments/components/workspace/appointments-quick-search";
 import { useAppointmentsMobileTopBar } from "#/client/features/appointments/hooks/use-appointments-mobile-top-bar";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
@@ -26,9 +28,10 @@ import {
 export function AppointmentsMobileTopBar() {
 	const {
 		activeTab,
-		allActiveCount,
+		activeQueueCount,
+		selectedDateActiveCount,
 		recallBadgeCount,
-		openListView,
+		openTodayQueueView,
 		openCalendarView,
 		handleOpenCreateBooking,
 		handleOpenRecall,
@@ -39,84 +42,78 @@ export function AppointmentsMobileTopBar() {
 	} = useAppointmentsMobileTopBar();
 
 	return (
-		<header className="flex items-center justify-between gap-2 @5xl/appointments:hidden">
-			{activeTab === "calendar" ? (
-				<h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
-					ตารางนัดหมาย
-				</h1>
+		<header className="flex shrink-0 items-center justify-between gap-2 @5xl/appointments:hidden">
+			{activeTab === "today" ? (
+				<div className="flex min-w-0 items-center gap-2">
+					<h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+						คิวตรวจวันนี้
+					</h1>
+					<Badge variant="secondary" className="shrink-0 tabular-nums">
+						{activeQueueCount}
+					</Badge>
+				</div>
 			) : (
 				<div className="flex min-w-0 items-center gap-2">
 					<Button
 						type="button"
 						variant="ghost"
 						size="sm"
-						onClick={openCalendarView}
+						onClick={openTodayQueueView}
 						className="px-2"
 					>
 						<ChevronLeft data-icon="inline-start" aria-hidden="true" />
-						<span>ปฏิทิน</span>
+						<span>คิววันนี้</span>
 					</Button>
-					<h1 className="truncate text-base font-semibold text-foreground">
-						รายการนัดหมาย
+					<h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
+						ปฏิทินนัดหมาย
 					</h1>
 					<Badge variant="secondary" className="shrink-0 tabular-nums">
-						{allActiveCount}
+						{selectedDateActiveCount}
 					</Badge>
 				</div>
 			)}
 
 			<div className="flex shrink-0 items-center gap-2">
-				{activeTab === "calendar" ? (
+				<AppointmentsQuickSearch />
+				{activeTab === "today" ? (
 					<>
 						<Button
 							type="button"
 							variant="ghost"
 							size="icon-sm"
-							className={cn(
-								BUTTON_TRANSLUCENT_CLASSNAME,
-								"@2xl/appointments:hidden",
-							)}
-							aria-label="ค้นหาและดูแบบรายการ"
-							onClick={openListView}
+							className={BUTTON_TRANSLUCENT_CLASSNAME}
+							aria-label="เปิดปฏิทินนัดหมาย"
+							onClick={openCalendarView}
 						>
-							<Search aria-hidden="true" />
+							<CalendarDays aria-hidden="true" />
+						</Button>
+						<QueueAppointmentsTrigger />
+						<QueueWalkInTrigger />
+					</>
+				) : (
+					<>
+						<Button
+							type="button"
+							variant="default"
+							size="icon-sm"
+							className="@2xl/appointments:hidden"
+							aria-label="สร้างนัดหมาย"
+							onClick={handleOpenCreateBooking}
+						>
+							<Plus aria-hidden="true" />
 						</Button>
 						<Button
 							type="button"
-							variant="ghost"
+							variant="default"
 							size="sm"
-							className={cn(
-								BUTTON_TRANSLUCENT_CLASSNAME,
-								"hidden @2xl/appointments:inline-flex",
-							)}
-							onClick={openListView}
+							className="hidden @2xl/appointments:inline-flex"
+							onClick={handleOpenCreateBooking}
 						>
-							<Search data-icon="inline-start" aria-hidden="true" />
-							<span>ค้นหา / รายการ</span>
+							<Plus data-icon="inline-start" aria-hidden="true" />
+							<span>สร้างนัดหมาย</span>
 						</Button>
 					</>
-				) : null}
-
-				<Button
-					type="button"
-					variant="default"
-					size="icon-sm"
-					className="@2xl/appointments:hidden"
-					aria-label="สร้างนัดหมาย"
-					onClick={handleOpenCreateBooking}
-				>
-					<Plus aria-hidden="true" />
-				</Button>
-				<Button
-					type="button"
-					variant="default"
-					size="sm"
-					className="hidden @2xl/appointments:inline-flex"
-					onClick={handleOpenCreateBooking}
-				>
-					<Plus data-icon="inline-start" aria-hidden="true" />
-					<span>สร้างนัดหมาย</span>
-				</Button>
+				)}
 
 				<DropdownMenu>
 					<DropdownMenuTrigger
@@ -133,42 +130,61 @@ export function AppointmentsMobileTopBar() {
 						<Ellipsis aria-hidden="true" />
 					</DropdownMenuTrigger>
 					<AppDropdownMenuContent align="end" className="w-64">
-						<DropdownMenuGroup>
-							<DropdownMenuLabel>เครื่องมือคลินิก</DropdownMenuLabel>
-							<DropdownMenuItem
-								className="justify-between gap-2"
-								onClick={handleOpenRecall}
-							>
-								<span className="flex items-center gap-2">
-									<BellRing aria-hidden="true" />
-									<span>ติดตามนัดซ้ำ & วัคซีน</span>
-								</span>
-								{recallBadgeCount > 0 ? (
-									<Badge variant="secondary" className="tabular-nums">
-										{recallBadgeCount}
-									</Badge>
-								) : null}
-							</DropdownMenuItem>
-							<DropdownMenuItem
-								className="gap-2"
-								onClick={handleOpenExceptions}
-							>
-								<ClockAlert aria-hidden="true" />
-								<span>บล็อกเวลาสัตวแพทย์</span>
-							</DropdownMenuItem>
-						</DropdownMenuGroup>
-						<DropdownMenuSeparator />
-						<DropdownMenuGroup>
-							<DropdownMenuLabel>การแสดงผล</DropdownMenuLabel>
-							<DropdownMenuCheckboxItem
-								checked={showInactiveAppointments}
-								closeOnClick={false}
-								className="gap-2"
-								onCheckedChange={setShowInactiveAppointments}
-							>
-								แสดงรายการยกเลิก/เลื่อน
-							</DropdownMenuCheckboxItem>
-						</DropdownMenuGroup>
+						{activeTab === "today" ? (
+							<DropdownMenuGroup>
+								<DropdownMenuLabel>สลับมุมมอง & นัดหมาย</DropdownMenuLabel>
+								<DropdownMenuItem className="gap-2" onClick={openCalendarView}>
+									<CalendarDays aria-hidden="true" />
+									<span>ดูปฏิทินนัดหมาย</span>
+								</DropdownMenuItem>
+								<DropdownMenuItem
+									className="gap-2"
+									onClick={handleOpenCreateBooking}
+								>
+									<Plus aria-hidden="true" />
+									<span>สร้างนัดหมายใหม่</span>
+								</DropdownMenuItem>
+							</DropdownMenuGroup>
+						) : (
+							<>
+								<DropdownMenuGroup>
+									<DropdownMenuLabel>เครื่องมือคลินิก</DropdownMenuLabel>
+									<DropdownMenuItem
+										className="justify-between gap-2"
+										onClick={handleOpenRecall}
+									>
+										<span className="flex items-center gap-2">
+											<BellRing aria-hidden="true" />
+											<span>ติดตามนัดซ้ำ & วัคซีน</span>
+										</span>
+										{recallBadgeCount > 0 ? (
+											<Badge variant="secondary" className="tabular-nums">
+												{recallBadgeCount}
+											</Badge>
+										) : null}
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										className="gap-2"
+										onClick={handleOpenExceptions}
+									>
+										<ClockAlert aria-hidden="true" />
+										<span>บล็อกเวลาสัตวแพทย์</span>
+									</DropdownMenuItem>
+								</DropdownMenuGroup>
+								<DropdownMenuSeparator />
+								<DropdownMenuGroup>
+									<DropdownMenuLabel>การแสดงผล</DropdownMenuLabel>
+									<DropdownMenuCheckboxItem
+										checked={showInactiveAppointments}
+										closeOnClick={false}
+										className="gap-2"
+										onCheckedChange={setShowInactiveAppointments}
+									>
+										แสดงรายการยกเลิก/เลื่อน
+									</DropdownMenuCheckboxItem>
+								</DropdownMenuGroup>
+							</>
+						)}
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>
 							<DropdownMenuItem className="gap-2" onClick={handleResetMockData}>

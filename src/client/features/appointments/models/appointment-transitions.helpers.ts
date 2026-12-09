@@ -1,3 +1,4 @@
+import { SCHEDULE_EXCEPTION_TYPE_LABEL_MAP } from "#/shared/helpers/appointment-slot-availability.helper";
 import type {
 	AppointmentItemDto,
 	AppointmentPetStatusDto,
@@ -153,18 +154,7 @@ export function getCancellationTypeLabel(type: CancellationTypeDto): string {
 export function getScheduleExceptionTypeLabel(
 	type: ScheduleExceptionTypeDto,
 ): string {
-	switch (type) {
-		case "SURGERY_BLOCK":
-			return "กันเวลาผ่าตัด";
-		case "EMERGENCY_BUFFER":
-			return "กันเวลาฉุกเฉิน";
-		case "BREAK":
-			return "เวลาพัก";
-		case "NO_BOOKING_SLOT":
-			return "งดรับนัดชั่วคราว";
-		case "EXTRA_OPEN_SLOT":
-			return "เปิดรับนัดเพิ่มพิเศษ";
-	}
+	return SCHEDULE_EXCEPTION_TYPE_LABEL_MAP[type];
 }
 
 export function getReminderTypeLabel(type: ReminderTypeDto): string {
