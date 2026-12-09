@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { appointmentsRouteSearchSchema } from "#/client/features/appointments/models/appointments-route-search.model";
-import { AppointmentsScreen } from "#/client/features/appointments/screen";
+import { AppointmentsScreen } from "#/client/features/appointments-new/screen";
 
 export const Route = createFileRoute("/_private/appointments/")({
-	validateSearch: appointmentsRouteSearchSchema,
 	head: () => ({
 		meta: [{ title: "นัดหมายและคิวตรวจ | VetCare" }],
 	}),

@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const appointmentsViewTabSchema = z.enum(["today", "calendar"]);
+export const appointmentsViewTabSchema = z.enum([
+	"today",
+	"calendar",
+	"kanban",
+]);
 export type AppointmentsViewTabSearch = z.infer<
 	typeof appointmentsViewTabSchema
 >;
