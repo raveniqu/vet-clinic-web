@@ -39,7 +39,7 @@ export function TodayAppointmentSheet() {
 						search={(prev) => ({
 							...prev,
 							mode: "appointment",
-							range: "today",
+							range: "day",
 						})}
 						variant="ghost"
 						className={`${BUTTON_TRANSLUCENT_CLASSNAME} absolute right-6`}
