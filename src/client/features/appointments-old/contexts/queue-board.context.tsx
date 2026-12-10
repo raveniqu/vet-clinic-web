@@ -35,7 +35,7 @@ import type {
 import {
 	buildBangkokIsoDateTime,
 	getBangkokMinuteOfDay,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentDirectoryOwnerDto,
 	AppointmentDirectoryPetDto,

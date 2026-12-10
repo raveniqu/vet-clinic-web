@@ -10,18 +10,18 @@ import {
 	CALENDAR_START_MINUTE,
 	getCalendarHourMarks,
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
-import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import {
 	getClinicBusinessIntervalsForDate,
 	getClinicClosuresForDate,
 	getVetDutyIntervalsForDate,
 	getVetLeavesForDate,
-} from "#/shared/helpers/appointment-slot-availability.helper";
+} from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	addDaysToIsoDate,
 	formatMinutesToHhMm,
 	getBangkokMinuteOfDay,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function useCalendarDayView() {
 	const isMobile = useIsMobile();

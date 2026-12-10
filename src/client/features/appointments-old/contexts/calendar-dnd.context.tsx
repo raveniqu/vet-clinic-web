@@ -15,13 +15,13 @@ import {
 	CALENDAR_START_MINUTE,
 	snapMinutesToSlot,
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
-import { toast } from "#/client/shared/shadcn/components/ui/toast";
-import type { SlotAvailabilityEvaluation } from "#/shared/helpers/appointment-slot-availability.helper";
-import { evaluateSlotAvailability } from "#/shared/helpers/appointment-slot-availability.helper";
+import type { SlotAvailabilityEvaluation } from "#/client/shared/helpers/appointment-slot-availability.helper";
+import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	buildBangkokIsoDateTime,
 	getBangkokMinuteOfDay,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
+import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 import { useAppointmentsOverlaysContext } from "./appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "./appointments-workspace.context";

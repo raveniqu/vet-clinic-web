@@ -17,12 +17,12 @@ import {
 	formatThaiTimeOnly,
 	formatThaiTimeRangeFromIsos,
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
-import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
-import { getClinicClosuresForDate } from "#/shared/helpers/appointment-slot-availability.helper";
+import { getClinicClosuresForDate } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	addDaysToIsoDate,
 	getIsoDayOfWeek,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
+import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 
 const THAI_WEEKDAY_HEADERS = ["จ", "อ", "พ", "พฤ", "ศ", "ส", "อา"] as const;

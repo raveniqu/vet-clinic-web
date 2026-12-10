@@ -9,8 +9,8 @@ import {
 	buildMonthGridCells,
 	formatThaiLongDateHeading,
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
+import { getClinicClosuresForDate } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import { getClinicClosuresForDate } from "#/shared/helpers/appointment-slot-availability.helper";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 
 const THAI_WEEKDAY_HEADERS = [

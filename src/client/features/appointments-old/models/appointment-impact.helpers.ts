@@ -5,8 +5,8 @@ import {
 	getVetExceptionsForDate,
 	getVetLeavesForDate,
 	SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES,
-} from "#/shared/helpers/appointment-slot-availability.helper";
-import { getBangkokMinuteOfDay } from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/appointment-slot-availability.helper";
+import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentItemDto,
 	AppointmentVetSummaryDto,

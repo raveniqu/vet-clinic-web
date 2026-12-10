@@ -6,12 +6,12 @@ import {
 	CALENDAR_END_MINUTE as GRID_END_MINUTE,
 	CALENDAR_START_MINUTE as GRID_START_MINUTE,
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
-import { evaluateSlotAvailability } from "#/shared/helpers/appointment-slot-availability.helper";
+import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	buildBangkokIsoDateTime,
 	formatMinutesToHhMm,
 	getBangkokMinuteOfDay,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
 
 export function useDetailRescheduleTab() {
 	const {

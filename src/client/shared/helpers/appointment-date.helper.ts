@@ -12,7 +12,7 @@ import {
 } from "date-fns";
 import { th } from "date-fns/locale";
 
-import type { AppointmentsRange } from "../schemas/appointments.schema";
+import type { AppointmentsRange } from "../../../shared/schemas/appointments.schema";
 
 const DATE_PARAM_FORMAT = "yyyy-MM-dd";
 

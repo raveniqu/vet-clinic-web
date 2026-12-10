@@ -1,4 +1,4 @@
-import { getBangkokMinuteOfDay } from "#/shared/helpers/bangkok-time.helper";
+import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 
 export interface PositionedCalendarEvent {

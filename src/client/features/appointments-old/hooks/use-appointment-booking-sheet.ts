@@ -10,21 +10,21 @@ import {
 	CALENDAR_END_MINUTE,
 	CALENDAR_START_MINUTE,
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
-import type {
-	PetOwnerComboboxOwnerItem,
-	PetOwnerComboboxPetItem,
-} from "#/client/shared/hooks/use-pet-owner-combobox";
-import { usePetOwnerCombobox } from "#/client/shared/hooks/use-pet-owner-combobox";
 import {
 	evaluateSlotAvailability,
 	findNextAvailableSlots,
-} from "#/shared/helpers/appointment-slot-availability.helper";
+} from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	buildBangkokIsoDateTime,
 	formatDateToIsoDate,
 	formatMinutesToHhMm,
 	parseIsoDateToUtcNoon,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
+import type {
+	PetOwnerComboboxOwnerItem,
+	PetOwnerComboboxPetItem,
+} from "#/client/shared/hooks/use-pet-owner-combobox";
+import { usePetOwnerCombobox } from "#/client/shared/hooks/use-pet-owner-combobox";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
 
 export interface BookingPetOption {

@@ -1,4 +1,4 @@
-import { SCHEDULE_EXCEPTION_TYPE_LABEL_MAP } from "#/shared/helpers/appointment-slot-availability.helper";
+import { SCHEDULE_EXCEPTION_TYPE_LABEL_MAP } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import type {
 	AppointmentItemDto,
 	AppointmentPetStatusDto,

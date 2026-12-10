@@ -4,7 +4,7 @@ import {
 	getBangkokMinuteOfDay,
 	getIsoDayOfWeek,
 	parseHhMmToMinutes,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentItemDto,
 	AppointmentPetStatusDto,

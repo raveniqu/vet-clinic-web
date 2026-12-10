@@ -1,6 +1,6 @@
 import { getCoreScheduleConfigSnapshot } from "#/client/caches/core/core.mock-store";
-import { evaluateSlotAvailability } from "#/shared/helpers/appointment-slot-availability.helper";
-import { getBangkokMinuteOfDay } from "#/shared/helpers/bangkok-time.helper";
+import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
+import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentDirectoryOwnerDto,
 	AppointmentDirectoryPetDto,

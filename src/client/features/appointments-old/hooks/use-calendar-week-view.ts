@@ -14,16 +14,16 @@ import {
 	formatThaiWeekdayShort,
 	getCalendarHourMarks,
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
-import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
-import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import {
 	evaluateSlotAvailability,
 	getClinicClosuresForDate,
-} from "#/shared/helpers/appointment-slot-availability.helper";
+} from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	formatMinutesToHhMm,
 	getBangkokMinuteOfDay,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
+import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
+import { toast } from "#/client/shared/shadcn/components/ui/toast";
 
 export function useCalendarWeekView() {
 	const {

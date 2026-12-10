@@ -45,12 +45,12 @@ import { addMonthsToIsoDate } from "#/client/features/appointments-old/models/ap
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments-old/models/appointments-route-search.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
 import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
-import { formatPetAge } from "#/client/shared/helpers/formatters";
 import {
 	addDaysToIsoDate,
 	buildBangkokIsoDateTime,
 	getBangkokMinuteOfDay,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
+import { formatPetAge } from "#/client/shared/helpers/formatters";
 import type {
 	AppointmentDirectoryPetDto,
 	AppointmentItemDto,

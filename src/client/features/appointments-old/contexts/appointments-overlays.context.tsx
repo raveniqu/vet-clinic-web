@@ -24,7 +24,7 @@ import type {
 import { CALENDAR_START_MINUTE } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments-old/models/appointments-route-search.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
-import { findNextAvailableSlots } from "#/shared/helpers/appointment-slot-availability.helper";
+import { findNextAvailableSlots } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import type {
 	AppointmentTypeDto,
 	CancellationTypeDto,

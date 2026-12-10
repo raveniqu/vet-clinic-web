@@ -18,11 +18,11 @@ import {
 	getVetDutyIntervalsForDate,
 	getVetExceptionsForDate,
 	getVetLeavesForDate,
-} from "#/shared/helpers/appointment-slot-availability.helper";
+} from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	formatMinutesToHhMm,
 	getBangkokMinuteOfDay,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
 
 export interface ColumnOverlayZone {
 	key: string;

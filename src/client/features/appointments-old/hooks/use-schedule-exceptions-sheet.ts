@@ -8,14 +8,14 @@ import {
 	CALENDAR_START_MINUTE,
 	formatThaiTimeRangeFromIsos,
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
-import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
-import { findExceptionImpactedAppointments } from "#/shared/helpers/appointment-slot-availability.helper";
+import { findExceptionImpactedAppointments } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	buildBangkokIsoDateTime,
 	formatDateToIsoDate,
 	formatMinutesToHhMm,
 	parseIsoDateToUtcNoon,
-} from "#/shared/helpers/bangkok-time.helper";
+} from "#/client/shared/helpers/bangkok-time.helper";
+import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments.schema";
 
 const EXCEPTION_TYPES: readonly ScheduleExceptionTypeDto[] = [

@@ -5,7 +5,7 @@ import {
 	formatDateParam,
 	parseAnchorDate,
 	shiftAnchorDate,
-} from "#/shared/helpers/appointment-date.helper";
+} from "#/client/shared/helpers/appointment-date.helper";
 import type {
 	AppointmentsMode,
 	AppointmentsRange,
