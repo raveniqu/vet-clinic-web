@@ -15,6 +15,12 @@ const RECEPTION_MENUS: AppSidebarMenuItem[] = [
 		icon: CalendarCheck,
 	},
 	{
+		id: "appointments-old",
+		title: "นัดหมาย (old)",
+		href: "/appointments-old",
+		icon: CalendarCheck,
+	},
+	{
 		id: "pets",
 		title: "สัตว์เลี้ยง",
 		href: "/pets",
