@@ -1,19 +1,15 @@
-import { AppointmentsWorkspace } from "#/client/features/appointments/components/workspace/appointments-workspace";
-import { AppointmentsOverlaysProvider } from "#/client/features/appointments/contexts/appointments-overlays.context";
-import { AppointmentsWorkspaceProvider } from "#/client/features/appointments/contexts/appointments-workspace.context";
-import { CalendarDndProvider } from "#/client/features/appointments/contexts/calendar-dnd.context";
-import { QueueBoardProvider } from "#/client/features/appointments/contexts/queue-board.context";
+import { AppDashboardRoot } from "#/client/shared/components/app-dashboard";
+import { DashboardHeader } from "./components/dashboard/dashboard-header";
+import { DashboardWorkSpace } from "./components/dashboard/dashboard-workspace";
+import { AppointmentHeaderProvider } from "./contexts/appointment-header.context";
 
 export function AppointmentsScreen() {
 	return (
-		<AppointmentsWorkspaceProvider>
-			<QueueBoardProvider>
-				<AppointmentsOverlaysProvider>
-					<CalendarDndProvider>
-						<AppointmentsWorkspace />
-					</CalendarDndProvider>
-				</AppointmentsOverlaysProvider>
-			</QueueBoardProvider>
-		</AppointmentsWorkspaceProvider>
+		<AppointmentHeaderProvider>
+			<AppDashboardRoot className="max-w-full">
+				<DashboardHeader />
+				<DashboardWorkSpace />
+			</AppDashboardRoot>
+		</AppointmentHeaderProvider>
 	);
 }
