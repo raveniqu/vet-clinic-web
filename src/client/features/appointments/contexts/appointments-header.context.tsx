@@ -3,6 +3,7 @@ import { createContext, useContext } from "react";
 import {
 	formatAppointmentHeaderDate,
 	formatDateParam,
+	formatFullThaiDate,
 	parseAnchorDate,
 	shiftAnchorDate,
 } from "#/client/shared/helpers/appointment-date.helper";
@@ -18,6 +19,7 @@ interface AppointmentsHeaderContextValue {
 	selectedMode: AppointmentsMode;
 	selectedRange: AppointmentsRange;
 	todayDate: string;
+	todayFullThaiDate: string;
 	prevDate: string;
 	nextDate: string;
 	dateLabel: string;
@@ -75,6 +77,7 @@ export function AppointmentsHeaderProvider({
 
 	const anchorDate = parseAnchorDate(date);
 	const todayDate = formatDateParam(new Date());
+	const todayFullThaiDate = formatFullThaiDate(todayDate);
 	const prevDate = formatDateParam(
 		shiftAnchorDate(anchorDate, selectedRange, -1),
 	);
@@ -90,6 +93,7 @@ export function AppointmentsHeaderProvider({
 				selectedMode,
 				selectedRange,
 				todayDate,
+				todayFullThaiDate,
 				prevDate,
 				nextDate,
 				dateLabel,

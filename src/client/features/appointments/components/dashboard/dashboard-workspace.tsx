@@ -1,10 +1,11 @@
+import { cn } from "cn";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 import { AppointmentContent } from "../appointment/content/appointment-content";
 import { AppointmentSidebar } from "../appointment/sidebar/appointment-sidebar";
 
 export function DashboardWorkSpace() {
-	const { selectedMode } = useAppointmentsHeaderContext();
+	const { selectedMode, selectedRange } = useAppointmentsHeaderContext();
 
 	return (
 		<>
@@ -13,10 +14,17 @@ export function DashboardWorkSpace() {
 			) : null}
 			{selectedMode === "appointment" ? (
 				<AppDashboardContent className="@container/appointment flex-1 gap-4">
-					<div className="col-span-full @3xl/appointment:col-span-4 @6xl/appointment:col-span-3 @[96rem]/appointment:col-span-2">
-						<AppointmentSidebar />
-					</div>
-					<div className="col-span-full @3xl/appointment:col-span-8 @6xl/appointment:col-span-9 @[96rem]/appointment:col-span-10">
+					{selectedRange !== "week" ? (
+						<div className="col-span-full @4xl/appointment:col-span-4 @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2">
+							<AppointmentSidebar />
+						</div>
+					) : null}
+					<div
+						className={cn("col-span-full", {
+							"@4xl/appointment:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
+								selectedRange !== "week",
+						})}
+					>
 						<AppointmentContent />
 					</div>
 				</AppDashboardContent>

@@ -12,7 +12,7 @@ import {
 } from "date-fns";
 import { th } from "date-fns/locale";
 
-import type { AppointmentsRange } from "../../../shared/schemas/appointments.schema";
+import type { AppointmentsRange } from "#/shared/schemas/appointments.schema";
 
 const DATE_PARAM_FORMAT = "yyyy-MM-dd";
 
@@ -24,6 +24,14 @@ export function parseAnchorDate(dateParam?: string): Date {
 
 export function formatDateParam(date: Date): string {
 	return format(date, DATE_PARAM_FORMAT);
+}
+
+export function formatFullThaiDate(dateOrParam: Date | string): string {
+	const date =
+		typeof dateOrParam === "string"
+			? parseAnchorDate(dateOrParam)
+			: dateOrParam;
+	return `${format(date, "วันEEEEที่ d MMMM", { locale: th })} ${date.getFullYear() + 543}`;
 }
 
 export function shiftAnchorDate(
