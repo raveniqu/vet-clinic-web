@@ -1,25 +1,34 @@
-import { createContext, useContext, useState } from "react";
-import { z } from "zod";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { createContext, useContext } from "react";
+import {
+	formatAppointmentHeaderDate,
+	formatDateParam,
+	parseAnchorDate,
+	shiftAnchorDate,
+} from "#/shared/helpers/appointment-date.helper";
+import type {
+	AppointmentsMode,
+	AppointmentsRange,
+} from "#/shared/schemas/appointments.schema";
 
-type AppointmentsRange = { label: string; value: "day" | "week" | "month" };
-
-const appointmentsModeSchema = z.enum(["appointment", "queue"]);
-type AppointmentsMode = z.infer<typeof appointmentsModeSchema>;
-
-export const appointmentsSearchSchema = z.object({
-	mode: appointmentsModeSchema.optional().catch(undefined),
-});
+type AppointmentsSelectItem = { label: string; value: AppointmentsRange };
 
 interface AppointmentsHeaderContextValue {
-	rangeSelectItems: AppointmentsRange[];
+	selectItems: AppointmentsSelectItem[];
 	selectedMode: AppointmentsMode;
+	selectedRange: AppointmentsRange;
+	todayDate: string;
+	prevDate: string;
+	nextDate: string;
+	dateLabel: string;
 	setSelectedMode: (mode: AppointmentsMode) => void;
+	setSelectedRange: (range: AppointmentsRange) => void;
 }
 
 const AppointmentsHeaderContext =
 	createContext<AppointmentsHeaderContextValue | null>(null);
 
-const RANGE_SELECT_ITEMS: AppointmentsRange[] = [
+const RANGE_SELECT_ITEMS: AppointmentsSelectItem[] = [
 	{
 		label: "รายวัน",
 		value: "day",
@@ -39,15 +48,53 @@ export function AppointmentsHeaderProvider({
 }: {
 	children: React.ReactNode;
 }) {
-	const [selectedMode, setSelectedMode] =
-		useState<AppointmentsMode>("appointment");
+	const { mode, range, date } = useSearch({ from: "/_private/appointments/" });
+	const navigate = useNavigate({ from: "/appointments/" });
+
+	const selectedMode: AppointmentsMode = mode ?? "queue";
+
+	const setSelectedMode = (nextMode: AppointmentsMode) => {
+		navigate({
+			search: (prev) => ({
+				...prev,
+				mode: nextMode,
+			}),
+		});
+	};
+
+	const selectedRange: AppointmentsRange = range ?? "week";
+
+	const setSelectedRange = (nextRange: AppointmentsRange) => {
+		navigate({
+			search: (prev) => ({
+				...prev,
+				range: nextRange,
+			}),
+		});
+	};
+
+	const anchorDate = parseAnchorDate(date);
+	const todayDate = formatDateParam(new Date());
+	const prevDate = formatDateParam(
+		shiftAnchorDate(anchorDate, selectedRange, -1),
+	);
+	const nextDate = formatDateParam(
+		shiftAnchorDate(anchorDate, selectedRange, -1),
+	);
+	const dateLabel = formatAppointmentHeaderDate(anchorDate, selectedRange);
 
 	return (
 		<AppointmentsHeaderContext.Provider
 			value={{
-				rangeSelectItems: RANGE_SELECT_ITEMS,
+				selectItems: RANGE_SELECT_ITEMS,
 				selectedMode,
+				selectedRange,
+				todayDate,
+				prevDate,
+				nextDate,
+				dateLabel,
 				setSelectedMode,
+				setSelectedRange,
 			}}
 		>
 			{children}

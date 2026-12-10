@@ -7,6 +7,24 @@ import {
 	ownerTypeSchema,
 } from "./owners.schema";
 
+export const appointmentRangeSchema = z.enum(["day", "week", "month"]);
+export type AppointmentsRange = z.infer<typeof appointmentRangeSchema>;
+
+export const appointmentsModeSchema = z.enum(["appointment", "queue"]);
+export type AppointmentsMode = z.infer<typeof appointmentsModeSchema>;
+
+export const appointmentsSearchSchema = z.object({
+	mode: appointmentsModeSchema.optional(),
+	range: appointmentRangeSchema.optional(),
+	date: z
+		.string()
+		.regex(/^\d{4}-\d{2}-\d{2}$/)
+		.optional()
+		.catch(undefined),
+});
+
+// Below is old appointment
+
 export const APPOINTMENT_NUMBER_MAX_LENGTH = 30;
 export const APPOINTMENT_NUMBER_PATTERN = /^APT-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
 

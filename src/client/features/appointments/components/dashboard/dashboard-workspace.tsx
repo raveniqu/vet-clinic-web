@@ -5,10 +5,10 @@ export function DashboardWorkSpace() {
 	const { selectedMode } = useAppointmentsHeaderContext();
 	return (
 		<>
-			{selectedMode === "appointment" ? (
+			{selectedMode === "queue" ? (
 				<AppDashboardContent></AppDashboardContent>
 			) : null}
-			{selectedMode === "queue" ? (
+			{selectedMode === "appointment" ? (
 				<AppDashboardContent></AppDashboardContent>
 			) : null}
 		</>

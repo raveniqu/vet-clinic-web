@@ -1,0 +1,67 @@
+import {
+	addDays,
+	addMonths,
+	addWeeks,
+	endOfWeek,
+	format,
+	isSameMonth,
+	isSameYear,
+	isValid,
+	parseISO,
+	startOfWeek,
+} from "date-fns";
+import { th } from "date-fns/locale";
+
+import type { AppointmentsRange } from "../schemas/appointments.schema";
+
+const DATE_PARAM_FORMAT = "yyyy-MM-dd";
+
+export function parseAnchorDate(dateParam?: string): Date {
+	if (!dateParam) return new Date();
+	const parsed = parseISO(dateParam);
+	return isValid(parsed) ? parsed : new Date();
+}
+
+export function formatDateParam(date: Date): string {
+	return format(date, DATE_PARAM_FORMAT);
+}
+
+export function shiftAnchorDate(
+	date: Date,
+	range: AppointmentsRange,
+	direction: -1 | 1,
+): Date {
+	if (range === "day") return addDays(date, direction);
+	if (range === "week") return addWeeks(date, direction);
+	return addMonths(date, direction);
+}
+
+function toBuddhistYear(date: Date): number {
+	return date.getFullYear() + 543;
+}
+
+export function formatAppointmentHeaderDate(
+	date: Date,
+	range: AppointmentsRange,
+): string {
+	if (range === "day") {
+		return `${format(date, "d MMMM", { locale: th })} ${toBuddhistYear(date)}`;
+	}
+
+	if (range === "month") {
+		return `${format(date, "MMMM", { locale: th })} ${toBuddhistYear(date)}`;
+	}
+
+	const weekStart = startOfWeek(date, { weekStartsOn: 0 });
+	const weekEnd = endOfWeek(date, { weekStartsOn: 0 });
+
+	if (isSameMonth(weekStart, weekEnd)) {
+		return `${format(weekStart, "d")} – ${format(weekEnd, "d MMMM", { locale: th })} ${toBuddhistYear(weekEnd)}`;
+	}
+
+	if (isSameYear(weekStart, weekEnd)) {
+		return `${format(weekStart, "d MMM", { locale: th })} – ${format(weekEnd, "d MMM", { locale: th })} ${toBuddhistYear(weekEnd)}`;
+	}
+
+	return `${format(weekStart, "d MMM", { locale: th })} ${toBuddhistYear(weekStart)} – ${format(weekEnd, "d MMM", { locale: th })} ${toBuddhistYear(weekEnd)}`;
+}
