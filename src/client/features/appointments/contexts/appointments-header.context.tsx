@@ -3,14 +3,14 @@ import { createContext, useContext, useState } from "react";
 type AppointmentRange = { label: string; value: "day" | "week" | "month" };
 type AppointmentMode = "appointment" | "queue";
 
-interface AppointmentHeaderContextValue {
+interface AppointmentsHeaderContextValue {
 	rangeSelectItems: AppointmentRange[];
 	selectedMode: AppointmentMode;
 	setSelectedMode: (mode: AppointmentMode) => void;
 }
 
-const AppointmentHeaderContext =
-	createContext<AppointmentHeaderContextValue | null>(null);
+const AppointmentsHeaderContext =
+	createContext<AppointmentsHeaderContextValue | null>(null);
 
 const RANGE_SELECT_ITEMS: AppointmentRange[] = [
 	{
@@ -27,7 +27,7 @@ const RANGE_SELECT_ITEMS: AppointmentRange[] = [
 	},
 ];
 
-export function AppointmentHeaderProvider({
+export function AppointmentsHeaderProvider({
 	children,
 }: {
 	children: React.ReactNode;
@@ -36,7 +36,7 @@ export function AppointmentHeaderProvider({
 		useState<AppointmentMode>("appointment");
 
 	return (
-		<AppointmentHeaderContext.Provider
+		<AppointmentsHeaderContext.Provider
 			value={{
 				rangeSelectItems: RANGE_SELECT_ITEMS,
 				selectedMode,
@@ -44,15 +44,15 @@ export function AppointmentHeaderProvider({
 			}}
 		>
 			{children}
-		</AppointmentHeaderContext.Provider>
+		</AppointmentsHeaderContext.Provider>
 	);
 }
 
-export function useAppointmentHeaderContext() {
-	const context = useContext(AppointmentHeaderContext);
+export function useAppointmentsHeaderContext() {
+	const context = useContext(AppointmentsHeaderContext);
 	if (!context) {
 		throw new Error(
-			"useAppointmentHeaderContext must be used within DashboardHeaderProvider",
+			"useAppointmentsHeaderContext must be used within <AppointmentsHeaderProvider />",
 		);
 	}
 	return context;

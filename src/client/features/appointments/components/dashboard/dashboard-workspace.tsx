@@ -1,8 +1,8 @@
-import { useAppointmentHeaderContext } from "#/client/features/appointments-new/contexts/dashboard-header.context";
+import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 
 export function DashboardWorkSpace() {
-	const { selectedMode } = useAppointmentHeaderContext();
+	const { selectedMode } = useAppointmentsHeaderContext();
 	return (
 		<>
 			{selectedMode === "appointment" ? (

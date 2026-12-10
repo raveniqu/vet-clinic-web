@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppointmentsScreen } from "#/client/features/appointments-new/screen";
+import { AppointmentsScreen } from "#/client/features/appointments/screen";
 
 export const Route = createFileRoute("/_private/appointments/")({
 	head: () => ({

@@ -6,8 +6,8 @@ import {
 	ClipboardList,
 	Search,
 } from "lucide-react";
-import { useAppointmentHeaderContext } from "#/client/features/appointments-new/contexts/dashboard-header.context";
-import { NewAppointmentSheetProvider } from "#/client/features/appointments-new/contexts/new-appointment-sheet.context";
+import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
+import { NewAppointmentSheetProvider } from "#/client/features/appointments/contexts/new-appointment-sheet.context";
 import { AppDashboardHeader } from "#/client/shared/components/app-dashboard";
 import {
 	AppButtonLink,
@@ -36,7 +36,7 @@ import { TodayAppointmentSheet } from "../queue/sheets/today-appointment-sheet";
 
 export function DashboardHeader() {
 	const { rangeSelectItems, selectedMode, setSelectedMode } =
-		useAppointmentHeaderContext();
+		useAppointmentsHeaderContext();
 
 	return (
 		<AppDashboardHeader className="flex-row gap-4">

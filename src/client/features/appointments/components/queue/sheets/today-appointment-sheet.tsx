@@ -1,5 +1,5 @@
 import { CalendarCheck, ExternalLink } from "lucide-react";
-import { useAppointmentHeaderContext } from "#/client/features/appointments-new/contexts/dashboard-header.context";
+import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_CLASSNAME,
@@ -16,7 +16,7 @@ import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 
 export function TodayAppointmentSheet() {
-	const { setSelectedMode } = useAppointmentHeaderContext();
+	const { setSelectedMode } = useAppointmentsHeaderContext();
 	return (
 		<Sheet>
 			<AppSheetTrigger
