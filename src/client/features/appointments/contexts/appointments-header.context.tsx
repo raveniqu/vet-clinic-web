@@ -1,18 +1,25 @@
 import { createContext, useContext, useState } from "react";
+import { z } from "zod";
 
-type AppointmentRange = { label: string; value: "day" | "week" | "month" };
-type AppointmentMode = "appointment" | "queue";
+type AppointmentsRange = { label: string; value: "day" | "week" | "month" };
+
+const appointmentsModeSchema = z.enum(["appointment", "queue"]);
+type AppointmentsMode = z.infer<typeof appointmentsModeSchema>;
+
+export const appointmentsSearchSchema = z.object({
+	mode: appointmentsModeSchema.optional().catch(undefined),
+});
 
 interface AppointmentsHeaderContextValue {
-	rangeSelectItems: AppointmentRange[];
-	selectedMode: AppointmentMode;
-	setSelectedMode: (mode: AppointmentMode) => void;
+	rangeSelectItems: AppointmentsRange[];
+	selectedMode: AppointmentsMode;
+	setSelectedMode: (mode: AppointmentsMode) => void;
 }
 
 const AppointmentsHeaderContext =
 	createContext<AppointmentsHeaderContextValue | null>(null);
 
-const RANGE_SELECT_ITEMS: AppointmentRange[] = [
+const RANGE_SELECT_ITEMS: AppointmentsRange[] = [
 	{
 		label: "รายวัน",
 		value: "day",
@@ -33,7 +40,7 @@ export function AppointmentsHeaderProvider({
 	children: React.ReactNode;
 }) {
 	const [selectedMode, setSelectedMode] =
-		useState<AppointmentMode>("appointment");
+		useState<AppointmentsMode>("appointment");
 
 	return (
 		<AppointmentsHeaderContext.Provider
