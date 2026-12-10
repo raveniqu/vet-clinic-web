@@ -79,7 +79,7 @@ export function AppointmentsHeaderProvider({
 		shiftAnchorDate(anchorDate, selectedRange, -1),
 	);
 	const nextDate = formatDateParam(
-		shiftAnchorDate(anchorDate, selectedRange, -1),
+		shiftAnchorDate(anchorDate, selectedRange, 1),
 	);
 	const dateLabel = formatAppointmentHeaderDate(anchorDate, selectedRange);
 
