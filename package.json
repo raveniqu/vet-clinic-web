@@ -7,14 +7,14 @@
 	},
 	"scripts": {
 		"preinstall": "bun x only-allow bun",
-		"dev": "bunx --bun vite dev --port 3000",
+		"dev": "vite dev",
 		"generate-routes": "bun node_modules/@tanstack/router-cli/dist/esm/index.js generate",
-		"build": "bunx --bun vite build",
-		"preview": "bunx --bun vite preview",
-		"format": "bun x biome check --write",
+		"build": "vite build",
+		"preview": "vite preview",
+		"format": "biome check --write",
 		"lint": "biome lint",
 		"check": "biome check",
-		"typecheck": "bunx --bun tsc --noEmit"
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
