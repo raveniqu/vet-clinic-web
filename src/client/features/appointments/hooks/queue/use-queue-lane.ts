@@ -1,12 +1,12 @@
 import type { DragEvent } from "react";
 import { useCallback, useMemo } from "react";
-import { useQueueBoardContext } from "../contexts/queue-board.context";
-import { useQueueLaneContext } from "../contexts/queue-lane.context";
+import { useQueueBoardContext } from "../../contexts/queue/queue-board.context";
+import { useQueueLaneContext } from "../../contexts/queue/queue-lane.context";
 import {
 	mapLaneToDefaultStatus,
 	mapQueueStatusToLane,
-} from "../models/queue.helper";
-import { QUEUE_LANES } from "../models/queue.model";
+} from "../../models/queue.helper";
+import { QUEUE_LANES } from "../../models/queue.model";
 
 export function useQueueLane() {
 	const laneId = useQueueLaneContext();

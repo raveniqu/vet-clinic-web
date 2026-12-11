@@ -1,7 +1,7 @@
 import {
 	CheckCircle,
 	MessageCircleExclamationPoint,
-	OctagonExclamationPoint,
+	ShieldExclamationPoint,
 	TriangleExclamationPoint,
 } from "lucide-react";
 import {
@@ -27,7 +27,7 @@ const ALERT_CLASSES = {
 	warning: {
 		appearance: "bg-warning/5 ring-warning/50 dark:bg-warning/15",
 		text: "text-warning",
-		icon: OctagonExclamationPoint,
+		icon: ShieldExclamationPoint,
 	},
 	info: {
 		appearance: "bg-info/5 ring-info/50 dark:bg-info/15",
@@ -58,7 +58,7 @@ export function AppAlert({
 
 	return (
 		<Alert
-			className={`rounded-xl border-0 ring ${appearanceClasses} ${textClasses}`}
+			className={`gap-2 rounded-xl border-0 ring ${appearanceClasses} ${textClasses}`}
 		>
 			<Icon className="shrink-0" />
 			<AlertTitle className="font-semibold lg:text-base">{title}</AlertTitle>

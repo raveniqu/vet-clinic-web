@@ -6,7 +6,7 @@ import { AppointmentsHeaderProvider } from "./contexts/appointments-header.conte
 export function AppointmentsScreen() {
 	return (
 		<AppointmentsHeaderProvider>
-			<AppDashboardRoot className="max-w-full lg:px-4 lg:pt-3.25">
+			<AppDashboardRoot className="max-w-full lg:px-4 lg:pt-3.5">
 				<DashboardHeader />
 				<DashboardWorkSpace />
 			</AppDashboardRoot>

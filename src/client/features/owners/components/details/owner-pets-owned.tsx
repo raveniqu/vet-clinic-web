@@ -216,7 +216,7 @@ export function OwnerPetsOwned() {
 											to="/pets/$petId"
 											params={{ petId: String(pet.petId) }}
 											size="sm"
-											variant="outline"
+											variant="ghost"
 										>
 											<span>ดูโปรไฟล์</span>
 											<ChevronRight data-icon="inline-end" aria-hidden="true" />

@@ -6,7 +6,7 @@ import {
 	Stethoscope,
 	UserRoundPlus,
 } from "lucide-react";
-import { useQueueLane } from "#/client/features/appointments/hooks/use-queue-lane";
+import { useQueueLane } from "#/client/features/appointments/hooks/queue/use-queue-lane";
 import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {

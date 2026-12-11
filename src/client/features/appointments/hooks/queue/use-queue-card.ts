@@ -4,13 +4,13 @@ import type {
 	QueuePriorityLevelDto,
 	QueueStatusDto,
 } from "#/shared/schemas/queues.schema";
-import { useQueueBoardContext } from "../contexts/queue-board.context";
-import { useQueueCardContext } from "../contexts/queue-card.context";
+import { useQueueBoardContext } from "../../contexts/queue/queue-board.context";
+import { useQueueCardContext } from "../../contexts/queue/queue-card.context";
 import {
 	getNextPrimaryAction,
 	getQueueTransitionActionLabel,
 	getSecondaryTransitions,
-} from "../models/queue.helper";
+} from "../../models/queue.helper";
 
 export function useQueueCard() {
 	const entry = useQueueCardContext();

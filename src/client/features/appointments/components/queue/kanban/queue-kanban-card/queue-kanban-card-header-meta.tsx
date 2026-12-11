@@ -4,8 +4,8 @@ import {
 	GripVertical,
 	Siren,
 } from "lucide-react";
-import { useQueueCard } from "#/client/features/appointments/hooks/use-queue-card";
-import { useQueueList } from "#/client/features/appointments/hooks/use-queue-list";
+import { useQueueCard } from "#/client/features/appointments/hooks/queue/use-queue-card";
+import { useQueueList } from "#/client/features/appointments/hooks/queue/use-queue-list";
 import {
 	NegativeBadge,
 	WarningBadge,

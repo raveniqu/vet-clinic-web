@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import {
 	Building2,
 	Check,
@@ -18,10 +17,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import {
-	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
-} from "#/client/shared/components/app-link";
+import { AppButtonLink } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -68,12 +64,9 @@ export function PetOwnerSummaryCard() {
 					<AppButtonLink
 						to="/owners/$ownerId"
 						params={{ ownerId: String(owner.ownerId) }}
-						variant="ghost"
+						variant="link"
 						size="xs"
-						className={cn(
-							"w-full justify-between",
-							BUTTON_TRANSLUCENT_CLASSNAME,
-						)}
+						className="w-full justify-between"
 					>
 						<span>ดูโปรไฟล์เจ้าของเต็ม</span>
 						<ChevronRight data-icon="inline-end" aria-hidden="true" />

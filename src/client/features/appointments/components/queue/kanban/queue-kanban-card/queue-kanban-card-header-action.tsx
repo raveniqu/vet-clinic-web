@@ -5,8 +5,8 @@ import {
 	FileText,
 	MoreHorizontal,
 } from "lucide-react";
-import { useQueueCard } from "#/client/features/appointments/hooks/use-queue-card";
-import { useQueueList } from "#/client/features/appointments/hooks/use-queue-list";
+import { useQueueCard } from "#/client/features/appointments/hooks/queue/use-queue-card";
+import { useQueueList } from "#/client/features/appointments/hooks/queue/use-queue-list";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { CardAction } from "#/client/shared/shadcn/components/ui/card";

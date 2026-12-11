@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { QueueEntryItem } from "../models/queue.model";
+import type { QueueEntryItem } from "../../models/queue.model";
 
 const QueueCardContext = createContext<QueueEntryItem | null>(null);
 

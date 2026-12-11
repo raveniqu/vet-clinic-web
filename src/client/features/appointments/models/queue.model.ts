@@ -18,6 +18,8 @@ import type { QueueStatusDto } from "#/shared/schemas/queues.schema";
 import type { AppointmentServiceSnapshot } from "./appointment.model";
 
 export type QueueLaneId = "WAITING" | "IN_SERVICE" | "ON_HOLD" | "COMPLETED";
+export type QueueDetailMode = "VIEW" | "EDIT";
+export type QueueDetailDiscardAction = "EXIT_EDIT" | "CLOSE_SHEET" | null;
 
 export interface QueueLaneMeta {
 	id: QueueLaneId;

@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Stethoscope, StickyNote } from "lucide-react";
-import { useQueueList } from "#/client/features/appointments/hooks/use-queue-list";
+import { useQueueList } from "#/client/features/appointments/hooks/queue/use-queue-list";
 
 export function QueueKanbanCardContent() {
 	const { visitReason, hasUnassignedVet, vetDisplayName, hasNotes } =

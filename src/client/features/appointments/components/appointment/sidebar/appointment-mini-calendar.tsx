@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useAppointmentMiniCalendar } from "#/client/features/appointments/hooks/use-appointment-mini-calendar";
+import { useAppointmentMiniCalendar } from "#/client/features/appointments/hooks/appointment/use-appointment-mini-calendar";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Card,

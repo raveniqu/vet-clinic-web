@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { QueueLaneId } from "../models/queue.model";
+import type { QueueLaneId } from "../../models/queue.model";
 
 const QueueLaneContext = createContext<QueueLaneId | null>(null);
 

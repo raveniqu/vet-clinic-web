@@ -1,4 +1,4 @@
-import { QueueLaneProvider } from "#/client/features/appointments/contexts/queue-lane.context";
+import { QueueLaneProvider } from "#/client/features/appointments/contexts/queue/queue-lane.context";
 import { QUEUE_LANES } from "#/client/features/appointments/models/queue.model";
 import { QueueKanbanLane } from "./queue-kanban-lane";
 

@@ -58,3 +58,14 @@ export const veterinarianScheduleExceptionSchema = z.object({
 export type VeterinarianScheduleExceptionDto = z.infer<
 	typeof veterinarianScheduleExceptionSchema
 >;
+
+export const vetWorkloadItemSchema = z.object({
+	veterinarianId: z.int().positive(),
+	fullName: z.string(),
+	shortName: z.string(),
+	specialty: z.string(),
+	inServiceCount: z.number(),
+	waitingCount: z.number(),
+	workloadSummary: z.string(),
+});
+export type VetWorkloadItemDto = z.infer<typeof vetWorkloadItemSchema>;

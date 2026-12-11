@@ -8,6 +8,7 @@ import {
 	useState,
 } from "react";
 import { useTransitionQueueStatusMutation } from "#/client/caches/appointments/mutates/transition-queue-status.mutate";
+import { useUpdateQueueEntryMutation } from "#/client/caches/appointments/mutates/update-queue-entry.mutate";
 import { getAppointmentsWorkspaceQuery } from "#/client/caches/appointments/queries/get-appointments-workspace.query";
 import {
 	buildBangkokIsoDateTime,
@@ -15,77 +16,18 @@ import {
 } from "#/client/shared/helpers/bangkok-time.helper";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 import type {
-	QueueEntryItemDto,
+	QueuePriorityLevelDto,
 	QueueStatusDto,
 } from "#/shared/schemas/queues.schema";
-import { sortQueueEntries } from "../models/queue.helper";
+import {
+	mapQueueEntryToViewItem,
+	sortQueueEntries,
+} from "../../models/queue.helper";
 import type {
 	MockQueueVet,
-	QueueAppointmentContext,
 	QueueEntryItem,
 	QueueLaneId,
-} from "../models/queue.model";
-
-function mapQueueEntryToViewItem(
-	dto: QueueEntryItemDto,
-	appointmentsById: ReadonlyMap<number, AppointmentItemDto>,
-): QueueEntryItem {
-	const matched =
-		dto.appointmentId !== null
-			? (appointmentsById.get(dto.appointmentId) ?? null)
-			: null;
-	const appointmentDetails: QueueAppointmentContext | null = matched
-		? {
-				appointmentId: matched.appointmentId,
-				appointmentNumber: matched.appointmentNumber,
-				appointmentType: matched.appointmentType,
-				scheduledStartAt: matched.scheduledStartAt,
-				scheduledEndAt: matched.scheduledEndAt,
-				bookingChannel: matched.bookingChannel,
-				internalNotes: matched.internalNotes,
-				services: matched.services,
-			}
-		: null;
-
-	return {
-		queueEntryId: dto.queueEntryId,
-		queueDate: dto.queueDate,
-		queueNumber: dto.queueNumber,
-		sequenceNumber: dto.sequenceNumber,
-		entryType: dto.entryType,
-		appointmentId: dto.appointmentId,
-		appointmentNumber: dto.appointmentNumber,
-		appointmentType: dto.appointmentType,
-		appointmentDetails,
-		ownerId: dto.ownerId,
-		ownerCode: dto.ownerCode,
-		ownerName: dto.ownerName,
-		ownerContact: dto.ownerPhone,
-		petId: dto.petId,
-		petCode: dto.petCode,
-		petName: dto.petName,
-		speciesName: dto.speciesName,
-		speciesGroup: dto.speciesGroup,
-		breedName: dto.breedName,
-		petDemographics: dto.petDemographics,
-		clinicalSafety: dto.clinicalSafety,
-		registrationCompleteness: dto.registrationCompleteness,
-		veterinarianId: dto.veterinarianId,
-		priorityLevel: dto.priorityLevel,
-		visitReason: dto.visitReason,
-		queueStatus: dto.queueStatus,
-		arrivedAt: dto.arrivedAt,
-		serviceStartedAt: dto.serviceStartedAt,
-		completedAt: dto.completedAt,
-		notes: dto.notes,
-		cancellationReason: dto.cancellationReason,
-		linkedEncounter: dto.linkedEncounter,
-		createdAt: dto.createdAt,
-		createdByName: dto.createdByName,
-		updatedAt: dto.updatedAt,
-		updatedByName: dto.updatedByName,
-	};
-}
+} from "../../models/queue.model";
 
 interface PendingAssignVetTarget {
 	queueEntryId: number;
@@ -98,14 +40,25 @@ interface PendingCancelTarget {
 	titleLabel: string;
 }
 
+interface QueueEntryDetailsPatch {
+	priorityLevel: QueuePriorityLevelDto;
+	veterinarianId: number | null;
+	visitReason: string;
+	notes: string;
+}
+
 export interface QueueBoardContextValue {
-	vets: readonly MockQueueVet[];
-	queueEntries: readonly QueueEntryItem[];
-	sortedQueueEntries: readonly QueueEntryItem[];
-	dragOverLaneId: QueueLaneId | null;
-	setDragOverLaneId: (laneId: QueueLaneId | null) => void;
+	closeDetailSheet: () => void;
 	draggedQueueId: number | null;
-	setDraggedQueueId: (queueEntryId: number | null) => void;
+	dragOverLaneId: QueueLaneId | null;
+	detailQueueEntryId: number | null;
+	detailQueueEntry: QueueEntryItem | null;
+	getVetDisplayName: (veterinarianId: number | null) => string;
+	isAppointmentsSheetOpen: boolean;
+	isWalkInSheetOpen: boolean;
+	openDetailSheet: (queueEntryId: number) => void;
+	openEncounterWorkspace: (queueEntryId?: number) => Promise<void>;
+	queueEntries: readonly QueueEntryItem[];
 	registerKanbanLaneRef: (
 		laneId: QueueLaneId,
 		element: HTMLElement | null,
@@ -115,14 +68,17 @@ export interface QueueBoardContextValue {
 		queueEntryId: number,
 		targetStatus: QueueStatusDto,
 	) => void;
-	openDetailSheet: (queueEntryId: number) => void;
-	openEncounterWorkspace: (queueEntryId?: number) => Promise<void>;
-	isAppointmentsSheetOpen: boolean;
+	setDraggedQueueId: (queueEntryId: number | null) => void;
+	setDragOverLaneId: (laneId: QueueLaneId | null) => void;
 	setIsAppointmentsSheetOpen: (open: boolean) => void;
-	isWalkInSheetOpen: boolean;
 	setIsWalkInSheetOpen: (open: boolean) => void;
-	getVetDisplayName: (veterinarianId: number | null) => string;
 	simulatedNowIso: string;
+	sortedQueueEntries: readonly QueueEntryItem[];
+	updateQueueEntryDetails: (
+		queueEntryId: number,
+		patch: QueueEntryDetailsPatch,
+	) => void;
+	vets: readonly MockQueueVet[];
 }
 
 const QueueBoardContext = createContext<QueueBoardContextValue | null>(null);
@@ -134,8 +90,24 @@ export function QueueBoardProvider({
 }) {
 	const workspaceQueue = useQuery(getAppointmentsWorkspaceQuery());
 	const transitionMutation = useTransitionQueueStatusMutation();
+	const updateQueueMutation = useUpdateQueueEntryMutation();
 
 	const snapshot = workspaceQueue.data;
+
+	const [pendingAssignVetTarget, setPendingAssignVetTarget] =
+		useState<PendingAssignVetTarget | null>(null);
+	const [pendingCancelTarget, setPendingCancelTarget] =
+		useState<PendingCancelTarget | null>(null);
+
+	const [draggedQueueId, setDraggedQueueId] = useState<number | null>(null);
+	const [dragOverLaneId, setDragOverLaneId] = useState<QueueLaneId | null>(
+		null,
+	);
+	const [isAppointmentsSheetOpen, setIsAppointmentsSheetOpen] = useState(false);
+	const [isWalkInSheetOpen, setIsWalkInSheetOpen] = useState(false);
+	const [detailQueueEntryId, setDetailQueueEntryId] = useState<number | null>(
+		null,
+	);
 
 	const vets = useMemo<readonly MockQueueVet[]>(
 		() =>
@@ -167,21 +139,6 @@ export function QueueBoardProvider({
 	const sortedQueueEntries = useMemo(
 		() => sortQueueEntries(queueEntries),
 		[queueEntries],
-	);
-
-	const [pendingAssignVetTarget, setPendingAssignVetTarget] =
-		useState<PendingAssignVetTarget | null>(null);
-	const [pendingCancelTarget, setPendingCancelTarget] =
-		useState<PendingCancelTarget | null>(null);
-
-	const [draggedQueueId, setDraggedQueueId] = useState<number | null>(null);
-	const [dragOverLaneId, setDragOverLaneId] = useState<QueueLaneId | null>(
-		null,
-	);
-	const [isAppointmentsSheetOpen, setIsAppointmentsSheetOpen] = useState(false);
-	const [isWalkInSheetOpen, setIsWalkInSheetOpen] = useState(false);
-	const [detailQueueEntryId, setDetailQueueEntryId] = useState<number | null>(
-		null,
 	);
 
 	const kanbanLaneRefs = useRef<
@@ -299,42 +256,81 @@ export function QueueBoardProvider({
 		[snapshot.referenceTodayIso],
 	);
 
+	const updateQueueEntryDetails = useCallback(
+		(queueEntryId: number, patch: QueueEntryDetailsPatch) => {
+			updateQueueMutation.mutate({
+				queueEntryId,
+				priorityLevel: patch.priorityLevel,
+				veterinarianId: patch.veterinarianId,
+				visitReason: patch.visitReason.trim(),
+				notes: patch.notes.trim() || null,
+			});
+		},
+		[updateQueueMutation],
+	);
+
+	const closeDetailSheet = useCallback(() => {
+		setDetailQueueEntryId(null);
+	}, []);
+
+	const detailQueueEntry = useMemo(
+		() =>
+			detailQueueEntryId === null
+				? null
+				: (queueEntries.find(
+						(item) => item.queueEntryId === detailQueueEntryId,
+					) ?? null),
+		[detailQueueEntryId, queueEntries],
+	);
+
 	const value = useMemo<QueueBoardContextValue>(
 		() => ({
-			vets,
-			queueEntries,
-			dragOverLaneId,
-			setDragOverLaneId,
+			closeDetailSheet,
+			detailQueueEntryId,
+			detailQueueEntry,
 			draggedQueueId,
-			setDraggedQueueId,
-			sortedQueueEntries,
+			dragOverLaneId,
+			getVetDisplayName,
+			isAppointmentsSheetOpen,
+			isWalkInSheetOpen,
+			openDetailSheet,
+			openEncounterWorkspace,
+			pendingAssignVetTarget,
+			pendingCancelTarget,
+			queueEntries,
 			registerKanbanLaneRef,
 			requestCancelQueue,
 			requestStatusTransition,
-			openDetailSheet,
-			openEncounterWorkspace,
-			isWalkInSheetOpen,
-			setIsWalkInSheetOpen,
-			isAppointmentsSheetOpen,
+			setDraggedQueueId,
+			setDragOverLaneId,
 			setIsAppointmentsSheetOpen,
-			getVetDisplayName,
+			setIsWalkInSheetOpen,
 			simulatedNowIso,
+			sortedQueueEntries,
+			updateQueueEntryDetails,
+			vets,
 		}),
 		[
-			vets,
-			queueEntries,
-			dragOverLaneId,
+			closeDetailSheet,
+			detailQueueEntryId,
+			detailQueueEntry,
 			draggedQueueId,
-			sortedQueueEntries,
-			registerKanbanLaneRef,
-			requestStatusTransition,
-			requestCancelQueue,
+			dragOverLaneId,
+			getVetDisplayName,
+			isAppointmentsSheetOpen,
+			isWalkInSheetOpen,
 			openDetailSheet,
 			openEncounterWorkspace,
-			isWalkInSheetOpen,
-			isAppointmentsSheetOpen,
-			getVetDisplayName,
+			pendingAssignVetTarget,
+			pendingCancelTarget,
+			queueEntries,
+			registerKanbanLaneRef,
+			requestCancelQueue,
+			requestStatusTransition,
 			simulatedNowIso,
+			sortedQueueEntries,
+			updateQueueEntryDetails,
+			vets,
 		],
 	);
 

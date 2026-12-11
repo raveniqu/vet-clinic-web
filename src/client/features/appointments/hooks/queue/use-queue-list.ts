@@ -1,13 +1,13 @@
 import { useMemo } from "react";
-import { useQueueBoardContext } from "#/client/features/appointments/contexts/queue-board.context";
-import { useQueueCardContext } from "../contexts/queue-card.context";
+import { useQueueBoardContext } from "#/client/features/appointments/contexts/queue/queue-board.context";
+import { useQueueCardContext } from "../../contexts/queue/queue-card.context";
 import {
 	formatElapsedDuration,
 	formatThaiTimeLabel,
 	getElapsedMinutes,
 	getPriorityLabel,
 	getQueueStatusLabel,
-} from "../models/queue.helper";
+} from "../../models/queue.helper";
 
 const LONG_WAIT_THRESHOLD_MINUTES = 30;
 
@@ -77,5 +77,6 @@ export function useQueueList() {
 		isLongWait,
 		timeSummaryLabel: timeSummary.label,
 		timeReferenceIso: timeSummary.iso,
+		detailTriggerAriaLabel: `ดูรายละเอียดคิว ${entry.queueNumber} ${entry.petName} (${entry.speciesName})`,
 	};
 }

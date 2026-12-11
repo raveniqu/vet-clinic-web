@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, CalendarPlus } from "lucide-react";
-import { useNewAppointmentSheetContext } from "#/client/features/appointments/contexts/new-appointment-sheet.context";
+import { useNewAppointmentSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import {
 	AppSheetContent,

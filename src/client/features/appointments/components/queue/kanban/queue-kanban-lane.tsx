@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ArrowDownToLine } from "lucide-react";
-import { QueueCardProvider } from "#/client/features/appointments/contexts/queue-card.context";
-import { useQueueLane } from "#/client/features/appointments/hooks/use-queue-lane";
+import { QueueCardProvider } from "#/client/features/appointments/contexts/queue/queue-card.context";
+import { useQueueLane } from "#/client/features/appointments/hooks/queue/use-queue-lane";
 import { renderKanbanLaneBadge } from "#/client/shared/components/app-badge";
 import {
 	AppCard,

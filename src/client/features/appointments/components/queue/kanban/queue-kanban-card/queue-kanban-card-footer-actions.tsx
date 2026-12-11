@@ -1,6 +1,6 @@
 import { ArrowRight, Check, ClipboardPlus } from "lucide-react";
-import { useQueueCard } from "#/client/features/appointments/hooks/use-queue-card";
-import { useQueueList } from "#/client/features/appointments/hooks/use-queue-list";
+import { useQueueCard } from "#/client/features/appointments/hooks/queue/use-queue-card";
+import { useQueueList } from "#/client/features/appointments/hooks/queue/use-queue-list";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 

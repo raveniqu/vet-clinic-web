@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { AppSidebarTrigger } from "#/client/core/components/app-sidebar/app-sidebar-trigger";
+import { NewAppointmentSheetProvider } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
-import { NewAppointmentSheetProvider } from "#/client/features/appointments/contexts/new-appointment-sheet.context";
 import { AppDashboardHeader } from "#/client/shared/components/app-dashboard";
 import {
 	AppButtonLink,
@@ -13,8 +13,8 @@ import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { AppointmentRangeSelector } from "../appointment/headers/appointment-range-selector";
 import { AppointmentSearchTrigger } from "../appointment/headers/appointment-search-trigger";
 import { NewAppointmentSheet } from "../appointment/sheets/new-appointment-sheet";
+import { TodayAppointmentSheet } from "../appointment/sheets/today-appointment-sheet";
 import { NewQueueSheet } from "../queue/sheets/new-queue-sheet";
-import { TodayAppointmentSheet } from "../queue/sheets/today-appointment-sheet";
 import { DashboardHeaderTabs } from "./dashboard-header-tabs";
 
 export function DashboardHeader() {

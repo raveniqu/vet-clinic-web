@@ -1,8 +1,81 @@
+import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 import type {
+	PetReproductiveStatusDto,
+	PetSexDto,
+	PetTemperamentDto,
+} from "#/shared/schemas/pets.schema";
+import type {
+	QueueEntryItemDto,
+	QueueEntryTypeDto,
 	QueuePriorityLevelDto,
 	QueueStatusDto,
 } from "#/shared/schemas/queues.schema";
-import type { QueueEntryItem, QueueLaneId } from "./queue.model";
+import type {
+	QueueAppointmentContext,
+	QueueEntryItem,
+	QueueLaneId,
+} from "./queue.model";
+
+export function mapQueueEntryToViewItem(
+	dto: QueueEntryItemDto,
+	appointmentsById: ReadonlyMap<number, AppointmentItemDto>,
+): QueueEntryItem {
+	const matched =
+		dto.appointmentId !== null
+			? (appointmentsById.get(dto.appointmentId) ?? null)
+			: null;
+	const appointmentDetails: QueueAppointmentContext | null = matched
+		? {
+				appointmentId: matched.appointmentId,
+				appointmentNumber: matched.appointmentNumber,
+				appointmentType: matched.appointmentType,
+				scheduledStartAt: matched.scheduledStartAt,
+				scheduledEndAt: matched.scheduledEndAt,
+				bookingChannel: matched.bookingChannel,
+				internalNotes: matched.internalNotes,
+				services: matched.services,
+			}
+		: null;
+
+	return {
+		queueEntryId: dto.queueEntryId,
+		queueDate: dto.queueDate,
+		queueNumber: dto.queueNumber,
+		sequenceNumber: dto.sequenceNumber,
+		entryType: dto.entryType,
+		appointmentId: dto.appointmentId,
+		appointmentNumber: dto.appointmentNumber,
+		appointmentType: dto.appointmentType,
+		appointmentDetails,
+		ownerId: dto.ownerId,
+		ownerCode: dto.ownerCode,
+		ownerName: dto.ownerName,
+		ownerContact: dto.ownerPhone,
+		petId: dto.petId,
+		petCode: dto.petCode,
+		petName: dto.petName,
+		speciesName: dto.speciesName,
+		speciesGroup: dto.speciesGroup,
+		breedName: dto.breedName,
+		petDemographics: dto.petDemographics,
+		clinicalSafety: dto.clinicalSafety,
+		registrationCompleteness: dto.registrationCompleteness,
+		veterinarianId: dto.veterinarianId,
+		priorityLevel: dto.priorityLevel,
+		visitReason: dto.visitReason,
+		queueStatus: dto.queueStatus,
+		arrivedAt: dto.arrivedAt,
+		serviceStartedAt: dto.serviceStartedAt,
+		completedAt: dto.completedAt,
+		notes: dto.notes,
+		cancellationReason: dto.cancellationReason,
+		linkedEncounter: dto.linkedEncounter,
+		createdAt: dto.createdAt,
+		createdByName: dto.createdByName,
+		updatedAt: dto.updatedAt,
+		updatedByName: dto.updatedByName,
+	};
+}
 
 export function mapQueueStatusToLane(status: QueueStatusDto): QueueLaneId {
 	switch (status) {
@@ -60,6 +133,15 @@ export function sortQueueEntries(
 	});
 }
 
+export function getEntryTypeLabel(entryType: QueueEntryTypeDto): string {
+	switch (entryType) {
+		case "APPOINTMENT":
+			return "มีนัดหมาย";
+		case "WALK_IN":
+			return "มาโดยไม่นัด";
+	}
+}
+
 export function getPriorityLabel(priority: QueuePriorityLevelDto): string {
 	switch (priority) {
 		case "NORMAL":
@@ -100,6 +182,59 @@ export function getSecondaryTransitions(
 			return ["IN_SERVICE"];
 		case "CANCELLED":
 			return ["WAITING"];
+	}
+}
+
+export function getTemperamentMeta(temperament: PetTemperamentDto): {
+	label: string;
+	tone: "ghost" | "warning" | "negative";
+	requiresCaution: boolean;
+} {
+	switch (temperament) {
+		case "DOCILE":
+			return {
+				label: "เชื่อง / จับบังคับปกติ",
+				tone: "ghost",
+				requiresCaution: false,
+			};
+		case "NERVOUS":
+			return {
+				label: "ตื่นกลัว / ระมัดระวัง",
+				tone: "warning",
+				requiresCaution: true,
+			};
+		case "AGGRESSIVE":
+			return { label: "ดุ / ระวังกัด", tone: "negative", requiresCaution: true };
+		case "NEEDS_MUZZLE":
+			return {
+				label: "ต้องใส่ตะกร้อครอบปาก",
+				tone: "negative",
+				requiresCaution: true,
+			};
+	}
+}
+
+export function getPetSexLabel(sex: PetSexDto): string {
+	switch (sex) {
+		case "MALE":
+			return "เพศผู้";
+		case "FEMALE":
+			return "เพศเมีย";
+		case "UNKNOWN":
+			return "ไม่ระบุเพศ";
+	}
+}
+
+export function getReproductiveStatusLabel(
+	status: PetReproductiveStatusDto,
+): string {
+	switch (status) {
+		case "NEUTERED":
+			return "ทำหมันแล้ว";
+		case "INTACT":
+			return "ยังไม่ทำหมัน";
+		case "UNKNOWN":
+			return "ไม่ระบุ";
 	}
 }
 

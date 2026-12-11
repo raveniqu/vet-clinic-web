@@ -9,6 +9,7 @@ import {
 	AppFieldError,
 	AppFieldLabel,
 } from "#/client/shared/components/app-field";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import {
 	Alert,
 	AlertDescription,
@@ -148,7 +149,8 @@ export function PetStatusDialog() {
 							render={
 								<Button
 									type="button"
-									variant="outline"
+									variant="ghost"
+									className={BUTTON_TRANSLUCENT_CLASSNAME}
 									disabled={isUpdatingStatus}
 								/>
 							}
