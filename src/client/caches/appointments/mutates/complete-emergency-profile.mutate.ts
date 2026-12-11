@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CompleteEmergencyProfileInput } from "#/shared/schemas/appointments.schema";
+import type { CompleteEmergencyProfileInput } from "#/shared/schemas/appointments-old.schema";
 import { completeEmergencyProfileInStore } from "../appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 

@@ -13,11 +13,9 @@ import type {
 	ConfirmationStatusDto,
 	FollowUpStatusDto,
 	FollowUpTypeDto,
-	QueueEntryItemDto,
 	QueueEntryTypeDto,
 	QueueLinkedEncounterDto,
 	QueuePriorityLevelDto,
-	QueueStatusDto,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
 	VaccinePlanCategoryDto,
@@ -25,8 +23,12 @@ import type {
 	VetApprovedLeaveDto,
 	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+import type {
+	QueueEntryItemDto,
+	QueueStatusDto,
+} from "#/shared/schemas/queues.schema";
 
 export const MOCK_STAFF_ACTOR_NAME = "น.สพ. สมศักดิ์ ใจดี";
 
@@ -2640,10 +2642,9 @@ export function buildSeedQueueEntries(
 			veterinarianId: 3,
 			priorityLevel: "NORMAL",
 			visitReason: "ตรวจแผลเล็กน้อยบริเวณแก้มแฮมสเตอร์",
-			queueStatus: "SKIPPED",
+			queueStatus: "ON_HOLD",
 			arrivedMinuteOfDay: 9 * 60 + 20,
-			notes:
-				"เรียกคิวครบ 3 รอบแล้ว เจ้าของออกไปรับโทรศัพท์นอกคลินิก รอเรียกแทรกคิวเมื่อกลับมา",
+			notes: "ตรวจเสร็จเรียบร้อยแล้ว รอใบสั่งยาและคิดเงิน",
 		}),
 		createSeedQueueEntry({
 			queueEntryId: 11,

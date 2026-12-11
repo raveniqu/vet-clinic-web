@@ -14,7 +14,7 @@ import type {
 	VetApprovedLeaveDto,
 	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,

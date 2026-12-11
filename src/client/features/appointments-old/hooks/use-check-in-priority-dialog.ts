@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments-old/contexts/appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments-old/contexts/appointments-workspace.context";
 import { getPriorityLevelLabel } from "#/client/features/appointments-old/models/appointment-transitions.helpers";
-import type { QueuePriorityLevelDto } from "#/shared/schemas/appointments.schema";
+import type { QueuePriorityLevelDto } from "#/shared/schemas/appointments-old.schema";
 
 const PRIORITY_LEVELS: readonly QueuePriorityLevelDto[] = [
 	"NORMAL",

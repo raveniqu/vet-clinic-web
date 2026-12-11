@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAppointmentMiniCalendar } from "#/client/features/appointments/hooks/use-appointment-mini-calendar";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Card,
@@ -29,8 +28,7 @@ export function AppointmentMiniCalendar() {
 					<Button
 						type="button"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
-						size="icon-xs"
+						size="icon-sm"
 						aria-label="เดือนก่อนหน้า"
 						onClick={handlePreviousMonth}
 					>
@@ -39,8 +37,7 @@ export function AppointmentMiniCalendar() {
 					<Button
 						type="button"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
-						size="icon-xs"
+						size="icon-sm"
 						aria-label="เดือนถัดไป"
 						onClick={handleNextMonth}
 					>
@@ -70,7 +67,7 @@ export function AppointmentMiniCalendar() {
 								day.isSelected ? "default" : day.isToday ? "secondary" : "ghost"
 							}
 							className={cn(
-								"size-8 text-xs",
+								"size-8 pt-px text-xs",
 								!day.isCurrentMonth &&
 									!day.isSelected &&
 									"text-muted-foreground/50",

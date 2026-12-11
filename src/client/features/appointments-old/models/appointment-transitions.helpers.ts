@@ -16,7 +16,7 @@ import type {
 	ScheduleExceptionTypeDto,
 	VaccinePlanCategoryDto,
 	VaccinePlanStatusDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import {
 	BOOKING_STATUS_META_MAP,
 	CONFIRMATION_STATUS_META_MAP,

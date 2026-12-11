@@ -7,14 +7,16 @@ import {
 } from "#/client/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentItemDto,
-	AppointmentPetStatusDto,
 	AppointmentTypeDto,
+} from "#/shared/schemas/appointments.schema";
+import type {
+	AppointmentPetStatusDto,
 	BookingStatusDto,
 	ScheduleExceptionTypeDto,
 	VetApprovedLeaveDto,
 	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,

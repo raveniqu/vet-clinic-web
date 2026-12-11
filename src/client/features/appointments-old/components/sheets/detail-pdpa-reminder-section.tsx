@@ -36,7 +36,7 @@ import {
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 import { Textarea } from "#/client/shared/shadcn/components/ui/textarea";
-import type { ReminderTypeDto } from "#/shared/schemas/appointments.schema";
+import type { ReminderTypeDto } from "#/shared/schemas/appointments-old.schema";
 
 const REMINDER_TYPE_OPTIONS: { value: ReminderTypeDto; label: string }[] = [
 	{ value: "CONFIRMATION_FOLLOW_UP", label: "ติดตามยืนยันนัด" },

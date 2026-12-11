@@ -16,7 +16,7 @@ import {
 	parseIsoDateToUtcNoon,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
-import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments.schema";
+import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments-old.schema";
 
 const EXCEPTION_TYPES: readonly ScheduleExceptionTypeDto[] = [
 	"SURGERY_BLOCK",

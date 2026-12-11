@@ -1,0 +1,101 @@
+import {
+	CalendarCheck,
+	CheckCircle2,
+	Clock,
+	PauseCircle,
+	Stethoscope,
+	UserRoundPlus,
+} from "lucide-react";
+import { useQueueLane } from "#/client/features/appointments/hooks/use-queue-lane";
+import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "#/client/shared/shadcn/components/ui/empty";
+
+export function QueueKanbanLaneEmpty() {
+	const { laneId, openWalkIn, openAppointments } = useQueueLane();
+
+	if (laneId === "WAITING") {
+		return (
+			<Empty className="p-6">
+				<EmptyHeader>
+					<EmptyMedia variant="icon">
+						<Clock aria-hidden="true" />
+					</EmptyMedia>
+					<EmptyTitle className="text-sm">ยังไม่มีคิวรอเรียก</EmptyTitle>
+					<EmptyDescription className="text-sm leading-relaxed">
+						รับลูกค้า Walk-in หรือเช็คอินผู้มาตามนัดหมายวันนี้เข้าสู่คิวได้เลย
+					</EmptyDescription>
+				</EmptyHeader>
+				<EmptyContent className="flex-row flex-wrap justify-center gap-2">
+					<Button type="button" size="sm" onClick={openWalkIn}>
+						<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
+						<span>รับ Walk-in</span>
+					</Button>
+					<Button
+						type="button"
+						variant="ghost"
+						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						size="sm"
+						onClick={openAppointments}
+					>
+						<CalendarCheck data-icon="inline-start" aria-hidden="true" />
+						<span>เช็คอินนัด</span>
+					</Button>
+				</EmptyContent>
+			</Empty>
+		);
+	}
+
+	if (laneId === "IN_SERVICE") {
+		return (
+			<Empty className="p-6">
+				<EmptyHeader>
+					<EmptyMedia variant="icon">
+						<Stethoscope aria-hidden="true" />
+					</EmptyMedia>
+					<EmptyTitle className="text-sm">ยังไม่มีเคสในห้องตรวจ</EmptyTitle>
+					<EmptyDescription className="text-sm leading-relaxed">
+						ส่งคิวจากคอลัมน์รอเรียกคิวเข้าสู่ห้องตรวจเพื่อเริ่มบันทึกการรักษา
+					</EmptyDescription>
+				</EmptyHeader>
+			</Empty>
+		);
+	}
+
+	if (laneId === "ON_HOLD") {
+		return (
+			<Empty className="p-6">
+				<EmptyHeader>
+					<EmptyMedia variant="icon">
+						<PauseCircle aria-hidden="true" />
+					</EmptyMedia>
+					<EmptyTitle className="text-sm">ไม่มีคิวพักหรือข้ามคิว</EmptyTitle>
+					<EmptyDescription className="text-sm leading-relaxed">
+						คิวที่พักรอผลตรวจหรือเรียกแล้วไม่ขานรับจะแสดงรวมไว้ที่นี่
+					</EmptyDescription>
+				</EmptyHeader>
+			</Empty>
+		);
+	}
+
+	return (
+		<Empty className="p-6">
+			<EmptyHeader>
+				<EmptyMedia variant="icon">
+					<CheckCircle2 aria-hidden="true" />
+				</EmptyMedia>
+				<EmptyTitle className="text-sm">ยังไม่มีคิวที่เสร็จสิ้น</EmptyTitle>
+				<EmptyDescription className="text-sm leading-relaxed">
+					รายการที่ตรวจรักษาและปิดคิวเรียบร้อยแล้วในวันนี้จะแสดงที่นี่
+				</EmptyDescription>
+			</EmptyHeader>
+		</Empty>
+	);
+}

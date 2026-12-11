@@ -30,7 +30,7 @@ import type {
 	CancellationTypeDto,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import type { ServiceCatalogItemDto } from "#/shared/schemas/core.schema";
 import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
 import { useAppointmentsWorkspaceContext } from "./appointments-workspace.context";

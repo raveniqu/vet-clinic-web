@@ -9,7 +9,7 @@ import {
 import type {
 	CancellationTypeDto,
 	ReminderChannelDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 
 const CANCELLATION_TYPES: readonly CancellationTypeDto[] = [
 	"OWNER_REQUEST",

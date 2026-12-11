@@ -3,7 +3,7 @@ import { Globe, MessageCircle, Phone, Store } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { useAppointmentsOverlaysContext } from "#/client/features/appointments-old/contexts/appointments-overlays.context";
 import { getBookingChannelLabel } from "#/client/features/appointments-old/models/appointment-transitions.helpers";
-import type { BookingChannelDto } from "#/shared/schemas/appointments.schema";
+import type { BookingChannelDto } from "#/shared/schemas/appointments-old.schema";
 
 export interface BookingChannelOptionItem {
 	readonly id: string;

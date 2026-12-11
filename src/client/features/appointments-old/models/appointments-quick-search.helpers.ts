@@ -12,7 +12,7 @@ import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import type {
 	AppointmentItemDto,
 	AppointmentVetSummaryDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
 
 export type QuickSearchHit =

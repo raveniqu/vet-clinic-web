@@ -7,7 +7,7 @@ import {
 } from "#/client/features/appointments-old/models/appointment-transitions.helpers";
 import { formatThaiTimeRangeFromIsos } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
-import type { ReminderChannelDto } from "#/shared/schemas/appointments.schema";
+import type { ReminderChannelDto } from "#/shared/schemas/appointments-old.schema";
 
 const REMINDER_CHANNELS: readonly ReminderChannelDto[] = [
 	"PHONE",

@@ -43,7 +43,7 @@ import type {
 	InlineNewOwnerInput,
 	InlineNewPetInput,
 	QueueEntryItemDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 
 interface PendingAssignVetTarget {
 	queueEntryId: number;

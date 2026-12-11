@@ -6,7 +6,9 @@ import type {
 	AppointmentDirectoryPetDto,
 	AppointmentItemDto,
 	AppointmentReminderItemDto,
-	AppointmentsWorkspaceSnapshotDto,
+	AppointmentWorkspaceSnapshotDto,
+} from "#/shared/schemas/appointments.schema";
+import type {
 	CancelAppointmentInput,
 	CancelFollowUpInput,
 	CancelScheduleExceptionInput,
@@ -20,7 +22,6 @@ import type {
 	InlineNewOwnerInput,
 	InlineNewPetInput,
 	MarkNoShowInput,
-	QueueEntryItemDto,
 	ReassignAppointmentVetInput,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
@@ -34,7 +35,7 @@ import type {
 	UpdateConfirmationInput,
 	UpdateQueueEntryInput,
 	VeterinarianScheduleExceptionDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import {
 	cancelAppointmentInputSchema,
 	cancelFollowUpInputSchema,
@@ -53,13 +54,14 @@ import {
 	registerDirectoryPetInputSchema,
 	rescheduleAppointmentInputSchema,
 	skipVaccinePlanInputSchema,
-	transitionQueueStatusInputSchema,
 	updateAppointmentInputSchema,
 	updateConfirmationInputSchema,
 	updateQueueEntryInputSchema,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
 import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+import type { QueueEntryItemDto } from "#/shared/schemas/queues.schema";
+import { queueTransitionStatusInputSchema } from "#/shared/schemas/queues.schema";
 import {
 	buildSeedAppointments,
 	buildSeedFollowUps,
@@ -76,7 +78,7 @@ import {
 } from "./appointments.mock-seed";
 
 interface AppointmentsMockState {
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 	nextOwnerId: number;
 	nextPetId: number;
 	nextAppointmentId: number;
@@ -250,8 +252,8 @@ function assertAppointmentSlotAvailable(params: {
 }
 
 function cloneSnapshot(
-	snapshot: AppointmentsWorkspaceSnapshotDto,
-): AppointmentsWorkspaceSnapshotDto {
+	snapshot: AppointmentWorkspaceSnapshotDto,
+): AppointmentWorkspaceSnapshotDto {
 	return {
 		...snapshot,
 		vets: [...snapshot.vets],
@@ -414,15 +416,15 @@ function buildPetRecordFromInput(
 	};
 }
 
-export function getAppointmentsWorkspaceSnapshotSync(): AppointmentsWorkspaceSnapshotDto {
+export function getAppointmentsWorkspaceSnapshotSync(): AppointmentWorkspaceSnapshotDto {
 	return cloneSnapshot(mockState.snapshot);
 }
 
-export async function getAppointmentsWorkspaceSnapshot(): Promise<AppointmentsWorkspaceSnapshotDto> {
+export async function getAppointmentsWorkspaceSnapshot(): Promise<AppointmentWorkspaceSnapshotDto> {
 	return getAppointmentsWorkspaceSnapshotSync();
 }
 
-export async function resetAppointmentsMockStore(): Promise<AppointmentsWorkspaceSnapshotDto> {
+export async function resetAppointmentsMockStore(): Promise<AppointmentWorkspaceSnapshotDto> {
 	mockState = createInitialMockState();
 	return getAppointmentsWorkspaceSnapshotSync();
 }
@@ -432,7 +434,7 @@ export async function checkInAppointmentInStore(
 ): Promise<{
 	queueEntry: QueueEntryItemDto;
 	appointment: AppointmentItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = checkInAppointmentInputSchema.parse(rawInput);
 	const appointment = mockState.snapshot.appointments.find(
@@ -537,7 +539,6 @@ export async function checkInAppointmentInStore(
 		linkedQueueEntryId: queueEntryId,
 		linkedQueueNumber: queueNumber,
 		updatedAt: nowIso,
-		updatedByName: MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState = {
@@ -569,7 +570,7 @@ export async function createWalkInQueueEntryInStore(
 	rawInput: CreateWalkInQueueInput,
 ): Promise<{
 	queueEntry: QueueEntryItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = createWalkInQueueInputSchema.parse(rawInput);
 	const nowIso = getBangkokNowIso();
@@ -698,7 +699,7 @@ export async function createEmergencyQuickIntakeInStore(
 	rawInput: CreateEmergencyQuickIntakeInput,
 ): Promise<{
 	queueEntry: QueueEntryItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = createEmergencyQuickIntakeInputSchema.parse(rawInput);
 	const nowIso = getBangkokNowIso();
@@ -867,9 +868,9 @@ export async function transitionQueueStatusInStore(
 	rawInput: TransitionQueueStatusInput,
 ): Promise<{
 	queueEntry: QueueEntryItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
-	const parsed = transitionQueueStatusInputSchema.parse(rawInput);
+	const parsed = queueTransitionStatusInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.queueEntries.find(
 		(item) => item.queueEntryId === parsed.queueEntryId,
 	);
@@ -1023,7 +1024,7 @@ export async function updateQueueEntryInStore(
 	rawInput: UpdateQueueEntryInput,
 ): Promise<{
 	queueEntry: QueueEntryItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = updateQueueEntryInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.queueEntries.find(
@@ -1061,7 +1062,7 @@ export async function updateQueueEntryInStore(
 
 export async function completeEmergencyProfileInStore(
 	rawInput: CompleteEmergencyProfileInput,
-): Promise<AppointmentsWorkspaceSnapshotDto> {
+): Promise<AppointmentWorkspaceSnapshotDto> {
 	const parsed = completeEmergencyProfileInputSchema.parse(rawInput);
 	const owner = mockState.snapshot.owners.find(
 		(item) => item.ownerId === parsed.ownerId,
@@ -1128,7 +1129,7 @@ export async function createAppointmentInStore(
 	rawInput: CreateAppointmentInput,
 ): Promise<{
 	appointment: AppointmentItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = createAppointmentInputSchema.parse(rawInput);
 	const owner = mockState.snapshot.owners.find(
@@ -1205,8 +1206,6 @@ export async function createAppointmentInStore(
 		linkedVaccinePlanId: parsed.linkedVaccinePlanId,
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdByName: MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 
 	mockState = {
@@ -1248,7 +1247,7 @@ export async function updateAppointmentInStore(
 	rawInput: UpdateAppointmentInput,
 ): Promise<{
 	appointment: AppointmentItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = updateAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.appointments.find(
@@ -1287,7 +1286,6 @@ export async function updateAppointmentInStore(
 		internalNotes: parsed.internalNotes,
 		services: parsed.services,
 		updatedAt: nowIso,
-		updatedByName: MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState = {
@@ -1313,7 +1311,7 @@ export async function rescheduleAppointmentInStore(
 ): Promise<{
 	previousAppointment: AppointmentItemDto;
 	newAppointment: AppointmentItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = rescheduleAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.appointments.find(
@@ -1351,7 +1349,6 @@ export async function rescheduleAppointmentInStore(
 			? `${existing.internalNotes ? `${existing.internalNotes}\n` : ""}เลื่อนนัด: ${parsed.rescheduleNotes}`
 			: existing.internalNotes,
 		updatedAt: nowIso,
-		updatedByName: MOCK_STAFF_ACTOR_NAME,
 	};
 
 	const newAppointment: AppointmentItemDto = {
@@ -1379,8 +1376,6 @@ export async function rescheduleAppointmentInStore(
 		linkedQueueNumber: null,
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdByName: MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 
 	let nextReminderId = mockState.nextReminderId;
@@ -1455,7 +1450,7 @@ export async function reassignAppointmentVetInStore(
 	rawInput: ReassignAppointmentVetInput,
 ): Promise<{
 	appointment: AppointmentItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = reassignAppointmentVetInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.appointments.find(
@@ -1492,7 +1487,6 @@ export async function reassignAppointmentVetInStore(
 			? `${existing.internalNotes ? `${existing.internalNotes}\n` : ""}โอนหมอเป็น ${targetVet.shortName}: ${parsed.reason}`
 			: existing.internalNotes,
 		updatedAt: nowIso,
-		updatedByName: MOCK_STAFF_ACTOR_NAME,
 	};
 
 	let nextReminderId = mockState.nextReminderId;
@@ -1544,7 +1538,7 @@ export async function cancelAppointmentInStore(
 	rawInput: CancelAppointmentInput,
 ): Promise<{
 	appointment: AppointmentItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = cancelAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.appointments.find(
@@ -1563,7 +1557,6 @@ export async function cancelAppointmentInStore(
 		cancelledAt: nowIso,
 		cancelledByName: MOCK_STAFF_ACTOR_NAME,
 		updatedAt: nowIso,
-		updatedByName: MOCK_STAFF_ACTOR_NAME,
 	};
 
 	let nextReminderId = mockState.nextReminderId;
@@ -1636,7 +1629,7 @@ export async function cancelAppointmentInStore(
 
 export async function markNoShowInStore(rawInput: MarkNoShowInput): Promise<{
 	appointment: AppointmentItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = markNoShowInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.appointments.find(
@@ -1652,7 +1645,6 @@ export async function markNoShowInStore(rawInput: MarkNoShowInput): Promise<{
 		noShowMarkedAt: nowIso,
 		noShowNotes: parsed.noShowNotes,
 		updatedAt: nowIso,
-		updatedByName: MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState = {
@@ -1696,7 +1688,7 @@ export async function updateConfirmationInStore(
 	rawInput: UpdateConfirmationInput,
 ): Promise<{
 	appointment: AppointmentItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = updateConfirmationInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.appointments.find(
@@ -1719,7 +1711,6 @@ export async function updateConfirmationInStore(
 		confirmedAt:
 			parsed.confirmationStatus === "CONFIRMED" ? nowIso : existing.confirmedAt,
 		updatedAt: nowIso,
-		updatedByName: MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState = {
@@ -1744,7 +1735,7 @@ export async function sendAppointmentReminderInStore(
 	rawInput: CreateAppointmentReminderInput,
 ): Promise<{
 	reminder: AppointmentReminderItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = createAppointmentReminderInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.appointments.find(
@@ -1803,7 +1794,7 @@ export async function createScheduleExceptionInStore(
 	rawInput: CreateScheduleExceptionInput,
 ): Promise<{
 	exception: VeterinarianScheduleExceptionDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = createScheduleExceptionInputSchema.parse(rawInput);
 	const nowIso = getBangkokNowIso();
@@ -1839,7 +1830,7 @@ export async function createScheduleExceptionInStore(
 
 export async function cancelScheduleExceptionInStore(
 	rawInput: CancelScheduleExceptionInput,
-): Promise<AppointmentsWorkspaceSnapshotDto> {
+): Promise<AppointmentWorkspaceSnapshotDto> {
 	const parsed = cancelScheduleExceptionInputSchema.parse(rawInput);
 	const nowIso = getBangkokNowIso();
 	mockState = {
@@ -1860,7 +1851,7 @@ export async function skipVaccinePlanInStore(
 	rawInput: SkipVaccinePlanInput,
 ): Promise<{
 	plan: RecallVaccinePlanItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = skipVaccinePlanInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.vaccinePlans.find(
@@ -1895,7 +1886,7 @@ export async function recordFollowUpContactInStore(
 	rawInput: RecordFollowUpContactInput,
 ): Promise<{
 	followUp: RecallFollowUpItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = recordFollowUpContactInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.followUps.find(
@@ -1927,7 +1918,7 @@ export async function cancelFollowUpInStore(
 	rawInput: CancelFollowUpInput,
 ): Promise<{
 	followUp: RecallFollowUpItemDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = cancelFollowUpInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.followUps.find(
@@ -1960,7 +1951,7 @@ export async function registerDirectoryOwnerInStore(
 	rawInput: RegisterDirectoryOwnerInput,
 ): Promise<{
 	owner: AppointmentDirectoryOwnerDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = registerDirectoryOwnerInputSchema.parse(rawInput);
 	const cleanPhone = parsed.phoneNumber.replace(/\D/g, "");
@@ -1992,7 +1983,7 @@ export async function registerDirectoryPetInStore(
 	rawInput: RegisterDirectoryPetInput,
 ): Promise<{
 	pet: AppointmentDirectoryPetDto;
-	snapshot: AppointmentsWorkspaceSnapshotDto;
+	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = registerDirectoryPetInputSchema.parse(rawInput);
 	const owner = mockState.snapshot.owners.find(
