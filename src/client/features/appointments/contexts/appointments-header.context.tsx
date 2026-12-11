@@ -10,7 +10,7 @@ import {
 import type {
 	AppointmentsMode,
 	AppointmentsRange,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 
 type AppointmentsSelectItem = { label: string; value: AppointmentsRange };
 

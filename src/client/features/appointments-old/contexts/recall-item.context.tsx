@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 import type {
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 
 export type RecallItemUnion =
 	| { kind: "FOLLOW_UP"; item: RecallFollowUpItemDto }

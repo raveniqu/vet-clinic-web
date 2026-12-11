@@ -430,21 +430,14 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 
 	const onBookVaccineAppointment = useCallback(
 		(plan: PetVaccinePlanMock) => {
-			const numericPetId = Number(petId);
 			void navigate({
 				to: "/appointments",
 				search: {
-					openCreate: true,
-					petId:
-						Number.isFinite(numericPetId) && numericPetId > 0
-							? numericPetId
-							: undefined,
-					vaccinePlanId: plan.planId,
 					date: plan.plannedDueDate,
 				},
 			});
 		},
-		[navigate, petId],
+		[navigate],
 	);
 
 	const onViewLinkedAppointment = useCallback(
@@ -457,9 +450,8 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 				void navigate({
 					to: "/appointments",
 					search: {
-						appointmentId: linked.appointmentId,
 						date: linked.scheduledAt.slice(0, 10),
-						view: "calendar",
+						mode: "appointment",
 					},
 				});
 				return;
@@ -467,7 +459,7 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 			void navigate({
 				to: "/appointments",
 				search: {
-					view: "today",
+					date: new Date().toISOString(),
 				},
 			});
 		},

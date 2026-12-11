@@ -11,7 +11,7 @@ import {
 } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
 import { getClinicClosuresForDate } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments-old.schema";
 
 const THAI_WEEKDAY_HEADERS = [
 	"จ.",

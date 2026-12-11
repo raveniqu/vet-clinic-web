@@ -5,7 +5,8 @@ import type {
 	AppointmentTypeDto,
 	BookingStatusDto,
 	ConfirmationStatusDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
+
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
 
 export type AppointmentsTab = "today" | "calendar";

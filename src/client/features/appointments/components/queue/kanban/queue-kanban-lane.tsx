@@ -1,21 +1,8 @@
 import { cn } from "cn";
-import {
-	ArrowDownToLine,
-	CheckCircle2,
-	Clock,
-	PauseCircle,
-	Stethoscope,
-} from "lucide-react";
+import { ArrowDownToLine } from "lucide-react";
 import { QueueCardProvider } from "#/client/features/appointments/contexts/queue-card.context";
 import { useQueueLane } from "#/client/features/appointments/hooks/use-queue-lane";
-import type { QueueLaneId } from "#/client/features/appointments/models/queue.model";
-import { QueueLaneEmpty } from "#/client/features/appointments-old/components/queue/queue-lane-empty";
-import {
-	GhostBadge,
-	InfoBadge,
-	SuccessBadge,
-	WarningBadge,
-} from "#/client/shared/components/app-badge";
+import { renderKanbanLaneBadge } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
 	AppCardAction,
@@ -29,39 +16,7 @@ import {
 	AlertDescription,
 } from "#/client/shared/shadcn/components/ui/alert";
 import { QueueKanbanCard } from "./queue-kanban-card";
-
-function renderLaneBadge(laneId: QueueLaneId, count: number) {
-	switch (laneId) {
-		case "WAITING":
-			return (
-				<WarningBadge className="tabular-nums">
-					<Clock aria-hidden="true" />
-					<span>{count}</span>
-				</WarningBadge>
-			);
-		case "IN_SERVICE":
-			return (
-				<InfoBadge className="tabular-nums">
-					<Stethoscope aria-hidden="true" />
-					<span>{count}</span>
-				</InfoBadge>
-			);
-		case "ON_HOLD":
-			return (
-				<GhostBadge className="tabular-nums">
-					<PauseCircle aria-hidden="true" />
-					<span>{count}</span>
-				</GhostBadge>
-			);
-		case "COMPLETED":
-			return (
-				<SuccessBadge className="tabular-nums">
-					<CheckCircle2 aria-hidden="true" />
-					<span>{count}</span>
-				</SuccessBadge>
-			);
-	}
-}
+import { QueueKanbanLaneEmpty } from "./queue-kanbar-lane-empty";
 
 export function QueueKanbanLane() {
 	const {
@@ -90,7 +45,9 @@ export function QueueKanbanLane() {
 				<AppCardDescription className="truncate">
 					{description}
 				</AppCardDescription>
-				<AppCardAction>{renderLaneBadge(laneId, visibleCount)}</AppCardAction>
+				<AppCardAction>
+					{renderKanbanLaneBadge(laneId, visibleCount)}
+				</AppCardAction>
 			</AppCardHeader>
 			<AppCardContent
 				onDragOver={handleDragOver}
@@ -114,7 +71,7 @@ export function QueueKanbanLane() {
 						</QueueCardProvider>
 					))
 				) : (
-					<QueueLaneEmpty />
+					<QueueKanbanLaneEmpty />
 				)}
 			</AppCardContent>
 		</AppCard>

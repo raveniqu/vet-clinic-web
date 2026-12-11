@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import { cn } from "cn";
+import { CheckCircle2, Clock, PauseCircle, Stethoscope } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Badge } from "../shadcn/components/ui/badge";
 
@@ -114,6 +115,42 @@ export function getStatusBadge(status: BadgeStatusType) {
 				<InfoBadge>
 					<span className="text-xs">{status}</span>
 				</InfoBadge>
+			);
+	}
+}
+
+export function renderKanbanLaneBadge(
+	laneId: "WAITING" | "IN_SERVICE" | "ON_HOLD" | "COMPLETED",
+	count: number,
+) {
+	switch (laneId) {
+		case "WAITING":
+			return (
+				<WarningBadge className="tabular-nums">
+					<Clock aria-hidden="true" />
+					<span>{count}</span>
+				</WarningBadge>
+			);
+		case "IN_SERVICE":
+			return (
+				<InfoBadge className="tabular-nums">
+					<Stethoscope aria-hidden="true" />
+					<span>{count}</span>
+				</InfoBadge>
+			);
+		case "ON_HOLD":
+			return (
+				<GhostBadge className="tabular-nums">
+					<PauseCircle aria-hidden="true" />
+					<span>{count}</span>
+				</GhostBadge>
+			);
+		case "COMPLETED":
+			return (
+				<SuccessBadge className="tabular-nums">
+					<CheckCircle2 aria-hidden="true" />
+					<span>{count}</span>
+				</SuccessBadge>
 			);
 	}
 }

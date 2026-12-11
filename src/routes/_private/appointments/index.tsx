@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AppointmentsScreen } from "#/client/features/appointments/screen";
-import { appointmentsSearchSchema } from "#/shared/schemas/appointments.schema";
+import { appointmentsSearchSchema } from "#/shared/schemas/appointments-old.schema";
 
 export const Route = createFileRoute("/_private/appointments/")({
 	validateSearch: (search) => appointmentsSearchSchema.parse(search),

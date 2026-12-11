@@ -19,7 +19,7 @@ import {
 	FREQUENT_APPOINTMENT_TYPES,
 	OTHER_APPOINTMENT_TYPES,
 } from "#/client/features/appointments-old/models/appointments.model";
-import type { AppointmentTypeDto } from "#/shared/schemas/appointments.schema";
+import type { AppointmentTypeDto } from "#/shared/schemas/appointments-old.schema";
 
 export interface AppointmentTypeOptionItem {
 	readonly id: string;

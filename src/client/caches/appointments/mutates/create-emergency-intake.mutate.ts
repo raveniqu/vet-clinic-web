@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CreateEmergencyQuickIntakeInput } from "#/shared/schemas/appointments.schema";
+import type { CreateEmergencyQuickIntakeInput } from "#/shared/schemas/appointments-old.schema";
 import { createEmergencyQuickIntakeInStore } from "../appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 

@@ -11,7 +11,7 @@ import {
 } from "#/client/shared/helpers/formatters";
 import type { ThaiAddressFieldValues } from "#/client/shared/hooks/use-thai-address-fields";
 import { useThaiAddressFields } from "#/client/shared/hooks/use-thai-address-fields";
-import { completeEmergencyProfileInputSchema } from "#/shared/schemas/appointments.schema";
+import { completeEmergencyProfileInputSchema } from "#/shared/schemas/appointments-old.schema";
 import type { OwnerGenderDto } from "#/shared/schemas/owners.schema";
 import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 

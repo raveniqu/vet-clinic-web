@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 import type {
 	AppointmentItemDto,
 	AppointmentVetSummaryDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 
 export interface CalendarVetColumnContextValue {
 	veterinarianId: number | null;

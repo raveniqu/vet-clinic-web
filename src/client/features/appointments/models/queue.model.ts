@@ -1,20 +1,21 @@
+import type { AppointmentTypeDto } from "#/shared/schemas/appointments.schema";
 import type {
 	AllergyAssessmentStatusDto,
-	AppointmentTypeDto,
 	BookingChannelDto,
 	ConditionAssessmentStatusDto,
 	EncounterStatusDto,
 	OwnerRegistrationCompletenessDto,
 	QueueEntryTypeDto,
 	QueuePriorityLevelDto,
-	QueueStatusDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
 import type {
 	PetReproductiveStatusDto,
 	PetSexDto,
 	PetTemperamentDto,
 } from "#/shared/schemas/pets.schema";
+import type { QueueStatusDto } from "#/shared/schemas/queues.schema";
+import type { AppointmentServiceSnapshot } from "./appointment.model";
 
 export type QueueLaneId = "WAITING" | "IN_SERVICE" | "ON_HOLD" | "COMPLETED";
 
@@ -52,11 +53,11 @@ export const QUEUE_LANES: readonly QueueLaneMeta[] = [
 	},
 ] as const;
 
-export interface AppointmentServiceSnapshot {
-	serviceCatalogId: number;
-	serviceCodeSnapshot: string;
-	serviceNameSnapshot: string;
-	durationMinutes: number;
+export interface MockQueueVet {
+	veterinarianId: number;
+	fullName: string;
+	shortName: string;
+	specialty: string;
 }
 
 export interface QueueAppointmentContext {

@@ -19,6 +19,8 @@ export function useQueueLane() {
 		registerKanbanLaneRef,
 		setDragOverLaneId,
 		requestStatusTransition,
+		setIsWalkInSheetOpen,
+		setIsAppointmentsSheetOpen,
 	} = useQueueBoardContext();
 
 	const laneMeta = useMemo(
@@ -110,6 +112,14 @@ export function useQueueLane() {
 		],
 	);
 
+	const openWalkIn = useCallback(() => {
+		setIsWalkInSheetOpen(true);
+	}, [setIsWalkInSheetOpen]);
+
+	const openAppointments = useCallback(() => {
+		setIsAppointmentsSheetOpen(true);
+	}, [setIsAppointmentsSheetOpen]);
+
 	return {
 		laneId,
 		title: laneMeta.title,
@@ -117,6 +127,8 @@ export function useQueueLane() {
 		entries,
 		visibleCount: entries.length,
 		isDragOver,
+		openWalkIn,
+		openAppointments,
 		setLaneRef,
 		handleDragOver,
 		handleDragLeave,

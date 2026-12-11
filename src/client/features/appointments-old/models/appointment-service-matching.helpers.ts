@@ -1,4 +1,4 @@
-import type { AppointmentTypeDto } from "#/shared/schemas/appointments.schema";
+import type { AppointmentTypeDto } from "#/shared/schemas/appointments-old.schema";
 import type {
 	CoreSpeciesGroupDto,
 	ServiceCatalogItemDto,

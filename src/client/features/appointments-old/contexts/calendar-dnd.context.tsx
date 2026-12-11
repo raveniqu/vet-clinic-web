@@ -22,7 +22,7 @@ import {
 	getBangkokMinuteOfDay,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments-old.schema";
 import { useAppointmentsOverlaysContext } from "./appointments-overlays.context";
 import { useAppointmentsWorkspaceContext } from "./appointments-workspace.context";
 

@@ -15,7 +15,7 @@ import type {
 	ConfirmationStatusDto,
 	ReminderChannelDto,
 	ReminderTypeDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments-old.schema";
 
 const REMINDER_CHANNELS: readonly ReminderChannelDto[] = [
 	"PHONE",

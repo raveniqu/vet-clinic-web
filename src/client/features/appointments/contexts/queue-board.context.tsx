@@ -9,13 +9,18 @@ import {
 } from "react";
 import { useTransitionQueueStatusMutation } from "#/client/caches/appointments/mutates/transition-queue-status.mutate";
 import { getAppointmentsWorkspaceQuery } from "#/client/caches/appointments/queries/get-appointments-workspace.query";
+import {
+	buildBangkokIsoDateTime,
+	getBangkokMinuteOfDay,
+} from "#/client/shared/helpers/bangkok-time.helper";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
 import type {
-	AppointmentItemDto,
 	QueueEntryItemDto,
 	QueueStatusDto,
-} from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/queues.schema";
 import { sortQueueEntries } from "../models/queue.helper";
 import type {
+	MockQueueVet,
 	QueueAppointmentContext,
 	QueueEntryItem,
 	QueueLaneId,
@@ -94,6 +99,7 @@ interface PendingCancelTarget {
 }
 
 export interface QueueBoardContextValue {
+	vets: readonly MockQueueVet[];
 	queueEntries: readonly QueueEntryItem[];
 	sortedQueueEntries: readonly QueueEntryItem[];
 	dragOverLaneId: QueueLaneId | null;
@@ -104,10 +110,19 @@ export interface QueueBoardContextValue {
 		laneId: QueueLaneId,
 		element: HTMLElement | null,
 	) => void;
+	requestCancelQueue: (queueEntryId: number) => void;
 	requestStatusTransition: (
 		queueEntryId: number,
 		targetStatus: QueueStatusDto,
 	) => void;
+	openDetailSheet: (queueEntryId: number) => void;
+	openEncounterWorkspace: (queueEntryId?: number) => Promise<void>;
+	isAppointmentsSheetOpen: boolean;
+	setIsAppointmentsSheetOpen: (open: boolean) => void;
+	isWalkInSheetOpen: boolean;
+	setIsWalkInSheetOpen: (open: boolean) => void;
+	getVetDisplayName: (veterinarianId: number | null) => string;
+	simulatedNowIso: string;
 }
 
 const QueueBoardContext = createContext<QueueBoardContextValue | null>(null);
@@ -121,6 +136,17 @@ export function QueueBoardProvider({
 	const transitionMutation = useTransitionQueueStatusMutation();
 
 	const snapshot = workspaceQueue.data;
+
+	const vets = useMemo<readonly MockQueueVet[]>(
+		() =>
+			snapshot.vets.map((vet) => ({
+				veterinarianId: vet.employeeId,
+				fullName: vet.fullName,
+				shortName: vet.shortName,
+				specialty: vet.specialty,
+			})),
+		[snapshot.vets],
+	);
 
 	const appointmentsById = useMemo(() => {
 		const map = new Map<number, AppointmentItemDto>();
@@ -152,6 +178,11 @@ export function QueueBoardProvider({
 	const [dragOverLaneId, setDragOverLaneId] = useState<QueueLaneId | null>(
 		null,
 	);
+	const [isAppointmentsSheetOpen, setIsAppointmentsSheetOpen] = useState(false);
+	const [isWalkInSheetOpen, setIsWalkInSheetOpen] = useState(false);
+	const [detailQueueEntryId, setDetailQueueEntryId] = useState<number | null>(
+		null,
+	);
 
 	const kanbanLaneRefs = useRef<
 		Partial<Record<QueueLaneId, HTMLElement | null>>
@@ -162,6 +193,21 @@ export function QueueBoardProvider({
 			kanbanLaneRefs.current[laneId] = element;
 		},
 		[],
+	);
+
+	const requestCancelQueue = useCallback(
+		(queueEntryId: number) => {
+			const entry = queueEntries.find(
+				(item) => item.queueEntryId === queueEntryId,
+			);
+			if (!entry) return;
+			setPendingCancelTarget({
+				mode: "QUEUE",
+				targetId: queueEntryId,
+				titleLabel: `${entry.queueNumber} · ${entry.petName}`,
+			});
+		},
+		[queueEntries],
 	);
 
 	const requestStatusTransition = useCallback(
@@ -198,8 +244,64 @@ export function QueueBoardProvider({
 		[queueEntries, transitionMutation],
 	);
 
+	const openDetailSheet = useCallback((queueEntryId: number) => {
+		setDetailQueueEntryId(queueEntryId);
+	}, []);
+
+	const openEncounterWorkspace = useCallback(
+		async (queueEntryId?: number) => {
+			if (queueEntryId !== undefined) {
+				const entry = queueEntries.find(
+					(item) => item.queueEntryId === queueEntryId,
+				);
+				if (entry && entry.queueStatus !== "IN_SERVICE") {
+					if (entry.veterinarianId === null) {
+						setPendingAssignVetTarget({
+							queueEntryId,
+							targetStatus: "IN_SERVICE",
+						});
+						return;
+					}
+					await transitionMutation.mutateAsync({
+						queueEntryId,
+						targetStatus: "IN_SERVICE",
+					});
+				}
+			}
+			setDetailQueueEntryId(null);
+			setIsAppointmentsSheetOpen(false);
+		},
+		[queueEntries, transitionMutation],
+	);
+
+	const vetLookup = useMemo(() => {
+		const map = new Map<number, MockQueueVet>();
+		for (const vet of vets) {
+			map.set(vet.veterinarianId, vet);
+		}
+		return map;
+	}, [vets]);
+
+	const getVetDisplayName = useCallback(
+		(veterinarianId: number | null) => {
+			if (veterinarianId === null) return "ยังไม่ระบุหมอ";
+			return vetLookup.get(veterinarianId)?.shortName ?? "สัตวแพทย์";
+		},
+		[vetLookup],
+	);
+
+	const simulatedNowIso = useMemo(
+		() =>
+			buildBangkokIsoDateTime(
+				snapshot.referenceTodayIso,
+				getBangkokMinuteOfDay(new Date().toISOString()),
+			),
+		[snapshot.referenceTodayIso],
+	);
+
 	const value = useMemo<QueueBoardContextValue>(
 		() => ({
+			vets,
 			queueEntries,
 			dragOverLaneId,
 			setDragOverLaneId,
@@ -207,15 +309,32 @@ export function QueueBoardProvider({
 			setDraggedQueueId,
 			sortedQueueEntries,
 			registerKanbanLaneRef,
+			requestCancelQueue,
 			requestStatusTransition,
+			openDetailSheet,
+			openEncounterWorkspace,
+			isWalkInSheetOpen,
+			setIsWalkInSheetOpen,
+			isAppointmentsSheetOpen,
+			setIsAppointmentsSheetOpen,
+			getVetDisplayName,
+			simulatedNowIso,
 		}),
 		[
+			vets,
 			queueEntries,
 			dragOverLaneId,
 			draggedQueueId,
 			sortedQueueEntries,
 			registerKanbanLaneRef,
 			requestStatusTransition,
+			requestCancelQueue,
+			openDetailSheet,
+			openEncounterWorkspace,
+			isWalkInSheetOpen,
+			isAppointmentsSheetOpen,
+			getVetDisplayName,
+			simulatedNowIso,
 		],
 	);
 

@@ -45,6 +45,14 @@ export const ownerCodeSchema = z
 	.regex(OWNER_CODE_PATTERN);
 export type OwnerCodeDto = z.infer<typeof ownerCodeSchema>;
 
+export const ownerRegistrationCompletenessSchema = z.enum([
+	"COMPLETE",
+	"EMERGENCY_MINIMAL",
+]);
+export type OwnerRegistrationCompletenessDto = z.infer<
+	typeof ownerRegistrationCompletenessSchema
+>;
+
 export const ownerTypeSchema = z.enum(["INDIVIDUAL", "JURISTIC"]);
 export type OwnerTypeDto = z.infer<typeof ownerTypeSchema>;
 

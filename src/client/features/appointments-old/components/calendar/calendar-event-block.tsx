@@ -21,7 +21,7 @@ import {
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
-import type { AppointmentTypeDto } from "#/shared/schemas/appointments.schema";
+import type { AppointmentTypeDto } from "#/shared/schemas/appointments-old.schema";
 
 const APPOINTMENT_TYPE_ICONS: Record<AppointmentTypeDto, LucideIcon> = {
 	CONSULTATION: Stethoscope,

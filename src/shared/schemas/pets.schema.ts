@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { coreSpeciesGroupSchema } from "./core.schema";
 import {
 	getTodayBangkokIsoDate,
 	ownerPrefixSchema,
@@ -21,7 +22,11 @@ export const petCodeSchema = z
 	.regex(PET_CODE_PATTERN);
 export type PetCodeDto = z.infer<typeof petCodeSchema>;
 
-export const petSpeciesGroupSchema = z.enum(["CANINE", "FELINE", "EXOTIC"]);
+export const petSpeciesGroupSchema = coreSpeciesGroupSchema.extract([
+	"CANINE",
+	"FELINE",
+	"EXOTIC",
+]);
 export type PetSpeciesGroupDto = z.infer<typeof petSpeciesGroupSchema>;
 
 export const petSexSchema = z.enum(["MALE", "FEMALE", "UNKNOWN"]);
@@ -52,6 +57,24 @@ export const petStatusSchema = z.enum([
 	"DECEASED",
 ]);
 export type PetStatusDto = z.infer<typeof petStatusSchema>;
+
+export const petAllergyAssessmentStatusSchema = z.enum([
+	"HAS_ALLERGIES",
+	"NO_KNOWN_ALLERGIES",
+	"UNASSESSED",
+]);
+export type PetAllergyAssessmentStatusDto = z.infer<
+	typeof petAllergyAssessmentStatusSchema
+>;
+
+export const petConditionAssessmentStatusSchema = z.enum([
+	"HAS_CONDITIONS",
+	"NO_KNOWN_CONDITIONS",
+	"UNASSESSED",
+]);
+export type PetConditionAssessmentStatusDto = z.infer<
+	typeof petConditionAssessmentStatusSchema
+>;
 
 export const petSortOrderSchema = z
 	.enum(["id:desc", "id:asc"])
@@ -320,3 +343,25 @@ export const recordPetWeightInputSchema = z.object({
 	measuredAt: z.iso.datetime({ offset: true }).nullable().optional(),
 });
 export type RecordPetWeightInput = z.infer<typeof recordPetWeightInputSchema>;
+
+export const petDemographicsSchema = z.object({
+	sex: petSexSchema,
+	reproductiveStatus: petReproductiveStatusSchema,
+	ageLabel: z.string().trim().min(1).max(50),
+	dateOfBirth: z.iso.date().nullable().default(null),
+	birthDateIsEstimated: z.boolean().default(false),
+	color: z.string().trim().max(100).nullable().default(null),
+	initialWeightKg: z.number().positive().nullable().default(null),
+	temperament: petTemperamentSchema,
+	microchipNumber: z.string().trim().max(30).nullable().default(null),
+});
+export type PetDemographicsDto = z.infer<typeof petDemographicsSchema>;
+
+export const petClinicalSafetySchema = z.object({
+	allergyAssessmentStatus: petAllergyAssessmentStatusSchema,
+	allergies: z.array(z.string().trim().min(1)),
+	conditionAssessmentStatus: petConditionAssessmentStatusSchema,
+	chronicConditions: z.array(z.string().trim().min(1)),
+	criticalAlerts: z.array(z.string().trim().min(1)),
+});
+export type PetClinicalSafetyDto = z.infer<typeof petClinicalSafetySchema>;

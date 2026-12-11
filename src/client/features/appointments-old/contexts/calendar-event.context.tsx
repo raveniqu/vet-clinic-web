@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { createContext, useContext } from "react";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments-old.schema";
 
 export interface CalendarEventContextValue {
 	appointment: AppointmentItemDto;
