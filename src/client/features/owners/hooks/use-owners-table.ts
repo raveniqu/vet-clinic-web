@@ -15,17 +15,19 @@ import {
 	formatRegisteredDate,
 	formatTaxId,
 } from "#/client/shared/helpers/formatters";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
-import { useOwnersDashboardContext } from "../contexts/owners-dashboard.context";
 import {
 	formatAcquisitionChannelLabel,
 	formatAddressArea,
 	formatFullAddress,
-	getOwnerColumnVisibilityState,
 	getOwnerDisplayName,
 	getOwnerInitials,
-	getOwnerTaxIdCopyHint,
 	hasNonEmptyText,
+} from "#/client/shared/helpers/owner-display.helper";
+import type { OwnerListItem } from "#/shared/schemas/owners.schema";
+import { useOwnersDashboardContext } from "../contexts/owners-dashboard.context";
+import {
+	getOwnerColumnVisibilityState,
+	getOwnerTaxIdCopyHint,
 	OWNER_COLUMN_LABEL_MAP,
 } from "../models/owners-table.model";
 import { useOwnerClipboard } from "./use-owner-clipboard";

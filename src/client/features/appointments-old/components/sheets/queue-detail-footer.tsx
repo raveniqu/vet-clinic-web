@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { useQueueDetailFooter } from "#/client/features/appointments-old/hooks/use-queue-detail-sheet";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -46,7 +46,7 @@ export function QueueDetailFooter() {
 					<Button
 						type="button"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						className={BUTTON_TRANSLUCENT_STYLE}
 						onClick={handleCancelEdit}
 					>
 						ยกเลิกการแก้ไข
@@ -65,7 +65,7 @@ export function QueueDetailFooter() {
 										<Button
 											type="button"
 											variant="ghost"
-											className={BUTTON_TRANSLUCENT_CLASSNAME}
+											className={BUTTON_TRANSLUCENT_STYLE}
 											size="icon-sm"
 											aria-label={`ตัวเลือกเพิ่มเติมสำหรับคิว ${queueNumber}`}
 										/>
@@ -122,7 +122,7 @@ export function QueueDetailFooter() {
 						<Button
 							type="button"
 							variant="ghost"
-							className={BUTTON_TRANSLUCENT_CLASSNAME}
+							className={BUTTON_TRANSLUCENT_STYLE}
 							onClick={handleCloseSheet}
 						>
 							ปิดหน้าต่าง
@@ -134,7 +134,7 @@ export function QueueDetailFooter() {
 							<Button
 								type="button"
 								variant="ghost"
-								className={BUTTON_TRANSLUCENT_CLASSNAME}
+								className={BUTTON_TRANSLUCENT_STYLE}
 								onClick={enterEditMode}
 							>
 								<Pencil data-icon="inline-start" aria-hidden="true" />

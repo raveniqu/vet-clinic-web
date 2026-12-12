@@ -1,28 +1,35 @@
-import { createContext, useContext } from "react";
-import type { QueueLaneId } from "../../models/queue.model";
+import type { ReactNode } from "react";
+import { createContext, useContext, useMemo } from "react";
+import type { QueueLaneMeta } from "#/client/features/appointments/models/queue/queue-board.model";
 
-const QueueLaneContext = createContext<QueueLaneId | null>(null);
+interface QueueLaneContextValue {
+	lane: QueueLaneMeta;
+}
+
+const QueueLaneContext = createContext<QueueLaneContextValue | null>(null);
 
 export function QueueLaneProvider({
-	laneId,
+	lane,
 	children,
 }: {
-	laneId: QueueLaneId;
-	children: React.ReactNode;
+	lane: QueueLaneMeta;
+	children: ReactNode;
 }) {
+	const value = useMemo<QueueLaneContextValue>(() => ({ lane }), [lane]);
+
 	return (
-		<QueueLaneContext.Provider value={laneId}>
+		<QueueLaneContext.Provider value={value}>
 			{children}
 		</QueueLaneContext.Provider>
 	);
 }
 
-export function useQueueLaneContext(): QueueLaneId {
-	const laneId = useContext(QueueLaneContext);
-	if (!laneId) {
+export function useQueueLaneContext() {
+	const ctx = useContext(QueueLaneContext);
+	if (!ctx) {
 		throw new Error(
-			"useQueueLaneContext must be used inside <QueueLaneProvider />",
+			"useQueueLaneContext must be used inside QueueLaneProvider",
 		);
 	}
-	return laneId;
+	return ctx;
 }

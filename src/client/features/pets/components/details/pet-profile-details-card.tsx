@@ -24,7 +24,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Item } from "#/client/shared/shadcn/components/ui/item";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
@@ -83,7 +83,7 @@ export function PetProfileDetailsCard() {
 						variant="ghost"
 						size="xs"
 						onClick={openStatusDialog}
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						className={BUTTON_TRANSLUCENT_STYLE}
 					>
 						<RefreshCw data-icon="inline-start" aria-hidden="true" />
 						<span>เปลี่ยนสถานะ</span>

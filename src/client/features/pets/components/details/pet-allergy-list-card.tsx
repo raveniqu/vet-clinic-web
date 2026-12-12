@@ -35,7 +35,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Collapsible,
@@ -122,7 +122,7 @@ export function PetAllergyListCard() {
 								type="button"
 								variant="ghost"
 								size="sm"
-								className={BUTTON_TRANSLUCENT_CLASSNAME}
+								className={BUTTON_TRANSLUCENT_STYLE}
 								onClick={onOpenMedicalRecord}
 							>
 								<Stethoscope data-icon="inline-start" aria-hidden="true" />

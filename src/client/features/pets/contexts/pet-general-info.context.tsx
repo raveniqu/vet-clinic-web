@@ -18,7 +18,7 @@ import {
 	getOwnerDisplayName,
 	OWNER_TYPE_LABEL_MAP,
 	PREFIX_LABEL_MAP,
-} from "#/client/features/owners/models/owners-table.model";
+} from "#/client/shared/helpers/owner-display.helper";
 import {
 	formatPetSexLabel,
 	formatPetStatusLabel,
@@ -27,7 +27,7 @@ import {
 	formatSpeciesDisplayLabel,
 	formatTemperamentGuidance,
 	formatTemperamentLabel,
-} from "#/client/features/pets/models/pet-display.model";
+} from "#/client/shared/helpers/pet-display.helper";
 import { formatMicrochipNumber } from "#/client/features/pets/models/pet-form.model";
 import {
 	formatPetAge,

@@ -3,43 +3,49 @@ import { useQueueDetailContext } from "#/client/features/appointments/contexts/q
 
 export function useQueueDetailSheet() {
 	const {
-		entry,
+		selectedEntry,
 		mode,
-		isTerminalStatus,
 		pendingDiscardAction,
 		requestCloseSheet,
 		confirmDiscardChanges,
-		cancelDiscardDialog,
+		cancelDiscardChanges,
 	} = useQueueDetailContext();
 
 	const handleOpenChange = useCallback(
-		(open: boolean) => {
-			if (!open) {
+		(nextOpen: boolean) => {
+			if (!nextOpen) {
 				requestCloseSheet();
 			}
 		},
 		[requestCloseSheet],
 	);
 
+	const handleDiscardDialogOpenChange = useCallback(
+		(nextOpen: boolean) => {
+			if (!nextOpen) {
+				cancelDiscardChanges();
+			}
+		},
+		[cancelDiscardChanges],
+	);
+
 	const discardDialogTitle =
 		pendingDiscardAction === "CLOSE_SHEET"
-			? "ละทิ้งการแก้ไขและปิดหน้าต่าง?"
-			: "ละทิ้งการแก้ไขที่ยังไม่บันทึก?";
+			? "ปิดหน้าต่างโดยไม่บันทึกการแก้ไข?"
+			: "ยกเลิกการแก้ไขข้อมูลคิว?";
 
 	const discardDialogDescription =
-		"คุณมีการปรับแก้ไขข้อมูลคิวนี้ค้างไว้ หากดำเนินการต่อ ข้อมูลที่แก้ไขไว้จะไม่ถูกบันทึก";
+		"คุณมีการแก้ไขข้อมูลที่ยังไม่ได้บันทึก หากยืนยัน ข้อมูลที่แก้ไขไว้จะไม่ถูกบันทึก";
 
 	return {
-		isOpen: entry !== null,
-		hasEntry: entry !== null,
-		isEditMode: mode === "EDIT" && !isTerminalStatus,
+		isOpen: Boolean(selectedEntry),
+		hasEntry: Boolean(selectedEntry),
+		isEditMode: mode === "EDIT",
 		handleOpenChange,
 		isDiscardDialogOpen: pendingDiscardAction !== null,
 		discardDialogTitle,
 		discardDialogDescription,
-		handleDiscardDialogOpenChange: (open: boolean) => {
-			if (!open) cancelDiscardDialog();
-		},
+		handleDiscardDialogOpenChange,
 		confirmDiscardChanges,
 	};
 }

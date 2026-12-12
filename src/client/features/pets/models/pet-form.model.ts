@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
+import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import type { WizardStepNumber } from "#/client/shared/hooks/use-wizard-form";
 import type {
 	OwnerDetailsResponse,

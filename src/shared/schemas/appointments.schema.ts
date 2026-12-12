@@ -15,6 +15,7 @@ import {
 	veterinarianScheduleExceptionSchema,
 	vetWorkScheduleSchema,
 } from "./employees.schema";
+import { encounterStatusSchema } from "./encounters.schema";
 import {
 	acquisitionChannelSchema,
 	ownerGenderSchema,
@@ -28,7 +29,85 @@ import {
 	petStatusSchema,
 	petTemperamentSchema,
 } from "./pets.schema";
-import { queueEntryItemSchema, queueNumberSchema } from "./queues.schema";
+
+const legacyQueueNumberSchema = z
+	.string()
+	.trim()
+	.max(20)
+	.regex(/^Q-[0-9]{3,}$/);
+const legacyQueueEntryTypeSchema = z.enum(["APPOINTMENT", "WALK_IN"]);
+const legacyQueuePriorityLevelSchema = z.enum([
+	"NORMAL",
+	"URGENT",
+	"EMERGENCY",
+]);
+const legacyQueueStatusSchema = z.enum([
+	"WAITING",
+	"IN_SERVICE",
+	"ON_HOLD",
+	"COMPLETED",
+	"CANCELLED",
+]);
+export type LegacyAppointmentQueueStatusDto = z.infer<
+	typeof legacyQueueStatusSchema
+>;
+
+const legacyQueueLinkedEncounterSchema = z.object({
+	encounterNumber: z.string().trim().min(1).max(30),
+	encounterStatus: encounterStatusSchema,
+	startedAt: z.iso.datetime({ offset: true }),
+	closedAt: z.iso.datetime({ offset: true }).nullable(),
+});
+
+export const legacyQueueEntryItemSchema = z.object({
+	queueEntryId: z.int().positive(),
+	queueDate: z.iso.date(),
+	queueNumber: legacyQueueNumberSchema,
+	sequenceNumber: z.int().positive(),
+	entryType: legacyQueueEntryTypeSchema,
+	appointmentId: z.int().positive().nullable(),
+	appointmentNumber: appointmentNumberSchema.nullable(),
+	appointmentType: appointmentTypeSchema.nullable(),
+	ownerId: z.int().positive(),
+	ownerCode: z.string().trim().min(1).max(30),
+	ownerName: z.string().trim().min(1).max(255),
+	ownerPhone: z.string().trim().min(1).max(30),
+	ownerAppointmentConsent: z.boolean(),
+	petId: z.int().positive(),
+	petCode: z.string().trim().min(1).max(30),
+	petName: z.string().trim().min(1).max(150),
+	speciesName: z.string().trim().min(1).max(100),
+	speciesGroup: coreSpeciesGroupSchema,
+	breedName: z.string().trim().min(1).max(150),
+	petStatus: petStatusSchema,
+	petDemographics: petDemographicsSchema,
+	clinicalSafety: petClinicalSafetySchema,
+	registrationCompleteness: ownerRegistrationCompletenessSchema,
+	veterinarianId: z.int().positive().nullable(),
+	priorityLevel: legacyQueuePriorityLevelSchema,
+	visitReason: z.string().trim().max(1000),
+	queueStatus: legacyQueueStatusSchema,
+	arrivedAt: z.iso.datetime({ offset: true }),
+	serviceStartedAt: z.iso.datetime({ offset: true }).nullable(),
+	completedAt: z.iso.datetime({ offset: true }).nullable(),
+	notes: z.string().nullable(),
+	cancellationReason: z.string().nullable(),
+	linkedEncounter: legacyQueueLinkedEncounterSchema.nullable(),
+	createdAt: z.iso.datetime({ offset: true }),
+	updatedAt: z.iso.datetime({ offset: true }),
+	createdByName: z.string().trim().min(1),
+	updatedByName: z.string().nullable(),
+});
+export type LegacyAppointmentQueueEntryItemDto = z.infer<
+	typeof legacyQueueEntryItemSchema
+>;
+
+export const legacyQueueTransitionStatusInputSchema = z.object({
+	queueEntryId: z.int().positive(),
+	targetStatus: legacyQueueStatusSchema,
+	veterinarianId: z.int().positive().nullable().optional(),
+	cancellationReason: z.string().trim().max(500).nullable().optional(),
+});
 
 export {
 	APPOINTMENT_NUMBER_MAX_LENGTH,
@@ -223,7 +302,7 @@ export const appointmentItemSchema = z.object({
 	noShowNotes: z.string().nullable(),
 	services: z.array(appointmentServiceSnapshotSchema),
 	linkedQueueEntryId: z.int().positive().nullable(),
-	linkedQueueNumber: queueNumberSchema.nullable(),
+	linkedQueueNumber: legacyQueueNumberSchema.nullable(),
 	linkedFollowUpId: z.int().positive().nullable(),
 	linkedVaccinePlanId: z.int().positive().nullable(),
 	createdAt: z.iso.datetime({ offset: true }),
@@ -375,7 +454,7 @@ export const appointmentWorkspaceSnapshotSchema = z.object({
 	pets: z.array(appointmentDirectoryPetSchema),
 	appointments: z.array(appointmentItemSchema),
 	reminders: z.array(appointmentReminderItemSchema),
-	queueEntries: z.array(queueEntryItemSchema),
+	queueEntries: z.array(legacyQueueEntryItemSchema),
 	followUps: z.array(recallFollowUpItemSchema),
 	vaccinePlans: z.array(recallVaccinePlanItemSchema),
 });

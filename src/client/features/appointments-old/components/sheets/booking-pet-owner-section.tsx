@@ -13,7 +13,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { AppPetOwnerCombobox } from "#/client/shared/components/app-pet-owner-combobox";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
@@ -99,7 +99,7 @@ export function BookingPetOwnerSection() {
 								<Button
 									type="button"
 									variant="ghost"
-									className={BUTTON_TRANSLUCENT_CLASSNAME}
+									className={BUTTON_TRANSLUCENT_STYLE}
 									size={isMobile ? "xs" : "sm"}
 									onClick={handleAddPetForSelectedOwner}
 								>
@@ -173,7 +173,7 @@ export function BookingPetOwnerSection() {
 									type="button"
 									variant="ghost"
 									size={isMobile ? "icon" : "default"}
-									className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
+									className={cn("shrink-0", BUTTON_TRANSLUCENT_STYLE)}
 									onClick={handleOpenNewOwner}
 								>
 									<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
@@ -183,7 +183,7 @@ export function BookingPetOwnerSection() {
 									type="button"
 									variant="ghost"
 									size={isMobile ? "icon" : "default"}
-									className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
+									className={cn("shrink-0", BUTTON_TRANSLUCENT_STYLE)}
 									onClick={handleOpenNewPet}
 								>
 									<Plus data-icon="inline-start" aria-hidden="true" />

@@ -6,14 +6,14 @@ import { useCreatePetSpeciesMutation } from "#/client/caches/pets/mutates/create
 import { getPetBreedsQuery } from "#/client/caches/pets/queries/get-pet-breeds.query";
 import { getPetSpeciesQuery } from "#/client/caches/pets/queries/get-pet-species.query";
 import {
+	formatSpeciesDisplayLabel,
+	resolveSpeciesGroupFromCode,
+} from "#/client/shared/helpers/pet-display.helper";
+import {
 	useFormFieldError,
 	useFormValues,
 } from "#/client/shared/hooks/use-wizard-form";
 import { usePetFormContext } from "../contexts/pet-form.context";
-import {
-	formatSpeciesDisplayLabel,
-	resolveSpeciesGroupFromCode,
-} from "../models/pet-display.model";
 import type {
 	PetBreedOption,
 	PetSpeciesOption,

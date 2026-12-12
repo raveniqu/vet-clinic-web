@@ -5,7 +5,7 @@ import {
 	Loader2Icon,
 } from "lucide-react";
 import { useOwnerFormShell } from "#/client/features/owners/hooks/use-owner-form-shell";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function OwnerFormActions() {
@@ -50,7 +50,7 @@ export function OwnerFormActions() {
 								key="owner-form-edit-next"
 								type="button"
 								variant="ghost"
-								className={BUTTON_TRANSLUCENT_CLASSNAME}
+								className={BUTTON_TRANSLUCENT_STYLE}
 								size="sm"
 								onClick={nextStep}
 								disabled={isSubmitting}

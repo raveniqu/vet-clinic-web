@@ -17,7 +17,7 @@ import {
 } from "#/client/shared/components/app-dashboard";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
+	BUTTON_TRANSLUCENT_STYLE,
 } from "#/client/shared/components/app-link";
 import {
 	Tabs,
@@ -94,7 +94,7 @@ export function PetDetailsScreen() {
 											to="/pets"
 											size="xs"
 											variant="ghost"
-											className={BUTTON_TRANSLUCENT_CLASSNAME}
+											className={BUTTON_TRANSLUCENT_STYLE}
 										>
 											<Undo2 aria-hidden="true" />
 											<span>กลับไปหน้าสัตว์เลี้ยง</span>

@@ -17,7 +17,7 @@ import {
 	AppFieldSet,
 	AppFieldTitle,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import {
 	AppSelectContent,
 	AppSelectTrigger,
@@ -210,7 +210,7 @@ export function WalkInIntakeSection() {
 										disabled={!isCard2Unlocked}
 										className={cn(
 											"rounded-full",
-											!isSelected && BUTTON_TRANSLUCENT_CLASSNAME,
+											!isSelected && BUTTON_TRANSLUCENT_STYLE,
 										)}
 										onClick={() => toggleVisitReasonPreset(preset)}
 									>

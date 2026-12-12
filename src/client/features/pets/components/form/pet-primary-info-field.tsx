@@ -20,7 +20,7 @@ import {
 } from "#/client/shared/components/app-input-group";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
+	BUTTON_TRANSLUCENT_STYLE,
 } from "#/client/shared/components/app-link";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import {
@@ -219,7 +219,7 @@ export function PetPrimaryInfoField() {
 								rel="noopener noreferrer"
 								size={isMobile ? "icon" : "default"}
 								variant="ghost"
-								className={`shrink-0 ${BUTTON_TRANSLUCENT_CLASSNAME}`}
+								className={`shrink-0 ${BUTTON_TRANSLUCENT_STYLE}`}
 								onClick={openNewOwnerModal}
 							>
 								<UserRoundPlus
@@ -238,7 +238,7 @@ export function PetPrimaryInfoField() {
 								size={isMobile ? "icon" : "default"}
 								variant="ghost"
 								onClick={openNewOwnerModal}
-								className={`shrink-0 ${BUTTON_TRANSLUCENT_CLASSNAME}`}
+								className={`shrink-0 ${BUTTON_TRANSLUCENT_STYLE}`}
 							>
 								<UserRoundPlus
 									data-icon={isMobile ? undefined : "inline-start"}

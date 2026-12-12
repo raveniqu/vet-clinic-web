@@ -3,7 +3,7 @@ import { QueueAppointmentsTrigger } from "#/client/features/appointments-old/com
 import { QueueWalkInTrigger } from "#/client/features/appointments-old/components/queue/queue-walk-in-trigger";
 import { AppointmentsQuickSearch } from "#/client/features/appointments-old/components/workspace/appointments-quick-search";
 import { useAppointmentsHeader } from "#/client/features/appointments-old/hooks/use-appointments-header";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
@@ -41,7 +41,7 @@ export function AppointmentsHeaderActions() {
 					<Button
 						type="button"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						className={BUTTON_TRANSLUCENT_STYLE}
 						onClick={handleOpenRecall}
 					>
 						<BellRing data-icon="inline-start" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function AppointmentsHeaderActions() {
 					<Button
 						type="button"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						className={BUTTON_TRANSLUCENT_STYLE}
 						onClick={handleOpenExceptions}
 					>
 						<ClockAlert data-icon="inline-start" aria-hidden="true" />

@@ -12,7 +12,7 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
@@ -82,7 +82,7 @@ export function AppointmentsQuickSearch() {
 						type="button"
 						variant="ghost"
 						size={isMobile ? "icon-sm" : "default"}
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						className={BUTTON_TRANSLUCENT_STYLE}
 						aria-label="ค้นหาข้ามวันและคิวตรวจ"
 					/>
 				}
@@ -154,7 +154,7 @@ export function AppointmentsQuickSearch() {
 							<Button
 								type="button"
 								variant="ghost"
-								className={BUTTON_TRANSLUCENT_CLASSNAME}
+								className={BUTTON_TRANSLUCENT_STYLE}
 								size="sm"
 								onClick={handleClearQuery}
 							>

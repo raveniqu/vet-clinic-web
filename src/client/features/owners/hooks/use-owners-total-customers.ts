@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
+import { OWNER_TYPE_LABEL_MAP } from "#/client/shared/helpers/owner-display.helper";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import type { OwnerTypeDto } from "#/shared/schemas/owners.schema";
-import { OWNER_TYPE_LABEL_MAP } from "../models/owners-table.model";
 import { useOwnersSearch } from "./use-owners-search";
 
 export function useOwnersTotalCustomers() {

@@ -1,28 +1,35 @@
-import { createContext, useContext } from "react";
-import type { QueueEntryItem } from "../../models/queue.model";
+import type { ReactNode } from "react";
+import { createContext, useContext, useMemo } from "react";
+import type { QueueEntryDto } from "#/shared/schemas/queues/queue-responses.schema";
 
-const QueueCardContext = createContext<QueueEntryItem | null>(null);
+interface QueueCardContextValue {
+	entry: QueueEntryDto;
+}
+
+const QueueCardContext = createContext<QueueCardContextValue | null>(null);
 
 export function QueueCardProvider({
 	entry,
 	children,
 }: {
-	entry: QueueEntryItem;
-	children: React.ReactNode;
+	entry: QueueEntryDto;
+	children: ReactNode;
 }) {
+	const value = useMemo<QueueCardContextValue>(() => ({ entry }), [entry]);
+
 	return (
-		<QueueCardContext.Provider value={entry}>
+		<QueueCardContext.Provider value={value}>
 			{children}
 		</QueueCardContext.Provider>
 	);
 }
 
-export function useQueueCardContext(): QueueEntryItem {
-	const context = useContext(QueueCardContext);
-	if (!context) {
+export function useQueueCardContext() {
+	const ctx = useContext(QueueCardContext);
+	if (!ctx) {
 		throw new Error(
-			"useQueueCardContext must be used inside <QueueCardProvider />",
+			"useQueueCardContext must be used inside QueueCardProvider",
 		);
 	}
-	return context;
+	return ctx;
 }

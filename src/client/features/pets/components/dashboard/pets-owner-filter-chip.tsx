@@ -1,7 +1,7 @@
 import { UserRound, X } from "lucide-react";
 import { usePetsOwnerFilter } from "#/client/features/pets/hooks/use-pets-owner-filter";
 import { InfoBadge } from "#/client/shared/components/app-badge";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function PetsOwnerFilterChip() {
@@ -21,7 +21,7 @@ export function PetsOwnerFilterChip() {
 				type="button"
 				size="xs"
 				variant="ghost"
-				className={BUTTON_TRANSLUCENT_CLASSNAME}
+				className={BUTTON_TRANSLUCENT_STYLE}
 				onClick={clearOwnerFilter}
 				aria-label="ล้างตัวกรองเจ้าของสัตว์เลี้ยง"
 			>

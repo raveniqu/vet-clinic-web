@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
+import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import {
 	useFormErrors,
 	useFormValues,
@@ -14,7 +15,6 @@ import {
 	ownerTypeSchema,
 } from "#/shared/schemas/owners.schema";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
-import { getOwnerDisplayName } from "../models/owners-table.model";
 
 const OWNER_STEP_1_KEYS = [
 	"ownerType",

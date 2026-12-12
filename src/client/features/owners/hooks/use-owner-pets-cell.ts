@@ -4,8 +4,8 @@ import {
 	mapOwnerListItemToSnapshot,
 	mapOwnerListItemToSummary,
 } from "#/client/features/pets/models/pet-form.model";
+import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import { useOwnerRow } from "../contexts/owner-row.context";
-import { getOwnerDisplayName } from "../models/owners-table.model";
 import { useOwnersPetCounts } from "./use-owners-pet-counts";
 
 export function useOwnerPetsCell() {

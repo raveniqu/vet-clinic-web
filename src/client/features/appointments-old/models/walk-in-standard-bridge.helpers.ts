@@ -4,14 +4,14 @@ import type {
 	PetSpeciesGroup,
 	QueueOwnerRecord,
 } from "#/client/features/appointments-old/models/queue.model";
-import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
-import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
 import {
 	mapOwnerDetailsToSnapshot,
 	mapOwnerDetailsToSummary,
 } from "#/client/features/pets/models/pet-form.model";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
+import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
+import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,

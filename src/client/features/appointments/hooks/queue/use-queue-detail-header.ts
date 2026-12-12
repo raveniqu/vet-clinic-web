@@ -1,80 +1,87 @@
-import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useQueueDetailContext } from "#/client/features/appointments/contexts/queue/queue-detail.context";
 import {
 	getEntryTypeLabel,
-	getPetSexLabel,
 	getPriorityLabel,
 	getQueueStatusLabel,
-	getReproductiveStatusLabel,
-	getTemperamentMeta,
-} from "#/client/features/appointments/models/queue.helper";
+} from "#/client/features/appointments/helpers/queue/queue-status.helper";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
+import {
+	formatPetSexLabel,
+	getPetTemperamentMeta,
+} from "#/client/shared/helpers/pet-display.helper";
 import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
 
 export function useQueueDetailHeader() {
-	const navigate = useNavigate();
-	const { entry, mode, isTerminalStatus } = useQueueDetailContext();
-	const { copyValue, isCopied } = useClipboardCopy<"phone">();
+	const { selectedEntry, mode } = useQueueDetailContext();
+	const { isCopied, copyValue } = useClipboardCopy<"phone">();
+
+	const handleCopyPhone = useCallback(() => {
+		if (!selectedEntry?.ownerPhone) return;
+		void copyValue("phone", selectedEntry.ownerPhone);
+	}, [copyValue, selectedEntry?.ownerPhone]);
 
 	const petIdentity = useMemo(() => {
-		if (!entry) return null;
-		const demo = entry.petDemographics;
-		const temperament = demo ? getTemperamentMeta(demo.temperament) : null;
-		const demographicsParts: string[] = [entry.speciesName, entry.breedName];
-		if (demo) {
-			demographicsParts.push(
-				`${getPetSexLabel(demo.sex)} (${getReproductiveStatusLabel(demo.reproductiveStatus)})`,
-			);
-			demographicsParts.push(demo.ageLabel);
+		if (!selectedEntry) return null;
+		const { petDemographics } = selectedEntry;
+		const parts = [
+			selectedEntry.speciesName,
+			selectedEntry.breedName,
+			`เพศ${formatPetSexLabel(petDemographics.sex)}`,
+			petDemographics.ageLabel,
+		];
+		if (petDemographics.initialWeightKg !== null) {
+			parts.push(`${petDemographics.initialWeightKg} กก.`);
 		}
 
 		return {
-			petName: entry.petName,
-			speciesGroup: entry.speciesGroup,
-			demographicsSummary: demographicsParts.join(" · "),
-			petCode: entry.petCode,
-			hasKnownPetProfile: true,
+			petName: selectedEntry.petName,
+			petCode: selectedEntry.petCode,
+			speciesGroup: selectedEntry.speciesGroup,
+			demographicsSummary: parts.join(" · "),
+			temperament: getPetTemperamentMeta(petDemographics.temperament),
 			isPendingProfileCompletion:
-				entry.registrationCompleteness === "EMERGENCY_MINIMAL",
-			temperament,
+				selectedEntry.registrationCompleteness === "EMERGENCY_MINIMAL",
 		};
-	}, [entry]);
+	}, [selectedEntry]);
 
-	const handleCopyPhone = useCallback(() => {
-		if (!entry || entry.ownerContact === "—") return;
-		void copyValue("phone", entry.ownerContact);
-	}, [copyValue, entry]);
-
-	const handleOpenPetProfile = useCallback(() => {
-		if (!entry) return;
-		void navigate({
-			to: "/pets/$petId",
-			params: { petId: String(entry.petId) },
-		});
-	}, [entry, navigate]);
+	if (!selectedEntry || !petIdentity) {
+		return {
+			hasEntry: false as const,
+			queueNumber: "",
+			queueStatus: "WAITING" as const,
+			statusLabel: "",
+			priorityLevel: "NORMAL" as const,
+			priorityLabel: "",
+			entryType: "WALK_IN" as const,
+			entryTypeLabel: "",
+			isEditMode: false,
+			ownerName: "",
+			ownerCode: "",
+			hasValidPhone: false,
+			formattedPhone: "",
+			isPhoneCopied: false,
+			petIdentity: null,
+			handleCopyPhone,
+		};
+	}
 
 	return {
-		hasEntry: entry !== null,
-		queueNumber: entry?.queueNumber ?? "รายละเอียดคิว",
-		queueStatus: entry?.queueStatus ?? null,
-		statusLabel: entry ? getQueueStatusLabel(entry.queueStatus) : "",
-		priorityLevel: entry?.priorityLevel ?? "NORMAL",
-		priorityLabel: entry ? getPriorityLabel(entry.priorityLevel) : "",
-		entryType: entry?.entryType ?? null,
-		entryTypeLabel: entry ? getEntryTypeLabel(entry.entryType) : "",
-		isEditMode: mode === "EDIT" && !isTerminalStatus,
-		ownerName: entry?.ownerName ?? "",
-		ownerCode: entry?.ownerCode ?? null,
-		hasValidPhone: Boolean(entry?.ownerContact && entry.ownerContact !== "—"),
-		formattedPhone: entry
-			? entry.ownerContact === "—"
-				? "ไม่ได้ระบุเบอร์ติดต่อ"
-				: formatPhoneNumber(entry.ownerContact)
-			: "",
+		hasEntry: true as const,
+		queueNumber: selectedEntry.queueNumber,
+		queueStatus: selectedEntry.queueStatus,
+		statusLabel: getQueueStatusLabel(selectedEntry.queueStatus),
+		priorityLevel: selectedEntry.priorityLevel,
+		priorityLabel: getPriorityLabel(selectedEntry.priorityLevel),
+		entryType: selectedEntry.entryType,
+		entryTypeLabel: getEntryTypeLabel(selectedEntry.entryType),
+		isEditMode: mode === "EDIT",
+		ownerName: selectedEntry.ownerName,
+		ownerCode: selectedEntry.ownerCode,
+		hasValidPhone: selectedEntry.ownerPhone.trim().length > 0,
+		formattedPhone: formatPhoneNumber(selectedEntry.ownerPhone),
 		isPhoneCopied: isCopied("phone"),
 		petIdentity,
 		handleCopyPhone,
-		handleOpenPetProfile,
 	};
 }

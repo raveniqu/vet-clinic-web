@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { Stethoscope, StickyNote } from "lucide-react";
-import { useQueueList } from "#/client/features/appointments/hooks/queue/use-queue-list";
+import { useQueueKanbanCard } from "#/client/features/appointments/hooks/queue/use-queue-kanban-card";
 
 export function QueueKanbanCardContent() {
 	const { visitReason, hasUnassignedVet, vetDisplayName, hasNotes } =
-		useQueueList();
+		useQueueKanbanCard();
 
 	return (
 		<>
@@ -23,7 +23,7 @@ export function QueueKanbanCardContent() {
 					<span className="truncate">{vetDisplayName}</span>
 				</span>
 				{hasNotes ? (
-					<span className="inline-flex items-center gap-2 text-muted-foreground">
+					<span className="inline-flex items-center gap-1 text-muted-foreground">
 						<StickyNote className="size-4 shrink-0" aria-hidden="true" />
 						<span>หมายเหตุ</span>
 					</span>

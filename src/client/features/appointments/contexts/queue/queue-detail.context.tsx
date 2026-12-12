@@ -1,189 +1,100 @@
-import type { RefObject, SubmitEvent } from "react";
+import type { ReactNode } from "react";
 import {
 	createContext,
 	useCallback,
 	useContext,
+	useEffect,
 	useMemo,
 	useRef,
 	useState,
 } from "react";
-import type { VetWorkloadItemDto } from "#/shared/schemas/employees.schema";
-import type {
-	QueuePriorityLevelDto,
-	QueueStatusDto,
-} from "#/shared/schemas/queues.schema";
+import { useQueueBoardData } from "#/client/features/appointments/hooks/queue/use-queues";
 import type {
 	QueueDetailDiscardAction,
 	QueueDetailMode,
-	QueueEntryItem,
-} from "../../models/queue.model";
-import { useQueueBoardContext } from "./queue-board.context";
+} from "#/client/features/appointments/models/queue/queue-board.model";
+import type { QueueEntryDto } from "#/shared/schemas/queues/queue-responses.schema";
+import { useQueueOverlayContext } from "./queue-overlay.context";
 
 interface QueueDetailContextValue {
-	entry: QueueEntryItem | null;
-	simulatedNowIso: string;
+	selectedEntry: QueueEntryDto | null;
 	mode: QueueDetailMode;
-	isTerminalStatus: boolean;
-	vetWorkloads: readonly VetWorkloadItemDto[];
-	priorityLevel: QueuePriorityLevelDto;
-	setPriorityLevel: (level: QueuePriorityLevelDto) => void;
-	veterinarianId: string;
-	setVeterinarianId: (value: string) => void;
-	visitReason: string;
-	setVisitReason: (value: string) => void;
-	notes: string;
-	setNotes: (value: string) => void;
-	reasonError: string | null;
-	reasonTextareaRef: RefObject<HTMLTextAreaElement | null>;
 	isDirty: boolean;
+	setIsDirty: (dirty: boolean) => void;
 	pendingDiscardAction: QueueDetailDiscardAction;
+	completeProfileOpen: boolean;
+	setCompleteProfileOpen: (open: boolean) => void;
 	enterEditMode: () => void;
 	requestExitEditMode: () => void;
 	requestCloseSheet: () => void;
 	confirmDiscardChanges: () => void;
-	cancelDiscardDialog: () => void;
-	handleSaveDetails: (event: SubmitEvent<HTMLFormElement>) => void;
-	triggerStatusTransition: (targetStatus: QueueStatusDto) => void;
-	getVetDisplayName: (veterinarianId: number | null) => string;
+	cancelDiscardChanges: () => void;
+	completeSaveEditMode: () => void;
 }
 
 const QueueDetailContext = createContext<QueueDetailContextValue | null>(null);
 
-export function QueueDetailProvider({
-	children,
-}: {
-	children: React.ReactNode;
-}) {
-	const {
-		vets,
-		detailQueueEntry,
-		queueEntries,
-		simulatedNowIso,
-		closeDetailSheet,
-		updateQueueEntryDetails,
-		requestStatusTransition,
-		requestCancelQueue,
-		getVetDisplayName,
-	} = useQueueBoardContext();
+export function QueueDetailProvider({ children }: { children: ReactNode }) {
+	const { selectedQueueId, closeQueueDetail } = useQueueOverlayContext();
+	const { queueEntriesById } = useQueueBoardData();
 
-	const [prevEntryId, setPrevEntryId] = useState<number | null>(null);
-	const [prevQueueStatus, setPrevQueueStatus] = useState<QueueStatusDto | null>(
-		null,
+	const selectedEntry = useMemo(
+		() =>
+			selectedQueueId !== null
+				? (queueEntriesById.get(selectedQueueId) ?? null)
+				: null,
+		[queueEntriesById, selectedQueueId],
 	);
+
 	const [mode, setMode] = useState<QueueDetailMode>("VIEW");
+	const [isDirty, setIsDirty] = useState(false);
 	const [pendingDiscardAction, setPendingDiscardAction] =
 		useState<QueueDetailDiscardAction>(null);
+	const [completeProfileOpen, setCompleteProfileOpen] = useState(false);
 
-	const [priorityLevel, setPriorityLevel] =
-		useState<QueuePriorityLevelDto>("NORMAL");
-	const [veterinarianId, setVeterinarianId] = useState<string>("UNASSIGNED");
-	const [visitReason, setVisitReason] = useState("");
-	const [notes, setNotes] = useState("");
-	const [reasonError, setReasonError] = useState<string | null>(null);
-	const reasonTextareaRef = useRef<HTMLTextAreaElement>(null);
-
-	const syncDraftFromEntry = useCallback((target: QueueEntryItem) => {
-		setPriorityLevel(target.priorityLevel);
-		setVeterinarianId(
-			target.veterinarianId === null
-				? "UNASSIGNED"
-				: String(target.veterinarianId),
-		);
-		setVisitReason(target.visitReason);
-		setNotes(target.notes ?? "");
-		setReasonError(null);
-	}, []);
-
-	const currentEntryId = detailQueueEntry?.queueEntryId ?? null;
-	const currentQueueStatus = detailQueueEntry?.queueStatus ?? null;
-	if (prevEntryId !== currentEntryId) {
-		setPrevEntryId(currentEntryId);
-		setPrevQueueStatus(currentQueueStatus);
+	const prevSelectedQueueIdRef = useRef<number | null>(selectedQueueId);
+	useEffect(() => {
+		if (prevSelectedQueueIdRef.current === selectedQueueId) return;
+		prevSelectedQueueIdRef.current = selectedQueueId;
 		setMode("VIEW");
+		setIsDirty(false);
 		setPendingDiscardAction(null);
-		if (detailQueueEntry) {
-			syncDraftFromEntry(detailQueueEntry);
-		}
-	} else if (prevQueueStatus !== currentQueueStatus) {
-		setPrevQueueStatus(currentQueueStatus);
+		setCompleteProfileOpen(false);
+	}, [selectedQueueId]);
+
+	const selectedEntryStatus = selectedEntry?.queueStatus ?? null;
+	useEffect(() => {
 		if (
-			currentQueueStatus === "COMPLETED" ||
-			currentQueueStatus === "CANCELLED"
+			selectedEntryStatus === "COMPLETED" ||
+			selectedEntryStatus === "CANCELLED"
 		) {
 			setMode("VIEW");
+			setIsDirty(false);
 			setPendingDiscardAction(null);
 		}
-	}
-
-	const isTerminalStatus =
-		detailQueueEntry?.queueStatus === "COMPLETED" ||
-		detailQueueEntry?.queueStatus === "CANCELLED";
-
-	const vetWorkloads = useMemo<readonly VetWorkloadItemDto[]>(() => {
-		return vets.map((vet) => {
-			let inServiceCount = 0;
-			let waitingCount = 0;
-
-			for (const item of queueEntries) {
-				if (item.veterinarianId !== vet.veterinarianId) continue;
-				if (item.queueStatus === "IN_SERVICE") {
-					inServiceCount += 1;
-				} else if (item.queueStatus === "WAITING") {
-					waitingCount += 1;
-				}
-			}
-
-			const statusLabel =
-				inServiceCount > 0 ? `กำลังตรวจ ${inServiceCount}` : "ห้องตรวจว่าง";
-			const queueLabel =
-				waitingCount > 0 ? `รอ ${waitingCount} เคส` : "ไม่มีคิวรอ";
-
-			return {
-				...vet,
-				inServiceCount,
-				waitingCount,
-				workloadSummary: `${statusLabel} · ${queueLabel}`,
-			};
-		});
-	}, [queueEntries, vets]);
-
-	const isDirty = useMemo(() => {
-		if (!detailQueueEntry || mode !== "EDIT") return false;
-		const entryVetValue =
-			detailQueueEntry.veterinarianId === null
-				? "UNASSIGNED"
-				: String(detailQueueEntry.veterinarianId);
-		return (
-			priorityLevel !== detailQueueEntry.priorityLevel ||
-			veterinarianId !== entryVetValue ||
-			visitReason.trim() !== detailQueueEntry.visitReason.trim() ||
-			notes.trim() !== (detailQueueEntry.notes ?? "").trim()
-		);
-	}, [
-		detailQueueEntry,
-		mode,
-		notes,
-		priorityLevel,
-		veterinarianId,
-		visitReason,
-	]);
+	}, [selectedEntryStatus]);
 
 	const enterEditMode = useCallback(() => {
-		if (!detailQueueEntry || isTerminalStatus) return;
-		syncDraftFromEntry(detailQueueEntry);
+		if (!selectedEntry) return;
+		if (
+			selectedEntry.queueStatus === "COMPLETED" ||
+			selectedEntry.queueStatus === "CANCELLED"
+		) {
+			return;
+		}
 		setMode("EDIT");
-	}, [detailQueueEntry, isTerminalStatus, syncDraftFromEntry]);
+		setIsDirty(false);
+		setPendingDiscardAction(null);
+	}, [selectedEntry]);
 
 	const requestExitEditMode = useCallback(() => {
-		if (isDirty) {
+		if (mode === "EDIT" && isDirty) {
 			setPendingDiscardAction("EXIT_EDIT");
 			return;
 		}
-		if (detailQueueEntry) {
-			syncDraftFromEntry(detailQueueEntry);
-		}
 		setMode("VIEW");
-	}, [detailQueueEntry, isDirty, syncDraftFromEntry]);
+		setIsDirty(false);
+	}, [isDirty, mode]);
 
 	const requestCloseSheet = useCallback(() => {
 		if (mode === "EDIT" && isDirty) {
@@ -191,132 +102,61 @@ export function QueueDetailProvider({
 			return;
 		}
 		setMode("VIEW");
+		setIsDirty(false);
 		setPendingDiscardAction(null);
-		closeDetailSheet();
-	}, [closeDetailSheet, isDirty, mode]);
+		setCompleteProfileOpen(false);
+		closeQueueDetail();
+	}, [closeQueueDetail, isDirty, mode]);
 
 	const confirmDiscardChanges = useCallback(() => {
 		const action = pendingDiscardAction;
 		setPendingDiscardAction(null);
-		if (detailQueueEntry) {
-			syncDraftFromEntry(detailQueueEntry);
-		}
+		setIsDirty(false);
 		setMode("VIEW");
 		if (action === "CLOSE_SHEET") {
-			closeDetailSheet();
+			setCompleteProfileOpen(false);
+			closeQueueDetail();
 		}
-	}, [
-		closeDetailSheet,
-		detailQueueEntry,
-		pendingDiscardAction,
-		syncDraftFromEntry,
-	]);
+	}, [closeQueueDetail, pendingDiscardAction]);
 
-	const cancelDiscardDialog = useCallback(() => {
+	const cancelDiscardChanges = useCallback(() => {
 		setPendingDiscardAction(null);
 	}, []);
 
-	const handleSaveDetails = useCallback(
-		(event: SubmitEvent<HTMLFormElement>) => {
-			event.preventDefault();
-			if (!detailQueueEntry || isTerminalStatus) return;
-
-			if (visitReason.trim().length === 0) {
-				setReasonError("กรุณาระบุอาการเบื้องต้นหรือเหตุผลที่มาคลินิก");
-				reasonTextareaRef.current?.focus();
-				return;
-			}
-
-			const nextVetId =
-				veterinarianId === "UNASSIGNED" ? null : Number(veterinarianId);
-			if (detailQueueEntry.queueStatus === "IN_SERVICE" && nextVetId === null) {
-				return;
-			}
-
-			updateQueueEntryDetails(detailQueueEntry.queueEntryId, {
-				priorityLevel,
-				veterinarianId: nextVetId,
-				visitReason,
-				notes,
-			});
-			setReasonError(null);
-			setMode("VIEW");
-		},
-		[
-			detailQueueEntry,
-			isTerminalStatus,
-			notes,
-			priorityLevel,
-			updateQueueEntryDetails,
-			veterinarianId,
-			visitReason,
-		],
-	);
-
-	const triggerStatusTransition = useCallback(
-		(targetStatus: QueueStatusDto) => {
-			if (!detailQueueEntry) return;
-			if (targetStatus === "CANCELLED") {
-				requestCancelQueue(detailQueueEntry.queueEntryId);
-				return;
-			}
-			requestStatusTransition(detailQueueEntry.queueEntryId, targetStatus);
-		},
-		[detailQueueEntry, requestCancelQueue, requestStatusTransition],
-	);
+	const completeSaveEditMode = useCallback(() => {
+		setIsDirty(false);
+		setPendingDiscardAction(null);
+		setMode("VIEW");
+	}, []);
 
 	const value = useMemo<QueueDetailContextValue>(
 		() => ({
-			entry: detailQueueEntry,
-			simulatedNowIso,
+			selectedEntry,
 			mode,
-			isTerminalStatus,
-			vetWorkloads,
-			priorityLevel,
-			setPriorityLevel,
-			veterinarianId,
-			setVeterinarianId,
-			visitReason,
-			setVisitReason: (val: string) => {
-				setVisitReason(val);
-				setReasonError(null);
-			},
-			notes,
-			setNotes,
-			reasonError,
-			reasonTextareaRef,
 			isDirty,
+			setIsDirty,
 			pendingDiscardAction,
+			completeProfileOpen,
+			setCompleteProfileOpen,
 			enterEditMode,
 			requestExitEditMode,
 			requestCloseSheet,
 			confirmDiscardChanges,
-			cancelDiscardDialog,
-			handleSaveDetails,
-			triggerStatusTransition,
-			getVetDisplayName,
+			cancelDiscardChanges,
+			completeSaveEditMode,
 		}),
 		[
-			cancelDiscardDialog,
+			cancelDiscardChanges,
+			completeProfileOpen,
+			completeSaveEditMode,
 			confirmDiscardChanges,
-			detailQueueEntry,
 			enterEditMode,
-			getVetDisplayName,
-			handleSaveDetails,
 			isDirty,
-			isTerminalStatus,
 			mode,
-			notes,
 			pendingDiscardAction,
-			priorityLevel,
-			reasonError,
 			requestCloseSheet,
 			requestExitEditMode,
-			simulatedNowIso,
-			triggerStatusTransition,
-			vetWorkloads,
-			veterinarianId,
-			visitReason,
+			selectedEntry,
 		],
 	);
 
@@ -327,12 +167,12 @@ export function QueueDetailProvider({
 	);
 }
 
-export function useQueueDetailContext(): QueueDetailContextValue {
-	const context = useContext(QueueDetailContext);
-	if (!context) {
+export function useQueueDetailContext() {
+	const ctx = useContext(QueueDetailContext);
+	if (!ctx) {
 		throw new Error(
-			"useQueueDetailContext must be used inside <QueueDetailProvider>",
+			"useQueueDetailContext must be used inside QueueDetailProvider",
 		);
 	}
-	return context;
+	return ctx;
 }

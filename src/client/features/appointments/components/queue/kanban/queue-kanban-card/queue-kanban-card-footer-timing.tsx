@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { Clock } from "lucide-react";
-import { useQueueList } from "#/client/features/appointments/hooks/queue/use-queue-list";
+import { useQueueKanbanCard } from "#/client/features/appointments/hooks/queue/use-queue-kanban-card";
 
 export function QueueKanbanCardFooterTiming() {
 	const { isInService, isLongWait, timeReferenceIso, timeSummaryLabel } =
-		useQueueList();
+		useQueueKanbanCard();
 
 	return (
 		<div

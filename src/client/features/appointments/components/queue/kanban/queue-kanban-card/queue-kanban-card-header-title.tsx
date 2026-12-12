@@ -1,13 +1,16 @@
 import { Dot } from "lucide-react";
-import { useQueueCard } from "#/client/features/appointments/hooks/queue/use-queue-card";
-import { useQueueList } from "#/client/features/appointments/hooks/queue/use-queue-list";
+import { useQueueKanbanCard } from "#/client/features/appointments/hooks/queue/use-queue-kanban-card";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { CardTitle } from "#/client/shared/shadcn/components/ui/card";
 
 export function QueueKanbanCardHeaderTitle() {
-	const { handleOpenDetail } = useQueueCard();
-	const { petName, speciesName, speciesGroup, detailTriggerAriaLabel } =
-		useQueueList();
+	const {
+		petName,
+		speciesName,
+		speciesGroup,
+		detailTriggerAriaLabel,
+		handleOpenDetail,
+	} = useQueueKanbanCard();
 
 	return (
 		<CardTitle className="min-w-0 text-sm leading-relaxed">
@@ -22,7 +25,7 @@ export function QueueKanbanCardHeaderTitle() {
 					className="size-4 shrink-0 text-primary"
 				/>
 				<span className="truncate">{petName}</span>
-				<Dot />
+				<Dot className="size-4 shrink-0" aria-hidden="true" />
 				<span className="shrink-0 text-xs font-normal text-muted-foreground">
 					{speciesName}
 				</span>

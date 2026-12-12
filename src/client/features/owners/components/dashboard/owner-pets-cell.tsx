@@ -3,7 +3,7 @@ import { useOwnerPetsCell } from "#/client/features/owners/hooks/use-owner-pets-
 import { InfoBadge } from "#/client/shared/components/app-badge";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
+	BUTTON_TRANSLUCENT_STYLE,
 } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
@@ -35,7 +35,7 @@ export function OwnerPetsCell() {
 				search={{ ownerId }}
 				size="xs"
 				variant="ghost"
-				className={BUTTON_TRANSLUCENT_CLASSNAME}
+				className={BUTTON_TRANSLUCENT_STYLE}
 				aria-label={`ดูสัตว์เลี้ยงของ ${displayName}`}
 			>
 				<PawPrint data-icon="inline-start" aria-hidden="true" />
@@ -61,7 +61,7 @@ export function OwnerPetsCell() {
 						type="button"
 						size="xs"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						className={BUTTON_TRANSLUCENT_STYLE}
 						title={
 							isTruncated
 								? "นับจากสัตว์เลี้ยง 100 ตัวล่าสุด (รอฟิลด์สรุปจำนวนจากระบบหลังบ้าน)"

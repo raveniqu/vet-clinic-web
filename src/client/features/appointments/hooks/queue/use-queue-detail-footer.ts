@@ -6,101 +6,102 @@ import {
 	getNextPrimaryAction,
 	getQueueTransitionActionLabel,
 	getSecondaryTransitions,
-} from "#/client/features/appointments/models/queue.helper";
+} from "#/client/features/appointments/helpers/queue/queue-status.helper";
+import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
-import type { QueueStatusDto } from "#/shared/schemas/queues.schema";
+import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
+import { useQueueStatusTransition } from "./use-queue-status-transition";
+import { useQueueActions } from "./use-queues";
 
 export function useQueueDetailFooter() {
 	const navigate = useNavigate();
 	const {
-		entry,
+		selectedEntry,
 		mode,
-		isTerminalStatus,
-		isDirty,
 		enterEditMode,
-		requestCloseSheet,
 		requestExitEditMode,
-		triggerStatusTransition,
+		requestCloseSheet,
 	} = useQueueDetailContext();
+	const { requestTransition, isTransitioningStatus } =
+		useQueueStatusTransition();
+	const { isUpdatingEntry } = useQueueActions();
+	const { copyValue } = useClipboardCopy<"queueNumber">();
 
-	const primaryTransition = useMemo(() => {
-		if (!entry) return null;
-		const next = getNextPrimaryAction(entry.queueStatus);
-		if (!next) return null;
-		return {
-			targetStatus: next.targetStatus,
-			label: getQueueTransitionActionLabel(
-				next.targetStatus,
-				entry.queueStatus,
-			),
-		};
-	}, [entry]);
+	const isEditMode = mode === "EDIT";
+	const canEdit =
+		selectedEntry !== null &&
+		selectedEntry.queueStatus !== "COMPLETED" &&
+		selectedEntry.queueStatus !== "CANCELLED";
 
-	const secondaryTransitions = useMemo(() => {
-		if (!entry) return [];
-		return getSecondaryTransitions(entry.queueStatus).map((status) => ({
-			status,
-			label: getQueueTransitionActionLabel(status, entry.queueStatus),
-			isDestructive: status === "CANCELLED",
-		}));
-	}, [entry]);
-
-	const handlePrimaryTransition = useCallback(() => {
-		if (!primaryTransition) return;
-		triggerStatusTransition(primaryTransition.targetStatus);
-	}, [primaryTransition, triggerStatusTransition]);
-
-	const handleSelectTransition = useCallback(
-		(targetStatus: QueueStatusDto) => {
-			triggerStatusTransition(targetStatus);
-		},
-		[triggerStatusTransition],
+	const primaryTransition = useMemo(
+		() =>
+			selectedEntry ? getNextPrimaryAction(selectedEntry.queueStatus) : null,
+		[selectedEntry],
 	);
 
-	const handleCopyQueueNumber = useCallback(async () => {
-		if (!entry) return;
-		try {
-			await navigator.clipboard.writeText(entry.queueNumber);
+	const secondaryTransitions = useMemo(
+		() =>
+			selectedEntry
+				? getSecondaryTransitions(selectedEntry.queueStatus).map((status) => ({
+						status,
+						label: getQueueTransitionActionLabel(
+							status,
+							selectedEntry.queueStatus,
+						),
+						isDestructive: status === "CANCELLED",
+					}))
+				: [],
+		[selectedEntry],
+	);
+
+	const handlePrimaryTransition = useCallback(() => {
+		if (!selectedEntry || !primaryTransition) return;
+		void requestTransition(selectedEntry, primaryTransition.targetStatus);
+	}, [primaryTransition, requestTransition, selectedEntry]);
+
+	const handleSelectTransition = useCallback(
+		(status: QueueStatusDto) => {
+			if (!selectedEntry) return;
+			void requestTransition(selectedEntry, status);
+		},
+		[requestTransition, selectedEntry],
+	);
+
+	const handleCopyQueueNumber = useCallback(() => {
+		if (!selectedEntry) return;
+		void copyValue("queueNumber", selectedEntry.queueNumber).then(() => {
 			toast.add({
-				title: "คัดลอกรหัสคิวแล้ว",
-				description: entry.queueNumber,
+				description: `คัดลอกรหัสคิว ${selectedEntry.queueNumber} แล้ว`,
 				type: "success",
 			});
-		} catch {
-			toast.add({
-				title: "ไม่สามารถคัดลอกได้อัตโนมัติ",
-				description: `รหัสคิว: ${entry.queueNumber}`,
-				type: "warning",
-			});
-		}
-	}, [entry]);
+		});
+	}, [copyValue, selectedEntry]);
 
 	const handleOpenPetProfile = useCallback(() => {
-		if (!entry) return;
+		if (!selectedEntry || selectedEntry.petId <= 0) return;
+		requestCloseSheet();
 		void navigate({
 			to: "/pets/$petId",
-			params: { petId: String(entry.petId) },
+			params: { petId: String(selectedEntry.petId) },
 		});
-	}, [entry, navigate]);
+	}, [navigate, requestCloseSheet, selectedEntry]);
 
-	const hasKnownPetProfile = entry !== null;
-	const hasOverflowMenuItems =
-		entry !== null &&
-		(hasKnownPetProfile ||
-			secondaryTransitions.length > 0 ||
-			!isTerminalStatus);
+	const hasKnownPetProfile = Boolean(selectedEntry && selectedEntry.petId > 0);
+	const hasOverflowMenuItems = Boolean(selectedEntry);
 
 	return {
-		isEditMode: mode === "EDIT" && !isTerminalStatus,
-		canEdit: !isTerminalStatus && mode === "VIEW",
-		isDirty,
-		queueNumber: entry?.queueNumber ?? "",
-		entryTypeLabel: entry ? getEntryTypeLabel(entry.entryType) : "",
-		petName: entry?.petName ?? "",
+		isEditMode,
+		canEdit,
+		queueNumber: selectedEntry?.queueNumber ?? "",
+		entryTypeLabel: selectedEntry
+			? getEntryTypeLabel(selectedEntry.entryType)
+			: "",
+		petName: selectedEntry?.petName ?? "",
 		hasKnownPetProfile,
 		hasOverflowMenuItems,
 		primaryTransition,
 		secondaryTransitions,
+		isPendingAction: isUpdatingEntry || isTransitioningStatus,
 		enterEditMode,
 		handlePrimaryTransition,
 		handleSelectTransition,

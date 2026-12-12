@@ -21,7 +21,7 @@ import {
 	AppInputGroupInput,
 	INPUT_GROUP_CLASSNAME,
 } from "#/client/shared/components/app-input-group";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import {
 	AppPopoverContent,
 	AppPopoverTrigger,
@@ -320,7 +320,7 @@ export function PetWeightAgeField() {
 											<Button
 												type="button"
 												variant="ghost"
-												className={BUTTON_TRANSLUCENT_CLASSNAME}
+												className={BUTTON_TRANSLUCENT_STYLE}
 												size={isMobile ? "xs" : "sm"}
 												onClick={() => handleOpenApproxChange(false)}
 											>

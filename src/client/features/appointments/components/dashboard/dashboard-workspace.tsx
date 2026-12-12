@@ -1,12 +1,9 @@
 import { cn } from "cn";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
-import { QueueBoardProvider } from "#/client/features/appointments/contexts/queue/queue-board.context";
-import { QueueDetailProvider } from "#/client/features/appointments/contexts/queue/queue-detail.context";
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 import { AppointmentContent } from "../appointment/content/appointment-content";
 import { AppointmentSidebar } from "../appointment/sidebar/appointment-sidebar";
-import { QueueKanbanBoard } from "../queue/kanban/queue-kanban-board";
-import { QueueDetailSheet } from "../queue/sheets/queue-detail-sheet";
+import { QueueWorkspace } from "../queue/queue-workspace";
 
 export function DashboardWorkSpace() {
 	const { selectedMode, selectedRange } = useAppointmentsHeaderContext();
@@ -17,14 +14,7 @@ export function DashboardWorkSpace() {
 				"@container/appointment": selectedMode === "appointment",
 			})}
 		>
-			{selectedMode === "queue" ? (
-				<QueueBoardProvider>
-					<QueueDetailProvider>
-						<QueueKanbanBoard />
-						<QueueDetailSheet />
-					</QueueDetailProvider>
-				</QueueBoardProvider>
-			) : null}
+			{selectedMode === "queue" ? <QueueWorkspace /> : null}
 			{selectedMode === "appointment" ? (
 				<>
 					{selectedRange !== "week" ? (

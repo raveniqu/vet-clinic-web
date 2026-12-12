@@ -6,18 +6,18 @@ import {
 	formatPetAge,
 	formatPhoneNumber,
 } from "#/client/shared/helpers/formatters";
-import { DEFAULT_PAGE_SIZE } from "#/shared/schemas/pagination.schema";
-import type { PetListItem } from "#/shared/schemas/pets.schema";
-import { usePetDeleteContext } from "../contexts/pet-delete.context";
-import { usePetFormContext } from "../contexts/pet-form.context";
-import { usePetsDashboardContext } from "../contexts/pets-dashboard.context";
 import {
 	formatPetOwnerDisplayName,
 	formatPetStatusShortLabel,
 	formatSpeciesDisplayLabel,
 	getSpeciesBadgeToneClass,
 	resolveSpeciesGroupFromCode,
-} from "../models/pet-display.model";
+} from "#/client/shared/helpers/pet-display.helper";
+import { DEFAULT_PAGE_SIZE } from "#/shared/schemas/pagination.schema";
+import type { PetListItem } from "#/shared/schemas/pets.schema";
+import { usePetDeleteContext } from "../contexts/pet-delete.context";
+import { usePetFormContext } from "../contexts/pet-form.context";
+import { usePetsDashboardContext } from "../contexts/pets-dashboard.context";
 import {
 	formatPetReproductiveBadgeLabel,
 	formatPetWeightLabel,

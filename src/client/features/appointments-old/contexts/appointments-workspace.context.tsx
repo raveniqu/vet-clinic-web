@@ -44,7 +44,7 @@ import type {
 import { addMonthsToIsoDate } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments-old/models/appointments-route-search.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
-import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
+import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import {
 	addDaysToIsoDate,
 	buildBangkokIsoDateTime,

@@ -1,13 +1,13 @@
 import { Calendar, ClipboardList } from "lucide-react";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
+	BUTTON_TRANSLUCENT_STYLE,
 } from "#/client/shared/components/app-link";
 import { ButtonGroup } from "#/client/shared/shadcn/components/ui/button-group";
 
 export function DashboardHeaderTabs() {
 	return (
-		<ButtonGroup className={`${BUTTON_TRANSLUCENT_CLASSNAME} rounded-full`}>
+		<ButtonGroup className={`${BUTTON_TRANSLUCENT_STYLE} rounded-full`}>
 			<AppButtonLink
 				to="/appointments"
 				search={{
@@ -28,7 +28,7 @@ export function DashboardHeaderTabs() {
 					...prev,
 					mode: "appointment",
 					range: "day",
-					date: "today",
+					date: undefined,
 				})}
 				variant="ghost"
 				activeProps={{

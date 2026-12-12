@@ -10,7 +10,7 @@ import {
 } from "#/client/shared/components/app-dashboard";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
+	BUTTON_TRANSLUCENT_STYLE,
 } from "#/client/shared/components/app-link";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { OwnerDetailsActions } from "./owner-details-actions";
@@ -27,7 +27,7 @@ export function OwnerDetailsHeader() {
 					to="/owners"
 					size="xs"
 					variant="ghost"
-					className={cn("w-fit", BUTTON_TRANSLUCENT_CLASSNAME)}
+					className={cn("w-fit", BUTTON_TRANSLUCENT_STYLE)}
 				>
 					<Undo2 aria-hidden="true" />
 					<span>กลับไปหน้ารายชื่อเจ้าของ</span>

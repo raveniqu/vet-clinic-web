@@ -30,7 +30,7 @@ import {
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
+	BUTTON_TRANSLUCENT_STYLE,
 } from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
@@ -178,7 +178,7 @@ export function PetsCardView() {
 							type="button"
 							size="sm"
 							variant="ghost"
-							className={BUTTON_TRANSLUCENT_CLASSNAME}
+							className={BUTTON_TRANSLUCENT_STYLE}
 							onClick={retrySearch}
 						>
 							<RotateCw data-icon="inline-start" aria-hidden="true" />

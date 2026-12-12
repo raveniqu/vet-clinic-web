@@ -7,7 +7,10 @@ import {
 } from "lucide-react";
 import { useQueueDetailFooter } from "#/client/features/appointments/hooks/queue/use-queue-detail-footer";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_STYLE,
+	HOVER_BUTTON_TRANSLUCENT_STYLE,
+} from "#/client/shared/components/app-link";
 import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -30,6 +33,7 @@ export function QueueDetailSheetFooter() {
 		hasOverflowMenuItems,
 		primaryTransition,
 		secondaryTransitions,
+		isPendingAction,
 		enterEditMode,
 		handlePrimaryTransition,
 		handleSelectTransition,
@@ -46,13 +50,20 @@ export function QueueDetailSheetFooter() {
 					<Button
 						type="button"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						size="sm"
+						disabled={isPendingAction}
+						className={BUTTON_TRANSLUCENT_STYLE}
 						onClick={handleCancelEdit}
 					>
 						ยกเลิกการแก้ไข
 					</Button>
-					<Button type="submit" form="queue-detail-edit-form">
-						บันทึกการเปลี่ยนแปลง
+					<Button
+						type="submit"
+						size="sm"
+						form="queue-detail-edit-form"
+						disabled={isPendingAction}
+					>
+						{isPendingAction ? "กำลังบันทึก..." : "บันทึกการเปลี่ยนแปลง"}
 					</Button>
 				</>
 			) : (
@@ -65,7 +76,7 @@ export function QueueDetailSheetFooter() {
 										<Button
 											type="button"
 											variant="ghost"
-											className={BUTTON_TRANSLUCENT_CLASSNAME}
+											className={HOVER_BUTTON_TRANSLUCENT_STYLE}
 											size="icon-sm"
 											aria-label={`ตัวเลือกเพิ่มเติมสำหรับคิว ${queueNumber}`}
 										/>
@@ -119,12 +130,7 @@ export function QueueDetailSheetFooter() {
 							</DropdownMenu>
 						) : null}
 
-						<Button
-							type="button"
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_CLASSNAME}
-							onClick={handleCloseSheet}
-						>
+						<Button type="button" variant="ghost" onClick={handleCloseSheet}>
 							ปิดหน้าต่าง
 						</Button>
 					</div>
@@ -134,7 +140,9 @@ export function QueueDetailSheetFooter() {
 							<Button
 								type="button"
 								variant="ghost"
-								className={BUTTON_TRANSLUCENT_CLASSNAME}
+								size="sm"
+								disabled={isPendingAction}
+								className={BUTTON_TRANSLUCENT_STYLE}
 								onClick={enterEditMode}
 							>
 								<Pencil data-icon="inline-start" aria-hidden="true" />
@@ -143,7 +151,12 @@ export function QueueDetailSheetFooter() {
 						) : null}
 
 						{primaryTransition ? (
-							<Button type="button" onClick={handlePrimaryTransition}>
+							<Button
+								type="button"
+								size="sm"
+								disabled={isPendingAction}
+								onClick={handlePrimaryTransition}
+							>
 								<span>{primaryTransition.label}</span>
 								<ArrowRight data-icon="inline-end" aria-hidden="true" />
 							</Button>

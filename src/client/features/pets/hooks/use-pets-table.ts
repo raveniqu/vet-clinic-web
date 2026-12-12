@@ -15,13 +15,13 @@ import {
 	formatPhoneNumber,
 	formatRegisteredDate,
 } from "#/client/shared/helpers/formatters";
-import type { PetListItem } from "#/shared/schemas/pets.schema";
-import { usePetsDashboardContext } from "../contexts/pets-dashboard.context";
 import {
 	formatPetOwnerDisplayName,
 	formatPetStatusShortLabel,
 	formatSpeciesDisplayLabel,
-} from "../models/pet-display.model";
+} from "#/client/shared/helpers/pet-display.helper";
+import type { PetListItem } from "#/shared/schemas/pets.schema";
+import { usePetsDashboardContext } from "../contexts/pets-dashboard.context";
 import {
 	formatPetReproductiveBadgeLabel,
 	formatPetWeightLabel,

@@ -15,7 +15,7 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import {
 	AppSheetContent,
 	AppSheetDescription,
@@ -85,7 +85,7 @@ export function TodayAppointmentsSheet() {
 						<Button
 							type="button"
 							variant="ghost"
-							className={`${BUTTON_TRANSLUCENT_CLASSNAME} absolute top-6 right-4 w-fit sm:right-6`}
+							className={`${BUTTON_TRANSLUCENT_STYLE} absolute top-6 right-4 w-fit sm:right-6`}
 							size={isMobile ? "xs" : "sm"}
 							onClick={handleOpenFullCalendar}
 						>

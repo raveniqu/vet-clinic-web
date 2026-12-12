@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ArrowDownToLine } from "lucide-react";
 import { QueueCardProvider } from "#/client/features/appointments/contexts/queue/queue-card.context";
-import { useQueueLane } from "#/client/features/appointments/hooks/queue/use-queue-lane";
+import { useQueueKanbanLane } from "#/client/features/appointments/hooks/queue/use-queue-kanban-lane";
 import { renderKanbanLaneBadge } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
@@ -16,7 +16,7 @@ import {
 	AlertDescription,
 } from "#/client/shared/shadcn/components/ui/alert";
 import { QueueKanbanCard } from "./queue-kanban-card";
-import { QueueKanbanLaneEmpty } from "./queue-kanbar-lane-empty";
+import { QueueKanbanLaneEmpty } from "./queue-kanban-lane-empty";
 
 export function QueueKanbanLane() {
 	const {
@@ -26,15 +26,13 @@ export function QueueKanbanLane() {
 		entries,
 		visibleCount,
 		isDragOver,
-		setLaneRef,
 		handleDragOver,
 		handleDragLeave,
 		handleDrop,
-	} = useQueueLane();
+	} = useQueueKanbanLane();
 
 	return (
 		<AppCard
-			ref={setLaneRef}
 			className={cn(
 				"transition-colors duration-150 motion-reduce:transition-none",
 				isDragOver ? "bg-primary/10" : undefined,

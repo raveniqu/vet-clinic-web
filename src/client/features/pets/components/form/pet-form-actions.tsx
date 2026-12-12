@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { usePetFormShell } from "#/client/features/pets/hooks/use-pet-form-shell";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
@@ -54,7 +54,7 @@ export function PetFormActions() {
 								key="pet-form-edit-next"
 								type="button"
 								variant="ghost"
-								className={BUTTON_TRANSLUCENT_CLASSNAME}
+								className={BUTTON_TRANSLUCENT_STYLE}
 								size={isMobile ? "sm" : "default"}
 								onClick={nextStep}
 								disabled={isSubmitting}
@@ -93,7 +93,7 @@ export function PetFormActions() {
 							type="button"
 							variant="ghost"
 							size={isMobile ? "sm" : "default"}
-							className={BUTTON_TRANSLUCENT_CLASSNAME}
+							className={BUTTON_TRANSLUCENT_STYLE}
 							onClick={() => void submitForm()}
 							disabled={isSubmitting}
 						>

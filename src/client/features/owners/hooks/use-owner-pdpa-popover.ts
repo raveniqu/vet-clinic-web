@@ -1,10 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
+import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 import { useOwnerRow } from "../contexts/owner-row.context";
-import {
-	getOwnerDisplayName,
-	getPdpaConsentSummary,
-} from "../models/owners-table.model";
+import { getPdpaConsentSummary } from "../models/owners-table.model";
 
 export function useOwnerPdpaPopover() {
 	const owner = useOwnerRow();

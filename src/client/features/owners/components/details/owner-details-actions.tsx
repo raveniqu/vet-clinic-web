@@ -1,6 +1,6 @@
 import { Edit, Plus, Trash2 } from "lucide-react";
 import { useOwnerDetails } from "#/client/features/owners/hooks/use-owner-details";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
@@ -15,7 +15,7 @@ export function OwnerDetailsActions() {
 				type="button"
 				size={isMobile ? "icon-sm" : "default"}
 				variant="destructive"
-				className={`${BUTTON_TRANSLUCENT_CLASSNAME} bg-destructive/10 inset-shadow-destructive`}
+				className={`${BUTTON_TRANSLUCENT_STYLE} bg-destructive/10 inset-shadow-destructive`}
 				onClick={handleDeleteOwner}
 			>
 				<Trash2 aria-hidden="true" />
@@ -25,7 +25,7 @@ export function OwnerDetailsActions() {
 				type="button"
 				size={isMobile ? "icon-sm" : "default"}
 				variant="ghost"
-				className={BUTTON_TRANSLUCENT_CLASSNAME}
+				className={BUTTON_TRANSLUCENT_STYLE}
 				onClick={handleEditOwner}
 			>
 				<Edit aria-hidden="true" />

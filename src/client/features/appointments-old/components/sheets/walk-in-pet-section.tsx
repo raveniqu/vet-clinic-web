@@ -16,7 +16,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { AppPetOwnerCombobox } from "#/client/shared/components/app-pet-owner-combobox";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
@@ -246,7 +246,7 @@ export function WalkInPetSection() {
 							<Button
 								type="button"
 								variant="outline"
-								className={cn("shrink-0", BUTTON_TRANSLUCENT_CLASSNAME)}
+								className={cn("shrink-0", BUTTON_TRANSLUCENT_STYLE)}
 								onClick={handleOpenNewClientModal}
 							>
 								<UserRoundPlus data-icon="inline-start" aria-hidden="true" />
@@ -256,7 +256,7 @@ export function WalkInPetSection() {
 								type="button"
 								variant="destructive"
 								className={cn(
-									BUTTON_TRANSLUCENT_CLASSNAME,
+									BUTTON_TRANSLUCENT_STYLE,
 									"shrink-0 bg-destructive/10 inset-shadow-destructive dark:ring-0",
 								)}
 								onClick={handleOpenEmergencyClientModal}

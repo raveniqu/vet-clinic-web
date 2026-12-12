@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { getOwnerByIdQuery } from "#/client/caches/owners/queries/get-owner-by-id.query";
-import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
+import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import { usePetsSearch } from "./use-pets-search";
 
 export function usePetsOwnerFilter() {

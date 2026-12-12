@@ -7,7 +7,9 @@ import type {
 	AppointmentItemDto,
 	AppointmentReminderItemDto,
 	AppointmentWorkspaceSnapshotDto,
+	LegacyAppointmentQueueEntryItemDto,
 } from "#/shared/schemas/appointments.schema";
+import { legacyQueueTransitionStatusInputSchema } from "#/shared/schemas/appointments.schema";
 import type {
 	CancelAppointmentInput,
 	CancelFollowUpInput,
@@ -60,8 +62,6 @@ import {
 } from "#/shared/schemas/appointments-old.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
 import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
-import type { QueueEntryItemDto } from "#/shared/schemas/queues.schema";
-import { queueTransitionStatusInputSchema } from "#/shared/schemas/queues.schema";
 import {
 	buildSeedAppointments,
 	buildSeedFollowUps,
@@ -432,7 +432,7 @@ export async function resetAppointmentsMockStore(): Promise<AppointmentWorkspace
 export async function checkInAppointmentInStore(
 	rawInput: CheckInAppointmentInput,
 ): Promise<{
-	queueEntry: QueueEntryItemDto;
+	queueEntry: LegacyAppointmentQueueEntryItemDto;
 	appointment: AppointmentItemDto;
 	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
@@ -485,7 +485,7 @@ export async function checkInAppointmentInStore(
 		? generateEncounterNumber(mockState.nextEncounterSeq)
 		: null;
 
-	const createdQueueEntry: QueueEntryItemDto = {
+	const createdQueueEntry: LegacyAppointmentQueueEntryItemDto = {
 		queueEntryId,
 		queueDate: mockState.snapshot.referenceTodayIso,
 		queueNumber,
@@ -569,7 +569,7 @@ export async function checkInAppointmentInStore(
 export async function createWalkInQueueEntryInStore(
 	rawInput: CreateWalkInQueueInput,
 ): Promise<{
-	queueEntry: QueueEntryItemDto;
+	queueEntry: LegacyAppointmentQueueEntryItemDto;
 	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = createWalkInQueueInputSchema.parse(rawInput);
@@ -625,7 +625,7 @@ export async function createWalkInQueueEntryInStore(
 		? generateEncounterNumber(mockState.nextEncounterSeq)
 		: null;
 
-	const createdQueueEntry: QueueEntryItemDto = {
+	const createdQueueEntry: LegacyAppointmentQueueEntryItemDto = {
 		queueEntryId,
 		queueDate: mockState.snapshot.referenceTodayIso,
 		queueNumber,
@@ -698,7 +698,7 @@ export async function createWalkInQueueEntryInStore(
 export async function createEmergencyQuickIntakeInStore(
 	rawInput: CreateEmergencyQuickIntakeInput,
 ): Promise<{
-	queueEntry: QueueEntryItemDto;
+	queueEntry: LegacyAppointmentQueueEntryItemDto;
 	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = createEmergencyQuickIntakeInputSchema.parse(rawInput);
@@ -790,7 +790,7 @@ export async function createEmergencyQuickIntakeInStore(
 		? generateEncounterNumber(mockState.nextEncounterSeq)
 		: null;
 
-	const createdQueueEntry: QueueEntryItemDto = {
+	const createdQueueEntry: LegacyAppointmentQueueEntryItemDto = {
 		queueEntryId,
 		queueDate: mockState.snapshot.referenceTodayIso,
 		queueNumber,
@@ -867,10 +867,10 @@ export async function createEmergencyQuickIntakeInStore(
 export async function transitionQueueStatusInStore(
 	rawInput: TransitionQueueStatusInput,
 ): Promise<{
-	queueEntry: QueueEntryItemDto;
+	queueEntry: LegacyAppointmentQueueEntryItemDto;
 	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
-	const parsed = queueTransitionStatusInputSchema.parse(rawInput);
+	const parsed = legacyQueueTransitionStatusInputSchema.parse(rawInput);
 	const existing = mockState.snapshot.queueEntries.find(
 		(item) => item.queueEntryId === parsed.queueEntryId,
 	);
@@ -942,7 +942,7 @@ export async function transitionQueueStatusInStore(
 		nextCancellationReason = null;
 	}
 
-	const updatedEntry: QueueEntryItemDto = {
+	const updatedEntry: LegacyAppointmentQueueEntryItemDto = {
 		...existing,
 		veterinarianId: resolvedVetId,
 		queueStatus: parsed.targetStatus,
@@ -1023,7 +1023,7 @@ export async function transitionQueueStatusInStore(
 export async function updateQueueEntryInStore(
 	rawInput: UpdateQueueEntryInput,
 ): Promise<{
-	queueEntry: QueueEntryItemDto;
+	queueEntry: LegacyAppointmentQueueEntryItemDto;
 	snapshot: AppointmentWorkspaceSnapshotDto;
 }> {
 	const parsed = updateQueueEntryInputSchema.parse(rawInput);
@@ -1034,7 +1034,7 @@ export async function updateQueueEntryInStore(
 		throw new Error("ไม่พบรายการคิวที่ต้องการแก้ไข");
 	}
 	const nowIso = getBangkokNowIso();
-	const updatedEntry: QueueEntryItemDto = {
+	const updatedEntry: LegacyAppointmentQueueEntryItemDto = {
 		...existing,
 		priorityLevel: parsed.priorityLevel,
 		veterinarianId: parsed.veterinarianId,

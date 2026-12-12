@@ -1,13 +1,11 @@
 import { ArrowRight, Check, ClipboardPlus } from "lucide-react";
-import { useQueueCard } from "#/client/features/appointments/hooks/queue/use-queue-card";
-import { useQueueList } from "#/client/features/appointments/hooks/queue/use-queue-list";
+import { useQueueKanbanCard } from "#/client/features/appointments/hooks/queue/use-queue-kanban-card";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function QueueKanbanCardFooterActions() {
-	const { primaryAction, handleOpenEncounter, handlePrimaryAction } =
-		useQueueCard();
-	const { isInService } = useQueueList();
+	const { primaryAction, isInService, handleOpenOpd, handlePrimaryAction } =
+		useQueueKanbanCard();
 	const isMobile = useIsMobile();
 
 	return (
@@ -18,7 +16,7 @@ export function QueueKanbanCardFooterActions() {
 						type="button"
 						size={isMobile ? "sm" : "xs"}
 						variant="default"
-						onClick={handleOpenEncounter}
+						onClick={handleOpenOpd}
 					>
 						<ClipboardPlus data-icon="inline-start" aria-hidden="true" />
 						<span>เปิด OPD</span>
@@ -27,7 +25,7 @@ export function QueueKanbanCardFooterActions() {
 						type="button"
 						size={isMobile ? "sm" : "xs"}
 						variant="ghost"
-						className="min-w-0 border-0"
+						className="min-w-0"
 						onClick={handlePrimaryAction}
 					>
 						<Check data-icon="inline-start" aria-hidden="true" />
@@ -39,7 +37,7 @@ export function QueueKanbanCardFooterActions() {
 					type="button"
 					size="xs"
 					variant="ghost"
-					className="justify-end border-0"
+					className="justify-end"
 					onClick={handlePrimaryAction}
 				>
 					<span>{primaryAction?.label}</span>
