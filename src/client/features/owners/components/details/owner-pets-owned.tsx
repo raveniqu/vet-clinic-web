@@ -27,7 +27,7 @@ import {
 } from "#/client/shared/components/app-card";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_STYLE,
+	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
@@ -94,7 +94,7 @@ export function OwnerPetsOwned() {
 									search={{ ownerId: owner.ownerId }}
 									size="xs"
 									variant="ghost"
-									className={BUTTON_TRANSLUCENT_STYLE}
+									className={BUTTON_TRANSLUCENT_HOVER}
 								>
 									<span>ดูในทะเบียน</span>
 									<ChevronRight data-icon="inline-end" aria-hidden="true" />

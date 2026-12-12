@@ -58,11 +58,19 @@ export function QueueDetailEditForm() {
 							<Clock className="size-4" aria-hidden="true" />
 							<span>ปกติ</span>
 						</AppToggleGroupItem>
-						<AppToggleGroupItem value="URGENT" disabled={isPending}>
+						<AppToggleGroupItem
+							value="URGENT"
+							disabled={isPending}
+							className="aria-pressed:bg-warning/15 aria-pressed:text-warning"
+						>
 							<AlertTriangle className="size-4" aria-hidden="true" />
 							<span>เร่งด่วน</span>
 						</AppToggleGroupItem>
-						<AppToggleGroupItem value="EMERGENCY" disabled={isPending}>
+						<AppToggleGroupItem
+							value="EMERGENCY"
+							disabled={isPending}
+							className="aria-pressed:bg-destructive/15 aria-pressed:text-destructive"
+						>
 							<Siren className="size-4" aria-hidden="true" />
 							<span>ฉุกเฉิน</span>
 						</AppToggleGroupItem>

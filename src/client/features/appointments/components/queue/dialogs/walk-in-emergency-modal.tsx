@@ -7,6 +7,10 @@ import {
 	AppFieldLabel,
 } from "#/client/shared/components/app-field";
 import { extractFormErrorMessage } from "#/client/shared/components/app-form";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
 import {
@@ -143,7 +147,7 @@ export function WalkInEmergencyModal() {
 								<Field data-invalid={Boolean(errorMessage)} className="gap-2">
 									<AppFieldLabel
 										htmlFor="emergency-pdpa-consent"
-										className="cursor-pointer"
+										className="cursor-pointer rounded-xl p-2"
 									>
 										<div className="flex items-start gap-3">
 											<Checkbox
@@ -156,7 +160,7 @@ export function WalkInEmergencyModal() {
 											/>
 											<FieldContent className="gap-1">
 												<FieldTitle className="text-sm font-medium">
-													ผู้นำส่งสัตว์รับทราบการบันทึกข้อมูลเบื้องต้นทางวาจา (PDPA ฉุกเฉิน)
+													ผู้นำส่งสัตว์รับทราบการบันทึกข้อมูลเบื้องต้นทางวาจา
 												</FieldTitle>
 												<AppFieldDescription>
 													ใช้เพื่อการรักษาเร่งด่วนและยืนยันข้อมูลเต็มภายหลัง
@@ -175,7 +179,8 @@ export function WalkInEmergencyModal() {
 					<DialogFooter>
 						<Button
 							type="button"
-							variant="outline"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
 							size="sm"
 							disabled={isPending}
 							onClick={closeModal}
@@ -189,6 +194,7 @@ export function WalkInEmergencyModal() {
 									variant="destructive"
 									size="sm"
 									disabled={isPending || isSubmitting}
+									className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 								>
 									<Siren className="size-4" aria-hidden="true" />
 									<span>

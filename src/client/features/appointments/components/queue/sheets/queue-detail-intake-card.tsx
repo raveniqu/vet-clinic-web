@@ -15,7 +15,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Item, ItemContent } from "#/client/shared/shadcn/components/ui/item";
 
@@ -67,7 +67,7 @@ export function QueueDetailIntakeCard() {
 							variant="ghost"
 							size="xs"
 							onClick={handleOpenAssignVet}
-							className={BUTTON_TRANSLUCENT_STYLE}
+							className={BUTTON_TRANSLUCENT_HOVER}
 						>
 							<Stethoscope className="size-4" aria-hidden="true" />
 							<span>

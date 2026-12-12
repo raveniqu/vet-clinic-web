@@ -34,7 +34,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Collapsible,
@@ -120,7 +120,7 @@ export function PetChronicConditionsCard() {
 								type="button"
 								variant="ghost"
 								size="sm"
-								className={BUTTON_TRANSLUCENT_STYLE}
+								className={BUTTON_TRANSLUCENT_HOVER}
 								onClick={onOpenMedicalRecord}
 							>
 								<Stethoscope data-icon="inline-start" aria-hidden="true" />

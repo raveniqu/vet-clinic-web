@@ -1,5 +1,10 @@
 import { UserX } from "lucide-react";
 import { useNoShowDialog } from "#/client/features/appointments/hooks/queue/use-no-show-dialog";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+	BUTTON_TRANSLUCENT_IDLE,
+} from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -57,8 +62,9 @@ export function NoShowDialog() {
 								<Button
 									key={preset}
 									type="button"
-									variant="outline"
-									size="xs"
+									variant="ghost"
+									className={BUTTON_TRANSLUCENT_IDLE}
+									size="sm"
 									disabled={isPending}
 									onClick={() => applyPresetReason(preset)}
 								>
@@ -82,7 +88,8 @@ export function NoShowDialog() {
 					<DialogFooter>
 						<Button
 							type="button"
-							variant="outline"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
 							size="sm"
 							disabled={isPending}
 							onClick={closeNoShowDialog}
@@ -95,6 +102,7 @@ export function NoShowDialog() {
 									type="submit"
 									variant="destructive"
 									size="sm"
+									className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 									disabled={isPending || isSubmitting}
 								>
 									{isPending || isSubmitting ? "กำลังบันทึก..." : "ยืนยันไม่มาตามนัด"}

@@ -12,7 +12,7 @@ import { QueueWalkInTrigger } from "#/client/features/appointments-old/component
 import { AppointmentsQuickSearch } from "#/client/features/appointments-old/components/workspace/appointments-quick-search";
 import { useAppointmentsMobileTopBar } from "#/client/features/appointments-old/hooks/use-appointments-mobile-top-bar";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -81,7 +81,7 @@ export function AppointmentsMobileTopBar() {
 							type="button"
 							variant="ghost"
 							size="icon-sm"
-							className={BUTTON_TRANSLUCENT_STYLE}
+							className={BUTTON_TRANSLUCENT_HOVER}
 							aria-label="เปิดปฏิทินนัดหมาย"
 							onClick={openCalendarView}
 						>
@@ -122,7 +122,7 @@ export function AppointmentsMobileTopBar() {
 								type="button"
 								variant="ghost"
 								size="icon-sm"
-								className={BUTTON_TRANSLUCENT_STYLE}
+								className={BUTTON_TRANSLUCENT_HOVER}
 								aria-label="เครื่องมือเพิ่มเติม"
 							/>
 						}

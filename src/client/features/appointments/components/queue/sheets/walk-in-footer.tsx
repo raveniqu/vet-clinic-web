@@ -1,5 +1,6 @@
 import { ClipboardPlus, Loader2 } from "lucide-react";
 import { useWalkInFooter } from "#/client/features/appointments/hooks/queue/use-walk-in-footer";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
@@ -23,8 +24,8 @@ export function WalkInFooter() {
 			<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 				<Button
 					type="button"
-					variant="outline"
-					size="sm"
+					variant="ghost"
+					className={BUTTON_TRANSLUCENT_HOVER}
 					disabled={isCreatingWalkIn}
 					onClick={closeWalkInSheet}
 				>
@@ -34,7 +35,6 @@ export function WalkInFooter() {
 					type="submit"
 					form={formId}
 					variant="default"
-					size="sm"
 					disabled={!canSubmitIntake}
 				>
 					{isCreatingWalkIn ? (

@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useQueueMobileFilterPopover } from "#/client/features/appointments/hooks/queue/use-queue-mobile-filter-popover";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -24,7 +24,7 @@ export function QueueMobileFilterPopover() {
 						<Button
 							type="button"
 							variant={hasActiveFilters ? "secondary" : "ghost"}
-							className={BUTTON_TRANSLUCENT_STYLE}
+							className={BUTTON_TRANSLUCENT_HOVER}
 							size="icon-sm"
 							aria-label="ตัวกรองคิวตรวจ"
 						/>

@@ -7,7 +7,7 @@ import {
 } from "#/client/shared/components/app-input-group";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_STYLE,
+	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
 import {
 	AppSheetContent,
@@ -49,7 +49,7 @@ export function QueueTodayAppointmentSheet() {
 		<Sheet open={open} onOpenChange={onOpenChange}>
 			<AppSheetContent
 				showCloseButton={false}
-				className="flex flex-col gap-0 p-0"
+				className="flex flex-col gap-0 bg-background p-0"
 			>
 				<AppSheetHeader className="relative gap-2 p-4 md:p-6">
 					<div className="flex items-start justify-between gap-4">
@@ -68,7 +68,7 @@ export function QueueTodayAppointmentSheet() {
 								range: "day",
 							})}
 							variant="ghost"
-							className={BUTTON_TRANSLUCENT_STYLE}
+							className={BUTTON_TRANSLUCENT_HOVER}
 							size="sm"
 							onClick={closeTodaySheet}
 						>
@@ -152,7 +152,7 @@ export function QueueTodayAppointmentSheet() {
 							</EmptyHeader>
 						</Empty>
 					) : (
-						<div className="flex flex-col gap-3">
+						<div className="flex flex-col gap-3 p-px">
 							{visibleAppointments.map((appointment) => (
 								<TodayAppointmentRowProvider
 									key={appointment.appointmentId}

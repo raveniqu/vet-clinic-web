@@ -5,7 +5,7 @@ import {
 	RotateCw,
 	Search,
 	Siren,
-	UserPlus,
+	UserRoundPlus,
 	X,
 } from "lucide-react";
 import { useWalkInPetSection } from "#/client/features/appointments/hooks/queue/use-walk-in-pet-section";
@@ -19,6 +19,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
+import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
 import { AppPetOwnerCombobox } from "#/client/shared/components/app-pet-owner-combobox";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
@@ -59,22 +60,22 @@ export function WalkInPetSection() {
 
 	return (
 		<AppFieldSet className="gap-4">
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<AppFieldLegend>
+			<AppFieldLegend className="w-full">
+				<span className="flex w-full items-center gap-2">
 					<Search aria-hidden="true" />
-					<span>1. ค้นหาสัตว์เลี้ยง / เจ้าของ</span>
-				</AppFieldLegend>
-
+					<span>ค้นหาสัตว์เลี้ยง / เจ้าของ</span>
+				</span>
 				<Button
 					type="button"
 					variant="destructive"
 					size="xs"
 					onClick={handleOpenEmergencyModal}
+					className="mr-auto"
 				>
-					<Siren aria-hidden="true" />
+					<Siren aria-hidden="true" className="stroke-destructive" />
 					<span>เปิดคิวฉุกเฉินด่วน (4 ช่อง)</span>
 				</Button>
-			</div>
+			</AppFieldLegend>
 
 			{isDirectoryError ? (
 				<AppAlert
@@ -108,16 +109,18 @@ export function WalkInPetSection() {
 					<div className="flex shrink-0 items-center gap-2">
 						<Button
 							type="button"
-							variant="outline"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_IDLE}
 							size="sm"
 							onClick={openCreateOwnerDialog}
 						>
-							<UserPlus aria-hidden="true" />
+							<UserRoundPlus aria-hidden="true" />
 							<span className="hidden sm:inline">เจ้าของใหม่</span>
 						</Button>
 						<Button
 							type="button"
-							variant="outline"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_IDLE}
 							size="sm"
 							onClick={handleOpenNewPetDialog}
 						>
@@ -138,20 +141,11 @@ export function WalkInPetSection() {
 									className="size-4 shrink-0 text-primary"
 								/>
 								<span>{snapshot.petName}</span>
-								<GhostBadge className="font-mono">
-									{snapshot.petCode}
-								</GhostBadge>
+								<GhostBadge>{snapshot.petCode}</GhostBadge>
 								{snapshot.registrationCompleteness === "EMERGENCY_MINIMAL" ? (
 									<WarningBadge>ประวัติฉุกเฉินชั่วคราว</WarningBadge>
 								) : null}
 							</CardTitle>
-							<p className="text-xs leading-relaxed text-muted-foreground">
-								{snapshot.speciesName} · {snapshot.breedName} ·{" "}
-								{snapshot.petDemographics.ageLabel}
-								{snapshot.petDemographics.initialWeightKg !== null
-									? ` · ${snapshot.petDemographics.initialWeightKg} กก.`
-									: ""}
-							</p>
 						</div>
 						<Button
 							type="button"
@@ -164,15 +158,22 @@ export function WalkInPetSection() {
 						</Button>
 					</CardHeader>
 
-					<CardContent className="flex flex-col gap-3 px-4">
-						<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+					<CardContent className="flex flex-col px-4">
+						<p className="leading-relaxed text-muted-foreground">
+							{snapshot.speciesName} · {snapshot.breedName} ·{" "}
+							{snapshot.petDemographics.ageLabel}
+							{snapshot.petDemographics.initialWeightKg !== null
+								? ` · ${snapshot.petDemographics.initialWeightKg} กก.`
+								: ""}
+						</p>
+						<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
 							<span>
 								เจ้าของ:{" "}
 								<strong className="font-medium text-foreground">
 									{snapshot.ownerName}
 								</strong>
 							</span>
-							<span className="font-mono tabular-nums">
+							<span className="tabular-nums">
 								{formatPhoneNumber(snapshot.ownerPhone)}
 							</span>
 						</div>

@@ -5,7 +5,7 @@ import { useAppointmentsHeaderContext } from "#/client/features/appointments/con
 import { AppDashboardHeader } from "#/client/shared/components/app-dashboard";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_STYLE,
+	BUTTON_TRANSLUCENT_IDLE,
 } from "#/client/shared/components/app-link";
 import { useSidebar } from "#/client/shared/shadcn/components/ui/sidebar";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
@@ -66,7 +66,7 @@ export function DashboardHeader() {
 								...prev,
 								date: todayDate,
 							})}
-							className={`${BUTTON_TRANSLUCENT_STYLE} min-w-20`}
+							className={`${BUTTON_TRANSLUCENT_IDLE} min-w-20`}
 							variant="ghost"
 							inactiveProps={{
 								className:

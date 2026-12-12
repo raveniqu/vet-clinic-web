@@ -17,16 +17,17 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
+import {
+	AppCard,
+	AppCardContent,
+	AppCardFooter,
+	AppCardHeader,
+	AppCardTitle,
+} from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "#/client/shared/shadcn/components/ui/card";
 
 const BOOKING_BADGE_MAP = {
 	info: InfoBadge,
@@ -62,13 +63,11 @@ export function QueueTodayAppointmentCard() {
 	const StatusBadge = BOOKING_BADGE_MAP[bookingStatusTone];
 
 	return (
-		<Card size="sm" className="gap-3 rounded-2xl py-4 shadow-sm">
-			<CardHeader className="gap-2 px-4">
+		<AppCard size="sm" className="border-0 ring ring-border/50">
+			<AppCardHeader>
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<div className="flex flex-wrap items-center gap-2">
-						<span className="font-mono text-xs font-bold tabular-nums">
-							{appointment.appointmentNumber}
-						</span>
+						<span className="text-xs">{appointment.appointmentNumber}</span>
 						<StatusBadge>{bookingStatusLabel}</StatusBadge>
 						{isOverdue ? <WarningBadge>เลยเวลานัด</WarningBadge> : null}
 					</div>
@@ -78,24 +77,24 @@ export function QueueTodayAppointmentCard() {
 					</span>
 				</div>
 
-				<CardTitle className="flex flex-wrap items-center gap-2 text-sm leading-snug">
+				<AppCardTitle className="flex flex-wrap items-center gap-2 text-sm leading-snug">
 					<AppSpeciesIcon
 						code={appointment.speciesGroup}
 						className="size-4 shrink-0 text-primary"
 					/>
-					<span className="font-semibold">{appointment.petName}</span>
-					<span className="text-xs font-normal text-muted-foreground">
+					<span className="text-base font-semibold">{appointment.petName}</span>
+					<span className="font-normal text-muted-foreground">
 						({appointment.speciesName} · {appointment.breedName})
 					</span>
-				</CardTitle>
-			</CardHeader>
+				</AppCardTitle>
+			</AppCardHeader>
 
-			<CardContent className="flex flex-col gap-2 px-4">
-				<p className="text-sm leading-relaxed text-foreground">
+			<AppCardContent>
+				<p className="text-base leading-relaxed text-foreground">
 					{appointment.appointmentReason}
 				</p>
 
-				<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+				<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
 					<span className="inline-flex items-center gap-1">
 						<Stethoscope className="size-4 shrink-0" aria-hidden="true" />
 						<span>{vetName}</span>
@@ -107,7 +106,7 @@ export function QueueTodayAppointmentCard() {
 					<span>ยืนยัน: {confirmationStatusLabel}</span>
 				</div>
 
-				<div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+				<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
 					<span>เจ้าของ: {appointment.ownerName}</span>
 					<Button
 						type="button"
@@ -132,13 +131,14 @@ export function QueueTodayAppointmentCard() {
 						บันทึกไม่มาตามนัด: {appointment.noShowNotes}
 					</p>
 				) : null}
-			</CardContent>
+			</AppCardContent>
 
-			<CardFooter className="flex flex-wrap items-center justify-between gap-2 px-4 pt-2">
+			<AppCardFooter>
 				<Button
 					type="button"
 					variant="ghost"
-					size="xs"
+					className={BUTTON_TRANSLUCENT_HOVER}
+					size="sm"
 					onClick={handleSwitchToAppointmentMode}
 				>
 					<ExternalLink className="size-3" aria-hidden="true" />
@@ -151,7 +151,8 @@ export function QueueTodayAppointmentCard() {
 							<Button
 								type="button"
 								variant="ghost"
-								size="xs"
+								size="sm"
+								className={BUTTON_TRANSLUCENT_HOVER}
 								disabled={isBusy}
 								onClick={handleOpenNoShow}
 							>
@@ -172,19 +173,14 @@ export function QueueTodayAppointmentCard() {
 					) : null}
 
 					{isCheckedIn && appointment.linkedQueueNumber ? (
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={handleViewLinkedQueue}
-						>
+						<Button type="button" size="sm" onClick={handleViewLinkedQueue}>
 							<span className="font-mono">{appointment.linkedQueueNumber}</span>
 							<span>ดูรายละเอียดคิว</span>
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</Button>
 					) : null}
 				</div>
-			</CardFooter>
-		</Card>
+			</AppCardFooter>
+		</AppCard>
 	);
 }

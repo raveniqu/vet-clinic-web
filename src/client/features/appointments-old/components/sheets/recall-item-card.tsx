@@ -22,7 +22,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -185,7 +185,7 @@ export function RecallItemCard() {
 								<Button
 									type="button"
 									variant="ghost"
-									className={BUTTON_TRANSLUCENT_STYLE}
+									className={BUTTON_TRANSLUCENT_HOVER}
 									size="sm"
 									onClick={() => setActionMode("CONTACT_LOG")}
 								>

@@ -15,7 +15,7 @@ import {
 } from "#/client/features/pets/contexts/pet-vaccine-book.context";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppCard, AppCardContent } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import {
 	Alert,
@@ -116,7 +116,7 @@ export function PetVaccineBook() {
 									type="button"
 									variant="outline"
 									size="sm"
-									className={BUTTON_TRANSLUCENT_STYLE}
+									className={BUTTON_TRANSLUCENT_HOVER}
 									onClick={onOpenMedicalRecord}
 								>
 									<Stethoscope data-icon="inline-start" aria-hidden="true" />

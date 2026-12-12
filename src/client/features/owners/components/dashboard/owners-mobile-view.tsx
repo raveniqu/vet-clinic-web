@@ -17,7 +17,7 @@ import {
 import { useOwnersMobile } from "#/client/features/owners/hooks/use-owners-mobile";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_STYLE,
+	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
 import {
 	Avatar,
@@ -370,7 +370,7 @@ export function OwnersMobileView() {
 										search={{ ownerId: card.ownerId }}
 										size="xs"
 										variant="ghost"
-										className={BUTTON_TRANSLUCENT_STYLE}
+										className={BUTTON_TRANSLUCENT_HOVER}
 									>
 										<PawPrint data-icon="inline-start" aria-hidden="true" />
 										<span>ดูสัตว์เลี้ยง</span>
@@ -381,7 +381,7 @@ export function OwnersMobileView() {
 										search={{ ownerId: card.ownerId }}
 										size="xs"
 										variant="ghost"
-										className={cn("tabular-nums", BUTTON_TRANSLUCENT_STYLE)}
+										className={cn("tabular-nums", BUTTON_TRANSLUCENT_HOVER)}
 									>
 										<PawPrint data-icon="inline-start" aria-hidden="true" />
 										<span>{card.petCount.toLocaleString("th-TH")} ตัว</span>
@@ -391,7 +391,7 @@ export function OwnersMobileView() {
 										type="button"
 										size="xs"
 										variant="ghost"
-										className={BUTTON_TRANSLUCENT_STYLE}
+										className={BUTTON_TRANSLUCENT_HOVER}
 										title={
 											isPetCountsTruncated
 												? "นับจากสัตว์เลี้ยง 100 ตัวล่าสุด (รอฟิลด์สรุปจำนวนจากระบบหลังบ้าน)"

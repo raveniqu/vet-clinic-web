@@ -13,7 +13,7 @@ import {
 	AppFieldDescription,
 	AppFieldLabel,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppThaiAddressFields } from "#/client/shared/components/app-thai-address-fields";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
@@ -63,7 +63,7 @@ export function QueueDetailCompleteProfile() {
 						variant={isExpanded ? "outline" : "ghost"}
 						className={
 							!isExpanded
-								? BUTTON_TRANSLUCENT_STYLE
+								? BUTTON_TRANSLUCENT_HOVER
 								: "border-primary/50 text-primary ring-primary"
 						}
 						size="xs"
@@ -155,7 +155,7 @@ export function QueueDetailCompleteProfile() {
 								<Field className="gap-2">
 									<AppFieldLabel
 										htmlFor="complete-profile-consent"
-										className="cursor-pointer"
+										className="cursor-pointer rounded-xl p-4"
 									>
 										<div className="flex items-start gap-3">
 											<Checkbox
@@ -185,6 +185,7 @@ export function QueueDetailCompleteProfile() {
 								type="button"
 								variant="ghost"
 								size="sm"
+								className={BUTTON_TRANSLUCENT_HOVER}
 								disabled={isPending}
 								onClick={toggleExpanded}
 							>

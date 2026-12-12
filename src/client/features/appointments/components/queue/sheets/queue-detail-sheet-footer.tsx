@@ -7,10 +7,7 @@ import {
 } from "lucide-react";
 import { useQueueDetailFooter } from "#/client/features/appointments/hooks/queue/use-queue-detail-footer";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
-import {
-	BUTTON_TRANSLUCENT_STYLE,
-	HOVER_BUTTON_TRANSLUCENT_STYLE,
-} from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -50,16 +47,14 @@ export function QueueDetailSheetFooter() {
 					<Button
 						type="button"
 						variant="ghost"
-						size="sm"
 						disabled={isPendingAction}
-						className={BUTTON_TRANSLUCENT_STYLE}
+						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={handleCancelEdit}
 					>
 						ยกเลิกการแก้ไข
 					</Button>
 					<Button
 						type="submit"
-						size="sm"
 						form="queue-detail-edit-form"
 						disabled={isPendingAction}
 					>
@@ -76,7 +71,7 @@ export function QueueDetailSheetFooter() {
 										<Button
 											type="button"
 											variant="ghost"
-											className={HOVER_BUTTON_TRANSLUCENT_STYLE}
+											className={BUTTON_TRANSLUCENT_HOVER}
 											size="icon-sm"
 											aria-label={`ตัวเลือกเพิ่มเติมสำหรับคิว ${queueNumber}`}
 										/>
@@ -130,7 +125,12 @@ export function QueueDetailSheetFooter() {
 							</DropdownMenu>
 						) : null}
 
-						<Button type="button" variant="ghost" onClick={handleCloseSheet}>
+						<Button
+							type="button"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+							onClick={handleCloseSheet}
+						>
 							ปิดหน้าต่าง
 						</Button>
 					</div>
@@ -140,9 +140,8 @@ export function QueueDetailSheetFooter() {
 							<Button
 								type="button"
 								variant="ghost"
-								size="sm"
 								disabled={isPendingAction}
-								className={BUTTON_TRANSLUCENT_STYLE}
+								className={BUTTON_TRANSLUCENT_HOVER}
 								onClick={enterEditMode}
 							>
 								<Pencil data-icon="inline-start" aria-hidden="true" />
@@ -153,7 +152,6 @@ export function QueueDetailSheetFooter() {
 						{primaryTransition ? (
 							<Button
 								type="button"
-								size="sm"
 								disabled={isPendingAction}
 								onClick={handlePrimaryTransition}
 							>

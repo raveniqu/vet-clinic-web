@@ -14,7 +14,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Item, ItemContent } from "#/client/shared/shadcn/components/ui/item";
 
@@ -66,7 +66,7 @@ export function QueueDetailAppointmentSection() {
 						type="button"
 						variant="ghost"
 						size="xs"
-						className={BUTTON_TRANSLUCENT_STYLE}
+						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={handleOpenAppointmentSchedule}
 					>
 						<ExternalLink className="size-4" aria-hidden="true" />

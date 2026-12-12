@@ -27,7 +27,7 @@ export function QueueDetailSheet() {
 	return (
 		<>
 			<Sheet open={isOpen} onOpenChange={handleOpenChange}>
-				<AppSheetContent className="flex h-full flex-col gap-0 p-0">
+				<AppSheetContent className="flex h-full flex-col gap-0 bg-background p-0">
 					<QueueDetailSheetHeader />
 					{hasEntry ? (
 						<>

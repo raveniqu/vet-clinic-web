@@ -54,7 +54,7 @@ export function QueueKanbanLane() {
 				className="gap-4 p-4 lg:p-4"
 			>
 				{isDragOver ? (
-					<Alert className="gap-2 rounded-2xl has-[>svg]:gap-x-4">
+					<Alert className="rounded-2xl has-[>svg]:gap-x-4">
 						<ArrowDownToLine aria-hidden="true" />
 						<AlertDescription className="text-sm leading-relaxed">
 							วางการ์ดเพื่อย้ายมาที่ "{title}"

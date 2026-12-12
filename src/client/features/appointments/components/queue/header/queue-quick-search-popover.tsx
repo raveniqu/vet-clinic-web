@@ -11,7 +11,6 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -47,7 +46,6 @@ export function QueueQuickSearchPopover() {
 					<Button
 						type="button"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_STYLE}
 						size={isMobile ? "icon-sm" : "icon"}
 						aria-label="ค้นหาคิวและนัดหมายวันนี้"
 					/>

@@ -8,7 +8,7 @@ import {
 	SelectValue,
 } from "../shadcn/components/ui/select";
 import { useSidebar } from "../shadcn/components/ui/sidebar";
-import { BUTTON_TRANSLUCENT_STYLE } from "./app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "./app-link";
 import type { PaginationReturn } from "./app-pagination";
 import { AppSelectContent, AppSelectTrigger } from "./app-select";
 
@@ -73,7 +73,7 @@ export function AppRowsPerPageSelector({
 					<AppSelectTrigger
 						id={selectId}
 						size="sm"
-						className={cn("w-fit", BUTTON_TRANSLUCENT_STYLE)}
+						className={cn("w-fit", BUTTON_TRANSLUCENT_HOVER)}
 					>
 						<SelectValue />
 					</AppSelectTrigger>

@@ -7,6 +7,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
+import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
@@ -43,14 +44,14 @@ export function WalkInIntakeForm() {
 				void form.handleSubmit();
 			}}
 		>
-			<AppFieldSet className="gap-4">
+			<AppFieldSet className="gap-8">
 				<AppFieldLegend>
 					<Stethoscope aria-hidden="true" />
-					<span>2. คัดกรองความเร่งด่วนและอาการเบื้องต้น</span>
+					<span>คัดกรองความเร่งด่วนและอาการเบื้องต้น</span>
 				</AppFieldLegend>
 
 				<Field className="gap-2">
-					<AppFieldLabel>ระดับความเร่งด่วน (Priority Triage)</AppFieldLabel>
+					<AppFieldLabel>ระดับความเร่งด่วน</AppFieldLabel>
 					<ToggleGroup
 						multiple={false}
 						value={[selectedPriority]}
@@ -70,11 +71,19 @@ export function WalkInIntakeForm() {
 							<Clock className="size-4" aria-hidden="true" />
 							<span>ปกติ</span>
 						</AppToggleGroupItem>
-						<AppToggleGroupItem value="URGENT" disabled={isDisabled}>
+						<AppToggleGroupItem
+							value="URGENT"
+							disabled={isDisabled}
+							className="aria-pressed:bg-warning/15 aria-pressed:text-warning"
+						>
 							<AlertTriangle className="size-4" aria-hidden="true" />
 							<span>เร่งด่วน</span>
 						</AppToggleGroupItem>
-						<AppToggleGroupItem value="EMERGENCY" disabled={isDisabled}>
+						<AppToggleGroupItem
+							value="EMERGENCY"
+							disabled={isDisabled}
+							className="aria-pressed:bg-destructive/15 aria-pressed:text-destructive"
+						>
 							<Siren className="size-4" aria-hidden="true" />
 							<span>ฉุกเฉิน</span>
 						</AppToggleGroupItem>
@@ -89,14 +98,15 @@ export function WalkInIntakeForm() {
 				/>
 
 				<div className="flex flex-col gap-2">
-					<AppFieldDescription>อาการหรือสาเหตุที่พบบ่อย</AppFieldDescription>
+					<AppFieldLabel>อาการหรือสาเหตุที่พบบ่อย</AppFieldLabel>
 					<div className="flex flex-wrap gap-2">
 						{visitReasonPresets.map((preset) => (
 							<Button
 								key={preset}
 								type="button"
-								variant="outline"
-								size="xs"
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_IDLE}
+								size="sm"
 								disabled={isDisabled}
 								onClick={() => applyVisitReasonPreset(preset)}
 							>

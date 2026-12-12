@@ -7,7 +7,10 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_IDLE,
+} from "#/client/shared/components/app-link";
 import {
 	Empty,
 	EmptyContent,
@@ -43,14 +46,19 @@ export function PetDetailsNotFoundCard() {
 					</EmptyHeader>
 					<EmptyContent className="max-w-lg">
 						<div className="flex flex-wrap items-center justify-center gap-4">
-							<AppButtonLink to="/pets">
+							<AppButtonLink
+								to="/pets"
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_IDLE}
+							>
 								<Undo2 data-icon="inline-start" aria-hidden="true" />
 								<span>กลับไปหน้าทะเบียนสัตว์เลี้ยง</span>
 							</AppButtonLink>
 							<AppButtonLink
 								to="/pets"
 								search={{ openAddNewForm: true }}
-								variant="outline"
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_IDLE}
 							>
 								<Plus data-icon="inline-start" aria-hidden="true" />
 								<span>ลงทะเบียนสัตว์ใหม่</span>

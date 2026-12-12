@@ -22,7 +22,7 @@ export function QueueMobileTabsBoard() {
 					}
 				}}
 			>
-				<AppTabsList className="flex w-full scrollbar-none overflow-x-auto">
+				<AppTabsList className="flex w-full scrollbar-none justify-start overflow-x-auto">
 					{lanes.map((lane) => (
 						<AppTabsTrigger
 							key={lane.id}

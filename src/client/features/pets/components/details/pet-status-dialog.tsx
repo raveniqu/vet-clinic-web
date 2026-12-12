@@ -9,7 +9,7 @@ import {
 	AppFieldError,
 	AppFieldLabel,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_STYLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	Alert,
 	AlertDescription,
@@ -150,7 +150,7 @@ export function PetStatusDialog() {
 								<Button
 									type="button"
 									variant="ghost"
-									className={BUTTON_TRANSLUCENT_STYLE}
+									className={BUTTON_TRANSLUCENT_HOVER}
 									disabled={isUpdatingStatus}
 								/>
 							}

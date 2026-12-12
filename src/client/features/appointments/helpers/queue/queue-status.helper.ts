@@ -177,12 +177,12 @@ export function getNextPrimaryAction(status: QueueStatusDto): {
 	switch (status) {
 		case "WAITING":
 			return { targetStatus: "IN_SERVICE", label: "ส่งเข้าตรวจ" };
-		case "IN_SERVICE":
-			return { targetStatus: "COMPLETED", label: "เสร็จสิ้น" };
 		case "ON_HOLD":
-			return { targetStatus: "IN_SERVICE", label: "ส่งเข้าตรวจ" };
-		case "COMPLETED":
+		case "IN_SERVICE":
+			return { targetStatus: "COMPLETED", label: "ปิดเคส" };
 		case "CANCELLED":
+			return { targetStatus: "WAITING", label: "กลับเข้าคิว" };
+		case "COMPLETED":
 			return null;
 	}
 }
