@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, CalendarPlus } from "lucide-react";
-import { useNewAppointmentSheetContext } from "#/client/features/appointments/contexts/new-appointment-sheet.context";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { useNewAppointmentSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	AppSheetContent,
 	AppSheetDescription,
@@ -58,7 +58,7 @@ export function NewAppointmentSheet() {
 					{!isFirstStep ? (
 						<Button
 							variant="ghost"
-							className={`${BUTTON_TRANSLUCENT_CLASSNAME} ml-auto`}
+							className={`${BUTTON_TRANSLUCENT_HOVER} ml-auto`}
 							onClick={() => goToPrevStep()}
 						>
 							<ArrowLeft />

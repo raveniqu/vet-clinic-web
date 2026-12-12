@@ -4,7 +4,7 @@ import { CalendarEventProvider } from "#/client/features/appointments-old/contex
 import { useCalendarMonthSplit } from "#/client/features/appointments-old/hooks/use-calendar-month-split";
 import { getScheduleExceptionTypeLabel } from "#/client/features/appointments-old/models/appointment-transitions.helpers";
 import { formatThaiTimeRangeFromIsos } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	Alert,
 	AlertDescription,
@@ -220,7 +220,7 @@ export function CalendarMonthSplitView() {
 								type="button"
 								variant="ghost"
 								size="sm"
-								className={`shrink-0 ${BUTTON_TRANSLUCENT_CLASSNAME}`}
+								className={`shrink-0 ${BUTTON_TRANSLUCENT_HOVER}`}
 								onClick={switchSelectedDateToDayView}
 							>
 								ดูรายชั่วโมง
@@ -306,7 +306,7 @@ export function CalendarMonthSplitView() {
 									<Button
 										type="button"
 										variant="ghost"
-										className={`shrink-0 ${BUTTON_TRANSLUCENT_CLASSNAME}`}
+										className={`shrink-0 ${BUTTON_TRANSLUCENT_HOVER}`}
 										size="sm"
 										onClick={switchSelectedDateToDayView}
 									>

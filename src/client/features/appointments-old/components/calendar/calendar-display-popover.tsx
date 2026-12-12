@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ChevronDown, Layers } from "lucide-react";
 import { useCalendarDisplayPopover } from "#/client/features/appointments-old/hooks/use-calendar-display-popover";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -39,7 +39,7 @@ export function CalendarDisplayPopover() {
 						size="sm"
 						aria-label="ตั้งค่าชั้นข้อมูลและความหมายสีบริการ"
 						className={cn(
-							BUTTON_TRANSLUCENT_CLASSNAME,
+							BUTTON_TRANSLUCENT_HOVER,
 							"shrink-0 gap-2",
 							hasCustomDisplayState &&
 								"bg-primary/10 text-primary inset-shadow-primary",

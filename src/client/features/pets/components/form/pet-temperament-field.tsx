@@ -103,7 +103,7 @@ export function PetTemperamentField() {
 										>
 											<IconComponent className="size-4" aria-hidden="true" />
 										</div>
-										<FieldContent className="gap-2">
+										<FieldContent className="gap-1">
 											<AppFieldTitle>{option.title}</AppFieldTitle>
 											<AppFieldDescription>
 												{option.description}

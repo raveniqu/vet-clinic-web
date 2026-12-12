@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCalendarToolbar } from "#/client/features/appointments-old/hooks/use-calendar-toolbar";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
@@ -23,7 +23,7 @@ export function CalendarToolbar() {
 				<Button
 					type="button"
 					variant="ghost"
-					className={BUTTON_TRANSLUCENT_CLASSNAME}
+					className={BUTTON_TRANSLUCENT_HOVER}
 					size="icon-sm"
 					aria-label={
 						calendarMode === "day"
@@ -40,7 +40,7 @@ export function CalendarToolbar() {
 					type="button"
 					variant={isViewingToday ? "secondary" : "outline"}
 					size="sm"
-					className={cn("min-w-16", BUTTON_TRANSLUCENT_CLASSNAME, {
+					className={cn("min-w-16", BUTTON_TRANSLUCENT_HOVER, {
 						"bg-primary/10 inset-shadow-primary": isViewingToday,
 					})}
 					onClick={jumpToToday}
@@ -50,7 +50,7 @@ export function CalendarToolbar() {
 				<Button
 					type="button"
 					variant="ghost"
-					className={BUTTON_TRANSLUCENT_CLASSNAME}
+					className={BUTTON_TRANSLUCENT_HOVER}
 					size="icon-sm"
 					aria-label={
 						calendarMode === "day"

@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import {
 	ArrowUpRight,
 	BookOpenText,
@@ -8,15 +7,15 @@ import {
 	ShieldCheck,
 	Stethoscope,
 	Syringe,
-	TriangleAlert,
 } from "lucide-react";
 import type { PreventiveCategoryFilter } from "#/client/features/pets/contexts/pet-vaccine-book.context";
 import {
 	formatLongThaiDate,
 	usePetVaccineBookContext,
 } from "#/client/features/pets/contexts/pet-vaccine-book.context";
+import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppCard, AppCardContent } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import {
 	Alert,
@@ -69,34 +68,33 @@ export function PetVaccineBook() {
 			) : null}
 
 			{safetyAlerts.map((alert) => (
-				<Alert
+				<AppAlert
 					key={alert.alertId}
-					variant="destructive"
-					className="gap-2 has-[>svg]:gap-x-4"
-				>
-					<TriangleAlert aria-hidden="true" />
-					<AlertTitle>
-						{alert.type === "VACCINE_ALLERGY"
+					alertType="negative"
+					title={
+						alert.type === "VACCINE_ALLERGY"
 							? "ประวัติแพ้วัคซีน"
-							: "ข้อควรระวัง: เคยพบอาการไม่พึงประสงค์หลังรับวัคซีน"}
-					</AlertTitle>
-					<AlertDescription className="flex flex-col gap-2 leading-relaxed">
-						<span className="font-medium text-destructive">
-							{alert.vaccineName}
-						</span>
-						<span>{alert.reactionSummary}</span>
-						<span className="text-sm opacity-80">
-							บันทึกเมื่อ{" "}
-							<time dateTime={alert.recordedDate} className="tabular-nums">
-								{formatLongThaiDate(alert.recordedDate)}
-							</time>
-							{" · "}
-							{alert.verificationStatus === "CONFIRMED"
-								? "ยืนยันโดยสัตวแพทย์"
-								: "ข้อมูลเบื้องต้น"}
-						</span>
-					</AlertDescription>
-				</Alert>
+							: "ข้อควรระวัง: เคยพบอาการไม่พึงประสงค์หลังรับวัคซีน"
+					}
+					description={
+						<div className="flex flex-col items-start gap-1">
+							<span className="font-medium text-destructive">
+								{alert.vaccineName}
+							</span>
+							<span>{alert.reactionSummary}</span>
+							<span className="text-sm opacity-80">
+								บันทึกเมื่อ{" "}
+								<time dateTime={alert.recordedDate} className="tabular-nums">
+									{formatLongThaiDate(alert.recordedDate)}
+								</time>
+								{" · "}
+								{alert.verificationStatus === "CONFIRMED"
+									? "ยืนยันโดยสัตวแพทย์"
+									: "ข้อมูลเบื้องต้น"}
+							</span>
+						</div>
+					}
+				/>
 			))}
 
 			{isCompletelyEmpty ? (
@@ -118,7 +116,7 @@ export function PetVaccineBook() {
 									type="button"
 									variant="outline"
 									size="sm"
-									className={BUTTON_TRANSLUCENT_CLASSNAME}
+									className={BUTTON_TRANSLUCENT_HOVER}
 									onClick={onOpenMedicalRecord}
 								>
 									<Stethoscope data-icon="inline-start" aria-hidden="true" />
@@ -162,9 +160,8 @@ export function PetVaccineBook() {
 
 						<Button
 							type="button"
-							variant="ghost"
+							variant="link"
 							size="sm"
-							className={cn("px-4!", BUTTON_TRANSLUCENT_CLASSNAME)}
 							onClick={onOpenMedicalRecord}
 						>
 							<Stethoscope data-icon="inline-start" aria-hidden="true" />

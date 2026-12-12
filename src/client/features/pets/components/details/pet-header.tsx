@@ -21,7 +21,7 @@ import {
 } from "#/client/shared/components/app-dashboard";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
+	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { PetHeaderActions } from "./pet-header-actions";
@@ -47,7 +47,7 @@ export function PetDetailsHeader() {
 					to="/pets"
 					size="xs"
 					variant="ghost"
-					className={`w-fit ${BUTTON_TRANSLUCENT_CLASSNAME}`}
+					className={`w-fit ${BUTTON_TRANSLUCENT_HOVER}`}
 				>
 					<Undo2 aria-hidden="true" />
 					<span>กลับไปหน้าสัตว์เลี้ยง</span>

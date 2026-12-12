@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
-import { getOwnerDisplayName } from "#/client/features/owners/models/owners-table.model";
+import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import {
 	useFormErrors,
 	useFormValues,

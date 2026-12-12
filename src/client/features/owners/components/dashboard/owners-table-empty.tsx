@@ -1,6 +1,7 @@
 import { UsersRound } from "lucide-react";
 import { useOwnersList } from "#/client/features/owners/hooks/use-owners-list";
 import { useOwnersSearch } from "#/client/features/owners/hooks/use-owners-search";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Empty,
@@ -36,11 +37,11 @@ export function OwnersTableEmpty() {
 				<EmptyContent>
 					<Button
 						type="button"
-						size="sm"
-						variant="outline"
+						variant="ghost"
+						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={resetFilters}
 					>
-						ล้างตัวกรองทั้งหมด
+						ล้างคำค้นหา
 					</Button>
 				</EmptyContent>
 			) : null}

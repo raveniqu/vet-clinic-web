@@ -6,6 +6,7 @@ import {
 	InputGroup,
 	InputGroupInput,
 } from "../shadcn/components/ui/input-group";
+import { Textarea } from "../shadcn/components/ui/textarea";
 
 export const INPUT_GROUP_CLASSNAME =
 	"border-0 bg-transparent shadow-[inset_0_2px_3px_-1px_rgba(0,0,0,0.1),0_2px_3px_0_rgba(0,0,0,0.1)] dark:ring dark:ring-border";
@@ -60,5 +61,14 @@ export function AppComboboxInput({
 			)}
 			{...props}
 		/>
+	);
+}
+
+export function AppTextarea({
+	className,
+	...props
+}: ComponentProps<typeof Textarea>) {
+	return (
+		<Textarea className={cn(INPUT_GROUP_CLASSNAME, className)} {...props} />
 	);
 }

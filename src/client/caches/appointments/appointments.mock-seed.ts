@@ -1,5 +1,9 @@
 import { SEED_CORE_SERVICE_CATALOGS } from "#/client/caches/core/core.mock-seed";
 import type {
+	LegacyAppointmentQueueEntryItemDto,
+	LegacyAppointmentQueueStatusDto,
+} from "#/shared/schemas/appointments.schema";
+import type {
 	AppointmentDirectoryOwnerDto,
 	AppointmentDirectoryPetDto,
 	AppointmentItemDto,
@@ -25,10 +29,6 @@ import type {
 	VetWorkScheduleDto,
 } from "#/shared/schemas/appointments-old.schema";
 import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
-import type {
-	QueueEntryItemDto,
-	QueueStatusDto,
-} from "#/shared/schemas/queues.schema";
 
 export const MOCK_STAFF_ACTOR_NAME = "น.สพ. สมศักดิ์ ใจดี";
 
@@ -1261,7 +1261,7 @@ function createSeedQueueEntry(params: {
 	veterinarianId: number | null;
 	priorityLevel: QueuePriorityLevelDto;
 	visitReason: string;
-	queueStatus: QueueStatusDto;
+	queueStatus: LegacyAppointmentQueueStatusDto;
 	arrivedMinuteOfDay: number;
 	serviceStartedMinuteOfDay?: number | null;
 	completedMinuteOfDay?: number | null;
@@ -1271,7 +1271,7 @@ function createSeedQueueEntry(params: {
 	notes?: string | null;
 	cancellationReason?: string | null;
 	linkedEncounter?: QueueLinkedEncounterDto | null;
-}): QueueEntryItemDto {
+}): LegacyAppointmentQueueEntryItemDto {
 	const owner = getSeedOwnerOrThrow(params.ownerId);
 	const pet = getSeedPetOrThrow(params.petId);
 	const arrivedAt = buildBangkokIso(
@@ -2359,7 +2359,7 @@ export function buildSeedAppointments(
 
 export function buildSeedQueueEntries(
 	todayIso = getTodayBangkokIsoDate(),
-): readonly QueueEntryItemDto[] {
+): readonly LegacyAppointmentQueueEntryItemDto[] {
 	return [
 		{
 			queueEntryId: 1,

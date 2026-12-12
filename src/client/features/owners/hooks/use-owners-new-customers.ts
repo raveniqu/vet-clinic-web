@@ -2,13 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { formatRegisteredDate } from "#/client/shared/helpers/formatters";
-import { getPastDaysBangkokStartIsoDateTime } from "#/shared/schemas/owners.schema";
 import {
 	getOwnerDisplayName,
 	getOwnerInitials,
 	OWNER_TYPE_LABEL_MAP,
-	selectLatestOwners,
-} from "../models/owners-table.model";
+} from "#/client/shared/helpers/owner-display.helper";
+import { getPastDaysBangkokStartIsoDateTime } from "#/shared/schemas/owners.schema";
+import { selectLatestOwners } from "../models/owners-table.model";
 
 const RECENT_DAYS_WINDOW = 6;
 const RECENT_PREVIEW_LIMIT = 3;

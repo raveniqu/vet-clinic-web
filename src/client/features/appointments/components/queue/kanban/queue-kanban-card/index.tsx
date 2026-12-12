@@ -1,6 +1,5 @@
 import { cn } from "cn";
-import { useQueueCard } from "#/client/features/appointments/hooks/use-queue-card";
-import { useQueueList } from "#/client/features/appointments/hooks/use-queue-list";
+import { useQueueKanbanCard } from "#/client/features/appointments/hooks/queue/use-queue-kanban-card";
 import {
 	Card,
 	CardContent,
@@ -16,29 +15,32 @@ import { QueueKanbanCardHeaderTitle } from "./queue-kanban-card-header-title";
 
 export function QueueKanbanCard() {
 	const {
+		draggable,
 		isDragging,
 		priorityBadgeKind,
 		showFooter,
 		primaryAction,
+		isInService,
 		handleDragStart,
 		handleDragEnd,
-	} = useQueueCard();
-	const { isInService } = useQueueList();
+	} = useQueueKanbanCard();
 
 	return (
 		<Card
 			size="sm"
-			draggable
+			draggable={draggable}
 			onDragStart={handleDragStart}
 			onDragEnd={handleDragEnd}
-			className="relative gap-0 rounded-xl py-0 shadow-md/10 ring-0 inset-shadow-xs transition-opacity duration-150 motion-reduce:transition-none"
+			className={cn(
+				"relative gap-0 rounded-xl py-0 shadow-md/10 ring-0 inset-shadow-xs transition-opacity duration-150 motion-reduce:transition-none",
+				isDragging ? "opacity-50" : undefined,
+			)}
 		>
 			<CardHeader
 				className={cn("gap-2 px-4 pt-4 pb-0", {
 					"bg-destructive/5": priorityBadgeKind === "EMERGENCY",
 					"bg-warning/5": priorityBadgeKind === "URGENT",
 					"bg-muted/40": priorityBadgeKind === "NORMAL",
-					"opacity-50": isDragging,
 				})}
 			>
 				<QueueKanbanCardHeaderMeta />

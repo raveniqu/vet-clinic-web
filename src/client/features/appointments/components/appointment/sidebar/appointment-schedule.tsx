@@ -1,6 +1,6 @@
 import { CalendarPlus, Clock } from "lucide-react";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Card,
@@ -29,7 +29,7 @@ export function AppointmentSchedule() {
 					<Button
 						size="sm"
 						variant="ghost"
-						className={BUTTON_TRANSLUCENT_CLASSNAME}
+						className={BUTTON_TRANSLUCENT_HOVER}
 					>
 						<span>ดูรายชั่วโมง</span>
 					</Button>

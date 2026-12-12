@@ -21,7 +21,7 @@ import {
 	AppInputGroupInput,
 	INPUT_GROUP_CLASSNAME,
 } from "#/client/shared/components/app-input-group";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	AppPopoverContent,
 	AppPopoverTrigger,
@@ -37,6 +37,7 @@ import {
 import {
 	Popover,
 	PopoverHeader,
+	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
@@ -232,7 +233,7 @@ export function PetWeightAgeField() {
 								onClick={handleClearDob}
 								aria-label="ล้างวันเกิด"
 								title="ล้างวันเกิด"
-								className="shrink-0"
+								className={`shrink-0 ${BUTTON_TRANSLUCENT_HOVER}`}
 							>
 								<X className="size-4" aria-hidden="true" />
 							</Button>
@@ -241,19 +242,19 @@ export function PetWeightAgeField() {
 								open={isApproxOpen}
 								onOpenChange={handleOpenApproxChange}
 							>
-								<AppPopoverTrigger
+								<PopoverTrigger
 									render={
 										<Button
 											type="button"
 											size="default"
-											variant={birthDateIsEstimated ? "default" : "outline"}
-											className="shrink-0"
+											variant={birthDateIsEstimated ? "default" : "ghost"}
+											className={`shrink-0 ${BUTTON_TRANSLUCENT_HOVER}`}
 										/>
 									}
 								>
 									<ClockFading data-icon="inline-start" aria-hidden="true" />
 									<span>ประมาณ</span>
-								</AppPopoverTrigger>
+								</PopoverTrigger>
 								<AppPopoverContent align="end" side="top" className="w-72 p-4">
 									<PopoverHeader className="flex flex-row items-center justify-between gap-2 pb-1">
 										<div className="flex items-center gap-2 truncate font-semibold text-foreground">
@@ -320,7 +321,7 @@ export function PetWeightAgeField() {
 											<Button
 												type="button"
 												variant="ghost"
-												className={BUTTON_TRANSLUCENT_CLASSNAME}
+												className={BUTTON_TRANSLUCENT_HOVER}
 												size={isMobile ? "xs" : "sm"}
 												onClick={() => handleOpenApproxChange(false)}
 											>

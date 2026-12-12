@@ -6,6 +6,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
+import { INPUT_GROUP_CLASSNAME } from "#/client/shared/components/app-input-group";
 import {
 	Alert,
 	AlertDescription,
@@ -56,7 +57,7 @@ export function PetMedicalField() {
 							value={allergies}
 							onChange={handleAllergiesChange}
 							placeholder="เช่น ยาเพนิซิลลิน, เซฟาเลกซิน, ไอเวอร์เมกติน, โปรตีนจากไก่"
-							className="min-h-18"
+							className={`min-h-18 ${INPUT_GROUP_CLASSNAME}`}
 							aria-describedby="pet-allergies-description"
 						/>
 						<AppFieldDescription id="pet-allergies-description">
@@ -74,7 +75,7 @@ export function PetMedicalField() {
 							value={medicalNotes}
 							onChange={handleMedicalNotesChange}
 							placeholder="เช่น โรคไตเรื้อรัง, เคยขาหักมาก่อน, ผิวหนังแพ้ง่าย"
-							className="min-h-18"
+							className={`min-h-18 ${INPUT_GROUP_CLASSNAME}`}
 							aria-describedby="pet-notes-description"
 						/>
 						<AppFieldDescription id="pet-notes-description">

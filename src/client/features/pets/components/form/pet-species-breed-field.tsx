@@ -12,7 +12,7 @@ import {
 	X,
 } from "lucide-react";
 import { usePetSpeciesBreed } from "#/client/features/pets/hooks/use-pet-species-breed";
-import { formatSpeciesDisplayLabel } from "#/client/features/pets/models/pet-display.model";
+import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import { PET_COLOR_MAX_LENGTH } from "#/client/features/pets/models/pet-form.model";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import {

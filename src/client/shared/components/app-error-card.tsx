@@ -42,7 +42,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "./app-card";
-import { AppButtonLink, BUTTON_TRANSLUCENT_CLASSNAME } from "./app-link";
+import { AppButtonLink, BUTTON_TRANSLUCENT_HOVER } from "./app-link";
 
 export type AppErrorDestinationPath = "/" | "/pets" | "/owners";
 
@@ -179,7 +179,7 @@ export function AppErrorCard({
 									className={
 										primaryActionKey === "back"
 											? undefined
-											: BUTTON_TRANSLUCENT_CLASSNAME
+											: BUTTON_TRANSLUCENT_HOVER
 									}
 									onClick={onGoBack}
 								>
@@ -195,7 +195,7 @@ export function AppErrorCard({
 								className={
 									primaryActionKey === "retry"
 										? undefined
-										: BUTTON_TRANSLUCENT_CLASSNAME
+										: BUTTON_TRANSLUCENT_HOVER
 								}
 								disabled={isRetrying}
 								onClick={() => void onRetry()}
@@ -222,7 +222,7 @@ export function AppErrorCard({
 									className={
 										primaryActionKey === "destination"
 											? undefined
-											: BUTTON_TRANSLUCENT_CLASSNAME
+											: BUTTON_TRANSLUCENT_HOVER
 									}
 								>
 									<BackDestinationIcon

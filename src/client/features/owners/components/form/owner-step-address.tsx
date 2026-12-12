@@ -8,7 +8,7 @@ import {
 	AppFieldSet,
 	AppFieldTitle,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppThaiAddressFields } from "#/client/shared/components/app-thai-address-fields";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -78,7 +78,7 @@ export function OwnerStepAddress() {
 								variant="ghost"
 								className={cn(
 									"w-full sm:min-h-8 sm:w-auto",
-									BUTTON_TRANSLUCENT_CLASSNAME,
+									BUTTON_TRANSLUCENT_HOVER,
 								)}
 								onClick={handleCopyResidentialToBilling}
 							>

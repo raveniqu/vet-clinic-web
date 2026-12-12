@@ -1,6 +1,6 @@
 import { CalendarCheck } from "lucide-react";
 import { useQueueScreen } from "#/client/features/appointments-old/hooks/use-queue-screen";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
@@ -15,7 +15,7 @@ export function QueueAppointmentsTrigger() {
 			variant="ghost"
 			onClick={openAppointmentsSheet}
 			size={isMobile ? "icon-sm" : "default"}
-			className={BUTTON_TRANSLUCENT_CLASSNAME}
+			className={BUTTON_TRANSLUCENT_HOVER}
 		>
 			<CalendarCheck data-icon="inline-start" aria-hidden="true" />
 			<span className="sr-only md:not-sr-only">นัดหมายวันนี้</span>

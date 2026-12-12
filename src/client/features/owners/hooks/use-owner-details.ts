@@ -13,19 +13,19 @@ import {
 	formatTaxId,
 	formatThaiLongDate,
 } from "#/client/shared/helpers/formatters";
-import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
-import { useOwnerDeleteContext } from "../contexts/owner-delete.context";
-import { useOwnerFormContext } from "../contexts/owner-form.context";
 import {
 	formatAcquisitionChannelLabel,
 	formatFullAddress,
 	formatGenderLabel,
 	getOwnerDisplayName,
-	getPdpaConsentSummary,
 	hasNonEmptyText,
 	OWNER_TYPE_LABEL_MAP,
 	PREFIX_LABEL_MAP,
-} from "../models/owners-table.model";
+} from "#/client/shared/helpers/owner-display.helper";
+import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
+import { useOwnerDeleteContext } from "../contexts/owner-delete.context";
+import { useOwnerFormContext } from "../contexts/owner-form.context";
+import { getPdpaConsentSummary } from "../models/owners-table.model";
 
 export function useOwnerDetails() {
 	const { ownerId: rawOwnerId } = useParams({

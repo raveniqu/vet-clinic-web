@@ -7,7 +7,10 @@ import {
 	AppDashboardHeader,
 	AppDashboardTitle,
 } from "#/client/shared/components/app-dashboard";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function PetDetailsNotFoundHeader() {
@@ -17,9 +20,14 @@ export function PetDetailsNotFoundHeader() {
 	return (
 		<>
 			{!isMobile ? (
-				<AppButtonLink to="/pets" size="sm" variant="outline" className="w-fit">
+				<AppButtonLink
+					to="/pets"
+					size="xs"
+					variant="ghost"
+					className={`w-fit ${BUTTON_TRANSLUCENT_HOVER}`}
+				>
 					<Undo2 aria-hidden="true" />
-					<span>กลับไปหน้าทะเบียนสัตว์เลี้ยง</span>
+					<span>กลับไปหน้าสัตว์เลี้ยง</span>
 				</AppButtonLink>
 			) : null}
 			<AppDashboardHeader>
@@ -36,7 +44,7 @@ export function PetDetailsNotFoundHeader() {
 					<AppButtonLink
 						to="/pets"
 						search={{ openAddNewForm: true }}
-						size={isMobile ? "icon-sm" : "sm"}
+						size={isMobile ? "icon" : "default"}
 						aria-label="ลงทะเบียนสัตว์ใหม่"
 					>
 						<Plus aria-hidden="true" />

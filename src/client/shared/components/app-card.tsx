@@ -27,7 +27,7 @@ export function AppCard({ className, ...props }: ComponentProps<typeof Card>) {
 		<Card
 			{...props}
 			className={cn(
-				"gap-0 rounded-4xl bg-card-foreground/2.5 py-0 shadow-md/10 ring-card/25 dark:bg-transparent dark:ring-card/75",
+				"gap-0 rounded-4xl border-0 bg-card-foreground/2.5 py-0 shadow-md/10 ring ring-border/50 dark:bg-transparent dark:ring-card/75",
 				className,
 			)}
 		/>

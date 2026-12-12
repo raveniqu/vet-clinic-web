@@ -9,14 +9,13 @@ import { Loader2 } from "lucide-react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { Button } from "../shadcn/components/ui/button";
 import { Field } from "../shadcn/components/ui/field";
-import { Input } from "../shadcn/components/ui/input";
 import {
 	Select,
 	SelectItem,
 	SelectValue,
 } from "../shadcn/components/ui/select";
-import { Textarea } from "../shadcn/components/ui/textarea";
 import { AppFieldDescription, AppFieldError, AppFieldLabel } from "./app-field";
+import { AppInput, AppTextarea } from "./app-input-group";
 import { AppSelectContent, AppSelectTrigger } from "./app-select";
 
 export const { fieldContext, formContext, useFieldContext, useFormContext } =
@@ -86,7 +85,7 @@ export function AppFormTextField({
 					<span className="font-bold text-destructive">*</span>
 				) : null}
 			</AppFieldLabel>
-			<Input
+			<AppInput
 				id={field.name}
 				name={field.name}
 				type={type}
@@ -136,7 +135,7 @@ export function AppFormTextareaField({
 	return (
 		<Field data-invalid={isInvalid} className={fieldClassName}>
 			<AppFieldLabel htmlFor={field.name}>{label}</AppFieldLabel>
-			<Textarea
+			<AppTextarea
 				id={field.name}
 				name={field.name}
 				rows={rows}

@@ -58,11 +58,7 @@ export function AppFieldLabel({
 }: ComponentProps<typeof FieldLabel> & { tone?: AppFieldLabelTone }) {
 	return (
 		<FieldLabel
-			className={cn(
-				"text-sm text-muted-foreground",
-				APP_FIELD_LABEL_TONE_CLASSES[tone],
-				className,
-			)}
+			className={cn("text-sm", APP_FIELD_LABEL_TONE_CLASSES[tone], className)}
 			{...props}
 		/>
 	);

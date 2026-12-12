@@ -13,17 +13,17 @@ import {
 	formatPhoneNumber,
 	formatTaxId,
 } from "#/client/shared/helpers/formatters";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
-import { DEFAULT_PAGE_SIZE } from "#/shared/schemas/pagination.schema";
-import { useOwnerDeleteContext } from "../contexts/owner-delete.context";
-import { useOwnerFormContext } from "../contexts/owner-form.context";
-import { useOwnersDashboardContext } from "../contexts/owners-dashboard.context";
 import {
 	formatAcquisitionChannelLabel,
 	formatFullAddress,
 	getOwnerDisplayName,
 	getOwnerInitials,
-} from "../models/owners-table.model";
+} from "#/client/shared/helpers/owner-display.helper";
+import type { OwnerListItem } from "#/shared/schemas/owners.schema";
+import { DEFAULT_PAGE_SIZE } from "#/shared/schemas/pagination.schema";
+import { useOwnerDeleteContext } from "../contexts/owner-delete.context";
+import { useOwnerFormContext } from "../contexts/owner-form.context";
+import { useOwnersDashboardContext } from "../contexts/owners-dashboard.context";
 import { useOwnerClipboard } from "./use-owner-clipboard";
 import { useOwnersPetCounts } from "./use-owners-pet-counts";
 import { useOwnersSearch } from "./use-owners-search";

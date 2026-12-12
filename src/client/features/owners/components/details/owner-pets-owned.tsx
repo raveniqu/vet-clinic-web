@@ -8,12 +8,6 @@ import {
 } from "lucide-react";
 import { useOwnerDetails } from "#/client/features/owners/hooks/use-owner-details";
 import {
-	formatPetStatusShortLabel,
-	formatSpeciesDisplayLabel,
-	getSpeciesBadgeToneClass,
-	resolveSpeciesGroupFromCode,
-} from "#/client/features/pets/models/pet-display.model";
-import {
 	formatPetWeightLabel,
 	getPetStatusBadgeVariant,
 } from "#/client/features/pets/models/pets-table.model";
@@ -33,10 +27,16 @@ import {
 } from "#/client/shared/components/app-card";
 import {
 	AppButtonLink,
-	BUTTON_TRANSLUCENT_CLASSNAME,
+	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
+import {
+	formatPetStatusShortLabel,
+	formatSpeciesDisplayLabel,
+	getSpeciesBadgeToneClass,
+	resolveSpeciesGroupFromCode,
+} from "#/client/shared/helpers/pet-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Empty,
@@ -94,7 +94,7 @@ export function OwnerPetsOwned() {
 									search={{ ownerId: owner.ownerId }}
 									size="xs"
 									variant="ghost"
-									className={BUTTON_TRANSLUCENT_CLASSNAME}
+									className={BUTTON_TRANSLUCENT_HOVER}
 								>
 									<span>ดูในทะเบียน</span>
 									<ChevronRight data-icon="inline-end" aria-hidden="true" />
@@ -216,7 +216,7 @@ export function OwnerPetsOwned() {
 											to="/pets/$petId"
 											params={{ petId: String(pet.petId) }}
 											size="sm"
-											variant="outline"
+											variant="ghost"
 										>
 											<span>ดูโปรไฟล์</span>
 											<ChevronRight data-icon="inline-end" aria-hidden="true" />

@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ChevronDown, RotateCcw, Stethoscope } from "lucide-react";
 import { useCalendarVetFilterStrip } from "#/client/features/appointments-old/hooks/use-calendar-vet-filter-strip";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	DropdownMenu,
@@ -37,7 +37,7 @@ export function CalendarVetFilterStrip() {
 							size="sm"
 							aria-label="กรองคอลัมน์ตามสัตวแพทย์"
 							className={cn(
-								BUTTON_TRANSLUCENT_CLASSNAME,
+								BUTTON_TRANSLUCENT_HOVER,
 								"gap-2",
 								!allVetsSelected &&
 									"bg-primary/10 text-primary inset-shadow-primary",

@@ -1,12 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import {
-	ClipboardPlus,
 	ExternalLink,
 	FileText,
 	MoreHorizontal,
+	Stethoscope,
 } from "lucide-react";
-import { useQueueCard } from "#/client/features/appointments/hooks/use-queue-card";
-import { useQueueList } from "#/client/features/appointments/hooks/use-queue-list";
+import { useQueueKanbanCard } from "#/client/features/appointments/hooks/queue/use-queue-kanban-card";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { CardAction } from "#/client/shared/shadcn/components/ui/card";
@@ -21,12 +20,14 @@ import {
 
 export function QueueKanbanCardHeaderAction() {
 	const {
+		petId,
+		queueNumber,
+		isInService,
 		secondaryActions,
 		handleOpenDetail,
-		handleOpenEncounter,
+		handleOpenOpd,
 		handleSelectTransition,
-	} = useQueueCard();
-	const { petId, queueNumber, isInService } = useQueueList();
+	} = useQueueKanbanCard();
 
 	return (
 		<CardAction className="relative z-10">
@@ -37,6 +38,7 @@ export function QueueKanbanCardHeaderAction() {
 							type="button"
 							variant="ghost"
 							size="icon-xs"
+							aria-label={`จัดการคิว ${queueNumber}`}
 							className="hover:bg-transparent aria-expanded:bg-transparent"
 						/>
 					}
@@ -50,13 +52,13 @@ export function QueueKanbanCardHeaderAction() {
 							<FileText aria-hidden="true" />
 							<span>ดู / แก้ไขรายละเอียดคิว</span>
 						</DropdownMenuItem>
-						{isInService ? (
-							<DropdownMenuItem onClick={handleOpenEncounter}>
-								<ClipboardPlus aria-hidden="true" />
-								<span>ส่งเปิดเวชระเบียน</span>
+						{!isInService ? (
+							<DropdownMenuItem onClick={handleOpenOpd}>
+								<Stethoscope aria-hidden="true" />
+								<span>เปิด OPD / ส่งเข้าตรวจ</span>
 							</DropdownMenuItem>
 						) : null}
-						{petId !== null ? (
+						{petId > 0 ? (
 							<DropdownMenuItem
 								render={
 									<Link to="/pets/$petId" params={{ petId: String(petId) }} />

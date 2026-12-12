@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
+import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import { useOwnerDeleteContext } from "../contexts/owner-delete.context";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 import { useOwnerRow } from "../contexts/owner-row.context";
-import { getOwnerDisplayName } from "../models/owners-table.model";
 
 /** Component hook encapsulating row-level navigation, edit, and delete actions. */
 export function useOwnerRowActions() {

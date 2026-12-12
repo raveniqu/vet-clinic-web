@@ -1,22 +1,16 @@
-import { cn } from "cn";
-import { ArrowUpRight, Info, ShieldAlert, Stethoscope } from "lucide-react";
+import { ArrowUpRight, Stethoscope } from "lucide-react";
 import {
 	formatAlertCategoryLabel,
 	formatAlertSeverityLabel,
 	formatSafetyLongDate,
 	usePetAllergyRecordsContext,
 } from "#/client/features/pets/contexts/pet-allergy-records.context";
+import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
 	NegativeBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
-import {
-	Alert,
-	AlertDescription,
-	AlertTitle,
-} from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { PetAllergyDetailSheet } from "./pet-allergy-detail-sheet";
 import { PetAllergyListCard } from "./pet-allergy-list-card";
@@ -34,14 +28,11 @@ export function PetAllergyRecords() {
 	return (
 		<div className="flex flex-col gap-6 pt-4">
 			{isDeceased ? (
-				<Alert className="gap-2 has-[>svg]:gap-x-4">
-					<Info aria-hidden="true" />
-					<AlertTitle>สัตว์เลี้ยงอยู่ในสถานะเสียชีวิต</AlertTitle>
-					<AlertDescription className="leading-relaxed">
-						ข้อมูลประวัติการแพ้ยา โรคประจำตัว
-						และคำเตือนทางการแพทย์ทั้งหมดยังคงถูกเก็บรักษาไว้เป็นหลักฐานเวชระเบียนสำหรับการตรวจสอบย้อนหลัง
-					</AlertDescription>
-				</Alert>
+				<AppAlert
+					alertType="negative"
+					title="สัตว์เลี้ยงอยู่ในสถานะเสียชีวิต"
+					description="ข้อมูลประวัติการแพ้ยา โรคประจำตัวและคำเตือนทางการแพทย์ทั้งหมดยังคงถูกเก็บรักษาไว้เป็นหลักฐานเวชระเบียนสำหรับการตรวจสอบย้อนหลัง"
+				/>
 			) : null}
 
 			{medicalAlerts.map((alert) => {
@@ -49,39 +40,40 @@ export function PetAllergyRecords() {
 					alert.severity === "CRITICAL" || alert.severity === "HIGH";
 
 				return (
-					<Alert
+					<AppAlert
 						key={alert.alertId}
-						variant={isHighRisk ? "destructive" : "default"}
-						className="gap-2 has-[>svg]:gap-x-4"
-					>
-						<ShieldAlert aria-hidden="true" />
-						<AlertTitle className="flex flex-wrap items-center gap-2">
-							<span>{alert.title}</span>
-							{isHighRisk ? (
-								<NegativeBadge>
-									{formatAlertSeverityLabel(alert.severity)}
-								</NegativeBadge>
-							) : (
-								<WarningBadge>
-									{formatAlertSeverityLabel(alert.severity)}
-								</WarningBadge>
-							)}
-							<GhostBadge>
-								{formatAlertCategoryLabel(alert.category)}
-							</GhostBadge>
-						</AlertTitle>
-						<AlertDescription className="flex flex-col gap-2 leading-relaxed">
-							<span>{alert.description}</span>
-							<span className="text-sm opacity-80">
-								มีผลตั้งแต่{" "}
-								<time dateTime={alert.effectiveFrom} className="tabular-nums">
-									{formatSafetyLongDate(alert.effectiveFrom)}
-								</time>
-								{" · บันทึกโดย "}
-								{alert.createdByName}
-							</span>
-						</AlertDescription>
-					</Alert>
+						alertType={isHighRisk ? "negative" : "ghost"}
+						title={
+							<div className="flex flex-wrap items-center gap-2">
+								<span>{alert.title}</span>
+								{isHighRisk ? (
+									<NegativeBadge>
+										{formatAlertSeverityLabel(alert.severity)}
+									</NegativeBadge>
+								) : (
+									<WarningBadge>
+										{formatAlertSeverityLabel(alert.severity)}
+									</WarningBadge>
+								)}
+								<GhostBadge>
+									{formatAlertCategoryLabel(alert.category)}
+								</GhostBadge>
+							</div>
+						}
+						description={
+							<div className="flex flex-col gap-2 leading-relaxed">
+								<span>{alert.description}</span>
+								<span className="text-sm opacity-80">
+									มีผลตั้งแต่{" "}
+									<time dateTime={alert.effectiveFrom} className="tabular-nums">
+										{formatSafetyLongDate(alert.effectiveFrom)}
+									</time>
+									{" · บันทึกโดย "}
+									{alert.createdByName}
+								</span>
+							</div>
+						}
+					/>
 				);
 			})}
 
@@ -105,9 +97,8 @@ export function PetAllergyRecords() {
 
 				<Button
 					type="button"
-					variant="ghost"
+					variant="link"
 					size="sm"
-					className={cn("px-4!", BUTTON_TRANSLUCENT_CLASSNAME)}
 					onClick={onOpenMedicalRecord}
 				>
 					<Stethoscope data-icon="inline-start" aria-hidden="true" />

@@ -5,7 +5,7 @@ import {
 	Loader2Icon,
 } from "lucide-react";
 import { useOwnerFormShell } from "#/client/features/owners/hooks/use-owner-form-shell";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function OwnerFormActions() {
@@ -19,8 +19,8 @@ export function OwnerFormActions() {
 					<Button
 						key="owner-form-prev-step"
 						type="button"
-						size="sm"
 						variant="ghost"
+						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={prevStep}
 						disabled={isSubmitting}
 					>
@@ -32,8 +32,7 @@ export function OwnerFormActions() {
 						key="owner-form-cancel"
 						type="button"
 						variant="ghost"
-						size="sm"
-						className="sm:w-auto"
+						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={() => setIsOpen(false)}
 						disabled={isSubmitting}
 					>
@@ -50,8 +49,7 @@ export function OwnerFormActions() {
 								key="owner-form-edit-next"
 								type="button"
 								variant="ghost"
-								className={BUTTON_TRANSLUCENT_CLASSNAME}
-								size="sm"
+								className={BUTTON_TRANSLUCENT_HOVER}
 								onClick={nextStep}
 								disabled={isSubmitting}
 							>
@@ -62,7 +60,6 @@ export function OwnerFormActions() {
 						<Button
 							key="owner-form-edit-submit"
 							type="submit"
-							size="sm"
 							className="w-fit"
 							disabled={isSubmitting}
 						>
@@ -87,7 +84,6 @@ export function OwnerFormActions() {
 					<Button
 						key="owner-form-create-next"
 						type="button"
-						size="sm"
 						className="w-fit"
 						onClick={nextStep}
 						disabled={isSubmitting}

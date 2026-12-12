@@ -32,7 +32,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_CLASSNAME } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Collapsible,
@@ -206,7 +206,7 @@ export function PetVaccinePlansCard() {
 												type="button"
 												variant="ghost"
 												size="sm"
-												className={`w-full sm:w-auto ${BUTTON_TRANSLUCENT_CLASSNAME}`}
+												className={`w-full sm:w-auto ${BUTTON_TRANSLUCENT_HOVER}`}
 												onClick={() =>
 													onViewLinkedAppointment(
 														linkedAppointment.appointmentCode,
@@ -231,7 +231,7 @@ export function PetVaccinePlansCard() {
 												size="sm"
 												className={cn(
 													"w-full sm:w-auto",
-													!isUrgent && BUTTON_TRANSLUCENT_CLASSNAME,
+													!isUrgent && BUTTON_TRANSLUCENT_HOVER,
 												)}
 												onClick={() => onBookVaccineAppointment(plan)}
 											>

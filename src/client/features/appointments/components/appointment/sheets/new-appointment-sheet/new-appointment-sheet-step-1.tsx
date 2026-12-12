@@ -1,5 +1,5 @@
-import { NewAppointmentFieldDateTime } from "./new-appointment-field-date-time";
-import { NewAppointmentFieldOwner } from "./new-appointment-field-owner";
+import { NewAppointmentFieldDateTime } from "#/client/features/appointments/components/appointment/form/new-appointment-field-date-time";
+import { NewAppointmentFieldOwner } from "#/client/features/appointments/components/appointment/form/new-appointment-field-owner";
 
 export function NewAppointmentSheetStep1() {
 	return (

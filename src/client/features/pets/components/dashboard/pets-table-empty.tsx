@@ -1,6 +1,7 @@
 import { PawPrint } from "lucide-react";
 import { usePetsList } from "#/client/features/pets/hooks/use-pets-list";
 import { usePetsSearch } from "#/client/features/pets/hooks/use-pets-search";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Empty,
@@ -37,10 +38,11 @@ export function PetsTableEmpty() {
 					<Button
 						type="button"
 						size="sm"
-						variant="outline"
+						variant="ghost"
+						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={resetFilters}
 					>
-						ล้างตัวกรองทั้งหมด
+						ล้างคำค้นหา
 					</Button>
 				</EmptyContent>
 			) : null}
