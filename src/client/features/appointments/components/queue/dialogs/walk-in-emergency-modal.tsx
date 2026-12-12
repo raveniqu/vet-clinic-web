@@ -147,7 +147,7 @@ export function WalkInEmergencyModal() {
 								<Field data-invalid={Boolean(errorMessage)} className="gap-2">
 									<AppFieldLabel
 										htmlFor="emergency-pdpa-consent"
-										className="cursor-pointer rounded-xl p-2"
+										className="cursor-pointer rounded-xl p-4"
 									>
 										<div className="flex items-start gap-3">
 											<Checkbox
