@@ -1,17 +1,18 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AppointmentNewSheetProvider } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_IDLE,
 } from "#/client/shared/components/app-link";
-import { NewAppointmentSheetProvider } from "../../contexts/appointment/appointment-new-sheet.context";
 import { AppointmentRangeSelector } from "../appointment/headers/appointment-range-selector";
 import { AppointmentSearchTrigger } from "../appointment/headers/appointment-search-trigger";
-import { NewAppointmentSheet } from "../appointment/sheets/new-appointment-sheet";
+import { AppointmentNewSheet } from "../appointment/sheets/appointment-new-sheet";
 
 export function DashboardHeaderModeAppointment() {
 	const { selectedRange, todayDate, prevDate, nextDate, dateLabel } =
 		useAppointmentsHeaderContext();
+
 	return (
 		<div className="flex w-full items-center justify-between gap-2">
 			<div className="flex items-center gap-4">
@@ -55,9 +56,9 @@ export function DashboardHeaderModeAppointment() {
 			<div className="flex items-center gap-4">
 				<AppointmentSearchTrigger />
 				<AppointmentRangeSelector />
-				<NewAppointmentSheetProvider>
-					<NewAppointmentSheet />
-				</NewAppointmentSheetProvider>
+				<AppointmentNewSheetProvider>
+					<AppointmentNewSheet />
+				</AppointmentNewSheetProvider>
 			</div>
 		</div>
 	);

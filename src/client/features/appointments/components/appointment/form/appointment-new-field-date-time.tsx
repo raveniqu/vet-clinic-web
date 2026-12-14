@@ -1,15 +1,15 @@
-import { FileText } from "lucide-react";
+import { Clock } from "lucide-react";
 import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 
-export function NewAppointmentFieldReason() {
+export function AppointmentNewFieldDateTime() {
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>
-				<FileText />
-				<span>เหตุผลการนัดหมาย</span>
+				<Clock />
+				<span>วัน เวลา และสัตวแพทย์</span>
 			</AppFieldLegend>
 		</AppFieldSet>
 	);

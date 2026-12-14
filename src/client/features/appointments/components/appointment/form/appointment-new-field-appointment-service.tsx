@@ -1,14 +1,15 @@
-import { UserRoundPlus } from "lucide-react";
+import { TextPen } from "lucide-react";
 import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-export function NewAppointmentFieldOwner() {
+
+export function AppointmentNewAppointmentService() {
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>
-				<UserRoundPlus />
-				<span>เจ้าของสัตว์เลี้ยง</span>
+				<TextPen />
+				<span>รายการบริการ</span>
 				<span className="text-destructive">*</span>
 			</AppFieldLegend>
 		</AppFieldSet>

@@ -1,4 +1,4 @@
-export function NewAppointmentSheetStepsTrack() {
+export function AppointmentNewSheetStepsTrack() {
 	return (
 		<div className="flex items-center">
 			{/* Step 1 */}

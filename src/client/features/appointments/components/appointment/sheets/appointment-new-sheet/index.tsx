@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, CalendarPlus } from "lucide-react";
-import { useNewAppointmentSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
+import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	AppSheetContent,
@@ -11,12 +11,12 @@ import {
 } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
-import { NewAppointmentSheetStep1 } from "./new-appointment-sheet-step-1";
-import { NewAppointmentSheetStep2 } from "./new-appointment-sheet-step-2";
-import { NewAppointmentSheetStep3 } from "./new-appointment-sheet-step-3";
-import { NewAppointmentSheetStepsTrack } from "./new-appointment-sheet-steps-track";
+import { AppointmentNewSheetStep1 } from "./appointment-new-sheet-step-1";
+import { AppointmentNewSheetStep2 } from "./appointment-new-sheet-step-2";
+import { AppointmentNewSheetStep3 } from "./appointment-new-sheet-step-3";
+import { AppointmentNewSheetStepsTrack } from "./appointment-new-sheet-steps-track";
 
-export function NewAppointmentSheet() {
+export function AppointmentNewSheet() {
 	const {
 		currentStep,
 		isFirstStep,
@@ -26,7 +26,7 @@ export function NewAppointmentSheet() {
 		goToNextStep,
 		goToPrevStep,
 		resetAndClose,
-	} = useNewAppointmentSheetContext();
+	} = useAppointmentNewSheetContext();
 
 	return (
 		<Sheet open={open} onOpenChange={setOpen}>
@@ -42,13 +42,13 @@ export function NewAppointmentSheet() {
 					<AppSheetDescription>
 						เลือกสัตว์เลี้ยง กำหนดบริการ และตรวจสอบช่วงเวลาว่างของสัตวแพทย์แบบเรียลไทม์
 					</AppSheetDescription>
-					<NewAppointmentSheetStepsTrack />
+					<AppointmentNewSheetStepsTrack />
 				</AppSheetHeader>
 
 				<div className="flex flex-col gap-3 px-6">
-					{currentStep === 1 ? <NewAppointmentSheetStep1 /> : null}
-					{currentStep === 2 ? <NewAppointmentSheetStep2 /> : null}
-					{currentStep === 3 ? <NewAppointmentSheetStep3 /> : null}
+					{currentStep === 1 ? <AppointmentNewSheetStep1 /> : null}
+					{currentStep === 2 ? <AppointmentNewSheetStep2 /> : null}
+					{currentStep === 3 ? <AppointmentNewSheetStep3 /> : null}
 				</div>
 
 				<AppSheetFooter className="flex-row justify-between">

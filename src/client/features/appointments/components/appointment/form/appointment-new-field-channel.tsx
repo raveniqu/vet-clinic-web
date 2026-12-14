@@ -4,7 +4,7 @@ import {
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 
-export function NewAppointmentFieldChannel() {
+export function AppointmentNewFieldChannel() {
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>

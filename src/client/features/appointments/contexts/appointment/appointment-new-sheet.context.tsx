@@ -17,7 +17,7 @@ interface NewAppointmentSheetContextValue {
 const NewAppointmentSheetContext =
 	createContext<NewAppointmentSheetContextValue | null>(null);
 
-export function NewAppointmentSheetProvider({
+export function AppointmentNewSheetProvider({
 	children,
 }: {
 	children: React.ReactNode;
@@ -64,11 +64,11 @@ export function NewAppointmentSheetProvider({
 	);
 }
 
-export function useNewAppointmentSheetContext() {
+export function useAppointmentNewSheetContext() {
 	const context = useContext(NewAppointmentSheetContext);
 	if (!context) {
 		throw new Error(
-			"useNewAppointmentSheetContext must be used within NewAppointmentSheetProvider",
+			"useAppointmentNewSheetContext must be used within AppointmentNewSheetProvider",
 		);
 	}
 	return context;

@@ -4,7 +4,7 @@ import {
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 
-export function NewAppointmentAppointmentType() {
+export function AppointmentNewAppointmentType() {
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>
