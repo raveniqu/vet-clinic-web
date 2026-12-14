@@ -3,9 +3,9 @@ import { AppointmentNewFieldReason } from "#/client/features/appointments/compon
 
 export function AppointmentNewSheetStep3() {
 	return (
-		<>
+		<div className="flex flex-col gap-6">
 			<AppointmentNewFieldChannel />
 			<AppointmentNewFieldReason />
-		</>
+		</div>
 	);
 }

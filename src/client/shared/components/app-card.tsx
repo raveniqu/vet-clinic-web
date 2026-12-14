@@ -54,7 +54,7 @@ export function AppCardTitle({
 		<CardTitle
 			{...props}
 			className={cn(
-				"col-start-1 flex min-w-0 items-center gap-2 text-sm font-semibold",
+				"col-start-1 flex min-w-0 items-center gap-2 text-sm font-semibold lg:text-base",
 				className,
 			)}
 		/>

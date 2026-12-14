@@ -204,7 +204,7 @@ export function useAppointmentDetailStepper() {
 			case "NO_SHOW":
 				return {
 					tone: "negative",
-					title: "บันทึกไม่มาตามนัด (No Show)",
+					title: "บันทึกไม่มาตามนัด",
 					description: appointment.noShowNotes
 						? `หมายเหตุ: ${appointment.noShowNotes}`
 						: "ลูกค้าไม่มาตามนัดหมาย สามารถสร้างใบนัดใหม่โดยดึงข้อมูลเดิมหรือเลื่อนนัดจากใบนี้",

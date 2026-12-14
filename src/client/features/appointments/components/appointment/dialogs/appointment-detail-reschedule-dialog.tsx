@@ -9,7 +9,11 @@ import { useAppointmentDetailRescheduleDialog } from "#/client/features/appointm
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppCalendar } from "#/client/shared/components/app-calendar";
 import { AppFieldLabel } from "#/client/shared/components/app-field";
-import { AppPopoverContent } from "#/client/shared/components/app-popover";
+import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
+import {
+	AppPopoverContent,
+	AppPopoverTrigger,
+} from "#/client/shared/components/app-popover";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
@@ -28,10 +32,7 @@ import {
 	ItemDescription,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import {
-	Popover,
-	PopoverTrigger,
-} from "#/client/shared/shadcn/components/ui/popover";
+import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 
 export function AppointmentDetailRescheduleDialog() {
 	const {
@@ -80,14 +81,17 @@ export function AppointmentDetailRescheduleDialog() {
 					<form.AppForm>
 						<form
 							id={formId}
-							className="flex max-h-[68vh] flex-col gap-4 overflow-y-auto pr-1"
+							className="flex max-h-[68vh] flex-col gap-4 overflow-y-auto p-1"
 							onSubmit={(event) => {
 								event.preventDefault();
 								event.stopPropagation();
 								void form.handleSubmit();
 							}}
 						>
-							<Item variant="muted" className="p-4">
+							<Item
+								variant="default"
+								className="border-0 bg-info/10 p-4 ring ring-info/50"
+							>
 								<ItemContent className="gap-1">
 									<ItemTitle className="text-sm font-semibold">
 										{appointment.petName} · {appointment.ownerName}
@@ -115,7 +119,7 @@ export function AppointmentDetailRescheduleDialog() {
 										open={isDatePopoverOpen}
 										onOpenChange={setIsDatePopoverOpen}
 									>
-										<PopoverTrigger
+										<AppPopoverTrigger
 											render={
 												<Button
 													id="detail-reschedule-date"
@@ -131,7 +135,7 @@ export function AppointmentDetailRescheduleDialog() {
 												aria-hidden="true"
 											/>
 											<span>{selectedDateLabel}</span>
-										</PopoverTrigger>
+										</AppPopoverTrigger>
 										<AppPopoverContent className="w-auto p-0" align="start">
 											<AppCalendar
 												mode="single"
@@ -204,8 +208,9 @@ export function AppointmentDetailRescheduleDialog() {
 												<Button
 													key={slot.startMinuteOfDay}
 													type="button"
-													variant="outline"
+													variant="ghost"
 													size="xs"
+													className={BUTTON_TRANSLUCENT_IDLE}
 													disabled={isPending}
 													onClick={() =>
 														applySuggestedStartMinute(slot.startMinuteOfDay)

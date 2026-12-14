@@ -83,7 +83,7 @@ export function AppointmentNewServiceCatalogPicker() {
 	}));
 
 	return (
-		<Field className="gap-2">
+		<Field className="min-w-0 gap-2">
 			<AppFieldLabel htmlFor="appointment-new-service-picker">
 				เลือกบริการจากคลัง
 			</AppFieldLabel>
@@ -95,11 +95,11 @@ export function AppointmentNewServiceCatalogPicker() {
 							id="appointment-new-service-picker"
 							type="button"
 							variant="outline"
-							className="h-auto min-h-10 w-full justify-between gap-2 px-4 py-2 text-sm font-normal"
+							className="h-auto min-h-10 w-full min-w-0 justify-between gap-2 overflow-hidden px-4 py-2 text-sm font-normal"
 						/>
 					}
 				>
-					<span className="flex min-w-0 items-center gap-2 truncate">
+					<span className="flex min-w-0 items-center gap-2">
 						<span className="truncate">{triggerLabel}</span>
 						{selectedCount > 0 ? (
 							<Badge variant="secondary" className="shrink-0 tabular-nums">
@@ -113,7 +113,10 @@ export function AppointmentNewServiceCatalogPicker() {
 					/>
 				</AppPopoverTrigger>
 
-				<AppPopoverContent className="w-80 p-0 sm:w-96" align="start">
+				<AppPopoverContent
+					className="w-80 max-w-[calc(100vw-2rem)] p-0 sm:w-96"
+					align="start"
+				>
 					{isCreateMode ? (
 						<div className="flex flex-col gap-3 p-4">
 							<div className="flex items-center justify-between gap-2">

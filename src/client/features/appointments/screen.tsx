@@ -28,7 +28,7 @@ export function AppointmentsScreen() {
 									<QueueOverlayProvider>
 										<QueueFilterProvider>
 											<div className="@container/appointments flex min-h-0 w-full flex-col">
-												<AppDashboardRoot className="max-w-full lg:px-4 lg:pt-4 @4xl/appointments:has-data-[slot=appointment-workspace]:h-svh @4xl/appointments:has-data-[slot=appointment-workspace]:min-h-0 @4xl/appointments:has-data-[slot=appointment-workspace]:flex-none @4xl/appointments:has-data-[slot=appointment-workspace]:overflow-hidden">
+												<AppDashboardRoot className="max-w-full lg:px-4 lg:pt-4 xl:has-data-[slot=appointment-workspace-month]:h-svh xl:has-data-[slot=appointment-workspace-month]:min-h-0 xl:has-data-[slot=appointment-workspace-month]:flex-none xl:has-data-[slot=appointment-workspace-month]:overflow-hidden @4xl/appointments:has-data-[slot=appointment-workspace]:h-svh @4xl/appointments:has-data-[slot=appointment-workspace]:min-h-0 @4xl/appointments:has-data-[slot=appointment-workspace]:flex-none @4xl/appointments:has-data-[slot=appointment-workspace]:overflow-hidden">
 													<DashboardHeader />
 													<DashboardWorkSpace />
 													<DashboardFooter />

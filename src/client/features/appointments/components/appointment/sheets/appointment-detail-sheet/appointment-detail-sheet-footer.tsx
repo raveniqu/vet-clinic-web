@@ -1,6 +1,7 @@
 import { Check, Loader2, MoreHorizontal, Pencil, Save, X } from "lucide-react";
 import { useAppointmentDetailFooter } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-footer";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -90,16 +91,16 @@ export function AppointmentDetailSheetFooter() {
 							render={
 								<Button
 									type="button"
-									variant="outline"
-									size="sm"
+									variant="ghost"
+									size="icon"
 									disabled={isMutating}
 									aria-label="การดำเนินการเพิ่มเติม"
-									className="gap-1"
+									className={BUTTON_TRANSLUCENT_HOVER}
 								/>
 							}
 						>
 							<MoreHorizontal className="size-4" aria-hidden="true" />
-							<span className="hidden sm:inline">จัดการนัดหมาย</span>
+							<span className="sr-only">จัดการนัดหมาย</span>
 						</DropdownMenuTrigger>
 						<AppDropdownMenuContent align="start" className="w-auto min-w-56">
 							{regularOverflow.map((item) => (
@@ -134,6 +135,7 @@ export function AppointmentDetailSheetFooter() {
 					size="sm"
 					disabled={isMutating}
 					onClick={handleClose}
+					className="lg:hidden"
 				>
 					ปิด
 				</Button>
@@ -143,11 +145,10 @@ export function AppointmentDetailSheetFooter() {
 				{canEditDetails ? (
 					<Button
 						type="button"
-						variant="outline"
-						size="sm"
+						variant="ghost"
 						disabled={isMutating}
 						onClick={handleEnterEdit}
-						className="gap-2"
+						className={BUTTON_TRANSLUCENT_HOVER}
 					>
 						<Pencil className="size-4" aria-hidden="true" />
 						<span>แก้ไข</span>
@@ -158,10 +159,8 @@ export function AppointmentDetailSheetFooter() {
 					<Button
 						type="button"
 						variant="default"
-						size="sm"
 						disabled={isMutating || primaryAction.isPending}
 						onClick={handlePrimaryClick}
-						className="gap-2"
 					>
 						{primaryAction.isPending ? (
 							<Loader2 className="size-4 animate-spin" aria-hidden="true" />

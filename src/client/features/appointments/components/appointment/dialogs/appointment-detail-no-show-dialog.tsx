@@ -32,7 +32,7 @@ export function AppointmentDetailNoShowDialog() {
 				<AlertDialogHeader>
 					<AlertDialogTitle className="flex items-center gap-2 text-destructive">
 						<UserX className="size-4" aria-hidden="true" />
-						<span>บันทึกไม่มาตามนัด (No Show)</span>
+						<span>บันทึกไม่มาตามนัด</span>
 					</AlertDialogTitle>
 					<AlertDialogDescription className="text-sm leading-relaxed">
 						ยืนยันว่า{" "}

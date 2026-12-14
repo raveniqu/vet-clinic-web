@@ -101,7 +101,7 @@ export function AppointmentNewFieldDateTime() {
 					>
 						{(field) => (
 							<field.SelectField
-								label="ระยะเวลานัดหมาย"
+								label="ระยะเวลาตรวจ"
 								placeholder="เลือกระยะเวลา"
 								options={durationOptions}
 								description={

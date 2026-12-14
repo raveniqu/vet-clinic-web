@@ -3,9 +3,9 @@ import { AppointmentNewAppointmentType } from "#/client/features/appointments/co
 
 export function AppointmentNewSheetStep2() {
 	return (
-		<>
+		<div className="flex flex-col gap-6">
 			<AppointmentNewAppointmentType />
 			<AppointmentNewAppointmentService />
-		</>
+		</div>
 	);
 }

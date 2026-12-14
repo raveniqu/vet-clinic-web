@@ -1,8 +1,7 @@
 import { cn } from "cn";
-import { ArrowLeft, ArrowRight, CalendarPlus } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import { useAppointmentNewSheet } from "#/client/features/appointments/hooks/appointment/use-appointment-new-sheet";
 import { AppConfirmDialog } from "#/client/shared/components/app-confirm-dialog";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	AppSheetContent,
 	AppSheetDescription,
@@ -13,9 +12,8 @@ import {
 } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
-import { AppointmentNewSheetStep1 } from "./appointment-new-sheet-step-1";
-import { AppointmentNewSheetStep2 } from "./appointment-new-sheet-step-2";
-import { AppointmentNewSheetStep3 } from "./appointment-new-sheet-step-3";
+import { AppointmentFormActions } from "./appointment-form-actions";
+import { AppointmentFormBody } from "./appointment-form-body";
 import { AppointmentNewSheetStepsTrack } from "./appointment-new-sheet-steps-track";
 
 export function AppointmentNewSheet() {
@@ -24,17 +22,10 @@ export function AppointmentNewSheet() {
 		isMobile,
 		open,
 		formId,
-		currentStep,
-		isFirstStep,
-		isLastStep,
-		isSubmitting,
 		isDiscardDialogOpen,
 		setIsDiscardDialogOpen,
 		confirmDiscardAndClose,
 		handleSheetOpenChange,
-		handleTryNextStep,
-		goToPrevStep,
-		handleCancelClick,
 		handleConfirmSubmit,
 	} = useAppointmentNewSheet();
 
@@ -61,62 +52,37 @@ export function AppointmentNewSheet() {
 						สร้างนัดหมายใหม่
 					</span>
 				</AppSheetTrigger>
-				<AppSheetContent className="flex h-full flex-col gap-0 p-0">
-					<AppSheetHeader className="px-6 pt-6 pb-4">
-						<AppSheetTitle icon={CalendarPlus}>สร้างนัดหมายใหม่</AppSheetTitle>
-						<AppSheetDescription>
-							เลือกสัตว์เลี้ยง กำหนดบริการ และตรวจสอบช่วงเวลาว่างของสัตวแพทย์แบบเรียลไทม์
-						</AppSheetDescription>
-						<AppointmentNewSheetStepsTrack />
-					</AppSheetHeader>
-
+				<AppSheetContent>
 					<form
 						id={formId}
-						className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 py-4"
 						onSubmit={(event) => {
 							event.preventDefault();
 							event.stopPropagation();
 							handleConfirmSubmit();
 						}}
+						className="contents"
 					>
-						{currentStep === 1 ? <AppointmentNewSheetStep1 /> : null}
-						{currentStep === 2 ? <AppointmentNewSheetStep2 /> : null}
-						{currentStep === 3 ? <AppointmentNewSheetStep3 /> : null}
-					</form>
+						<AppSheetHeader className="hidden md:flex">
+							<div className="flex flex-wrap items-center gap-2">
+								<AppSheetTitle icon={CalendarPlus}>สร้างนัดหมายใหม่</AppSheetTitle>
+							</div>
+							<AppSheetDescription>
+								เลือกสัตว์เลี้ยง กำหนดบริการ และตรวจสอบช่วงเวลาว่างของสัตวแพทย์แบบเรียลไทม์
+							</AppSheetDescription>
+						</AppSheetHeader>
 
-					<AppSheetFooter className="flex-row justify-between px-6 py-4">
-						<Button
-							type="button"
-							variant="ghost"
-							disabled={isSubmitting}
-							onClick={handleCancelClick}
-						>
-							ยกเลิก
-						</Button>
-						{!isFirstStep ? (
-							<Button
-								type="button"
-								variant="ghost"
-								disabled={isSubmitting}
-								className={`${BUTTON_TRANSLUCENT_HOVER} ml-auto`}
-								onClick={() => goToPrevStep()}
-							>
-								<ArrowLeft />
-								<span>ย้อนกลับ</span>
-							</Button>
-						) : null}
-						{isLastStep ? (
-							<Button type="submit" form={formId} disabled={isSubmitting}>
-								<CalendarPlus />
-								<span>{isSubmitting ? "กำลังสร้างนัดหมาย..." : "สร้างนัดหมาย"}</span>
-							</Button>
-						) : (
-							<Button type="button" onClick={handleTryNextStep}>
-								<span>ถัดไป</span>
-								<ArrowRight />
-							</Button>
-						)}
-					</AppSheetFooter>
+						<div className="flex flex-col p-4">
+							<AppointmentNewSheetStepsTrack />
+						</div>
+
+						<div className="flex-1 overflow-y-auto p-6">
+							<AppointmentFormBody />
+						</div>
+
+						<AppSheetFooter>
+							<AppointmentFormActions />
+						</AppSheetFooter>
+					</form>
 				</AppSheetContent>
 			</Sheet>
 

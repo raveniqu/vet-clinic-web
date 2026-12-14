@@ -27,6 +27,10 @@ export function useAppointmentNewSheet() {
 	};
 
 	const handleConfirmSubmit = () => {
+		if (currentStep < 3) {
+			handleTryNextStep();
+			return;
+		}
 		void submitBooking();
 	};
 

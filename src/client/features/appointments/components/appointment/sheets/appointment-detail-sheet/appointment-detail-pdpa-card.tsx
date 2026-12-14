@@ -8,16 +8,27 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
+import {
+	AppCard,
+	AppCardAction,
+	AppCardContent,
+	AppCardHeader,
+	AppCardTitle,
+} from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
-	Card,
-	CardAction,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "#/client/shared/shadcn/components/ui/card";
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemFooter,
+	ItemGroup,
+	ItemHeader,
+	ItemTitle,
+} from "#/client/shared/shadcn/components/ui/item";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
@@ -39,49 +50,49 @@ export function AppointmentDetailPdpaCard() {
 	if (!hasAppointment) return null;
 
 	return (
-		<Card size="sm" className="gap-3 rounded-2xl py-4 shadow-none">
-			<CardHeader className="flex flex-row items-center justify-between gap-2 px-4">
-				<CardTitle className="flex items-center gap-2 text-sm font-semibold">
+		<AppCard>
+			<AppCardHeader>
+				<AppCardTitle>
 					{ownerAppointmentConsent ? (
 						<ShieldCheck className="size-4 text-primary" aria-hidden="true" />
 					) : (
 						<ShieldAlert className="size-4 text-warning" aria-hidden="true" />
 					)}
 					<span>สถานะยืนยันและประวัติการแจ้งเตือน</span>
-				</CardTitle>
+				</AppCardTitle>
 
 				{canSendReminder ? (
-					<CardAction>
+					<AppCardAction>
 						<Button
 							type="button"
-							variant="outline"
+							variant="ghost"
 							size="xs"
 							onClick={handleOpenReminderDialog}
-							className="gap-1"
+							className={BUTTON_TRANSLUCENT_HOVER}
 						>
-							<Send className="size-3" aria-hidden="true" />
+							<Send aria-hidden="true" />
 							<span>ติดต่อ / ส่งแจ้งเตือน</span>
 						</Button>
-					</CardAction>
+					</AppCardAction>
 				) : null}
-			</CardHeader>
+			</AppCardHeader>
 
-			<CardContent className="flex flex-col gap-3 px-4">
+			<AppCardContent>
 				{!ownerAppointmentConsent ? (
 					<AppAlert
 						alertType="warning"
-						title="เจ้าของสัตว์ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ (PDPA)"
-						description="ระบบระงับการส่ง LINE OA, SMS และอีเมลอัตโนมัติ แต่พนักงานยังสามารถโทรติดต่อเพื่อยืนยันนัดหมายและบันทึกผลการติดต่อได้"
+						title="เจ้าของสัตว์ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ"
+						description="ระบบระงับการส่ง LINE OA, SMS และอีเมลอัตโนมัติ โปรดโทรติดต่อเจ้าลองโดยตรงเพื่อยืนยันนัดหมายและบันทึกผลการติดต่อ"
 					/>
 				) : null}
 
-				<div className="flex flex-col gap-2">
+				<div className="flex flex-col gap-4">
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span className="text-xs font-medium text-muted-foreground">
+						<span className="text-sm font-medium text-muted-foreground">
 							สถานะการติดต่อยืนยัน (คลิกเปลี่ยนได้ทันที)
 						</span>
 						{confirmedAtLabel ? (
-							<span className="text-xs text-muted-foreground tabular-nums">
+							<span className="text-sm text-muted-foreground tabular-nums">
 								ยืนยันเมื่อ {confirmedAtLabel}
 							</span>
 						) : null}
@@ -108,72 +119,79 @@ export function AppointmentDetailPdpaCard() {
 
 				<Separator />
 
-				<div className="flex flex-col gap-2">
+				<div className="flex flex-col gap-4">
 					<div className="flex items-center justify-between gap-2">
-						<span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+						<span className="flex items-center gap-1 text-sm font-medium text-muted-foreground">
 							<Bell className="size-3" aria-hidden="true" />
 							<span>ประวัติการติดต่อและแจ้งเตือน ({reminderHistory.length})</span>
 						</span>
 					</div>
 
 					{reminderHistory.length === 0 ? (
-						<p className="text-xs leading-relaxed text-muted-foreground">
+						<p className="text-sm leading-relaxed text-muted-foreground">
 							ยังไม่มีประวัติการติดต่อหรือส่งข้อความแจ้งเตือนสำหรับนัดหมายนี้
 						</p>
 					) : (
-						<div className="flex flex-col gap-2">
+						<ItemGroup>
 							{reminderHistory.map((item) => (
-								<div
+								<Item
+									variant="outline"
 									key={item.reminderId}
-									className="flex flex-col gap-1 rounded-xl bg-muted/40 p-3"
+									className="flex flex-col items-start"
 								>
-									<div className="flex flex-wrap items-center justify-between gap-2">
-										<div className="flex flex-wrap items-center gap-2">
+									<ItemHeader className="flex w-full flex-wrap items-center justify-between">
+										<ItemTitle className="flex flex-wrap items-center gap-2">
 											<Badge variant="outline" className="gap-1">
 												<PhoneCall className="size-3" aria-hidden="true" />
 												<span>{item.channelLabel}</span>
 											</Badge>
-											<span className="text-xs font-medium text-foreground">
+											<span className="text-sm font-medium text-foreground">
 												{item.reminderTypeLabel}
+											</span>
+										</ItemTitle>
+
+										<ItemActions>
+											{item.deliveryMeta.tone === "success" ? (
+												<SuccessBadge>{item.deliveryMeta.label}</SuccessBadge>
+											) : item.deliveryMeta.tone === "info" ? (
+												<InfoBadge>{item.deliveryMeta.label}</InfoBadge>
+											) : item.deliveryMeta.tone === "warning" ? (
+												<WarningBadge>{item.deliveryMeta.label}</WarningBadge>
+											) : item.deliveryMeta.tone === "negative" ? (
+												<NegativeBadge>{item.deliveryMeta.label}</NegativeBadge>
+											) : (
+												<GhostBadge>{item.deliveryMeta.label}</GhostBadge>
+											)}
+										</ItemActions>
+									</ItemHeader>
+
+									<ItemContent>
+										<ItemDescription className="leading-relaxed text-foreground">
+											{item.messageContent}
+										</ItemDescription>
+									</ItemContent>
+
+									<ItemFooter>
+										<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+											<span>ผู้รับ: {item.recipient}</span>
+											<span>
+												{item.timestampLabel}
+												{item.sentByName ? ` · ${item.sentByName}` : ""}
 											</span>
 										</div>
 
-										{item.deliveryMeta.tone === "success" ? (
-											<SuccessBadge>{item.deliveryMeta.label}</SuccessBadge>
-										) : item.deliveryMeta.tone === "info" ? (
-											<InfoBadge>{item.deliveryMeta.label}</InfoBadge>
-										) : item.deliveryMeta.tone === "warning" ? (
-											<WarningBadge>{item.deliveryMeta.label}</WarningBadge>
-										) : item.deliveryMeta.tone === "negative" ? (
-											<NegativeBadge>{item.deliveryMeta.label}</NegativeBadge>
-										) : (
-											<GhostBadge>{item.deliveryMeta.label}</GhostBadge>
-										)}
-									</div>
-
-									<p className="text-sm leading-relaxed text-foreground">
-										{item.messageContent}
-									</p>
-
-									<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
-										<span>ผู้รับ: {item.recipient}</span>
-										<span>
-											{item.timestampLabel}
-											{item.sentByName ? ` · ${item.sentByName}` : ""}
-										</span>
-									</div>
-
-									{item.lastError ? (
-										<span className="text-xs text-warning">
-											{item.lastError}
-										</span>
-									) : null}
-								</div>
+										{item.lastError ? (
+											<span className="text-xs text-warning">
+												{item.lastError}
+											</span>
+										) : null}
+									</ItemFooter>
+								</Item>
 							))}
-						</div>
+						</ItemGroup>
 					)}
 				</div>
-			</CardContent>
-		</Card>
+			</AppCardContent>
+		</AppCard>
 	);
 }

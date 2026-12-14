@@ -36,17 +36,19 @@ export function AppointmentDetailSheetShell() {
 
 					<Separator />
 
-					<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
-						{isEditMode ? (
-							<AppointmentDetailEditForm />
-						) : (
-							<>
-								<AppointmentDetailWorkflowStepper />
-								<AppointmentDetailInfoCard />
-								<AppointmentDetailPdpaCard />
-								<AppointmentDetailAuditCard />
-							</>
-						)}
+					<div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+						<div className="flex flex-col gap-4 p-px">
+							{isEditMode ? (
+								<AppointmentDetailEditForm />
+							) : (
+								<>
+									<AppointmentDetailWorkflowStepper />
+									<AppointmentDetailInfoCard />
+									<AppointmentDetailPdpaCard />
+									<AppointmentDetailAuditCard />
+								</>
+							)}
+						</div>
 					</div>
 
 					<Separator />

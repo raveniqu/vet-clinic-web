@@ -155,7 +155,7 @@ export function useAppointmentDetailFooter() {
 		if (allowedActions.canMarkNoShow) {
 			list.push({
 				kind: "no-show",
-				label: "บันทึกไม่มาตามนัด (No Show)",
+				label: "บันทึกไม่มาตามนัด",
 				destructive: true,
 			});
 		}

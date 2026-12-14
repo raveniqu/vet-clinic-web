@@ -1,6 +1,7 @@
 import { Loader2, Send, Sparkles } from "lucide-react";
 import { useAppointmentDetailReminderDialog } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-reminder-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
+import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -101,8 +102,9 @@ export function AppointmentDetailReminderDialog() {
 											<Button
 												key={preset.key}
 												type="button"
-												variant="outline"
+												variant="ghost"
 												size="xs"
+												className={BUTTON_TRANSLUCENT_IDLE}
 												disabled={isPending}
 												onClick={() => applyPreset(preset)}
 											>

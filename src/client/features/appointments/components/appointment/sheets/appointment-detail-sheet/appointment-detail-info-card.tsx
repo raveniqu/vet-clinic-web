@@ -1,22 +1,24 @@
 import {
 	CalendarClock,
+	ClockArrowRight,
 	FileText,
 	Lock,
 	Pencil,
 	Stethoscope,
 	Tag,
-	UserCog,
+	UsersRoundCollaboration,
 } from "lucide-react";
 import { useAppointmentDetailInfo } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-info";
+import {
+	AppCard,
+	AppCardAction,
+	AppCardContent,
+	AppCardHeader,
+	AppCardTitle,
+} from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "#/client/shared/shadcn/components/ui/card";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
 export function AppointmentDetailInfoCard() {
@@ -34,30 +36,30 @@ export function AppointmentDetailInfoCard() {
 	if (!hasAppointment || !infoView) return null;
 
 	return (
-		<Card size="sm" className="gap-3 rounded-2xl py-4 shadow-none">
-			<CardHeader className="flex flex-row items-center justify-between gap-2 px-4">
-				<CardTitle className="flex items-center gap-2 text-sm font-semibold">
+		<AppCard>
+			<AppCardHeader>
+				<AppCardTitle>
 					<FileText className="size-4 text-primary" aria-hidden="true" />
 					<span>ข้อมูลนัดหมายและรายการบริการ</span>
-				</CardTitle>
+				</AppCardTitle>
 
 				{canEditDetails ? (
-					<CardAction>
+					<AppCardAction>
 						<Button
 							type="button"
 							variant="ghost"
 							size="xs"
 							onClick={handleEnterEdit}
-							className="gap-1"
+							className={BUTTON_TRANSLUCENT_HOVER}
 						>
-							<Pencil className="size-3" aria-hidden="true" />
+							<Pencil aria-hidden="true" />
 							<span>แก้ไขข้อมูล</span>
 						</Button>
-					</CardAction>
+					</AppCardAction>
 				) : null}
-			</CardHeader>
+			</AppCardHeader>
 
-			<CardContent className="flex flex-col gap-3 px-4">
+			<AppCardContent>
 				<div className="flex flex-col gap-2">
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<div className="flex items-center gap-2 text-sm">
@@ -80,10 +82,12 @@ export function AppointmentDetailInfoCard() {
 							<Button
 								type="button"
 								variant="ghost"
-								size="xs"
+								size="sm"
 								onClick={handleOpenReschedule}
+								className={BUTTON_TRANSLUCENT_HOVER}
 							>
-								เลื่อนนัด
+								<ClockArrowRight aria-hidden="true" />
+								<span>เลื่อนนัด</span>
 							</Button>
 						) : null}
 					</div>
@@ -114,11 +118,11 @@ export function AppointmentDetailInfoCard() {
 							<Button
 								type="button"
 								variant="ghost"
-								size="xs"
+								size="sm"
 								onClick={handleOpenReassignVet}
-								className="gap-1"
+								className={BUTTON_TRANSLUCENT_HOVER}
 							>
-								<UserCog className="size-3" aria-hidden="true" />
+								<UsersRoundCollaboration aria-hidden="true" />
 								<span>เปลี่ยนหมอ</span>
 							</Button>
 						) : null}
@@ -186,7 +190,7 @@ export function AppointmentDetailInfoCard() {
 						</div>
 					</>
 				) : null}
-			</CardContent>
-		</Card>
+			</AppCardContent>
+		</AppCard>
 	);
 }

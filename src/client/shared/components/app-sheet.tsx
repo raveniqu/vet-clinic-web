@@ -16,7 +16,7 @@ export function AppSheetContent({
 	return (
 		<SheetContent
 			className={cn(
-				"w-full! bg-secondary sm:max-w-2xl! 2xl:max-w-3xl!",
+				"w-full! bg-secondary sm:max-w-xl! md:max-w-2xl! lg:max-w-3xl! 2xl:max-w-4xl!",
 				className,
 			)}
 			{...props}

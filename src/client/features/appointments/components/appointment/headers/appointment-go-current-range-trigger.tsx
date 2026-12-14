@@ -22,7 +22,7 @@ export function AppointmentGoCurrentRangeTrigger() {
 			className={cn(
 				BUTTON_TRANSLUCENT_IDLE,
 				"min-w-16 text-xs md:min-w-20 md:text-sm",
-				isCurrentToday &&
+				!isCurrentToday &&
 					"bg-primary/10 text-primary shadow-md/20 inset-shadow-sm/10",
 			)}
 			variant="ghost"

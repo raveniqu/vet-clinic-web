@@ -6,14 +6,14 @@ import {
 	Syringe,
 } from "lucide-react";
 import { useAppointmentDetailAudit } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-audit";
+import {
+	AppCard,
+	AppCardContent,
+	AppCardHeader,
+	AppCardTitle,
+} from "#/client/shared/components/app-card";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "#/client/shared/shadcn/components/ui/card";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
 export function AppointmentDetailAuditCard() {
@@ -36,15 +36,15 @@ export function AppointmentDetailAuditCard() {
 	);
 
 	return (
-		<Card size="sm" className="gap-3 rounded-2xl py-4 shadow-none">
-			<CardHeader className="px-4">
-				<CardTitle className="flex items-center gap-2 text-sm font-semibold">
+		<AppCard size="sm">
+			<AppCardHeader>
+				<AppCardTitle>
 					<History className="size-4 text-primary" aria-hidden="true" />
 					<span>ความเชื่อมโยงและประวัติระบบ</span>
-				</CardTitle>
-			</CardHeader>
+				</AppCardTitle>
+			</AppCardHeader>
 
-			<CardContent className="flex flex-col gap-3 px-4">
+			<AppCardContent>
 				{hasAnyLink ? (
 					<>
 						<div className="flex flex-col gap-2">
@@ -170,7 +170,7 @@ export function AppointmentDetailAuditCard() {
 						<span>{auditView.updatedAtLabel}</span>
 					</div>
 				</div>
-			</CardContent>
-		</Card>
+			</AppCardContent>
+		</AppCard>
 	);
 }

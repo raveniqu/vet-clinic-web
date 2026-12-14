@@ -44,7 +44,7 @@ export function AppointmentNewAppointmentService() {
 			</AppFieldLegend>
 
 			{fastPathServices.length > 0 ? (
-				<div className="flex flex-col gap-2">
+				<div className="hidden flex-col gap-2 md:flex">
 					<span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
 						<Sparkles className="size-3 text-primary" aria-hidden="true" />
 						<span>ทางลัดแนะนำสำหรับประเภทนัดนี้</span>
@@ -59,11 +59,11 @@ export function AppointmentNewAppointmentService() {
 								onClick={() =>
 									handleToggleService(option.service.serviceCatalogId)
 								}
-								className={`w-fit ${BUTTON_TRANSLUCENT_IDLE}`}
+								className={`w-fit max-w-full ${BUTTON_TRANSLUCENT_IDLE}`}
 							>
 								<Plus aria-hidden="true" />
-								<span>{option.service.serviceName}</span>
-								<Badge variant="ghost" className="tabular-nums">
+								<span className="truncate">{option.service.serviceName}</span>
+								<Badge variant="ghost" className="shrink-0 tabular-nums">
 									{option.service.defaultDurationMinutes}น.
 								</Badge>
 							</Button>
@@ -72,14 +72,14 @@ export function AppointmentNewAppointmentService() {
 				</div>
 			) : null}
 
-			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+			<div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
 				<AppointmentNewServiceCategoryPicker />
 				<AppointmentNewServiceCatalogPicker />
 			</div>
 
 			{selectedServiceItems.length > 0 ? (
-				<Card size="sm" className="gap-3 rounded-2xl py-4 shadow-none">
-					<CardHeader className="flex flex-row items-center justify-between gap-2 px-4">
+				<Card size="sm" className="min-w-0 gap-3 rounded-2xl py-4 shadow-none">
+					<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 px-4">
 						<CardTitle className="text-sm font-semibold">
 							บริการที่เลือก ({selectedServiceItems.length})
 						</CardTitle>
@@ -105,9 +105,9 @@ export function AppointmentNewAppointmentService() {
 						{selectedServiceItems.map((item) => (
 							<div
 								key={item.service.serviceCatalogId}
-								className="flex items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2"
+								className="flex min-w-0 items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2"
 							>
-								<div className="flex min-w-0 flex-col">
+								<div className="flex min-w-0 flex-1 flex-col">
 									<span className="truncate text-sm font-medium text-foreground">
 										{item.service.serviceName}
 									</span>

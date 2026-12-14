@@ -11,8 +11,10 @@ export function AppointmentContent() {
 	return (
 		<Card
 			className={cn(
-				"flex min-h-0 w-full flex-col p-0 @4xl/appointment:h-full",
-				selectedRange === "month" ? "h-auto" : "h-144 sm:h-160",
+				"flex min-h-0 w-full flex-col p-0",
+				selectedRange === "month"
+					? "h-auto xl:h-full"
+					: "h-144 sm:h-160 @4xl/appointment:h-full",
 			)}
 		>
 			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto p-0">

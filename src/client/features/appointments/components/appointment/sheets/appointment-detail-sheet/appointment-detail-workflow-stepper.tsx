@@ -13,6 +13,7 @@ import {
 import { Fragment } from "react";
 import type { NextActionButtonKind } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-stepper";
 import { useAppointmentDetailStepper } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-stepper";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -109,17 +110,18 @@ export function AppointmentDetailWorkflowStepper() {
 			<Item
 				variant={
 					nextAction.tone === "negative"
-						? "outline"
+						? "default"
 						: nextAction.tone === "neutral"
 							? "muted"
-							: "outline"
+							: "default"
 				}
 				className={cn(
-					"flex-col items-stretch gap-3 p-4 sm:flex-row sm:items-center",
-					nextAction.tone === "warning" && "bg-warning/10",
-					nextAction.tone === "info" && "bg-info/10",
-					nextAction.tone === "success" && "bg-success/10",
-					nextAction.tone === "negative" && "bg-destructive/10",
+					"flex-col items-stretch gap-3 p-4 ring sm:flex-row sm:items-center",
+					nextAction.tone === "warning" && "bg-warning/10 ring-warning/30",
+					nextAction.tone === "info" && "bg-info/10 ring-info/30",
+					nextAction.tone === "success" && "bg-success/10 ring-success/30",
+					nextAction.tone === "negative" &&
+						"bg-destructive/10 ring-destructive/30",
 				)}
 			>
 				<ItemMedia variant="icon">
@@ -141,7 +143,7 @@ export function AppointmentDetailWorkflowStepper() {
 						nextAction.secondaryActionLabel ? (
 							<Button
 								type="button"
-								variant="outline"
+								variant="ghost"
 								size="sm"
 								disabled={isActionPending}
 								onClick={() => {
@@ -149,7 +151,7 @@ export function AppointmentDetailWorkflowStepper() {
 										triggerAction(nextAction.secondaryActionKind);
 									}
 								}}
-								className="gap-2"
+								className={BUTTON_TRANSLUCENT_HOVER}
 							>
 								{renderActionIcon(nextAction.secondaryActionKind)}
 								<span>{nextAction.secondaryActionLabel}</span>
@@ -166,7 +168,6 @@ export function AppointmentDetailWorkflowStepper() {
 									triggerAction(nextAction.primaryActionKind);
 								}
 							}}
-							className="gap-2"
 						>
 							{renderActionIcon(nextAction.primaryActionKind)}
 							<span>{nextAction.primaryActionLabel}</span>
