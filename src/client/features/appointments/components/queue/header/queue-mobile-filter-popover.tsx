@@ -36,7 +36,7 @@ export function QueueMobileFilterPopover() {
 			>
 				<SlidersHorizontal aria-hidden="true" />
 				{hasActiveFilters ? (
-					<Badge variant="default" className="tabular-nums">
+					<Badge variant="default" className="hidden! tabular-nums lg:block">
 						{activeFilterCount}
 					</Badge>
 				) : null}
