@@ -64,7 +64,7 @@ export function AppointmentRangeSelector() {
 								variant="ghost"
 							>
 								<Check className="size-4" />
-								<span>แสดงนัดที่ถูกปฏิเสธ</span>
+								<span>แสดงเวร / บล็อกเวลาหมอ</span>
 							</Button>
 						</ItemContent>
 					</Item>
@@ -76,7 +76,7 @@ export function AppointmentRangeSelector() {
 								variant="ghost"
 							>
 								<Check className="size-4" />
-								<span>แสดงนัดที่สำเร็จแล้ว</span>
+								<span>แสดงรายการยกเลิก / เลื่อน</span>
 							</Button>
 						</ItemContent>
 					</Item>
