@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { standardServiceCategoryCodeSchema } from "#/shared/schemas/core/core-enums.schema";
+import { petVaccinePlanStatusSchema } from "#/shared/schemas/pets/pet-enums.schema";
 
 export const APPOINTMENT_NUMBER_MAX_LENGTH = 30;
 export const APPOINTMENT_NUMBER_PATTERN = /^APT-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
@@ -100,20 +101,9 @@ export type AppointmentFollowUpStatusDto = z.infer<
 	typeof appointmentFollowUpStatusSchema
 >;
 
-export const vaccinePlanCategorySchema = z.enum([
-	"VACCINE",
-	"DEWORMING",
-	"PARASITE_CONTROL",
-]);
-export type VaccinePlanCategoryDto = z.infer<typeof vaccinePlanCategorySchema>;
-
 export const vaccinePlanStatusSchema = z.enum([
-	"PLANNED",
-	"DUE",
-	"OVERDUE",
+	...petVaccinePlanStatusSchema.options,
 	"COMPLETED",
-	"SKIPPED",
-	"CANCELLED",
 ]);
 export type VaccinePlanStatusDto = z.infer<typeof vaccinePlanStatusSchema>;
 

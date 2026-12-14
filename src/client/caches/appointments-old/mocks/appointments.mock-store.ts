@@ -1397,7 +1397,7 @@ export async function rescheduleAppointmentInStore(
 			sentAt: blockedByPdpa ? null : nowIso,
 			deliveryStatus: blockedByPdpa ? "BLOCKED_NO_CONSENT" : "SENT",
 			sentByName: blockedByPdpa ? null : MOCK_STAFF_ACTOR_NAME,
-			lastError: blockedByPdpa ? "เจ้าของสัตว์ไม่ยินยอมรับข้อความดิจิทัลตาม PDPA" : null,
+			lastError: blockedByPdpa ? "เจ้าของสัตว์ไม่รับข้อความดิจิทัล" : null,
 			createdAt: nowIso,
 		});
 		nextReminderId += 1;
@@ -1509,7 +1509,7 @@ export async function reassignAppointmentVetInStore(
 			deliveryStatus: blockedByPdpa ? "BLOCKED_NO_CONSENT" : "SENT",
 			sentByName: blockedByPdpa ? null : MOCK_STAFF_ACTOR_NAME,
 			lastError: blockedByPdpa
-				? "เจ้าของสัตว์ไม่ยินยอมรับข้อความดิจิทัลตาม PDPA — กรุณาโทรแจ้งด้วยตนเอง"
+				? "เจ้าของสัตว์ไม่รับข้อความดิจิทัล — กรุณาโทรแจ้งด้วยตนเอง"
 				: null,
 			createdAt: nowIso,
 		});
@@ -1584,7 +1584,7 @@ export async function cancelAppointmentInStore(
 			sentAt: blockedByPdpa ? null : nowIso,
 			deliveryStatus: blockedByPdpa ? "BLOCKED_NO_CONSENT" : "SENT",
 			sentByName: blockedByPdpa ? null : MOCK_STAFF_ACTOR_NAME,
-			lastError: blockedByPdpa ? "เจ้าของสัตว์ไม่ยินยอมรับข้อความดิจิทัลตาม PDPA" : null,
+			lastError: blockedByPdpa ? "เจ้าของสัตว์ไม่รับข้อความดิจิทัล" : null,
 			createdAt: nowIso,
 		});
 		nextReminderId += 1;
@@ -1771,9 +1771,7 @@ export async function sendAppointmentReminderInStore(
 				? "DELIVERED"
 				: "SENT",
 		sentByName: blockedByPdpa ? null : MOCK_STAFF_ACTOR_NAME,
-		lastError: blockedByPdpa
-			? "ระงับการส่งอัตโนมัติ: เจ้าของสัตว์ไม่ยินยอมรับแจ้งเตือนตาม PDPA"
-			: null,
+		lastError: blockedByPdpa ? "ระงับการส่งอัตโนมัติ: เจ้าของสัตว์ไม่รับแจ้งเตือน" : null,
 		createdAt: nowIso,
 	};
 

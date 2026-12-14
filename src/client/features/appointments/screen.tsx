@@ -3,6 +3,7 @@ import { AppointmentDragGhost } from "./components/appointment/content/appointme
 import { AppointmentRescheduleConfirmDialog } from "./components/appointment/dialogs/appointment-reschedule-confirm-dialog";
 import { AppointmentDetailSheet } from "./components/appointment/sheets/appointment-detail-sheet";
 import { AppointmentImpactedSheet } from "./components/appointment/sheets/appointment-impacted-sheet";
+import { AppointmentRecallSheet } from "./components/appointment/sheets/appointment-recall-sheet";
 import { AppointmentScheduleExceptionSheet } from "./components/appointment/sheets/appointment-schedule-exception-sheet";
 import { DashboardFooter } from "./components/dashboard/dashboard-footer";
 import { DashboardHeader } from "./components/dashboard/dashboard-header";
@@ -39,6 +40,7 @@ export function AppointmentsScreen() {
 												<AppointmentRescheduleConfirmDialog />
 												<AppointmentDetailSheet />
 												<AppointmentImpactedSheet />
+												<AppointmentRecallSheet />
 												<AppointmentScheduleExceptionSheet />
 												<DashboardSearchDialog />
 											</div>

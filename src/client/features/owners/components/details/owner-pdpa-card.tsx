@@ -26,7 +26,7 @@ export function OwnerPdpaCard() {
 			<AppCardHeader>
 				<AppCardTitle>
 					<ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-					<span>สถานะความยินยอม PDPA</span>
+					<span>สถานะความยินยอม</span>
 				</AppCardTitle>
 				<AppCardAction>
 					{pdpaSummary.isFullConsent ? (

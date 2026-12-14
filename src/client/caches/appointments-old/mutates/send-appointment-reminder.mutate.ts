@@ -14,7 +14,7 @@ export function useSendAppointmentReminderMutation() {
 					ReturnType<typeof sendAppointmentReminderInStore>
 				>;
 				return result.reminder.deliveryStatus === "BLOCKED_NO_CONSENT"
-					? "ระงับการส่งข้อความอัตโนมัติตาม PDPA (บันทึกประวัติแล้ว)"
+					? "ระงับการส่งข้อความอัตโนมัติเนื่องจากลูกค้าไม่รับข้อความ (บันทึกประวัติแล้ว)"
 					: "บันทึกและส่งข้อความแจ้งเตือนนัดหมายแล้ว";
 			},
 		},

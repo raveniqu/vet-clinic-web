@@ -28,7 +28,7 @@ export function OwnersPdpaPopover() {
 						variant="ghost"
 						size="sm"
 						className="h-auto gap-2 rounded-full p-0 hover:bg-transparent aria-expanded:bg-transparent"
-						aria-label={`ตรวจสอบรายละเอียดความยินยอม PDPA ของ ${displayName}`}
+						aria-label={`ตรวจสอบรายละเอียดความยินยอมของ ${displayName}`}
 					/>
 				}
 			>
@@ -46,7 +46,7 @@ export function OwnersPdpaPopover() {
 			</PopoverTrigger>
 			<AppPopoverContent align="start" className="w-76 gap-4">
 				<PopoverHeader className="gap-2">
-					<PopoverTitle className="text-sm">สถานะความยินยอม PDPA</PopoverTitle>
+					<PopoverTitle className="text-sm">สถานะความยินยอม</PopoverTitle>
 					<PopoverDescription className="text-sm leading-relaxed">
 						ยินยอมแล้ว {pdpa.grantedCount} จาก {pdpa.totalCount} รายการ
 					</PopoverDescription>

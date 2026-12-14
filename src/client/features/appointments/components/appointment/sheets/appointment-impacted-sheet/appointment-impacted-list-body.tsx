@@ -151,7 +151,7 @@ export function AppointmentImpactedListBody() {
 								size="sm"
 								pressed={pdpaPhoneOnly}
 								onPressedChange={handlePdpaToggleChange}
-								aria-label="เฉพาะเคสต้องโทรแจ้งเอง (PDPA)"
+								aria-label="เฉพาะเคสต้องโทรแจ้งเอง (ไม่รับข้อความอัตโนมัติ)"
 								className="w-full justify-center gap-2 rounded-xl text-xs aria-pressed:bg-warning/15 aria-pressed:text-foreground sm:w-auto"
 							>
 								<PhoneCall className="size-3" aria-hidden="true" />

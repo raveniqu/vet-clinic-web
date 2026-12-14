@@ -83,7 +83,7 @@ export function AppointmentsWorkspace() {
 							<AppDashboardDescription className="line-clamp-none sm:line-clamp-1">
 								{activeTab === "today"
 									? "รับลูกค้ามาโดยไม่นัด เช็คอินผู้มาตามนัด จัดลำดับคิวตรวจ และส่งต่อเข้าห้องตรวจ OPD"
-									: "จัดการนัดหมายล่วงหน้า ตรวจสอบตารางเวรและบล็อกเวลาสัตวแพทย์ ติดตามยืนยันนัด PDPA และเช็คอินเข้าคิว"}
+									: "จัดการนัดหมายล่วงหน้า ตรวจสอบตารางเวรและบล็อกเวลาสัตวแพทย์ ติดตามยืนยันนัด และเช็คอินเข้าคิว"}
 							</AppDashboardDescription>
 							<AppDashboardActions className="col-span-full col-start-1 row-start-3 mt-2 flex-wrap justify-start sm:col-auto sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-end">
 								<AppointmentsHeaderActions />

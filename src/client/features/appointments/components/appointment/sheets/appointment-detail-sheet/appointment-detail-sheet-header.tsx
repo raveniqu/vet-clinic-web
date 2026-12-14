@@ -142,7 +142,7 @@ export function AppointmentDetailSheetHeader() {
 					{viewModel.ownerAppointmentConsent ? (
 						<SuccessBadge>
 							<ShieldCheck className="size-3" aria-hidden="true" />
-							<span>ยินยอมแจ้งเตือน PDPA</span>
+							<span>รับแจ้งเตือนอัตโนมัติ</span>
 						</SuccessBadge>
 					) : (
 						<WarningBadge>

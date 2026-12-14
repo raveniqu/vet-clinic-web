@@ -114,7 +114,7 @@ function validateEmergencyCoreFields(
 	if (!values.verbalPrivacyAccepted) {
 		ctx.addIssue({
 			code: "custom",
-			message: "กรุณายืนยันการรับทราบสิทธิ์ PDPA ทางวาจาสำหรับกรณีฉุกเฉิน",
+			message: "กรุณายืนยันการรับทราบการบันทึกข้อมูลทางวาจาสำหรับกรณีฉุกเฉิน",
 			path: ["verbalPrivacyAccepted"],
 		});
 	}

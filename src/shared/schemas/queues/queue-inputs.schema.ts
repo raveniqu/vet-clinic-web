@@ -96,7 +96,7 @@ export const createEmergencyWalkInInputSchema = z.object({
 	speciesName: z.string().trim().min(1).max(100).optional(),
 	speciesGroup: coreSpeciesGroupSchema,
 	verbalPrivacyAccepted: z.literal(true, {
-		error: "กรุณายืนยันการรับทราบสิทธิ์ PDPA ทางวาจาสำหรับกรณีฉุกเฉิน",
+		error: "กรุณายืนยันการรับทราบการบันทึกข้อมูลทางวาจาสำหรับกรณีฉุกเฉิน",
 	}),
 	visitReason: queueVisitReasonSchema,
 	veterinarianId: z.int().positive().nullable().default(null),

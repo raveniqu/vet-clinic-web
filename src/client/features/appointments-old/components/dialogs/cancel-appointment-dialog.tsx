@@ -81,7 +81,7 @@ export function CancelAppointmentDialog() {
 							<Alert className="gap-2 has-[>svg]:gap-x-4">
 								<ShieldAlert className="size-4" aria-hidden="true" />
 								<AlertTitle className="text-sm font-semibold">
-									จำกัดช่องทางแจ้งเตือนตาม PDPA
+									ลูกค้าไม่รับข้อความอัตโนมัติ
 								</AlertTitle>
 								<AlertDescription className="text-sm leading-relaxed">
 									เจ้าของสัตว์ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ (LINE / SMS / อีเมล)

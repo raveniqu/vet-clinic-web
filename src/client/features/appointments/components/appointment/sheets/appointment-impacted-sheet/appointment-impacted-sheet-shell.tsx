@@ -24,7 +24,7 @@ export function AppointmentImpactedSheetShell() {
 						</AppSheetTitle>
 						<AppSheetDescription>
 							โอนเคสให้สัตวแพทย์ที่ว่าง เลื่อนนัด หรือยกเลิกนัดที่ชนวันลา บล็อกเวลา และวันหยุดคลินิก
-							พร้อมตรวจสิทธิ์แจ้งเตือน PDPA อัตโนมัติ
+							พร้อมตรวจสิทธิ์แจ้งเตือนอัตโนมัติ
 						</AppSheetDescription>
 					</div>
 				</AppSheetHeader>

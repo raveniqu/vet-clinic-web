@@ -14,6 +14,7 @@ import type {
 	AppointmentDetailOpenOptions,
 	AppointmentNewSheetPrefill,
 } from "#/client/features/appointments/models/appointment/appointment.model";
+import type { AppointmentRecallTab } from "#/client/features/appointments/models/appointment/appointment-recall.model";
 import type {
 	AppointmentScheduleExceptionFormValues,
 	ScheduleExceptionSheetOpenOptions,
@@ -35,8 +36,10 @@ interface AppointmentOverlayContextValue {
 		appointmentId: number,
 		options?: AppointmentDetailOpenOptions,
 	) => void;
+	openAppointmentDetailFromRecall: (appointmentId: number) => void;
 	closeAppointmentDetail: () => void;
 	openCreateBooking: (prefill?: AppointmentNewSheetPrefill) => void;
+	openCreateBookingFromRecall: (prefill: AppointmentNewSheetPrefill) => void;
 	scheduleExceptionOpen: boolean;
 	scheduleExceptionOpenOptions: ScheduleExceptionSheetOpenOptions | null;
 	scheduleExceptionDraft: AppointmentScheduleExceptionFormValues | null;
@@ -48,6 +51,11 @@ interface AppointmentOverlayContextValue {
 	impactedSheetOpen: boolean;
 	openImpactedSheet: () => void;
 	closeImpactedSheet: () => void;
+	recallSheetOpen: boolean;
+	recallActiveTab: AppointmentRecallTab;
+	setRecallActiveTab: (tab: AppointmentRecallTab) => void;
+	openRecallSheet: (initialTab?: AppointmentRecallTab) => void;
+	closeRecallSheet: () => void;
 }
 
 const AppointmentOverlayContext =
@@ -59,7 +67,8 @@ export function AppointmentOverlayProvider({
 	children: ReactNode;
 }) {
 	const { selectedMode } = useAppointmentsHeaderContext();
-	const { openWithPrefill } = useAppointmentNewSheetContext();
+	const { open: newSheetOpen, openWithPrefill } =
+		useAppointmentNewSheetContext();
 
 	const [slotActionPopover, setSlotActionPopover] =
 		useState<SlotActionPopoverTarget | null>(null);
@@ -74,7 +83,14 @@ export function AppointmentOverlayProvider({
 	const [scheduleExceptionDraft, setScheduleExceptionDraft] =
 		useState<AppointmentScheduleExceptionFormValues | null>(null);
 	const [impactedSheetOpen, setImpactedSheetOpen] = useState(false);
+	const [recallSheetOpen, setRecallSheetOpen] = useState(false);
+	const [recallActiveTab, setRecallActiveTab] =
+		useState<AppointmentRecallTab>("FOLLOW_UPS");
+
 	const previousModeRef = useRef(selectedMode);
+	const previousNewSheetOpenRef = useRef(newSheetOpen);
+	const returnToRecallAfterBookingRef = useRef(false);
+	const returnToRecallAfterDetailRef = useRef(false);
 
 	useEffect(() => {
 		const previousMode = previousModeRef.current;
@@ -87,8 +103,26 @@ export function AppointmentOverlayProvider({
 			setScheduleExceptionOpenOptions(null);
 			setScheduleExceptionDraft(null);
 			setImpactedSheetOpen(false);
+			setRecallSheetOpen(false);
+			returnToRecallAfterBookingRef.current = false;
+			returnToRecallAfterDetailRef.current = false;
 		}
 	}, [selectedMode]);
+
+	useEffect(() => {
+		const previousNewSheetOpen = previousNewSheetOpenRef.current;
+		previousNewSheetOpenRef.current = newSheetOpen;
+		if (
+			previousNewSheetOpen &&
+			!newSheetOpen &&
+			returnToRecallAfterBookingRef.current
+		) {
+			returnToRecallAfterBookingRef.current = false;
+			if (selectedMode === "appointment") {
+				setRecallSheetOpen(true);
+			}
+		}
+	}, [newSheetOpen, selectedMode]);
 
 	const openSlotActionPopover = useCallback(
 		(target: SlotActionPopoverTarget) => {
@@ -104,7 +138,20 @@ export function AppointmentOverlayProvider({
 	const openAppointmentDetail = useCallback(
 		(appointmentId: number, options?: AppointmentDetailOpenOptions) => {
 			setSlotActionPopover(null);
+			setRecallSheetOpen(false);
+			returnToRecallAfterDetailRef.current = false;
 			setAppointmentDetailOpenOptions(options ?? null);
+			setSelectedAppointmentId(appointmentId);
+		},
+		[],
+	);
+
+	const openAppointmentDetailFromRecall = useCallback(
+		(appointmentId: number) => {
+			setSlotActionPopover(null);
+			setRecallSheetOpen(false);
+			returnToRecallAfterDetailRef.current = true;
+			setAppointmentDetailOpenOptions(null);
 			setSelectedAppointmentId(appointmentId);
 		},
 		[],
@@ -113,11 +160,27 @@ export function AppointmentOverlayProvider({
 	const closeAppointmentDetail = useCallback(() => {
 		setSelectedAppointmentId(null);
 		setAppointmentDetailOpenOptions(null);
+		if (returnToRecallAfterDetailRef.current) {
+			returnToRecallAfterDetailRef.current = false;
+			setRecallSheetOpen(true);
+		}
 	}, []);
 
 	const openCreateBooking = useCallback(
 		(prefill?: AppointmentNewSheetPrefill) => {
 			setSlotActionPopover(null);
+			setRecallSheetOpen(false);
+			returnToRecallAfterBookingRef.current = false;
+			openWithPrefill(prefill);
+		},
+		[openWithPrefill],
+	);
+
+	const openCreateBookingFromRecall = useCallback(
+		(prefill: AppointmentNewSheetPrefill) => {
+			setSlotActionPopover(null);
+			setRecallSheetOpen(false);
+			returnToRecallAfterBookingRef.current = true;
 			openWithPrefill(prefill);
 		},
 		[openWithPrefill],
@@ -126,6 +189,9 @@ export function AppointmentOverlayProvider({
 	const openScheduleExceptions = useCallback(
 		(options?: ScheduleExceptionSheetOpenOptions) => {
 			setSlotActionPopover(null);
+			setRecallSheetOpen(false);
+			returnToRecallAfterBookingRef.current = false;
+			returnToRecallAfterDetailRef.current = false;
 			setScheduleExceptionOpenOptions(options ?? null);
 			setScheduleExceptionOpen(true);
 		},
@@ -147,11 +213,30 @@ export function AppointmentOverlayProvider({
 	const openImpactedSheet = useCallback(() => {
 		setSlotActionPopover(null);
 		setScheduleExceptionOpen(false);
+		setRecallSheetOpen(false);
+		returnToRecallAfterBookingRef.current = false;
+		returnToRecallAfterDetailRef.current = false;
 		setImpactedSheetOpen(true);
 	}, []);
 
 	const closeImpactedSheet = useCallback(() => {
 		setImpactedSheetOpen(false);
+	}, []);
+
+	const openRecallSheet = useCallback((initialTab?: AppointmentRecallTab) => {
+		setSlotActionPopover(null);
+		setScheduleExceptionOpen(false);
+		setImpactedSheetOpen(false);
+		returnToRecallAfterBookingRef.current = false;
+		returnToRecallAfterDetailRef.current = false;
+		if (initialTab) {
+			setRecallActiveTab(initialTab);
+		}
+		setRecallSheetOpen(true);
+	}, []);
+
+	const closeRecallSheet = useCallback(() => {
+		setRecallSheetOpen(false);
 	}, []);
 
 	const value = useMemo<AppointmentOverlayContextValue>(
@@ -162,8 +247,10 @@ export function AppointmentOverlayProvider({
 			selectedAppointmentId,
 			appointmentDetailOpenOptions,
 			openAppointmentDetail,
+			openAppointmentDetailFromRecall,
 			closeAppointmentDetail,
 			openCreateBooking,
+			openCreateBookingFromRecall,
 			scheduleExceptionOpen,
 			scheduleExceptionOpenOptions,
 			scheduleExceptionDraft,
@@ -173,19 +260,30 @@ export function AppointmentOverlayProvider({
 			impactedSheetOpen,
 			openImpactedSheet,
 			closeImpactedSheet,
+			recallSheetOpen,
+			recallActiveTab,
+			setRecallActiveTab,
+			openRecallSheet,
+			closeRecallSheet,
 		}),
 		[
 			appointmentDetailOpenOptions,
 			closeAppointmentDetail,
 			closeImpactedSheet,
+			closeRecallSheet,
 			closeScheduleExceptions,
 			closeSlotActionPopover,
 			impactedSheetOpen,
 			openAppointmentDetail,
+			openAppointmentDetailFromRecall,
 			openCreateBooking,
+			openCreateBookingFromRecall,
 			openImpactedSheet,
+			openRecallSheet,
 			openScheduleExceptions,
 			openSlotActionPopover,
+			recallActiveTab,
+			recallSheetOpen,
 			saveScheduleExceptionDraft,
 			scheduleExceptionDraft,
 			scheduleExceptionOpen,

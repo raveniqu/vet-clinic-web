@@ -80,7 +80,7 @@ export function useRescheduleConfirmDialog() {
 		value: ch,
 		label:
 			!hasPdpaConsent && isDigitalReminderChannel(ch)
-				? `${getReminderChannelLabel(ch)} (งดตาม PDPA)`
+				? `${getReminderChannelLabel(ch)} (ไม่รับแจ้งเตือนอัตโนมัติ)`
 				: getReminderChannelLabel(ch),
 		disabled: !hasPdpaConsent && isDigitalReminderChannel(ch),
 	}));

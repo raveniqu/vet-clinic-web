@@ -223,9 +223,18 @@ export type SkipVaccinePlanInput = z.infer<typeof skipVaccinePlanInputSchema>;
 export const recordFollowUpContactInputSchema = z.object({
 	followUpId: z.int().positive(),
 	note: z.string().trim().min(1, "กรุณาระบุบันทึกผลการติดต่อ").max(500),
+	markAsCompleted: z.boolean().default(false),
 });
 export type RecordFollowUpContactInput = z.infer<
 	typeof recordFollowUpContactInputSchema
+>;
+
+export const recordVaccinePlanContactInputSchema = z.object({
+	vaccinationPlanId: z.int().positive(),
+	note: z.string().trim().min(1, "กรุณาระบุบันทึกผลการติดต่อ").max(500),
+});
+export type RecordVaccinePlanContactInput = z.infer<
+	typeof recordVaccinePlanContactInputSchema
 >;
 
 export const cancelFollowUpInputSchema = z.object({

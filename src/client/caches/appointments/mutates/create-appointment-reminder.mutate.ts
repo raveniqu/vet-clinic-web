@@ -20,7 +20,7 @@ export function useCreateAppointmentReminderMutation() {
 					board: AppointmentBoardResponse;
 				};
 				if (result.reminder.deliveryStatus === "BLOCKED_NO_CONSENT") {
-					return "ระบบบันทึกคำขอแต่ระงับการส่งอัตโนมัติตามสิทธิ์ PDPA แล้ว";
+					return "ระบบบันทึกคำขอแล้ว แต่ระงับการส่งอัตโนมัติเนื่องจากลูกค้าไม่รับข้อความ";
 				}
 				return result.reminder.channel === "PHONE"
 					? "บันทึกผลการโทรติดต่อนัดหมายแล้ว"

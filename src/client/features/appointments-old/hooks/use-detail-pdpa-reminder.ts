@@ -101,7 +101,7 @@ export function useDetailPdpaReminder() {
 			value: ch,
 			label:
 				isDigitalReminderChannel(ch) && !pdpaAllowed
-					? `${getReminderChannelLabel(ch)} (งดตาม PDPA)`
+					? `${getReminderChannelLabel(ch)} (ไม่รับแจ้งเตือนอัตโนมัติ)`
 					: getReminderChannelLabel(ch),
 			disabled: isDigitalReminderChannel(ch) && !pdpaAllowed,
 		}));

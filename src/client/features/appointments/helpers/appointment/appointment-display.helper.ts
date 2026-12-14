@@ -314,7 +314,7 @@ export const REMINDER_DELIVERY_META_MAP: Record<
 	DELIVERED: { label: "ส่งถึงผู้รับแล้ว", tone: "success" },
 	FAILED: { label: "ส่งไม่สำเร็จ", tone: "negative" },
 	CANCELLED: { label: "ยกเลิกการส่ง", tone: "ghost" },
-	BLOCKED_NO_CONSENT: { label: "ระงับอัตโนมัติ (ไม่ยินยอม PDPA)", tone: "warning" },
+	BLOCKED_NO_CONSENT: { label: "ระงับอัตโนมัติ (ลูกค้าไม่รับข้อความ)", tone: "warning" },
 };
 
 export interface PetTemperamentBadgeMeta {
@@ -357,7 +357,7 @@ export function buildReminderChannelOptions(ownerAppointmentConsent: boolean): {
 		const baseLabel = REMINDER_CHANNEL_LABEL_MAP[channel];
 		return {
 			value: channel,
-			label: isDigitalBlocked ? `${baseLabel} (ไม่ยินยอม PDPA)` : baseLabel,
+			label: isDigitalBlocked ? `${baseLabel} (ไม่รับแจ้งเตือนอัตโนมัติ)` : baseLabel,
 			disabled: isDigitalBlocked,
 		};
 	});

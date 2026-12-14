@@ -46,7 +46,7 @@ export function QueueDetailCompleteProfile() {
 				<AppCardDescription className="text-sm leading-relaxed">
 					{isOwnerCompleted
 						? `บันทึกข้อมูลเจ้าของ ${ownerName} (${ownerPhoneLabel}) ครบแล้ว — เหลืออัปเดตข้อมูล ${petName} (สายพันธุ์ เพศ วันเกิด ลักษณะ) ให้ครบถ้วน`
-						: `ผู้ติดต่อ ${ownerName} (${ownerPhoneLabel}) ของ ${petName} — อัปเดตข้อมูลเจ้าของ (เลขประจำตัว 13 หลัก ที่อยู่ PDPA) และข้อมูลสัตว์เลี้ยงให้ครบหลังพ้นภาวะวิกฤต`}
+						: `ผู้ติดต่อ ${ownerName} (${ownerPhoneLabel}) ของ ${petName} — อัปเดตข้อมูลเจ้าของ (เลขประจำตัว 13 หลัก ที่อยู่ ความยินยอม) และข้อมูลสัตว์เลี้ยงให้ครบหลังพ้นภาวะวิกฤต`}
 				</AppCardDescription>
 				<AppCardAction>
 					<Button

@@ -73,7 +73,7 @@ export function WalkInClientModal() {
 									ทางลัดฉุกเฉินวิกฤต (กรอกเฉพาะ 4 ช่องสำคัญ)
 								</AlertTitle>
 								<AlertDescription className="text-sm leading-relaxed">
-									ข้ามที่อยู่และ PDPA ชั่วคราว เพื่อนำส่งตรวจก่อน ระบบจะตั้งความเร่งด่วนเป็น
+									ข้ามที่อยู่และความยินยอมชั่วคราว เพื่อนำส่งตรวจก่อน ระบบจะตั้งความเร่งด่วนเป็น
 									&ldquo;ฉุกเฉิน&rdquo; และติดแท็กเตือนเก็บประวัติย้อนหลัง
 								</AlertDescription>
 								<AlertAction>

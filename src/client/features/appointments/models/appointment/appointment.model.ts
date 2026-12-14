@@ -40,10 +40,14 @@ export interface AppointmentNewSheetPrefill {
 	durationMinutes?: number;
 	veterinarianId?: number | null;
 	appointmentType?: AppointmentTypeDto;
+	bookingChannel?: AppointmentBookingChannelDto;
 	ownerId?: number;
 	petId?: number;
+	fallbackPatient?: AppointmentSelectedPatientState;
 	selectedServiceIds?: number[];
 	appointmentReason?: string;
+	linkedFollowUpId?: number | null;
+	linkedVaccinePlanId?: number | null;
 }
 
 export type AppointmentDetailDialogKind =

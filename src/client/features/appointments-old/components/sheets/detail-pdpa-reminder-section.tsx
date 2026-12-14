@@ -68,13 +68,13 @@ export function DetailPdpaReminderSection() {
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<AppFieldLegend className="flex items-center gap-2">
 					<Bell className="size-4 text-primary" aria-hidden="true" />
-					<span>การยืนยันนัด สิทธิ์ PDPA และประวัติแจ้งเตือน</span>
+					<span>การยืนยันนัด สิทธิ์แจ้งเตือน และประวัติการติดต่อ</span>
 				</AppFieldLegend>
 
 				{appointment.ownerAppointmentConsent ? (
 					<SuccessBadge>
 						<ShieldCheck aria-hidden="true" />
-						<span>ยินยอมแจ้งเตือน PDPA</span>
+						<span>รับแจ้งเตือนอัตโนมัติ</span>
 					</SuccessBadge>
 				) : (
 					<GhostBadge>
@@ -88,7 +88,7 @@ export function DetailPdpaReminderSection() {
 				<Alert className="gap-2 has-[>svg]:gap-x-4">
 					<ShieldAlert className="size-4" aria-hidden="true" />
 					<AlertTitle className="text-sm font-semibold">
-						PDPA Appointment Consent = ปฏิเสธ
+						ไม่รับแจ้งเตือนอัตโนมัติ
 					</AlertTitle>
 					<AlertDescription className="text-sm leading-relaxed">
 						ระบบบล็อกการส่งแจ้งเตือนอัตโนมัติผ่าน LINE OA, SMS และอีเมล

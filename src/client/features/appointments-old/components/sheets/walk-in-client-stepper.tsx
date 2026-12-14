@@ -18,7 +18,7 @@ const WALK_IN_CLIENT_MODAL_STEPS = [
 	{
 		step: 1,
 		label: "ข้อมูลเจ้าของและติดต่อ",
-		description: "ชื่อ-สกุล เบอร์โทร ที่อยู่ และ PDPA",
+		description: "ชื่อ-สกุล เบอร์โทร ที่อยู่ และความยินยอม",
 		icon: UserRoundIcon,
 	},
 	{

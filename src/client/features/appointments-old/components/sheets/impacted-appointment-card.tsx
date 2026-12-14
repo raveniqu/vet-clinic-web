@@ -191,7 +191,7 @@ export function ImpactedAppointmentCard() {
 					<Alert variant="default" className="gap-2 has-[>svg]:gap-x-4">
 						<ShieldAlert className="stroke-warning" aria-hidden="true" />
 						<AlertTitle className="text-sm font-semibold text-foreground">
-							ต้องโทรแจ้งลูกค้าโดยตรง (PDPA ไม่อนุญาตข้อความอัตโนมัติ)
+							ต้องโทรแจ้งลูกค้าโดยตรง (ไม่รับข้อความอัตโนมัติ)
 						</AlertTitle>
 						<AlertDescription className="text-sm leading-relaxed text-muted-foreground">
 							เจ้าของไม่ยินยอมรับแจ้งเตือนดิจิทัลผ่าน LINE OA / SMS / Email

@@ -98,7 +98,7 @@ export function AppointmentRescheduleConfirmDialog() {
 							{!hasPdpaConsent ? (
 								<AppAlert
 									alertType="warning"
-									title="ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ (PDPA)"
+									title="ไม่รับแจ้งเตือนอัตโนมัติ"
 									description="ระบบจำกัดเฉพาะการบันทึกเตือนให้โทรแจ้งลูกค้าด้วยตนเองเท่านั้น"
 								/>
 							) : null}

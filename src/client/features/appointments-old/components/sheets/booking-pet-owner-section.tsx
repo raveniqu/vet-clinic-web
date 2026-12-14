@@ -79,7 +79,7 @@ export function BookingPetOwnerSection() {
 								{!selectedPetOption.appointmentConsent ? (
 									<GhostBadge>
 										<ShieldAlert aria-hidden="true" />
-										<span>งดแจ้งเตือน PDPA</span>
+										<span>ไม่รับแจ้งเตือนอัตโนมัติ</span>
 									</GhostBadge>
 								) : null}
 							</ItemTitle>

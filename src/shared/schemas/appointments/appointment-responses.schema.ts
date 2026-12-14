@@ -7,6 +7,7 @@ import {
 } from "#/shared/schemas/employees/employee-enums.schema";
 import { veterinarianScheduleExceptionSchema } from "#/shared/schemas/employees/employee-responses.schema";
 import {
+	petPreventiveCategorySchema,
 	petStatusSchema,
 	petTemperamentSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
@@ -23,7 +24,6 @@ import {
 	appointmentReminderDeliveryStatusSchema,
 	appointmentReminderTypeSchema,
 	appointmentTypeSchema,
-	vaccinePlanCategorySchema,
 	vaccinePlanStatusSchema,
 } from "./appointment-enums.schema";
 import { appointmentServiceInputSchema } from "./appointment-inputs.schema";
@@ -120,10 +120,7 @@ export type AppointmentReminderItemDto = z.infer<
 	typeof appointmentReminderItemSchema
 >;
 
-export const recallFollowUpItemSchema = z.object({
-	followUpId: z.int().positive(),
-	encounterId: z.int().positive(),
-	encounterNumber: z.string().trim().min(1).max(30),
+const recallTargetPartyFieldsSchema = z.object({
 	petId: z.int().positive(),
 	petCode: z.string().trim().min(1).max(30),
 	petName: z.string().trim().min(1).max(150),
@@ -135,46 +132,40 @@ export const recallFollowUpItemSchema = z.object({
 	ownerName: z.string().trim().min(1).max(255),
 	ownerPhone: z.string().trim().min(1).max(30),
 	ownerAppointmentConsent: z.boolean(),
+	linkedAppointmentId: z.int().positive().nullable(),
+	linkedAppointmentNumber: appointmentNumberSchema.nullable(),
+	contactLogNotes: z.string().nullable(),
+});
+
+export const recallFollowUpItemSchema = recallTargetPartyFieldsSchema.extend({
+	followUpId: z.int().positive(),
+	encounterId: z.int().positive(),
+	encounterNumber: z.string().trim().min(1).max(30),
 	veterinarianId: z.int().positive().nullable(),
 	followUpType: appointmentFollowUpTypeSchema,
 	recommendedDate: z.iso.date(),
 	reason: z.string().trim().min(1),
-	linkedAppointmentId: z.int().positive().nullable(),
-	linkedAppointmentNumber: appointmentNumberSchema.nullable(),
 	status: appointmentFollowUpStatusSchema,
-	contactLogNotes: z.string().nullable(),
 	createdByName: z.string().trim().min(1),
 	createdAt: z.iso.datetime({ offset: true }),
 });
 export type RecallFollowUpItemDto = z.infer<typeof recallFollowUpItemSchema>;
 
-export const recallVaccinePlanItemSchema = z.object({
-	vaccinationPlanId: z.int().positive(),
-	petId: z.int().positive(),
-	petCode: z.string().trim().min(1).max(30),
-	petName: z.string().trim().min(1).max(150),
-	speciesName: z.string().trim().min(1).max(100),
-	speciesGroup: coreSpeciesGroupSchema,
-	breedName: z.string().trim().min(1).max(150),
-	petStatus: petStatusSchema,
-	ownerId: z.int().positive(),
-	ownerName: z.string().trim().min(1).max(255),
-	ownerPhone: z.string().trim().min(1).max(30),
-	ownerAppointmentConsent: z.boolean(),
-	category: vaccinePlanCategorySchema,
-	itemName: z.string().trim().min(1).max(200),
-	doseSequence: z.string().nullable(),
-	targetDiseases: z.string().trim().min(1).max(255),
-	plannedDueDate: z.iso.date(),
-	earliestValidDate: z.iso.date().nullable(),
-	latestValidDate: z.iso.date().nullable(),
-	planStatus: vaccinePlanStatusSchema,
-	linkedAppointmentId: z.int().positive().nullable(),
-	linkedAppointmentNumber: appointmentNumberSchema.nullable(),
-	skipOrCancelReason: z.string().nullable(),
-	contactLogNotes: z.string().nullable(),
-	plannedByName: z.string().trim().min(1),
-});
+export const recallVaccinePlanItemSchema = recallTargetPartyFieldsSchema.extend(
+	{
+		vaccinationPlanId: z.int().positive(),
+		category: petPreventiveCategorySchema,
+		itemName: z.string().trim().min(1).max(200),
+		doseSequence: z.string().nullable(),
+		targetDiseases: z.string().trim().min(1).max(255),
+		plannedDueDate: z.iso.date(),
+		earliestValidDate: z.iso.date().nullable(),
+		latestValidDate: z.iso.date().nullable(),
+		planStatus: vaccinePlanStatusSchema,
+		skipOrCancelReason: z.string().nullable(),
+		plannedByName: z.string().trim().min(1),
+	},
+);
 export type RecallVaccinePlanItemDto = z.infer<
 	typeof recallVaccinePlanItemSchema
 >;
@@ -205,4 +196,20 @@ export const scheduleExceptionMutationResponseSchema = z.object({
 });
 export type ScheduleExceptionMutationResponse = z.infer<
 	typeof scheduleExceptionMutationResponseSchema
+>;
+
+export const followUpMutationResponseSchema = z.object({
+	followUp: recallFollowUpItemSchema,
+	board: appointmentBoardResponseSchema,
+});
+export type FollowUpMutationResponse = z.infer<
+	typeof followUpMutationResponseSchema
+>;
+
+export const vaccinePlanMutationResponseSchema = z.object({
+	vaccinePlan: recallVaccinePlanItemSchema,
+	board: appointmentBoardResponseSchema,
+});
+export type VaccinePlanMutationResponse = z.infer<
+	typeof vaccinePlanMutationResponseSchema
 >;

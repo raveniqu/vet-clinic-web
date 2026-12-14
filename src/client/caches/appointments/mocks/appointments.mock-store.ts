@@ -16,6 +16,7 @@ import type {
 	MarkNoShowInput,
 	ReassignAppointmentVetInput,
 	RecordFollowUpContactInput,
+	RecordVaccinePlanContactInput,
 	RescheduleAppointmentInput,
 	SkipVaccinePlanInput,
 	UpdateAppointmentConfirmationInput,
@@ -31,6 +32,7 @@ import {
 	markNoShowInputSchema,
 	reassignAppointmentVetInputSchema,
 	recordFollowUpContactInputSchema,
+	recordVaccinePlanContactInputSchema,
 	rescheduleAppointmentInputSchema,
 	skipVaccinePlanInputSchema,
 	updateAppointmentConfirmationInputSchema,
@@ -41,7 +43,11 @@ import type {
 	AppointmentItemDto,
 	AppointmentMutationResponse,
 	AppointmentReminderItemDto,
+	FollowUpMutationResponse,
+	RecallFollowUpItemDto,
+	RecallVaccinePlanItemDto,
 	ScheduleExceptionMutationResponse,
+	VaccinePlanMutationResponse,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { VeterinarianScheduleExceptionDto } from "#/shared/schemas/employees/employee-responses.schema";
 import {
@@ -254,6 +260,31 @@ export async function createAppointmentInStore(
 	mockState.board = {
 		...mockState.board,
 		appointments: [...mockState.board.appointments, created],
+		followUps:
+			parsed.linkedFollowUpId === null
+				? mockState.board.followUps
+				: mockState.board.followUps.map((item) =>
+						item.followUpId === parsed.linkedFollowUpId
+							? {
+									...item,
+									status: "SCHEDULED",
+									linkedAppointmentId: created.appointmentId,
+									linkedAppointmentNumber: created.appointmentNumber,
+								}
+							: item,
+					),
+		vaccinePlans:
+			parsed.linkedVaccinePlanId === null
+				? mockState.board.vaccinePlans
+				: mockState.board.vaccinePlans.map((item) =>
+						item.vaccinationPlanId === parsed.linkedVaccinePlanId
+							? {
+									...item,
+									linkedAppointmentId: created.appointmentId,
+									linkedAppointmentNumber: created.appointmentNumber,
+								}
+							: item,
+					),
 	};
 
 	return {
@@ -301,6 +332,33 @@ export async function updateAppointmentInStore(
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
+		followUps:
+			existing.linkedFollowUpId === null
+				? mockState.board.followUps
+				: mockState.board.followUps.map((item) =>
+						item.followUpId === existing.linkedFollowUpId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
+		vaccinePlans:
+			existing.linkedVaccinePlanId === null
+				? mockState.board.vaccinePlans
+				: mockState.board.vaccinePlans.map((item) =>
+						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
 	};
 
 	return {
@@ -390,6 +448,30 @@ export async function rescheduleAppointmentInStore(
 			),
 			newAppointment,
 		],
+		followUps:
+			existing.linkedFollowUpId === null
+				? mockState.board.followUps
+				: mockState.board.followUps.map((item) =>
+						item.followUpId === existing.linkedFollowUpId
+							? {
+									...item,
+									linkedAppointmentId: newAppointment.appointmentId,
+									linkedAppointmentNumber: newAppointment.appointmentNumber,
+								}
+							: item,
+					),
+		vaccinePlans:
+			existing.linkedVaccinePlanId === null
+				? mockState.board.vaccinePlans
+				: mockState.board.vaccinePlans.map((item) =>
+						item.vaccinationPlanId === existing.linkedVaccinePlanId
+							? {
+									...item,
+									linkedAppointmentId: newAppointment.appointmentId,
+									linkedAppointmentNumber: newAppointment.appointmentNumber,
+								}
+							: item,
+					),
 	};
 
 	return {
@@ -432,6 +514,33 @@ export async function reassignAppointmentVetInStore(
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
+		followUps:
+			existing.linkedFollowUpId === null
+				? mockState.board.followUps
+				: mockState.board.followUps.map((item) =>
+						item.followUpId === existing.linkedFollowUpId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
+		vaccinePlans:
+			existing.linkedVaccinePlanId === null
+				? mockState.board.vaccinePlans
+				: mockState.board.vaccinePlans.map((item) =>
+						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
 	};
 
 	return {
@@ -468,6 +577,33 @@ export async function cancelAppointmentInStore(
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
+		followUps:
+			existing.linkedFollowUpId === null
+				? mockState.board.followUps
+				: mockState.board.followUps.map((item) =>
+						item.followUpId === existing.linkedFollowUpId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
+		vaccinePlans:
+			existing.linkedVaccinePlanId === null
+				? mockState.board.vaccinePlans
+				: mockState.board.vaccinePlans.map((item) =>
+						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
 	};
 
 	return {
@@ -502,6 +638,33 @@ export async function markNoShowInStore(
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
+		followUps:
+			existing.linkedFollowUpId === null
+				? mockState.board.followUps
+				: mockState.board.followUps.map((item) =>
+						item.followUpId === existing.linkedFollowUpId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
+		vaccinePlans:
+			existing.linkedVaccinePlanId === null
+				? mockState.board.vaccinePlans
+				: mockState.board.vaccinePlans.map((item) =>
+						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
 	};
 
 	return {
@@ -543,6 +706,33 @@ export async function updateAppointmentConfirmationInStore(
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
+		followUps:
+			existing.linkedFollowUpId === null
+				? mockState.board.followUps
+				: mockState.board.followUps.map((item) =>
+						item.followUpId === existing.linkedFollowUpId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
+		vaccinePlans:
+			existing.linkedVaccinePlanId === null
+				? mockState.board.vaccinePlans
+				: mockState.board.vaccinePlans.map((item) =>
+						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
 	};
 
 	return {
@@ -692,58 +882,139 @@ export async function cancelScheduleExceptionInStore(
 
 export async function skipVaccinePlanInStore(
 	rawInput: SkipVaccinePlanInput,
-): Promise<AppointmentBoardResponse> {
+): Promise<VaccinePlanMutationResponse> {
 	const parsed = skipVaccinePlanInputSchema.parse(rawInput);
+	const existing = mockState.board.vaccinePlans.find(
+		(item) => item.vaccinationPlanId === parsed.vaccinationPlanId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบแผนวัคซีนหรือป้องกันปรสิตที่ต้องการข้ามรอบ");
+	}
+	if (
+		existing.planStatus === "COMPLETED" ||
+		existing.planStatus === "SKIPPED" ||
+		existing.planStatus === "CANCELLED"
+	) {
+		throw new Error("แผนวัคซีนรายการนี้ถูกปิดหรือข้ามรอบไปแล้ว");
+	}
+
+	const updated: RecallVaccinePlanItemDto = {
+		...existing,
+		planStatus: "SKIPPED",
+		skipOrCancelReason: parsed.reason,
+	};
+
 	mockState.board = {
 		...mockState.board,
 		vaccinePlans: mockState.board.vaccinePlans.map((item) =>
-			item.vaccinationPlanId === parsed.vaccinationPlanId
-				? {
-						...item,
-						planStatus: "SKIPPED",
-						skipOrCancelReason: parsed.reason,
-					}
-				: item,
+			item.vaccinationPlanId === parsed.vaccinationPlanId ? updated : item,
 		),
 	};
-	return cloneBoard();
+
+	return {
+		vaccinePlan: structuredClone(updated),
+		board: cloneBoard(),
+	};
+}
+
+export async function recordVaccinePlanContactInStore(
+	rawInput: RecordVaccinePlanContactInput,
+): Promise<VaccinePlanMutationResponse> {
+	const parsed = recordVaccinePlanContactInputSchema.parse(rawInput);
+	const existing = mockState.board.vaccinePlans.find(
+		(item) => item.vaccinationPlanId === parsed.vaccinationPlanId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบแผนวัคซีนหรือป้องกันปรสิตที่ต้องการบันทึกการติดต่อ");
+	}
+
+	const updated: RecallVaccinePlanItemDto = {
+		...existing,
+		contactLogNotes: parsed.note,
+	};
+
+	mockState.board = {
+		...mockState.board,
+		vaccinePlans: mockState.board.vaccinePlans.map((item) =>
+			item.vaccinationPlanId === parsed.vaccinationPlanId ? updated : item,
+		),
+	};
+
+	return {
+		vaccinePlan: structuredClone(updated),
+		board: cloneBoard(),
+	};
 }
 
 export async function recordFollowUpContactInStore(
 	rawInput: RecordFollowUpContactInput,
-): Promise<AppointmentBoardResponse> {
+): Promise<FollowUpMutationResponse> {
 	const parsed = recordFollowUpContactInputSchema.parse(rawInput);
+	const existing = mockState.board.followUps.find(
+		(item) => item.followUpId === parsed.followUpId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการติดตามอาการที่ต้องการบันทึกผลการติดต่อ");
+	}
+	if (existing.status === "CANCELLED") {
+		throw new Error("ไม่สามารถบันทึกการติดต่อในรายการที่ยกเลิกแล้ว");
+	}
+
+	const nextStatus =
+		parsed.markAsCompleted && existing.status === "PENDING"
+			? "COMPLETED"
+			: existing.status;
+
+	const updated: RecallFollowUpItemDto = {
+		...existing,
+		status: nextStatus,
+		contactLogNotes: parsed.note,
+	};
+
 	mockState.board = {
 		...mockState.board,
 		followUps: mockState.board.followUps.map((item) =>
-			item.followUpId === parsed.followUpId
-				? {
-						...item,
-						contactLogNotes: parsed.note,
-					}
-				: item,
+			item.followUpId === parsed.followUpId ? updated : item,
 		),
 	};
-	return cloneBoard();
+
+	return {
+		followUp: structuredClone(updated),
+		board: cloneBoard(),
+	};
 }
 
 export async function cancelFollowUpInStore(
 	rawInput: CancelFollowUpInput,
-): Promise<AppointmentBoardResponse> {
+): Promise<FollowUpMutationResponse> {
 	const parsed = cancelFollowUpInputSchema.parse(rawInput);
+	const existing = mockState.board.followUps.find(
+		(item) => item.followUpId === parsed.followUpId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการติดตามอาการที่ต้องการปิดรายการ");
+	}
+	if (existing.status === "COMPLETED" || existing.status === "CANCELLED") {
+		throw new Error("รายการติดตามอาการนี้ถูกปิดไปแล้ว");
+	}
+
+	const updated: RecallFollowUpItemDto = {
+		...existing,
+		status: "CANCELLED",
+		contactLogNotes: parsed.reason,
+	};
+
 	mockState.board = {
 		...mockState.board,
 		followUps: mockState.board.followUps.map((item) =>
-			item.followUpId === parsed.followUpId
-				? {
-						...item,
-						status: "CANCELLED",
-						contactLogNotes: parsed.reason,
-					}
-				: item,
+			item.followUpId === parsed.followUpId ? updated : item,
 		),
 	};
-	return cloneBoard();
+
+	return {
+		followUp: structuredClone(updated),
+		board: cloneBoard(),
+	};
 }
 
 export function getAppointmentByIdFromStore(

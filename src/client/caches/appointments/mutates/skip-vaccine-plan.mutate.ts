@@ -1,0 +1,22 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { SkipVaccinePlanInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
+import type { VaccinePlanMutationResponse } from "#/shared/schemas/appointments/appointment-responses.schema";
+import { skipVaccinePlanInStore } from "../mocks/appointments.mock-store";
+import { applyAppointmentBoardSnapshot } from "./sync-appointment-board-cache";
+
+export function useSkipVaccinePlanMutation() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (input: SkipVaccinePlanInput) => skipVaccinePlanInStore(input),
+		meta: {
+			successToast: (data) => {
+				const result = data as VaccinePlanMutationResponse;
+				return `ข้ามรอบแผน ${result.vaccinePlan.itemName} สำหรับ ${result.vaccinePlan.petName} แล้ว`;
+			},
+		},
+		onSuccess: async (result) => {
+			await applyAppointmentBoardSnapshot(queryClient, result.board);
+		},
+	});
+}

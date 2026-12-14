@@ -2576,7 +2576,7 @@ export function buildSeedReminders(
 			scheduledAt: buildBangkokIso(addDaysIso(todayIso, -1), 10 * 60),
 			sentAt: buildBangkokIso(addDaysIso(todayIso, -1), 10 * 60 + 2),
 			deliveryStatus: "DELIVERED",
-			sentByName: "ระบบแจ้งเตือนอัตโนมัติ (PDPA Verified)",
+			sentByName: "ระบบแจ้งเตือนอัตโนมัติ",
 			lastError: null,
 			createdAt: buildBangkokIso(addDaysIso(todayIso, -1), 10 * 60),
 		},
@@ -2592,8 +2592,7 @@ export function buildSeedReminders(
 			sentAt: null,
 			deliveryStatus: "BLOCKED_NO_CONSENT",
 			sentByName: null,
-			lastError:
-				"เจ้าของสัตว์ไม่ได้ให้ความยินยอมรับแจ้งเตือนนัดหมายตาม PDPA — กรุณาโทรติดต่อด้วยตนเอง",
+			lastError: "เจ้าของสัตว์ไม่รับแจ้งเตือนนัดหมายอัตโนมัติ — กรุณาโทรติดต่อด้วยตนเอง",
 			createdAt: buildBangkokIso(addDaysIso(todayIso, -1), 11 * 60),
 		},
 		{

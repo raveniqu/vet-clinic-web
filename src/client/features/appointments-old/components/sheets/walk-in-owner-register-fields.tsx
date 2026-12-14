@@ -511,7 +511,7 @@ export function WalkInOwnerRegisterFields() {
 					<AppFieldSet>
 						<AppFieldLegend>
 							<ShieldCheck aria-hidden="true" />
-							<span>ช่องทางรู้จักคลินิกและความยินยอม PDPA</span>
+							<span>ช่องทางรู้จักคลินิกและความยินยอม</span>
 						</AppFieldLegend>
 
 						<Field className="gap-2">

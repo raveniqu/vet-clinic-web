@@ -106,7 +106,7 @@ export function AppointmentDetailReassignVetDialog() {
 								{!hasPdpaConsent ? (
 									<AppAlert
 										alertType="warning"
-										title="เจ้าของสัตว์ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ (PDPA)"
+										title="เจ้าของสัตว์ไม่รับแจ้งเตือนอัตโนมัติ"
 										description="ระบบระงับการส่งข้อความแจ้งเปลี่ยนหมออัตโนมัติ หากจำเป็นกรุณาโทรแจ้งลูกค้าด้วยตนเอง"
 									/>
 								) : (

@@ -102,7 +102,7 @@ export function QueueDetailCompleteProfileForm() {
 				</CardTitle>
 				<CardDescription className="text-sm leading-relaxed">
 					ผู้ติดต่อ {ownerName} ({ownerPhoneLabel}) ของ {petName} — อัปเดตเลขประจำตัว
-					13 หลัก ที่อยู่ปัจจุบัน และความยินยอม PDPA หลังพ้นภาวะวิกฤต
+					13 หลัก ที่อยู่ปัจจุบัน และความยินยอมหลังพ้นภาวะวิกฤต
 				</CardDescription>
 				<CardAction>
 					<Button
@@ -310,7 +310,7 @@ export function QueueDetailCompleteProfileForm() {
 							<AppFieldSet className="gap-4">
 								<AppFieldLegend className="text-sm font-semibold">
 									<ShieldCheck aria-hidden="true" />
-									<span>ความยินยอม PDPA</span>
+									<span>ความยินยอม</span>
 								</AppFieldLegend>
 								<Field orientation="horizontal" className="items-start gap-2">
 									<Checkbox
@@ -331,7 +331,7 @@ export function QueueDetailCompleteProfileForm() {
 											</AppFieldTitle>
 											<AppFieldDescription className="text-xs leading-relaxed">
 												ช่วยให้คลินิกส่งข้อความแจ้งเตือนผ่าน LINE OA / SMS / Email
-												ได้ตามข้อกำหนด PDPA
+												ได้ตามสิทธิ์ที่ลูกค้ายินยอม
 											</AppFieldDescription>
 										</FieldContent>
 									</AppFieldLabel>

@@ -113,7 +113,7 @@ export function RescheduleConfirmDialog() {
 							<Alert className="gap-2 has-[>svg]:gap-x-4">
 								<ShieldAlert className="size-4" aria-hidden="true" />
 								<AlertTitle className="text-sm font-semibold">
-									ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ (PDPA)
+									ไม่รับแจ้งเตือนอัตโนมัติ
 								</AlertTitle>
 								<AlertDescription className="text-sm leading-relaxed">
 									ระบบจำกัดเฉพาะการบันทึกเตือนให้โทรแจ้งลูกค้าด้วยตนเองเท่านั้น

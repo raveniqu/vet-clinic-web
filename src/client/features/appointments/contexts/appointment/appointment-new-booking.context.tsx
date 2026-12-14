@@ -242,11 +242,15 @@ export function AppointmentNewBookingProvider({
 		serviceCatalogs,
 	};
 	const rebookedPetHydratedRef = useRef<number | null>(null);
+	const linkedFollowUpIdRef = useRef<number | null>(null);
+	const linkedVaccinePlanIdRef = useRef<number | null>(null);
 
 	// Initialize form state whenever sheet opens/closes
 	useEffect(() => {
 		if (!open) {
 			rebookedPetHydratedRef.current = null;
+			linkedFollowUpIdRef.current = null;
+			linkedVaccinePlanIdRef.current = null;
 			form.reset(INITIAL_APPOINTMENT_NEW_FORM_VALUES, {
 				keepDefaultValues: true,
 			});
@@ -259,6 +263,8 @@ export function AppointmentNewBookingProvider({
 		}
 
 		rebookedPetHydratedRef.current = null;
+		linkedFollowUpIdRef.current = prefill?.linkedFollowUpId ?? null;
+		linkedVaccinePlanIdRef.current = prefill?.linkedVaccinePlanId ?? null;
 		const defaults = openDefaultsRef.current;
 		const targetDate = prefill?.appointmentDate ?? defaults.selectedDateParam;
 		const targetVetId =
@@ -306,16 +312,16 @@ export function AppointmentNewBookingProvider({
 		}
 
 		const initialValues: AppointmentNewFormValues = {
-			ownerId: prefill?.ownerId ?? null,
-			petId: prefill?.petId ?? null,
-			selectedPatient: null,
+			ownerId: prefill?.ownerId ?? prefill?.fallbackPatient?.ownerId ?? null,
+			petId: prefill?.petId ?? prefill?.fallbackPatient?.petId ?? null,
+			selectedPatient: prefill?.fallbackPatient ?? null,
 			appointmentType: targetType,
 			appointmentDate: targetDate,
 			startMinuteOfDay: String(initialStartMinute),
 			durationMinutes: String(targetDuration),
 			veterinarianId: formatVeterinarianFieldValue(targetVetId),
 			appointmentReason: prefill?.appointmentReason ?? "",
-			bookingChannel: "COUNTER",
+			bookingChannel: prefill?.bookingChannel ?? "COUNTER",
 			internalNotes: "",
 			selectedServiceIds: prefillServiceIds,
 			confirmImmediately: false,
@@ -696,8 +702,8 @@ export function AppointmentNewBookingProvider({
 			internalNotes: values.internalNotes.trim() || null,
 			services: mappedServices,
 			confirmImmediately: values.confirmImmediately,
-			linkedFollowUpId: null,
-			linkedVaccinePlanId: null,
+			linkedFollowUpId: linkedFollowUpIdRef.current,
+			linkedVaccinePlanId: linkedVaccinePlanIdRef.current,
 		});
 
 		if (response) {

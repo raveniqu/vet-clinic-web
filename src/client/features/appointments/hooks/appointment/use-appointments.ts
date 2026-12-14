@@ -1,14 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useCancelAppointmentMutation } from "#/client/caches/appointments/mutates/cancel-appointment.mutate";
+import { useCancelFollowUpMutation } from "#/client/caches/appointments/mutates/cancel-follow-up.mutate";
 import { useCancelScheduleExceptionMutation } from "#/client/caches/appointments/mutates/cancel-schedule-exception.mutate";
 import { useCreateAppointmentMutation } from "#/client/caches/appointments/mutates/create-appointment.mutate";
 import { useCreateAppointmentReminderMutation } from "#/client/caches/appointments/mutates/create-appointment-reminder.mutate";
 import { useCreateScheduleExceptionMutation } from "#/client/caches/appointments/mutates/create-schedule-exception.mutate";
 import { useMarkNoShowMutation } from "#/client/caches/appointments/mutates/mark-no-show.mutate";
 import { useReassignAppointmentVetMutation } from "#/client/caches/appointments/mutates/reassign-appointment-vet.mutate";
+import { useRecordFollowUpContactMutation } from "#/client/caches/appointments/mutates/record-follow-up-contact.mutate";
+import { useRecordVaccinePlanContactMutation } from "#/client/caches/appointments/mutates/record-vaccine-plan-contact.mutate";
 import { useRescheduleAppointmentMutation } from "#/client/caches/appointments/mutates/reschedule-appointment.mutate";
 import { useResetAppointmentsMockMutation } from "#/client/caches/appointments/mutates/reset-appointments-mock.mutate";
+import { useSkipVaccinePlanMutation } from "#/client/caches/appointments/mutates/skip-vaccine-plan.mutate";
 import { useUpdateAppointmentMutation } from "#/client/caches/appointments/mutates/update-appointment.mutate";
 import { useUpdateConfirmationMutation } from "#/client/caches/appointments/mutates/update-confirmation.mutate";
 import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
@@ -97,6 +101,11 @@ export function useAppointmentActions() {
 	const checkInAppointmentMutation = useCheckInAppointmentMutation();
 	const createScheduleExceptionMutation = useCreateScheduleExceptionMutation();
 	const cancelScheduleExceptionMutation = useCancelScheduleExceptionMutation();
+	const recordFollowUpContactMutation = useRecordFollowUpContactMutation();
+	const cancelFollowUpMutation = useCancelFollowUpMutation();
+	const recordVaccinePlanContactMutation =
+		useRecordVaccinePlanContactMutation();
+	const skipVaccinePlanMutation = useSkipVaccinePlanMutation();
 	const resetAppointmentsMockMutation = useResetAppointmentsMockMutation();
 
 	return {
@@ -122,6 +131,14 @@ export function useAppointmentActions() {
 		isCreatingScheduleException: createScheduleExceptionMutation.isPending,
 		cancelScheduleException: cancelScheduleExceptionMutation.mutateAsync,
 		isCancellingScheduleException: cancelScheduleExceptionMutation.isPending,
+		recordFollowUpContact: recordFollowUpContactMutation.mutateAsync,
+		isRecordingFollowUpContact: recordFollowUpContactMutation.isPending,
+		cancelFollowUp: cancelFollowUpMutation.mutateAsync,
+		isCancellingFollowUp: cancelFollowUpMutation.isPending,
+		recordVaccinePlanContact: recordVaccinePlanContactMutation.mutateAsync,
+		isRecordingVaccinePlanContact: recordVaccinePlanContactMutation.isPending,
+		skipVaccinePlan: skipVaccinePlanMutation.mutateAsync,
+		isSkippingVaccinePlan: skipVaccinePlanMutation.isPending,
 		resetAppointmentsMock: resetAppointmentsMockMutation.mutateAsync,
 		isResettingMock: resetAppointmentsMockMutation.isPending,
 	};

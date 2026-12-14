@@ -2,7 +2,7 @@ import type { FormValidateFn } from "@tanstack/react-form";
 import { useSelector } from "@tanstack/react-form";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAppointmentDndContext } from "#/client/features/appointments/contexts/appointment/appointment-dnd.context";
-import { REMINDER_CHANNEL_LABEL_MAP } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
+import { buildReminderChannelOptions } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import {
 	useAppointmentActions,
 	useAppointmentsBoardData,
@@ -20,7 +20,6 @@ import {
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { createStepFormSubmitValidator } from "#/client/shared/hooks/use-multi-step-form";
-import { appointmentReminderChannelSchema } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 export const APPOINTMENT_RESCHEDULE_FORM_ID = "appointment-reschedule-form";
 
@@ -87,19 +86,7 @@ export function useAppointmentRescheduleDialog() {
 	);
 
 	const channelOptions = useMemo(
-		() =>
-			appointmentReminderChannelSchema.options.map((channel) => {
-				const requiresConsent = channel !== "PHONE";
-				const blocked =
-					requiresConsent && !(pendingReschedule?.hasConsent ?? true);
-				return {
-					value: channel,
-					label: blocked
-						? `${REMINDER_CHANNEL_LABEL_MAP[channel]} (ไม่ยินยอม PDPA)`
-						: REMINDER_CHANNEL_LABEL_MAP[channel],
-					disabled: blocked,
-				};
-			}),
+		() => buildReminderChannelOptions(pendingReschedule?.hasConsent ?? true),
 		[pendingReschedule?.hasConsent],
 	);
 

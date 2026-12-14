@@ -754,7 +754,7 @@ export const inlineNewOwnerInputSchema = z.object({
 	hasResidentialAddress: z.boolean().default(true),
 	hasBillingAddress: z.boolean().default(false),
 	privacyPolicyConsent: z.literal(true, {
-		error: "ต้องยืนยันการรับทราบนโยบายความเป็นส่วนตัว (PDPA) ก่อนลงทะเบียน",
+		error: "ต้องยืนยันการรับทราบนโยบายความเป็นส่วนตัวก่อนลงทะเบียน",
 	}),
 	appointmentConsent: z.boolean().default(true),
 });
@@ -834,7 +834,7 @@ export const createEmergencyQuickIntakeInputSchema = z.object({
 	speciesGroup: coreSpeciesGroupSchema,
 	visitReason: z.string().trim().min(1, "กรุณาระบุอาการฉุกเฉินเบื้องต้น").max(1000),
 	verbalPrivacyAccepted: z.literal(true, {
-		error: "กรุณายืนยันการรับทราบสิทธิ์ PDPA ทางวาจาสำหรับกรณีฉุกเฉิน",
+		error: "กรุณายืนยันการรับทราบการบันทึกข้อมูลทางวาจาสำหรับกรณีฉุกเฉิน",
 	}),
 	veterinarianId: z.int().positive().nullable().default(null),
 	notes: z.string().trim().max(500).nullable().default(null),

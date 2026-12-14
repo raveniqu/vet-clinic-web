@@ -84,7 +84,7 @@ export function QueueDetailSafetyAlert() {
 				{isPendingProfileCompletion ? (
 					<p className="mb-0!">
 						เคสนี้เปิดคิวผ่านทางลัดฉุกเฉินวิกฤต กรุณาอัปเดตเลขประจำตัว 13 หลัก ที่อยู่
-						และความยินยอม PDPA ของเจ้าของเพิ่มเติมหลังพ้นภาวะวิกฤต
+						และความยินยอมของเจ้าของเพิ่มเติมหลังพ้นภาวะวิกฤต
 					</p>
 				) : null}
 			</AlertDescription>

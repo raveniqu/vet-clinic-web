@@ -61,7 +61,7 @@ export function AppointmentDetailReminderDialog() {
 							{!hasPdpaConsent ? (
 								<AppAlert
 									alertType="warning"
-									title="ไม่ยินยอมรับข้อความอัตโนมัติ (PDPA)"
+									title="ลูกค้าไม่รับข้อความอัตโนมัติ"
 									description="ระบบอนุญาตเฉพาะช่องทาง โทรศัพท์แจ้ง (PHONE) เพื่อบันทึกผลการโทรติดต่อกับเจ้าของสัตว์เลี้ยงโดยตรง"
 								/>
 							) : null}

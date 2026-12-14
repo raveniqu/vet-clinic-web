@@ -249,7 +249,7 @@ export function AppointmentDetailRescheduleDialog() {
 								{!hasPdpaConsent ? (
 									<AppAlert
 										alertType="warning"
-										title="เจ้าของสัตว์ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ (PDPA)"
+										title="เจ้าของสัตว์ไม่รับแจ้งเตือนอัตโนมัติ"
 										description="ระบบระงับการส่ง LINE OA / SMS / อีเมลอัตโนมัติ กรุณาโทรแจ้งการเลื่อนนัดกับลูกค้าโดยตรง"
 									/>
 								) : (
