@@ -61,6 +61,12 @@ export interface ColumnOverlayZone {
 	exceptionId?: number;
 }
 
+export interface MonthCalendarCell {
+	isoDate: string;
+	dayOfMonth: number;
+	isCurrentMonth: boolean;
+}
+
 export function getCalendarHourMarks(): readonly number[] {
 	const hours: number[] = [];
 	for (let hour = CALENDAR_START_HOUR; hour <= CALENDAR_END_HOUR; hour++) {
@@ -87,6 +93,27 @@ export function buildWeekDates(anchorIsoDate: string): readonly string[] {
 	return Array.from({ length: 7 }, (_, idx) =>
 		addDaysToIsoDate(sundayIso, idx),
 	);
+}
+
+export function buildMonthGridCells(
+	anchorIsoDate: string,
+): readonly MonthCalendarCell[] {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(anchorIsoDate.trim());
+	const year = match ? Number(match[1]) : 2026;
+	const month = match ? Number(match[2]) : 12;
+	const monthPrefix = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}`;
+	const firstOfMonth = `${monthPrefix}-01`;
+	const firstDow = getIsoDayOfWeek(firstOfMonth);
+	const gridStartIso = addDaysToIsoDate(firstOfMonth, -(firstDow % 7));
+
+	return Array.from({ length: 42 }, (_, idx) => {
+		const isoDate = addDaysToIsoDate(gridStartIso, idx);
+		return {
+			isoDate,
+			dayOfMonth: Number(isoDate.slice(8, 10)),
+			isCurrentMonth: isoDate.startsWith(monthPrefix),
+		};
+	});
 }
 
 export function formatThaiWeekdayShort(isoDate: string): string {

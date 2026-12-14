@@ -20,31 +20,39 @@ export function useAppointmentFilterByVets() {
 
 	const totalSources = vets.length + 1;
 
-	const activeDateSet = useMemo(() => {
-		if (selectedRange !== "week") {
-			return new Set([selectedDateParam]);
-		}
-		const weekDates = buildWeekDates(selectedDateParam);
-		const filtered = showWeeklyHolidays
-			? weekDates
-			: weekDates.filter(
-					(isoDate) =>
-						getClinicBusinessIntervalsForDate(isoDate, businessHours).length >
-						0,
-				);
-		return new Set(filtered);
-	}, [businessHours, selectedDateParam, selectedRange, showWeeklyHolidays]);
+	const rangeAppointments = useMemo(() => {
+		const isInRange = (appointmentDate: string) => {
+			if (selectedRange === "month") {
+				return appointmentDate.startsWith(selectedDateParam.slice(0, 7));
+			}
+			if (selectedRange === "week") {
+				const weekDates = buildWeekDates(selectedDateParam);
+				const validDates = showWeeklyHolidays
+					? weekDates
+					: weekDates.filter(
+							(isoDate) =>
+								getClinicBusinessIntervalsForDate(isoDate, businessHours)
+									.length > 0,
+						);
+				return validDates.includes(appointmentDate);
+			}
+			return appointmentDate === selectedDateParam;
+		};
 
-	const rangeAppointments = useMemo(
-		() =>
-			appointments.filter(
-				(apt) =>
-					activeDateSet.has(apt.appointmentDate) &&
-					(showInactiveAppointments ||
-						!INACTIVE_BOOKING_STATUSES.has(apt.bookingStatus)),
-			),
-		[activeDateSet, appointments, showInactiveAppointments],
-	);
+		return appointments.filter(
+			(apt) =>
+				isInRange(apt.appointmentDate) &&
+				(showInactiveAppointments ||
+					!INACTIVE_BOOKING_STATUSES.has(apt.bookingStatus)),
+		);
+	}, [
+		appointments,
+		businessHours,
+		selectedDateParam,
+		selectedRange,
+		showInactiveAppointments,
+		showWeeklyHolidays,
+	]);
 
 	const vetOptions = useMemo(() => {
 		const activeSet = new Set(visibleVetKeys);
