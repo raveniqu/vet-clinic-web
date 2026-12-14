@@ -13,7 +13,6 @@ import { Route as PrivateRouteRouteImport } from './routes/_private/route'
 import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as PrivateIndexRouteImport } from './routes/_private/index'
 import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
-import { Route as PrivateAppointmentsOldIndexRouteImport } from './routes/_private/appointments-old/index'
 import { Route as PrivateAppointmentsIndexRouteImport } from './routes/_private/appointments/index'
 import { Route as PrivateApprovalsIndexRouteImport } from './routes/_private/approvals/index'
 import { Route as PrivateDiagnosticsIndexRouteImport } from './routes/_private/diagnostics/index'
@@ -57,12 +56,6 @@ const PublicSignInRoute = PublicSignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => PublicRouteRoute,
 } as any)
-const PrivateAppointmentsOldIndexRoute =
-  PrivateAppointmentsOldIndexRouteImport.update({
-    id: '/appointments-old/',
-    path: '/appointments-old/',
-    getParentRoute: () => PrivateRouteRoute,
-  } as any)
 const PrivateAppointmentsIndexRoute =
   PrivateAppointmentsIndexRouteImport.update({
     id: '/appointments/',
@@ -199,7 +192,6 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof PublicSignInRoute
   '/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/pets/$petId': typeof PrivatePetsPetIdRoute
-  '/appointments-old/': typeof PrivateAppointmentsOldIndexRoute
   '/appointments/': typeof PrivateAppointmentsIndexRoute
   '/approvals/': typeof PrivateApprovalsIndexRoute
   '/diagnostics/': typeof PrivateDiagnosticsIndexRoute
@@ -228,7 +220,6 @@ export interface FileRoutesByTo {
   '/sign-in': typeof PublicSignInRoute
   '/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/pets/$petId': typeof PrivatePetsPetIdRoute
-  '/appointments-old': typeof PrivateAppointmentsOldIndexRoute
   '/appointments': typeof PrivateAppointmentsIndexRoute
   '/approvals': typeof PrivateApprovalsIndexRoute
   '/diagnostics': typeof PrivateDiagnosticsIndexRoute
@@ -260,7 +251,6 @@ export interface FileRoutesById {
   '/_private/': typeof PrivateIndexRoute
   '/_private/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/_private/pets/$petId': typeof PrivatePetsPetIdRoute
-  '/_private/appointments-old/': typeof PrivateAppointmentsOldIndexRoute
   '/_private/appointments/': typeof PrivateAppointmentsIndexRoute
   '/_private/approvals/': typeof PrivateApprovalsIndexRoute
   '/_private/diagnostics/': typeof PrivateDiagnosticsIndexRoute
@@ -291,7 +281,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/owners/$ownerId'
     | '/pets/$petId'
-    | '/appointments-old/'
     | '/appointments/'
     | '/approvals/'
     | '/diagnostics/'
@@ -320,7 +309,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/owners/$ownerId'
     | '/pets/$petId'
-    | '/appointments-old'
     | '/appointments'
     | '/approvals'
     | '/diagnostics'
@@ -351,7 +339,6 @@ export interface FileRouteTypes {
     | '/_private/'
     | '/_private/owners/$ownerId'
     | '/_private/pets/$petId'
-    | '/_private/appointments-old/'
     | '/_private/appointments/'
     | '/_private/approvals/'
     | '/_private/diagnostics/'
@@ -410,13 +397,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-in'
       preLoaderRoute: typeof PublicSignInRouteImport
       parentRoute: typeof PublicRouteRoute
-    }
-    '/_private/appointments-old/': {
-      id: '/_private/appointments-old/'
-      path: '/appointments-old'
-      fullPath: '/appointments-old/'
-      preLoaderRoute: typeof PrivateAppointmentsOldIndexRouteImport
-      parentRoute: typeof PrivateRouteRoute
     }
     '/_private/appointments/': {
       id: '/_private/appointments/'
@@ -593,7 +573,6 @@ interface PrivateRouteRouteChildren {
   PrivateIndexRoute: typeof PrivateIndexRoute
   PrivateOwnersOwnerIdRoute: typeof PrivateOwnersOwnerIdRoute
   PrivatePetsPetIdRoute: typeof PrivatePetsPetIdRoute
-  PrivateAppointmentsOldIndexRoute: typeof PrivateAppointmentsOldIndexRoute
   PrivateAppointmentsIndexRoute: typeof PrivateAppointmentsIndexRoute
   PrivateApprovalsIndexRoute: typeof PrivateApprovalsIndexRoute
   PrivateDiagnosticsIndexRoute: typeof PrivateDiagnosticsIndexRoute
@@ -622,7 +601,6 @@ const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateIndexRoute: PrivateIndexRoute,
   PrivateOwnersOwnerIdRoute: PrivateOwnersOwnerIdRoute,
   PrivatePetsPetIdRoute: PrivatePetsPetIdRoute,
-  PrivateAppointmentsOldIndexRoute: PrivateAppointmentsOldIndexRoute,
   PrivateAppointmentsIndexRoute: PrivateAppointmentsIndexRoute,
   PrivateApprovalsIndexRoute: PrivateApprovalsIndexRoute,
   PrivateDiagnosticsIndexRoute: PrivateDiagnosticsIndexRoute,
