@@ -1,4 +1,10 @@
-import { CalendarDays, CalendarOff, CalendarPlus, Clock } from "lucide-react";
+import {
+	CalendarDays,
+	CalendarOff,
+	CalendarPlus,
+	ChevronRight,
+	Clock,
+} from "lucide-react";
 import { AppointmentEventProvider } from "#/client/features/appointments/contexts/appointment/appointment-event.context";
 import { useAppointmentSchedule } from "#/client/features/appointments/hooks/appointment/use-appointment-schedule";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
@@ -42,6 +48,7 @@ export function AppointmentSchedule() {
 		selectedDateScheduleBlocks,
 		switchSelectedDateToDayView,
 		createOnSelectedDate,
+		openScheduleException,
 	} = useAppointmentSchedule();
 
 	return (
@@ -95,18 +102,45 @@ export function AppointmentSchedule() {
 							<span className="text-sm">บล็อก / ช่วงเวลาพิเศษของสัตวแพทย์</span>
 						</CardTitle>
 						<ItemGroup className="gap-2">
-							{selectedDateScheduleBlocks.map((block) => (
-								<Item key={block.key} variant="muted" className="p-2">
-									<ItemContent className="gap-2">
-										<ItemTitle className="text-sm font-medium">
-											{block.title}
-										</ItemTitle>
-										<ItemDescription className="text-xs leading-relaxed tabular-nums">
-											{block.description}
-										</ItemDescription>
-									</ItemContent>
-								</Item>
-							))}
+							{selectedDateScheduleBlocks.map((block) => {
+								const blockExceptionId = block.exceptionId;
+								return (
+									<Item
+										key={block.key}
+										variant="muted"
+										render={
+											blockExceptionId !== undefined ? (
+												<button
+													type="button"
+													onClick={() =>
+														openScheduleException(blockExceptionId)
+													}
+												/>
+											) : undefined
+										}
+										className={
+											blockExceptionId !== undefined
+												? "w-full cursor-pointer justify-between gap-2 p-2 text-left transition-colors hover:bg-muted"
+												: "p-2"
+										}
+									>
+										<ItemContent className="min-w-0 gap-2">
+											<ItemTitle className="text-sm font-medium">
+												{block.title}
+											</ItemTitle>
+											<ItemDescription className="text-xs leading-relaxed tabular-nums">
+												{block.description}
+											</ItemDescription>
+										</ItemContent>
+										{blockExceptionId !== undefined ? (
+											<ChevronRight
+												className="size-4 shrink-0 text-muted-foreground"
+												aria-hidden="true"
+											/>
+										) : null}
+									</Item>
+								);
+							})}
 						</ItemGroup>
 					</div>
 				) : null}

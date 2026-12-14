@@ -1,7 +1,8 @@
 import { cn } from "cn";
-import { CalendarPlus, Plus } from "lucide-react";
+import { CalendarPlus, ClockAlert, Plus } from "lucide-react";
 import { AppointmentEventProvider } from "#/client/features/appointments/contexts/appointment/appointment-event.context";
 import { useAppointmentDayVetColumn } from "#/client/features/appointments/hooks/appointment/use-appointment-day-vet-column";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -28,6 +29,8 @@ export function AppointmentDayVetColumn() {
 		isSlotPopoverOpen,
 		handleSlotPopoverOpenChange,
 		handleBookFromSlot,
+		handleManageExceptionFromSlot,
+		handleOpenExceptionOverlay,
 	} = useAppointmentDayVetColumn();
 
 	return (
@@ -139,14 +142,36 @@ export function AppointmentDayVetColumn() {
 											: "สร้างนัดหมายเวลานี้"}
 									</span>
 								</Button>
+								{slot.canManageException ? (
+									<Button
+										type="button"
+										variant="ghost"
+										size="sm"
+										className={`w-full justify-start ${BUTTON_TRANSLUCENT_HOVER}`}
+										onClick={() =>
+											handleManageExceptionFromSlot(
+												slot.startMinute,
+												slot.isOffDutySlot,
+											)
+										}
+									>
+										<ClockAlert data-icon="inline-start" aria-hidden="true" />
+										<span>
+											{slot.isOffDutySlot
+												? "เปิดรับนัดพิเศษเวลานี้"
+												: "บล็อกเวลา / จัดการช่วงนี้"}
+										</span>
+									</Button>
+								) : null}
 							</div>
 						</AppPopoverContent>
 					</Popover>
 				))}
 
 				{/* Schedule / Leave / Exception Overlays */}
-				{overlayZones.map((zone) =>
-					zone.exceptionId !== undefined ? (
+				{overlayZones.map((zone) => {
+					const exceptionId = zone.exceptionId;
+					return exceptionId !== undefined ? (
 						<div
 							key={zone.key}
 							style={{
@@ -160,9 +185,13 @@ export function AppointmentDayVetColumn() {
 									: "bg-secondary/85 text-muted-foreground",
 							)}
 						>
-							<span className="truncate text-xs font-semibold">
+							<button
+								type="button"
+								onClick={() => handleOpenExceptionOverlay(exceptionId)}
+								className="pointer-events-auto max-w-full truncate text-left text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+							>
 								{zone.label}
-							</span>
+							</button>
 							{zone.subLabel ? (
 								<span className="line-clamp-2 text-xs leading-relaxed opacity-80">
 									{zone.subLabel}
@@ -187,8 +216,8 @@ export function AppointmentDayVetColumn() {
 								</span>
 							) : null}
 						</div>
-					),
-				)}
+					);
+				})}
 
 				{/* Positioned Appointment Cards */}
 				{positionedEvents.map((positioned) => (

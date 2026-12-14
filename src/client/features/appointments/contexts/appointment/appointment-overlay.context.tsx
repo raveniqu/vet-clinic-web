@@ -11,6 +11,10 @@ import {
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import type { AppointmentNewSheetPrefill } from "#/client/features/appointments/models/appointment/appointment.model";
+import type {
+	AppointmentScheduleExceptionFormValues,
+	ScheduleExceptionSheetOpenOptions,
+} from "#/client/features/appointments/models/appointment/appointment-schedule-exception.model";
 
 export interface SlotActionPopoverTarget {
 	appointmentDate: string;
@@ -26,6 +30,14 @@ interface AppointmentOverlayContextValue {
 	openAppointmentDetail: (appointmentId: number) => void;
 	closeAppointmentDetail: () => void;
 	openCreateBooking: (prefill?: AppointmentNewSheetPrefill) => void;
+	scheduleExceptionOpen: boolean;
+	scheduleExceptionOpenOptions: ScheduleExceptionSheetOpenOptions | null;
+	scheduleExceptionDraft: AppointmentScheduleExceptionFormValues | null;
+	openScheduleExceptions: (options?: ScheduleExceptionSheetOpenOptions) => void;
+	closeScheduleExceptions: () => void;
+	saveScheduleExceptionDraft: (
+		draft: AppointmentScheduleExceptionFormValues | null,
+	) => void;
 }
 
 const AppointmentOverlayContext =
@@ -44,6 +56,11 @@ export function AppointmentOverlayProvider({
 	const [selectedAppointmentId, setSelectedAppointmentId] = useState<
 		number | null
 	>(null);
+	const [scheduleExceptionOpen, setScheduleExceptionOpen] = useState(false);
+	const [scheduleExceptionOpenOptions, setScheduleExceptionOpenOptions] =
+		useState<ScheduleExceptionSheetOpenOptions | null>(null);
+	const [scheduleExceptionDraft, setScheduleExceptionDraft] =
+		useState<AppointmentScheduleExceptionFormValues | null>(null);
 	const previousModeRef = useRef(selectedMode);
 
 	useEffect(() => {
@@ -52,6 +69,9 @@ export function AppointmentOverlayProvider({
 		if (previousMode === "appointment" && selectedMode !== "appointment") {
 			setSlotActionPopover(null);
 			setSelectedAppointmentId(null);
+			setScheduleExceptionOpen(false);
+			setScheduleExceptionOpenOptions(null);
+			setScheduleExceptionDraft(null);
 		}
 	}, [selectedMode]);
 
@@ -82,6 +102,27 @@ export function AppointmentOverlayProvider({
 		[openWithPrefill],
 	);
 
+	const openScheduleExceptions = useCallback(
+		(options?: ScheduleExceptionSheetOpenOptions) => {
+			setSlotActionPopover(null);
+			setScheduleExceptionOpenOptions(options ?? null);
+			setScheduleExceptionOpen(true);
+		},
+		[],
+	);
+
+	const closeScheduleExceptions = useCallback(() => {
+		setScheduleExceptionOpen(false);
+		setScheduleExceptionOpenOptions(null);
+	}, []);
+
+	const saveScheduleExceptionDraft = useCallback(
+		(draft: AppointmentScheduleExceptionFormValues | null) => {
+			setScheduleExceptionDraft(draft);
+		},
+		[],
+	);
+
 	const value = useMemo<AppointmentOverlayContextValue>(
 		() => ({
 			slotActionPopover,
@@ -91,13 +132,25 @@ export function AppointmentOverlayProvider({
 			openAppointmentDetail,
 			closeAppointmentDetail,
 			openCreateBooking,
+			scheduleExceptionOpen,
+			scheduleExceptionOpenOptions,
+			scheduleExceptionDraft,
+			openScheduleExceptions,
+			closeScheduleExceptions,
+			saveScheduleExceptionDraft,
 		}),
 		[
 			closeAppointmentDetail,
+			closeScheduleExceptions,
 			closeSlotActionPopover,
 			openAppointmentDetail,
 			openCreateBooking,
+			openScheduleExceptions,
 			openSlotActionPopover,
+			saveScheduleExceptionDraft,
+			scheduleExceptionDraft,
+			scheduleExceptionOpen,
+			scheduleExceptionOpenOptions,
 			selectedAppointmentId,
 			slotActionPopover,
 		],

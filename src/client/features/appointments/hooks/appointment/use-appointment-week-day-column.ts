@@ -31,7 +31,8 @@ export function useAppointmentWeekDayColumn() {
 		scheduleExceptions,
 	} = useAppointmentsBoardData();
 	const { visibleVetKeys } = useAppointmentFilterContext();
-	const { openCreateBooking } = useAppointmentOverlayContext();
+	const { openCreateBooking, openScheduleExceptions } =
+		useAppointmentOverlayContext();
 	const { dropTargetPreview, registerDropColumn } = useAppointmentDndContext();
 
 	const dropColumnRef = useRef<HTMLDivElement | null>(null);
@@ -189,6 +190,17 @@ export function useAppointmentWeekDayColumn() {
 		};
 	}, [column.columnId, dropTargetPreview]);
 
+	const handleOpenExceptionOverlay = useCallback(
+		(exceptionId: number) => {
+			openScheduleExceptions({
+				tab: "list",
+				highlightExceptionId: exceptionId,
+				initialDateScope: "all",
+			});
+		},
+		[openScheduleExceptions],
+	);
+
 	return {
 		column,
 		dropColumnRef,
@@ -199,5 +211,6 @@ export function useAppointmentWeekDayColumn() {
 		clickableSlots,
 		jumpToDayView,
 		bookSlotOnHour,
+		handleOpenExceptionOverlay,
 	};
 }

@@ -33,7 +33,8 @@ export function useAppointmentSchedule() {
 		showScheduleOverlays,
 		showInactiveAppointments,
 	} = useAppointmentFilterContext();
-	const { openCreateBooking } = useAppointmentOverlayContext();
+	const { openCreateBooking, openScheduleExceptions } =
+		useAppointmentOverlayContext();
 
 	const visibleVetSet = useMemo(
 		() => new Set(visibleVetKeys),
@@ -102,6 +103,7 @@ export function useAppointmentSchedule() {
 				approvedLeaves,
 			).map((leave) => ({
 				key: `leave-${leave.leaveId}`,
+				exceptionId: undefined as number | undefined,
 				title: `${getVetShortName(vet.employeeId)} · ลางาน (อนุมัติแล้ว)`,
 				description: `${formatThaiTimeRangeFromIsos(leave.startAt, leave.endAt)}${leave.reason ? ` — ${leave.reason}` : ""}`,
 			}));
@@ -116,6 +118,7 @@ export function useAppointmentSchedule() {
 			)
 			.map((exc) => ({
 				key: `exc-${exc.scheduleExceptionId}`,
+				exceptionId: exc.scheduleExceptionId as number | undefined,
 				title: `${getVetShortName(exc.veterinarianId)} · ${getScheduleExceptionTypeLabel(exc.exceptionType)}`,
 				description: `${formatThaiTimeRangeFromIsos(exc.startAt, exc.endAt)}${exc.reason ? ` — ${exc.reason}` : ""}`,
 			}));
@@ -141,6 +144,17 @@ export function useAppointmentSchedule() {
 		openCreateBooking({ appointmentDate: selectedDateParam });
 	}, [openCreateBooking, selectedDateParam]);
 
+	const openScheduleException = useCallback(
+		(exceptionId: number) => {
+			openScheduleExceptions({
+				tab: "list",
+				highlightExceptionId: exceptionId,
+				initialDateScope: "selectedDate",
+			});
+		},
+		[openScheduleExceptions],
+	);
+
 	return {
 		selectedDateHeading,
 		selectedDateClosure,
@@ -148,5 +162,6 @@ export function useAppointmentSchedule() {
 		selectedDateScheduleBlocks,
 		switchSelectedDateToDayView,
 		createOnSelectedDate,
+		openScheduleException,
 	};
 }

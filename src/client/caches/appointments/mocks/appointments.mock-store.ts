@@ -1,6 +1,9 @@
 import { getCoreScheduleConfigSnapshot } from "#/client/caches/core/mocks/core.mock-store";
 import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
-import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
+import {
+	evaluateScheduleExceptionCandidate,
+	evaluateSlotAvailability,
+} from "#/client/shared/helpers/appointment-slot-availability.helper";
 import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
@@ -604,6 +607,27 @@ export async function createScheduleExceptionInStore(
 	rawInput: CreateScheduleExceptionInput,
 ): Promise<ScheduleExceptionMutationResponse> {
 	const parsed = createScheduleExceptionInputSchema.parse(rawInput);
+	const coreConfig = getCoreScheduleConfigSnapshot();
+	const roster = getEmployeeRosterSnapshotSync();
+	const evaluation = evaluateScheduleExceptionCandidate({
+		veterinarianId: parsed.veterinarianId,
+		exceptionType: parsed.exceptionType,
+		exceptionDate: parsed.exceptionDate,
+		startMinuteOfDay: getBangkokMinuteOfDay(parsed.startAt),
+		endMinuteOfDay: getBangkokMinuteOfDay(parsed.endAt),
+		businessHours: coreConfig.businessHours,
+		closures: coreConfig.closures,
+		workSchedules: roster.workSchedules,
+		approvedLeaves: roster.staffLeaves,
+		scheduleExceptions: mockState.board.scheduleExceptions,
+		appointments: mockState.board.appointments,
+	});
+	if (!evaluation.canSave) {
+		throw new Error(
+			evaluation.conflicts[0]?.message ?? "ไม่สามารถบันทึกช่วงเวลาพิเศษได้",
+		);
+	}
+
 	const nowIso = getBangkokNowIso();
 	const scheduleExceptionId = mockState.nextExceptionId;
 	mockState.nextExceptionId += 1;
@@ -642,6 +666,9 @@ export async function cancelScheduleExceptionInStore(
 	);
 	if (!existing) {
 		throw new Error("ไม่พบรายการบล็อกเวลาที่ต้องการยกเลิก");
+	}
+	if (existing.status === "CANCELLED") {
+		throw new Error("รายการช่วงเวลาพิเศษนี้ถูกยกเลิกไปแล้ว");
 	}
 
 	const updated: VeterinarianScheduleExceptionDto = {

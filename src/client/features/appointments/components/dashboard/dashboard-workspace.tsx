@@ -40,7 +40,7 @@ export function DashboardWorkSpace() {
 							className={cn(
 								"col-span-full min-h-0",
 								isMonthView
-									? "order-2 xl:order-1 xl:col-span-4 xl:overflow-y-auto @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2"
+									? "order-1 xl:order-2 xl:col-span-4 xl:overflow-y-auto @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2"
 									: "@4xl/appointment:col-span-4 @4xl/appointment:overflow-y-auto @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2",
 							)}
 						>
@@ -49,7 +49,7 @@ export function DashboardWorkSpace() {
 					) : null}
 					<div
 						className={cn("col-span-full flex min-h-0 flex-col", {
-							"order-1 xl:order-2 xl:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
+							"order-2 xl:order-1 xl:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
 								isMonthView,
 							"@4xl/appointment:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
 								selectedRange !== "week" && !isMonthView,

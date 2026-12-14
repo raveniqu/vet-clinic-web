@@ -38,6 +38,7 @@ export function useAppointmentDayVetColumn() {
 		openSlotActionPopover,
 		closeSlotActionPopover,
 		openCreateBooking,
+		openScheduleExceptions,
 	} = useAppointmentOverlayContext();
 	const { dropTargetPreview, registerDropColumn } = useAppointmentDndContext();
 
@@ -127,6 +128,21 @@ export function useAppointmentDayVetColumn() {
 			let surgeryBlockOnly = false;
 			let unavailableReason: string | null = null;
 
+			const isOffDutySlot =
+				targetVetId !== null &&
+				!defaultEval.isAvailable &&
+				defaultEval.hardConflicts.every(
+					(conflict) => conflict.code === "VET_NOT_ON_DUTY",
+				);
+			const canManageException =
+				isOffDutySlot ||
+				!defaultEval.hardConflicts.some(
+					(conflict) =>
+						conflict.code === "CLINIC_CLOSED" ||
+						conflict.code === "OUTSIDE_BUSINESS_HOURS" ||
+						conflict.code === "VET_ON_LEAVE",
+				);
+
 			if (!defaultEval.isAvailable) {
 				const onlyExceptionBlock = defaultEval.hardConflicts.every(
 					(conflict) => conflict.code === "VET_EXCEPTION_BLOCK",
@@ -164,6 +180,8 @@ export function useAppointmentDayVetColumn() {
 				heightPx: 30 * CALENDAR_PX_PER_MINUTE,
 				canBook,
 				surgeryBlockOnly,
+				isOffDutySlot,
+				canManageException,
 				unavailableReason,
 			};
 		});
@@ -225,6 +243,39 @@ export function useAppointmentDayVetColumn() {
 		],
 	);
 
+	const handleManageExceptionFromSlot = useCallback(
+		(startMinute: number, isOffDutySlot = false) => {
+			openScheduleExceptions({
+				tab: "create",
+				prefillDate: selectedDateParam,
+				...(isAllVetsColumn ? {} : { prefillVetId: column.veterinarianId }),
+				prefillStartMinute: startMinute,
+				prefillEndMinute: Math.min(CALENDAR_END_MINUTE, startMinute + 60),
+				prefillIntent: isOffDutySlot ? "EXTRA_OPEN" : "BLOCK",
+				prefillExceptionType: isOffDutySlot
+					? "EXTRA_OPEN_SLOT"
+					: "SURGERY_BLOCK",
+			});
+		},
+		[
+			column.veterinarianId,
+			isAllVetsColumn,
+			openScheduleExceptions,
+			selectedDateParam,
+		],
+	);
+
+	const handleOpenExceptionOverlay = useCallback(
+		(exceptionId: number) => {
+			openScheduleExceptions({
+				tab: "list",
+				highlightExceptionId: exceptionId,
+				initialDateScope: "selectedDate",
+			});
+		},
+		[openScheduleExceptions],
+	);
+
 	const dropPreviewBox = useMemo(() => {
 		if (!dropTargetPreview || dropTargetPreview.columnId !== dropColumnId) {
 			return null;
@@ -260,5 +311,7 @@ export function useAppointmentDayVetColumn() {
 		isSlotPopoverOpen,
 		handleSlotPopoverOpenChange,
 		handleBookFromSlot,
+		handleManageExceptionFromSlot,
+		handleOpenExceptionOverlay,
 	};
 }

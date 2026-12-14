@@ -18,6 +18,7 @@ export function AppointmentWeekDayColumn() {
 		clickableSlots,
 		jumpToDayView,
 		bookSlotOnHour,
+		handleOpenExceptionOverlay,
 	} = useAppointmentWeekDayColumn();
 
 	const isClosedAllDay = column.closure !== null || column.isWeeklyHoliday;
@@ -126,8 +127,9 @@ export function AppointmentWeekDayColumn() {
 						))
 					: null}
 
-				{column.overlayZones.map((zone) =>
-					zone.exceptionId !== undefined ? (
+				{column.overlayZones.map((zone) => {
+					const exceptionId = zone.exceptionId;
+					return exceptionId !== undefined ? (
 						<div
 							key={zone.key}
 							style={{
@@ -141,9 +143,13 @@ export function AppointmentWeekDayColumn() {
 									: "bg-secondary/85 text-muted-foreground",
 							)}
 						>
-							<span className="truncate text-xs font-semibold">
+							<button
+								type="button"
+								onClick={() => handleOpenExceptionOverlay(exceptionId)}
+								className="pointer-events-auto max-w-full truncate text-left text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+							>
 								{zone.label}
-							</span>
+							</button>
 							{zone.subLabel ? (
 								<span className="line-clamp-2 text-xs leading-relaxed opacity-80">
 									{zone.subLabel}
@@ -168,8 +174,8 @@ export function AppointmentWeekDayColumn() {
 								</span>
 							) : null}
 						</div>
-					),
-				)}
+					);
+				})}
 
 				{column.currentTimeLine ? (
 					<div
