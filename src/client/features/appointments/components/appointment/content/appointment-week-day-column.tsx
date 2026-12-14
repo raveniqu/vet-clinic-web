@@ -29,7 +29,7 @@ export function AppointmentWeekDayColumn() {
 				variant="ghost"
 				onClick={jumpToDayView}
 				className={cn(
-					"sticky top-0 z-30 flex h-20 w-full shrink-0 flex-col items-start justify-between rounded-none p-2 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
+					"sticky top-0 z-30 flex h-20 w-full shrink-0 flex-col items-start justify-between rounded-none p-2 text-left backdrop-blur-md transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
 					column.isSelected
 						? "bg-primary/10"
 						: column.isToday

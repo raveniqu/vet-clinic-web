@@ -64,7 +64,7 @@ export function AppointmentByDate() {
 	}
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col gap-4 p-2 md:p-4">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-4">
 			{isMobile && mobileFilterOptions.length > 1 ? (
 				<div className="flex shrink-0 flex-wrap items-center gap-1">
 					{mobileFilterOptions.map((option) => (
@@ -167,7 +167,7 @@ export function AppointmentByDate() {
 
 						{showCurrentTimeLine ? (
 							<div
-								className="pointer-events-none absolute inset-x-0 top-[73px] bottom-0 z-20"
+								className="pointer-events-none absolute inset-x-0 top-18.25 bottom-0 z-20"
 								aria-hidden="true"
 							>
 								<div
