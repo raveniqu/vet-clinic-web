@@ -1,8 +1,7 @@
 import type { ChangeEvent, KeyboardEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCreateServiceCategoryMutation } from "#/client/caches/core/mutates/create-service-category.mutate";
-import { useAppointmentNewBookingContext } from "#/client/features/appointments/contexts/appointment/appointment-new-booking.context";
-import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
+import { useAppointmentServicesPickerContext } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import { getAppointmentTypeVisualMeta } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import {
 	ALL_APPOINTMENT_TYPE_CHOICES,
@@ -10,7 +9,6 @@ import {
 	getParentCategoryIdForAppointmentType,
 	resolveAppointmentTypeForCategory,
 } from "#/client/features/appointments/helpers/appointment/appointment-service-matching.helper";
-import { useFormField } from "#/client/shared/hooks/use-multi-step-form";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { createServiceCategoryInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
@@ -23,17 +21,15 @@ export interface CategoryPickerOptionItem {
 }
 
 export function useAppointmentNewServiceCategoryPicker() {
-	const { open } = useAppointmentNewSheetContext();
 	const {
-		form,
+		hasDraft,
+		appointmentType,
 		serviceCategories,
 		serviceCatalogs,
 		selectedCategoryId,
 		setSelectedCategoryId,
-	} = useAppointmentNewBookingContext();
+	} = useAppointmentServicesPickerContext();
 	const createCategoryMutation = useCreateServiceCategoryMutation();
-
-	const appointmentType = useFormField(form, "appointmentType");
 
 	const [isOpen, setIsOpen] = useState(false);
 	const [isCreateMode, setIsCreateMode] = useState(false);
@@ -242,7 +238,7 @@ export function useAppointmentNewServiceCategoryPicker() {
 	]);
 
 	return {
-		hasDraft: open,
+		hasDraft,
 		isOpen,
 		setIsOpen,
 		isCreateMode,

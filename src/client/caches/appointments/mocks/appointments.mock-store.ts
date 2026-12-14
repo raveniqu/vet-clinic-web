@@ -718,3 +718,49 @@ export async function cancelFollowUpInStore(
 	};
 	return cloneBoard();
 }
+
+export function getAppointmentByIdFromStore(
+	appointmentId: number,
+): AppointmentItemDto | null {
+	const found = mockState.board.appointments.find(
+		(item) => item.appointmentId === appointmentId,
+	);
+	return found ? structuredClone(found) : null;
+}
+
+export function markAppointmentCheckedInFromQueueInStore(params: {
+	appointmentId: number;
+	queueEntryId: number;
+	queueNumber: string;
+	veterinarianId?: number | null;
+}): AppointmentItemDto | null {
+	const existing = mockState.board.appointments.find(
+		(item) => item.appointmentId === params.appointmentId,
+	);
+	if (!existing) return null;
+
+	const nowIso = getBangkokNowIso();
+	const updated: AppointmentItemDto = {
+		...existing,
+		bookingStatus: "CHECKED_IN",
+		confirmationStatus: "CONFIRMED",
+		confirmedAt: existing.confirmedAt ?? nowIso,
+		veterinarianId:
+			params.veterinarianId !== undefined
+				? params.veterinarianId
+				: existing.veterinarianId,
+		linkedQueueEntryId: params.queueEntryId,
+		linkedQueueNumber: params.queueNumber,
+		updatedAt: nowIso,
+		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+	};
+
+	mockState.board = {
+		...mockState.board,
+		appointments: mockState.board.appointments.map((item) =>
+			item.appointmentId === params.appointmentId ? updated : item,
+		),
+	};
+
+	return structuredClone(updated);
+}

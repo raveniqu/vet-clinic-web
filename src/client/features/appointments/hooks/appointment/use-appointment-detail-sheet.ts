@@ -1,65 +1,28 @@
-import { useCallback, useMemo } from "react";
-import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
-import { formatThaiTimeRangeFromIsos } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
-import {
-	BOOKING_STATUS_META_MAP,
-	getAppointmentTypeVisualMeta,
-} from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
-import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
-import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
+import { useAppointmentDetailContext } from "#/client/features/appointments/contexts/appointment/appointment-detail.context";
 
 export function useAppointmentDetailSheet() {
-	const { selectedAppointmentId, closeAppointmentDetail } =
-		useAppointmentOverlayContext();
-	const { appointments, getVetShortName } = useAppointmentsBoardData();
-
-	const appointment = useMemo(
-		() =>
-			selectedAppointmentId !== null
-				? (appointments.find(
-						(item) => item.appointmentId === selectedAppointmentId,
-					) ?? null)
-				: null,
-		[appointments, selectedAppointmentId],
-	);
-
-	const handleOpenChange = useCallback(
-		(nextOpen: boolean) => {
-			if (!nextOpen) {
-				closeAppointmentDetail();
-			}
-		},
-		[closeAppointmentDetail],
-	);
-
-	const typeMeta = appointment
-		? getAppointmentTypeVisualMeta(appointment.appointmentType)
-		: null;
-	const bookingMeta = appointment
-		? BOOKING_STATUS_META_MAP[appointment.bookingStatus]
-		: null;
-	const dateLabel = appointment
-		? formatThaiShortDate(appointment.appointmentDate)
-		: "";
-	const timeRangeLabel = appointment
-		? formatThaiTimeRangeFromIsos(
-				appointment.scheduledStartAt,
-				appointment.scheduledEndAt,
-			)
-		: "";
-	const vetShortName = appointment
-		? getVetShortName(appointment.veterinarianId)
-		: "";
+	const {
+		isOpen,
+		isEditMode,
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		pendingDiscardAction,
+		confirmDiscardEdit,
+		handleSheetOpenChange,
+	} = useAppointmentDetailContext();
 
 	return {
-		isOpen: selectedAppointmentId !== null && appointment !== null,
-		appointment,
-		typeMeta,
-		bookingMeta,
-		dateLabel,
-		timeRangeLabel,
-		vetShortName,
-		handleOpenChange,
-		handleClose: closeAppointmentDetail,
+		isOpen,
+		isEditMode,
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		discardTitle:
+			pendingDiscardAction === "close-sheet"
+				? "ปิดหน้าต่างโดยไม่บันทึกการแก้ไข?"
+				: "ยกเลิกการแก้ไขโดยไม่บันทึก?",
+		discardDescription:
+			"คุณมีการแก้ไขรายละเอียดนัดหมายที่ยังไม่ได้บันทึก หากดำเนินการต่อการเปลี่ยนแปลงทั้งหมดจะถูกยกเลิก",
+		confirmDiscardEdit,
+		handleSheetOpenChange,
 	};
 }

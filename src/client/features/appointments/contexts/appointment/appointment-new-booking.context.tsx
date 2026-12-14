@@ -15,6 +15,8 @@ import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-serv
 import { listServiceCategoriesQuery } from "#/client/caches/core/queries/list-service-categories.query";
 import { useAppointmentClientRegistrationContext } from "#/client/features/appointments/contexts/appointment/appointment-client-registration.context";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
+import type { AppointmentServicesPickerContextValue } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
+import { AppointmentServicesPickerProvider } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import {
 	buildTimeSlotMinutes,
@@ -22,6 +24,7 @@ import {
 	CALENDAR_START_MINUTE,
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { getPetStatusBookingMeta } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
+import { mapRegistryPetToAppointmentPatient } from "#/client/features/appointments/helpers/appointment/appointment-patient-mapper.helper";
 import type {
 	ServiceConsistencyEvaluation,
 	ServicesDurationSummary,
@@ -133,8 +136,12 @@ export function AppointmentNewBookingProvider({
 	const { open, prefill, openWithPrefill, resetAndClose } =
 		useAppointmentNewSheetContext();
 	const { selectedDateParam } = useAppointmentsHeaderContext();
-	const { setOnPatientCreatedHandler } =
-		useAppointmentClientRegistrationContext();
+	const {
+		petsById,
+		ownersById,
+		fetchPetDetailOrNull,
+		setOnPatientCreatedHandler,
+	} = useAppointmentClientRegistrationContext();
 	const {
 		appointments,
 		vets,
@@ -220,6 +227,7 @@ export function AppointmentNewBookingProvider({
 		approvedLeaves,
 		scheduleExceptions,
 		serviceCategories,
+		serviceCatalogs,
 	});
 	openDefaultsRef.current = {
 		selectedDateParam,
@@ -231,11 +239,14 @@ export function AppointmentNewBookingProvider({
 		approvedLeaves,
 		scheduleExceptions,
 		serviceCategories,
+		serviceCatalogs,
 	};
+	const rebookedPetHydratedRef = useRef<number | null>(null);
 
 	// Initialize form state whenever sheet opens/closes
 	useEffect(() => {
 		if (!open) {
+			rebookedPetHydratedRef.current = null;
 			form.reset(INITIAL_APPOINTMENT_NEW_FORM_VALUES, {
 				keepDefaultValues: true,
 			});
@@ -247,6 +258,7 @@ export function AppointmentNewBookingProvider({
 			return;
 		}
 
+		rebookedPetHydratedRef.current = null;
 		const defaults = openDefaultsRef.current;
 		const targetDate = prefill?.appointmentDate ?? defaults.selectedDateParam;
 		const targetVetId =
@@ -254,7 +266,17 @@ export function AppointmentNewBookingProvider({
 				? prefill.veterinarianId
 				: (defaults.vets[0]?.employeeId ?? null);
 		const targetType = prefill?.appointmentType ?? "CONSULTATION";
-		const targetDuration = prefill?.durationMinutes ?? 30;
+		const prefillServiceIds = prefill?.selectedServiceIds
+			? [...prefill.selectedServiceIds]
+			: [];
+		const prefillServices = defaults.serviceCatalogs.filter((srv) =>
+			prefillServiceIds.includes(srv.serviceCatalogId),
+		);
+		const targetDuration =
+			prefill?.durationMinutes ??
+			(prefillServices.length > 0
+				? calculateServicesDurationSummary(prefillServices).totalDurationMinutes
+				: 30);
 
 		let initialStartMinute = prefill?.startMinuteOfDay;
 		if (initialStartMinute === undefined) {
@@ -270,7 +292,7 @@ export function AppointmentNewBookingProvider({
 						startMinuteOfDay: slotMin,
 						endMinuteOfDay: slotMin + targetDuration,
 						veterinarianId: targetVetId,
-						petId: null,
+						petId: prefill?.petId ?? null,
 						appointmentType: targetType,
 						businessHours: defaults.businessHours,
 						closures: defaults.closures,
@@ -284,18 +306,18 @@ export function AppointmentNewBookingProvider({
 		}
 
 		const initialValues: AppointmentNewFormValues = {
-			ownerId: null,
-			petId: null,
+			ownerId: prefill?.ownerId ?? null,
+			petId: prefill?.petId ?? null,
 			selectedPatient: null,
 			appointmentType: targetType,
 			appointmentDate: targetDate,
 			startMinuteOfDay: String(initialStartMinute),
 			durationMinutes: String(targetDuration),
 			veterinarianId: formatVeterinarianFieldValue(targetVetId),
-			appointmentReason: "",
+			appointmentReason: prefill?.appointmentReason ?? "",
 			bookingChannel: "COUNTER",
 			internalNotes: "",
-			selectedServiceIds: [],
+			selectedServiceIds: prefillServiceIds,
 			confirmImmediately: false,
 		};
 
@@ -353,6 +375,45 @@ export function AppointmentNewBookingProvider({
 			setOnPatientCreatedHandler(null);
 		};
 	}, [setMultipleFields, setOnPatientCreatedHandler]);
+
+	// Hydrate selectedPatient when rebooking with prefill.petId once client directory finishes loading
+	useEffect(() => {
+		const targetPetId = prefill?.petId;
+		if (!open || !targetPetId) return;
+		if (rebookedPetHydratedRef.current === targetPetId) return;
+		const pet = petsById.get(targetPetId);
+		if (!pet) return;
+
+		rebookedPetHydratedRef.current = targetPetId;
+		let cancelled = false;
+
+		void (async () => {
+			const detail = await fetchPetDetailOrNull(pet.petId);
+			if (cancelled) return;
+			const matchedOwner = ownersById.get(pet.owner.ownerId) ?? null;
+			const patient = mapRegistryPetToAppointmentPatient(
+				pet,
+				detail,
+				matchedOwner,
+			);
+			multiStep.setMultipleFields({
+				ownerId: patient.ownerId,
+				petId: patient.petId,
+				selectedPatient: patient,
+			});
+		})();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		fetchPetDetailOrNull,
+		multiStep.setMultipleFields,
+		open,
+		ownersById,
+		petsById,
+		prefill?.petId,
+	]);
 
 	// Watch relevant reactive slices of TanStack Form store
 	const watched = useFormValues(
@@ -648,6 +709,100 @@ export function AppointmentNewBookingProvider({
 		await multiStep.submitForm();
 	}, [multiStep]);
 
+	const handleTogglePickerService = useCallback(
+		(serviceId: number) => {
+			multiStep.clearFieldError("selectedServiceIds");
+			const currentIds = form.state.values.selectedServiceIds;
+			const exists = currentIds.includes(serviceId);
+			const nextIds = exists
+				? currentIds.filter((id) => id !== serviceId)
+				: [...currentIds, serviceId];
+
+			if (durationManuallyEdited) {
+				setFieldValue("selectedServiceIds", nextIds);
+				return;
+			}
+
+			const nextServices = serviceCatalogs.filter((srv) =>
+				nextIds.includes(srv.serviceCatalogId),
+			);
+			const summary = calculateServicesDurationSummary(nextServices);
+			setMultipleFields({
+				selectedServiceIds: nextIds,
+				durationMinutes: String(summary.totalDurationMinutes),
+			});
+		},
+		[
+			durationManuallyEdited,
+			form,
+			multiStep,
+			serviceCatalogs,
+			setFieldValue,
+			setMultipleFields,
+		],
+	);
+
+	const handleAfterPickerServiceCreated = useCallback(
+		(created: ServiceCatalogItemDto) => {
+			multiStep.clearFieldError("selectedServiceIds");
+			const currentIds = form.state.values.selectedServiceIds;
+			const nextIds = currentIds.includes(created.serviceCatalogId)
+				? currentIds
+				: [...currentIds, created.serviceCatalogId];
+			if (durationManuallyEdited) {
+				setFieldValue("selectedServiceIds", nextIds);
+				return;
+			}
+			const nextServices = [...serviceCatalogs, created].filter((srv) =>
+				nextIds.includes(srv.serviceCatalogId),
+			);
+			setMultipleFields({
+				selectedServiceIds: nextIds,
+				durationMinutes: String(
+					calculateServicesDurationSummary(nextServices).totalDurationMinutes,
+				),
+			});
+		},
+		[
+			durationManuallyEdited,
+			form,
+			multiStep,
+			serviceCatalogs,
+			setFieldValue,
+			setMultipleFields,
+		],
+	);
+
+	const servicesPickerValue = useMemo<AppointmentServicesPickerContextValue>(
+		() => ({
+			hasDraft: open,
+			appointmentType: watched.appointmentType,
+			selectedServiceIds: watched.selectedServiceIds,
+			selectedSpeciesGroup:
+				watched.selectedPatient?.patientSnapshot.speciesGroup,
+			selectedPetSpeciesLabel:
+				watched.selectedPatient?.patientSnapshot.speciesName ?? null,
+			serviceCatalogs,
+			serviceCategories,
+			selectedCategoryId,
+			setSelectedCategoryId,
+			onToggleService: handleTogglePickerService,
+			onAfterServiceCreated: handleAfterPickerServiceCreated,
+		}),
+		[
+			handleAfterPickerServiceCreated,
+			handleTogglePickerService,
+			open,
+			selectedCategoryId,
+			serviceCatalogs,
+			serviceCategories,
+			watched.appointmentType,
+			watched.selectedPatient?.patientSnapshot.speciesGroup,
+			watched.selectedPatient?.patientSnapshot.speciesName,
+			watched.selectedServiceIds,
+		],
+	);
+
 	const value = useMemo<AppointmentNewBookingContextValue>(
 		() => ({
 			form: form as MultiStepFormApi<AppointmentNewFormValues>,
@@ -711,7 +866,9 @@ export function AppointmentNewBookingProvider({
 
 	return (
 		<AppointmentNewBookingContext.Provider value={value}>
-			<form.AppForm>{children}</form.AppForm>
+			<AppointmentServicesPickerProvider value={servicesPickerValue}>
+				<form.AppForm>{children}</form.AppForm>
+			</AppointmentServicesPickerProvider>
 		</AppointmentNewBookingContext.Provider>
 	);
 }

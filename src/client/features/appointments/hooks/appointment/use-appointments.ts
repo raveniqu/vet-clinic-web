@@ -3,8 +3,10 @@ import { useCallback, useMemo } from "react";
 import { useCancelAppointmentMutation } from "#/client/caches/appointments/mutates/cancel-appointment.mutate";
 import { useCancelScheduleExceptionMutation } from "#/client/caches/appointments/mutates/cancel-schedule-exception.mutate";
 import { useCreateAppointmentMutation } from "#/client/caches/appointments/mutates/create-appointment.mutate";
+import { useCreateAppointmentReminderMutation } from "#/client/caches/appointments/mutates/create-appointment-reminder.mutate";
 import { useCreateScheduleExceptionMutation } from "#/client/caches/appointments/mutates/create-schedule-exception.mutate";
 import { useMarkNoShowMutation } from "#/client/caches/appointments/mutates/mark-no-show.mutate";
+import { useReassignAppointmentVetMutation } from "#/client/caches/appointments/mutates/reassign-appointment-vet.mutate";
 import { useRescheduleAppointmentMutation } from "#/client/caches/appointments/mutates/reschedule-appointment.mutate";
 import { useResetAppointmentsMockMutation } from "#/client/caches/appointments/mutates/reset-appointments-mock.mutate";
 import { useUpdateAppointmentMutation } from "#/client/caches/appointments/mutates/update-appointment.mutate";
@@ -12,6 +14,7 @@ import { useUpdateConfirmationMutation } from "#/client/caches/appointments/muta
 import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
 import { getClinicScheduleConfigQuery } from "#/client/caches/core/queries/get-clinic-schedule-config.query";
 import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
+import { useCheckInAppointmentMutation } from "#/client/caches/queues/mutates/check-in-appointment.mutate";
 import type { AppointmentVetSummaryDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { EmployeeRecordDto } from "#/shared/schemas/employees/employee-responses.schema";
 
@@ -85,9 +88,13 @@ export function useAppointmentActions() {
 	const createAppointmentMutation = useCreateAppointmentMutation();
 	const updateAppointmentMutation = useUpdateAppointmentMutation();
 	const rescheduleAppointmentMutation = useRescheduleAppointmentMutation();
+	const reassignAppointmentVetMutation = useReassignAppointmentVetMutation();
 	const cancelAppointmentMutation = useCancelAppointmentMutation();
 	const markNoShowMutation = useMarkNoShowMutation();
 	const updateConfirmationMutation = useUpdateConfirmationMutation();
+	const createAppointmentReminderMutation =
+		useCreateAppointmentReminderMutation();
+	const checkInAppointmentMutation = useCheckInAppointmentMutation();
 	const createScheduleExceptionMutation = useCreateScheduleExceptionMutation();
 	const cancelScheduleExceptionMutation = useCancelScheduleExceptionMutation();
 	const resetAppointmentsMockMutation = useResetAppointmentsMockMutation();
@@ -99,12 +106,18 @@ export function useAppointmentActions() {
 		isUpdatingAppointment: updateAppointmentMutation.isPending,
 		rescheduleAppointment: rescheduleAppointmentMutation.mutateAsync,
 		isReschedulingAppointment: rescheduleAppointmentMutation.isPending,
+		reassignAppointmentVet: reassignAppointmentVetMutation.mutateAsync,
+		isReassigningAppointmentVet: reassignAppointmentVetMutation.isPending,
 		cancelAppointment: cancelAppointmentMutation.mutateAsync,
 		isCancellingAppointment: cancelAppointmentMutation.isPending,
 		markNoShow: markNoShowMutation.mutateAsync,
 		isMarkingNoShow: markNoShowMutation.isPending,
 		updateConfirmation: updateConfirmationMutation.mutateAsync,
 		isUpdatingConfirmation: updateConfirmationMutation.isPending,
+		createAppointmentReminder: createAppointmentReminderMutation.mutateAsync,
+		isCreatingAppointmentReminder: createAppointmentReminderMutation.isPending,
+		checkInAppointment: checkInAppointmentMutation.mutateAsync,
+		isCheckingInAppointment: checkInAppointmentMutation.isPending,
 		createScheduleException: createScheduleExceptionMutation.mutateAsync,
 		isCreatingScheduleException: createScheduleExceptionMutation.isPending,
 		cancelScheduleException: cancelScheduleExceptionMutation.mutateAsync,

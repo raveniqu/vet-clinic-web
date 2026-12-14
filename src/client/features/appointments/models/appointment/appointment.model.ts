@@ -39,7 +39,19 @@ export interface AppointmentNewSheetPrefill {
 	durationMinutes?: number;
 	veterinarianId?: number | null;
 	appointmentType?: AppointmentTypeDto;
+	ownerId?: number;
+	petId?: number;
+	selectedServiceIds?: number[];
+	appointmentReason?: string;
 }
+
+export type AppointmentDetailDialogKind =
+	| "reschedule"
+	| "reassign-vet"
+	| "reminder"
+	| "no-show"
+	| "cancel"
+	| null;
 
 export interface AppointmentWeekColumnModel {
 	columnId: string;

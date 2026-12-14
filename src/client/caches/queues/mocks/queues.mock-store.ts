@@ -1,5 +1,10 @@
+import {
+	getAppointmentByIdFromStore,
+	markAppointmentCheckedInFromQueueInStore,
+} from "#/client/caches/appointments/mocks/appointments.mock-store";
 import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	CheckInAppointmentInput,
 	CompleteEmergencyProfileInput,
@@ -368,18 +373,92 @@ export async function completeEmergencyProfileInStore(
 	};
 }
 
+function mapAppointmentItemToQueueTodayAppointment(
+	item: AppointmentItemDto,
+): QueueTodayAppointmentDto {
+	return {
+		appointmentId: item.appointmentId,
+		appointmentNumber: item.appointmentNumber,
+		appointmentType: item.appointmentType,
+		scheduledStartAt: item.scheduledStartAt,
+		scheduledEndAt: item.scheduledEndAt,
+		ownerId: item.ownerId,
+		ownerCode: item.ownerCode,
+		ownerName: item.ownerName,
+		ownerPhone: item.ownerPhone,
+		petId: item.petId,
+		petCode: item.petCode,
+		petName: item.petName,
+		speciesName: item.speciesName,
+		speciesGroup:
+			item.speciesGroup === "CANINE" || item.speciesGroup === "FELINE"
+				? item.speciesGroup
+				: "EXOTIC",
+		breedName: item.breedName,
+		petStatus: item.petStatus,
+		petDemographics: {
+			sex: "UNKNOWN",
+			reproductiveStatus: "UNKNOWN",
+			ageLabel: item.petAgeLabel,
+			dateOfBirth: null,
+			birthDateIsEstimated: false,
+			color: null,
+			initialWeightKg: null,
+			temperament: item.petTemperament,
+			microchipNumber: null,
+		},
+		clinicalSafety: {
+			allergyAssessmentStatus: "UNASSESSED",
+			allergies: [],
+			conditionAssessmentStatus: "UNASSESSED",
+			chronicConditions: [],
+			criticalAlerts: [],
+		},
+		veterinarianId: item.veterinarianId,
+		appointmentReason: item.appointmentReason,
+		bookingChannel: item.bookingChannel,
+		bookingStatus: item.bookingStatus,
+		confirmationStatus: item.confirmationStatus,
+		noShowNotes: item.noShowNotes,
+		internalNotes: item.internalNotes,
+		services: item.services.map((srv) => ({
+			serviceCatalogId: srv.serviceCatalogId,
+			serviceCodeSnapshot: srv.serviceCodeSnapshot,
+			serviceNameSnapshot: srv.serviceNameSnapshot,
+			durationMinutes: srv.durationMinutes,
+		})),
+		linkedQueueEntryId: item.linkedQueueEntryId,
+		linkedQueueNumber: item.linkedQueueNumber,
+	};
+}
+
 export async function checkInAppointmentInStore(
 	rawInput: CheckInAppointmentInput,
 ): Promise<QueueMutationResponse> {
 	const parsed = checkInAppointmentInputSchema.parse(rawInput);
-	const appointment = mockState.board.todayAppointments.find(
+	const existingTodayAppointment = mockState.board.todayAppointments.find(
 		(item) => item.appointmentId === parsed.appointmentId,
 	);
+	const fallbackAppointment = existingTodayAppointment
+		? null
+		: getAppointmentByIdFromStore(parsed.appointmentId);
+	const appointment =
+		existingTodayAppointment ??
+		(fallbackAppointment
+			? mapAppointmentItemToQueueTodayAppointment(fallbackAppointment)
+			: null);
+
 	if (!appointment) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการเช็คอิน");
 	}
 	if (appointment.linkedQueueEntryId !== null) {
 		throw new Error("นัดหมายนี้ได้เช็คอินเข้าคิวแล้ว");
+	}
+	if (
+		appointment.bookingStatus !== "PENDING_CONFIRMATION" &&
+		appointment.bookingStatus !== "CONFIRMED"
+	) {
+		throw new Error("ไม่สามารถเช็คอินนัดหมายในสถานะปัจจุบันได้");
 	}
 
 	ensureNoActiveQueueForPet(appointment.petId);
@@ -440,22 +519,37 @@ export async function checkInAppointmentInStore(
 		updatedByName: null,
 	};
 
+	const hasTodayEntry = mockState.board.todayAppointments.some(
+		(item) => item.appointmentId === appointment.appointmentId,
+	);
+	const checkedInTodayAppointment: QueueTodayAppointmentDto = {
+		...appointment,
+		bookingStatus: "CHECKED_IN",
+		confirmationStatus: "CONFIRMED",
+		linkedQueueEntryId: queueEntryId,
+		linkedQueueNumber: queueNumber,
+	};
+
 	mockState.nextQueueSequence += 1;
 	mockState.nextQueueEntryId += 1;
 	mockState.board = {
 		...mockState.board,
 		queueEntries: [...mockState.board.queueEntries, createdEntry],
-		todayAppointments: mockState.board.todayAppointments.map((item) =>
-			item.appointmentId === appointment.appointmentId
-				? {
-						...item,
-						bookingStatus: "CHECKED_IN",
-						linkedQueueEntryId: queueEntryId,
-						linkedQueueNumber: queueNumber,
-					}
-				: item,
-		),
+		todayAppointments: hasTodayEntry
+			? mockState.board.todayAppointments.map((item) =>
+					item.appointmentId === appointment.appointmentId
+						? checkedInTodayAppointment
+						: item,
+				)
+			: [...mockState.board.todayAppointments, checkedInTodayAppointment],
 	};
+
+	markAppointmentCheckedInFromQueueInStore({
+		appointmentId: appointment.appointmentId,
+		queueEntryId,
+		queueNumber,
+		veterinarianId: createdEntry.veterinarianId,
+	});
 
 	return {
 		queueEntry: structuredClone(createdEntry),

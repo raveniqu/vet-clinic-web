@@ -1,16 +1,13 @@
 import type { ChangeEvent, KeyboardEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCreateServiceCatalogMutation } from "#/client/caches/core/mutates/create-service-catalog.mutate";
-import { useAppointmentNewBookingContext } from "#/client/features/appointments/contexts/appointment/appointment-new-booking.context";
-import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
+import { useAppointmentServicesPickerContext } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import {
 	buildCategoriesByIdMap,
-	calculateServicesDurationSummary,
 	getParentCategoryIdForAppointmentType,
 	isServiceApplicableToSpecies,
 	resolveAppointmentTypeForService,
 } from "#/client/features/appointments/helpers/appointment/appointment-service-matching.helper";
-import { useFormValues } from "#/client/shared/hooks/use-multi-step-form";
 import { createServiceCatalogInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
 
@@ -31,25 +28,19 @@ export interface CatalogPickerGroup {
 }
 
 export function useAppointmentNewServiceCatalogPicker() {
-	const { open } = useAppointmentNewSheetContext();
 	const {
-		form,
-		setFieldValue,
-		setMultipleFields,
-		serviceCategories,
+		hasDraft,
+		appointmentType,
+		selectedServiceIds,
+		selectedSpeciesGroup,
+		selectedPetSpeciesLabel,
 		serviceCatalogs,
+		serviceCategories,
 		selectedCategoryId,
-		durationManuallyEdited,
-		clearFieldError,
-	} = useAppointmentNewBookingContext();
+		onToggleService,
+		onAfterServiceCreated,
+	} = useAppointmentServicesPickerContext();
 	const createServiceCatalogMutation = useCreateServiceCatalogMutation();
-
-	const { appointmentType, selectedServiceIds, selectedPatient } =
-		useFormValues(form, [
-			"appointmentType",
-			"selectedServiceIds",
-			"selectedPatient",
-		] as const);
 
 	const [isOpen, setIsOpen] = useState(false);
 	const [isCreateMode, setIsCreateMode] = useState(false);
@@ -96,15 +87,12 @@ export function useAppointmentNewServiceCatalogPicker() {
 		[selectedServiceIds],
 	);
 
-	const selectedSpeciesGroup = selectedPatient?.patientSnapshot.speciesGroup;
-	const selectedPetSpeciesLabel =
-		selectedPatient?.patientSnapshot.speciesName ?? null;
-
 	const { groupedCatalogs, hasOnlySelectedMatches } = useMemo<{
 		groupedCatalogs: readonly CatalogPickerGroup[];
 		hasOnlySelectedMatches: boolean;
 	}>(() => {
-		if (!open) return { groupedCatalogs: [], hasOnlySelectedMatches: false };
+		if (!hasDraft)
+			return { groupedCatalogs: [], hasOnlySelectedMatches: false };
 		const trimmed = searchQuery.trim().toLowerCase();
 
 		const baseList = activeCatalogs.filter((srv) => {
@@ -189,7 +177,7 @@ export function useAppointmentNewServiceCatalogPicker() {
 		activeCatalogs,
 		appointmentType,
 		categoriesById,
-		open,
+		hasDraft,
 		searchQuery,
 		selectedCategoryId,
 		selectedIdSet,
@@ -207,35 +195,9 @@ export function useAppointmentNewServiceCatalogPicker() {
 
 	const toggleService = useCallback(
 		(serviceId: number) => {
-			clearFieldError("selectedServiceIds");
-			const currentIds = form.state.values.selectedServiceIds;
-			const exists = currentIds.includes(serviceId);
-			const nextIds = exists
-				? currentIds.filter((id) => id !== serviceId)
-				: [...currentIds, serviceId];
-
-			if (durationManuallyEdited) {
-				setFieldValue("selectedServiceIds", nextIds);
-				return;
-			}
-
-			const nextServices = serviceCatalogs.filter((srv) =>
-				nextIds.includes(srv.serviceCatalogId),
-			);
-			const summary = calculateServicesDurationSummary(nextServices);
-			setMultipleFields({
-				selectedServiceIds: nextIds,
-				durationMinutes: String(summary.totalDurationMinutes),
-			});
+			onToggleService(serviceId);
 		},
-		[
-			clearFieldError,
-			durationManuallyEdited,
-			form,
-			serviceCatalogs,
-			setFieldValue,
-			setMultipleFields,
-		],
+		[onToggleService],
 	);
 
 	const handleSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
@@ -304,41 +266,19 @@ export function useAppointmentNewServiceCatalogPicker() {
 		setInlineServiceError(null);
 		const created = await createServiceCatalogMutation.mutateAsync(parsed.data);
 		if (created) {
-			clearFieldError("selectedServiceIds");
-			const currentIds = form.state.values.selectedServiceIds;
-			const nextIds = currentIds.includes(created.serviceCatalogId)
-				? currentIds
-				: [...currentIds, created.serviceCatalogId];
-			if (durationManuallyEdited) {
-				setFieldValue("selectedServiceIds", nextIds);
-			} else {
-				const nextServices = [...serviceCatalogs, created].filter((srv) =>
-					nextIds.includes(srv.serviceCatalogId),
-				);
-				setMultipleFields({
-					selectedServiceIds: nextIds,
-					durationMinutes: String(
-						calculateServicesDurationSummary(nextServices).totalDurationMinutes,
-					),
-				});
-			}
+			onAfterServiceCreated(created);
 			setIsCreateMode(false);
 			setSearchQuery("");
 			setIsOpen(false);
 		}
 	}, [
-		clearFieldError,
 		createServiceCatalogMutation,
-		durationManuallyEdited,
-		form,
 		limitToSelectedPetSpecies,
 		newServiceCategoryId,
 		newServiceDuration,
 		newServiceName,
+		onAfterServiceCreated,
 		selectedSpeciesGroup,
-		serviceCatalogs,
-		setFieldValue,
-		setMultipleFields,
 	]);
 
 	const selectedCount = selectedServiceIds.length;
@@ -348,7 +288,7 @@ export function useAppointmentNewServiceCatalogPicker() {
 			: "ค้นหาหรือเลือกบริการที่จะรับบริการ...";
 
 	return {
-		hasDraft: open,
+		hasDraft,
 		isOpen,
 		setIsOpen,
 		isCreateMode,
