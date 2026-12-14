@@ -3,7 +3,8 @@ import { useAppointmentsHeaderContext } from "#/client/features/appointments/con
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 import { AppointmentContent } from "../appointment/content/appointment-content";
 import { AppointmentSidebar } from "../appointment/sidebar/appointment-sidebar";
-import { QueueWorkspace } from "../queue/queue-workspace";
+import { QueueSummary } from "../queue/content/queue-summary";
+import { QueueWorkspace } from "../queue/content/queue-workspace";
 
 export function DashboardWorkSpace() {
 	const { selectedMode, selectedRange } = useAppointmentsHeaderContext();
@@ -18,7 +19,12 @@ export function DashboardWorkSpace() {
 					selectedMode === "appointment",
 			})}
 		>
-			{selectedMode === "queue" ? <QueueWorkspace /> : null}
+			{selectedMode === "queue" ? (
+				<>
+					<QueueSummary />
+					<QueueWorkspace />
+				</>
+			) : null}
 			{selectedMode === "appointment" ? (
 				<>
 					{selectedRange !== "week" ? (

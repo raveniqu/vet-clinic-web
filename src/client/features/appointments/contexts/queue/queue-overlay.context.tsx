@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import type { QueueLaneId } from "#/client/features/appointments/models/queue/queue-board.model";
 import { useAppointmentsHeaderContext } from "../appointments-header.context";
 
 export interface AssignVetTargetState {
@@ -39,6 +40,13 @@ interface QueueOverlayContextValue {
 	noShowTargetAppointmentId: number | null;
 	openNoShowDialog: (appointmentId: number) => void;
 	closeNoShowDialog: () => void;
+	activeMobileLane: QueueLaneId;
+	setActiveMobileLane: (laneId: QueueLaneId) => void;
+	registerKanbanLaneRef: (
+		laneId: QueueLaneId,
+		element: HTMLDivElement | null,
+	) => void;
+	scrollToKanbanLane: (laneId: QueueLaneId) => void;
 }
 
 const QueueOverlayContext = createContext<QueueOverlayContextValue | null>(
@@ -59,6 +67,11 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 	const [noShowTargetAppointmentId, setNoShowTargetAppointmentId] = useState<
 		number | null
 	>(null);
+	const [activeMobileLane, setActiveMobileLane] =
+		useState<QueueLaneId>("WAITING");
+	const kanbanLaneRefs = useRef<
+		Partial<Record<QueueLaneId, HTMLDivElement | null>>
+	>({});
 	const previousModeRef = useRef(selectedMode);
 
 	useEffect(() => {
@@ -71,6 +84,7 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 			setAssignVetTarget(null);
 			setCancelTargetQueueId(null);
 			setNoShowTargetAppointmentId(null);
+			setActiveMobileLane("WAITING");
 		}
 	}, [selectedMode]);
 
@@ -85,6 +99,22 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 	}, []);
 	const closeQueueDetail = useCallback(() => {
 		setSelectedQueueId(null);
+	}, []);
+
+	const registerKanbanLaneRef = useCallback(
+		(laneId: QueueLaneId, element: HTMLDivElement | null) => {
+			kanbanLaneRefs.current[laneId] = element;
+		},
+		[],
+	);
+
+	const scrollToKanbanLane = useCallback((laneId: QueueLaneId) => {
+		const target = kanbanLaneRefs.current[laneId];
+		target?.scrollIntoView({
+			behavior: "smooth",
+			block: "nearest",
+			inline: "center",
+		});
 	}, []);
 
 	const openAssignVetDialog = useCallback(
@@ -136,8 +166,13 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 			noShowTargetAppointmentId,
 			openNoShowDialog,
 			closeNoShowDialog,
+			activeMobileLane,
+			setActiveMobileLane,
+			registerKanbanLaneRef,
+			scrollToKanbanLane,
 		}),
 		[
+			activeMobileLane,
 			assignVetTarget,
 			cancelTargetQueueId,
 			closeAssignVetDialog,
@@ -153,6 +188,8 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 			openQueueDetail,
 			openTodaySheet,
 			openWalkInSheet,
+			registerKanbanLaneRef,
+			scrollToKanbanLane,
 			selectedQueueId,
 			todaySheetOpen,
 			walkInSheetOpen,
