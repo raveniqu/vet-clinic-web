@@ -29,6 +29,7 @@ interface AppointmentsHeaderContextValue {
 	setSelectedMode: (mode: AppointmentsMode) => void;
 	setSelectedRange: (range: AppointmentsRange) => void;
 	setSelectedDate: (dateParam: string) => void;
+	setDateAndRange: (dateParam: string, range: AppointmentsRange) => void;
 }
 
 const AppointmentsHeaderContext =
@@ -87,6 +88,16 @@ export function AppointmentsHeaderProvider({
 		});
 	};
 
+	const setDateAndRange = (dateParam: string, nextRange: AppointmentsRange) => {
+		navigate({
+			search: (prev) => ({
+				...prev,
+				date: dateParam,
+				range: nextRange,
+			}),
+		});
+	};
+
 	const todayDate = getTodayBangkokIsoDate();
 	const anchorDate = parseAnchorDate(date);
 	const selectedDateParam = formatDateParam(anchorDate);
@@ -116,6 +127,7 @@ export function AppointmentsHeaderProvider({
 				setSelectedMode,
 				setSelectedRange,
 				setSelectedDate,
+				setDateAndRange,
 			}}
 		>
 			{children}

@@ -1,31 +1,49 @@
 import { useMemo } from "react";
 import { useAppointmentFilterContext } from "#/client/features/appointments/contexts/appointment/appointment-filter.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
+import { buildWeekDates } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 import type { CalendarVetKey } from "#/client/features/appointments/models/appointment.model";
+import { getClinicBusinessIntervalsForDate } from "#/client/shared/helpers/appointment-slot-availability.helper";
 
 export function useAppointmentFilterByVets() {
-	const { selectedDateParam } = useAppointmentsHeaderContext();
-	const { vets, appointments } = useAppointmentsBoardData();
+	const { selectedDateParam, selectedRange } = useAppointmentsHeaderContext();
+	const { vets, appointments, businessHours } = useAppointmentsBoardData();
 	const {
 		visibleVetKeys,
 		toggleVisibleVetKey,
 		selectAllVets,
+		showWeeklyHolidays,
 		showInactiveAppointments,
 	} = useAppointmentFilterContext();
 
 	const totalSources = vets.length + 1;
 
-	const dateAppointments = useMemo(
+	const activeDateSet = useMemo(() => {
+		if (selectedRange !== "week") {
+			return new Set([selectedDateParam]);
+		}
+		const weekDates = buildWeekDates(selectedDateParam);
+		const filtered = showWeeklyHolidays
+			? weekDates
+			: weekDates.filter(
+					(isoDate) =>
+						getClinicBusinessIntervalsForDate(isoDate, businessHours).length >
+						0,
+				);
+		return new Set(filtered);
+	}, [businessHours, selectedDateParam, selectedRange, showWeeklyHolidays]);
+
+	const rangeAppointments = useMemo(
 		() =>
 			appointments.filter(
 				(apt) =>
-					apt.appointmentDate === selectedDateParam &&
+					activeDateSet.has(apt.appointmentDate) &&
 					(showInactiveAppointments ||
 						!INACTIVE_BOOKING_STATUSES.has(apt.bookingStatus)),
 			),
-		[appointments, selectedDateParam, showInactiveAppointments],
+		[activeDateSet, appointments, showInactiveAppointments],
 	);
 
 	const vetOptions = useMemo(() => {
@@ -35,7 +53,7 @@ export function useAppointmentFilterByVets() {
 				key: vet.employeeId as CalendarVetKey,
 				label: vet.shortName,
 				selected: activeSet.has(vet.employeeId),
-				countOnDate: dateAppointments.filter(
+				countOnDate: rangeAppointments.filter(
 					(apt) => apt.veterinarianId === vet.employeeId,
 				).length,
 			})),
@@ -43,12 +61,12 @@ export function useAppointmentFilterByVets() {
 				key: "UNASSIGNED" as CalendarVetKey,
 				label: "ไม่ระบุหมอ",
 				selected: activeSet.has("UNASSIGNED"),
-				countOnDate: dateAppointments.filter(
+				countOnDate: rangeAppointments.filter(
 					(apt) => apt.veterinarianId === null,
 				).length,
 			},
 		];
-	}, [dateAppointments, vets, visibleVetKeys]);
+	}, [rangeAppointments, vets, visibleVetKeys]);
 
 	const allVetsSelected = visibleVetKeys.length === totalSources;
 
@@ -70,7 +88,7 @@ export function useAppointmentFilterByVets() {
 		allVetsSelected,
 		visibleCount: visibleVetKeys.length,
 		totalSources,
-		totalActiveOnDate: dateAppointments.length,
+		totalActiveOnDate: rangeAppointments.length,
 		triggerSummaryLabel,
 		vetOptions,
 		toggleVisibleVetKey,

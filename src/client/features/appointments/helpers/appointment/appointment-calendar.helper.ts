@@ -1,5 +1,27 @@
-import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
+import { getScheduleExceptionTypeLabel } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
+import {
+	getClinicBusinessIntervalsForDate,
+	getClinicClosuresForDate,
+	getVetDutyIntervalsForDate,
+	getVetExceptionsForDate,
+	getVetLeavesForDate,
+} from "#/client/shared/helpers/appointment-slot-availability.helper";
+import {
+	addDaysToIsoDate,
+	getBangkokMinuteOfDay,
+	getIsoDayOfWeek,
+	parseIsoDateToUtcNoon,
+} from "#/client/shared/helpers/bangkok-time.helper";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type {
+	ClinicBusinessHourDto,
+	ClinicClosureDto,
+} from "#/shared/schemas/core/core-responses.schema";
+import type {
+	VetApprovedLeaveDto,
+	VeterinarianScheduleExceptionDto,
+	VetWorkScheduleDto,
+} from "#/shared/schemas/employees/employee-responses.schema";
 
 export const CALENDAR_START_HOUR = 8;
 export const CALENDAR_END_HOUR = 21;
@@ -16,12 +38,27 @@ const THAI_TIME_FORMATTER = new Intl.DateTimeFormat("th-TH", {
 	timeZone: "Asia/Bangkok",
 });
 
+const THAI_WEEKDAY_SHORT_FORMATTER = new Intl.DateTimeFormat("th-TH", {
+	weekday: "short",
+	timeZone: "Asia/Bangkok",
+});
+
 export interface PositionedCalendarEvent {
 	appointment: AppointmentItemDto;
 	startMinute: number;
 	endMinute: number;
 	columnIndex: number;
 	columnCount: number;
+}
+
+export interface ColumnOverlayZone {
+	key: string;
+	topPx: number;
+	heightPx: number;
+	label: string;
+	subLabel?: string;
+	kind: "UNAVAILABLE" | "LEAVE" | "EXCEPTION_BLOCK" | "EXTRA_OPEN";
+	exceptionId?: number;
 }
 
 export function getCalendarHourMarks(): readonly number[] {
@@ -44,6 +81,18 @@ export function buildTimeSlotMinutes(
 	return slots;
 }
 
+export function buildWeekDates(anchorIsoDate: string): readonly string[] {
+	const dow = getIsoDayOfWeek(anchorIsoDate);
+	const sundayIso = addDaysToIsoDate(anchorIsoDate, -(dow % 7));
+	return Array.from({ length: 7 }, (_, idx) =>
+		addDaysToIsoDate(sundayIso, idx),
+	);
+}
+
+export function formatThaiWeekdayShort(isoDate: string): string {
+	return THAI_WEEKDAY_SHORT_FORMATTER.format(parseIsoDateToUtcNoon(isoDate));
+}
+
 export function formatThaiTimeRangeFromIsos(
 	startIso: string,
 	endIso: string,
@@ -52,6 +101,174 @@ export function formatThaiTimeRangeFromIsos(
 	const end = new Date(endIso);
 	if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return "—";
 	return `${THAI_TIME_FORMATTER.format(start)}–${THAI_TIME_FORMATTER.format(end)} น.`;
+}
+
+export function buildScheduleOverlayZones(params: {
+	isoDate: string;
+	veterinarianId: number | null;
+	businessHours: readonly ClinicBusinessHourDto[];
+	closures: readonly ClinicClosureDto[];
+	workSchedules: readonly VetWorkScheduleDto[];
+	approvedLeaves: readonly VetApprovedLeaveDto[];
+	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
+	showBusinessHoursOverlay: boolean;
+	showVetScheduleOverlays: boolean;
+}): readonly ColumnOverlayZone[] {
+	const zones: ColumnOverlayZone[] = [];
+
+	const dayClosures = getClinicClosuresForDate(params.isoDate, params.closures);
+	if (params.showBusinessHoursOverlay && dayClosures.length > 0) {
+		return [
+			{
+				key: `closure-${dayClosures[0]?.closureId}`,
+				topPx: 0,
+				heightPx:
+					(CALENDAR_END_MINUTE - CALENDAR_START_MINUTE) *
+					CALENDAR_PX_PER_MINUTE,
+				label: dayClosures[0]?.closureName ?? "คลินิกปิดทำการ",
+				kind: "UNAVAILABLE",
+			},
+		];
+	}
+
+	const businessIntervals = getClinicBusinessIntervalsForDate(
+		params.isoDate,
+		params.businessHours,
+	);
+
+	if (params.showBusinessHoursOverlay) {
+		let cursor = CALENDAR_START_MINUTE;
+		for (const session of businessIntervals) {
+			if (session.startMinute > cursor) {
+				const endMin = Math.min(session.startMinute, CALENDAR_END_MINUTE);
+				zones.push({
+					key: `closed-before-${cursor}`,
+					topPx: (cursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+					heightPx: (endMin - cursor) * CALENDAR_PX_PER_MINUTE,
+					label:
+						businessIntervals.length === 0
+							? "วันหยุดประจำสัปดาห์คลินิก"
+							: "นอกเวลาทำการคลินิก",
+					kind: "UNAVAILABLE",
+				});
+			}
+			cursor = Math.max(cursor, session.endMinute);
+		}
+		if (cursor < CALENDAR_END_MINUTE) {
+			zones.push({
+				key: `closed-after-${cursor}`,
+				topPx: (cursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+				heightPx: (CALENDAR_END_MINUTE - cursor) * CALENDAR_PX_PER_MINUTE,
+				label:
+					businessIntervals.length === 0
+						? "วันหยุดประจำสัปดาห์คลินิก"
+						: "นอกเวลาทำการคลินิก",
+				kind: "UNAVAILABLE",
+			});
+		}
+	}
+
+	if (params.showVetScheduleOverlays && params.veterinarianId !== null) {
+		const duties = getVetDutyIntervalsForDate(
+			params.veterinarianId,
+			params.isoDate,
+			params.workSchedules,
+		);
+		for (const session of businessIntervals) {
+			const sessionStart = Math.max(CALENDAR_START_MINUTE, session.startMinute);
+			const sessionEnd = Math.min(CALENDAR_END_MINUTE, session.endMinute);
+			if (sessionEnd <= sessionStart) continue;
+
+			let dutyCursor = sessionStart;
+			for (const duty of duties) {
+				if (duty.endMinute <= sessionStart) continue;
+				if (duty.startMinute >= sessionEnd) break;
+
+				if (duty.startMinute > dutyCursor) {
+					const gapEnd = Math.min(duty.startMinute, sessionEnd);
+					if (gapEnd > dutyCursor) {
+						zones.push({
+							key: `offduty-${dutyCursor}`,
+							topPx:
+								(dutyCursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+							heightPx: (gapEnd - dutyCursor) * CALENDAR_PX_PER_MINUTE,
+							label: duties.length === 0 ? "ไม่ได้เข้าเวรวันนี้" : "นอกเวลาเวร",
+							kind: "UNAVAILABLE",
+						});
+					}
+				}
+				dutyCursor = Math.max(dutyCursor, duty.endMinute);
+			}
+
+			if (dutyCursor < sessionEnd) {
+				zones.push({
+					key: `offduty-end-${dutyCursor}`,
+					topPx: (dutyCursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+					heightPx: (sessionEnd - dutyCursor) * CALENDAR_PX_PER_MINUTE,
+					label: duties.length === 0 ? "ไม่ได้เข้าเวรวันนี้" : "นอกเวลาเวร",
+					kind: "UNAVAILABLE",
+				});
+			}
+		}
+
+		const leaves = getVetLeavesForDate(
+			params.veterinarianId,
+			params.isoDate,
+			params.approvedLeaves,
+		);
+		for (const leave of leaves) {
+			const startMin = Math.max(
+				CALENDAR_START_MINUTE,
+				getBangkokMinuteOfDay(leave.startAt),
+			);
+			const endMin = Math.min(
+				CALENDAR_END_MINUTE,
+				getBangkokMinuteOfDay(leave.endAt),
+			);
+			if (endMin > startMin) {
+				zones.push({
+					key: `leave-${leave.leaveId}`,
+					topPx: (startMin - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+					heightPx: (endMin - startMin) * CALENDAR_PX_PER_MINUTE,
+					label: "ลางาน (อนุมัติแล้ว)",
+					subLabel: leave.reason ?? undefined,
+					kind: "LEAVE",
+				});
+			}
+		}
+
+		const exceptions = getVetExceptionsForDate(
+			params.veterinarianId,
+			params.isoDate,
+			params.scheduleExceptions,
+		);
+		for (const exc of exceptions) {
+			const startMin = Math.max(
+				CALENDAR_START_MINUTE,
+				getBangkokMinuteOfDay(exc.startAt),
+			);
+			const endMin = Math.min(
+				CALENDAR_END_MINUTE,
+				getBangkokMinuteOfDay(exc.endAt),
+			);
+			if (endMin > startMin) {
+				zones.push({
+					key: `exc-${exc.scheduleExceptionId}`,
+					topPx: (startMin - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+					heightPx: (endMin - startMin) * CALENDAR_PX_PER_MINUTE,
+					label: getScheduleExceptionTypeLabel(exc.exceptionType),
+					subLabel: exc.reason ?? undefined,
+					kind:
+						exc.exceptionType === "EXTRA_OPEN_SLOT"
+							? "EXTRA_OPEN"
+							: "EXCEPTION_BLOCK",
+					exceptionId: exc.scheduleExceptionId,
+				});
+			}
+		}
+	}
+
+	return zones;
 }
 
 /**
