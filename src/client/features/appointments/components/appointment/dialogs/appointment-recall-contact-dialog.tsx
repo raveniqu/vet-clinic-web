@@ -94,7 +94,7 @@ export function AppointmentRecallContactDialog() {
 						{!contactTarget.hasPdpaConsent ? (
 							<AppAlert
 								alertType="warning"
-								title="ลูกค้าไม่ยินยอมรับข้อความแจ้งเตือนอัตโนมัติ (PDPA)"
+								title="ลูกค้าไม่ยินยอมรับข้อความแจ้งเตือนอัตโนมัติ"
 								description="กรุณาโทรติดต่อด้วยตนเองและบันทึกผลที่นี่ งดการส่งข้อความ LINE OA หรือ SMS อัตโนมัติ"
 							/>
 						) : null}

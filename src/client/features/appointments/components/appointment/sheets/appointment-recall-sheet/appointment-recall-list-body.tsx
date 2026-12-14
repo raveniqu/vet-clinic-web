@@ -236,7 +236,7 @@ export function AppointmentRecallListBody() {
 								</EmptyTitle>
 								<EmptyDescription className="text-sm leading-relaxed">
 									{hasActiveFilters && totalActionableInActiveTab > 0
-										? "ลองปรับคำค้นหา ประเภทการติดตาม หรือตัวกรอง PDPA เพื่อดูรายการอื่น"
+										? "ลองปรับคำค้นหา ประเภทการติดตาม หรือตัวกรองความคุ้มครองส่วนบุคคล เพื่อดูรายการอื่น"
 										: "รายการทั้งหมดในหมวดนี้ได้รับการติดต่อ ลงนัดหมาย หรือปิดเคสเรียบร้อยแล้ว"}
 								</EmptyDescription>
 							</EmptyHeader>
