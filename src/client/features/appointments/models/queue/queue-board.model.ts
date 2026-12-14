@@ -1,4 +1,4 @@
-import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
 import type { WalkInPetSnapshotInput } from "#/shared/schemas/queues/queue-inputs.schema";
 import type { QueueVetSummaryDto } from "#/shared/schemas/queues/queue-responses.schema";

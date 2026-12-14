@@ -1,14 +1,16 @@
+import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
+import type {
+	CreatePetBreedInput,
+	PetsSearchParams,
+} from "#/shared/schemas/pets/pet-inputs.schema";
 import type {
 	CreatedPetResourceResponse,
-	CreatePetBreedInput,
 	PetBreedListResponse,
 	PetListResponse,
 	PetSpeciesListResponse,
 	PetStatisticsResponse,
-	PetStatusDto,
-	PetsSearchParams,
 	PetWeightListResponse,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-responses.schema";
 import type { Pet } from "../entities/pet.entity";
 import type { WeightKg } from "../value-objects/weight-kg.vo";
 

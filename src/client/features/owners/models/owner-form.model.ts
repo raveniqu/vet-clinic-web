@@ -1,25 +1,22 @@
 import { z } from "zod";
-import type { WizardStepNumber } from "#/client/shared/hooks/use-wizard-form";
+import type { WizardStepNumber } from "#/client/shared/hooks/use-multi-step-form";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	AcquisitionChannelDto,
-	OwnerDetailsResponse,
 	OwnerGenderDto,
 	OwnerIndividualPrefixDto,
 	OwnerJuristicPrefixDto,
 	OwnerPrefixDto,
 	OwnerTypeDto,
-	RegisterOwnerInput,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
 import {
 	acquisitionChannelSchema,
-	getTodayBangkokIsoDate,
 	ownerGenderSchema,
 	ownerIndividualPrefixSchema,
 	ownerJuristicPrefixSchema,
 	ownerPrefixSchema,
 	ownerTypeSchema,
-	registerOwnerInputSchema,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
 
 export type DefaultAddressType = "residential" | "billing";
 
@@ -154,6 +151,63 @@ function requireNonEmptyField(
 	}
 }
 
+function validateAddressSection(
+	prefix: "residential" | "billing",
+	values: {
+		addressLine: string;
+		subdistrict: string;
+		district: string;
+		province: string;
+		postalCode: string;
+	},
+	ctx: z.RefinementCtx,
+): void {
+	const suffix = prefix === "billing" ? "ของที่อยู่ออกใบเสร็จ" : "";
+	const lineLabel = prefix === "billing" ? "ที่อยู่สำหรับออกใบเสร็จ" : "ที่อยู่ปัจจุบัน";
+	const lineMaxPrefix = prefix === "billing" ? "ที่อยู่ออกใบเสร็จ" : "ที่อยู่";
+
+	requireNonEmptyField(
+		values.addressLine,
+		255,
+		`${prefix}AddressLine`,
+		`กรุณากรอกรายละเอียด${lineLabel}`,
+		`${lineMaxPrefix}ต้องไม่เกิน 255 ตัวอักษร`,
+		ctx,
+	);
+	requireNonEmptyField(
+		values.subdistrict,
+		100,
+		`${prefix}Subdistrict`,
+		`กรุณาระบุแขวง / ตำบล${suffix}`,
+		"แขวง / ตำบลต้องไม่เกิน 100 ตัวอักษร",
+		ctx,
+	);
+	requireNonEmptyField(
+		values.district,
+		100,
+		`${prefix}District`,
+		`กรุณาระบุเขต / อำเภอ${suffix}`,
+		"เขต / อำเภอต้องไม่เกิน 100 ตัวอักษร",
+		ctx,
+	);
+	requireNonEmptyField(
+		values.province,
+		100,
+		`${prefix}Province`,
+		`กรุณาระบุจังหวัด${suffix}`,
+		"จังหวัดต้องไม่เกิน 100 ตัวอักษร",
+		ctx,
+	);
+	requireNonEmptyField(
+		values.postalCode,
+		10,
+		`${prefix}PostalCode`,
+		`กรุณากรอกรหัสไปรษณีย์${suffix}`,
+		"รหัสไปรษณีย์ต้องไม่เกิน 10 ตัวอักษร",
+		ctx,
+	);
+}
+
 function validateStep1Rules(
 	data: Pick<
 		OwnerFormValues,
@@ -163,7 +217,6 @@ function validateStep1Rules(
 		| "lastName"
 		| "taxId"
 		| "dateOfBirth"
-		| "gender"
 		| "phoneNumber"
 		| "lineId"
 		| "email"
@@ -206,15 +259,15 @@ function validateStep1Rules(
 	}
 
 	const trimmedEmail = data.email.trim();
-	if (trimmedEmail.length > 0) {
-		const emailCheck = OPTIONAL_EMAIL_SCHEMA.safeParse(trimmedEmail);
-		if (!emailCheck.success) {
-			ctx.addIssue({
-				code: "custom",
-				message: "รูปแบบอีเมลไม่ถูกต้อง",
-				path: ["email"],
-			});
-		}
+	if (
+		trimmedEmail.length > 0 &&
+		!OPTIONAL_EMAIL_SCHEMA.safeParse(trimmedEmail).success
+	) {
+		ctx.addIssue({
+			code: "custom",
+			message: "รูปแบบอีเมลไม่ถูกต้อง",
+			path: ["email"],
+		});
 	}
 
 	if (data.ownerType === "INDIVIDUAL") {
@@ -225,7 +278,6 @@ function validateStep1Rules(
 				path: ["prefix"],
 			});
 		}
-
 		requireNonEmptyField(
 			data.lastName,
 			100,
@@ -234,7 +286,6 @@ function validateStep1Rules(
 			"นามสกุลต้องไม่เกิน 100 ตัวอักษร",
 			ctx,
 		);
-
 		const dobResult = CALENDAR_DATE_SCHEMA.safeParse(data.dateOfBirth.trim());
 		if (!dobResult.success) {
 			ctx.addIssue({
@@ -278,91 +329,30 @@ function validateStep2Rules(
 	>,
 	ctx: z.RefinementCtx,
 ): void {
-	requireNonEmptyField(
-		data.residentialAddressLine,
-		255,
-		"residentialAddressLine",
-		"กรุณากรอกรายละเอียดที่อยู่ปัจจุบัน",
-		"ที่อยู่ต้องไม่เกิน 255 ตัวอักษร",
+	validateAddressSection(
+		"residential",
+		{
+			addressLine: data.residentialAddressLine,
+			subdistrict: data.residentialSubdistrict,
+			district: data.residentialDistrict,
+			province: data.residentialProvince,
+			postalCode: data.residentialPostalCode,
+		},
 		ctx,
 	);
-	requireNonEmptyField(
-		data.residentialSubdistrict,
-		100,
-		"residentialSubdistrict",
-		"กรุณาระบุแขวง / ตำบล",
-		"แขวง / ตำบลต้องไม่เกิน 100 ตัวอักษร",
-		ctx,
-	);
-	requireNonEmptyField(
-		data.residentialDistrict,
-		100,
-		"residentialDistrict",
-		"กรุณาระบุเขต / อำเภอ",
-		"เขต / อำเภอต้องไม่เกิน 100 ตัวอักษร",
-		ctx,
-	);
-	requireNonEmptyField(
-		data.residentialProvince,
-		100,
-		"residentialProvince",
-		"กรุณาระบุจังหวัด",
-		"จังหวัดต้องไม่เกิน 100 ตัวอักษร",
-		ctx,
-	);
-	requireNonEmptyField(
-		data.residentialPostalCode,
-		10,
-		"residentialPostalCode",
-		"กรุณากรอกรหัสไปรษณีย์",
-		"รหัสไปรษณีย์ต้องไม่เกิน 10 ตัวอักษร",
-		ctx,
-	);
-
-	if (!data.hasBillingAddress) {
-		return;
+	if (data.hasBillingAddress) {
+		validateAddressSection(
+			"billing",
+			{
+				addressLine: data.billingAddressLine,
+				subdistrict: data.billingSubdistrict,
+				district: data.billingDistrict,
+				province: data.billingProvince,
+				postalCode: data.billingPostalCode,
+			},
+			ctx,
+		);
 	}
-
-	requireNonEmptyField(
-		data.billingAddressLine,
-		255,
-		"billingAddressLine",
-		"กรุณากรอกรายละเอียดที่อยู่สำหรับออกใบเสร็จ",
-		"ที่อยู่ออกใบเสร็จต้องไม่เกิน 255 ตัวอักษร",
-		ctx,
-	);
-	requireNonEmptyField(
-		data.billingSubdistrict,
-		100,
-		"billingSubdistrict",
-		"กรุณาระบุแขวง / ตำบลของที่อยู่ออกใบเสร็จ",
-		"แขวง / ตำบลต้องไม่เกิน 100 ตัวอักษร",
-		ctx,
-	);
-	requireNonEmptyField(
-		data.billingDistrict,
-		100,
-		"billingDistrict",
-		"กรุณาระบุเขต / อำเภอของที่อยู่ออกใบเสร็จ",
-		"เขต / อำเภอต้องไม่เกิน 100 ตัวอักษร",
-		ctx,
-	);
-	requireNonEmptyField(
-		data.billingProvince,
-		100,
-		"billingProvince",
-		"กรุณาระบุจังหวัดของที่อยู่ออกใบเสร็จ",
-		"จังหวัดต้องไม่เกิน 100 ตัวอักษร",
-		ctx,
-	);
-	requireNonEmptyField(
-		data.billingPostalCode,
-		10,
-		"billingPostalCode",
-		"กรุณากรอกรหัสไปรษณีย์ของที่อยู่ออกใบเสร็จ",
-		"รหัสไปรษณีย์ต้องไม่เกิน 10 ตัวอักษร",
-		ctx,
-	);
 }
 
 function validateStep3Rules(
@@ -449,206 +439,4 @@ export function resolveOwnerFieldStep(fieldKey: string): WizardStepNumber {
 	if (OWNER_STEP_1_FIELDS.has(fieldKey)) return 1;
 	if (OWNER_STEP_2_FIELDS.has(fieldKey)) return 2;
 	return 3;
-}
-
-export function applyOwnerFormFieldSideEffects<
-	TField extends keyof OwnerFormValues,
->(
-	prev: OwnerFormValues,
-	field: TField,
-	value: OwnerFormValues[TField],
-): OwnerFormValues {
-	const next: OwnerFormValues = { ...prev, [field]: value };
-
-	if (field === "ownerType") {
-		if (value === "JURISTIC") {
-			next.lastName = "";
-			next.dateOfBirth = "";
-			next.gender = "OTHER";
-			if (!JURISTIC_PREFIX_SET.has(prev.prefix)) {
-				next.prefix = "COMMERCIAL";
-			}
-		} else if (value === "INDIVIDUAL") {
-			if (!INDIVIDUAL_PREFIX_SET.has(prev.prefix)) {
-				next.prefix = "MR";
-			}
-		}
-	}
-
-	if (field === "hasBillingAddress" && value === false) {
-		next.defaultAddressType = "residential";
-	}
-
-	return next;
-}
-
-export function mapOwnerDetailsToFormValues(
-	owner: OwnerDetailsResponse,
-): OwnerFormValues {
-	const residential = owner.addresses.residential;
-	const billing = owner.addresses.billing;
-	const hasBillingAddress = Boolean(billing);
-
-	return {
-		ownerType: owner.ownerType,
-		prefix: owner.prefix,
-		firstName: owner.firstName,
-		lastName: owner.lastName ?? "",
-		taxId: owner.taxId,
-		dateOfBirth: owner.dateOfBirth ?? "",
-		gender: owner.gender ?? "OTHER",
-		phoneNumber: owner.phoneNumber,
-		lineId: owner.lineId ?? "",
-		email: owner.email ?? "",
-		residentialAddressLine: residential?.addressLine ?? "",
-		residentialSubdistrict: residential?.subdistrict ?? "",
-		residentialDistrict: residential?.district ?? "",
-		residentialProvince: residential?.province ?? "",
-		residentialPostalCode: residential?.postalCode ?? "",
-		hasBillingAddress,
-		billingAddressLine: billing?.addressLine ?? "",
-		billingSubdistrict: billing?.subdistrict ?? "",
-		billingDistrict: billing?.district ?? "",
-		billingProvince: billing?.province ?? "",
-		billingPostalCode: billing?.postalCode ?? "",
-		defaultAddressType:
-			hasBillingAddress && billing?.isDefault ? "billing" : "residential",
-		acquisitionChannel: owner.acquisitionChannel,
-		privacyPolicy: true,
-		appointment: owner.consents.appointment,
-	};
-}
-
-export function mapFormValuesToWritePayload(
-	values: OwnerFormValues,
-): RegisterOwnerInput {
-	const trimmedLineId = values.lineId.trim();
-	const trimmedEmail = values.email.trim();
-	const billingIsDefault =
-		values.hasBillingAddress && values.defaultAddressType === "billing";
-
-	const addresses = {
-		residential: {
-			isDefault: !billingIsDefault,
-			addressLine: values.residentialAddressLine.trim(),
-			subdistrict: values.residentialSubdistrict.trim(),
-			district: values.residentialDistrict.trim(),
-			province: values.residentialProvince.trim(),
-			postalCode: values.residentialPostalCode.trim(),
-		},
-		billing: values.hasBillingAddress
-			? {
-					isDefault: billingIsDefault,
-					addressLine: values.billingAddressLine.trim(),
-					subdistrict: values.billingSubdistrict.trim(),
-					district: values.billingDistrict.trim(),
-					province: values.billingProvince.trim(),
-					postalCode: values.billingPostalCode.trim(),
-				}
-			: null,
-	};
-
-	const commonPayload = {
-		firstName: values.firstName.trim(),
-		taxId: values.taxId.trim(),
-		phoneNumber: values.phoneNumber.trim(),
-		lineId: trimmedLineId.length > 0 ? trimmedLineId : null,
-		email: trimmedEmail.length > 0 ? trimmedEmail : null,
-		acquisitionChannel: values.acquisitionChannel,
-		addresses,
-		consents: {
-			privacyPolicy: true as const,
-			appointment: values.appointment,
-		},
-	};
-
-	if (values.ownerType === "INDIVIDUAL") {
-		const individualPrefix = ownerIndividualPrefixSchema.parse(values.prefix);
-		return registerOwnerInputSchema.parse({
-			...commonPayload,
-			ownerType: "INDIVIDUAL",
-			prefix: individualPrefix,
-			lastName: values.lastName.trim(),
-			dateOfBirth: values.dateOfBirth.trim(),
-			gender: values.gender,
-		});
-	}
-
-	const juristicPrefix = ownerJuristicPrefixSchema.parse(values.prefix);
-	return registerOwnerInputSchema.parse({
-		...commonPayload,
-		ownerType: "JURISTIC",
-		prefix: juristicPrefix,
-	});
-}
-
-export interface OwnerConflictFieldError {
-	readonly field: "taxId" | "phoneNumber" | "email" | "lineId";
-	readonly message: string;
-}
-
-export interface OwnerUnprocessableFieldError {
-	readonly field: "dateOfBirth" | "privacyPolicy";
-	readonly step: WizardStepNumber;
-	readonly message: string;
-}
-
-export function parseOwnerUnprocessableError(
-	detail: string,
-): OwnerUnprocessableFieldError | null {
-	const normalized = detail.toLowerCase();
-
-	if (normalized.includes("date_of_birth") || detail.includes("วันเกิด")) {
-		return {
-			field: "dateOfBirth",
-			step: 1,
-			message: "วันเกิดต้องไม่เป็นวันในอนาคตและต้องอยู่ในรูปแบบที่ถูกต้อง",
-		};
-	}
-
-	if (
-		normalized.includes("privacy_policy") ||
-		detail.includes("ความเป็นส่วนตัว")
-	) {
-		return {
-			field: "privacyPolicy",
-			step: 3,
-			message: "ต้องยอมรับนโยบายความเป็นส่วนตัวก่อนบันทึกข้อมูล",
-		};
-	}
-
-	return null;
-}
-
-export function parseOwnerConflictError(
-	detail: string,
-): OwnerConflictFieldError | null {
-	const normalized = detail.toLowerCase();
-
-	if (normalized.includes("tax_id") || normalized.includes("taxid")) {
-		return {
-			field: "taxId",
-			message: "เลขประจำตัวผู้เสียภาษีนี้มีอยู่ในระบบแล้ว",
-		};
-	}
-	if (normalized.includes("phone_no") || normalized.includes("phone")) {
-		return {
-			field: "phoneNumber",
-			message: "เบอร์โทรศัพท์นี้มีอยู่ในระบบแล้ว",
-		};
-	}
-	if (normalized.includes("email")) {
-		return {
-			field: "email",
-			message: "อีเมลนี้มีอยู่ในระบบแล้ว",
-		};
-	}
-	if (normalized.includes("line_id") || normalized.includes("lineid")) {
-		return {
-			field: "lineId",
-			message: "LINE ID นี้มีอยู่ในระบบแล้ว",
-		};
-	}
-
-	return null;
 }

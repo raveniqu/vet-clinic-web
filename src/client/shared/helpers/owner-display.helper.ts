@@ -1,11 +1,13 @@
 import type {
 	AcquisitionChannelDto,
-	OwnerAddressDto,
 	OwnerGenderDto,
 	OwnerPrefixDto,
-	OwnerSummaryAddressDto,
 	OwnerTypeDto,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
+import type {
+	OwnerAddressDto,
+	OwnerSummaryAddressDto,
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 export const OWNER_TYPE_LABEL_MAP: Record<OwnerTypeDto, string> = {
 	INDIVIDUAL: "บุคคลธรรมดา",
@@ -108,6 +110,22 @@ export function formatFullAddress(
 		address.postalCode,
 	].filter((part) => part.trim().length > 0);
 	return parts.length > 0 ? parts.join(", ") : "—";
+}
+
+export function isIncompleteEmergencyOwner(owner: {
+	ownerType: OwnerTypeDto;
+	taxId: string | null;
+	consents: { privacyPolicy: boolean };
+	addresses?: { residential: OwnerAddressDto | null };
+}): boolean {
+	if (owner.ownerType !== "INDIVIDUAL") {
+		return false;
+	}
+	return (
+		owner.taxId === null ||
+		!owner.consents.privacyPolicy ||
+		(owner.addresses !== undefined && owner.addresses.residential === null)
+	);
 }
 
 export function formatAcquisitionChannelLabel(

@@ -2,8 +2,8 @@ import { useCallback } from "react";
 import {
 	useFormErrors,
 	useFormValues,
-} from "#/client/shared/hooks/use-wizard-form";
-import { acquisitionChannelSchema } from "#/shared/schemas/owners.schema";
+} from "#/client/shared/hooks/use-multi-step-form";
+import { acquisitionChannelSchema } from "#/shared/schemas/owners/owner-enums.schema";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 
 const OWNER_STEP_3_KEYS = [

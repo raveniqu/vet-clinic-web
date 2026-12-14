@@ -1,12 +1,12 @@
-import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type {
-	PetListOwnerSummaryDto,
 	PetReproductiveStatusDto,
 	PetSexDto,
 	PetSpeciesGroupDto,
 	PetStatusDto,
 	PetTemperamentDto,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-enums.schema";
+import type { PetListOwnerSummaryDto } from "#/shared/schemas/pets/pet-responses.schema";
 import { getOwnerDisplayName } from "./owner-display.helper";
 
 export function resolveSpeciesGroupFromCode(

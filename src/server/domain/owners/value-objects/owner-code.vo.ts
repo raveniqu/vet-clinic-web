@@ -3,7 +3,7 @@ import { ValueObject } from "#/server/domain/common/value-object.base";
 import {
 	OWNER_CODE_MAX_LENGTH,
 	OWNER_CODE_PATTERN,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
 
 export class OwnerCode extends ValueObject<{ readonly value: string }> {
 	private constructor(value: string) {

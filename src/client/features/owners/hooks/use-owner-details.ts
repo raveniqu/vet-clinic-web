@@ -1,13 +1,7 @@
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { notFound, useParams } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { getOwnerByIdQuery } from "#/client/caches/owners/queries/get-owner-by-id.query";
-import { getPetsQuery } from "#/client/caches/pets/queries/get-pets.query";
-import { usePetFormContext } from "#/client/features/pets/contexts/pet-form.context";
-import {
-	mapOwnerDetailsToSnapshot,
-	mapOwnerDetailsToSummary,
-} from "#/client/features/pets/models/pet-form.model";
 import {
 	formatPhoneNumber,
 	formatTaxId,
@@ -19,6 +13,7 @@ import {
 	formatGenderLabel,
 	getOwnerDisplayName,
 	hasNonEmptyText,
+	isIncompleteEmergencyOwner,
 	OWNER_TYPE_LABEL_MAP,
 	PREFIX_LABEL_MAP,
 } from "#/client/shared/helpers/owner-display.helper";
@@ -38,18 +33,9 @@ export function useOwnerDetails() {
 	}
 
 	const { data: owner } = useSuspenseQuery(getOwnerByIdQuery(numericOwnerId));
-	const ownedPetsQuery = useQuery(
-		getPetsQuery({
-			ownerId: numericOwnerId,
-			page: 1,
-			limit: 50,
-			sort: "id:desc",
-		}),
-	);
 
 	const { openEdit } = useOwnerFormContext();
 	const { requestDelete } = useOwnerDeleteContext();
-	const { openCreate: openCreatePet } = usePetFormContext();
 	const { copyValue, isCopied } = useClipboardCopy<
 		"ownerCode" | "taxId" | "phone"
 	>();
@@ -59,7 +45,14 @@ export function useOwnerDetails() {
 		() => formatPhoneNumber(owner.phoneNumber),
 		[owner.phoneNumber],
 	);
-	const formattedTaxId = useMemo(() => formatTaxId(owner.taxId), [owner.taxId]);
+	const formattedTaxId = useMemo(
+		() => (owner.taxId ? formatTaxId(owner.taxId) : "ยังไม่ระบุ"),
+		[owner.taxId],
+	);
+	const isEmergencyIncomplete = useMemo(
+		() => isIncompleteEmergencyOwner(owner),
+		[owner],
+	);
 	const formattedDob = useMemo(
 		() => formatThaiLongDate(owner.dateOfBirth),
 		[owner.dateOfBirth],
@@ -95,10 +88,10 @@ export function useOwnerDetails() {
 		[copyValue, owner.ownerCode],
 	);
 
-	const handleCopyTaxId = useCallback(
-		() => copyValue("taxId", owner.taxId),
-		[copyValue, owner.taxId],
-	);
+	const handleCopyTaxId = useCallback(() => {
+		if (!owner.taxId) return;
+		return copyValue("taxId", owner.taxId);
+	}, [copyValue, owner.taxId]);
 
 	const handleCopyPhone = useCallback(
 		() => copyValue("phone", owner.phoneNumber),
@@ -118,25 +111,8 @@ export function useOwnerDetails() {
 		});
 	}, [displayName, owner.ownerCode, owner.ownerId, requestDelete]);
 
-	const handleAddPetForOwner = useCallback(() => {
-		openCreatePet({
-			initialOwnerSummary: mapOwnerDetailsToSummary(owner),
-			initialOwnerDetail: mapOwnerDetailsToSnapshot(owner),
-			lockOwner: true,
-		});
-	}, [openCreatePet, owner]);
-
-	const retryLoadOwnedPets = useCallback(() => {
-		void ownedPetsQuery.refetch();
-	}, [ownedPetsQuery]);
-
 	return {
 		owner,
-		ownedPets: ownedPetsQuery.data?.data ?? [],
-		ownedPetsTotal: ownedPetsQuery.data?.totalItems ?? 0,
-		isLoadingOwnedPets: ownedPetsQuery.isPending,
-		isOwnedPetsError: ownedPetsQuery.isError,
-		retryLoadOwnedPets,
 		displayName,
 		ownerTypeLabel: OWNER_TYPE_LABEL_MAP[owner.ownerType],
 		prefixLabel: PREFIX_LABEL_MAP[owner.prefix],
@@ -155,6 +131,7 @@ export function useOwnerDetails() {
 		isBillingDefault: owner.addresses.billing?.isDefault ?? false,
 		pdpaSummary,
 		canCopyTaxId,
+		isEmergencyIncomplete,
 		isOwnerCodeCopied: isCopied("ownerCode"),
 		isTaxIdCopied: isCopied("taxId"),
 		isPhoneCopied: isCopied("phone"),
@@ -163,6 +140,5 @@ export function useOwnerDetails() {
 		handleCopyPhone,
 		handleEditOwner,
 		handleDeleteOwner,
-		handleAddPetForOwner,
 	};
 }

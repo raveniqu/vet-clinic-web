@@ -73,7 +73,7 @@ export function WalkInPetSection() {
 					className="mr-auto"
 				>
 					<Siren aria-hidden="true" className="stroke-destructive" />
-					<span>เปิดคิวฉุกเฉินด่วน (4 ช่อง)</span>
+					<span>เปิดคิวฉุกเฉินด่วน</span>
 				</Button>
 			</AppFieldLegend>
 

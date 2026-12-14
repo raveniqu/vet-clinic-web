@@ -1,4 +1,4 @@
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 
 const BANGKOK_OFFSET = "+07:00";
 

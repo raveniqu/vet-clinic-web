@@ -1,5 +1,5 @@
 import type { IPetRepository } from "#/server/domain/pets/interfaces/pet.interface";
-import type { PetWeightListResponse } from "#/shared/schemas/pets.schema";
+import type { PetWeightListResponse } from "#/shared/schemas/pets/pet-responses.schema";
 
 export interface ListPetWeightsUseCaseInput {
 	readonly petId: number;

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CreateWalkInQueueInput } from "#/shared/schemas/appointments-old.schema";
-import { createWalkInQueueEntryInStore } from "../appointments.mock-store";
+import { createWalkInQueueEntryInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useCreateWalkInQueueMutation() {

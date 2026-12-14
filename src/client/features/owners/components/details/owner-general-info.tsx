@@ -1,25 +1,13 @@
-import {
-	Check,
-	ClipboardList,
-	Copy,
-	Home,
-	Receipt,
-	ShieldCheck,
-	X,
-} from "lucide-react";
+import { Check, ClipboardList, Copy } from "lucide-react";
 import { useOwnerDetails } from "#/client/features/owners/hooks/use-owner-details";
-import {
-	InfoBadge,
-	SuccessBadge,
-	WarningBadge,
-} from "#/client/shared/components/app-badge";
+import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	AppCard,
-	AppCardAction,
 	AppCardContent,
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -28,6 +16,8 @@ import {
 	ItemGroup,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
+import { OwnerAddressesCards } from "./owner-addresses-cards";
+import { OwnerPdpaCard } from "./owner-pdpa-card";
 
 export function OwnerGeneralInfo() {
 	const {
@@ -40,65 +30,37 @@ export function OwnerGeneralInfo() {
 		formattedDob,
 		formattedCreatedAt,
 		formattedUpdatedAt,
-		residentialFullAddress,
-		billingFullAddress,
-		isResidentialDefault,
-		isBillingDefault,
-		pdpaSummary,
 		canCopyTaxId,
+		isEmergencyIncomplete,
 		isOwnerCodeCopied,
 		isTaxIdCopied,
 		handleCopyOwnerCode,
 		handleCopyTaxId,
+		handleEditOwner,
 	} = useOwnerDetails();
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle>
-							<Home className="size-4 text-primary" aria-hidden="true" />
-							<span>ที่อยู่ปัจจุบัน</span>
-						</AppCardTitle>
-						{isResidentialDefault ? (
-							<AppCardAction>
-								<InfoBadge>ที่อยู่หลัก</InfoBadge>
-							</AppCardAction>
-						) : null}
-					</AppCardHeader>
-					<AppCardContent>
-						<p className="text-sm leading-relaxed text-foreground">
-							{residentialFullAddress}
-						</p>
-					</AppCardContent>
-				</AppCard>
-
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle>
-							<Receipt className="size-4 text-primary" aria-hidden="true" />
-							<span>ที่อยู่สำหรับออกใบเสร็จ</span>
-						</AppCardTitle>
-						{isBillingDefault ? (
-							<AppCardAction>
-								<InfoBadge>ที่อยู่หลัก</InfoBadge>
-							</AppCardAction>
-						) : null}
-					</AppCardHeader>
-					<AppCardContent>
-						<p
-							className={
-								billingFullAddress
-									? "text-sm leading-relaxed text-foreground"
-									: "text-sm leading-relaxed text-muted-foreground"
-							}
+			{isEmergencyIncomplete ? (
+				<AppAlert
+					alertType="warning"
+					title="ข้อมูลเจ้าของยังไม่ครบถ้วน (ลงทะเบียนฉุกเฉิน)"
+					description="เจ้าของรายนี้ลงทะเบียนผ่านช่องทางฉุกเฉินและยังไม่มีเลขประจำตัวประชาชน ที่อยู่ หรือความยินยอม PDPA โปรดเติมข้อมูลให้ครบหลังพ้นภาวะวิกฤต"
+					actions={
+						<Button
+							type="button"
+							size="xs"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+							onClick={handleEditOwner}
 						>
-							{billingFullAddress ?? "ไม่ได้ระบุแยก (ใช้ที่อยู่ปัจจุบัน)"}
-						</p>
-					</AppCardContent>
-				</AppCard>
-			</div>
+							เติมข้อมูลให้ครบ
+						</Button>
+					}
+				/>
+			) : null}
+
+			<OwnerAddressesCards />
 
 			<AppCard>
 				<AppCardHeader>
@@ -155,7 +117,13 @@ export function OwnerGeneralInfo() {
 								<ItemDescription className="text-xs">
 									เลขประจำตัวผู้เสียภาษี
 								</ItemDescription>
-								<ItemTitle className="flex items-center gap-1 font-mono text-sm leading-relaxed font-medium text-foreground tabular-nums">
+								<ItemTitle
+									className={
+										owner.taxId
+											? "flex items-center gap-1 font-mono text-sm leading-relaxed font-medium text-foreground tabular-nums"
+											: "flex items-center gap-1 text-sm leading-relaxed font-medium text-muted-foreground"
+									}
+								>
 									<span>{formattedTaxId}</span>
 									{canCopyTaxId ? (
 										<Button
@@ -245,57 +213,7 @@ export function OwnerGeneralInfo() {
 				</AppCardContent>
 			</AppCard>
 
-			<AppCard>
-				<AppCardHeader>
-					<AppCardTitle>
-						<ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-						<span>สถานะความยินยอม PDPA</span>
-					</AppCardTitle>
-					<AppCardAction>
-						{pdpaSummary.isFullConsent ? (
-							<SuccessBadge>{pdpaSummary.badgeLabel}</SuccessBadge>
-						) : (
-							<WarningBadge>{pdpaSummary.badgeLabel}</WarningBadge>
-						)}
-					</AppCardAction>
-				</AppCardHeader>
-				<AppCardContent>
-					<ItemGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-						{pdpaSummary.items.map((item) => (
-							<Item
-								key={item.key}
-								variant="outline"
-								className="gap-4 px-4 py-2"
-							>
-								<ItemContent className="flex flex-row items-center justify-between gap-2">
-									<ItemDescription className="text-sm leading-relaxed text-foreground">
-										{item.label}
-									</ItemDescription>
-									<span className="flex shrink-0 items-center gap-2 text-sm font-medium">
-										{item.granted ? (
-											<>
-												<Check
-													className="size-4 text-primary"
-													aria-hidden="true"
-												/>
-												<span>ยินยอม</span>
-											</>
-										) : (
-											<>
-												<X
-													className="size-4 text-muted-foreground"
-													aria-hidden="true"
-												/>
-												<span className="text-muted-foreground">ไม่ยินยอม</span>
-											</>
-										)}
-									</span>
-								</ItemContent>
-							</Item>
-						))}
-					</ItemGroup>
-				</AppCardContent>
-			</AppCard>
+			<OwnerPdpaCard />
 		</div>
 	);
 }

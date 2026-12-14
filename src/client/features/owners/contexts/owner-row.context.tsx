@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { createContext, useContext } from "react";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
+import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 
 const OwnerRowContext = createContext<OwnerListItem | null>(null);
 

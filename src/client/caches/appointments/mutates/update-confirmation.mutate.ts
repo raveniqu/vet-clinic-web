@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { UpdateConfirmationInput } from "#/shared/schemas/appointments-old.schema";
-import { updateConfirmationInStore } from "../appointments.mock-store";
+import { updateConfirmationInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useUpdateConfirmationMutation() {

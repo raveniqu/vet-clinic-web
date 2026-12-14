@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import {
 	useFormFieldError,
 	useFormValues,
-} from "#/client/shared/hooks/use-wizard-form";
+} from "#/client/shared/hooks/use-multi-step-form";
 import { usePetFormContext } from "../contexts/pet-form.context";
 import { temperamentAlertSchema } from "../models/pet-form.model";
 

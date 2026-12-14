@@ -8,11 +8,10 @@ import {
 	Stethoscope,
 	Syringe,
 } from "lucide-react";
-import type { PreventiveCategoryFilter } from "#/client/features/pets/contexts/pet-vaccine-book.context";
-import {
-	formatLongThaiDate,
-	usePetVaccineBookContext,
-} from "#/client/features/pets/contexts/pet-vaccine-book.context";
+import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
+import type { PreventiveCategoryFilter } from "#/client/features/pets/helpers/pet-vaccine-book.helper";
+import { formatLongThaiDate } from "#/client/features/pets/helpers/pet-vaccine-book.helper";
+import { usePetVaccineActions } from "#/client/features/pets/hooks/use-pet-vaccine-actions";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppCard, AppCardContent } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
@@ -51,8 +50,8 @@ export function PetVaccineBook() {
 		activeCategory,
 		categoryOptions,
 		setActiveCategory,
-		onOpenMedicalRecord,
 	} = usePetVaccineBookContext();
+	const { onOpenMedicalRecord } = usePetVaccineActions();
 
 	return (
 		<div className="flex flex-col gap-6 pt-4">

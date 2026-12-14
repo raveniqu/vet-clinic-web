@@ -1,25 +1,23 @@
 import { z } from "zod";
 import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
-import type { WizardStepNumber } from "#/client/shared/hooks/use-wizard-form";
+import type { WizardStepNumber } from "#/client/shared/hooks/use-multi-step-form";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
+import type {
+	OwnerPrefixDto,
+	OwnerTypeDto,
+} from "#/shared/schemas/owners/owner-enums.schema";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-	OwnerPrefixDto,
 	OwnerSummaryAddressDto,
-	OwnerTypeDto,
-} from "#/shared/schemas/owners.schema";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 import type {
-	PetDetailOwnerSummaryDto,
-	PetDetailResponse,
 	PetReproductiveStatusDto,
 	PetSexDto,
 	PetSpeciesGroupDto,
 	PetStatusDto,
 	PetTemperamentDto,
-	RegisterPetInput,
-	UpdatePetInput,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-enums.schema";
 import {
 	PET_BREED_CODE_MAX_LENGTH,
 	PET_COLOR_MAX_LENGTH,
@@ -31,9 +29,7 @@ import {
 	petSpeciesGroupSchema,
 	petStatusSchema,
 	petTemperamentSchema,
-	registerPetInputSchema,
-	updatePetPayloadSchema,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-enums.schema";
 
 export {
 	PET_BREED_CODE_MAX_LENGTH,
@@ -288,228 +284,4 @@ export function mapOwnerDetailsToSnapshot(
 		email: owner.email,
 		residentialAddress,
 	};
-}
-
-export function mapPetRecordToFormValues(
-	pet: PetEditableRecord,
-): PetFormValues {
-	return {
-		ownerId: pet.ownerId,
-		petName: pet.petName,
-		speciesId: pet.speciesId,
-		breedId: pet.breedId,
-		sex: pet.sex,
-		reproductiveStatus: pet.reproductiveStatus,
-		birthDateIsEstimated: pet.birthDateIsEstimated,
-		dateOfBirth: pet.dateOfBirth,
-		color: pet.color,
-		weight: pet.weight,
-		microchipNumber: pet.microchipNumber,
-		temperament: pet.temperament,
-		allergies: pet.allergies,
-		medicalNotes: pet.medicalNotes,
-	};
-}
-
-export function mapPetDetailOwnerToSummary(
-	owner: PetDetailOwnerSummaryDto,
-): SelectedOwnerSummary {
-	return {
-		ownerId: owner.ownerId,
-		ownerCode: owner.ownerCode,
-		displayName: getOwnerDisplayName({
-			ownerType: owner.ownerType,
-			prefix: owner.prefix,
-			firstName: owner.firstName,
-			lastName: owner.lastName,
-		}),
-		phoneNumber: owner.phoneNumber,
-	};
-}
-
-export function mapPetDetailOwnerToSnapshot(
-	owner: PetDetailOwnerSummaryDto,
-): PetOwnerSnapshot {
-	return {
-		ownerId: owner.ownerId,
-		ownerCode: owner.ownerCode,
-		ownerType: owner.ownerType,
-		prefix: owner.prefix,
-		firstName: owner.firstName,
-		lastName: owner.lastName,
-		phoneNumber: owner.phoneNumber,
-		lineId: owner.lineId,
-		email: owner.email,
-		residentialAddress: owner.residentialAddress,
-	};
-}
-
-export function mapPetDetailsToFormValues(
-	pet: PetDetailResponse,
-): PetFormValues {
-	return {
-		ownerId: pet.owner.ownerId,
-		petName: pet.petName,
-		speciesId: pet.speciesId,
-		breedId: pet.breedId,
-		sex: pet.sex,
-		reproductiveStatus: pet.reproductiveStatus,
-		birthDateIsEstimated: pet.isEstimatedDateOfBirth,
-		dateOfBirth: pet.dateOfBirth ?? "",
-		color: pet.color ?? "",
-		weight:
-			pet.registrationWeightKg !== null ? String(pet.registrationWeightKg) : "",
-		microchipNumber: pet.microchipNumber ?? "",
-		temperament: pet.temperament,
-		allergies: pet.initialAllergyHistory ?? "",
-		medicalNotes: pet.initialMedicalHistory ?? "",
-	};
-}
-
-function mapCommonPetFormValues(values: PetFormValues) {
-	if (!values.ownerId || values.ownerId <= 0) {
-		throw new Error("ownerId is required.");
-	}
-	const trimmedDob = values.dateOfBirth.trim();
-	const trimmedColor = values.color.trim();
-	const trimmedMicrochip = values.microchipNumber.trim();
-
-	return {
-		ownerId: values.ownerId,
-		name: values.petName.trim(),
-		speciesId: values.speciesId,
-		breedId: values.breedId,
-		sex: values.sex,
-		reproductiveStatus: values.reproductiveStatus,
-		dateOfBirth: trimmedDob.length > 0 ? trimmedDob : null,
-		isEstimatedDateOfBirth:
-			trimmedDob.length > 0 ? values.birthDateIsEstimated : false,
-		color: trimmedColor.length > 0 ? trimmedColor : null,
-		temperament: values.temperament,
-		microchipNumber: trimmedMicrochip.length > 0 ? trimmedMicrochip : null,
-	};
-}
-
-export function mapPetFormValuesToRegisterInput(
-	values: PetFormValues,
-): RegisterPetInput {
-	const trimmedWeight = values.weight.trim();
-	const parsedWeight =
-		trimmedWeight.length > 0 ? Number.parseFloat(trimmedWeight) : null;
-	const trimmedAllergies = values.allergies.trim();
-	const trimmedNotes = values.medicalNotes.trim();
-
-	return registerPetInputSchema.parse({
-		...mapCommonPetFormValues(values),
-		initialAllergyHistory:
-			trimmedAllergies.length > 0 ? trimmedAllergies : null,
-		initialMedicalHistory: trimmedNotes.length > 0 ? trimmedNotes : null,
-		registrationWeightKg:
-			parsedWeight !== null && Number.isFinite(parsedWeight)
-				? parsedWeight
-				: null,
-	});
-}
-
-export function mapPetFormValuesToUpdateInput(
-	petId: number,
-	values: PetFormValues,
-): UpdatePetInput {
-	return {
-		petId,
-		payload: updatePetPayloadSchema.parse(mapCommonPetFormValues(values)),
-	};
-}
-
-export interface PetConflictFieldError {
-	readonly field: "microchipNumber";
-	readonly message: string;
-}
-
-export interface PetUnprocessableFieldError {
-	readonly field:
-		| "ownerId"
-		| "petName"
-		| "speciesId"
-		| "breedId"
-		| "dateOfBirth"
-		| "weight";
-	readonly step: WizardStepNumber;
-	readonly message: string;
-}
-
-export function parsePetConflictError(
-	detail: string,
-): PetConflictFieldError | null {
-	const normalized = detail.toLowerCase();
-	if (normalized.includes("microchip")) {
-		return {
-			field: "microchipNumber",
-			message: "หมายเลขไมโครชิปนี้ถูกลงทะเบียนกับสัตว์เลี้ยงตัวอื่นในระบบแล้ว",
-		};
-	}
-	return null;
-}
-
-export function parsePetUnprocessableError(
-	detail: string,
-): PetUnprocessableFieldError | null {
-	const normalized = detail.toLowerCase();
-
-	if (normalized.includes("owner")) {
-		return {
-			field: "ownerId",
-			step: 1,
-			message: "ไม่พบเจ้าของสัตว์เลี้ยงที่เลือก หรือเจ้าของอาจถูกลบออกจากระบบแล้ว",
-		};
-	}
-	if (normalized.includes("breed")) {
-		return {
-			field: "breedId",
-			step: 1,
-			message: "สายพันธุ์ที่เลือกไม่ตรงกับชนิดสัตว์ กรุณาเลือกใหม่อีกครั้ง",
-		};
-	}
-	if (normalized.includes("species")) {
-		return {
-			field: "speciesId",
-			step: 1,
-			message: "ไม่พบชนิดสัตว์ที่เลือกในระบบ",
-		};
-	}
-	if (
-		normalized.includes("date_of_birth") ||
-		normalized.includes("estimated")
-	) {
-		return {
-			field: "dateOfBirth",
-			step: 1,
-			message: "วันเกิดไม่ถูกต้อง หรือต้องไม่เป็นวันในอนาคต",
-		};
-	}
-	if (normalized.includes("weight")) {
-		return {
-			field: "weight",
-			step: 1,
-			message: "น้ำหนักแรกรับต้องมากกว่า 0 และไม่เกิน 9,999.999 กก.",
-		};
-	}
-	if (normalized.includes("name")) {
-		return {
-			field: "petName",
-			step: 1,
-			message: "กรุณาระบุชื่อสัตว์เลี้ยงให้ถูกต้อง",
-		};
-	}
-
-	return null;
-}
-
-export function formatMicrochipNumber(
-	value: string | undefined | null,
-): string {
-	if (!value) return "";
-	const digits = value.replace(/\D/g, "").slice(0, 15);
-	const groups = digits.match(/.{1,3}/g);
-	return groups ? groups.join("-") : digits;
 }

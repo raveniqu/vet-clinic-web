@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updatePetStatusFn } from "#/server-functions/pets/update-pet-status.fn";
-import type { PatchPetStatusInput } from "#/shared/schemas/pets.schema";
+import type { PatchPetStatusInput } from "#/shared/schemas/pets/pet-inputs.schema";
 import { petsKeys } from "../keys";
 
 export function useUpdatePetStatusMutation() {

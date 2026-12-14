@@ -12,11 +12,11 @@ import {
 import { formatPetAge } from "#/client/shared/helpers/formatters";
 import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
+import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-	OwnerWritePayload,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 function mapSpeciesCodeToQueueGroup(code: string | undefined): PetSpeciesGroup {
 	switch (code?.trim().toUpperCase()) {

@@ -1,10 +1,10 @@
 import type {
 	AcquisitionChannelDto,
-	OwnerAddressInputDto,
 	OwnerGenderDto,
 	OwnerPrefixDto,
 	OwnerTypeDto,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
+import type { OwnerAddressInputDto } from "#/shared/schemas/owners/owner-inputs.schema";
 
 export type QueueEntryType = "APPOINTMENT" | "WALK_IN";
 

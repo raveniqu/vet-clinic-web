@@ -1,15 +1,11 @@
 import { z } from "zod";
-import { coreSpeciesGroupSchema } from "../core.schema";
-import {
-	getTodayBangkokIsoDate,
-	ownerGenderSchema,
-	ownerRegistrationCompletenessSchema,
-} from "../owners.schema";
+import { coreSpeciesGroupSchema } from "../core/core-enums.schema";
+import { ownerRegistrationCompletenessSchema } from "../owners/owner-enums.schema";
+import { petStatusSchema } from "../pets/pet-enums.schema";
 import {
 	petClinicalSafetySchema,
 	petDemographicsSchema,
-	petStatusSchema,
-} from "../pets.schema";
+} from "../pets/pet-responses.schema";
 import {
 	queuePriorityLevelSchema,
 	queueStatusSchema,
@@ -82,17 +78,22 @@ export type CreateWalkInQueueInput = z.infer<
 >;
 
 export const createEmergencyWalkInInputSchema = z.object({
+	ownerId: z.int().positive().optional(),
+	petId: z.int().positive().optional(),
+	ownerCode: z.string().trim().min(1).max(30).optional(),
+	petCode: z.string().trim().min(1).max(30).optional(),
 	ownerName: z
 		.string()
 		.trim()
 		.min(1, "กรุณากรอกชื่อเจ้าของหรือผู้นำส่งสัตว์")
-		.max(200, "ชื่อเจ้าของต้องไม่เกิน 200 ตัวอักษร"),
+		.max(255, "ชื่อเจ้าของต้องไม่เกิน 255 ตัวอักษร"),
 	phoneNumber: queuePhoneNumberSchema,
 	petName: z
 		.string()
 		.trim()
 		.min(1, "กรุณากรอกชื่อสัตว์เลี้ยง")
 		.max(150, "ชื่อสัตว์เลี้ยงต้องไม่เกิน 150 ตัวอักษร"),
+	speciesName: z.string().trim().min(1).max(100).optional(),
 	speciesGroup: coreSpeciesGroupSchema,
 	verbalPrivacyAccepted: z.literal(true, {
 		error: "กรุณายืนยันการรับทราบสิทธิ์ PDPA ทางวาจาสำหรับกรณีฉุกเฉิน",
@@ -109,28 +110,7 @@ export const completeEmergencyProfileInputSchema = z.object({
 	queueEntryId: z.int().positive(),
 	ownerId: z.int().positive(),
 	petId: z.int().positive(),
-	lastName: z
-		.string()
-		.trim()
-		.min(1, "กรุณากรอกนามสกุลเจ้าของสัตว์")
-		.max(255, "นามสกุลต้องไม่เกิน 255 ตัวอักษร")
-		.nullable()
-		.default(null),
-	taxId: queueTaxIdSchema,
-	dateOfBirth: z.iso
-		.date("กรุณาเลือกวันเกิดให้ถูกต้อง")
-		.refine((val) => val <= getTodayBangkokIsoDate(), {
-			message: "วันเกิดต้องไม่เกินวันปัจจุบัน",
-		})
-		.nullable()
-		.default(null),
-	gender: ownerGenderSchema.nullable().default(null),
-	addressLine: z.string().trim().min(1, "กรุณากรอกรายละเอียดที่อยู่").max(255),
-	subdistrict: z.string().trim().min(1, "กรุณาเลือกแขวง / ตำบล").max(100),
-	district: z.string().trim().min(1, "กรุณาเลือกเขต / อำเภอ").max(100),
-	province: z.string().trim().min(1, "กรุณาเลือกจังหวัด").max(100),
-	postalCode: queuePostalCodeSchema,
-	appointmentConsent: z.boolean().default(true),
+	ownerName: z.string().trim().min(1).max(255).optional(),
 });
 export type CompleteEmergencyProfileInput = z.infer<
 	typeof completeEmergencyProfileInputSchema

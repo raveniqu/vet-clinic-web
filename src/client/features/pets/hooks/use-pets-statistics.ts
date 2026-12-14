@@ -1,8 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { getPetsStatisticsQuery } from "#/client/caches/pets/queries/get-pets-statistics.query";
+import { usePetsStatisticsQuery } from "./use-pets";
 
 export function usePetsStatistics() {
-	const query = useQuery(getPetsStatisticsQuery());
+	const query = usePetsStatisticsQuery();
 
 	return {
 		totalPets: query.data?.totalPets ?? 0,

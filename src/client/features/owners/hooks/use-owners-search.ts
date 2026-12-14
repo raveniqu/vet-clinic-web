@@ -15,9 +15,39 @@ export function useOwnersSearch() {
 		return parsed.success ? parsed.data : ownersRouteSearchSchema.parse({});
 	}, [rawSearch]);
 
+	const {
+		page,
+		limit,
+		search,
+		ownerType,
+		acquisitionChannel,
+		createdFrom,
+		createdTo,
+		sort,
+	} = routeSearch;
+
 	const apiSearch = useMemo(
-		() => pickOwnersApiSearchParams(routeSearch),
-		[routeSearch],
+		() =>
+			pickOwnersApiSearchParams({
+				page,
+				limit,
+				search,
+				ownerType,
+				acquisitionChannel,
+				createdFrom,
+				createdTo,
+				sort,
+			}),
+		[
+			page,
+			limit,
+			search,
+			ownerType,
+			acquisitionChannel,
+			createdFrom,
+			createdTo,
+			sort,
+		],
 	);
 
 	const updateSearch = useCallback(

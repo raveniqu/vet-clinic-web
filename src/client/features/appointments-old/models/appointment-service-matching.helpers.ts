@@ -1,9 +1,9 @@
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments-old.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type {
-	CoreSpeciesGroupDto,
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
-} from "#/shared/schemas/core.schema";
+} from "#/shared/schemas/core/core-responses.schema";
 import { getAppointmentTypeLabel } from "./appointment-transitions.helpers";
 
 export const CLINICAL_TYPE_PRECEDENCE: readonly AppointmentTypeDto[] = [

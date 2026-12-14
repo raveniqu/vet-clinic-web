@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
 import type { TransitionQueueStatusInput } from "#/shared/schemas/queues/queue-inputs.schema";
 import type { QueueMutationResponse } from "#/shared/schemas/queues/queue-responses.schema";
-import { transitionQueueStatusInStore } from "../queues.mock-store";
+import { transitionQueueStatusInStore } from "../mocks/queues.mock-store";
 import { syncQueueBoardCache } from "./sync-queue-board-cache";
 
 const TRANSITION_LABELS: Record<QueueStatusDto, string> = {

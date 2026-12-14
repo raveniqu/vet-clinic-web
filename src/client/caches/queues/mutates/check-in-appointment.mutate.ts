@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CheckInAppointmentInput } from "#/shared/schemas/queues/queue-inputs.schema";
 import type { QueueMutationResponse } from "#/shared/schemas/queues/queue-responses.schema";
-import { checkInAppointmentInStore } from "../queues.mock-store";
+import { checkInAppointmentInStore } from "../mocks/queues.mock-store";
 import { syncQueueBoardCache } from "./sync-queue-board-cache";
 
 export function useCheckInAppointmentMutation() {

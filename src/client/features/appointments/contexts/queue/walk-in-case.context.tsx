@@ -25,6 +25,8 @@ interface WalkInCaseContextValue {
 	selectedPet: WalkInSelectedPetState | null;
 	selectPet: (pet: WalkInSelectedPetState | null) => void;
 	clearSelectedPet: () => void;
+	walkInSearchQuery: string;
+	setWalkInSearchQuery: (query: string) => void;
 	emergencyModalOpen: boolean;
 	setEmergencyModalOpen: (open: boolean) => void;
 	lockReason: WalkInIntakeLockReason;
@@ -43,11 +45,13 @@ export function WalkInCaseProvider({ children }: { children: ReactNode }) {
 	const [selectedPet, setSelectedPet] = useState<WalkInSelectedPetState | null>(
 		null,
 	);
+	const [walkInSearchQuery, setWalkInSearchQuery] = useState("");
 	const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
 
 	useEffect(() => {
 		if (walkInSheetOpen) return;
 		setSelectedPet(null);
+		setWalkInSearchQuery("");
 		setEmergencyModalOpen(false);
 	}, [walkInSheetOpen]);
 
@@ -95,6 +99,8 @@ export function WalkInCaseProvider({ children }: { children: ReactNode }) {
 			selectedPet,
 			selectPet,
 			clearSelectedPet,
+			walkInSearchQuery,
+			setWalkInSearchQuery,
 			emergencyModalOpen,
 			setEmergencyModalOpen,
 			lockReason,
@@ -111,6 +117,7 @@ export function WalkInCaseProvider({ children }: { children: ReactNode }) {
 			pendingTodayAppointment,
 			selectPet,
 			selectedPet,
+			walkInSearchQuery,
 		],
 	);
 

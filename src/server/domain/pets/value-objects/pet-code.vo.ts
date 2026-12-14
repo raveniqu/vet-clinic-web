@@ -3,7 +3,7 @@ import { ValueObject } from "#/server/domain/common/value-object.base";
 import {
 	PET_CODE_MAX_LENGTH,
 	PET_CODE_PATTERN,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-enums.schema";
 
 export class PetCode extends ValueObject<{ readonly value: string }> {
 	private constructor(value: string) {

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { resetAppointmentsMockStore } from "../appointments.mock-store";
+import { resetAppointmentsMockStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useResetAppointmentsMockMutation() {

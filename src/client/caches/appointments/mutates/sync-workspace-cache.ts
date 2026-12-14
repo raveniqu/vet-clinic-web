@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { AppointmentWorkspaceSnapshotDto } from "#/shared/schemas/appointments.schema";
+import type { AppointmentWorkspaceSnapshotDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import { appointmentKeys } from "../keys";
 
 export async function applyAppointmentsSnapshot(

@@ -3,7 +3,7 @@ import type { TableColumnDefinition } from "#/client/shared/hooks/use-persisted-
 import type {
 	OwnerConsentsDto,
 	OwnerListItem,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 export type OwnerColumnKey =
 	| "owner"
@@ -117,7 +117,7 @@ export function getOwnerColumnVisibilityState(
 }
 
 export function getOwnerTaxIdCopyHint(owner: OwnerListItem): boolean {
-	return !owner.taxId.includes("X");
+	return owner.taxId !== null && !owner.taxId.includes("X");
 }
 
 /**

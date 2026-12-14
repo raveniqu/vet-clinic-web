@@ -1,29 +1,33 @@
-import { ValidationDomainError } from "#/server/domain/common/errors";
+import { CalendarDate } from "#/server/domain/common/value-objects/calendar-date.vo";
 import { Pet } from "#/server/domain/pets/entities/pet.entity";
 import type {
 	IPetRepository,
 	RecordPetWeightPersistenceInput,
 } from "#/server/domain/pets/interfaces/pet.interface";
 import { MicrochipNumber } from "#/server/domain/pets/value-objects/microchip-number.vo";
-import { PetCalendarDate } from "#/server/domain/pets/value-objects/pet-calendar-date.vo";
 import { PetCode } from "#/server/domain/pets/value-objects/pet-code.vo";
 import { WeightKg } from "#/server/domain/pets/value-objects/weight-kg.vo";
+import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
+import type {
+	CreatePetBreedInput,
+	PetsSearchParams,
+} from "#/shared/schemas/pets/pet-inputs.schema";
 import type {
 	CreatedPetResourceResponse,
-	CreatePetBreedInput,
 	PetBreedListResponse,
 	PetDetailOwnerSummaryDto,
 	PetListItem,
 	PetListResponse,
 	PetSpeciesListResponse,
 	PetStatisticsResponse,
-	PetStatusDto,
-	PetsSearchParams,
 	PetWeightListResponse,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-responses.schema";
 import type { ApiClient } from "../http/api-client";
-import { UpstreamServiceError } from "../http/errors";
-import { getApiRequestContext } from "../http/request-context";
+import {
+	assertPositiveIntId,
+	DEFAULT_POST_CREATE_RETRY_DELAYS_MS,
+	findCreatedResourceWithRetry,
+} from "../http/post-create-retry";
 import type {
 	PetApiCreateBreedRequest,
 	PetApiCreateSpeciesRequest,
@@ -45,39 +49,6 @@ import {
 	petApiStatisticsResponseSchema,
 	petApiWeightListResponseSchema,
 } from "./pet-api.schemas";
-
-const DEFAULT_POST_CREATE_RETRY_DELAYS_MS = [150, 350] as const;
-
-function assertPositiveId(value: number, fieldName: string): void {
-	if (!Number.isInteger(value) || value <= 0) {
-		throw new ValidationDomainError(`${fieldName} must be a positive integer.`);
-	}
-}
-
-async function sleepWithAbort(
-	delayMs: number,
-	signal?: AbortSignal,
-): Promise<void> {
-	if (signal?.aborted) {
-		throw new UpstreamServiceError("Upstream API request was cancelled.");
-	}
-	if (delayMs <= 0) {
-		return;
-	}
-
-	await new Promise<void>((resolve, reject) => {
-		const onAbort = () => {
-			clearTimeout(timer);
-			reject(new UpstreamServiceError("Upstream API request was cancelled."));
-		};
-		const timer = setTimeout(() => {
-			signal?.removeEventListener("abort", onAbort);
-			resolve();
-		}, delayMs);
-
-		signal?.addEventListener("abort", onAbort, { once: true });
-	});
-}
 
 function mapWireListItem(wire: PetApiListItem): PetListItem {
 	return {
@@ -197,7 +168,7 @@ export class ApiPetRepository implements IPetRepository {
 	}
 
 	async findById(petId: number): Promise<Pet | null> {
-		assertPositiveId(petId, "petId");
+		assertPositiveIntId(petId, "petId");
 
 		const wire = await this.apiClient.getOptionalJson(
 			`/api/v1/pets/${petId}`,
@@ -227,23 +198,28 @@ export class ApiPetRepository implements IPetRepository {
 			petApiCreatedResourceResponseSchema,
 		);
 
-		return this.findCreatedByIdWithRetry(createdRef.id);
+		return findCreatedResourceWithRetry({
+			id: createdRef.id,
+			resourceName: "pet",
+			fetchById: (id) => this.findById(id),
+			retryDelaysMs: this.postCreateRetryDelaysMs,
+		});
 	}
 
 	async update(pet: Pet): Promise<void> {
-		assertPositiveId(pet.id, "petId");
+		assertPositiveIntId(pet.id, "petId");
 		const requestBody: PetApiUpdateRequest = mapCommonWriteRequestFields(pet);
 		await this.apiClient.putNoContent(`/api/v1/pets/${pet.id}`, requestBody);
 	}
 
 	async updateStatus(petId: number, status: PetStatusDto): Promise<void> {
-		assertPositiveId(petId, "petId");
+		assertPositiveIntId(petId, "petId");
 		const requestBody: PetApiPatchStatusRequest = { status };
 		await this.apiClient.patchNoContent(`/api/v1/pets/${petId}`, requestBody);
 	}
 
 	async deleteById(petId: number): Promise<void> {
-		assertPositiveId(petId, "petId");
+		assertPositiveIntId(petId, "petId");
 		await this.apiClient.deleteNoContent(`/api/v1/pets/${petId}`);
 	}
 
@@ -276,7 +252,7 @@ export class ApiPetRepository implements IPetRepository {
 	}
 
 	async listBreeds(speciesId: number): Promise<PetBreedListResponse> {
-		assertPositiveId(speciesId, "speciesId");
+		assertPositiveIntId(speciesId, "speciesId");
 		const wire = await this.apiClient.getJson(
 			`/api/v1/pet-species/${speciesId}/breeds`,
 			petApiBreedListResponseSchema,
@@ -294,7 +270,7 @@ export class ApiPetRepository implements IPetRepository {
 	async createBreed(
 		input: CreatePetBreedInput,
 	): Promise<CreatedPetResourceResponse> {
-		assertPositiveId(input.speciesId, "speciesId");
+		assertPositiveIntId(input.speciesId, "speciesId");
 		const requestBody: PetApiCreateBreedRequest = {
 			breed_code: input.breedCode,
 		};
@@ -306,7 +282,7 @@ export class ApiPetRepository implements IPetRepository {
 	}
 
 	async listWeights(petId: number): Promise<PetWeightListResponse> {
-		assertPositiveId(petId, "petId");
+		assertPositiveIntId(petId, "petId");
 		const wire = await this.apiClient.getJson(
 			`/api/v1/pets/${petId}/weights`,
 			petApiWeightListResponseSchema,
@@ -325,7 +301,7 @@ export class ApiPetRepository implements IPetRepository {
 	async recordWeight(
 		input: RecordPetWeightPersistenceInput,
 	): Promise<CreatedPetResourceResponse> {
-		assertPositiveId(input.petId, "petId");
+		assertPositiveIntId(input.petId, "petId");
 		const requestBody: PetApiRecordWeightRequest = {
 			new_weight_kg: input.weightKg.value,
 			...(input.measuredAt ? { measured_at: input.measuredAt } : {}),
@@ -334,28 +310,6 @@ export class ApiPetRepository implements IPetRepository {
 			`/api/v1/pets/${input.petId}/weights`,
 			requestBody,
 			petApiCreatedResourceResponseSchema,
-		);
-	}
-
-	private async findCreatedByIdWithRetry(petId: number): Promise<Pet> {
-		const signal = getApiRequestContext()?.signal;
-
-		const immediate = await this.findById(petId);
-		if (immediate) {
-			return immediate;
-		}
-
-		// Bounded backoff absorbs db.rw -> db.ro read-replica lag right after POST 201.
-		for (const delayMs of this.postCreateRetryDelaysMs) {
-			await sleepWithAbort(delayMs, signal);
-			const retried = await this.findById(petId);
-			if (retried) {
-				return retried;
-			}
-		}
-
-		throw new UpstreamServiceError(
-			`Created pet ${petId} could not be retrieved from upstream API.`,
 		);
 	}
 
@@ -372,7 +326,7 @@ export class ApiPetRepository implements IPetRepository {
 			sex: wire.sex,
 			reproductiveStatus: wire.reproductive_status,
 			dateOfBirth: wire.date_of_birth
-				? PetCalendarDate.create(wire.date_of_birth)
+				? CalendarDate.create(wire.date_of_birth)
 				: null,
 			isEstimatedDateOfBirth: wire.is_estimated_date_of_birth,
 			color: wire.color,

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TransitionQueueStatusInput } from "#/shared/schemas/appointments-old.schema";
-import { transitionQueueStatusInStore } from "../appointments.mock-store";
+import { transitionQueueStatusInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 const TRANSITION_LABELS: Record<

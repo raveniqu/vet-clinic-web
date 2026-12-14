@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { listOwnersFn } from "#/server-functions/owners/list-owners.fn";
-import type { OwnersSearchParams } from "#/shared/schemas/owners.schema";
+import type { OwnersSearchParams } from "#/shared/schemas/owners/owner-inputs.schema";
 import { ownersKeys } from "../keys";
 
 export function getOwnersQuery(params: OwnersSearchParams) {

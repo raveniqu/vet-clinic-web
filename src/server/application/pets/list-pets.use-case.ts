@@ -1,8 +1,6 @@
 import type { IPetRepository } from "#/server/domain/pets/interfaces/pet.interface";
-import type {
-	PetListResponse,
-	PetsSearchParams,
-} from "#/shared/schemas/pets.schema";
+import type { PetsSearchParams } from "#/shared/schemas/pets/pet-inputs.schema";
+import type { PetListResponse } from "#/shared/schemas/pets/pet-responses.schema";
 
 export interface ListPetsUseCaseInput {
 	readonly payload: PetsSearchParams;

@@ -1,5 +1,5 @@
 import type { IPetRepository } from "#/server/domain/pets/interfaces/pet.interface";
-import type { PatchPetStatusInput } from "#/shared/schemas/pets.schema";
+import type { PatchPetStatusInput } from "#/shared/schemas/pets/pet-inputs.schema";
 
 export interface UpdatePetStatusUseCaseInput {
 	readonly payload: PatchPetStatusInput;

@@ -117,7 +117,7 @@ export function PetStatusDialog() {
 					{showDeceasedWarning ? (
 						<Alert
 							variant="destructive"
-							className="gap-2 border-0 bg-destructive/5 ring ring-destructive/20 has-[>svg]:gap-x-4"
+							className="gap-2 bg-destructive/5 has-[>svg]:gap-x-4"
 						>
 							<AlertTriangle aria-hidden="true" />
 							<AlertTitle className="leading-relaxed">

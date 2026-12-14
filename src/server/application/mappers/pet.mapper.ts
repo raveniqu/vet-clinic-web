@@ -2,6 +2,7 @@ import {
 	UnprocessableEntityDomainError,
 	ValidationDomainError,
 } from "#/server/domain/common/errors";
+import { CalendarDate } from "#/server/domain/common/value-objects/calendar-date.vo";
 import type {
 	CreatePetParams,
 	Pet,
@@ -9,14 +10,13 @@ import type {
 } from "#/server/domain/pets/entities/pet.entity";
 import type { RecordPetWeightPersistenceInput } from "#/server/domain/pets/interfaces/pet.interface";
 import { MicrochipNumber } from "#/server/domain/pets/value-objects/microchip-number.vo";
-import { PetCalendarDate } from "#/server/domain/pets/value-objects/pet-calendar-date.vo";
 import { WeightKg } from "#/server/domain/pets/value-objects/weight-kg.vo";
 import type {
-	PetDetailResponse,
 	RecordPetWeightInput,
 	RegisterPetInput,
 	UpdatePetPayload,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-inputs.schema";
+import type { PetDetailResponse } from "#/shared/schemas/pets/pet-responses.schema";
 
 function mapCommonProfileParams(
 	payload: UpdatePetPayload,
@@ -29,7 +29,7 @@ function mapCommonProfileParams(
 		sex: payload.sex,
 		reproductiveStatus: payload.reproductiveStatus,
 		dateOfBirth: payload.dateOfBirth
-			? PetCalendarDate.createPastOrToday(payload.dateOfBirth)
+			? CalendarDate.createPastOrToday(payload.dateOfBirth)
 			: null,
 		isEstimatedDateOfBirth: payload.isEstimatedDateOfBirth,
 		color: payload.color,

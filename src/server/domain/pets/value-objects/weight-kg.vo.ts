@@ -1,6 +1,6 @@
 import { UnprocessableEntityDomainError } from "#/server/domain/common/errors";
 import { ValueObject } from "#/server/domain/common/value-object.base";
-import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets.schema";
+import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets/pet-enums.schema";
 
 export class WeightKg extends ValueObject<{ readonly value: number }> {
 	private constructor(value: number) {

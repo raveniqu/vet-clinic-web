@@ -29,6 +29,8 @@ export function useWalkInPetSection() {
 		selectedPet,
 		selectPet,
 		clearSelectedPet,
+		walkInSearchQuery,
+		setWalkInSearchQuery,
 		setEmergencyModalOpen,
 		lockReason,
 		existingActiveQueue,
@@ -221,6 +223,8 @@ export function useWalkInPetSection() {
 	const comboboxController = usePetOwnerCombobox({
 		pets: comboboxPets,
 		owners: comboboxOwners,
+		searchQuery: walkInSearchQuery,
+		onSearchQueryChange: setWalkInSearchQuery,
 		onSelectPet: handleSelectComboboxPet,
 		onAddPetForOwner: handleAddPetForOwner,
 	});

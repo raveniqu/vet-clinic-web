@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { petsKeys } from "#/client/caches/pets/keys";
 import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 import { updateOwnerFn } from "#/server-functions/owners/update-owner.fn";
-import type { UpdateOwnerInput } from "#/shared/schemas/owners.schema";
+import type { UpdateOwnerInput } from "#/shared/schemas/owners/owner-inputs.schema";
 import { ownersKeys } from "../keys";
 
 export function useUpdateOwnerMutation() {

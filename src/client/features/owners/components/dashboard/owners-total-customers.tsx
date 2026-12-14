@@ -88,7 +88,7 @@ export function OwnersTotalCustomers() {
 
 				<ItemGroup className="grid grid-cols-1 gap-2 xs:grid-cols-2">
 					<Item
-						variant="outline"
+						variant={isIndividualSelected ? "muted" : "outline"}
 						render={
 							isMobile ? undefined : (
 								<button
@@ -103,7 +103,7 @@ export function OwnersTotalCustomers() {
 							"gap-2 rounded-lg px-3 py-2 text-left transition-colors",
 							!isMobile && "cursor-pointer hover:bg-muted/60",
 							isIndividualSelected &&
-								"border-0 bg-primary/10 text-primary ring ring-primary/30 hover:bg-primary/15",
+								"bg-primary/10 text-primary hover:bg-primary/15",
 						)}
 					>
 						<ItemContent className="flex flex-row items-center justify-between gap-2">
@@ -136,7 +136,7 @@ export function OwnersTotalCustomers() {
 					</Item>
 
 					<Item
-						variant="outline"
+						variant={isJuristicSelected ? "muted" : "outline"}
 						render={
 							isMobile ? undefined : (
 								<button
@@ -151,7 +151,7 @@ export function OwnersTotalCustomers() {
 							"gap-2 rounded-lg px-3 py-2 text-left transition-colors",
 							!isMobile && "cursor-pointer hover:bg-muted/60",
 							isJuristicSelected &&
-								"border-0 bg-primary/10 text-primary ring ring-primary/30 hover:bg-primary/15",
+								"bg-primary/10 text-primary hover:bg-primary/15",
 						)}
 					>
 						<ItemContent className="flex flex-row items-center justify-between gap-2">

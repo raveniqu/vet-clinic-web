@@ -1,19 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ChangeEvent } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
+import { useDebouncedValue } from "#/client/shared/hooks/use-debounced-value";
 import {
 	useFormErrors,
 	useFormValues,
-} from "#/client/shared/hooks/use-wizard-form";
+} from "#/client/shared/hooks/use-multi-step-form";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import {
-	getTodayBangkokIsoDate,
 	ownerGenderSchema,
 	ownerPrefixSchema,
 	ownerTypeSchema,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 
 const OWNER_STEP_1_KEYS = [
@@ -37,19 +38,6 @@ function parseLocalCalendarDate(isoDate: string): Date | undefined {
 	const day = Number(match[3]);
 	const parsed = new Date(year, month - 1, day);
 	return Number.isNaN(parsed.getTime()) ? undefined : parsed;
-}
-
-function useDebouncedValue(value: string, delayMs: number): string {
-	const [debounced, setDebounced] = useState(value);
-
-	useEffect(() => {
-		const timer = setTimeout(() => {
-			setDebounced(value);
-		}, delayMs);
-		return () => clearTimeout(timer);
-	}, [value, delayMs]);
-
-	return debounced;
 }
 
 export function useOwnerIdentityContactForm() {
@@ -119,6 +107,7 @@ export function useOwnerIdentityContactForm() {
 		if (!isTaxIdSearchEnabled || !taxIdCheckQuery.data) return null;
 		const matched = taxIdCheckQuery.data.data.find((item) => {
 			if (isEdit && item.ownerId === editingOwnerId) return false;
+			if (!item.taxId) return false;
 			if (item.taxId === debouncedTaxId) return true;
 			// Handle INDIVIDUAL masked taxId (e.g. 106XXXXXX7296) matched via server HMAC-SHA256 blind index
 			return (

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { UpdateQueueEntryInput } from "#/shared/schemas/queues/queue-inputs.schema";
 import type { QueueMutationResponse } from "#/shared/schemas/queues/queue-responses.schema";
-import { updateQueueEntryInStore } from "../queues.mock-store";
+import { updateQueueEntryInStore } from "../mocks/queues.mock-store";
 import { syncQueueBoardCache } from "./sync-queue-board-cache";
 
 export function useUpdateQueueEntryMutation() {

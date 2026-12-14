@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { recordPetWeightFn } from "#/server-functions/pets/record-pet-weight.fn";
-import type { RecordPetWeightInput } from "#/shared/schemas/pets.schema";
+import type { RecordPetWeightInput } from "#/shared/schemas/pets/pet-inputs.schema";
 import { petsKeys } from "../keys";
 
 export function useRecordPetWeightMutation() {

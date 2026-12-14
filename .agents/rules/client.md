@@ -10,7 +10,7 @@ Applies to `src/client/**` and UI rendering in `src/routes/**` alongside `ARCH-0
 ## Reference Gate (Read Relevant Section Before Planning/Editing Frontend Domain)
 
 - `CLI-01`–`CLI-05` (Routes, Screens, Zero Props + `CLI-04` Example): `.agents/references/rules/client/routes-screens-zero-props.md`
-- `CLI-06`–`CLI-09` (Hook Cohesion & Feedback Ownership): `.agents/references/rules/client/hooks-and-state-ownership.md`
+- `CLI-06`–`CLI-09`, `CLI-22` (Hook Cohesion, Feedback Ownership & Mock Boundary): `.agents/references/rules/client/hooks-and-state-ownership.md`
 - `CLI-10`–`CLI-16` (Design Precedence, Shadcn, No-Border `CLI-15` Example, Auth): `.agents/references/rules/client/design-precedence-and-auth.md`
 - `CLI-17`–`CLI-21` (CSS, No Emoji, 1-Comp/File, Responsive Typography & Spacing Examples): `.agents/references/rules/client/styling-typography-and-grid.md`
 
@@ -26,12 +26,13 @@ Applies to `src/client/**` and UI rendering in `src/routes/**` alongside `ARCH-0
 
 ---
 
-## Hook Cohesion & Feedback Ownership (`CLI-06` – `CLI-09`)
+## Hook Cohesion, Feedback & Mock Boundary (`CLI-06` – `CLI-09`, `CLI-22`)
 
 - **`[CLI-06]` Single-Responsibility Hooks**: Scope each hook to one cohesive concern (form, dialog, pagination, mutation); MUST NOT create God Hooks combining queries, mutations, forms, dialogs, navigation, and UI state *(isolates re-renders and simplifies testing)*.
 - **`[CLI-07]` Semantic Cohesion Over Line Count**: Split hooks by meaningful responsibility; MUST NOT shatter cohesive state/handlers into arbitrary micro-hooks *(avoids fragmented state flow)*.
 - **`[CLI-08]` Server-State Toasts in Caches**: Handle server mutation success/error toasts solely in `src/client/caches/**`; MUST NOT scatter create/update/delete toasts across Screens or Components *(ensures uniform UX and prevents duplicate toasts)*.
 - **`[CLI-09]` Local UI Feedback in Feature/Shared Hooks**: Handle client-only feedback (e.g., copy-to-clipboard) in Feature or Shared Hooks; MUST NOT force local UI interactions through `caches/` *(keeps cache layer strictly for network I/O)*.
+- **`[CLI-22]` Strict Cache-Adapter Boundary for Mocks**: MUST NOT create `*.mock.ts` files inside `src/client/features/**` or `src/routes/**`, and MUST NOT import directly from `src/client/caches/**/mocks/*` inside Features or Routes. Consume mocked data and actions strictly through `src/client/caches/<module>/queries/*.query.ts` & `mutates/*.mutate.ts` (`useQuery`, `useSuspenseQuery`, `useMutation` with `meta` Toast per `CLI-08`) *(keeps features transport-agnostic for seamless backend swap)*.
 
 ---
 

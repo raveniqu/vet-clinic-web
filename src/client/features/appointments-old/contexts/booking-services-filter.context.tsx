@@ -11,7 +11,7 @@ import { useAppointmentsOverlaysContext } from "#/client/features/appointments-o
 import { useAppointmentsWorkspaceContext } from "#/client/features/appointments-old/contexts/appointments-workspace.context";
 import { getParentCategoryIdForAppointmentType } from "#/client/features/appointments-old/models/appointment-service-matching.helpers";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments-old.schema";
-import type { ServiceCategoryDto } from "#/shared/schemas/core.schema";
+import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
 
 export type CategoryFilterSelection = "ALL" | number;
 

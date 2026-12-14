@@ -1,7 +1,4 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import { getPetsInfiniteQuery } from "#/client/caches/pets/queries/get-pets.query";
-import { getPetsStatisticsQuery } from "#/client/caches/pets/queries/get-pets-statistics.query";
 import {
 	formatPetAge,
 	formatPhoneNumber,
@@ -14,7 +11,7 @@ import {
 	resolveSpeciesGroupFromCode,
 } from "#/client/shared/helpers/pet-display.helper";
 import { DEFAULT_PAGE_SIZE } from "#/shared/schemas/pagination.schema";
-import type { PetListItem } from "#/shared/schemas/pets.schema";
+import type { PetListItem } from "#/shared/schemas/pets/pet-responses.schema";
 import { usePetDeleteContext } from "../contexts/pet-delete.context";
 import { usePetFormContext } from "../contexts/pet-form.context";
 import { usePetsDashboardContext } from "../contexts/pets-dashboard.context";
@@ -23,6 +20,7 @@ import {
 	formatPetWeightLabel,
 } from "../models/pets-table.model";
 import { usePetClipboard } from "./use-pet-clipboard";
+import { usePetsInfiniteSearchQuery, usePetsStatisticsQuery } from "./use-pets";
 import { usePetsSearch } from "./use-pets-search";
 
 export interface PetMobileCardItem {
@@ -54,25 +52,22 @@ export function usePetsMobile() {
 	const isSearchIdle =
 		trimmedSearch.length === 0 && apiSearch.ownerId === undefined;
 
-	const statsQuery = useQuery({
-		...getPetsStatisticsQuery(),
-		staleTime: 60_000,
-	});
+	const statsQuery = usePetsStatisticsQuery();
 
 	const isEmptyDataset =
 		!statsQuery.isPending &&
 		!statsQuery.isError &&
 		(statsQuery.data?.totalPets ?? 0) === 0;
 
-	const searchQuery = useInfiniteQuery({
-		...getPetsInfiniteQuery({
+	const searchQuery = usePetsInfiniteSearchQuery(
+		{
 			search: trimmedSearch || undefined,
 			ownerId: apiSearch.ownerId,
 			limit: DEFAULT_PAGE_SIZE,
 			sort: apiSearch.sort,
-		}),
-		enabled: !isSearchIdle,
-	});
+		},
+		{ enabled: !isSearchIdle },
+	);
 
 	const cards = useMemo<PetMobileCardItem[]>(() => {
 		const pages = searchQuery.data?.pages ?? [];

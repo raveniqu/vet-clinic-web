@@ -7,22 +7,22 @@ import {
 	UnprocessableEntityDomainError,
 	ValidationDomainError,
 } from "#/server/domain/common/errors";
+import type { CalendarDate } from "#/server/domain/common/value-objects/calendar-date.vo";
 import type {
-	PetDetailOwnerSummaryDto,
 	PetReproductiveStatusDto,
 	PetSexDto,
 	PetSpeciesGroupDto,
 	PetStatusDto,
 	PetTemperamentDto,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-enums.schema";
 import {
 	PET_BREED_CODE_MAX_LENGTH,
 	PET_COLOR_MAX_LENGTH,
 	PET_NAME_MAX_LENGTH,
 	PET_SPECIES_CODE_MAX_LENGTH,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-enums.schema";
+import type { PetDetailOwnerSummaryDto } from "#/shared/schemas/pets/pet-responses.schema";
 import type { MicrochipNumber } from "../value-objects/microchip-number.vo";
-import type { PetCalendarDate } from "../value-objects/pet-calendar-date.vo";
 import type { PetCode } from "../value-objects/pet-code.vo";
 import type { WeightKg } from "../value-objects/weight-kg.vo";
 
@@ -36,7 +36,7 @@ export interface CreatePetParams {
 	readonly breedId: number | null;
 	readonly sex: PetSexDto;
 	readonly reproductiveStatus: PetReproductiveStatusDto;
-	readonly dateOfBirth: PetCalendarDate | null;
+	readonly dateOfBirth: CalendarDate | null;
 	readonly isEstimatedDateOfBirth: boolean;
 	readonly color: string | null;
 	readonly temperament: PetTemperamentDto;
@@ -53,7 +53,7 @@ export interface UpdatePetProfileParams {
 	readonly breedId: number | null;
 	readonly sex: PetSexDto;
 	readonly reproductiveStatus: PetReproductiveStatusDto;
-	readonly dateOfBirth: PetCalendarDate | null;
+	readonly dateOfBirth: CalendarDate | null;
 	readonly isEstimatedDateOfBirth: boolean;
 	readonly color: string | null;
 	readonly temperament: PetTemperamentDto;
@@ -71,7 +71,7 @@ export interface PetProps {
 	readonly breedCode: string | null;
 	readonly sex: PetSexDto;
 	readonly reproductiveStatus: PetReproductiveStatusDto;
-	readonly dateOfBirth: PetCalendarDate | null;
+	readonly dateOfBirth: CalendarDate | null;
 	readonly isEstimatedDateOfBirth: boolean;
 	readonly color: string | null;
 	readonly temperament: PetTemperamentDto;
@@ -94,7 +94,7 @@ function assertPositiveInt(value: number, fieldName: string): number {
 }
 
 function assertEstimatedDobConsistency(
-	dateOfBirth: PetCalendarDate | null,
+	dateOfBirth: CalendarDate | null,
 	isEstimatedDateOfBirth: boolean,
 ): void {
 	if (dateOfBirth === null && isEstimatedDateOfBirth) {
@@ -305,7 +305,7 @@ export class Pet extends AggregateRoot<PetProps, number> {
 		return this.props.reproductiveStatus;
 	}
 
-	get dateOfBirth(): PetCalendarDate | null {
+	get dateOfBirth(): CalendarDate | null {
 		return this.props.dateOfBirth;
 	}
 

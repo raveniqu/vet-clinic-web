@@ -1,18 +1,16 @@
 import type { Context, ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
 import type {
-	WizardFormApi,
+	MultiStepFormApi,
 	WizardStepNumber,
-} from "#/client/shared/hooks/use-wizard-form";
-import type {
-	OwnerDetailsResponse,
-	OwnerWritePayload,
-} from "#/shared/schemas/owners.schema";
+} from "#/client/shared/hooks/use-multi-step-form";
+import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
+import type { OwnerDetailsResponse } from "#/shared/schemas/owners/owner-responses.schema";
 import { useOwnerForm } from "../hooks/use-owner-form";
 import type { OwnerFormValues } from "../models/owner-form.model";
 
 export interface OwnerFormContextValue {
-	form: WizardFormApi<OwnerFormValues>;
+	form: MultiStepFormApi<OwnerFormValues>;
 	mode: "create" | "edit";
 	isEdit: boolean;
 	editingOwnerId: number | null;
@@ -51,6 +49,10 @@ if (import.meta.hot) {
 export interface OwnerFormProviderProps {
 	children: ReactNode;
 	onCreated?: (owner: OwnerDetailsResponse) => void;
+	onUpdated?: (updated: {
+		ownerId: number;
+		payload: OwnerWritePayload;
+	}) => void | Promise<void>;
 	onCreateSubmit?: (
 		payload: OwnerWritePayload,
 	) => Promise<OwnerDetailsResponse>;
@@ -59,9 +61,14 @@ export interface OwnerFormProviderProps {
 export function OwnerFormProvider({
 	children,
 	onCreated,
+	onUpdated,
 	onCreateSubmit,
 }: OwnerFormProviderProps) {
-	const formController = useOwnerForm({ onCreated, onCreateSubmit });
+	const formController = useOwnerForm({
+		onCreated,
+		onUpdated,
+		onCreateSubmit,
+	});
 
 	const value = useMemo<OwnerFormContextValue>(
 		() => formController,

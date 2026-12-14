@@ -1,17 +1,32 @@
+import type { FormValidateFn } from "@tanstack/react-form";
+import { useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRegisterPetMutation } from "#/client/caches/pets/mutates/register-pet.mutate";
 import { useUpdatePetMutation } from "#/client/caches/pets/mutates/update-pet.mutate";
-import { getPetBreedsQuery } from "#/client/caches/pets/queries/get-pet-breeds.query";
 import { getPetByIdQuery } from "#/client/caches/pets/queries/get-pet-by-id.query";
-import { getPetSpeciesQuery } from "#/client/caches/pets/queries/get-pet-species.query";
+import { useAppForm } from "#/client/shared/components/app-form";
 import { parseRpcError } from "#/client/shared/helpers/rpc-error";
-import { useWizardForm } from "#/client/shared/hooks/use-wizard-form";
+import {
+	createStepFormSubmitValidator,
+	resolveFirstFailedWizardStep,
+	useMultiStepForm,
+} from "#/client/shared/hooks/use-multi-step-form";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
+import {
+	parsePetConflictError,
+	parsePetUnprocessableError,
+} from "../helpers/pet-error.helper";
+import {
+	mapPetDetailOwnerToSnapshot,
+	mapPetDetailOwnerToSummary,
+	mapPetDetailsToFormValues,
+	mapPetFormValuesToRegisterInput,
+	mapPetFormValuesToUpdateInput,
+} from "../helpers/pet-form-mapper.helper";
 import type {
 	PetBreedOption,
 	PetEditableRecord,
@@ -24,18 +39,11 @@ import {
 	INITIAL_PET_FORM_VALUES,
 	mapOwnerDetailsToSnapshot,
 	mapOwnerDetailsToSummary,
-	mapPetDetailOwnerToSnapshot,
-	mapPetDetailOwnerToSummary,
-	mapPetDetailsToFormValues,
-	mapPetFormValuesToRegisterInput,
-	mapPetFormValuesToUpdateInput,
 	PET_STEP_SCHEMAS,
-	parsePetConflictError,
-	parsePetUnprocessableError,
 	petFormFullSchema,
 	resolvePetFieldStep,
 } from "../models/pet-form.model";
-import { petsRouteSearchSchema } from "../models/pets-route-search.model";
+import { usePetBreedsQuery, usePetSpeciesQuery } from "./use-pets";
 
 export interface PetUpdatedPayload {
 	values: PetFormValues;
@@ -75,25 +83,9 @@ export interface UsePetFormOptions {
 }
 
 export function usePetForm(options?: UsePetFormOptions) {
-	const location = useLocation();
-	const navigate = useNavigate();
-	const rawSearch = useSearch({ strict: false });
-
-	const isPetsListRoute = location.pathname === "/pets";
-	const parsedRouteSearch = petsRouteSearchSchema.safeParse(rawSearch);
-	const routeOpenCreate = isPetsListRoute
-		? Boolean(
-				parsedRouteSearch.success && parsedRouteSearch.data.openAddNewForm,
-			)
-		: false;
-	const routeEditPetId =
-		isPetsListRoute && parsedRouteSearch.success
-			? (parsedRouteSearch.data.editPetId ?? null)
-			: null;
-
-	const [localOpen, setLocalOpen] = useState(false);
-	const [localMode, setLocalMode] = useState<"create" | "edit">("create");
-	const [localEditPetId, setLocalEditPetId] = useState<number | null>(null);
+	const [isOpen, setLocalOpen] = useState(false);
+	const [mode, setMode] = useState<"create" | "edit">("create");
+	const [editingPetId, setEditingPetId] = useState<number | null>(null);
 	const [localOwnerLocked, setLocalOwnerLocked] = useState(false);
 	const [isNewOwnerModalOpen, setIsNewOwnerModalOpen] = useState(false);
 	const [conflictBanner, setConflictBanner] = useState<string | null>(null);
@@ -104,25 +96,13 @@ export function usePetForm(options?: UsePetFormOptions) {
 	const [customSpecies, setCustomSpecies] = useState<PetSpeciesOption[]>([]);
 	const [customBreeds, setCustomBreeds] = useState<PetBreedOption[]>([]);
 
-	const editingPetId = isPetsListRoute ? routeEditPetId : localEditPetId;
-	const mode: "create" | "edit" = isPetsListRoute
-		? routeEditPetId !== null
-			? "edit"
-			: "create"
-		: localMode;
 	const isEdit = mode === "edit";
-	const isOpen = isPetsListRoute
-		? routeOpenCreate || routeEditPetId !== null
-		: localOpen;
 
 	const petQuery = useQuery({
 		...getPetByIdQuery(editingPetId ?? 0),
 		enabled: isOpen && isEdit && editingPetId !== null && editingPetId > 0,
 	});
-	const speciesQuery = useQuery({
-		...getPetSpeciesQuery(),
-		enabled: isOpen,
-	});
+	const speciesQuery = usePetSpeciesQuery({ enabled: isOpen });
 
 	const registerMutation = useRegisterPetMutation();
 	const updateMutation = useUpdatePetMutation();
@@ -138,6 +118,9 @@ export function usePetForm(options?: UsePetFormOptions) {
 	const formRef = useRef<HTMLFormElement | null>(null);
 	const submitHandlerRef = useRef<
 		((values: PetFormValues) => Promise<void>) | null
+	>(null);
+	const invalidHandlerRef = useRef<
+		((failedKeys: readonly string[]) => void) | null
 	>(null);
 	const hydratedKeyRef = useRef<string | null>(null);
 
@@ -162,86 +145,98 @@ export function usePetForm(options?: UsePetFormOptions) {
 		});
 	}, []);
 
-	const handleControlledOpenChange = useCallback(
-		(nextOpen: boolean) => {
-			if (!nextOpen) {
-				setIsNewOwnerModalOpen(false);
-				setConflictBanner(null);
-			}
-
-			if (isPetsListRoute) {
-				void navigate({
-					to: "/pets",
-					search: (prev) => {
-						const parsed = petsRouteSearchSchema.safeParse(prev);
-						const current = parsed.success
-							? parsed.data
-							: petsRouteSearchSchema.parse({});
-						return {
-							...current,
-							openAddNewForm: nextOpen ? current.openAddNewForm : undefined,
-							editPetId: nextOpen ? current.editPetId : undefined,
-						};
-					},
-					replace: true,
-				});
-				return;
-			}
-
-			setLocalOpen(nextOpen);
-			if (!nextOpen) {
-				setLocalEditPetId(null);
-				setLocalOwnerLocked(false);
-			}
-		},
-		[isPetsListRoute, navigate],
+	const validateOnSubmit = useMemo(
+		() => createStepFormSubmitValidator(petFormFullSchema),
+		[],
 	);
 
-	const wizard = useWizardForm<PetFormValues>({
-		initialValues: INITIAL_PET_FORM_VALUES,
-		resetValues: INITIAL_PET_FORM_VALUES,
-		routePath: "/pets",
-		totalSteps: 2,
-		isOpenControlled: isOpen,
-		onOpenChangeControlled: handleControlledOpenChange,
-		stepSchemas: PET_STEP_SCHEMAS,
-		fullSchema: petFormFullSchema,
-		resolveFieldStep: resolvePetFieldStep,
-		onValidationFailed: focusFirstInvalidControl,
-		onSubmit: async (values) => {
-			await submitHandlerRef.current?.(values);
+	const form = useAppForm<
+		PetFormValues,
+		undefined,
+		undefined,
+		undefined,
+		undefined,
+		undefined,
+		FormValidateFn<PetFormValues>,
+		undefined,
+		undefined,
+		undefined,
+		undefined,
+		never
+	>({
+		defaultValues: INITIAL_PET_FORM_VALUES,
+		validators: {
+			onSubmit: validateOnSubmit,
 		},
+		onSubmitInvalid: ({ formApi }) => {
+			const failedKeys = Object.keys(formApi.getAllErrors().fields);
+			invalidHandlerRef.current?.(failedKeys);
+		},
+		onSubmit: async ({ value }) => {
+			const parsed = petFormFullSchema.parse(value);
+			await submitHandlerRef.current?.(parsed);
+		},
+	});
+
+	const multiStep = useMultiStepForm<PetFormValues>({
+		form,
+		resetValues: INITIAL_PET_FORM_VALUES,
+		totalSteps: 2,
+		stepSchemas: PET_STEP_SCHEMAS,
+		onValidationFailed: focusFirstInvalidControl,
 	});
 
 	const {
-		form,
-		setIsOpen,
-		goToStep,
-		resetWizardState,
+		currentStep,
 		setFieldValue,
 		setMultipleFields,
-	} = wizard;
+		setFieldSubmitError,
+		nextStep,
+		prevStep,
+		goToStep,
+		submitForm,
+		resetFormState,
+	} = multiStep;
 
-	const currentSpeciesId = useMemo(
-		() => form.state.values.speciesId,
-		[form.state.values.speciesId],
+	invalidHandlerRef.current = (failedKeys) => {
+		if (failedKeys.length > 0) {
+			goToStep(
+				resolveFirstFailedWizardStep(failedKeys, resolvePetFieldStep, 2),
+			);
+		}
+		focusFirstInvalidControl();
+	};
+
+	const formIsSubmitting = useStore(form.store, (state) => state.isSubmitting);
+	const currentSpeciesId = useStore(
+		form.store,
+		(state) => state.values.speciesId,
 	);
 
-	const breedsQuery = useQuery({
-		...getPetBreedsQuery(currentSpeciesId),
+	const breedsQuery = usePetBreedsQuery(currentSpeciesId, {
 		enabled: isOpen && currentSpeciesId > 0,
 	});
+
+	const setIsOpen = useCallback((nextOpen: boolean) => {
+		if (!nextOpen) {
+			setIsNewOwnerModalOpen(false);
+			setConflictBanner(null);
+			setEditingPetId(null);
+			setLocalOwnerLocked(false);
+		}
+		setLocalOpen(nextOpen);
+	}, []);
 
 	const resetForm = useCallback(() => {
 		setConflictBanner(null);
 		setLocalOwnerLocked(false);
 		setSelectedOwnerSummary(lockedOwner?.summary ?? null);
 		setSelectedOwnerDetail(lockedOwner?.detail ?? null);
-		resetWizardState({
+		resetFormState({
 			...INITIAL_PET_FORM_VALUES,
 			ownerId: lockedOwner?.summary.ownerId ?? null,
 		});
-	}, [lockedOwner, resetWizardState]);
+	}, [lockedOwner, resetFormState]);
 
 	const openCreate = useCallback(
 		(createOptions?: PetCreateOpenOptions) => {
@@ -254,69 +249,26 @@ export function usePetForm(options?: UsePetFormOptions) {
 			setLocalOwnerLocked(Boolean(createOptions?.lockOwner));
 			setSelectedOwnerSummary(prefilledSummary);
 			setSelectedOwnerDetail(prefilledDetail);
-			resetWizardState({
+			resetFormState({
 				...INITIAL_PET_FORM_VALUES,
 				ownerId: prefilledSummary?.ownerId ?? null,
 			});
 			setFieldValue("ownerId", prefilledSummary?.ownerId ?? null);
-
-			if (isPetsListRoute) {
-				void navigate({
-					to: "/pets",
-					search: (prev) => {
-						const parsed = petsRouteSearchSchema.safeParse(prev);
-						const current = parsed.success
-							? parsed.data
-							: petsRouteSearchSchema.parse({});
-						return {
-							...current,
-							openAddNewForm: true,
-							editPetId: undefined,
-						};
-					},
-					replace: true,
-				});
-				return;
-			}
-
-			setLocalMode("create");
-			setLocalEditPetId(null);
+			setMode("create");
+			setEditingPetId(null);
 			setLocalOpen(true);
 		},
-		[isPetsListRoute, lockedOwner, navigate, resetWizardState, setFieldValue],
+		[lockedOwner, resetFormState, setFieldValue],
 	);
 
-	const openEdit = useCallback(
-		(petId: number) => {
-			hydratedKeyRef.current = null;
-			setConflictBanner(null);
-
-			if (isPetsListRoute) {
-				void navigate({
-					to: "/pets",
-					search: (prev) => {
-						const parsed = petsRouteSearchSchema.safeParse(prev);
-						const current = parsed.success
-							? parsed.data
-							: petsRouteSearchSchema.parse({});
-						return {
-							...current,
-							openAddNewForm: undefined,
-							editPetId: petId,
-						};
-					},
-					replace: true,
-				});
-				return;
-			}
-
-			setLocalMode("edit");
-			setLocalEditPetId(petId);
-			setLocalOwnerLocked(false);
-			setLocalOpen(true);
-		},
-		[isPetsListRoute, navigate],
-	);
+	const openEdit = useCallback((petId: number) => {
+		hydratedKeyRef.current = null;
+		setConflictBanner(null);
+		setMode("edit");
+		setEditingPetId(petId);
+		setLocalOwnerLocked(false);
+		setLocalOpen(true);
+	}, []);
 
 	useEffect(() => {
 		if (!isOpen) {
@@ -329,7 +281,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			if (hydratedKeyRef.current !== nextHydrationKey) {
 				hydratedKeyRef.current = nextHydrationKey;
 				const loadedPet = petQuery.data;
-				resetWizardState(mapPetDetailsToFormValues(loadedPet));
+				resetFormState(mapPetDetailsToFormValues(loadedPet));
 				setSelectedOwnerSummary(mapPetDetailOwnerToSummary(loadedPet.owner));
 				setSelectedOwnerDetail(mapPetDetailOwnerToSnapshot(loadedPet.owner));
 			}
@@ -340,7 +292,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			hydratedKeyRef.current = "create";
 			setSelectedOwnerSummary(lockedOwner?.summary ?? null);
 			setSelectedOwnerDetail(lockedOwner?.detail ?? null);
-			resetWizardState({
+			resetFormState({
 				...INITIAL_PET_FORM_VALUES,
 				ownerId: lockedOwner?.summary.ownerId ?? null,
 			});
@@ -352,7 +304,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 		lockedOwner,
 		petQuery.data,
 		petQuery.dataUpdatedAt,
-		resetWizardState,
+		resetFormState,
 	]);
 
 	const resolveSpeciesAndBreed = useCallback(
@@ -440,21 +392,13 @@ export function usePetForm(options?: UsePetFormOptions) {
 			resetForm();
 		} catch (error) {
 			const parsed = parseRpcError(error);
-			if (!parsed) {
-				return;
-			}
+			if (!parsed) return;
 
 			if (parsed.code === "CONFLICT") {
 				const mappedConflict = parsePetConflictError(parsed.detail);
 				if (mappedConflict) {
 					goToStep(2);
-					form.setFieldMeta(mappedConflict.field, (prev) => ({
-						...prev,
-						errorMap: {
-							...prev.errorMap,
-							onSubmit: mappedConflict.message,
-						},
-					}));
+					setFieldSubmitError(mappedConflict.field, mappedConflict.message);
 					focusFirstInvalidControl();
 					return;
 				}
@@ -468,13 +412,10 @@ export function usePetForm(options?: UsePetFormOptions) {
 				const mappedUnprocessable = parsePetUnprocessableError(parsed.detail);
 				if (mappedUnprocessable) {
 					goToStep(mappedUnprocessable.step);
-					form.setFieldMeta(mappedUnprocessable.field, (prev) => ({
-						...prev,
-						errorMap: {
-							...prev.errorMap,
-							onSubmit: mappedUnprocessable.message,
-						},
-					}));
+					setFieldSubmitError(
+						mappedUnprocessable.field,
+						mappedUnprocessable.message,
+					);
 					focusFirstInvalidControl();
 					return;
 				}
@@ -494,19 +435,19 @@ export function usePetForm(options?: UsePetFormOptions) {
 	);
 
 	const registerCustomSpecies = useCallback((species: PetSpeciesOption) => {
-		setCustomSpecies((prev) => {
-			const filtered = prev.filter((item) => item.id !== species.id);
-			return [...filtered, species];
-		});
+		setCustomSpecies((prev) => [
+			...prev.filter((item) => item.id !== species.id),
+			species,
+		]);
 	}, []);
 
 	const registerCustomBreed = useCallback((breed: PetBreedOption) => {
-		setCustomBreeds((prev) => {
-			const filtered = prev.filter(
+		setCustomBreeds((prev) => [
+			...prev.filter(
 				(item) => !(item.id === breed.id && item.speciesId === breed.speciesId),
-			);
-			return [...filtered, breed];
-		});
+			),
+			breed,
+		]);
 	}, []);
 
 	const retryLoadPet = useCallback(() => {
@@ -524,9 +465,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 	const isLoadingPet = isOpen && isEdit && petQuery.isPending;
 	const isLoadPetError = isOpen && isEdit && petQuery.isError;
 	const isSubmitting =
-		wizard.isSubmitting ||
-		registerMutation.isPending ||
-		updateMutation.isPending;
+		formIsSubmitting || registerMutation.isPending || updateMutation.isPending;
 
 	const requestCreateOwner = useCallback(() => {
 		if (onRequestCreateOwnerRef.current) {
@@ -551,7 +490,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			isLoadingPet,
 			isLoadPetError,
 			conflictBanner,
-			currentStep: wizard.currentStep,
+			currentStep,
 			isSubmitting,
 			isOwnerLocked,
 			selectedOwnerSummary,
@@ -571,10 +510,10 @@ export function usePetForm(options?: UsePetFormOptions) {
 			setIsOpen,
 			setFieldValue,
 			setMultipleFields,
-			nextStep: wizard.nextStep,
-			prevStep: wizard.prevStep,
+			nextStep,
+			prevStep,
 			goToStep,
-			submitForm: wizard.submitForm,
+			submitForm,
 			resetForm,
 			retryLoadPet,
 			handleOwnerCreated,
@@ -592,7 +531,7 @@ export function usePetForm(options?: UsePetFormOptions) {
 			isLoadingPet,
 			isLoadPetError,
 			conflictBanner,
-			wizard.currentStep,
+			currentStep,
 			isSubmitting,
 			isOwnerLocked,
 			selectedOwnerSummary,
@@ -609,10 +548,10 @@ export function usePetForm(options?: UsePetFormOptions) {
 			setIsOpen,
 			setFieldValue,
 			setMultipleFields,
-			wizard.nextStep,
-			wizard.prevStep,
+			nextStep,
+			prevStep,
 			goToStep,
-			wizard.submitForm,
+			submitForm,
 			resetForm,
 			retryLoadPet,
 			handleOwnerCreated,

@@ -3,10 +3,13 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { KeyboardEvent, SubmitEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+	SignInMutationError,
+	useSignInMutation,
+} from "#/client/caches/auth/mutates/sign-in.mutate";
+import {
 	createZodStepValidatorErrors,
 	extractFormErrorMessage,
 } from "#/client/shared/components/app-form";
-import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import {
 	authRouteSearchSchema,
 	resolvePostSignInPath,
@@ -21,7 +24,33 @@ import {
 	readRememberedUsername,
 	signInFormSchema,
 } from "../models/sign-in.model";
-import { MockSignInError, useSignInMock } from "./use-sign-in.mock";
+
+function mapAuthErrorToPresentation(
+	error: SignInMutationError,
+): SignInErrorState {
+	switch (error.code) {
+		case "ACCOUNT_LOCKED":
+			return {
+				title: "บัญชีผู้ใช้งานถูกระงับชั่วคราว",
+				description:
+					"บัญชีนี้ยังไม่สามารถเข้าใช้งานได้ในขณะนี้ กรุณาติดต่อผู้ดูแลระบบประจำคลินิกเพื่อตรวจสอบสิทธิ์",
+				focusField: "username",
+			};
+		case "INVALID_CREDENTIALS":
+			return {
+				title: "รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง",
+				description:
+					"กรุณาตรวจสอบรหัสพนักงาน/ชื่อผู้ใช้และรหัสผ่านอีกครั้ง หรือกดลืมรหัสผ่านเพื่อติดต่อผู้ดูแลระบบ",
+				focusField: "password",
+			};
+		default:
+			return {
+				title: "ไม่สามารถเข้าสู่ระบบได้ในขณะนี้",
+				description: "เกิดข้อผิดพลาดระหว่างตรวจสอบข้อมูล กรุณาลองใหม่อีกครั้ง",
+				focusField: "username",
+			};
+	}
+}
 
 function focusFieldElement(element: HTMLInputElement | null): void {
 	if (!element) {
@@ -41,7 +70,8 @@ function focusFieldElement(element: HTMLInputElement | null): void {
 export function useSignInForm() {
 	const navigate = useNavigate();
 	const rawSearch = useSearch({ strict: false });
-	const { executeSignIn, isPending: isMockPending } = useSignInMock();
+	const { mutateAsync: executeSignIn, isPending: isMockPending } =
+		useSignInMutation();
 
 	const usernameInputRef = useRef<HTMLInputElement | null>(null);
 	const passwordInputRef = useRef<HTMLInputElement | null>(null);
@@ -99,18 +129,12 @@ export function useSignInForm() {
 			const parsed = signInFormSchema.parse(value);
 
 			try {
-				const session = await executeSignIn({
+				await executeSignIn({
 					username: parsed.username,
 					password: parsed.password,
 				});
 
 				persistRememberedUsername(parsed.username, parsed.rememberUsername);
-
-				toast.add({
-					title: "เข้าสู่ระบบสำเร็จ",
-					description: `ยินดีต้อนรับ ${session.displayName} (โหมดจำลองฝั่ง Client)`,
-					type: "success",
-				});
 
 				const safeTarget = redirectPath === "/sign-in" ? "/" : redirectPath;
 
@@ -120,9 +144,10 @@ export function useSignInForm() {
 				}
 				await navigate({ href: safeTarget });
 			} catch (error) {
-				if (error instanceof MockSignInError) {
-					setAuthError(error.presentation);
-					setPendingFocusField(error.presentation.focusField);
+				if (error instanceof SignInMutationError) {
+					const presentation = mapAuthErrorToPresentation(error);
+					setAuthError(presentation);
+					setPendingFocusField(presentation.focusField);
 					return;
 				}
 

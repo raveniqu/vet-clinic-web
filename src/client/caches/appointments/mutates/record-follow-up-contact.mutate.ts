@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { RecordFollowUpContactInput } from "#/shared/schemas/appointments-old.schema";
-import { recordFollowUpContactInStore } from "../appointments.mock-store";
+import { recordFollowUpContactInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useRecordFollowUpContactMutation() {

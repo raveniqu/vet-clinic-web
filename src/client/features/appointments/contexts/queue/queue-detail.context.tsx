@@ -22,8 +22,6 @@ interface QueueDetailContextValue {
 	isDirty: boolean;
 	setIsDirty: (dirty: boolean) => void;
 	pendingDiscardAction: QueueDetailDiscardAction;
-	completeProfileOpen: boolean;
-	setCompleteProfileOpen: (open: boolean) => void;
 	enterEditMode: () => void;
 	requestExitEditMode: () => void;
 	requestCloseSheet: () => void;
@@ -50,7 +48,6 @@ export function QueueDetailProvider({ children }: { children: ReactNode }) {
 	const [isDirty, setIsDirty] = useState(false);
 	const [pendingDiscardAction, setPendingDiscardAction] =
 		useState<QueueDetailDiscardAction>(null);
-	const [completeProfileOpen, setCompleteProfileOpen] = useState(false);
 
 	const prevSelectedQueueIdRef = useRef<number | null>(selectedQueueId);
 	useEffect(() => {
@@ -59,7 +56,6 @@ export function QueueDetailProvider({ children }: { children: ReactNode }) {
 		setMode("VIEW");
 		setIsDirty(false);
 		setPendingDiscardAction(null);
-		setCompleteProfileOpen(false);
 	}, [selectedQueueId]);
 
 	const selectedEntryStatus = selectedEntry?.queueStatus ?? null;
@@ -104,7 +100,6 @@ export function QueueDetailProvider({ children }: { children: ReactNode }) {
 		setMode("VIEW");
 		setIsDirty(false);
 		setPendingDiscardAction(null);
-		setCompleteProfileOpen(false);
 		closeQueueDetail();
 	}, [closeQueueDetail, isDirty, mode]);
 
@@ -114,7 +109,6 @@ export function QueueDetailProvider({ children }: { children: ReactNode }) {
 		setIsDirty(false);
 		setMode("VIEW");
 		if (action === "CLOSE_SHEET") {
-			setCompleteProfileOpen(false);
 			closeQueueDetail();
 		}
 	}, [closeQueueDetail, pendingDiscardAction]);
@@ -136,8 +130,6 @@ export function QueueDetailProvider({ children }: { children: ReactNode }) {
 			isDirty,
 			setIsDirty,
 			pendingDiscardAction,
-			completeProfileOpen,
-			setCompleteProfileOpen,
 			enterEditMode,
 			requestExitEditMode,
 			requestCloseSheet,
@@ -147,7 +139,6 @@ export function QueueDetailProvider({ children }: { children: ReactNode }) {
 		}),
 		[
 			cancelDiscardChanges,
-			completeProfileOpen,
 			completeSaveEditMode,
 			confirmDiscardChanges,
 			enterEditMode,

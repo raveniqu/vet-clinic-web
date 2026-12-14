@@ -2,8 +2,8 @@ import type {
 	QueueLaneId,
 	VetWorkloadView,
 } from "#/client/features/appointments/models/queue/queue-board.model";
-import type { AppointmentTypeDto } from "#/shared/schemas/appointment-primitives.schema";
-import type { EncounterStatusDto } from "#/shared/schemas/encounters.schema";
+import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
+import type { EncounterStatusDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import type {
 	QueueBookingChannelDto,
 	QueueBookingStatusDto,

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { UpdateQueueEntryInput } from "#/shared/schemas/appointments-old.schema";
-import { updateQueueEntryInStore } from "../appointments.mock-store";
+import { updateQueueEntryInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useUpdateQueueEntryMutation() {

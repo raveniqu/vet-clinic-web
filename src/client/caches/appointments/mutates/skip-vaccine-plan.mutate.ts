@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { SkipVaccinePlanInput } from "#/shared/schemas/appointments-old.schema";
-import { skipVaccinePlanInStore } from "../appointments.mock-store";
+import { skipVaccinePlanInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useSkipVaccinePlanMutation() {

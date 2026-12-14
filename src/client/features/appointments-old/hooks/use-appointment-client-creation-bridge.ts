@@ -10,14 +10,32 @@ import {
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 function mapOwnerListItemToDetailsResponse(
 	item: OwnerListItem,
 ): OwnerDetailsResponse {
-	const safeTaxId = /^[0-9]{13}$/.test(item.taxId)
-		? item.taxId
-		: "1100000000001";
+	const safeTaxId =
+		item.taxId && /^[0-9]{13}$/.test(item.taxId) ? item.taxId : "1100000000001";
+	const juristicResidential = item.defaultAddress
+		? {
+				addressId: item.defaultAddress.addressId,
+				isDefault: true,
+				addressLine: item.defaultAddress.addressLine,
+				subdistrict: item.defaultAddress.subdistrict,
+				district: item.defaultAddress.district,
+				province: item.defaultAddress.province,
+				postalCode: item.defaultAddress.postalCode,
+			}
+		: {
+				addressId: 1,
+				isDefault: true,
+				addressLine: "-",
+				subdistrict: "-",
+				district: "-",
+				province: "-",
+				postalCode: "00000",
+			};
 	const common = {
 		ownerId: item.ownerId,
 		ownerCode: item.ownerCode,
@@ -27,10 +45,6 @@ function mapOwnerListItemToDetailsResponse(
 		lineId: item.lineId,
 		email: item.email,
 		acquisitionChannel: item.acquisitionChannel,
-		addresses: {
-			residential: null,
-			billing: null,
-		},
 		consents: item.consents,
 		createdAt: item.createdAt,
 		updatedAt: item.createdAt,
@@ -44,6 +58,10 @@ function mapOwnerListItemToDetailsResponse(
 			lastName: item.lastName,
 			dateOfBirth: null,
 			gender: null,
+			addresses: {
+				residential: null,
+				billing: null,
+			},
 		};
 	}
 
@@ -54,6 +72,10 @@ function mapOwnerListItemToDetailsResponse(
 		lastName: null,
 		dateOfBirth: null,
 		gender: null,
+		addresses: {
+			residential: juristicResidential,
+			billing: null,
+		},
 	};
 }
 

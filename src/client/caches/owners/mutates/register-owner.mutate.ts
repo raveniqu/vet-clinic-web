@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 import { registerOwnerFn } from "#/server-functions/owners/register-owner.fn";
-import type { RegisterOwnerInput } from "#/shared/schemas/owners.schema";
+import type { RegisterOwnerInput } from "#/shared/schemas/owners/owner-inputs.schema";
 import { ownersKeys } from "../keys";
 
 export function useRegisterOwnerMutation() {

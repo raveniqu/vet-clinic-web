@@ -33,21 +33,15 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/client/shared/shadcn/components/ui/tooltip";
+import { PetProfileBiologicalSection } from "./pet-profile-biological-section";
 
 export function PetProfileDetailsCard() {
 	const {
 		pet,
-		speciesDisplayLabel,
-		breedDisplayLabel,
 		statusLabel,
 		temperamentLabel,
 		temperamentGuidance,
-		sexLabel,
-		reproductiveLabel,
-		ageLabel,
-		formattedDobLabel,
 		formattedMicrochip,
-		initialWeightLabel,
 		formattedCreatedAt,
 		formattedUpdatedAt,
 		copiedField,
@@ -91,7 +85,7 @@ export function PetProfileDetailsCard() {
 				</AppCardAction>
 			</AppCardHeader>
 
-			<AppCardContent className="gap-6 pb-2!">
+			<AppCardContent className="gap-6">
 				<Item variant="muted" className="block p-4">
 					<div className="flex flex-col gap-2">
 						<div className="flex flex-wrap items-center justify-between gap-2">
@@ -208,90 +202,10 @@ export function PetProfileDetailsCard() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-4">
-					<h3 className="text-sm font-semibold text-muted-foreground">
-						ข้อมูลชีวภาพและลักษณะเฉพาะตัว
-					</h3>
-					<dl className="grid grid-cols-1 items-start gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-						<div className="flex min-w-0 flex-col gap-1">
-							<dt className="text-xs text-muted-foreground">ชนิดสัตว์</dt>
-							<dd className="text-sm font-medium text-foreground">
-								{speciesDisplayLabel}
-							</dd>
-						</div>
-
-						<div className="flex min-w-0 flex-col gap-1">
-							<dt className="text-xs text-muted-foreground">สายพันธุ์</dt>
-							<dd className="text-sm leading-relaxed font-medium text-foreground">
-								{breedDisplayLabel}
-							</dd>
-						</div>
-
-						<div className="flex min-w-0 flex-col gap-1">
-							<dt className="text-xs text-muted-foreground">เพศ</dt>
-							<dd className="text-sm font-medium text-foreground">
-								{sexLabel}
-							</dd>
-						</div>
-
-						<div className="flex min-w-0 flex-col gap-1">
-							<dt className="text-xs text-muted-foreground">สถานะการทำหมัน</dt>
-							<dd className="pt-1">
-								{pet.reproductiveStatus === "NEUTERED" ? (
-									<SuccessBadge>{reproductiveLabel}</SuccessBadge>
-								) : pet.reproductiveStatus === "INTACT" ? (
-									<NegativeBadge>{reproductiveLabel}</NegativeBadge>
-								) : (
-									<GhostBadge>{reproductiveLabel}</GhostBadge>
-								)}
-							</dd>
-						</div>
-
-						<div className="flex min-w-0 flex-col gap-1">
-							<dt className="text-xs text-muted-foreground">วันเกิดและอายุ</dt>
-							<dd className="flex flex-col gap-1 tabular-nums">
-								{pet.dateOfBirth ? (
-									<>
-										<time
-											dateTime={pet.dateOfBirth}
-											className="text-sm font-medium text-foreground"
-										>
-											{formattedDobLabel}
-										</time>
-										<span className="text-xs text-muted-foreground">
-											อายุ {ageLabel}
-											{pet.isEstimatedDateOfBirth ? " · โดยประมาณ" : ""}
-										</span>
-									</>
-								) : (
-									<span className="text-sm text-muted-foreground">
-										ไม่ทราบวันเกิด
-									</span>
-								)}
-							</dd>
-						</div>
-
-						<div className="flex min-w-0 flex-col gap-1">
-							<dt className="text-xs text-muted-foreground">
-								น้ำหนักแรกรับ (ตอนลงทะเบียน)
-							</dt>
-							<dd className="text-sm font-medium text-foreground tabular-nums">
-								{initialWeightLabel}
-							</dd>
-						</div>
-
-						<div className="flex min-w-0 flex-col gap-1 sm:col-span-2 lg:col-span-3">
-							<dt className="text-xs text-muted-foreground">สีขนและตำหนิเด่น</dt>
-							<dd className="text-sm leading-relaxed font-medium text-foreground">
-								{pet.color || "ไม่ได้ระบุสีขนและลักษณะเด่น"}
-							</dd>
-						</div>
-					</dl>
-				</section>
-				<Separator />
+				<PetProfileBiologicalSection />
 			</AppCardContent>
 
-			<AppCardFooter className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-0 pt-2! text-xs text-muted-foreground tabular-nums">
+			<AppCardFooter className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-muted-foreground tabular-nums">
 				<AppCardFooterDetails className="flex items-center gap-1">
 					<span>ลงทะเบียนเมื่อ</span>
 					<time

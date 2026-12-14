@@ -1,70 +1,54 @@
+import type { FormValidateFn } from "@tanstack/react-form";
+import { useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRegisterOwnerMutation } from "#/client/caches/owners/mutates/register-owner.mutate";
 import { useUpdateOwnerMutation } from "#/client/caches/owners/mutates/update-owner.mutate";
 import { getOwnerByIdQuery } from "#/client/caches/owners/queries/get-owner-by-id.query";
+import { useAppForm } from "#/client/shared/components/app-form";
 import { parseRpcError } from "#/client/shared/helpers/rpc-error";
-import { useWizardForm } from "#/client/shared/hooks/use-wizard-form";
-import type {
-	OwnerDetailsResponse,
-	OwnerWritePayload,
-} from "#/shared/schemas/owners.schema";
-import type { OwnerFormValues } from "../models/owner-form.model";
 import {
-	applyOwnerFormFieldSideEffects,
-	INITIAL_OWNER_FORM_VALUES,
-	mapFormValuesToWritePayload,
-	mapOwnerDetailsToFormValues,
-	OWNER_STEP_SCHEMAS,
-	ownerFormFullSchema,
+	createStepFormSubmitValidator,
+	resolveFirstFailedWizardStep,
+	useMultiStepForm,
+} from "#/client/shared/hooks/use-multi-step-form";
+import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
+import type { OwnerDetailsResponse } from "#/shared/schemas/owners/owner-responses.schema";
+import {
 	parseOwnerConflictError,
 	parseOwnerUnprocessableError,
+} from "../helpers/owner-error.helper";
+import {
+	applyOwnerFormFieldSideEffects,
+	mapFormValuesToWritePayload,
+	mapOwnerDetailsToFormValues,
+} from "../helpers/owner-form-mapper.helper";
+import type { OwnerFormValues } from "../models/owner-form.model";
+import {
+	INITIAL_OWNER_FORM_VALUES,
+	OWNER_STEP_SCHEMAS,
+	ownerFormFullSchema,
 	resolveOwnerFieldStep,
 } from "../models/owner-form.model";
-import { ownersRouteSearchSchema } from "../models/owners-route-search.model";
 
 export interface UseOwnerFormOptions {
 	onCreated?: (owner: OwnerDetailsResponse) => void;
+	onUpdated?: (updated: {
+		ownerId: number;
+		payload: OwnerWritePayload;
+	}) => void | Promise<void>;
 	onCreateSubmit?: (
 		payload: OwnerWritePayload,
 	) => Promise<OwnerDetailsResponse>;
 }
 
 export function useOwnerForm(options?: UseOwnerFormOptions) {
-	const location = useLocation();
-	const navigate = useNavigate();
-	const rawSearch = useSearch({ strict: false });
-
-	const isOwnersListRoute = location.pathname === "/owners";
-	const parsedRouteSearch = ownersRouteSearchSchema.safeParse(rawSearch);
-	const routeOpenCreate = isOwnersListRoute
-		? Boolean(
-				parsedRouteSearch.success && parsedRouteSearch.data.openAddNewForm,
-			)
-		: false;
-	const routeEditOwnerId =
-		isOwnersListRoute && parsedRouteSearch.success
-			? (parsedRouteSearch.data.editOwnerId ?? null)
-			: null;
-
-	const [localOpen, setLocalOpen] = useState(false);
-	const [localMode, setLocalMode] = useState<"create" | "edit">("create");
-	const [localEditOwnerId, setLocalEditOwnerId] = useState<number | null>(null);
+	const [isOpen, setLocalOpen] = useState(false);
+	const [mode, setMode] = useState<"create" | "edit">("create");
+	const [editingOwnerId, setEditingOwnerId] = useState<number | null>(null);
 	const [conflictBanner, setConflictBanner] = useState<string | null>(null);
 
-	const editingOwnerId = isOwnersListRoute
-		? routeEditOwnerId
-		: localEditOwnerId;
-	const mode: "create" | "edit" = isOwnersListRoute
-		? routeEditOwnerId !== null
-			? "edit"
-			: "create"
-		: localMode;
 	const isEdit = mode === "edit";
-	const isOpen = isOwnersListRoute
-		? routeOpenCreate || routeEditOwnerId !== null
-		: localOpen;
 
 	const ownerQuery = useQuery({
 		...getOwnerByIdQuery(editingOwnerId ?? 0),
@@ -73,136 +57,113 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 
 	const registerMutation = useRegisterOwnerMutation();
 	const updateMutation = useUpdateOwnerMutation();
+
 	const submitHandlerRef = useRef<
 		((values: OwnerFormValues) => Promise<void>) | null
 	>(null);
+	const invalidHandlerRef = useRef<
+		((failedKeys: readonly string[]) => void) | null
+	>(null);
 	const onCreatedRef = useRef(options?.onCreated);
 	onCreatedRef.current = options?.onCreated;
+	const onUpdatedRef = useRef(options?.onUpdated);
+	onUpdatedRef.current = options?.onUpdated;
 	const onCreateSubmitRef = useRef(options?.onCreateSubmit);
 	onCreateSubmitRef.current = options?.onCreateSubmit;
 	const hydratedKeyRef = useRef<string | null>(null);
 
-	const handleControlledOpenChange = useCallback(
-		(nextOpen: boolean) => {
-			if (!nextOpen) {
-				setConflictBanner(null);
-			}
-
-			if (isOwnersListRoute) {
-				void navigate({
-					to: "/owners",
-					search: (prev) => {
-						const parsed = ownersRouteSearchSchema.safeParse(prev);
-						const current = parsed.success
-							? parsed.data
-							: ownersRouteSearchSchema.parse({});
-						return {
-							...current,
-							openAddNewForm: nextOpen ? current.openAddNewForm : undefined,
-							editOwnerId: nextOpen ? current.editOwnerId : undefined,
-						};
-					},
-					replace: true,
-				});
-				return;
-			}
-
-			setLocalOpen(nextOpen);
-			if (!nextOpen) {
-				setLocalEditOwnerId(null);
-			}
-		},
-		[isOwnersListRoute, navigate],
+	const validateOnSubmit = useMemo(
+		() => createStepFormSubmitValidator(ownerFormFullSchema),
+		[],
 	);
 
-	const wizard = useWizardForm<OwnerFormValues>({
-		initialValues: INITIAL_OWNER_FORM_VALUES,
-		resetValues: INITIAL_OWNER_FORM_VALUES,
-		routePath: "/owners",
-		isOpenControlled: isOpen,
-		onOpenChangeControlled: handleControlledOpenChange,
-		stepSchemas: OWNER_STEP_SCHEMAS,
-		fullSchema: ownerFormFullSchema,
-		resolveFieldStep: resolveOwnerFieldStep,
-		onFieldChangeSideEffects: applyOwnerFormFieldSideEffects,
-		onSubmit: async (values) => {
-			await submitHandlerRef.current?.(values);
+	const form = useAppForm<
+		OwnerFormValues,
+		undefined,
+		undefined,
+		undefined,
+		undefined,
+		undefined,
+		FormValidateFn<OwnerFormValues>,
+		undefined,
+		undefined,
+		undefined,
+		undefined,
+		never
+	>({
+		defaultValues: INITIAL_OWNER_FORM_VALUES,
+		validators: {
+			onSubmit: validateOnSubmit,
+		},
+		onSubmitInvalid: ({ formApi }) => {
+			const failedKeys = Object.keys(formApi.getAllErrors().fields);
+			invalidHandlerRef.current?.(failedKeys);
+		},
+		onSubmit: async ({ value }) => {
+			const parsed = ownerFormFullSchema.parse(value);
+			await submitHandlerRef.current?.(parsed);
 		},
 	});
 
-	const {
+	const multiStep = useMultiStepForm<OwnerFormValues>({
 		form,
-		setIsOpen,
-		goToStep,
-		resetWizardState,
+		resetValues: INITIAL_OWNER_FORM_VALUES,
+		totalSteps: 3,
+		stepSchemas: OWNER_STEP_SCHEMAS,
+		onFieldChangeSideEffects: applyOwnerFormFieldSideEffects,
+	});
+
+	const {
+		currentStep,
 		setFieldValue,
 		setMultipleFields,
-	} = wizard;
+		setFieldSubmitError,
+		nextStep,
+		prevStep,
+		goToStep,
+		submitForm,
+		resetFormState,
+	} = multiStep;
+
+	invalidHandlerRef.current = (failedKeys) => {
+		if (failedKeys.length > 0) {
+			goToStep(
+				resolveFirstFailedWizardStep(failedKeys, resolveOwnerFieldStep, 3),
+			);
+		}
+	};
+
+	const formIsSubmitting = useStore(form.store, (state) => state.isSubmitting);
+
+	const setIsOpen = useCallback((nextOpen: boolean) => {
+		if (!nextOpen) {
+			setConflictBanner(null);
+			setEditingOwnerId(null);
+		}
+		setLocalOpen(nextOpen);
+	}, []);
 
 	const resetForm = useCallback(() => {
 		setConflictBanner(null);
-		resetWizardState(INITIAL_OWNER_FORM_VALUES);
-	}, [resetWizardState]);
+		resetFormState(INITIAL_OWNER_FORM_VALUES);
+	}, [resetFormState]);
 
 	const openCreate = useCallback(() => {
 		setConflictBanner(null);
 		hydratedKeyRef.current = "create";
-		resetWizardState(INITIAL_OWNER_FORM_VALUES);
-
-		if (isOwnersListRoute) {
-			void navigate({
-				to: "/owners",
-				search: (prev) => {
-					const parsed = ownersRouteSearchSchema.safeParse(prev);
-					const current = parsed.success
-						? parsed.data
-						: ownersRouteSearchSchema.parse({});
-					return {
-						...current,
-						openAddNewForm: true,
-						editOwnerId: undefined,
-					};
-				},
-				replace: true,
-			});
-			return;
-		}
-
-		setLocalMode("create");
-		setLocalEditOwnerId(null);
+		resetFormState(INITIAL_OWNER_FORM_VALUES);
+		setMode("create");
+		setEditingOwnerId(null);
 		setLocalOpen(true);
-	}, [isOwnersListRoute, navigate, resetWizardState]);
+	}, [resetFormState]);
 
-	const openEdit = useCallback(
-		(ownerId: number) => {
-			setConflictBanner(null);
-			hydratedKeyRef.current = null;
-
-			if (isOwnersListRoute) {
-				void navigate({
-					to: "/owners",
-					search: (prev) => {
-						const parsed = ownersRouteSearchSchema.safeParse(prev);
-						const current = parsed.success
-							? parsed.data
-							: ownersRouteSearchSchema.parse({});
-						return {
-							...current,
-							openAddNewForm: undefined,
-							editOwnerId: ownerId,
-						};
-					},
-					replace: true,
-				});
-				return;
-			}
-
-			setLocalMode("edit");
-			setLocalEditOwnerId(ownerId);
-			setLocalOpen(true);
-		},
-		[isOwnersListRoute, navigate],
-	);
+	const openEdit = useCallback((ownerId: number) => {
+		setConflictBanner(null);
+		hydratedKeyRef.current = null;
+		setMode("edit");
+		setEditingOwnerId(ownerId);
+		setLocalOpen(true);
+	}, []);
 
 	useEffect(() => {
 		if (!isOpen) {
@@ -214,14 +175,14 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 			const nextHydrationKey = `${editingOwnerId}:${ownerQuery.dataUpdatedAt}`;
 			if (hydratedKeyRef.current !== nextHydrationKey) {
 				hydratedKeyRef.current = nextHydrationKey;
-				resetWizardState(mapOwnerDetailsToFormValues(ownerQuery.data));
+				resetFormState(mapOwnerDetailsToFormValues(ownerQuery.data));
 			}
 			return;
 		}
 
 		if (!isEdit && hydratedKeyRef.current !== "create") {
 			hydratedKeyRef.current = "create";
-			resetWizardState(INITIAL_OWNER_FORM_VALUES);
+			resetFormState(INITIAL_OWNER_FORM_VALUES);
 		}
 	}, [
 		isOpen,
@@ -229,7 +190,7 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 		editingOwnerId,
 		ownerQuery.data,
 		ownerQuery.dataUpdatedAt,
-		resetWizardState,
+		resetFormState,
 	]);
 
 	submitHandlerRef.current = async (values: OwnerFormValues) => {
@@ -243,6 +204,10 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 					payload,
 				});
 				setIsOpen(false);
+				await onUpdatedRef.current?.({
+					ownerId: editingOwnerId,
+					payload,
+				});
 				return;
 			}
 
@@ -254,25 +219,6 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 			onCreatedRef.current?.(createdOwner);
 		} catch (error) {
 			const parsed = parseRpcError(error);
-			const setFieldSubmitError = (
-				field: Extract<keyof OwnerFormValues, string>,
-				message: string,
-			) => {
-				form.setFieldMeta(field, (prev) => ({
-					isValidating: prev?.isValidating ?? false,
-					isTouched: true,
-					isBlurred: prev?.isBlurred ?? false,
-					isDirty: prev?.isDirty ?? false,
-					errorSourceMap: {
-						...prev?.errorSourceMap,
-						onSubmit: "form" as const,
-					},
-					_arrayVersion: prev?._arrayVersion ?? 0,
-					_pendingValidationsCount: prev?._pendingValidationsCount ?? 0,
-					errorMap: { ...prev?.errorMap, onSubmit: message },
-				}));
-			};
-
 			if (parsed?.code === "CONFLICT") {
 				const mapped = parseOwnerConflictError(parsed.detail);
 				if (mapped) {
@@ -320,9 +266,7 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 	const isLoadingOwner = isEdit && isOpen && ownerQuery.isPending;
 	const isLoadOwnerError = isEdit && isOpen && ownerQuery.isError;
 	const isSubmitting =
-		wizard.isSubmitting ||
-		registerMutation.isPending ||
-		updateMutation.isPending;
+		formIsSubmitting || registerMutation.isPending || updateMutation.isPending;
 
 	return useMemo(
 		() => ({
@@ -335,17 +279,17 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 			isLoadingOwner,
 			isLoadOwnerError,
 			conflictBanner,
-			currentStep: wizard.currentStep,
+			currentStep,
 			isSubmitting,
 			openCreate,
 			openEdit,
 			setIsOpen,
 			setFieldValue,
 			setMultipleFields,
-			nextStep: wizard.nextStep,
-			prevStep: wizard.prevStep,
+			nextStep,
+			prevStep,
 			goToStep,
-			submitForm: wizard.submitForm,
+			submitForm,
 			resetForm,
 			retryLoadOwner,
 		}),
@@ -359,17 +303,17 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 			isLoadingOwner,
 			isLoadOwnerError,
 			conflictBanner,
-			wizard.currentStep,
+			currentStep,
 			isSubmitting,
 			openCreate,
 			openEdit,
 			setIsOpen,
 			setFieldValue,
 			setMultipleFields,
-			wizard.nextStep,
-			wizard.prevStep,
+			nextStep,
+			prevStep,
 			goToStep,
-			wizard.submitForm,
+			submitForm,
 			resetForm,
 			retryLoadOwner,
 		],

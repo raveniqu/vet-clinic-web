@@ -20,7 +20,7 @@ import {
 	formatPetStatusShortLabel,
 	formatSpeciesDisplayLabel,
 } from "#/client/shared/helpers/pet-display.helper";
-import type { PetListItem } from "#/shared/schemas/pets.schema";
+import type { PetListItem } from "#/shared/schemas/pets/pet-responses.schema";
 import { usePetsDashboardContext } from "../contexts/pets-dashboard.context";
 import {
 	formatPetReproductiveBadgeLabel,

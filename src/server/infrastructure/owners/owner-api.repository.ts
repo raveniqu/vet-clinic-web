@@ -1,21 +1,24 @@
 import { ValidationDomainError } from "#/server/domain/common/errors";
+import { CalendarDate } from "#/server/domain/common/value-objects/calendar-date.vo";
 import type { OwnerClassification } from "#/server/domain/owners/entities/owner.entity";
 import { Owner } from "#/server/domain/owners/entities/owner.entity";
 import type { IOwnerRepository } from "#/server/domain/owners/interfaces/owner.interface";
-import { CalendarDate } from "#/server/domain/owners/value-objects/calendar-date.vo";
 import { OwnerAddress } from "#/server/domain/owners/value-objects/owner-address.vo";
 import { OwnerCode } from "#/server/domain/owners/value-objects/owner-code.vo";
 import { OwnerConsents } from "#/server/domain/owners/value-objects/owner-consents.vo";
 import { TaxId } from "#/server/domain/owners/value-objects/tax-id.vo";
+import type { OwnersSearchParams } from "#/shared/schemas/owners/owner-inputs.schema";
 import type {
 	OwnerListItem,
 	OwnerListResponse,
 	OwnerSummaryAddressDto,
-	OwnersSearchParams,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 import type { ApiClient } from "../http/api-client";
-import { UpstreamServiceError } from "../http/errors";
-import { getApiRequestContext } from "../http/request-context";
+import {
+	assertPositiveIntId,
+	DEFAULT_POST_CREATE_RETRY_DELAYS_MS,
+	findCreatedResourceWithRetry,
+} from "../http/post-create-retry";
 import type {
 	OwnerApiAddressInput,
 	OwnerApiDefaultAddress,
@@ -29,39 +32,6 @@ import {
 	ownerApiDetailResponseSchema,
 	ownerApiListResponseSchema,
 } from "./owner-api.schemas";
-
-const DEFAULT_POST_CREATE_RETRY_DELAYS_MS = [150, 350] as const;
-
-function assertPositiveOwnerId(ownerId: number): void {
-	if (!Number.isInteger(ownerId) || ownerId <= 0) {
-		throw new ValidationDomainError("ownerId must be a positive integer.");
-	}
-}
-
-async function sleepWithAbort(
-	delayMs: number,
-	signal?: AbortSignal,
-): Promise<void> {
-	if (signal?.aborted) {
-		throw new UpstreamServiceError("Upstream API request was cancelled.");
-	}
-	if (delayMs <= 0) {
-		return;
-	}
-
-	await new Promise<void>((resolve, reject) => {
-		const onAbort = () => {
-			clearTimeout(timer);
-			reject(new UpstreamServiceError("Upstream API request was cancelled."));
-		};
-		const timer = setTimeout(() => {
-			signal?.removeEventListener("abort", onAbort);
-			resolve();
-		}, delayMs);
-
-		signal?.addEventListener("abort", onAbort, { once: true });
-	});
-}
 
 function mapWireAddress(
 	wire: OwnerApiDetailAddress | null,
@@ -104,13 +74,13 @@ function mapWireListItem(wire: OwnerApiListItem): OwnerListItem {
 		phoneNumber: wire.phone_no,
 		lineId: wire.line_id,
 		email: wire.email,
-		taxId: wire.tax_id,
 		acquisitionChannel: wire.acquisition_channel,
 		defaultAddress: mapWireDefaultAddress(wire.address),
 		consents: {
 			privacyPolicy: wire.consents.privacy_policy,
 			appointment: wire.consents.appointment,
 		},
+		petCount: wire.pet_count,
 		createdAt: wire.created_at,
 	};
 
@@ -120,6 +90,7 @@ function mapWireListItem(wire: OwnerApiListItem): OwnerListItem {
 			ownerType: "INDIVIDUAL",
 			prefix: wire.prefix,
 			lastName: wire.last_name,
+			taxId: wire.tax_id,
 		};
 	}
 
@@ -128,6 +99,7 @@ function mapWireListItem(wire: OwnerApiListItem): OwnerListItem {
 		ownerType: "JURISTIC",
 		prefix: wire.prefix,
 		lastName: null,
+		taxId: wire.tax_id,
 	};
 }
 
@@ -204,7 +176,7 @@ export class ApiOwnerRepository implements IOwnerRepository {
 	}
 
 	async findById(ownerId: number): Promise<Owner | null> {
-		assertPositiveOwnerId(ownerId);
+		assertPositiveIntId(ownerId, "ownerId");
 
 		const wire = await this.apiClient.getOptionalJson(
 			`/api/v1/owners/${ownerId}`,
@@ -226,11 +198,16 @@ export class ApiOwnerRepository implements IOwnerRepository {
 			ownerApiCreatedResponseSchema,
 		);
 
-		return this.findCreatedByIdWithRetry(createdRef.id);
+		return findCreatedResourceWithRetry({
+			id: createdRef.id,
+			resourceName: "owner",
+			fetchById: (id) => this.findById(id),
+			retryDelaysMs: this.postCreateRetryDelaysMs,
+		});
 	}
 
 	async update(owner: Owner): Promise<void> {
-		assertPositiveOwnerId(owner.id);
+		assertPositiveIntId(owner.id, "ownerId");
 		const requestBody = this.toWriteRequest(owner);
 		await this.apiClient.putNoContent(
 			`/api/v1/owners/${owner.id}`,
@@ -239,30 +216,8 @@ export class ApiOwnerRepository implements IOwnerRepository {
 	}
 
 	async deleteById(ownerId: number): Promise<void> {
-		assertPositiveOwnerId(ownerId);
+		assertPositiveIntId(ownerId, "ownerId");
 		await this.apiClient.deleteNoContent(`/api/v1/owners/${ownerId}`);
-	}
-
-	private async findCreatedByIdWithRetry(ownerId: number): Promise<Owner> {
-		const signal = getApiRequestContext()?.signal;
-
-		const immediate = await this.findById(ownerId);
-		if (immediate) {
-			return immediate;
-		}
-
-		// Bounded backoff absorbs db.rw -> db.ro read-replica lag right after POST 201.
-		for (const delayMs of this.postCreateRetryDelaysMs) {
-			await sleepWithAbort(delayMs, signal);
-			const retried = await this.findById(ownerId);
-			if (retried) {
-				return retried;
-			}
-		}
-
-		throw new UpstreamServiceError(
-			`Created owner ${ownerId} could not be retrieved from upstream API.`,
-		);
 	}
 
 	private toWriteRequest(owner: Owner): OwnerApiWriteRequest {
@@ -270,6 +225,9 @@ export class ApiOwnerRepository implements IOwnerRepository {
 			throw new ValidationDomainError(
 				"Residential address is required to persist owner.",
 			);
+		}
+		if (!owner.taxId) {
+			throw new ValidationDomainError("Tax ID is required to persist owner.");
 		}
 		if (!owner.consents.privacyPolicy) {
 			throw new ValidationDomainError(
@@ -330,7 +288,7 @@ export class ApiOwnerRepository implements IOwnerRepository {
 			ownerCode: OwnerCode.create(wire.owner_code),
 			classification: mapWireClassification(wire),
 			firstName: wire.first_name,
-			taxId: TaxId.create(wire.tax_id),
+			taxId: wire.tax_id ? TaxId.create(wire.tax_id) : null,
 			phoneNumber: wire.phone_no,
 			lineId: wire.line_id,
 			email: wire.email,

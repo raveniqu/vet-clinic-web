@@ -1,41 +1,22 @@
-import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { OWNER_TYPE_LABEL_MAP } from "#/client/shared/helpers/owner-display.helper";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import type { OwnerTypeDto } from "#/shared/schemas/owners.schema";
+import type { OwnerTypeDto } from "#/shared/schemas/owners/owner-enums.schema";
+import { useOwnersSummaryStats } from "./use-owners";
 import { useOwnersSearch } from "./use-owners-search";
 
 export function useOwnersTotalCustomers() {
 	const isMobile = useIsMobile();
 	const { apiSearch, updateSearch } = useOwnersSearch();
-
-	const individualQuery = useQuery({
-		...getOwnersQuery({
-			page: 1,
-			limit: 1,
-			ownerType: "INDIVIDUAL",
-			sort: "created_at:desc",
-		}),
-		staleTime: 60_000,
-	});
-
-	const juristicQuery = useQuery({
-		...getOwnersQuery({
-			page: 1,
-			limit: 1,
-			ownerType: "JURISTIC",
-			sort: "created_at:desc",
-		}),
-		staleTime: 60_000,
-	});
-
-	const individualCount = individualQuery.data?.totalItems ?? null;
-	const juristicCount = juristicQuery.data?.totalItems ?? null;
-	const totalOwnersCount =
-		individualCount !== null && juristicCount !== null
-			? individualCount + juristicCount
-			: null;
+	const {
+		individualQuery,
+		juristicQuery,
+		individualCount,
+		juristicCount,
+		totalOwnersCount,
+		isPending,
+		isError,
+	} = useOwnersSummaryStats();
 
 	const activeOwnerType = isMobile ? null : (apiSearch.ownerType ?? null);
 	const activeOwnerTypeLabel = activeOwnerType
@@ -83,8 +64,8 @@ export function useOwnersTotalCustomers() {
 		totalOwnersCount,
 		individualCount,
 		juristicCount,
-		isPending: individualQuery.isPending || juristicQuery.isPending,
-		isError: isIndividualError || isJuristicError,
+		isPending,
+		isError,
 		activeOwnerType,
 		activeOwnerTypeLabel,
 		isIndividualSelected: activeOwnerType === "INDIVIDUAL",

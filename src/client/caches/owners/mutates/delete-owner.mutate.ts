@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 import { deleteOwnerFn } from "#/server-functions/owners/delete-owner.fn";
-import type { DeleteOwnerInput } from "#/shared/schemas/owners.schema";
+import type { DeleteOwnerInput } from "#/shared/schemas/owners/owner-inputs.schema";
 import { ownersKeys } from "../keys";
 
 export function useDeleteOwnerMutation() {

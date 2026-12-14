@@ -1,6 +1,6 @@
 import { QrCode } from "lucide-react";
+import { formatMicrochipNumber } from "#/client/features/pets/helpers/pet-form-mapper.helper";
 import { usePetCautionForm } from "#/client/features/pets/hooks/use-pet-caution-form";
-import { formatMicrochipNumber } from "#/client/features/pets/models/pet-form.model";
 import {
 	AppFieldDescription,
 	AppFieldError,

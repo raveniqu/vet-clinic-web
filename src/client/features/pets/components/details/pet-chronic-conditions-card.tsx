@@ -3,7 +3,6 @@ import {
 	AlertCircle,
 	ArrowUpRight,
 	CheckCircle2,
-	ChevronDown,
 	ChevronRight,
 	ClipboardList,
 	HeartPulse,
@@ -11,14 +10,15 @@ import {
 	ShieldCheck,
 	Stethoscope,
 } from "lucide-react";
+import { usePetAllergyRecordsContext } from "#/client/features/pets/contexts/pet-allergy-records.context";
 import {
 	formatConditionSeverityLabel,
 	formatConditionStatusLabel,
 	formatDataSourceLabel,
 	formatSafetyLongDate,
 	formatSafetyShortDate,
-	usePetAllergyRecordsContext,
-} from "#/client/features/pets/contexts/pet-allergy-records.context";
+} from "#/client/features/pets/helpers/pet-allergy-records.helper";
+import { usePetAllergyActions } from "#/client/features/pets/hooks/use-pet-allergy-actions";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -30,17 +30,11 @@ import {
 	AppCard,
 	AppCardAction,
 	AppCardContent,
-	AppCardFooter,
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-} from "#/client/shared/shadcn/components/ui/collapsible";
 import {
 	Empty,
 	EmptyContent,
@@ -56,6 +50,7 @@ import {
 	ItemGroup,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
+import { PetChronicResolvedFooter } from "./pet-chronic-resolved-footer";
 
 export function PetChronicConditionsCard() {
 	const {
@@ -63,11 +58,10 @@ export function PetChronicConditionsCard() {
 		lastReviewedAt,
 		lastReviewedByName,
 		activeConditions,
-		resolvedConditions,
 		hasSevereCondition,
 		openConditionDetail,
-		onOpenMedicalRecord,
 	} = usePetAllergyRecordsContext();
+	const { onOpenMedicalRecord } = usePetAllergyActions();
 
 	return (
 		<AppCard className="h-full">
@@ -270,74 +264,7 @@ export function PetChronicConditionsCard() {
 				)}
 			</AppCardContent>
 
-			{resolvedConditions.length > 0 ? (
-				<AppCardFooter className="flex-col items-stretch">
-					<Collapsible className="w-full">
-						<CollapsibleTrigger
-							render={
-								<Button
-									type="button"
-									variant="ghost"
-									size="sm"
-									className="w-full justify-between px-1 text-muted-foreground hover:bg-transparent hover:text-foreground"
-								/>
-							}
-						>
-							<span>
-								โรคที่รักษาหายหรือสิ้นสุดแล้ว (
-								<span className="tabular-nums">
-									{resolvedConditions.length}
-								</span>{" "}
-								รายการ)
-							</span>
-							<ChevronDown
-								data-icon="inline-end"
-								aria-hidden="true"
-								className="transition-transform duration-200 in-data-open:rotate-180 motion-reduce:transition-none"
-							/>
-						</CollapsibleTrigger>
-
-						<CollapsibleContent className="pt-4">
-							<ItemGroup className="gap-2">
-								{resolvedConditions.map((condition) => (
-									<Item
-										key={condition.conditionId}
-										variant="muted"
-										size="sm"
-										render={
-											<button
-												type="button"
-												onClick={() =>
-													openConditionDetail(condition.conditionId)
-												}
-											/>
-										}
-										className="w-full cursor-pointer justify-between gap-4 text-left hover:bg-muted"
-									>
-										<ItemContent className="min-w-0 gap-2">
-											<ItemTitle className="line-clamp-none flex-wrap gap-2 text-muted-foreground">
-												<span>{condition.conditionName}</span>
-												<GhostBadge>
-													{formatConditionStatusLabel(
-														condition.conditionStatus,
-													)}
-												</GhostBadge>
-											</ItemTitle>
-											<ItemDescription className="line-clamp-2 leading-relaxed">
-												{condition.resolvedReason ?? condition.managementNotes}
-											</ItemDescription>
-										</ItemContent>
-										<ChevronRight
-											className="size-4 shrink-0 text-muted-foreground"
-											aria-hidden="true"
-										/>
-									</Item>
-								))}
-							</ItemGroup>
-						</CollapsibleContent>
-					</Collapsible>
-				</AppCardFooter>
-			) : null}
+			<PetChronicResolvedFooter />
 		</AppCard>
 	);
 }

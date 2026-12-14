@@ -1,9 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
+import { appointmentKeys } from "../keys";
 import {
 	getAppointmentsWorkspaceSnapshot,
 	getAppointmentsWorkspaceSnapshotSync,
-} from "../appointments.mock-store";
-import { appointmentKeys } from "../keys";
+} from "../mocks/appointments.mock-store";
 
 export function getAppointmentsWorkspaceQuery() {
 	return queryOptions({

@@ -44,13 +44,13 @@ import type {
 import { addMonthsToIsoDate } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments-old/models/appointments-route-search.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
-import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import {
 	addDaysToIsoDate,
 	buildBangkokIsoDateTime,
 	getBangkokMinuteOfDay,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
+import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import type {
 	AppointmentDirectoryPetDto,
 	AppointmentItemDto,
@@ -72,21 +72,23 @@ import type {
 	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
 } from "#/shared/schemas/appointments-old.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
+import type {
+	CreateServiceCatalogInput,
+	CreateServiceCategoryInput,
+} from "#/shared/schemas/core/core-inputs.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
-	CoreSpeciesGroupDto,
-	CreateServiceCatalogInput,
-	CreateServiceCategoryInput,
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
 	ServicePriceDto,
-} from "#/shared/schemas/core.schema";
+} from "#/shared/schemas/core/core-responses.schema";
+import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-	OwnerWritePayload,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 function mapPetGroupToAppointmentSpecies(
 	speciesCode: string | undefined,

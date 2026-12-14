@@ -3,40 +3,19 @@ import { useCallback, useMemo, useState } from "react";
 import { useRecordPetWeightMutation } from "#/client/caches/pets/mutates/record-pet-weight.mutate";
 import { usePetGeneralInfoContext } from "#/client/features/pets/contexts/pet-general-info.context";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
-import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets.schema";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
+import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets/pet-enums.schema";
+import {
+	formatLocalIsoDate,
+	parseIsoCalendarDate as parseLocalCalendarDate,
+} from "../helpers/pet-age.helper";
 
 export interface PetWeightRecordValidationResult {
 	weightError: string | null;
 	recordedAtError: string | null;
 }
 
-export function formatLocalIsoDate(date: Date): string {
-	const year = date.getFullYear();
-	const month = String(date.getMonth() + 1).padStart(2, "0");
-	const day = String(date.getDate()).padStart(2, "0");
-	return `${year}-${month}-${day}`;
-}
-
-export function parseLocalCalendarDate(isoDate: string): Date | undefined {
-	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
-	if (!match) return undefined;
-
-	const year = Number(match[1]);
-	const month = Number(match[2]);
-	const day = Number(match[3]);
-	const parsed = new Date(year, month - 1, day);
-
-	if (
-		parsed.getFullYear() !== year ||
-		parsed.getMonth() !== month - 1 ||
-		parsed.getDate() !== day
-	) {
-		return undefined;
-	}
-
-	return parsed;
-}
+export { formatLocalIsoDate, parseLocalCalendarDate };
 
 export function validatePetWeightRecord(input: {
 	weight: string;
