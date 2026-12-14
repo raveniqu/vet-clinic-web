@@ -11,7 +11,7 @@ import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/a
 import type {
 	CalendarVetKey,
 	MobileVetFilterKey,
-} from "#/client/features/appointments/models/appointment.model";
+} from "#/client/features/appointments/models/appointment/appointment.model";
 
 interface AppointmentFilterContextValue {
 	visibleVetKeys: readonly CalendarVetKey[];

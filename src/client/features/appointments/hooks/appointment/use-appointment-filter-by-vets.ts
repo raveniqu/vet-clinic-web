@@ -4,7 +4,7 @@ import { useAppointmentsHeaderContext } from "#/client/features/appointments/con
 import { buildWeekDates } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
-import type { CalendarVetKey } from "#/client/features/appointments/models/appointment.model";
+import type { CalendarVetKey } from "#/client/features/appointments/models/appointment/appointment.model";
 import { getClinicBusinessIntervalsForDate } from "#/client/shared/helpers/appointment-slot-availability.helper";
 
 export function useAppointmentFilterByVets() {

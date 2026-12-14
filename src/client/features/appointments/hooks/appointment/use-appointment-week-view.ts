@@ -14,7 +14,7 @@ import {
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
-import type { AppointmentWeekColumnModel } from "#/client/features/appointments/models/appointment.model";
+import type { AppointmentWeekColumnModel } from "#/client/features/appointments/models/appointment/appointment.model";
 import {
 	getClinicBusinessIntervalsForDate,
 	getClinicClosuresForDate,

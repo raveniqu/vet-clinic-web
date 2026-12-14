@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
-import type { AppointmentNewSheetPrefill } from "#/client/features/appointments/models/appointment.model";
+import type { AppointmentNewSheetPrefill } from "#/client/features/appointments/models/appointment/appointment.model";
 
 export interface SlotActionPopoverTarget {
 	appointmentDate: string;

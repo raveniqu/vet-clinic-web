@@ -13,7 +13,7 @@ import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/a
 import type {
 	AppointmentDayColumnModel,
 	MobileVetFilterKey,
-} from "#/client/features/appointments/models/appointment.model";
+} from "#/client/features/appointments/models/appointment/appointment.model";
 import {
 	getClinicBusinessIntervalsForDate,
 	getClinicClosuresForDate,

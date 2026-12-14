@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { createContext, useContext } from "react";
-import type { AppointmentDayColumnModel } from "#/client/features/appointments/models/appointment.model";
+import type { AppointmentDayColumnModel } from "#/client/features/appointments/models/appointment/appointment.model";
 
 const AppointmentDayColumnContext =
 	createContext<AppointmentDayColumnModel | null>(null);

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useState } from "react";
-import type { AppointmentNewSheetPrefill } from "#/client/features/appointments/models/appointment.model";
+import type { AppointmentNewSheetPrefill } from "#/client/features/appointments/models/appointment/appointment.model";
 
 const TOTAL_STEPS = 3;
 
