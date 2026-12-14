@@ -2,6 +2,7 @@ import { ArrowRight, CalendarClock } from "lucide-react";
 import { useAppointmentRescheduleDialog } from "#/client/features/appointments/hooks/appointment/use-appointment-reschedule-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppFieldLabel } from "#/client/shared/components/app-field";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -170,7 +171,13 @@ export function AppointmentRescheduleConfirmDialog() {
 				) : null}
 
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={isRescheduling}>ยกเลิก</AlertDialogCancel>
+					<AlertDialogCancel
+						disabled={isRescheduling}
+						variant="ghost"
+						className={BUTTON_TRANSLUCENT_HOVER}
+					>
+						ยกเลิก
+					</AlertDialogCancel>
 					<Button type="submit" form={formId} disabled={isRescheduling}>
 						{isRescheduling ? "กำลังบันทึก..." : "ยืนยันเลื่อนนัดหมาย"}
 					</Button>
