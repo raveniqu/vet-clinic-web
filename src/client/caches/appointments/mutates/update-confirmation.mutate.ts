@@ -1,23 +1,23 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { UpdateConfirmationInput } from "#/shared/schemas/appointments-old.schema";
-import { updateConfirmationInStore } from "../mocks/appointments.mock-store";
-import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
+import type { UpdateAppointmentConfirmationInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
+import type { AppointmentMutationResponse } from "#/shared/schemas/appointments/appointment-responses.schema";
+import { updateAppointmentConfirmationInStore } from "../mocks/appointments.mock-store";
+import { applyAppointmentBoardSnapshot } from "./sync-appointment-board-cache";
 
 export function useUpdateConfirmationMutation() {
 	const queryClient = useQueryClient();
+
 	return useMutation({
-		mutationFn: (input: UpdateConfirmationInput) =>
-			updateConfirmationInStore(input),
+		mutationFn: (input: UpdateAppointmentConfirmationInput) =>
+			updateAppointmentConfirmationInStore(input),
 		meta: {
 			successToast: (data) => {
-				const result = data as Awaited<
-					ReturnType<typeof updateConfirmationInStore>
-				>;
-				return `อัปเดตผลการยืนยันนัด ${result.appointment.appointmentNumber} แล้ว`;
+				const result = data as AppointmentMutationResponse;
+				return `อัปเดตสถานะยืนยันนัด ${result.appointment.appointmentNumber} แล้ว`;
 			},
 		},
 		onSuccess: async (result) => {
-			await applyAppointmentsSnapshot(queryClient, result.snapshot);
+			await applyAppointmentBoardSnapshot(queryClient, result.board);
 		},
 	});
 }

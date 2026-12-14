@@ -17,6 +17,7 @@ import {
 	formatDateParam,
 	parseAnchorDate,
 } from "#/client/shared/helpers/appointment-date.helper";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 
 const WEEKDAY_LABELS = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
 
@@ -25,7 +26,7 @@ export function useAppointmentMiniCalendar() {
 	const navigate = useNavigate({ from: "/appointments/" });
 
 	const selectedDate = useMemo(() => parseAnchorDate(date), [date]);
-	const today = useMemo(() => new Date(), []);
+	const today = useMemo(() => parseAnchorDate(getTodayBangkokIsoDate()), []);
 
 	const [displayMonth, setDisplayMonth] = useState<Date>(() =>
 		startOfMonth(selectedDate),

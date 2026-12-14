@@ -15,7 +15,15 @@ export function useQueueDetailTimeline() {
 		[selectedEntry, simulatedNowIso],
 	);
 
+	const isServiceStepActive = useMemo(
+		() =>
+			timeline?.steps.some((step) => step.key === "service" && step.isActive) ??
+			false,
+		[timeline],
+	);
+
 	return {
 		timeline,
+		isServiceStepActive,
 	};
 }

@@ -47,7 +47,7 @@ export function AppConfirmDialog({
 					<AlertDialogDescription>{description}</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={isPending}>
+					<AlertDialogCancel disabled={isPending} className="bg-transparent">
 						{cancelLabel}
 					</AlertDialogCancel>
 					<Button

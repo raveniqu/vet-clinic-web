@@ -1,14 +1,16 @@
-import { CalendarCheck, ExternalLink, Search, SearchX } from "lucide-react";
+import { CalendarCheck, ExternalLink, SlidersHorizontal } from "lucide-react";
 import { TodayAppointmentRowProvider } from "#/client/features/appointments/contexts/queue/today-appointment-row.context";
 import { useQueueTodayAppointmentsSheet } from "#/client/features/appointments/hooks/queue/use-queue-today-appointments-sheet";
 import {
-	AppInputGroup,
-	AppInputGroupInput,
-} from "#/client/shared/components/app-input-group";
+	AppFieldLegend,
+	AppFieldSet,
+} from "#/client/shared/components/app-field";
 import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_HOVER,
+	BUTTON_TRANSLUCENT_IDLE,
 } from "#/client/shared/components/app-link";
+import { AppSearchInput } from "#/client/shared/components/app-search-input";
 import {
 	AppSheetContent,
 	AppSheetDescription,
@@ -20,25 +22,35 @@ import {
 	AppTabsTrigger,
 } from "#/client/shared/components/app-tabs";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Empty,
+	EmptyContent,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
-import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-group";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
-import { Tabs } from "#/client/shared/shadcn/components/ui/tabs";
+import { Tabs, TabsContent } from "#/client/shared/shadcn/components/ui/tabs";
 import { QueueTodayAppointmentCard } from "./queue-today-appointment-card";
+
+const APPOINTMENT_DRAWER_TABS = [
+	"PENDING_CHECK_IN",
+	"CHECKED_IN",
+	"OTHER",
+] as const;
 
 export function QueueTodayAppointmentSheet() {
 	const {
 		open,
 		onOpenChange,
 		closeTodaySheet,
+		searchInputRef,
 		searchQuery,
-		setSearchQuery,
+		hasSearchQuery,
+		handleSearchChange,
+		clearSearch,
 		activeTab,
 		handleTabChange,
 		counts,
@@ -49,121 +61,144 @@ export function QueueTodayAppointmentSheet() {
 		<Sheet open={open} onOpenChange={onOpenChange}>
 			<AppSheetContent
 				showCloseButton={false}
-				className="flex flex-col gap-0 bg-background p-0"
+				className="flex flex-col gap-0 p-0"
 			>
-				<AppSheetHeader className="relative gap-2 p-4 md:p-6">
-					<div className="flex items-start justify-between gap-4">
-						<div className="flex min-w-0 flex-1 flex-col gap-1">
-							<AppSheetTitle icon={CalendarCheck}>นัดหมายวันนี้</AppSheetTitle>
-							<AppSheetDescription>
-								กด &quot;เช็คอินเข้าคิว&quot;
-								เพื่อออกบัตรคิวเข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
-							</AppSheetDescription>
+				<Tabs
+					value={activeTab}
+					onValueChange={handleTabChange}
+					className="flex min-h-0 flex-1 flex-col gap-0"
+				>
+					<AppSheetHeader className="relative gap-2 p-4 md:p-6">
+						<div className="flex items-start justify-between gap-4">
+							<div className="flex min-w-0 flex-1 flex-col gap-1">
+								<AppSheetTitle icon={CalendarCheck}>นัดหมายวันนี้</AppSheetTitle>
+								<AppSheetDescription>
+									กด &quot;เช็คอินเข้าคิว&quot;
+									เพื่อออกบัตรคิวเข้าคอลัมน์รอเรียกได้ทันทีในคลิกเดียว
+								</AppSheetDescription>
+							</div>
+							<AppButtonLink
+								to="/appointments"
+								search={(prev) => ({
+									...prev,
+									mode: "appointment",
+									range: "day",
+								})}
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_HOVER}
+								size="sm"
+								onClick={closeTodaySheet}
+							>
+								<ExternalLink data-icon="inline-start" aria-hidden="true" />
+								<span>ตารางนัดเต็ม</span>
+							</AppButtonLink>
 						</div>
-						<AppButtonLink
-							to="/appointments"
-							search={(prev) => ({
-								...prev,
-								mode: "appointment",
-								range: "day",
-							})}
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_HOVER}
-							size="sm"
-							onClick={closeTodaySheet}
-						>
-							<ExternalLink className="size-4" aria-hidden="true" />
-							<span>ตารางนัดเต็ม</span>
-						</AppButtonLink>
-					</div>
 
-					<div className="flex flex-col gap-3 pt-2">
-						<AppInputGroup>
-							<InputGroupAddon>
-								<Search
-									className="size-4 text-muted-foreground"
-									aria-hidden="true"
-								/>
-							</InputGroupAddon>
-							<AppInputGroupInput
+						<AppFieldSet className="mt-2 gap-4">
+							<AppFieldLegend className="flex w-full items-center justify-between gap-2 text-sm! sm:text-base!">
+								<span className="inline-flex items-center gap-2">
+									<SlidersHorizontal aria-hidden="true" />
+									<span>ค้นหาและกรองนัดหมาย</span>
+								</span>
+							</AppFieldLegend>
+
+							<AppSearchInput
+								inputRef={searchInputRef}
 								value={searchQuery}
-								onChange={(event) => setSearchQuery(event.target.value)}
+								onChange={handleSearchChange}
+								onClear={clearSearch}
+								hasSearchTerm={hasSearchQuery}
 								placeholder="ค้นหารหัสนัดหมาย, ชื่อสัตว์, เจ้าของ หรือเบอร์โทร..."
-								aria-label="ค้นหานัดหมายวันนี้"
+								ariaLabel="ค้นหานัดหมายวันนี้"
+								clearAriaLabel="ล้างคำค้นหานัดหมาย"
 							/>
-						</AppInputGroup>
 
-						<Tabs
-							value={activeTab}
-							onValueChange={(value) => {
-								if (typeof value === "string") {
-									handleTabChange(value);
-								}
-							}}
-						>
-							<AppTabsList className="flex w-full scrollbar-none overflow-x-auto">
-								<AppTabsTrigger
-									value="PENDING_CHECK_IN"
-									className="flex-1 gap-2 px-3 text-xs sm:text-sm"
-								>
-									<span>รอเช็คอิน</span>
-									<Badge variant="secondary" className="tabular-nums">
+							<AppTabsList className="w-full">
+								<AppTabsTrigger value="PENDING_CHECK_IN" className="pr-1 pl-3">
+									<span className="text-xs md:text-sm">รอเช็คอิน</span>
+									<Badge
+										variant="secondary"
+										className="ml-auto tabular-nums md:ml-0"
+									>
 										{counts.PENDING_CHECK_IN}
 									</Badge>
 								</AppTabsTrigger>
-								<AppTabsTrigger
-									value="CHECKED_IN"
-									className="flex-1 gap-2 px-3 text-xs sm:text-sm"
-								>
-									<span>เช็คอินแล้ว</span>
-									<Badge variant="secondary" className="tabular-nums">
+								<AppTabsTrigger value="CHECKED_IN" className="pr-1 pl-3">
+									<span className="text-xs md:text-sm">เช็คอิน/เสร็จ</span>
+									<Badge
+										variant="secondary"
+										className="ml-auto tabular-nums md:ml-0"
+									>
 										{counts.CHECKED_IN}
 									</Badge>
 								</AppTabsTrigger>
-								<AppTabsTrigger
-									value="OTHER"
-									className="flex-1 gap-2 px-3 text-xs sm:text-sm"
-								>
-									<span>อื่นๆ</span>
-									<Badge variant="secondary" className="tabular-nums">
+								<AppTabsTrigger value="OTHER" className="pr-1 pl-3">
+									<span className="text-xs md:text-sm">ไม่มา/อื่น ๆ</span>
+									<Badge
+										variant="secondary"
+										className="ml-auto tabular-nums md:ml-0"
+									>
 										{counts.OTHER}
 									</Badge>
 								</AppTabsTrigger>
 							</AppTabsList>
-						</Tabs>
-					</div>
-				</AppSheetHeader>
+						</AppFieldSet>
+					</AppSheetHeader>
 
-				<div className="flex-1 overflow-y-auto px-4 pb-6 md:px-6">
-					{visibleAppointments.length === 0 ? (
-						<Empty className="gap-3 p-8">
-							<EmptyHeader>
-								<EmptyMedia variant="icon">
-									<SearchX aria-hidden="true" />
-								</EmptyMedia>
-								<EmptyTitle className="text-sm font-medium">
-									ไม่พบรายการนัดหมายในหมวดนี้
-								</EmptyTitle>
-								<EmptyDescription className="text-xs leading-relaxed">
-									{counts.total === 0 && searchQuery.trim().length > 0
-										? "ลองปรับคำค้นหาเพื่อตรวจสอบนัดหมายรายการอื่น"
-										: "เลือกแท็บอื่นหรือเปิดตารางนัดหมายเต็มเพื่อดูรายการทั้งหมด"}
-								</EmptyDescription>
-							</EmptyHeader>
-						</Empty>
-					) : (
-						<div className="flex flex-col gap-3 p-px">
-							{visibleAppointments.map((appointment) => (
-								<TodayAppointmentRowProvider
-									key={appointment.appointmentId}
-									appointment={appointment}
-								>
-									<QueueTodayAppointmentCard />
-								</TodayAppointmentRowProvider>
-							))}
-						</div>
-					)}
-				</div>
+					<div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 md:px-6">
+						{APPOINTMENT_DRAWER_TABS.map((tabValue) => (
+							<TabsContent
+								key={tabValue}
+								value={tabValue}
+								className="mt-0 flex flex-col gap-4 p-px"
+							>
+								{tabValue === activeTab ? (
+									visibleAppointments.length === 0 ? (
+										<Empty className="gap-3 p-8">
+											<EmptyHeader>
+												<EmptyMedia variant="icon">
+													<CalendarCheck aria-hidden="true" />
+												</EmptyMedia>
+												<EmptyTitle className="text-base">
+													{hasSearchQuery
+														? "ไม่พบนัดหมายที่ค้นหา"
+														: "ไม่มีรายการนัดหมายในหมวดนี้"}
+												</EmptyTitle>
+												<EmptyDescription className="text-sm leading-relaxed">
+													{hasSearchQuery
+														? "ลองปรับคำค้นหาหรือล้างช่องค้นหาเพื่อดูรายการทั้งหมด"
+														: "รายการนัดหมายในกลุ่มสถานะนี้ของวันนี้ครบถ้วนแล้ว"}
+												</EmptyDescription>
+											</EmptyHeader>
+											{hasSearchQuery ? (
+												<EmptyContent>
+													<Button
+														type="button"
+														variant="ghost"
+														className={BUTTON_TRANSLUCENT_IDLE}
+														size="sm"
+														onClick={clearSearch}
+													>
+														ล้างคำค้นหา
+													</Button>
+												</EmptyContent>
+											) : null}
+										</Empty>
+									) : (
+										visibleAppointments.map((appointment) => (
+											<TodayAppointmentRowProvider
+												key={appointment.appointmentId}
+												appointment={appointment}
+											>
+												<QueueTodayAppointmentCard />
+											</TodayAppointmentRowProvider>
+										))
+									)
+								) : null}
+							</TabsContent>
+						))}
+					</div>
+				</Tabs>
 			</AppSheetContent>
 		</Sheet>
 	);

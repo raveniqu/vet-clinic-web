@@ -111,6 +111,7 @@ export function AppFormTextField({
 
 interface AppFormTextareaFieldProps {
 	label: string;
+	required?: boolean;
 	placeholder?: string;
 	description?: string;
 	disabled?: boolean;
@@ -121,6 +122,7 @@ interface AppFormTextareaFieldProps {
 
 export function AppFormTextareaField({
 	label,
+	required = false,
 	placeholder,
 	description,
 	disabled,
@@ -134,7 +136,12 @@ export function AppFormTextareaField({
 
 	return (
 		<Field data-invalid={isInvalid} className={fieldClassName}>
-			<AppFieldLabel htmlFor={field.name}>{label}</AppFieldLabel>
+			<AppFieldLabel htmlFor={field.name}>
+				<span>{label}</span>
+				{required ? (
+					<span className="font-bold text-destructive">*</span>
+				) : null}
+			</AppFieldLabel>
 			<AppTextarea
 				id={field.name}
 				name={field.name}
@@ -158,6 +165,7 @@ export function AppFormTextareaField({
 export interface AppFormSelectOption {
 	label: string;
 	value: string;
+	disabled?: boolean;
 }
 
 interface AppFormSelectFieldProps {
@@ -206,7 +214,11 @@ export function AppFormSelectField({
 				</AppSelectTrigger>
 				<AppSelectContent alignItemWithTrigger={false}>
 					{options.map((option) => (
-						<SelectItem key={option.value} value={option.value}>
+						<SelectItem
+							key={option.value}
+							value={option.value}
+							disabled={option.disabled}
+						>
 							{option.label}
 						</SelectItem>
 					))}

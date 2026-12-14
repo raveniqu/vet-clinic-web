@@ -4,9 +4,15 @@ import type {
 	WalkInIntakeFormValues,
 } from "#/client/features/appointments/models/queue/queue-forms.model";
 import type { EmergencyQueueSubmitPayload } from "#/client/features/emergency-registrations/contexts/emergency-registration.context";
-import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
+import type {
+	PetCreatedPayload,
+	PetUpdatedPayload,
+} from "#/client/features/pets/hooks/use-pet-form";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
-import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
+import {
+	getOwnerDisplayName,
+	isIncompleteEmergencyOwner,
+} from "#/client/shared/helpers/owner-display.helper";
 import {
 	formatSpeciesDisplayLabel,
 	resolveCoreSpeciesGroupFromCode,
@@ -116,7 +122,10 @@ export function mapRegistryPetToWalkInState(
 			ownerName: ownerDisplayName,
 			ownerPhone: pet.owner.phoneNumber,
 			ownerIsJuristic,
-			registrationCompleteness: "COMPLETE",
+			registrationCompleteness:
+				owner && isIncompleteEmergencyOwner(owner)
+					? "EMERGENCY_MINIMAL"
+					: "COMPLETE",
 		},
 	};
 }
@@ -270,12 +279,6 @@ export function mapWalkInFormToInput(
 	});
 }
 
-export function isMockSeedEmergencyEntry(
-	entry: Pick<QueueEntryDto, "ownerId" | "ownerCode">,
-): boolean {
-	return entry.ownerId === 9005 && entry.ownerCode === "OWN-202612-EM0005";
-}
-
 export function mapEmergencyRegistrationToQueueInput(
 	payload: EmergencyQueueSubmitPayload,
 ): CreateEmergencyWalkInInput {
@@ -325,7 +328,60 @@ export function mapUpdatedOwnerPayloadToCompleteProfileInput(
 		queueEntryId: entry.queueEntryId,
 		ownerId: entry.ownerId,
 		petId: entry.petId,
+		markComplete: false,
 		ownerName,
+		ownerPhone: payload.phoneNumber,
+	});
+}
+
+export function mapUpdatedPetPayloadToCompleteProfileInput(
+	entry: QueueEntryDto,
+	payload: PetUpdatedPayload,
+): CompleteEmergencyProfileInput {
+	const rawSpeciesCode = payload.resolvedSpecies?.speciesCode ?? null;
+	const dateOfBirth = payload.values.dateOfBirth.trim() || null;
+	const birthDateIsEstimated =
+		dateOfBirth !== null ? payload.values.birthDateIsEstimated : false;
+	const color = payload.values.color.trim() || null;
+	const microchipNumber = payload.values.microchipNumber.trim() || null;
+
+	const ownerName = payload.selectedOwnerDetail
+		? getOwnerDisplayName({
+				ownerType: payload.selectedOwnerDetail.ownerType,
+				prefix: payload.selectedOwnerDetail.prefix,
+				firstName: payload.selectedOwnerDetail.firstName,
+				lastName: payload.selectedOwnerDetail.lastName,
+			})
+		: undefined;
+
+	return completeEmergencyProfileInputSchema.parse({
+		queueEntryId: entry.queueEntryId,
+		ownerId: entry.ownerId,
+		petId: entry.petId,
+		markComplete: true,
+		ownerName,
+		ownerPhone: payload.selectedOwnerDetail?.phoneNumber,
+		petName: payload.values.petName.trim(),
+		speciesName: rawSpeciesCode
+			? formatSpeciesDisplayLabel(rawSpeciesCode)
+			: entry.speciesName,
+		speciesGroup: rawSpeciesCode
+			? resolveCoreSpeciesGroupFromCode(rawSpeciesCode)
+			: entry.speciesGroup,
+		breedName:
+			payload.resolvedBreed?.breedCode.trim() ||
+			(payload.values.breedId === null ? "ไม่ระบุ" : entry.breedName),
+		petDemographics: {
+			sex: payload.values.sex,
+			reproductiveStatus: payload.values.reproductiveStatus,
+			ageLabel: formatPetAge(dateOfBirth, birthDateIsEstimated, "ไม่ระบุอายุ"),
+			dateOfBirth,
+			birthDateIsEstimated,
+			color,
+			initialWeightKg: entry.petDemographics.initialWeightKg,
+			temperament: payload.values.temperament,
+			microchipNumber,
+		},
 	});
 }
 

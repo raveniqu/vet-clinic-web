@@ -1,12 +1,15 @@
+import { cn } from "cn";
 import {
-	ArrowRight,
 	CalendarCheck,
 	Check,
+	CheckCircle2,
 	Clock,
 	Copy,
 	ExternalLink,
+	MoreHorizontal,
 	Phone,
 	Stethoscope,
+	UserCheck,
 	UserX,
 } from "lucide-react";
 import { useQueueTodayAppointmentCard } from "#/client/features/appointments/hooks/queue/use-queue-today-appointment-card";
@@ -17,170 +20,336 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
-import {
-	AppCard,
-	AppCardContent,
-	AppCardFooter,
-	AppCardHeader,
-	AppCardTitle,
-} from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
-import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-
-const BOOKING_BADGE_MAP = {
-	info: InfoBadge,
-	success: SuccessBadge,
-	warning: WarningBadge,
-	negative: NegativeBadge,
-	ghost: GhostBadge,
-} as const;
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "#/client/shared/shadcn/components/ui/card";
+import {
+	DropdownMenu,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "#/client/shared/shadcn/components/ui/dropdown-menu";
+import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
 export function QueueTodayAppointmentCard() {
 	const {
-		appointment,
-		timeRangeLabel,
-		vetName,
+		appointmentNumber,
+		startTimeLabel,
+		endTimeLabel,
+		isOverdue,
+		isDueNow,
+		timeBadgeLabel,
+		petName,
+		hasKnownPetProfile,
+		speciesName,
+		speciesGroup,
+		breedName,
+		ownerName,
+		hasValidPhone,
+		formattedPhone,
+		isPhoneCopied,
 		appointmentTypeLabel,
 		bookingChannelLabel,
+		badgeMode,
+		bookingStatus,
 		bookingStatusLabel,
-		bookingStatusTone,
+		confirmationStatus,
 		confirmationStatusLabel,
-		totalDurationMinutes,
+		vetDisplayName,
+		hasUnassignedVet,
+		appointmentReason,
+		internalNotes,
+		noShowNotes,
 		canCheckIn,
-		isCheckedIn,
-		isOverdue,
+		linkedQueueNumber,
 		isBusy,
-		isPhoneCopied,
 		handleCopyPhone,
+		handleCopyAppointmentNumber,
 		handleOneClickCheckIn,
 		handleOpenNoShow,
 		handleViewLinkedQueue,
-		handleSwitchToAppointmentMode,
+		handleViewAppointmentDetail,
+		handleOpenPetProfile,
 	} = useQueueTodayAppointmentCard();
 
-	const StatusBadge = BOOKING_BADGE_MAP[bookingStatusTone];
-
 	return (
-		<AppCard size="sm" className="border-0 ring ring-border/50">
-			<AppCardHeader>
-				<div className="flex flex-wrap items-center justify-between gap-2">
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="text-xs">{appointment.appointmentNumber}</span>
-						<StatusBadge>{bookingStatusLabel}</StatusBadge>
-						{isOverdue ? <WarningBadge>เลยเวลานัด</WarningBadge> : null}
+		<Card
+			size="sm"
+			className="gap-0 overflow-hidden rounded-4xl py-0 shadow-sm ring-0 inset-shadow-xs"
+		>
+			<div className="flex flex-col sm:flex-row sm:items-stretch">
+				<div className="flex min-w-0 flex-1 flex-col justify-between gap-4 p-4 sm:p-6">
+					<CardHeader className="gap-2 p-0">
+						<div className="flex flex-wrap items-center gap-2 text-sm">
+							<span className="inline-flex items-center gap-2 font-semibold text-foreground">
+								<Clock
+									className="size-4 text-muted-foreground"
+									aria-hidden="true"
+								/>
+								<time className="tabular-nums">
+									{startTimeLabel}–{endTimeLabel} น.
+								</time>
+							</span>
+
+							{isOverdue ? (
+								<span className="font-medium text-destructive">
+									· {timeBadgeLabel ?? "เลยเวลานัด"}
+								</span>
+							) : isDueNow && timeBadgeLabel ? (
+								<span className="font-medium text-primary">
+									· {timeBadgeLabel}
+								</span>
+							) : null}
+						</div>
+
+						<div className="flex flex-col gap-2">
+							<CardTitle className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight">
+								<span className="inline-flex items-center gap-2">
+									<AppSpeciesIcon
+										code={speciesGroup}
+										className="size-4 shrink-0 text-primary"
+									/>
+									<span>{petName}</span>
+								</span>
+								<span className="text-sm font-normal text-muted-foreground">
+									{speciesName} · {breedName}
+								</span>
+							</CardTitle>
+
+							<CardDescription className="flex flex-wrap items-center gap-2 text-sm">
+								<span className="text-muted-foreground">{ownerName}</span>
+								{hasValidPhone ? (
+									<>
+										<span aria-hidden="true">·</span>
+										<span className="inline-flex items-center gap-2 text-sm text-foreground tabular-nums">
+											<Phone
+												className="size-4 text-muted-foreground"
+												aria-hidden="true"
+											/>
+											<span>{formattedPhone}</span>
+											<Button
+												type="button"
+												variant="ghost"
+												size="icon-xs"
+												aria-label={
+													isPhoneCopied
+														? "คัดลอกเบอร์โทรแล้ว"
+														: `คัดลอกเบอร์โทรของ ${ownerName}`
+												}
+												onClick={handleCopyPhone}
+											>
+												{isPhoneCopied ? (
+													<Check className="text-primary" aria-hidden="true" />
+												) : (
+													<Copy aria-hidden="true" />
+												)}
+											</Button>
+										</span>
+									</>
+								) : null}
+							</CardDescription>
+						</div>
+					</CardHeader>
+
+					<CardContent className="flex flex-col gap-2 p-0">
+						<p className="text-sm leading-relaxed text-foreground">
+							<span className="font-medium">{appointmentTypeLabel}</span>
+							<span className="text-muted-foreground"> — </span>
+							<span>{appointmentReason}</span>
+						</p>
+
+						<div className="flex items-center gap-2 text-sm">
+							<Stethoscope
+								className={cn(
+									"size-4 shrink-0",
+									hasUnassignedVet ? "text-warning" : "text-muted-foreground",
+								)}
+								aria-hidden="true"
+							/>
+							<span className="text-muted-foreground">สัตวแพทย์:</span>
+							<span
+								className={cn(
+									hasUnassignedVet
+										? "font-medium text-warning"
+										: "text-foreground",
+								)}
+							>
+								{vetDisplayName}
+							</span>
+						</div>
+
+						{internalNotes ? (
+							<p className="text-sm leading-relaxed text-muted-foreground">
+								หมายเหตุ: {internalNotes}
+							</p>
+						) : null}
+
+						{noShowNotes ? (
+							<p className="text-sm leading-relaxed text-destructive">
+								บันทึกไม่มาตามนัด: {noShowNotes}
+							</p>
+						) : null}
+					</CardContent>
+				</div>
+
+				<Separator orientation="vertical" className="hidden sm:block" />
+				<Separator orientation="horizontal" className="sm:hidden" />
+
+				<div className="flex shrink-0 flex-col justify-between gap-4 bg-muted/35 p-4 sm:w-52 sm:p-6">
+					<div className="flex items-center justify-between gap-2">
+						<div>
+							{badgeMode === "CONFIRMATION" ? (
+								<>
+									{confirmationStatus === "CONFIRMED" ? (
+										<SuccessBadge>{confirmationStatusLabel}</SuccessBadge>
+									) : null}
+									{confirmationStatus === "PENDING" ? (
+										<WarningBadge>{confirmationStatusLabel}</WarningBadge>
+									) : null}
+									{confirmationStatus === "DECLINED" ? (
+										<NegativeBadge>{confirmationStatusLabel}</NegativeBadge>
+									) : null}
+									{confirmationStatus === "NO_RESPONSE" ? (
+										<GhostBadge>{confirmationStatusLabel}</GhostBadge>
+									) : null}
+								</>
+							) : (
+								<>
+									{bookingStatus === "CHECKED_IN" ||
+									bookingStatus === "IN_SERVICE" ? (
+										<InfoBadge>{bookingStatusLabel}</InfoBadge>
+									) : null}
+									{bookingStatus === "COMPLETED" ? (
+										<SuccessBadge>{bookingStatusLabel}</SuccessBadge>
+									) : null}
+									{bookingStatus === "CANCELLED" ||
+									bookingStatus === "NO_SHOW" ? (
+										<NegativeBadge>{bookingStatusLabel}</NegativeBadge>
+									) : null}
+									{bookingStatus === "RESCHEDULED" ? (
+										<GhostBadge>{bookingStatusLabel}</GhostBadge>
+									) : null}
+								</>
+							)}
+						</div>
+
+						<DropdownMenu>
+							<DropdownMenuTrigger
+								render={
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon-sm"
+										aria-label={`ตัวเลือกเพิ่มเติมสำหรับนัดหมาย ${appointmentNumber}`}
+									/>
+								}
+							>
+								<MoreHorizontal aria-hidden="true" />
+							</DropdownMenuTrigger>
+							<AppDropdownMenuContent align="end" className="w-60">
+								<DropdownMenuGroup>
+									<DropdownMenuLabel>
+										{appointmentNumber} · {bookingChannelLabel}
+									</DropdownMenuLabel>
+									<DropdownMenuItem onClick={handleViewAppointmentDetail}>
+										<CalendarCheck aria-hidden="true" />
+										<span>ดูรายละเอียดนัดหมาย</span>
+									</DropdownMenuItem>
+									{hasKnownPetProfile ? (
+										<DropdownMenuItem onClick={handleOpenPetProfile}>
+											<ExternalLink aria-hidden="true" />
+											<span>เปิดโปรไฟล์ {petName}</span>
+										</DropdownMenuItem>
+									) : null}
+									<DropdownMenuItem onClick={handleCopyAppointmentNumber}>
+										<Copy aria-hidden="true" />
+										<span>คัดลอกรหัสนัดหมาย</span>
+									</DropdownMenuItem>
+								</DropdownMenuGroup>
+								{canCheckIn ? (
+									<>
+										<DropdownMenuSeparator />
+										<DropdownMenuGroup>
+											<DropdownMenuItem
+												variant="destructive"
+												disabled={isBusy}
+												onClick={handleOpenNoShow}
+											>
+												<UserX aria-hidden="true" />
+												<span>บันทึกไม่มาตามนัด</span>
+											</DropdownMenuItem>
+										</DropdownMenuGroup>
+									</>
+								) : null}
+							</AppDropdownMenuContent>
+						</DropdownMenu>
 					</div>
-					<span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground tabular-nums">
-						<Clock className="size-4 shrink-0" aria-hidden="true" />
-						<span>{timeRangeLabel}</span>
-					</span>
-				</div>
 
-				<AppCardTitle className="flex flex-wrap items-center gap-2 text-sm leading-snug">
-					<AppSpeciesIcon
-						code={appointment.speciesGroup}
-						className="size-4 shrink-0 text-primary"
-					/>
-					<span className="text-base font-semibold">{appointment.petName}</span>
-					<span className="font-normal text-muted-foreground">
-						({appointment.speciesName} · {appointment.breedName})
-					</span>
-				</AppCardTitle>
-			</AppCardHeader>
+					{linkedQueueNumber ? (
+						<div className="flex flex-col gap-2">
+							<span className="text-sm leading-relaxed text-muted-foreground">
+								บัตรคิวที่ออก
+							</span>
+							<span className="font-mono text-2xl leading-none font-bold tracking-tight text-foreground tabular-nums">
+								{linkedQueueNumber}
+							</span>
+							<span className="font-mono text-sm text-muted-foreground tabular-nums">
+								{appointmentNumber}
+							</span>
+						</div>
+					) : (
+						<div className="flex flex-col gap-2">
+							<span className="text-sm leading-relaxed text-muted-foreground">
+								รหัสนัดหมาย
+							</span>
+							<span className="text-sm font-medium text-foreground tabular-nums">
+								{appointmentNumber}
+							</span>
+							<span className="text-sm leading-relaxed text-muted-foreground">
+								ช่องทาง: {bookingChannelLabel}
+							</span>
+						</div>
+					)}
 
-			<AppCardContent>
-				<p className="text-base leading-relaxed text-foreground">
-					{appointment.appointmentReason}
-				</p>
-
-				<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-					<span className="inline-flex items-center gap-1">
-						<Stethoscope className="size-4 shrink-0" aria-hidden="true" />
-						<span>{vetName}</span>
-					</span>
-					<span>
-						{appointmentTypeLabel} ({totalDurationMinutes} นาที)
-					</span>
-					<span>จองผ่าน {bookingChannelLabel}</span>
-					<span>ยืนยัน: {confirmationStatusLabel}</span>
-				</div>
-
-				<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-					<span>เจ้าของ: {appointment.ownerName}</span>
-					<Button
-						type="button"
-						variant="ghost"
-						size="xs"
-						onClick={handleCopyPhone}
-					>
-						{isPhoneCopied ? (
-							<Check className="size-3 text-success" aria-hidden="true" />
-						) : (
-							<Phone className="size-3" aria-hidden="true" />
-						)}
-						<span className="font-mono tabular-nums">
-							{formatPhoneNumber(appointment.ownerPhone)}
-						</span>
-						<Copy className="size-3 text-muted-foreground" aria-hidden="true" />
-					</Button>
-				</div>
-
-				{appointment.noShowNotes ? (
-					<p className="text-xs leading-relaxed text-destructive">
-						บันทึกไม่มาตามนัด: {appointment.noShowNotes}
-					</p>
-				) : null}
-			</AppCardContent>
-
-			<AppCardFooter>
-				<Button
-					type="button"
-					variant="ghost"
-					className={BUTTON_TRANSLUCENT_HOVER}
-					size="sm"
-					onClick={handleSwitchToAppointmentMode}
-				>
-					<ExternalLink className="size-3" aria-hidden="true" />
-					<span>ดูรายละเอียดนัดหมาย</span>
-				</Button>
-
-				<div className="flex flex-wrap items-center gap-2">
-					{canCheckIn ? (
-						<>
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								className={BUTTON_TRANSLUCENT_HOVER}
-								disabled={isBusy}
-								onClick={handleOpenNoShow}
-							>
-								<UserX className="size-4" aria-hidden="true" />
-								<span>ไม่มาตามนัด</span>
-							</Button>
-							<Button
-								type="button"
-								variant="default"
-								size="sm"
-								disabled={isBusy}
-								onClick={() => void handleOneClickCheckIn()}
-							>
-								<CalendarCheck className="size-4" aria-hidden="true" />
-								<span>{isBusy ? "กำลังออกบัตรคิว..." : "เช็คอินเข้าคิว"}</span>
-							</Button>
-						</>
-					) : null}
-
-					{isCheckedIn && appointment.linkedQueueNumber ? (
-						<Button type="button" size="sm" onClick={handleViewLinkedQueue}>
-							<span className="font-mono">{appointment.linkedQueueNumber}</span>
-							<span>ดูรายละเอียดคิว</span>
-							<ArrowRight className="size-4" aria-hidden="true" />
-						</Button>
+					{canCheckIn || linkedQueueNumber ? (
+						<CardFooter className="p-0">
+							{canCheckIn ? (
+								<Button
+									type="button"
+									size="sm"
+									className="w-full"
+									disabled={isBusy}
+									onClick={() => void handleOneClickCheckIn()}
+								>
+									<UserCheck data-icon="inline-start" aria-hidden="true" />
+									<span>{isBusy ? "กำลังออกบัตรคิว..." : "เช็คอินเข้าคิว"}</span>
+								</Button>
+							) : linkedQueueNumber ? (
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									className="w-full"
+									onClick={handleViewLinkedQueue}
+								>
+									<CheckCircle2 data-icon="inline-start" aria-hidden="true" />
+									<span>ดูรายละเอียดคิว</span>
+								</Button>
+							) : null}
+						</CardFooter>
 					) : null}
 				</div>
-			</AppCardFooter>
-		</AppCard>
+			</div>
+		</Card>
 	);
 }

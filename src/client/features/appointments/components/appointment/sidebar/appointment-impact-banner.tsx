@@ -1,11 +1,38 @@
+import { ArrowRight } from "lucide-react";
+import { useAppointmentImpactBanner } from "#/client/features/appointments/hooks/appointment/use-appointment-impact-banner";
 import { AppAlert } from "#/client/shared/components/app-alert";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function AppointmentImpactBanner() {
+	const { impactCount, title, description, handleOpenImpactedSheet } =
+		useAppointmentImpactBanner();
+
+	if (impactCount === 0) {
+		return null;
+	}
+
 	return (
 		<AppAlert
 			alertType="warning"
-			title="พบ 5 นัดหมายได้รับผลกระทบจากวันลา / บล็อกเวลา / วันหยุดคลินิก"
-			description="ม็อคค่า (หมอพิมพ์), เจ้าร็อคกี้ (หมอพิมพ์), ปุยฝ้าย (หมอสมศักดิ์) และอีก 2 นัด · 1 เคสต้องโทรแจ้งด้วยตนเอง (ไม่ยินยอมรับข้อความ)"
+			title={title}
+			description={
+				<div className="flex flex-col gap-3">
+					<p className="text-xs leading-relaxed text-foreground sm:text-sm">
+						{description}
+					</p>
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						onClick={handleOpenImpactedSheet}
+						className={`w-full justify-between text-foreground ${BUTTON_TRANSLUCENT_HOVER}`}
+					>
+						<span className="tabular-nums">จัดการทีละรายการ ({impactCount})</span>
+						<ArrowRight className="size-4" aria-hidden="true" />
+					</Button>
+				</div>
+			}
 		/>
 	);
 }

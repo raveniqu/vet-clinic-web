@@ -1,3 +1,8 @@
+import {
+	OWNER_ACTOR_DISPLAY_NAME,
+	SEED_OWNER_EMPLOYEE,
+	toQueueVetSummary,
+} from "#/client/caches/employees/mocks/employees.mock-seed";
 import { buildBangkokIsoDateTime } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
@@ -8,33 +13,10 @@ import type {
 	QueueVetSummaryDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
 
-export const QUEUE_MOCK_STAFF_ACTOR_NAME = "น.สพ. สมศักดิ์ ใจดี";
+export const QUEUE_MOCK_STAFF_ACTOR_NAME = OWNER_ACTOR_DISPLAY_NAME;
 
 export const SEED_QUEUE_VETS: readonly QueueVetSummaryDto[] = [
-	{
-		employeeId: 1,
-		employeeCode: "EMP-202612-AA0001",
-		fullName: "น.สพ. สมศักดิ์ ใจดี",
-		shortName: "หมอสมศักดิ์",
-		specialty: "อายุรกรรมทั่วไปและเวชศาสตร์ป้องกัน",
-		status: "ACTIVE",
-	},
-	{
-		employeeId: 2,
-		employeeCode: "EMP-202612-AB0002",
-		fullName: "สพ.ญ. พิมพ์ชนก วัฒนกุล",
-		shortName: "หมอพิมพ์",
-		specialty: "ศัลยกรรมและทันตกรรม",
-		status: "ACTIVE",
-	},
-	{
-		employeeId: 3,
-		employeeCode: "EMP-202612-AE0003",
-		fullName: "น.สพ. กฤติน รักษ์สัตว์",
-		shortName: "หมอกฤติน",
-		specialty: "สัตว์เลี้ยงพิเศษ (Exotic) และวินิจฉัย",
-		status: "ACTIVE",
-	},
+	toQueueVetSummary(SEED_OWNER_EMPLOYEE),
 ];
 
 function buildSeedTodayAppointments(
@@ -188,7 +170,7 @@ function buildSeedTodayAppointments(
 				chronicConditions: ["โรคหัวใจระดับ 2"],
 				criticalAlerts: ["ระวังการวางยาสลบ"],
 			},
-			veterinarianId: 2,
+			veterinarianId: 1,
 			appointmentReason: "ตรวจประเมินช่องปากและหินปูนก่อนนัดขูดหินปูน",
 			bookingChannel: "COUNTER",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -241,7 +223,7 @@ function buildSeedTodayAppointments(
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ติดตามอาการหลังทำแผลและดูการกินอาหาร",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "NO_SHOW",
@@ -332,44 +314,44 @@ function buildSeedQueueEntries(
 			entryType: "WALK_IN",
 			appointmentSummary: null,
 			ownerId: 9005,
-			ownerCode: "OWN-202612-EM0005",
-			ownerName: "คุณวิชัย (ฉุกเฉิน)",
+			ownerCode: "OWN-202612-WK0005",
+			ownerName: "นายวิชัย สุขสวัสดิ์",
 			ownerPhone: "0851112233",
 			ownerIsJuristic: false,
 			petId: 9105,
-			petCode: "PET-202612-EM0005",
+			petCode: "PET-202612-WK0005",
 			petName: "เจ้าโชค",
 			speciesName: "สุนัข",
 			speciesGroup: "CANINE",
-			breedName: "ไม่ระบุ",
+			breedName: "ไทยหลังอาน",
 			petStatus: "ACTIVE",
 			petDemographics: {
-				sex: "UNKNOWN",
-				reproductiveStatus: "UNKNOWN",
-				ageLabel: "ไม่ระบุอายุ",
-				dateOfBirth: null,
+				sex: "MALE",
+				reproductiveStatus: "NEUTERED",
+				ageLabel: "4 ปี 8 เดือน",
+				dateOfBirth: "2022-04-10",
 				birthDateIsEstimated: false,
-				color: null,
-				initialWeightKg: null,
+				color: "น้ำตาล",
+				initialWeightKg: 14.5,
 				temperament: "NERVOUS",
 				microchipNumber: null,
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "UNASSESSED",
+				allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 				allergies: [],
-				conditionAssessmentStatus: "UNASSESSED",
+				conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
-			registrationCompleteness: "EMERGENCY_MINIMAL",
-			veterinarianId: 2,
+			registrationCompleteness: "COMPLETE",
+			veterinarianId: 1,
 			priorityLevel: "EMERGENCY",
 			visitReason: "ถูกรถเฉี่ยว มีแผลถลอกและหายใจเร็ว",
 			queueStatus: "IN_SERVICE",
 			arrivedAt: arrived2,
 			serviceStartedAt: started2,
 			completedAt: null,
-			notes: "รับเข้าห้องฉุกเฉินทันที รอเติมประวัติเจ้าของภายหลัง",
+			notes: "รับเข้าห้องฉุกเฉินทันที เจ้าของลงทะเบียนข้อมูลครบถ้วนแล้ว",
 			cancellationReason: null,
 			linkedEncounter: {
 				encounterNumber: "ENC-202612-OP0002",
@@ -478,7 +460,7 @@ function buildSeedQueueEntries(
 				criticalAlerts: [],
 			},
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: 3,
+			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "ตรวจสุขภาพทั่วไปและตัดเล็บ",
 			queueStatus: "COMPLETED",
@@ -555,40 +537,7 @@ function buildSeedQueueEntries(
 }
 
 function buildSeedEmergencyClients(): QueueEmergencyClientRecordDto[] {
-	return [
-		{
-			ownerId: 9005,
-			ownerCode: "OWN-202612-EM0005",
-			ownerName: "คุณวิชัย (ฉุกเฉิน)",
-			ownerPhone: "0851112233",
-			petId: 9105,
-			petCode: "PET-202612-EM0005",
-			petName: "เจ้าโชค",
-			speciesName: "สุนัข",
-			speciesGroup: "CANINE",
-			breedName: "ไม่ระบุ",
-			petStatus: "ACTIVE",
-			petDemographics: {
-				sex: "UNKNOWN",
-				reproductiveStatus: "UNKNOWN",
-				ageLabel: "ไม่ระบุอายุ",
-				dateOfBirth: null,
-				birthDateIsEstimated: false,
-				color: null,
-				initialWeightKg: null,
-				temperament: "NERVOUS",
-				microchipNumber: null,
-			},
-			clinicalSafety: {
-				allergyAssessmentStatus: "UNASSESSED",
-				allergies: [],
-				conditionAssessmentStatus: "UNASSESSED",
-				chronicConditions: [],
-				criticalAlerts: [],
-			},
-			registrationCompleteness: "EMERGENCY_MINIMAL",
-		},
-	];
+	return [];
 }
 
 export function createInitialQueueBoardData(): QueueBoardResponse {

@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CreateScheduleExceptionInput } from "#/shared/schemas/appointments-old.schema";
+import type { CreateScheduleExceptionInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
 import { createScheduleExceptionInStore } from "../mocks/appointments.mock-store";
-import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
+import { applyAppointmentBoardSnapshot } from "./sync-appointment-board-cache";
 
 export function useCreateScheduleExceptionMutation() {
 	const queryClient = useQueryClient();
+
 	return useMutation({
 		mutationFn: (input: CreateScheduleExceptionInput) =>
 			createScheduleExceptionInStore(input),
@@ -12,7 +13,7 @@ export function useCreateScheduleExceptionMutation() {
 			successToast: "บันทึกช่วงเวลาพิเศษของสัตวแพทย์แล้ว",
 		},
 		onSuccess: async (result) => {
-			await applyAppointmentsSnapshot(queryClient, result.snapshot);
+			await applyAppointmentBoardSnapshot(queryClient, result.board);
 		},
 	});
 }

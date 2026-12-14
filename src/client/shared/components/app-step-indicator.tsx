@@ -2,7 +2,6 @@ import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { Fragment } from "react";
-import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -48,17 +47,9 @@ export function AppStepIndicator<TStep extends number = number>({
 		<Breadcrumb aria-label={ariaLabel} className="w-full">
 			<div className="flex flex-col gap-3 md:hidden">
 				<div className="flex flex-col gap-1">
-					<div className="flex items-center justify-between gap-2">
-						<span className="text-sm font-semibold text-foreground">
-							{activeStepItem.label}
-						</span>
-						<Badge
-							variant="outline"
-							className="shrink-0 bg-card font-mono text-xs tabular-nums"
-						>
-							{currentStep}/{totalSteps}
-						</Badge>
-					</div>
+					<span className="text-lg font-semibold text-foreground md:text-sm">
+						{activeStepItem.label}
+					</span>
 					<p className="text-xs leading-relaxed text-muted-foreground">
 						{activeStepItem.description}
 					</p>

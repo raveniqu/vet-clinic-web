@@ -20,7 +20,7 @@ const OWNER_FORM_STEPS: readonly AppStepConfig<1 | 2 | 3>[] = [
 	},
 	{
 		step: 3,
-		label: "ช่องทางรู้จักและ PDPA",
+		label: "ช่องทางรู้จักและความยินยอม",
 		shortLabel: "ความยินยอม",
 		description: "ช่องทางรับทราบและความยินยอม",
 		icon: ShieldCheckIcon,

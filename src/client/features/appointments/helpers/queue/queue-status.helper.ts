@@ -382,3 +382,63 @@ export function computeVetWorkloads(
 		};
 	});
 }
+
+export interface QueueSummaryMetrics {
+	readonly waitingCount: number;
+	readonly priorityWaitingCount: number;
+	readonly inServiceCount: number;
+	readonly onHoldCount: number;
+	readonly activeTotalCount: number;
+	readonly emergencyActiveCount: number;
+	readonly urgentActiveCount: number;
+}
+
+/**
+ * Aggregates live active queue counts and urgency load in a single pass.
+ */
+export function computeQueueSummaryMetrics(
+	queueEntries: readonly QueueEntryDto[],
+): QueueSummaryMetrics {
+	let waitingCount = 0;
+	let priorityWaitingCount = 0;
+	let inServiceCount = 0;
+	let onHoldCount = 0;
+	let emergencyActiveCount = 0;
+	let urgentActiveCount = 0;
+
+	for (const entry of queueEntries) {
+		let isActiveEntry = false;
+
+		if (entry.queueStatus === "WAITING") {
+			waitingCount += 1;
+			isActiveEntry = true;
+			if (entry.priorityLevel !== "NORMAL") {
+				priorityWaitingCount += 1;
+			}
+		} else if (entry.queueStatus === "IN_SERVICE") {
+			inServiceCount += 1;
+			isActiveEntry = true;
+		} else if (entry.queueStatus === "ON_HOLD") {
+			onHoldCount += 1;
+			isActiveEntry = true;
+		}
+
+		if (isActiveEntry) {
+			if (entry.priorityLevel === "EMERGENCY") {
+				emergencyActiveCount += 1;
+			} else if (entry.priorityLevel === "URGENT") {
+				urgentActiveCount += 1;
+			}
+		}
+	}
+
+	return {
+		waitingCount,
+		priorityWaitingCount,
+		inServiceCount,
+		onHoldCount,
+		activeTotalCount: waitingCount + inServiceCount + onHoldCount,
+		emergencyActiveCount,
+		urgentActiveCount,
+	};
+}

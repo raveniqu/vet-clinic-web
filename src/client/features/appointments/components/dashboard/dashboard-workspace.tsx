@@ -3,29 +3,56 @@ import { useAppointmentsHeaderContext } from "#/client/features/appointments/con
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 import { AppointmentContent } from "../appointment/content/appointment-content";
 import { AppointmentSidebar } from "../appointment/sidebar/appointment-sidebar";
-import { QueueWorkspace } from "../queue/queue-workspace";
+import { QueueSummary } from "../queue/content/queue-summary";
+import { QueueWorkspace } from "../queue/content/queue-workspace";
 
 export function DashboardWorkSpace() {
 	const { selectedMode, selectedRange } = useAppointmentsHeaderContext();
+	const isMonthView =
+		selectedMode === "appointment" && selectedRange === "month";
 
 	return (
 		<AppDashboardContent
-			className={cn("flex-1 gap-4", {
+			data-slot={
+				selectedMode === "appointment"
+					? isMonthView
+						? "appointment-workspace-month"
+						: "appointment-workspace"
+					: undefined
+			}
+			className={cn("min-h-0 flex-1 gap-4", {
 				"@container/appointment": selectedMode === "appointment",
+				"@4xl/appointment:grid-rows-[minmax(0,1fr)]":
+					selectedMode === "appointment" && !isMonthView,
+				"xl:grid-rows-[minmax(0,1fr)]": isMonthView,
 			})}
 		>
-			{selectedMode === "queue" ? <QueueWorkspace /> : null}
+			{selectedMode === "queue" ? (
+				<>
+					<QueueSummary />
+					<QueueWorkspace />
+				</>
+			) : null}
 			{selectedMode === "appointment" ? (
 				<>
 					{selectedRange !== "week" ? (
-						<div className="col-span-full @4xl/appointment:col-span-4 @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2">
+						<div
+							className={cn(
+								"col-span-full min-h-0",
+								isMonthView
+									? "order-1 xl:order-2 xl:col-span-4 xl:overflow-y-auto @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2"
+									: "@4xl/appointment:col-span-4 @4xl/appointment:overflow-y-auto @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2",
+							)}
+						>
 							<AppointmentSidebar />
 						</div>
 					) : null}
 					<div
-						className={cn("col-span-full", {
+						className={cn("col-span-full flex min-h-0 flex-col", {
+							"order-2 xl:order-1 xl:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
+								isMonthView,
 							"@4xl/appointment:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
-								selectedRange !== "week",
+								selectedRange !== "week" && !isMonthView,
 						})}
 					>
 						<AppointmentContent />

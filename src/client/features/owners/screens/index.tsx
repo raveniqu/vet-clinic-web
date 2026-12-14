@@ -53,7 +53,7 @@ export function OwnersScreen() {
 								<AppDashboardHeader>
 									<AppDashboardTitle>ข้อมูลเจ้าของสัตว์เลี้ยง</AppDashboardTitle>
 									<AppDashboardDescription>
-										จัดการประวัติเจ้าของสัตว์เลี้ยง ค้นหา แก้ไขข้อมูล และสถานะความยินยอม PDPA
+										จัดการประวัติเจ้าของสัตว์เลี้ยง ค้นหา แก้ไขข้อมูล และสถานะความยินยอม
 									</AppDashboardDescription>
 									<AppDashboardActions>
 										<EmergencyRegistrationTrigger />

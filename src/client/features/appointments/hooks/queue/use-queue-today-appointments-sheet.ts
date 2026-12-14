@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueueOverlayContext } from "#/client/features/appointments/contexts/queue/queue-overlay.context";
 import type { QueueTodayAppointmentTab } from "#/client/features/appointments/models/queue/queue-board.model";
 import type { QueueTodayAppointmentDto } from "#/shared/schemas/queues/queue-responses.schema";
@@ -15,7 +16,8 @@ function categorizeAppointmentTab(
 	}
 	if (
 		apt.bookingStatus === "CHECKED_IN" ||
-		apt.bookingStatus === "IN_SERVICE"
+		apt.bookingStatus === "IN_SERVICE" ||
+		apt.bookingStatus === "COMPLETED"
 	) {
 		return "CHECKED_IN";
 	}
@@ -46,6 +48,7 @@ export function useQueueTodayAppointmentsSheet() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [activeTab, setActiveTab] =
 		useState<QueueTodayAppointmentTab>("PENDING_CHECK_IN");
+	const searchInputRef = useRef<HTMLInputElement | null>(null);
 
 	useEffect(() => {
 		if (!todaySheetOpen) {
@@ -64,36 +67,50 @@ export function useQueueTodayAppointmentsSheet() {
 		[todayAppointments],
 	);
 
-	const grouped = useMemo(() => {
-		const normalizedQuery = searchQuery.trim().toLowerCase();
-		const byTab: Record<QueueTodayAppointmentTab, QueueTodayAppointmentDto[]> =
-			{
-				PENDING_CHECK_IN: [],
-				CHECKED_IN: [],
-				OTHER: [],
-			};
+	const counts = useMemo(() => {
+		let pendingCheckIn = 0;
+		let checkedIn = 0;
+		let other = 0;
 
 		for (const apt of sortedAppointments) {
-			if (!matchesAppointmentSearch(apt, normalizedQuery)) continue;
-			byTab[categorizeAppointmentTab(apt)].push(apt);
+			const category = categorizeAppointmentTab(apt);
+			if (category === "PENDING_CHECK_IN") {
+				pendingCheckIn += 1;
+			} else if (category === "CHECKED_IN") {
+				checkedIn += 1;
+			} else {
+				other += 1;
+			}
 		}
-		return byTab;
-	}, [searchQuery, sortedAppointments]);
 
-	const counts = useMemo(
-		() => ({
-			PENDING_CHECK_IN: grouped.PENDING_CHECK_IN.length,
-			CHECKED_IN: grouped.CHECKED_IN.length,
-			OTHER: grouped.OTHER.length,
-			total:
-				grouped.PENDING_CHECK_IN.length +
-				grouped.CHECKED_IN.length +
-				grouped.OTHER.length,
-		}),
-		[grouped],
+		return {
+			PENDING_CHECK_IN: pendingCheckIn,
+			CHECKED_IN: checkedIn,
+			OTHER: other,
+		};
+	}, [sortedAppointments]);
+
+	const visibleAppointments = useMemo(() => {
+		const normalizedQuery = searchQuery.trim().toLowerCase();
+		return sortedAppointments.filter((apt) => {
+			if (categorizeAppointmentTab(apt) !== activeTab) return false;
+			return matchesAppointmentSearch(apt, normalizedQuery);
+		});
+	}, [activeTab, searchQuery, sortedAppointments]);
+
+	const handleSearchChange = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) => {
+			setSearchQuery(event.target.value);
+		},
+		[],
 	);
 
-	const handleTabChange = useCallback((nextValue: string) => {
+	const clearSearch = useCallback(() => {
+		setSearchQuery("");
+		searchInputRef.current?.focus();
+	}, []);
+
+	const handleTabChange = useCallback((nextValue: unknown) => {
 		if (
 			nextValue === "PENDING_CHECK_IN" ||
 			nextValue === "CHECKED_IN" ||
@@ -107,11 +124,14 @@ export function useQueueTodayAppointmentsSheet() {
 		open: todaySheetOpen,
 		onOpenChange: setTodaySheetOpen,
 		closeTodaySheet,
+		searchInputRef,
 		searchQuery,
-		setSearchQuery,
+		hasSearchQuery: searchQuery.trim().length > 0,
+		handleSearchChange,
+		clearSearch,
 		activeTab,
 		handleTabChange,
 		counts,
-		visibleAppointments: grouped[activeTab],
+		visibleAppointments,
 	};
 }

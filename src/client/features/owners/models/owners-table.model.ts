@@ -39,7 +39,7 @@ export const OWNER_TABLE_COLUMNS: readonly TableColumnDefinition<OwnerColumnKey>
 			label: "ช่องทางที่รู้จักคลินิก",
 			defaultVisible: false,
 		},
-		{ key: "pdpaConsent", label: "ความยินยอม PDPA", defaultVisible: false },
+		{ key: "pdpaConsent", label: "สถานะความยินยอม", defaultVisible: false },
 	] as const;
 
 export const OWNER_COLUMN_LABEL_MAP: Record<OwnerColumnKey, string> =

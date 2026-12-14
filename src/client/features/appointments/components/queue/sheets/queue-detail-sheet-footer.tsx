@@ -7,7 +7,10 @@ import {
 } from "lucide-react";
 import { useQueueDetailFooter } from "#/client/features/appointments/hooks/queue/use-queue-detail-footer";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_HOVER,
+	BUTTON_TRANSLUCENT_IDLE,
+} from "#/client/shared/components/app-link";
 import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -154,6 +157,8 @@ export function QueueDetailSheetFooter() {
 								type="button"
 								disabled={isPendingAction}
 								onClick={handlePrimaryTransition}
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_IDLE}
 							>
 								<span>{primaryTransition.label}</span>
 								<ArrowRight data-icon="inline-end" aria-hidden="true" />

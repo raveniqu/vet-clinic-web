@@ -1,23 +1,23 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { ReassignAppointmentVetInput } from "#/shared/schemas/appointments-old.schema";
+import type { ReassignAppointmentVetInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
+import type { AppointmentMutationResponse } from "#/shared/schemas/appointments/appointment-responses.schema";
 import { reassignAppointmentVetInStore } from "../mocks/appointments.mock-store";
-import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
+import { applyAppointmentBoardSnapshot } from "./sync-appointment-board-cache";
 
 export function useReassignAppointmentVetMutation() {
 	const queryClient = useQueryClient();
+
 	return useMutation({
 		mutationFn: (input: ReassignAppointmentVetInput) =>
 			reassignAppointmentVetInStore(input),
 		meta: {
 			successToast: (data) => {
-				const result = data as Awaited<
-					ReturnType<typeof reassignAppointmentVetInStore>
-				>;
-				return `โอนสัตวแพทย์สำหรับนัด ${result.appointment.appointmentNumber} แล้ว`;
+				const result = data as AppointmentMutationResponse;
+				return `โอนย้ายสัตวแพทย์ของนัดหมาย ${result.appointment.appointmentNumber} แล้ว`;
 			},
 		},
 		onSuccess: async (result) => {
-			await applyAppointmentsSnapshot(queryClient, result.snapshot);
+			await applyAppointmentBoardSnapshot(queryClient, result.board);
 		},
 	});
 }

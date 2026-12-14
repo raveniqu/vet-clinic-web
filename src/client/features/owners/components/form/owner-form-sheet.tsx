@@ -28,7 +28,7 @@ export function OwnerFormSheet() {
 		<Sheet open={isOpen} onOpenChange={setIsOpen}>
 			<AppSheetContent>
 				<form className="contents" noValidate onSubmit={handleFormSubmit}>
-					<AppSheetHeader>
+					<AppSheetHeader className="hidden md:flex">
 						<div className="flex flex-wrap items-center gap-2">
 							<AppSheetTitle icon={isEdit ? UserRoundPen : UserRoundPlus}>
 								{isEdit ? "แก้ไขข้อมูลเจ้าของสัตว์เลี้ยง" : "ลงทะเบียนเจ้าของสัตว์เลี้ยงใหม่"}
@@ -41,8 +41,8 @@ export function OwnerFormSheet() {
 						</div>
 						<AppSheetDescription>
 							{isEdit
-								? "อัปเดตข้อมูลระบุตัวตน ช่องทางการติดต่อ ที่อยู่ และความยินยอม PDPA"
-								: "กรอกข้อมูลส่วนตัว ช่องทางติดต่อ ที่อยู่ และความยินยอม PDPA ของเจ้าของสัตว์เลี้ยง"}
+								? "อัปเดตข้อมูลระบุตัวตน ช่องทางการติดต่อ ที่อยู่ และความยินยอม"
+								: "กรอกข้อมูลส่วนตัว ช่องทางติดต่อ ที่อยู่ และความยินยอมของเจ้าของสัตว์เลี้ยง"}
 						</AppSheetDescription>
 					</AppSheetHeader>
 

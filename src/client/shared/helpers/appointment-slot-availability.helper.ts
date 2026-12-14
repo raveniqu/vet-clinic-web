@@ -5,30 +5,28 @@ import {
 	getIsoDayOfWeek,
 	parseHhMmToMinutes,
 } from "#/client/shared/helpers/bangkok-time.helper";
-import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
-	AppointmentPetStatusDto,
-	BookingStatusDto,
-	ScheduleExceptionTypeDto,
-	VetApprovedLeaveDto,
-	VeterinarianScheduleExceptionDto,
-	VetWorkScheduleDto,
-} from "#/shared/schemas/appointments-old.schema";
+	AppointmentBookingStatusDto,
+	AppointmentTypeDto,
+} from "#/shared/schemas/appointments/appointment-enums.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
 } from "#/shared/schemas/core/core-responses.schema";
+import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
+import type {
+	VetApprovedLeaveDto,
+	VeterinarianScheduleExceptionDto,
+	VetWorkScheduleDto,
+} from "#/shared/schemas/employees/employee-responses.schema";
+import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 
 export const SLOT_CALENDAR_START_MINUTE = 8 * 60;
 export const SLOT_CALENDAR_END_MINUTE = 21 * 60;
 
-export const ACTIVE_CONFLICT_STATUSES: ReadonlySet<BookingStatusDto> = new Set([
-	"PENDING_CONFIRMATION",
-	"CONFIRMED",
-	"CHECKED_IN",
-	"IN_SERVICE",
-]);
+export const ACTIVE_CONFLICT_STATUSES: ReadonlySet<AppointmentBookingStatusDto> =
+	new Set(["PENDING_CONFIRMATION", "CONFIRMED", "CHECKED_IN", "IN_SERVICE"]);
 
 export const SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES: ReadonlySet<AppointmentTypeDto> =
 	new Set(["SURGERY", "DENTAL"]);
@@ -70,7 +68,7 @@ export interface EvaluateSlotAvailabilityInput {
 	endMinuteOfDay: number;
 	veterinarianId: number | null;
 	petId: number | null;
-	petStatus?: AppointmentPetStatusDto | null;
+	petStatus?: PetStatusDto | null;
 	appointmentType?: AppointmentTypeDto | null;
 	ignoreAppointmentId?: number | null;
 	businessHours: readonly ClinicBusinessHourDto[];
@@ -523,4 +521,276 @@ export function findExceptionImpactedAppointments(params: {
 			Date.parse(apt.scheduledEndAt),
 		);
 	});
+}
+
+export type ScheduleExceptionConflictCode =
+	| "INVALID_RANGE"
+	| "CLINIC_CLOSED"
+	| "OUTSIDE_BUSINESS_HOURS"
+	| "VET_ON_LEAVE"
+	| "EXCEPTION_OVERLAP"
+	| "APPOINTMENT_COLLISION";
+
+export interface EvaluateScheduleExceptionInput {
+	veterinarianId: number;
+	exceptionType: ScheduleExceptionTypeDto;
+	exceptionDate: string;
+	startMinuteOfDay: number;
+	endMinuteOfDay: number;
+	businessHours: readonly ClinicBusinessHourDto[];
+	closures: readonly ClinicClosureDto[];
+	workSchedules: readonly VetWorkScheduleDto[];
+	approvedLeaves: readonly VetApprovedLeaveDto[];
+	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
+	appointments: readonly AppointmentItemDto[];
+}
+
+export interface ScheduleExceptionEvaluation {
+	readonly canSave: boolean;
+	readonly conflicts: readonly {
+		readonly code: ScheduleExceptionConflictCode;
+		readonly message: string;
+	}[];
+	readonly advisories: readonly string[];
+	readonly overlappingExceptions: readonly VeterinarianScheduleExceptionDto[];
+	readonly impactedAppointments: readonly AppointmentItemDto[];
+	readonly clinicClosure: ClinicClosureDto | null;
+	readonly overlappingLeaves: readonly VetApprovedLeaveDto[];
+	readonly businessIntervals: readonly {
+		readonly startMinute: number;
+		readonly endMinute: number;
+	}[];
+	readonly dutyIntervals: readonly {
+		readonly startMinute: number;
+		readonly endMinute: number;
+		readonly source: string;
+	}[];
+}
+
+function formatBusinessSessionsLabel(
+	intervals: readonly { startMinute: number; endMinute: number }[],
+): string {
+	if (intervals.length === 0) return "ปิดทำการทั้งวัน";
+	return intervals
+		.map(
+			(session) =>
+				`${formatMinutesToHhMm(session.startMinute)}–${formatMinutesToHhMm(session.endMinute)}`,
+		)
+		.join(", ");
+}
+
+/**
+ * Pure schedule exception rule evaluator shared across the Sheet Form UI and Mock Store invariant guards.
+ */
+export function evaluateScheduleExceptionCandidate(
+	input: EvaluateScheduleExceptionInput,
+): ScheduleExceptionEvaluation {
+	const conflicts: { code: ScheduleExceptionConflictCode; message: string }[] =
+		[];
+	const advisories: string[] = [];
+
+	const businessIntervals = getClinicBusinessIntervalsForDate(
+		input.exceptionDate,
+		input.businessHours,
+	);
+	const dutyIntervals = getVetDutyIntervalsForDate(
+		input.veterinarianId,
+		input.exceptionDate,
+		input.workSchedules,
+	);
+
+	if (input.endMinuteOfDay <= input.startMinuteOfDay) {
+		conflicts.push({
+			code: "INVALID_RANGE",
+			message: "เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น",
+		});
+		return {
+			canSave: false,
+			conflicts,
+			advisories,
+			overlappingExceptions: [],
+			impactedAppointments: [],
+			clinicClosure: null,
+			overlappingLeaves: [],
+			businessIntervals,
+			dutyIntervals,
+		};
+	}
+
+	const startAtIso = buildBangkokIsoDateTime(
+		input.exceptionDate,
+		input.startMinuteOfDay,
+	);
+	const endAtIso = buildBangkokIsoDateTime(
+		input.exceptionDate,
+		input.endMinuteOfDay,
+	);
+	const candidateStartMs = Date.parse(startAtIso);
+	const candidateEndMs = Date.parse(endAtIso);
+
+	const closures = getClinicClosuresForDate(
+		input.exceptionDate,
+		input.closures,
+	);
+	const clinicClosure =
+		closures.find((closure) =>
+			timestampIntervalsOverlap(
+				candidateStartMs,
+				candidateEndMs,
+				Date.parse(closure.startAt),
+				Date.parse(closure.endAt),
+			),
+		) ?? null;
+
+	if (clinicClosure) {
+		conflicts.push({
+			code: "CLINIC_CLOSED",
+			message: `คลินิกปิดทำการ: ${clinicClosure.closureName}`,
+		});
+	}
+
+	const fitsBusinessHours = businessIntervals.some(
+		(session) =>
+			input.startMinuteOfDay >= session.startMinute &&
+			input.endMinuteOfDay <= session.endMinute,
+	);
+	const sessionLabel = formatBusinessSessionsLabel(businessIntervals);
+
+	if (!fitsBusinessHours) {
+		if (input.exceptionType === "EXTRA_OPEN_SLOT") {
+			conflicts.push({
+				code: "OUTSIDE_BUSINESS_HOURS",
+				message:
+					businessIntervals.length === 0
+						? "ไม่สามารถเปิดรับนัดพิเศษในวันหยุดประจำสัปดาห์ของคลินิกได้"
+						: `การเปิดรับนัดพิเศษต้องอยู่ภายในเวลาทำการคลินิก (${sessionLabel})`,
+			});
+		} else if (businessIntervals.length === 0) {
+			conflicts.push({
+				code: "OUTSIDE_BUSINESS_HOURS",
+				message: "วันที่เลือกเป็นวันหยุดประจำสัปดาห์ของคลินิก",
+			});
+		} else {
+			advisories.push(
+				`ช่วงเวลาที่เลือกบางส่วนหรือทั้งหมดอยู่นอกเวลาทำการคลินิก (${sessionLabel})`,
+			);
+		}
+	}
+
+	const overlappingLeaves = getVetLeavesForDate(
+		input.veterinarianId,
+		input.exceptionDate,
+		input.approvedLeaves,
+	).filter((leave) =>
+		timestampIntervalsOverlap(
+			candidateStartMs,
+			candidateEndMs,
+			Date.parse(leave.startAt),
+			Date.parse(leave.endAt),
+		),
+	);
+	if (overlappingLeaves.length > 0) {
+		const firstLeave = overlappingLeaves[0];
+		conflicts.push({
+			code: "VET_ON_LEAVE",
+			message: `สัตวแพทย์มีวันลาที่อนุมัติแล้วในช่วงเวลานี้${firstLeave?.reason ? ` (${firstLeave.reason})` : ""}`,
+		});
+	}
+
+	const overlappingExceptions = getVetExceptionsForDate(
+		input.veterinarianId,
+		input.exceptionDate,
+		input.scheduleExceptions,
+	).filter((exc) =>
+		timestampIntervalsOverlap(
+			candidateStartMs,
+			candidateEndMs,
+			Date.parse(exc.startAt),
+			Date.parse(exc.endAt),
+		),
+	);
+	if (overlappingExceptions.length > 0) {
+		const firstExc = overlappingExceptions[0];
+		if (firstExc) {
+			const excRange = `${formatMinutesToHhMm(getBangkokMinuteOfDay(firstExc.startAt))}–${formatMinutesToHhMm(getBangkokMinuteOfDay(firstExc.endAt))} น.`;
+			conflicts.push({
+				code: "EXCEPTION_OVERLAP",
+				message: `ซ้อนทับกับรายการ "${SCHEDULE_EXCEPTION_TYPE_LABEL_MAP[firstExc.exceptionType]}" (${excRange}) — กรุณายกเลิกรายการเดิมหรือปรับช่วงเวลา`,
+			});
+		}
+	}
+
+	const impactedAppointments = findExceptionImpactedAppointments({
+		veterinarianId: input.veterinarianId,
+		exceptionDate: input.exceptionDate,
+		startAtIso,
+		endAtIso,
+		exceptionType: input.exceptionType,
+		appointments: input.appointments,
+	});
+	if (impactedAppointments.length > 0) {
+		conflicts.push({
+			code: "APPOINTMENT_COLLISION",
+			message: `พบ ${impactedAppointments.length} นัดหมายเดิมที่ทับซ้อนในช่วงเวลานี้ — กรุณาเลื่อน เปลี่ยนสัตวแพทย์ หรือยกเลิกนัดหมายเดิมก่อน`,
+		});
+	}
+
+	if (input.exceptionType === "EXTRA_OPEN_SLOT") {
+		const fitsDutySchedule = dutyIntervals.some(
+			(duty) =>
+				input.startMinuteOfDay >= duty.startMinute &&
+				input.endMinuteOfDay <= duty.endMinute,
+		);
+		if (fitsDutySchedule) {
+			advisories.push(
+				"ช่วงเวลานี้อยู่ในเวลาเข้าเวรปกติของสัตวแพทย์อยู่แล้ว ระบบเปิดให้จองนัดได้ตามปกติ",
+			);
+		}
+	} else {
+		const overlapsDuty = dutyIntervals.some((duty) =>
+			intervalsOverlap(
+				input.startMinuteOfDay,
+				input.endMinuteOfDay,
+				duty.startMinute,
+				duty.endMinute,
+			),
+		);
+		if (fitsBusinessHours && !overlapsDuty) {
+			advisories.push(
+				"ช่วงเวลานี้อยู่นอกเวลาเข้าเวรปกติของสัตวแพทย์ (ระบบไม่อนุญาตให้จองในช่วงนี้อยู่แล้ว)",
+			);
+		}
+		if (input.exceptionType === "SURGERY_BLOCK") {
+			const compatibleSurgeryCount = input.appointments.filter(
+				(apt) =>
+					ACTIVE_CONFLICT_STATUSES.has(apt.bookingStatus) &&
+					apt.veterinarianId === input.veterinarianId &&
+					apt.appointmentDate === input.exceptionDate &&
+					SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES.has(apt.appointmentType) &&
+					timestampIntervalsOverlap(
+						candidateStartMs,
+						candidateEndMs,
+						Date.parse(apt.scheduledStartAt),
+						Date.parse(apt.scheduledEndAt),
+					),
+			).length;
+			if (compatibleSurgeryCount > 0) {
+				advisories.push(
+					`มีนัดผ่าตัด/ทันตกรรม ${compatibleSurgeryCount} รายการในช่วงนี้ ซึ่งยังสามารถดำเนินการได้ตามปกติ`,
+				);
+			}
+		}
+	}
+
+	return {
+		canSave: conflicts.length === 0,
+		conflicts,
+		advisories,
+		overlappingExceptions,
+		impactedAppointments,
+		clinicClosure,
+		overlappingLeaves,
+		businessIntervals,
+		dutyIntervals,
+	};
 }

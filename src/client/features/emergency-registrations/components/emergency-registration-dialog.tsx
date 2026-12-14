@@ -89,7 +89,7 @@ export function EmergencyRegistrationDialog() {
 					<AppAlert
 						alertType="warning"
 						title="ประวัติชั่วคราวสำหรับภาวะวิกฤต"
-						description="รายการฉุกเฉินจะติดแท็ก รอเติมประวัติ เพื่อให้เจ้าหน้าที่ลงทะเบียน PDPA ที่อยู่ และเลขบัตรประชาชนให้ครบหลังพ้นภาวะเร่งด่วน"
+						description="รายการฉุกเฉินจะติดแท็ก รอเติมประวัติ เพื่อให้เจ้าหน้าที่เติมเลขบัตรประชาชน ที่อยู่ และความยินยอมให้ครบหลังพ้นภาวะเร่งด่วน"
 					/>
 
 					{isLoadSpeciesError ? (
@@ -273,7 +273,7 @@ export function EmergencyRegistrationDialog() {
 													ผู้นำส่งสัตว์รับทราบการบันทึกข้อมูลเบื้องต้นทางวาจา
 												</FieldTitle>
 												<AppFieldDescription className="leading-relaxed">
-													ใช้เพื่อการรักษาเร่งด่วนและยืนยันข้อมูล PDPA เต็มรูปแบบภายหลัง
+													ใช้เพื่อการรักษาเร่งด่วนและเก็บข้อมูลครบถ้วนภายหลัง
 												</AppFieldDescription>
 											</FieldContent>
 										</Field>
