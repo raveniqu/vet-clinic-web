@@ -2,6 +2,7 @@ import { AppDashboardRoot } from "#/client/shared/components/app-dashboard";
 import { AppointmentDragGhost } from "./components/appointment/content/appointment-drag-ghost";
 import { AppointmentRescheduleConfirmDialog } from "./components/appointment/dialogs/appointment-reschedule-confirm-dialog";
 import { AppointmentDetailSheet } from "./components/appointment/sheets/appointment-detail-sheet";
+import { AppointmentImpactedSheet } from "./components/appointment/sheets/appointment-impacted-sheet";
 import { AppointmentScheduleExceptionSheet } from "./components/appointment/sheets/appointment-schedule-exception-sheet";
 import { DashboardFooter } from "./components/dashboard/dashboard-footer";
 import { DashboardHeader } from "./components/dashboard/dashboard-header";
@@ -37,6 +38,7 @@ export function AppointmentsScreen() {
 												<AppointmentDragGhost />
 												<AppointmentRescheduleConfirmDialog />
 												<AppointmentDetailSheet />
+												<AppointmentImpactedSheet />
 												<AppointmentScheduleExceptionSheet />
 												<DashboardSearchDialog />
 											</div>

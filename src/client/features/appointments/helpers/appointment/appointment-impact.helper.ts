@@ -1,4 +1,10 @@
+import { formatThaiWeekdayShort } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { getScheduleExceptionTypeLabel } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
+import type {
+	AppointmentImpactedFilterCriteria,
+	AppointmentImpactedItemView,
+	ImpactedAppointmentDateGroup,
+} from "#/client/features/appointments/models/appointment/appointment-impacted.model";
 import {
 	evaluateSlotAvailability,
 	getClinicClosuresForDate,
@@ -6,7 +12,11 @@ import {
 	getVetLeavesForDate,
 	SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES,
 } from "#/client/shared/helpers/appointment-slot-availability.helper";
-import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
+import {
+	addDaysToIsoDate,
+	getBangkokMinuteOfDay,
+} from "#/client/shared/helpers/bangkok-time.helper";
+import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import type { AppointmentCancellationTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type {
 	AppointmentItemDto,
@@ -284,4 +294,86 @@ export function findAllImpactedAppointments(params: {
 	}
 
 	return impacted;
+}
+
+export function getImpactedCauseLabel(kind: AppointmentImpactKind): string {
+	switch (kind) {
+		case "CLINIC_CLOSURE":
+			return "คลินิกปิดทำการ";
+		case "VET_LEAVE":
+			return "สัตวแพทย์ลางาน";
+		case "SCHEDULE_BLOCK":
+			return "บล็อกเวลาพิเศษ";
+	}
+}
+
+export function matchesImpactedFilters(
+	item: ImpactedAppointmentItem,
+	filters: AppointmentImpactedFilterCriteria,
+): boolean {
+	if (filters.causeFilter === "CLINIC_CLOSURE") {
+		if (item.impactKind !== "CLINIC_CLOSURE") return false;
+	} else if (filters.causeFilter === "VET_DISRUPTION") {
+		if (
+			item.impactKind !== "VET_LEAVE" &&
+			item.impactKind !== "SCHEDULE_BLOCK"
+		) {
+			return false;
+		}
+	}
+
+	if (filters.pdpaPhoneOnly && item.appointment.ownerAppointmentConsent) {
+		return false;
+	}
+
+	if (
+		filters.vetFilter !== "ALL" &&
+		item.appointment.veterinarianId !== filters.vetFilter
+	) {
+		return false;
+	}
+
+	return true;
+}
+
+export function formatImpactedDateGroupLabel(
+	isoDate: string,
+	todayIso: string,
+): string {
+	const shortDate = formatThaiShortDate(isoDate);
+	if (isoDate === todayIso) {
+		return `วันนี้ (${shortDate})`;
+	}
+	if (isoDate === addDaysToIsoDate(todayIso, 1)) {
+		return `พรุ่งนี้ (${shortDate})`;
+	}
+	return `${formatThaiWeekdayShort(isoDate)} ${shortDate}`;
+}
+
+export function groupImpactedAppointmentsByDate(
+	items: readonly AppointmentImpactedItemView[],
+	todayIso: string,
+): readonly ImpactedAppointmentDateGroup[] {
+	const groups: ImpactedAppointmentDateGroup[] = [];
+	const groupMap = new Map<string, AppointmentImpactedItemView[]>();
+
+	for (const item of items) {
+		const existing = groupMap.get(item.appointmentDate);
+		if (existing) {
+			existing.push(item);
+		} else {
+			groupMap.set(item.appointmentDate, [item]);
+		}
+	}
+
+	for (const [isoDate, groupItems] of groupMap) {
+		groups.push({
+			isoDate,
+			groupLabel: formatImpactedDateGroupLabel(isoDate, todayIso),
+			isToday: isoDate === todayIso,
+			items: groupItems,
+		});
+	}
+
+	return groups;
 }

@@ -54,8 +54,9 @@ export function useAppointmentDetailRescheduleDialog() {
 		closures,
 		scheduleExceptions,
 		activeDialog,
+		detailDialogPrefill,
 		closeDialog,
-		handleOpenAppointmentById,
+		completeRescheduleDialog,
 	} = useAppointmentDetailContext();
 	const { rescheduleAppointment, isReschedulingAppointment } =
 		useAppointmentActions();
@@ -65,6 +66,8 @@ export function useAppointmentDetailRescheduleDialog() {
 	const isOpen = activeDialog === "reschedule" && appointment !== null;
 	const appointmentRef = useRef(appointment);
 	appointmentRef.current = appointment;
+	const detailPrefillRef = useRef(detailDialogPrefill);
+	detailPrefillRef.current = detailDialogPrefill;
 
 	const form = useAppForm({
 		defaultValues: INITIAL_APPOINTMENT_DETAIL_RESCHEDULE_VALUES,
@@ -101,7 +104,7 @@ export function useAppointmentDetailRescheduleDialog() {
 					: "PHONE",
 			});
 
-			handleOpenAppointmentById(response.appointment.appointmentId);
+			completeRescheduleDialog(response.appointment.appointmentId);
 		},
 	});
 
@@ -128,7 +131,7 @@ export function useAppointmentDetailRescheduleDialog() {
 				resetConfirmationToPending: true,
 				sendReminderUpdate: false,
 				reminderChannel: current.ownerAppointmentConsent ? "LINE_OA" : "PHONE",
-				rescheduleNotes: "",
+				rescheduleNotes: detailPrefillRef.current?.prefillRescheduleNotes ?? "",
 			},
 			{ keepDefaultValues: true },
 		);

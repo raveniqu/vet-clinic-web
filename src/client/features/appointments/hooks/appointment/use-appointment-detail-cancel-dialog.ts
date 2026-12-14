@@ -30,7 +30,7 @@ export const CANCEL_REASON_PRESETS = [
 ] as const;
 
 export function useAppointmentDetailCancelDialog() {
-	const { appointment, activeDialog, closeDialog } =
+	const { appointment, activeDialog, detailDialogPrefill, closeDialog } =
 		useAppointmentDetailContext();
 	const { cancelAppointment, isCancellingAppointment } =
 		useAppointmentActions();
@@ -38,6 +38,8 @@ export function useAppointmentDetailCancelDialog() {
 	const isOpen = activeDialog === "cancel" && appointment !== null;
 	const appointmentRef = useRef(appointment);
 	appointmentRef.current = appointment;
+	const detailPrefillRef = useRef(detailDialogPrefill);
+	detailPrefillRef.current = detailDialogPrefill;
 
 	const form = useAppForm({
 		defaultValues: INITIAL_APPOINTMENT_DETAIL_CANCEL_VALUES,
@@ -66,10 +68,11 @@ export function useAppointmentDetailCancelDialog() {
 			return;
 		}
 		const hasConsent = appointmentRef.current.ownerAppointmentConsent;
+		const prefillCancel = detailPrefillRef.current?.prefillCancel;
 		form.reset(
 			{
-				cancellationType: "OWNER_REQUEST",
-				cancellationReason: "",
+				cancellationType: prefillCancel?.cancellationType ?? "OWNER_REQUEST",
+				cancellationReason: prefillCancel?.cancellationReason ?? "",
 				sendCancellationNotice: false,
 				noticeChannel: hasConsent ? "LINE_OA" : "PHONE",
 			},

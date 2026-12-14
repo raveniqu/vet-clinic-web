@@ -28,6 +28,7 @@ export function useAppointmentDetailReassignVetDialog() {
 		closures,
 		scheduleExceptions,
 		activeDialog,
+		detailDialogPrefill,
 		closeDialog,
 	} = useAppointmentDetailContext();
 	const { reassignAppointmentVet, isReassigningAppointmentVet } =
@@ -36,6 +37,8 @@ export function useAppointmentDetailReassignVetDialog() {
 	const isOpen = activeDialog === "reassign-vet" && appointment !== null;
 	const appointmentRef = useRef(appointment);
 	appointmentRef.current = appointment;
+	const detailPrefillRef = useRef(detailDialogPrefill);
+	detailPrefillRef.current = detailDialogPrefill;
 
 	const form = useAppForm({
 		defaultValues: INITIAL_APPOINTMENT_DETAIL_REASSIGN_VET_VALUES,
@@ -139,7 +142,7 @@ export function useAppointmentDetailReassignVetDialog() {
 		form.reset(
 			{
 				newVeterinarianId: firstAvailable?.value ?? "",
-				reason: "",
+				reason: detailPrefillRef.current?.prefillReassignReason ?? "",
 				sendNoticeIfConsented: current.ownerAppointmentConsent,
 				noticeChannel: current.ownerAppointmentConsent ? "LINE_OA" : "PHONE",
 			},

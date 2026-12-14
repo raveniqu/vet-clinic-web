@@ -10,7 +10,10 @@ import {
 } from "react";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
-import type { AppointmentNewSheetPrefill } from "#/client/features/appointments/models/appointment/appointment.model";
+import type {
+	AppointmentDetailOpenOptions,
+	AppointmentNewSheetPrefill,
+} from "#/client/features/appointments/models/appointment/appointment.model";
 import type {
 	AppointmentScheduleExceptionFormValues,
 	ScheduleExceptionSheetOpenOptions,
@@ -27,7 +30,11 @@ interface AppointmentOverlayContextValue {
 	openSlotActionPopover: (target: SlotActionPopoverTarget) => void;
 	closeSlotActionPopover: () => void;
 	selectedAppointmentId: number | null;
-	openAppointmentDetail: (appointmentId: number) => void;
+	appointmentDetailOpenOptions: AppointmentDetailOpenOptions | null;
+	openAppointmentDetail: (
+		appointmentId: number,
+		options?: AppointmentDetailOpenOptions,
+	) => void;
 	closeAppointmentDetail: () => void;
 	openCreateBooking: (prefill?: AppointmentNewSheetPrefill) => void;
 	scheduleExceptionOpen: boolean;
@@ -38,6 +45,9 @@ interface AppointmentOverlayContextValue {
 	saveScheduleExceptionDraft: (
 		draft: AppointmentScheduleExceptionFormValues | null,
 	) => void;
+	impactedSheetOpen: boolean;
+	openImpactedSheet: () => void;
+	closeImpactedSheet: () => void;
 }
 
 const AppointmentOverlayContext =
@@ -56,11 +66,14 @@ export function AppointmentOverlayProvider({
 	const [selectedAppointmentId, setSelectedAppointmentId] = useState<
 		number | null
 	>(null);
+	const [appointmentDetailOpenOptions, setAppointmentDetailOpenOptions] =
+		useState<AppointmentDetailOpenOptions | null>(null);
 	const [scheduleExceptionOpen, setScheduleExceptionOpen] = useState(false);
 	const [scheduleExceptionOpenOptions, setScheduleExceptionOpenOptions] =
 		useState<ScheduleExceptionSheetOpenOptions | null>(null);
 	const [scheduleExceptionDraft, setScheduleExceptionDraft] =
 		useState<AppointmentScheduleExceptionFormValues | null>(null);
+	const [impactedSheetOpen, setImpactedSheetOpen] = useState(false);
 	const previousModeRef = useRef(selectedMode);
 
 	useEffect(() => {
@@ -69,9 +82,11 @@ export function AppointmentOverlayProvider({
 		if (previousMode === "appointment" && selectedMode !== "appointment") {
 			setSlotActionPopover(null);
 			setSelectedAppointmentId(null);
+			setAppointmentDetailOpenOptions(null);
 			setScheduleExceptionOpen(false);
 			setScheduleExceptionOpenOptions(null);
 			setScheduleExceptionDraft(null);
+			setImpactedSheetOpen(false);
 		}
 	}, [selectedMode]);
 
@@ -86,12 +101,18 @@ export function AppointmentOverlayProvider({
 		setSlotActionPopover(null);
 	}, []);
 
-	const openAppointmentDetail = useCallback((appointmentId: number) => {
-		setSelectedAppointmentId(appointmentId);
-	}, []);
+	const openAppointmentDetail = useCallback(
+		(appointmentId: number, options?: AppointmentDetailOpenOptions) => {
+			setSlotActionPopover(null);
+			setAppointmentDetailOpenOptions(options ?? null);
+			setSelectedAppointmentId(appointmentId);
+		},
+		[],
+	);
 
 	const closeAppointmentDetail = useCallback(() => {
 		setSelectedAppointmentId(null);
+		setAppointmentDetailOpenOptions(null);
 	}, []);
 
 	const openCreateBooking = useCallback(
@@ -123,12 +144,23 @@ export function AppointmentOverlayProvider({
 		[],
 	);
 
+	const openImpactedSheet = useCallback(() => {
+		setSlotActionPopover(null);
+		setScheduleExceptionOpen(false);
+		setImpactedSheetOpen(true);
+	}, []);
+
+	const closeImpactedSheet = useCallback(() => {
+		setImpactedSheetOpen(false);
+	}, []);
+
 	const value = useMemo<AppointmentOverlayContextValue>(
 		() => ({
 			slotActionPopover,
 			openSlotActionPopover,
 			closeSlotActionPopover,
 			selectedAppointmentId,
+			appointmentDetailOpenOptions,
 			openAppointmentDetail,
 			closeAppointmentDetail,
 			openCreateBooking,
@@ -138,13 +170,20 @@ export function AppointmentOverlayProvider({
 			openScheduleExceptions,
 			closeScheduleExceptions,
 			saveScheduleExceptionDraft,
+			impactedSheetOpen,
+			openImpactedSheet,
+			closeImpactedSheet,
 		}),
 		[
+			appointmentDetailOpenOptions,
 			closeAppointmentDetail,
+			closeImpactedSheet,
 			closeScheduleExceptions,
 			closeSlotActionPopover,
+			impactedSheetOpen,
 			openAppointmentDetail,
 			openCreateBooking,
+			openImpactedSheet,
 			openScheduleExceptions,
 			openSlotActionPopover,
 			saveScheduleExceptionDraft,

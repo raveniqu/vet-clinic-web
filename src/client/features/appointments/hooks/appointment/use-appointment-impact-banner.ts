@@ -1,8 +1,10 @@
 import { useMemo } from "react";
+import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
 import { findAllImpactedAppointments } from "#/client/features/appointments/helpers/appointment/appointment-impact.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 
 export function useAppointmentImpactBanner() {
+	const { openImpactedSheet } = useAppointmentOverlayContext();
 	const {
 		todayIso,
 		appointments,
@@ -66,7 +68,8 @@ export function useAppointmentImpactBanner() {
 
 	return {
 		impactCount: impactedItems.length,
-		title: `พบ ${impactedItems.length} นัดหมายได้รับผลกระทบจากวันลา / บล็อกเวลา / วันหยุดคลินิก`,
+		title: `พบ ${impactedItems.length} นัดหมายที่ได้รับผลกระทบ`,
 		description: summaryDescription,
+		handleOpenImpactedSheet: openImpactedSheet,
 	};
 }

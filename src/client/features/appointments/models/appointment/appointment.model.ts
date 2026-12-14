@@ -4,6 +4,7 @@ import type {
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import type {
 	AppointmentBookingChannelDto,
+	AppointmentCancellationTypeDto,
 	AppointmentTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type { AppointmentPatientSnapshotInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
@@ -52,6 +53,17 @@ export type AppointmentDetailDialogKind =
 	| "no-show"
 	| "cancel"
 	| null;
+
+export interface AppointmentDetailOpenOptions {
+	readonly initialDialog?: Exclude<AppointmentDetailDialogKind, null>;
+	readonly returnToImpactedAfterAction?: boolean;
+	readonly prefillReassignReason?: string;
+	readonly prefillRescheduleNotes?: string;
+	readonly prefillCancel?: {
+		readonly cancellationType: AppointmentCancellationTypeDto;
+		readonly cancellationReason: string;
+	};
+}
 
 export interface AppointmentWeekColumnModel {
 	columnId: string;

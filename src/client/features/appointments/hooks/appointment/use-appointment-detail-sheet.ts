@@ -2,7 +2,7 @@ import { useAppointmentDetailContext } from "#/client/features/appointments/cont
 
 export function useAppointmentDetailSheet() {
 	const {
-		isOpen,
+		isSheetOpen,
 		isEditMode,
 		isDiscardDialogOpen,
 		setIsDiscardDialogOpen,
@@ -12,7 +12,7 @@ export function useAppointmentDetailSheet() {
 	} = useAppointmentDetailContext();
 
 	return {
-		isOpen,
+		isOpen: isSheetOpen,
 		isEditMode,
 		isDiscardDialogOpen,
 		setIsDiscardDialogOpen,

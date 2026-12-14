@@ -17,7 +17,10 @@ import {
 	useAppointmentActions,
 	useAppointmentsBoardData,
 } from "#/client/features/appointments/hooks/appointment/use-appointments";
-import type { AppointmentDetailDialogKind } from "#/client/features/appointments/models/appointment/appointment.model";
+import type {
+	AppointmentDetailDialogKind,
+	AppointmentDetailOpenOptions,
+} from "#/client/features/appointments/models/appointment/appointment.model";
 import type { AppointmentConfirmationStatusDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type {
 	AppointmentItemDto,
@@ -55,6 +58,7 @@ const EMPTY_ALLOWED_ACTIONS: AllowedAppointmentActions = {
 
 interface AppointmentDetailContextValue {
 	isOpen: boolean;
+	isSheetOpen: boolean;
 	appointment: AppointmentItemDto | null;
 	todayIso: string;
 	appointments: readonly AppointmentItemDto[];
@@ -88,8 +92,10 @@ interface AppointmentDetailContextValue {
 	registerEditSubmitHandler: (handler: (() => Promise<void>) | null) => void;
 	triggerEditSubmit: () => Promise<void>;
 	activeDialog: AppointmentDetailDialogKind;
+	detailDialogPrefill: AppointmentDetailOpenOptions | null;
 	openDialog: (kind: Exclude<AppointmentDetailDialogKind, null>) => void;
 	closeDialog: () => void;
+	completeRescheduleDialog: (newAppointmentId: number) => void;
 	isUpdatingConfirmation: boolean;
 	isCheckingInAppointment: boolean;
 	isUpdatingAppointment: boolean;
@@ -114,9 +120,11 @@ export function AppointmentDetailProvider({
 }) {
 	const {
 		selectedAppointmentId,
+		appointmentDetailOpenOptions,
 		openAppointmentDetail,
 		closeAppointmentDetail,
 		openCreateBooking,
+		openImpactedSheet,
 	} = useAppointmentOverlayContext();
 	const { setSelectedMode } = useAppointmentsHeaderContext();
 	const { openQueueDetail } = useQueueOverlayContext();
@@ -179,8 +187,12 @@ export function AppointmentDetailProvider({
 		setIsEditDirty(false);
 		setIsDiscardDialogOpen(false);
 		setPendingDiscardAction(null);
-		setActiveDialog(null);
-	}, [selectedAppointmentId]);
+		setActiveDialog(
+			selectedAppointmentId !== null
+				? (appointmentDetailOpenOptions?.initialDialog ?? null)
+				: null,
+		);
+	}, [appointmentDetailOpenOptions, selectedAppointmentId]);
 
 	const appointmentReminders = useMemo(() => {
 		if (!appointment) return [];
@@ -311,7 +323,43 @@ export function AppointmentDetailProvider({
 
 	const closeDialog = useCallback(() => {
 		setActiveDialog(null);
-	}, []);
+		if (appointmentDetailOpenOptions?.returnToImpactedAfterAction) {
+			closeAppointmentDetail();
+			openImpactedSheet();
+		}
+	}, [
+		appointmentDetailOpenOptions?.returnToImpactedAfterAction,
+		closeAppointmentDetail,
+		openImpactedSheet,
+	]);
+
+	const handleOpenAppointmentById = useCallback(
+		(targetAppointmentId: number) => {
+			setIsEditMode(false);
+			setIsEditDirty(false);
+			setActiveDialog(null);
+			openAppointmentDetail(targetAppointmentId);
+		},
+		[openAppointmentDetail],
+	);
+
+	const completeRescheduleDialog = useCallback(
+		(newAppointmentId: number) => {
+			setActiveDialog(null);
+			if (appointmentDetailOpenOptions?.returnToImpactedAfterAction) {
+				closeAppointmentDetail();
+				openImpactedSheet();
+				return;
+			}
+			handleOpenAppointmentById(newAppointmentId);
+		},
+		[
+			appointmentDetailOpenOptions?.returnToImpactedAfterAction,
+			closeAppointmentDetail,
+			handleOpenAppointmentById,
+			openImpactedSheet,
+		],
+	);
 
 	const handleConfirmBooking = useCallback(async () => {
 		if (!appointment || !allowedActions.canConfirmBooking) return;
@@ -350,16 +398,6 @@ export function AppointmentDetailProvider({
 		}
 	}, [appointment?.linkedQueueEntryId, openQueueDetail, setSelectedMode]);
 
-	const handleOpenAppointmentById = useCallback(
-		(targetAppointmentId: number) => {
-			setIsEditMode(false);
-			setIsEditDirty(false);
-			setActiveDialog(null);
-			openAppointmentDetail(targetAppointmentId);
-		},
-		[openAppointmentDetail],
-	);
-
 	const handleRebookAppointment = useCallback(() => {
 		if (!appointment) return;
 		const selectedServiceIds = appointment.services.map(
@@ -384,6 +422,10 @@ export function AppointmentDetailProvider({
 	const value = useMemo<AppointmentDetailContextValue>(
 		() => ({
 			isOpen: selectedAppointmentId !== null && appointment !== null,
+			isSheetOpen:
+				selectedAppointmentId !== null &&
+				appointment !== null &&
+				appointmentDetailOpenOptions?.returnToImpactedAfterAction !== true,
 			appointment,
 			todayIso,
 			appointments,
@@ -417,8 +459,10 @@ export function AppointmentDetailProvider({
 			registerEditSubmitHandler,
 			triggerEditSubmit,
 			activeDialog,
+			detailDialogPrefill: appointmentDetailOpenOptions,
 			openDialog,
 			closeDialog,
+			completeRescheduleDialog,
 			isUpdatingConfirmation,
 			isCheckingInAppointment,
 			isUpdatingAppointment,
@@ -434,12 +478,14 @@ export function AppointmentDetailProvider({
 			activeDialog,
 			allowedActions,
 			appointment,
+			appointmentDetailOpenOptions,
 			appointmentReminders,
 			appointments,
 			approvedLeaves,
 			businessHours,
 			closures,
 			closeDialog,
+			completeRescheduleDialog,
 			confirmDiscardEdit,
 			enterEditMode,
 			exitEditModeImmediately,
