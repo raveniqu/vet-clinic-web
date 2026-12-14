@@ -5,16 +5,22 @@ import {
 	BUTTON_TRANSLUCENT_IDLE,
 } from "#/client/shared/components/app-link";
 import { ButtonGroup } from "#/client/shared/shadcn/components/ui/button-group";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function DashboardHeaderTabs() {
+	const isMobile = useIsMobile();
+
 	return (
-		<ButtonGroup className={`${BUTTON_TRANSLUCENT_HOVER} rounded-full`}>
+		<ButtonGroup
+			className={`${BUTTON_TRANSLUCENT_HOVER} justify-self-end rounded-full`}
+		>
 			<AppButtonLink
 				to="/appointments"
 				search={{
 					mode: "queue",
 				}}
 				variant="ghost"
+				size={isMobile ? "sm" : "default"}
 				className={`${BUTTON_TRANSLUCENT_IDLE} shadow-primary inset-shadow-primary`}
 				activeProps={{
 					className: "border-0 bg-primary/10 shadow-md/20 inset-shadow-sm/10",
@@ -32,6 +38,7 @@ export function DashboardHeaderTabs() {
 					date: undefined,
 				})}
 				variant="ghost"
+				size={isMobile ? "sm" : "default"}
 				className={`${BUTTON_TRANSLUCENT_IDLE} shadow-primary inset-shadow-primary`}
 				activeProps={{
 					className: "border-0 bg-primary/10 shadow-md/20 inset-shadow-sm/10",

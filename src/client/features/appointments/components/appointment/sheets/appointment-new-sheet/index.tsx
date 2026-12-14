@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { ArrowLeft, ArrowRight, CalendarPlus } from "lucide-react";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
@@ -11,12 +12,17 @@ import {
 } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
+import { useSidebar } from "#/client/shared/shadcn/components/ui/sidebar";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { AppointmentNewSheetStep1 } from "./appointment-new-sheet-step-1";
 import { AppointmentNewSheetStep2 } from "./appointment-new-sheet-step-2";
 import { AppointmentNewSheetStep3 } from "./appointment-new-sheet-step-3";
 import { AppointmentNewSheetStepsTrack } from "./appointment-new-sheet-steps-track";
 
 export function AppointmentNewSheet() {
+	const { open: isSidebarOpen } = useSidebar();
+	const isMobile = useIsMobile();
+
 	const {
 		currentStep,
 		isFirstStep,
@@ -31,10 +37,24 @@ export function AppointmentNewSheet() {
 	return (
 		<Sheet open={open} onOpenChange={setOpen}>
 			<AppSheetTrigger
-				render={<Button variant="default" className="min-w-38" />}
+				render={
+					<Button
+						variant="default"
+						size={isMobile ? "icon-sm" : isSidebarOpen ? "icon" : "default"}
+						className={cn("md:min-w-38", {
+							"gap-1.5 md:min-w-0 lg:min-w-38": isSidebarOpen,
+						})}
+					/>
+				}
 			>
 				<CalendarPlus />
-				<span>สร้างนัดหมายใหม่</span>
+				<span
+					className={cn("sr-only md:not-sr-only", {
+						"md:sr-only lg:not-sr-only": isSidebarOpen,
+					})}
+				>
+					สร้างนัดหมายใหม่
+				</span>
 			</AppSheetTrigger>
 			<AppSheetContent>
 				<AppSheetHeader>

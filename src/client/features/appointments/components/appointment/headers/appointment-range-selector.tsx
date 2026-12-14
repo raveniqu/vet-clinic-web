@@ -29,7 +29,7 @@ export function AppointmentRangeSelector() {
 			value={selectedRange}
 			onValueChange={(value) => setSelectedRange(value as AppointmentsRange)}
 		>
-			<AppSelectTrigger className="min-w-24! font-semibold">
+			<AppSelectTrigger className="h-8! min-w-20! text-xs font-semibold md:h-9! md:min-w-24 md:text-sm">
 				<SelectValue />
 			</AppSelectTrigger>
 			<AppSelectContent>

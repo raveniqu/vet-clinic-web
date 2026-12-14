@@ -8,25 +8,22 @@ import { DashboardHeaderModeQueue } from "./dashboard-header-mode-queue";
 import { DashboardHeaderTabs } from "./dashboard-header-tabs";
 
 export function DashboardHeader() {
-	const { selectedMode } = useAppointmentsHeaderContext();
-
 	const isMobile = useIsMobile();
 	const { open: isSidebarOpen } = useSidebar();
+	const { selectedMode } = useAppointmentsHeaderContext();
 
 	return (
-		<AppDashboardHeader className="flex-row gap-4">
+		<AppDashboardHeader className="flex-row gap-2 md:gap-4">
 			{isMobile ? (
 				<AppSidebarTrigger />
 			) : isSidebarOpen ? (
 				<AppSidebarTrigger />
 			) : null}
-
 			{selectedMode === "queue" ? <DashboardHeaderModeQueue /> : null}
 
 			{selectedMode === "appointment" ? (
 				<DashboardHeaderModeAppointment />
 			) : null}
-
 			<DashboardHeaderTabs />
 		</AppDashboardHeader>
 	);
