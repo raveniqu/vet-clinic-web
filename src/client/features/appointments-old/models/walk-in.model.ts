@@ -1,11 +1,11 @@
 import { formatPetAge } from "#/client/shared/helpers/formatters";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	AcquisitionChannelDto,
 	OwnerGenderDto,
 	OwnerPrefixDto,
 	OwnerTypeDto,
-} from "#/shared/schemas/owners.schema";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
 import { getSpeciesDefaultLabel } from "./queue.helpers";
 import type {
 	NewQueueOwnerDraft,

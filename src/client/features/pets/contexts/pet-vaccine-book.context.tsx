@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import type { ReactNode, RefObject } from "react";
 import {
 	createContext,
@@ -9,161 +9,23 @@ import {
 	useState,
 } from "react";
 import type {
-	AdministrationRoute,
 	PetBookStatus,
 	PetVaccineHistoryMock,
 	PetVaccinePlanMock,
-	PreventiveCategory,
-	VaccinationSource,
 	VaccineSafetyAlertMock,
-	VerificationStatus,
-} from "#/client/features/pets/hooks/use-pet-vaccine-book.mock";
-import { usePetVaccineBookMock } from "#/client/features/pets/hooks/use-pet-vaccine-book.mock";
+} from "#/client/caches/pets/mocks/pet-vaccine-book.mock-store";
+import { getPetVaccineBookScenarioMock } from "#/client/caches/pets/mocks/pet-vaccine-book.mock-store";
+import type {
+	CategoryFilterOption,
+	HistorySourceFilter,
+	PreventiveCategoryFilter,
+} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
 import {
-	formatThaiLongDate,
-	formatThaiShortDate,
-} from "#/client/shared/helpers/formatters";
-import { toast } from "#/client/shared/shadcn/components/ui/toast";
-
-export type PreventiveCategoryFilter = "ALL" | PreventiveCategory;
-export type HistorySourceFilter = "ALL" | VaccinationSource;
-
-export interface CategoryFilterOption {
-	value: PreventiveCategoryFilter;
-	label: string;
-	count: number;
-}
-
-export interface SourceFilterOption {
-	value: HistorySourceFilter;
-	label: string;
-}
-
-const HISTORY_PAGE_SIZE = 6;
-
-const PLAN_STATUS_PRIORITY: Record<PetVaccinePlanMock["planStatus"], number> = {
-	OVERDUE: 0,
-	DUE: 1,
-	PLANNED: 2,
-	SKIPPED: 3,
-	CANCELLED: 4,
-};
-
-export const HISTORY_SOURCE_OPTIONS: readonly SourceFilterOption[] = [
-	{ value: "ALL", label: "ทุกแหล่งที่มา" },
-	{ value: "IN_CLINIC", label: "ฉีด/ให้ในคลินิก" },
-	{ value: "EXTERNAL_CLINIC", label: "ยืนยันจากสมุดคลินิกอื่น" },
-	{ value: "OWNER_REPORTED", label: "เจ้าของแจ้ง (รอยืนยัน)" },
-];
-
-function parseIsoCalendarDate(isoDate: string): Date | null {
-	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
-	if (!match) return null;
-	const year = Number(match[1]);
-	const month = Number(match[2]);
-	const day = Number(match[3]);
-	return new Date(year, month - 1, day);
-}
-
-function getDayDifference(targetIso: string, referenceIso: string): number {
-	const target = parseIsoCalendarDate(targetIso);
-	const reference = parseIsoCalendarDate(referenceIso);
-	if (!target || !reference) return 0;
-	const msPerDay = 1000 * 60 * 60 * 24;
-	return Math.round((target.getTime() - reference.getTime()) / msPerDay);
-}
-
-const THAI_TIME_FORMATTER = new Intl.DateTimeFormat("th-TH", {
-	hour: "2-digit",
-	minute: "2-digit",
-	hour12: false,
-});
-
-export function formatCategoryLabel(category: PreventiveCategory): string {
-	switch (category) {
-		case "VACCINE":
-			return "วัคซีน";
-		case "DEWORMING":
-			return "ถ่ายพยาธิ";
-		case "PARASITE_CONTROL":
-			return "เห็บหมัด/หนอนหัวใจ";
-	}
-}
-
-export function formatSourceLabel(source: VaccinationSource): string {
-	switch (source) {
-		case "IN_CLINIC":
-			return "ในคลินิก";
-		case "EXTERNAL_CLINIC":
-			return "คลินิกอื่น";
-		case "OWNER_REPORTED":
-			return "เจ้าของแจ้ง";
-	}
-}
-
-export function formatVerificationLabel(status: VerificationStatus): string {
-	switch (status) {
-		case "VERIFIED_IN_CLINIC":
-			return "ยืนยันจากการรับบริการในคลินิก";
-		case "DOCUMENT_VERIFIED":
-			return "ยืนยันจากสมุด/ใบรับรอง";
-		case "UNVERIFIED_OWNER_REPORT":
-			return "คำบอกเล่าเจ้าของ (รอยืนยัน)";
-	}
-}
-
-export function formatRouteLabel(route: AdministrationRoute | null): string {
-	switch (route) {
-		case "SUBCUTANEOUS":
-			return "ฉีดใต้ผิวหนัง (SC)";
-		case "INTRAMUSCULAR":
-			return "ฉีดเข้ากล้ามเนื้อ (IM)";
-		case "ORAL":
-			return "รับประทาน (Oral)";
-		case "TOPICAL":
-			return "หยอดผิวหนัง (Topical)";
-		case "INTRANASAL":
-			return "หยอดจมูก (Intranasal)";
-		default:
-			return "—";
-	}
-}
-
-export function formatPlanUrgencyLabel(
-	plan: PetVaccinePlanMock,
-	referenceDate: string,
-): string {
-	if (plan.planStatus === "SKIPPED") return "ข้ามรอบนี้";
-	if (plan.planStatus === "CANCELLED") return "ยกเลิกแผน";
-
-	const diffDays = getDayDifference(plan.plannedDueDate, referenceDate);
-
-	if (plan.planStatus === "OVERDUE" || diffDays < 0) {
-		const overdueDays = Math.abs(diffDays);
-		return overdueDays > 0 ? `เลยกำหนด ${overdueDays} วัน` : "เลยกำหนดแล้ว";
-	}
-
-	if (diffDays === 0) return "ครบกำหนดวันนี้";
-	if (plan.planStatus === "DUE") return `ครบกำหนดใน ${diffDays} วัน`;
-
-	return "วางแผนไว้ล่วงหน้า";
-}
-
-export function formatAppointmentSlotLabel(isoDateTime: string): string {
-	const parsed = new Date(isoDateTime);
-	if (Number.isNaN(parsed.getTime())) return formatThaiShortDate(isoDateTime);
-	const shortDate = formatThaiShortDate(parsed);
-	const time = THAI_TIME_FORMATTER.format(parsed);
-	return `${shortDate} ${time} น.`;
-}
-
-export function formatShortThaiDate(isoDate: string | null): string {
-	return formatThaiShortDate(isoDate, "—");
-}
-
-export function formatLongThaiDate(isoDate: string | null): string {
-	return formatThaiLongDate(isoDate, "—");
-}
+	buildCategoryOptions,
+	filterAndSortVaccineHistory,
+	HISTORY_PAGE_SIZE,
+	partitionVaccinePlans,
+} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
 
 interface PetVaccineBookContextValue {
 	petId: string;
@@ -172,6 +34,7 @@ interface PetVaccineBookContextValue {
 	referenceDate: string;
 	isCompletelyEmpty: boolean;
 	safetyAlerts: readonly VaccineSafetyAlertMock[];
+	plans: readonly PetVaccinePlanMock[];
 	activeCategory: PreventiveCategoryFilter;
 	categoryOptions: readonly CategoryFilterOption[];
 	setActiveCategory: (next: PreventiveCategoryFilter) => void;
@@ -202,11 +65,6 @@ interface PetVaccineBookContextValue {
 	isDetailSheetOpen: boolean;
 	openRecordDetail: (recordId: number) => void;
 	closeRecordDetail: () => void;
-	onOpenMedicalRecord: () => void;
-	onOpenEncounterRecord: (encounterCode: string) => void;
-	onBookVaccineAppointment: (plan: PetVaccinePlanMock) => void;
-	onViewLinkedAppointment: (appointmentCode: string) => void;
-	onPreviewAttachment: (fileName: string) => void;
 }
 
 const PetVaccineBookContext = createContext<PetVaccineBookContextValue | null>(
@@ -214,9 +72,9 @@ const PetVaccineBookContext = createContext<PetVaccineBookContextValue | null>(
 );
 
 export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
-	const navigate = useNavigate();
-	const { petId, petStatus, referenceDate, safetyAlerts, plans, history } =
-		usePetVaccineBookMock();
+	const { petId } = useParams({ from: "/_private/pets/$petId" });
+	const { petStatus, referenceDate, safetyAlerts, plans, history } =
+		getPetVaccineBookScenarioMock(petId);
 
 	const [prevPetId, setPrevPetId] = useState(petId);
 	const [activeCategory, setActiveCategoryState] =
@@ -240,100 +98,26 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 	const isDeceased = petStatus === "DECEASED";
 	const isCompletelyEmpty = plans.length === 0 && history.length === 0;
 
-	const categoryOptions = useMemo<readonly CategoryFilterOption[]>(() => {
-		const countByCategory = (cat: PreventiveCategory) =>
-			plans.filter((p) => p.category === cat).length +
-			history.filter((h) => h.category === cat).length;
-
-		return [
-			{ value: "ALL", label: "ทั้งหมด", count: plans.length + history.length },
-			{ value: "VACCINE", label: "วัคซีน", count: countByCategory("VACCINE") },
-			{
-				value: "DEWORMING",
-				label: "ถ่ายพยาธิ",
-				count: countByCategory("DEWORMING"),
-			},
-			{
-				value: "PARASITE_CONTROL",
-				label: "เห็บหมัด/หนอนหัวใจ",
-				count: countByCategory("PARASITE_CONTROL"),
-			},
-		];
-	}, [plans, history]);
+	const categoryOptions = useMemo(
+		() => buildCategoryOptions(plans, history),
+		[plans, history],
+	);
 
 	const { activePlans, archivedPlans, visibleOverdueCount, visibleDueCount } =
-		useMemo(() => {
-			const scopedPlans =
-				activeCategory === "ALL"
-					? plans
-					: plans.filter((plan) => plan.category === activeCategory);
+		useMemo(
+			() => partitionVaccinePlans(plans, activeCategory),
+			[plans, activeCategory],
+		);
 
-			const sortedActive = scopedPlans
-				.filter(
-					(plan) =>
-						plan.planStatus === "OVERDUE" ||
-						plan.planStatus === "DUE" ||
-						plan.planStatus === "PLANNED",
-				)
-				.sort((a, b) => {
-					const priorityDiff =
-						PLAN_STATUS_PRIORITY[a.planStatus] -
-						PLAN_STATUS_PRIORITY[b.planStatus];
-					if (priorityDiff !== 0) return priorityDiff;
-					return a.plannedDueDate.localeCompare(b.plannedDueDate);
-				});
-
-			const sortedArchived = scopedPlans
-				.filter(
-					(plan) =>
-						plan.planStatus === "SKIPPED" || plan.planStatus === "CANCELLED",
-				)
-				.sort((a, b) => b.plannedDueDate.localeCompare(a.plannedDueDate));
-
-			return {
-				activePlans: sortedActive,
-				archivedPlans: sortedArchived,
-				visibleOverdueCount: sortedActive.filter(
-					(plan) => plan.planStatus === "OVERDUE",
-				).length,
-				visibleDueCount: sortedActive.filter(
-					(plan) => plan.planStatus === "DUE",
-				).length,
-			};
-		}, [plans, activeCategory]);
-
-	const filteredHistory = useMemo(() => {
-		const normalizedQuery = searchQuery.trim().toLowerCase();
-
-		return history
-			.filter((record) => {
-				if (activeCategory !== "ALL" && record.category !== activeCategory) {
-					return false;
-				}
-				if (sourceFilter !== "ALL" && record.source !== sourceFilter) {
-					return false;
-				}
-				if (!normalizedQuery) {
-					return true;
-				}
-
-				const haystack = [
-					record.itemName,
-					record.targetDiseases,
-					record.lotNumber,
-					record.manufacturer,
-					record.responsibleVetName,
-					record.externalClinicName,
-					record.encounterCode,
-				]
-					.filter(Boolean)
-					.join(" ")
-					.toLowerCase();
-
-				return haystack.includes(normalizedQuery);
-			})
-			.sort((a, b) => b.administeredDate.localeCompare(a.administeredDate));
-	}, [history, activeCategory, sourceFilter, searchQuery]);
+	const filteredHistory = useMemo(
+		() =>
+			filterAndSortVaccineHistory(history, {
+				activeCategory,
+				sourceFilter,
+				searchQuery,
+			}),
+		[history, activeCategory, sourceFilter, searchQuery],
+	);
 
 	const totalPages = Math.max(
 		1,
@@ -410,70 +194,6 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 		setSelectedRecordId(null);
 	}, []);
 
-	const onOpenMedicalRecord = useCallback(() => {
-		toast.add({
-			title: "รอเชื่อมต่อโมดูลเวชระเบียน",
-			description:
-				"การบันทึกฉีดวัคซีน วางแผน และบันทึกประวัติจากคลินิกอื่นจะพาไปที่หน้าเวชระเบียน (Domain 03) เมื่อพร้อมใช้งาน",
-			type: "info",
-		});
-	}, []);
-
-	const onOpenEncounterRecord = useCallback((encounterCode: string) => {
-		toast.add({
-			title: `รอเปิดเวชระเบียน ${encounterCode}`,
-			description:
-				"ลิงก์เชื่อมต่อไปยังรายการตรวจรักษา (Clinical Encounter) กำลังอยู่ในระหว่างพัฒนา",
-			type: "info",
-		});
-	}, []);
-
-	const onBookVaccineAppointment = useCallback(
-		(plan: PetVaccinePlanMock) => {
-			void navigate({
-				to: "/appointments",
-				search: {
-					date: plan.plannedDueDate,
-				},
-			});
-		},
-		[navigate],
-	);
-
-	const onViewLinkedAppointment = useCallback(
-		(appointmentCode: string) => {
-			const matchedPlan = plans.find(
-				(item) => item.linkedAppointment?.appointmentCode === appointmentCode,
-			);
-			const linked = matchedPlan?.linkedAppointment;
-			if (linked) {
-				void navigate({
-					to: "/appointments",
-					search: {
-						date: linked.scheduledAt.slice(0, 10),
-						mode: "appointment",
-					},
-				});
-				return;
-			}
-			void navigate({
-				to: "/appointments",
-				search: {
-					date: new Date().toISOString(),
-				},
-			});
-		},
-		[navigate, plans],
-	);
-
-	const onPreviewAttachment = useCallback((fileName: string) => {
-		toast.add({
-			title: "รอเชื่อมต่อระบบดูไฟล์แนบ",
-			description: `ไฟล์ "${fileName}" จะสามารถเปิดดูภาพขยายได้เมื่อเชื่อมต่อระบบจัดเก็บเอกสารแล้ว`,
-			type: "info",
-		});
-	}, []);
-
 	const value = useMemo<PetVaccineBookContextValue>(
 		() => ({
 			petId,
@@ -482,6 +202,7 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 			referenceDate,
 			isCompletelyEmpty,
 			safetyAlerts,
+			plans,
 			activeCategory,
 			categoryOptions,
 			setActiveCategory,
@@ -512,11 +233,6 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 			isDetailSheetOpen: selectedRecord !== null,
 			openRecordDetail,
 			closeRecordDetail,
-			onOpenMedicalRecord,
-			onOpenEncounterRecord,
-			onBookVaccineAppointment,
-			onViewLinkedAppointment,
-			onPreviewAttachment,
 		}),
 		[
 			petId,
@@ -525,6 +241,7 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 			referenceDate,
 			isCompletelyEmpty,
 			safetyAlerts,
+			plans,
 			activeCategory,
 			categoryOptions,
 			setActiveCategory,
@@ -550,11 +267,6 @@ export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 			selectedRecord,
 			openRecordDetail,
 			closeRecordDetail,
-			onOpenMedicalRecord,
-			onOpenEncounterRecord,
-			onBookVaccineAppointment,
-			onViewLinkedAppointment,
-			onPreviewAttachment,
 		],
 	);
 

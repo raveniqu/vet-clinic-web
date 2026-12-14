@@ -1,10 +1,10 @@
 import type { ColumnVisibilityState } from "@tanstack/react-table";
 import type { TableColumnDefinition } from "#/client/shared/hooks/use-persisted-columns";
 import type {
-	PetListItem,
 	PetReproductiveStatusDto,
 	PetStatusDto,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-enums.schema";
+import type { PetListItem } from "#/shared/schemas/pets/pet-responses.schema";
 
 export type PetColumnKey =
 	| "pet"

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { OwnersSearchParams } from "#/shared/schemas/owners.schema";
-import { ownersSearchParamsSchema } from "#/shared/schemas/owners.schema";
+import type { OwnersSearchParams } from "#/shared/schemas/owners/owner-inputs.schema";
+import { ownersSearchParamsSchema } from "#/shared/schemas/owners/owner-inputs.schema";
 
 export const ownersRouteSearchSchema = ownersSearchParamsSchema.extend({
 	openAddNewForm: z.boolean().optional(),
@@ -10,7 +10,7 @@ export const ownersRouteSearchSchema = ownersSearchParamsSchema.extend({
 export type OwnersRouteSearch = z.infer<typeof ownersRouteSearchSchema>;
 
 export function pickOwnersApiSearchParams(
-	routeSearch: OwnersRouteSearch,
+	routeSearch: OwnersSearchParams,
 ): OwnersSearchParams {
 	return {
 		page: routeSearch.page,

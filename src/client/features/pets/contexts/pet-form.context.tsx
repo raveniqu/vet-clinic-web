@@ -1,13 +1,13 @@
 import type { Context, ReactNode, RefObject } from "react";
 import { createContext, useContext, useMemo } from "react";
 import type {
-	WizardFormApi,
+	MultiStepFormApi,
 	WizardStepNumber,
-} from "#/client/shared/hooks/use-wizard-form";
+} from "#/client/shared/hooks/use-multi-step-form";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 import type {
 	PetCreatedPayload,
 	PetCreateOpenOptions,
@@ -25,7 +25,7 @@ import type {
 } from "../models/pet-form.model";
 
 export interface PetFormContextValue {
-	form: WizardFormApi<PetFormValues>;
+	form: MultiStepFormApi<PetFormValues>;
 	formRef: RefObject<HTMLFormElement | null>;
 	isEdit: boolean;
 	editingPetId: number | null;

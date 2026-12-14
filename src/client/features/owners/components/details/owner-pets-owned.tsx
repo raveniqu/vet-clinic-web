@@ -6,7 +6,7 @@ import {
 	Plus,
 	RotateCw,
 } from "lucide-react";
-import { useOwnerDetails } from "#/client/features/owners/hooks/use-owner-details";
+import { useOwnerPetsOwned } from "#/client/features/owners/hooks/use-owner-pets-owned";
 import {
 	formatPetWeightLabel,
 	getPetStatusBadgeVariant,
@@ -73,7 +73,7 @@ export function OwnerPetsOwned() {
 		isOwnedPetsError,
 		retryLoadOwnedPets,
 		handleAddPetForOwner,
-	} = useOwnerDetails();
+	} = useOwnerPetsOwned();
 
 	return (
 		<AppCard>

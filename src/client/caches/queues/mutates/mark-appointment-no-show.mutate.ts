@@ -4,7 +4,7 @@ import type {
 	QueueBoardResponse,
 	QueueTodayAppointmentDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
-import { markAppointmentNoShowInStore } from "../queues.mock-store";
+import { markAppointmentNoShowInStore } from "../mocks/queues.mock-store";
 import { syncQueueBoardCache } from "./sync-queue-board-cache";
 
 export function useMarkAppointmentNoShowMutation() {

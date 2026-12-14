@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { createContext, useContext } from "react";
-import type { PetListItem } from "#/shared/schemas/pets.schema";
+import type { PetListItem } from "#/shared/schemas/pets/pet-responses.schema";
 
 const PetRowContext = createContext<PetListItem | null>(null);
 

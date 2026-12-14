@@ -1,5 +1,5 @@
 import { buildBangkokIsoDateTime } from "#/client/shared/helpers/bangkok-time.helper";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	QueueBoardResponse,
 	QueueEmergencyClientRecordDto,

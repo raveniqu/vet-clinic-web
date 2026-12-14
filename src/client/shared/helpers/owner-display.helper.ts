@@ -1,11 +1,13 @@
 import type {
 	AcquisitionChannelDto,
-	OwnerAddressDto,
 	OwnerGenderDto,
 	OwnerPrefixDto,
-	OwnerSummaryAddressDto,
 	OwnerTypeDto,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
+import type {
+	OwnerAddressDto,
+	OwnerSummaryAddressDto,
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 export const OWNER_TYPE_LABEL_MAP: Record<OwnerTypeDto, string> = {
 	INDIVIDUAL: "บุคคลธรรมดา",

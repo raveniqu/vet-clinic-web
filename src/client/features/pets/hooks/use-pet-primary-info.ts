@@ -3,11 +3,12 @@ import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
+import { useDebouncedValue } from "#/client/shared/hooks/use-debounced-value";
 import {
 	useFormErrors,
 	useFormValues,
-} from "#/client/shared/hooks/use-wizard-form";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
+} from "#/client/shared/hooks/use-multi-step-form";
+import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 import { usePetFormContext } from "../contexts/pet-form.context";
 import {
 	mapOwnerListItemToSnapshot,
@@ -15,19 +16,6 @@ import {
 } from "../models/pet-form.model";
 
 const PET_PRIMARY_KEYS = ["petName", "ownerId"] as const;
-
-function useDebouncedValue(value: string, delayMs: number): string {
-	const [debounced, setDebounced] = useState(value);
-
-	useEffect(() => {
-		const timer = setTimeout(() => {
-			setDebounced(value);
-		}, delayMs);
-		return () => clearTimeout(timer);
-	}, [value, delayMs]);
-
-	return debounced;
-}
 
 export function usePetPrimaryInfo() {
 	const {

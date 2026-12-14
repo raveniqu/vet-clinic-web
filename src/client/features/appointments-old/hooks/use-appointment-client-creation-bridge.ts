@@ -10,7 +10,7 @@ import {
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 function mapOwnerListItemToDetailsResponse(
 	item: OwnerListItem,

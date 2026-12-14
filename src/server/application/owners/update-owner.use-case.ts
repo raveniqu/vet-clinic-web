@@ -1,6 +1,6 @@
 import { Owner } from "#/server/domain/owners/entities/owner.entity";
 import type { IOwnerRepository } from "#/server/domain/owners/interfaces/owner.interface";
-import type { UpdateOwnerInput } from "#/shared/schemas/owners.schema";
+import type { UpdateOwnerInput } from "#/shared/schemas/owners/owner-inputs.schema";
 import { OwnerMapper } from "../mappers/owner.mapper";
 
 export interface UpdateOwnerUseCaseInput {

@@ -11,14 +11,12 @@ import {
 	formatSpeciesDisplayLabel,
 	resolveCoreSpeciesGroupFromCode,
 } from "#/client/shared/helpers/pet-display.helper";
-import type {
-	OwnerListItem,
-	OwnerWritePayload,
-} from "#/shared/schemas/owners.schema";
+import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
+import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 import type {
 	PetDetailResponse,
 	PetListItem,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-responses.schema";
 import type {
 	CompleteEmergencyProfileInput,
 	CreateEmergencyWalkInInput,

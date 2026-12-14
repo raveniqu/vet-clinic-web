@@ -32,7 +32,7 @@ import type {
 	RecallVaccinePlanItemDto,
 } from "#/shared/schemas/appointments-old.schema";
 import type { ServiceCatalogItemDto } from "#/shared/schemas/core.schema";
-import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
+import type { OwnerDetailsResponse } from "#/shared/schemas/owners/owner-responses.schema";
 import { useAppointmentsWorkspaceContext } from "./appointments-workspace.context";
 
 export type DetailOverlayInitialTab = "overview" | "contact" | "reschedule";

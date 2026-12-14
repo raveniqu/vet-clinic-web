@@ -1,6 +1,7 @@
 import { getCoreScheduleConfigSnapshot } from "#/client/caches/core/core.mock-store";
 import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	AppointmentDirectoryOwnerDto,
 	AppointmentDirectoryPetDto,
@@ -61,7 +62,6 @@ import {
 	updateQueueEntryInputSchema,
 } from "#/shared/schemas/appointments-old.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 import {
 	buildSeedAppointments,
 	buildSeedFollowUps,

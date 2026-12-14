@@ -8,13 +8,13 @@ import { useDebouncedValue } from "#/client/shared/hooks/use-debounced-value";
 import {
 	useFormErrors,
 	useFormValues,
-} from "#/client/shared/hooks/use-wizard-form";
+} from "#/client/shared/hooks/use-multi-step-form";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import {
-	getTodayBangkokIsoDate,
 	ownerGenderSchema,
 	ownerPrefixSchema,
 	ownerTypeSchema,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 
 const OWNER_STEP_1_KEYS = [

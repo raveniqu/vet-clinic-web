@@ -1,6 +1,4 @@
-import { useParams } from "@tanstack/react-router";
-
-export type AllergyType =
+﻿export type AllergyType =
 	| "MEDICATION"
 	| "VACCINE"
 	| "FOOD"
@@ -365,9 +363,14 @@ const MOCK_SCENARIOS_BY_PET_ID: Record<string, PetAllergyRecordsScenarioMock> =
 			chronicConditions: [],
 		},
 	};
+export interface PetAllergyRecordsScenarioSummary
+	extends PetAllergyRecordsScenarioMock {
+	petId: string;
+}
 
-export function usePetAllergyRecordsMock() {
-	const { petId } = useParams({ from: "/_private/pets/$petId" });
+export function getPetAllergyRecordsScenarioMock(
+	petId: string,
+): PetAllergyRecordsScenarioSummary {
 	const scenario =
 		MOCK_SCENARIOS_BY_PET_ID[petId] ?? MOCK_SCENARIOS_BY_PET_ID["1"];
 

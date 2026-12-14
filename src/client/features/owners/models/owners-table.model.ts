@@ -3,7 +3,7 @@ import type { TableColumnDefinition } from "#/client/shared/hooks/use-persisted-
 import type {
 	OwnerConsentsDto,
 	OwnerListItem,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 export type OwnerColumnKey =
 	| "owner"

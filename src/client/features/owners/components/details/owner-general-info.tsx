@@ -1,22 +1,8 @@
-import {
-	Check,
-	ClipboardList,
-	Copy,
-	Home,
-	Receipt,
-	ShieldCheck,
-	X,
-} from "lucide-react";
+import { Check, ClipboardList, Copy } from "lucide-react";
 import { useOwnerDetails } from "#/client/features/owners/hooks/use-owner-details";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
-	InfoBadge,
-	SuccessBadge,
-	WarningBadge,
-} from "#/client/shared/components/app-badge";
-import {
 	AppCard,
-	AppCardAction,
 	AppCardContent,
 	AppCardHeader,
 	AppCardTitle,
@@ -30,6 +16,8 @@ import {
 	ItemGroup,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
+import { OwnerAddressesCards } from "./owner-addresses-cards";
+import { OwnerPdpaCard } from "./owner-pdpa-card";
 
 export function OwnerGeneralInfo() {
 	const {
@@ -42,11 +30,6 @@ export function OwnerGeneralInfo() {
 		formattedDob,
 		formattedCreatedAt,
 		formattedUpdatedAt,
-		residentialFullAddress,
-		billingFullAddress,
-		isResidentialDefault,
-		isBillingDefault,
-		pdpaSummary,
 		canCopyTaxId,
 		isEmergencyIncomplete,
 		isOwnerCodeCopied,
@@ -76,51 +59,8 @@ export function OwnerGeneralInfo() {
 					}
 				/>
 			) : null}
-			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle>
-							<Home className="size-4 text-primary" aria-hidden="true" />
-							<span>ที่อยู่ปัจจุบัน</span>
-						</AppCardTitle>
-						{isResidentialDefault ? (
-							<AppCardAction>
-								<InfoBadge>ที่อยู่หลัก</InfoBadge>
-							</AppCardAction>
-						) : null}
-					</AppCardHeader>
-					<AppCardContent>
-						<p className="text-sm leading-relaxed text-foreground">
-							{residentialFullAddress}
-						</p>
-					</AppCardContent>
-				</AppCard>
 
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle>
-							<Receipt className="size-4 text-primary" aria-hidden="true" />
-							<span>ที่อยู่สำหรับออกใบเสร็จ</span>
-						</AppCardTitle>
-						{isBillingDefault ? (
-							<AppCardAction>
-								<InfoBadge>ที่อยู่หลัก</InfoBadge>
-							</AppCardAction>
-						) : null}
-					</AppCardHeader>
-					<AppCardContent>
-						<p
-							className={
-								billingFullAddress
-									? "text-sm leading-relaxed text-foreground"
-									: "text-sm leading-relaxed text-muted-foreground"
-							}
-						>
-							{billingFullAddress ?? "ไม่ได้ระบุแยก (ใช้ที่อยู่ปัจจุบัน)"}
-						</p>
-					</AppCardContent>
-				</AppCard>
-			</div>
+			<OwnerAddressesCards />
 
 			<AppCard>
 				<AppCardHeader>
@@ -273,57 +213,7 @@ export function OwnerGeneralInfo() {
 				</AppCardContent>
 			</AppCard>
 
-			<AppCard>
-				<AppCardHeader>
-					<AppCardTitle>
-						<ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-						<span>สถานะความยินยอม PDPA</span>
-					</AppCardTitle>
-					<AppCardAction>
-						{pdpaSummary.isFullConsent ? (
-							<SuccessBadge>{pdpaSummary.badgeLabel}</SuccessBadge>
-						) : (
-							<WarningBadge>{pdpaSummary.badgeLabel}</WarningBadge>
-						)}
-					</AppCardAction>
-				</AppCardHeader>
-				<AppCardContent>
-					<ItemGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-						{pdpaSummary.items.map((item) => (
-							<Item
-								key={item.key}
-								variant="outline"
-								className="gap-4 px-4 py-2"
-							>
-								<ItemContent className="flex flex-row items-center justify-between gap-2">
-									<ItemDescription className="text-sm leading-relaxed text-foreground">
-										{item.label}
-									</ItemDescription>
-									<span className="flex shrink-0 items-center gap-2 text-sm font-medium">
-										{item.granted ? (
-											<>
-												<Check
-													className="size-4 text-primary"
-													aria-hidden="true"
-												/>
-												<span>ยินยอม</span>
-											</>
-										) : (
-											<>
-												<X
-													className="size-4 text-muted-foreground"
-													aria-hidden="true"
-												/>
-												<span className="text-muted-foreground">ไม่ยินยอม</span>
-											</>
-										)}
-									</span>
-								</ItemContent>
-							</Item>
-						))}
-					</ItemGroup>
-				</AppCardContent>
-			</AppCard>
+			<OwnerPdpaCard />
 		</div>
 	);
 }

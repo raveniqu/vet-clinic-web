@@ -6,63 +6,58 @@ import type {
 	GlobalFormValidationError,
 } from "@tanstack/react-form";
 import { useSelector } from "@tanstack/react-form";
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import type { ZodType } from "zod";
 import type { AppFormApi } from "#/client/shared/components/app-form";
 import {
 	createZodStepValidatorErrors,
 	extractFormErrorMessage,
-	useAppForm,
 } from "#/client/shared/components/app-form";
 
 export type WizardStepNumber = 1 | 2 | 3;
 
-export type WizardFormApi<TValues extends Record<string, unknown>> = AppFormApi<
-	TValues,
-	FormValidateFn<TValues>
->;
+export type MultiStepFormApi<TValues extends Record<string, unknown>> =
+	AppFormApi<TValues, FormValidateFn<TValues>>;
 
-export interface UseWizardFormOptions<TValues extends Record<string, unknown>> {
-	initialValues: TValues | (() => TValues);
+export interface UseMultiStepFormOptions<
+	TValues extends Record<string, unknown>,
+> {
+	form: MultiStepFormApi<TValues>;
 	resetValues: TValues;
-	routePath: "/owners" | "/pets";
 	totalSteps?: 2 | 3;
-	isOpenControlled?: boolean;
-	onOpenChangeControlled?: (open: boolean) => void;
 	stepSchemas: Partial<Record<WizardStepNumber, ZodType>> & {
 		1: ZodType;
 	};
-	fullSchema: ZodType<TValues>;
-	resolveFieldStep?: (fieldKey: string) => WizardStepNumber;
 	onFieldChangeSideEffects?: <TField extends keyof TValues>(
 		prev: TValues,
 		field: TField,
 		value: TValues[TField],
 	) => TValues;
 	onValidationFailed?: () => void;
-	onSubmit?: (values: TValues) => Promise<void> | void;
 }
 
-export interface UseWizardFormReturn<TValues extends Record<string, unknown>> {
-	form: WizardFormApi<TValues>;
-	isOpen: boolean;
-	setIsOpen: (open: boolean) => void;
+export interface UseMultiStepFormReturn<
+	TValues extends Record<string, unknown>,
+> {
 	currentStep: WizardStepNumber;
 	setCurrentStep: (step: WizardStepNumber) => void;
-	isSubmitting: boolean;
 	clearFieldError: (fieldName: string) => void;
+	clearAllSubmitErrors: () => void;
 	setFieldValue: <TField extends keyof TValues>(
 		field: TField,
 		value: TValues[TField],
 	) => void;
 	setMultipleFields: (patch: Partial<TValues>) => void;
+	setFieldSubmitError: (
+		field: Extract<keyof TValues, string>,
+		message: string,
+	) => void;
 	validateStep: (step: WizardStepNumber) => boolean;
 	nextStep: () => boolean;
 	prevStep: () => void;
 	goToStep: (step: WizardStepNumber) => void;
 	submitForm: () => Promise<void>;
-	resetWizardState: (customValues?: TValues) => void;
+	resetFormState: (customValues?: TValues) => void;
 }
 
 function shallowEqualRecord<T extends Record<PropertyKey, unknown>>(
@@ -96,6 +91,20 @@ function createInitialFieldMeta(
 	};
 }
 
+export function createStepFormSubmitValidator<
+	TValues extends Record<string, unknown>,
+>(fullSchema: ZodType<TValues>): FormValidateFn<TValues> {
+	return ({ value }): GlobalFormValidationError<TValues> | undefined => {
+		const fieldErrors = createZodStepValidatorErrors(fullSchema, value);
+		if (Object.keys(fieldErrors).length === 0) {
+			return undefined;
+		}
+		return {
+			fields: fieldErrors as GlobalFormValidationError<TValues>["fields"],
+		};
+	};
+}
+
 export function resolveFirstFailedWizardStep(
 	failedFieldKeys: readonly string[],
 	resolveFieldStep?: (fieldKey: string) => WizardStepNumber,
@@ -116,7 +125,7 @@ export function resolveFirstFailedWizardStep(
 export function useFormValues<
 	TValues extends Record<string, unknown>,
 	const TKeys extends readonly (keyof TValues)[],
->(form: WizardFormApi<TValues>, keys: TKeys): Pick<TValues, TKeys[number]> {
+>(form: MultiStepFormApi<TValues>, keys: TKeys): Pick<TValues, TKeys[number]> {
 	return useSelector(
 		form.store,
 		(state) => {
@@ -134,7 +143,7 @@ export function useFormErrors<
 	TValues extends Record<string, unknown>,
 	const TKeys extends readonly (keyof TValues)[],
 >(
-	form: WizardFormApi<TValues>,
+	form: MultiStepFormApi<TValues>,
 	keys: TKeys,
 ): Partial<Record<TKeys[number], string>> {
 	return useSelector(
@@ -162,14 +171,14 @@ export function useFormErrors<
 export function useFormField<
 	TValues extends Record<string, unknown>,
 	TKey extends keyof TValues,
->(form: WizardFormApi<TValues>, key: TKey): TValues[TKey] {
+>(form: MultiStepFormApi<TValues>, key: TKey): TValues[TKey] {
 	return useSelector(form.store, (state) => state.values[key]);
 }
 
 export function useFormFieldError<
 	TValues extends Record<string, unknown>,
 	TKey extends keyof TValues,
->(form: WizardFormApi<TValues>, key: TKey): string | undefined {
+>(form: MultiStepFormApi<TValues>, key: TKey): string | undefined {
 	return useSelector(form.store, (state) => {
 		const fieldMeta = state.fieldMeta as Record<
 			string,
@@ -179,115 +188,15 @@ export function useFormFieldError<
 	});
 }
 
-export function useWizardForm<TValues extends Record<string, unknown>>({
-	initialValues,
+export function useMultiStepForm<TValues extends Record<string, unknown>>({
+	form,
 	resetValues,
-	routePath,
 	totalSteps = 3,
-	isOpenControlled,
-	onOpenChangeControlled,
 	stepSchemas,
-	fullSchema,
-	resolveFieldStep,
 	onFieldChangeSideEffects,
 	onValidationFailed,
-	onSubmit,
-}: UseWizardFormOptions<TValues>): UseWizardFormReturn<TValues> {
-	const navigate = useNavigate();
-	const search = useSearch({ strict: false });
-	const openAddNewForm = (search as { openAddNewForm?: boolean } | undefined)
-		?.openAddNewForm;
-
-	const [isInternalOpen, setIsInternalOpen] = useState(false);
-	const isOpen =
-		isOpenControlled !== undefined
-			? isOpenControlled
-			: isInternalOpen || Boolean(openAddNewForm);
-
-	const setIsOpen = useCallback(
-		(nextOpen: boolean) => {
-			if (onOpenChangeControlled) {
-				onOpenChangeControlled(nextOpen);
-			} else {
-				setIsInternalOpen(nextOpen);
-			}
-
-			if (!nextOpen && openAddNewForm && isOpenControlled === undefined) {
-				void navigate({
-					to: routePath,
-					search: (prev: Record<string, unknown>) => {
-						const { openAddNewForm: _, ...rest } = prev;
-						return rest;
-					},
-					replace: true,
-				});
-			}
-		},
-		[
-			navigate,
-			openAddNewForm,
-			onOpenChangeControlled,
-			isOpenControlled,
-			routePath,
-		],
-	);
-
+}: UseMultiStepFormOptions<TValues>): UseMultiStepFormReturn<TValues> {
 	const [currentStep, setCurrentStep] = useState<WizardStepNumber>(1);
-	const [resolvedDefaultValues] = useState<TValues>(initialValues);
-
-	const validateFullOnSubmit: FormValidateFn<TValues> = useCallback(
-		({ value }): GlobalFormValidationError<TValues> | undefined => {
-			const fieldErrors = createZodStepValidatorErrors(fullSchema, value);
-			if (Object.keys(fieldErrors).length === 0) {
-				return undefined;
-			}
-			return {
-				fields: fieldErrors as GlobalFormValidationError<TValues>["fields"],
-			};
-		},
-		[fullSchema],
-	);
-
-	const form = useAppForm<
-		TValues,
-		undefined,
-		undefined,
-		undefined,
-		undefined,
-		undefined,
-		FormValidateFn<TValues>,
-		undefined,
-		undefined,
-		undefined,
-		undefined,
-		never
-	>({
-		defaultValues: resolvedDefaultValues,
-		validators: {
-			onSubmit: validateFullOnSubmit,
-		},
-		onSubmitInvalid: ({ formApi }) => {
-			const fieldsErrors = formApi.getAllErrors().fields;
-			const failedKeys = Object.keys(fieldsErrors);
-			if (failedKeys.length > 0 && resolveFieldStep) {
-				setCurrentStep(
-					resolveFirstFailedWizardStep(
-						failedKeys,
-						resolveFieldStep,
-						totalSteps,
-					),
-				);
-			}
-			onValidationFailed?.();
-		},
-		onSubmit: async ({ value }) => {
-			if (!onSubmit) return;
-			const parsed = fullSchema.parse(value);
-			await onSubmit(parsed);
-		},
-	});
-
-	const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
 
 	const clearSubmitErrorOnField = useCallback(
 		(fieldKey: DeepKeys<TValues>) => {
@@ -334,6 +243,20 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 			}
 		},
 		[form, clearSubmitErrorOnField],
+	);
+
+	const setFieldSubmitError = useCallback(
+		(field: Extract<keyof TValues, string>, message: string) => {
+			const fieldKey = field as DeepKeys<TValues>;
+			form.setFieldMeta(fieldKey, (prev) =>
+				createInitialFieldMeta(prev, {
+					isTouched: true,
+					errorMap: { ...prev?.errorMap, onSubmit: message },
+					errorSourceMap: { ...prev?.errorSourceMap, onSubmit: "form" },
+				}),
+			);
+		},
+		[form],
 	);
 
 	const clearFieldError = useCallback(
@@ -420,7 +343,7 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 		}
 
 		if (currentStep < totalSteps) {
-			setCurrentStep((s) => (s + 1) as WizardStepNumber);
+			setCurrentStep((step) => (step + 1) as WizardStepNumber);
 			clearAllSubmitErrors();
 			return true;
 		}
@@ -435,7 +358,9 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 
 	const prevStep = useCallback(() => {
 		clearAllSubmitErrors();
-		setCurrentStep((s) => (s > 1 ? ((s - 1) as WizardStepNumber) : s));
+		setCurrentStep((step) =>
+			step > 1 ? ((step - 1) as WizardStepNumber) : step,
+		);
 	}, [clearAllSubmitErrors]);
 
 	const goToStep = useCallback(
@@ -451,7 +376,7 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 		await form.handleSubmit();
 	}, [form]);
 
-	const resetWizardState = useCallback(
+	const resetFormState = useCallback(
 		(customValues?: TValues) => {
 			const nextValues = customValues ?? resetValues;
 			form.reset(nextValues);
@@ -464,20 +389,18 @@ export function useWizardForm<TValues extends Record<string, unknown>>({
 	);
 
 	return {
-		form,
-		isOpen,
-		setIsOpen,
 		currentStep,
 		setCurrentStep,
-		isSubmitting,
 		clearFieldError,
+		clearAllSubmitErrors,
 		setFieldValue,
 		setMultipleFields,
+		setFieldSubmitError,
 		validateStep,
 		nextStep,
 		prevStep,
 		goToStep,
 		submitForm,
-		resetWizardState,
+		resetFormState,
 	};
 }

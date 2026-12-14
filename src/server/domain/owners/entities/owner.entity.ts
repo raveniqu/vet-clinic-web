@@ -5,6 +5,7 @@ import {
 	normalizeRequiredString,
 } from "#/server/domain/common/domain-guards";
 import { ValidationDomainError } from "#/server/domain/common/errors";
+import type { CalendarDate } from "#/server/domain/common/value-objects/calendar-date.vo";
 import type {
 	AcquisitionChannel,
 	IndividualPrefix,
@@ -18,7 +19,6 @@ import {
 	isJuristicPrefix,
 	isOwnerGender,
 } from "../types/owner.types";
-import type { CalendarDate } from "../value-objects/calendar-date.vo";
 import type { OwnerAddress } from "../value-objects/owner-address.vo";
 import type { OwnerCode } from "../value-objects/owner-code.vo";
 import type {

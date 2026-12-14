@@ -1,8 +1,6 @@
 import type { IPetRepository } from "#/server/domain/pets/interfaces/pet.interface";
-import type {
-	CreatedPetResourceResponse,
-	RecordPetWeightInput,
-} from "#/shared/schemas/pets.schema";
+import type { RecordPetWeightInput } from "#/shared/schemas/pets/pet-inputs.schema";
+import type { CreatedPetResourceResponse } from "#/shared/schemas/pets/pet-responses.schema";
 import { PetMapper } from "../mappers/pet.mapper";
 
 export interface RecordPetWeightUseCaseInput {

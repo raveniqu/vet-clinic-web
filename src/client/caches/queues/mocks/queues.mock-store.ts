@@ -1,5 +1,5 @@
 import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	CheckInAppointmentInput,
 	CompleteEmergencyProfileInput,

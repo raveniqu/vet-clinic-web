@@ -1,4 +1,4 @@
-import type { PetsSearchParams } from "#/shared/schemas/pets.schema";
+import type { PetsSearchParams } from "#/shared/schemas/pets/pet-inputs.schema";
 
 export const petsKeys = {
 	all: ["pets"] as const,

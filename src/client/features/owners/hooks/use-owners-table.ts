@@ -24,7 +24,7 @@ import {
 	hasNonEmptyText,
 	isIncompleteEmergencyOwner,
 } from "#/client/shared/helpers/owner-display.helper";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
+import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 import { useOwnersDashboardContext } from "../contexts/owners-dashboard.context";
 import {
 	getOwnerColumnVisibilityState,

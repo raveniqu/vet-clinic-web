@@ -11,9 +11,9 @@ import {
 } from "#/client/shared/helpers/formatters";
 import type { ThaiAddressFieldValues } from "#/client/shared/hooks/use-thai-address-fields";
 import { useThaiAddressFields } from "#/client/shared/hooks/use-thai-address-fields";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import { completeEmergencyProfileInputSchema } from "#/shared/schemas/appointments-old.schema";
-import type { OwnerGenderDto } from "#/shared/schemas/owners.schema";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+import type { OwnerGenderDto } from "#/shared/schemas/owners/owner-enums.schema";
 
 export interface EmergencyProfileFormValues {
 	lastName: string;

@@ -1,5 +1,5 @@
 import type { IPetRepository } from "#/server/domain/pets/interfaces/pet.interface";
-import type { PetStatisticsResponse } from "#/shared/schemas/pets.schema";
+import type { PetStatisticsResponse } from "#/shared/schemas/pets/pet-responses.schema";
 
 export class GetPetsStatisticsUseCase {
 	constructor(private readonly petRepository: IPetRepository) {}

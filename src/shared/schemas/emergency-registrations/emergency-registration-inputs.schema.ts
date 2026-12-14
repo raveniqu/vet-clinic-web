@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ownerIndividualPrefixSchema } from "#/shared/schemas/owners.schema";
-import { PET_NAME_MAX_LENGTH } from "#/shared/schemas/pets.schema";
+import { ownerIndividualPrefixSchema } from "#/shared/schemas/owners/owner-enums.schema";
+import { PET_NAME_MAX_LENGTH } from "#/shared/schemas/pets/pet-enums.schema";
 
 export const emergencyPhoneNumberSchema = z
 	.string()

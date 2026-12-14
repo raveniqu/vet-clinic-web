@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ownersKeys } from "#/client/caches/owners/keys";
 import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 import { registerPetFn } from "#/server-functions/pets/register-pet.fn";
-import type { RegisterPetInput } from "#/shared/schemas/pets.schema";
+import type { RegisterPetInput } from "#/shared/schemas/pets/pet-inputs.schema";
 import { petsKeys } from "../keys";
 
 export function useRegisterPetMutation() {
@@ -23,6 +24,11 @@ export function useRegisterPetMutation() {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: petsKeys.lists() }),
 				queryClient.invalidateQueries({ queryKey: petsKeys.statistics() }),
+				queryClient.invalidateQueries({ queryKey: ownersKeys.lists() }),
+				queryClient.invalidateQueries({
+					queryKey: ownersKeys.detail(createdPet.owner.ownerId),
+					exact: true,
+				}),
 			]);
 		},
 	});

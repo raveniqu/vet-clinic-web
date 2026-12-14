@@ -1,6 +1,4 @@
-import { useParams } from "@tanstack/react-router";
-
-export type PreventiveCategory = "VACCINE" | "DEWORMING" | "PARASITE_CONTROL";
+﻿export type PreventiveCategory = "VACCINE" | "DEWORMING" | "PARASITE_CONTROL";
 
 export type VaccinePlanStatus =
 	| "OVERDUE"
@@ -776,29 +774,32 @@ const MOCK_SCENARIOS_BY_PET_ID: Record<string, PetVaccineBookScenarioMock> = {
 		history: MOCK_VACCINE_HISTORY_DECEASED,
 	},
 };
+export interface PetVaccineBookScenarioSummary
+	extends PetVaccineBookScenarioMock {
+	petId: string;
+	overduePlanCount: number;
+	duePlanCount: number;
+	urgentPlanCount: number;
+	hasOverduePlan: boolean;
+}
 
-export function usePetVaccineBookMock() {
-	const { petId } = useParams({ from: "/_private/pets/$petId" });
+export function getPetVaccineBookScenarioMock(
+	petId: string,
+): PetVaccineBookScenarioSummary {
 	const scenario =
 		MOCK_SCENARIOS_BY_PET_ID[petId] ?? MOCK_SCENARIOS_BY_PET_ID["1"];
-
 	const overduePlanCount = scenario.plans.filter(
 		(plan) => plan.planStatus === "OVERDUE",
 	).length;
 	const duePlanCount = scenario.plans.filter(
 		(plan) => plan.planStatus === "DUE",
 	).length;
-
 	const urgentPlanCount =
 		scenario.petStatus === "DECEASED" ? 0 : overduePlanCount + duePlanCount;
 
 	return {
 		petId,
-		petStatus: scenario.petStatus,
-		referenceDate: scenario.referenceDate,
-		safetyAlerts: scenario.safetyAlerts,
-		plans: scenario.plans,
-		history: scenario.history,
+		...scenario,
 		overduePlanCount,
 		duePlanCount,
 		urgentPlanCount,

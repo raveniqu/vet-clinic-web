@@ -1,4 +1,5 @@
 import { ValidationDomainError } from "#/server/domain/common/errors";
+import { CalendarDate } from "#/server/domain/common/value-objects/calendar-date.vo";
 import type {
 	CreateOwnerParams,
 	Owner,
@@ -6,16 +7,17 @@ import type {
 	OwnerWriteClassification,
 	UpdateOwnerProfileParams,
 } from "#/server/domain/owners/entities/owner.entity";
-import { CalendarDate } from "#/server/domain/owners/value-objects/calendar-date.vo";
 import { OwnerAddress } from "#/server/domain/owners/value-objects/owner-address.vo";
 import { OwnerConsents } from "#/server/domain/owners/value-objects/owner-consents.vo";
 import { TaxId } from "#/server/domain/owners/value-objects/tax-id.vo";
 import type {
-	OwnerAddressDto,
 	OwnerAddressInputDto,
-	OwnerDetailsResponse,
 	OwnerWritePayload,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-inputs.schema";
+import type {
+	OwnerAddressDto,
+	OwnerDetailsResponse,
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 function mapAddressToDto(address: OwnerAddress | null): OwnerAddressDto | null {
 	if (!address) {

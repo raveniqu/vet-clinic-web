@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
 	ownerPrefixSchema,
 	ownerTypeSchema,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
 import {
 	PET_BREED_CODE_MAX_LENGTH,
 	PET_CODE_MAX_LENGTH,
@@ -16,7 +16,7 @@ import {
 	petSpeciesGroupSchema,
 	petStatusSchema,
 	petTemperamentSchema,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-enums.schema";
 
 const petApiCodeSchema = z
 	.string()

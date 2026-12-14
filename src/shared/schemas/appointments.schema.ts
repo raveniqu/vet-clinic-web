@@ -22,13 +22,12 @@ import {
 	ownerPrefixSchema,
 	ownerRegistrationCompletenessSchema,
 	ownerTypeSchema,
-} from "./owners.schema";
+} from "./owners/owner-enums.schema";
+import { petStatusSchema, petTemperamentSchema } from "./pets/pet-enums.schema";
 import {
 	petClinicalSafetySchema,
 	petDemographicsSchema,
-	petStatusSchema,
-	petTemperamentSchema,
-} from "./pets.schema";
+} from "./pets/pet-responses.schema";
 
 const legacyQueueNumberSchema = z
 	.string()

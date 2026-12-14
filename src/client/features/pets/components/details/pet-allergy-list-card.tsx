@@ -2,7 +2,6 @@ import {
 	AlertCircle,
 	ArrowUpRight,
 	CheckCircle2,
-	ChevronDown,
 	ChevronRight,
 	ClipboardList,
 	HelpCircle,
@@ -11,6 +10,7 @@ import {
 	Stethoscope,
 	TriangleAlert,
 } from "lucide-react";
+import { usePetAllergyRecordsContext } from "#/client/features/pets/contexts/pet-allergy-records.context";
 import {
 	formatAllergySeverityLabel,
 	formatAllergyTypeLabel,
@@ -18,8 +18,8 @@ import {
 	formatDataSourceLabel,
 	formatSafetyLongDate,
 	formatSafetyShortDate,
-	usePetAllergyRecordsContext,
-} from "#/client/features/pets/contexts/pet-allergy-records.context";
+} from "#/client/features/pets/helpers/pet-allergy-records.helper";
+import { usePetAllergyActions } from "#/client/features/pets/hooks/use-pet-allergy-actions";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -31,17 +31,11 @@ import {
 	AppCard,
 	AppCardAction,
 	AppCardContent,
-	AppCardFooter,
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-} from "#/client/shared/shadcn/components/ui/collapsible";
 import {
 	Empty,
 	EmptyContent,
@@ -57,6 +51,7 @@ import {
 	ItemGroup,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
+import { PetAllergyArchivedFooter } from "./pet-allergy-archived-footer";
 
 export function PetAllergyListCard() {
 	const {
@@ -64,11 +59,10 @@ export function PetAllergyListCard() {
 		lastReviewedAt,
 		lastReviewedByName,
 		activeAllergies,
-		archivedAllergies,
 		hasCriticalAllergy,
 		openAllergyDetail,
-		onOpenMedicalRecord,
 	} = usePetAllergyRecordsContext();
+	const { onOpenMedicalRecord } = usePetAllergyActions();
 
 	return (
 		<AppCard className="h-full">
@@ -275,71 +269,7 @@ export function PetAllergyListCard() {
 				)}
 			</AppCardContent>
 
-			{archivedAllergies.length > 0 ? (
-				<AppCardFooter className="flex-col items-stretch">
-					<Collapsible className="w-full">
-						<CollapsibleTrigger
-							render={
-								<Button
-									type="button"
-									variant="ghost"
-									size="sm"
-									className="w-full justify-between px-1 text-muted-foreground hover:bg-transparent hover:text-foreground"
-								/>
-							}
-						>
-							<span>
-								ประวัติที่ตรวจแล้วไม่แพ้หรือยุติแล้ว (
-								<span className="tabular-nums">{archivedAllergies.length}</span>{" "}
-								รายการ)
-							</span>
-							<ChevronDown
-								data-icon="inline-end"
-								aria-hidden="true"
-								className="transition-transform duration-200 in-data-open:rotate-180 motion-reduce:transition-none"
-							/>
-						</CollapsibleTrigger>
-
-						<CollapsibleContent className="pt-4">
-							<ItemGroup className="gap-2">
-								{archivedAllergies.map((allergy) => (
-									<Item
-										key={allergy.allergyId}
-										variant="muted"
-										size="sm"
-										render={
-											<button
-												type="button"
-												onClick={() => openAllergyDetail(allergy.allergyId)}
-											/>
-										}
-										className="w-full cursor-pointer justify-between gap-4 text-left hover:bg-muted"
-									>
-										<ItemContent className="min-w-0 gap-2">
-											<ItemTitle className="line-clamp-none flex-wrap gap-2 text-muted-foreground">
-												<span>{allergy.allergenName}</span>
-												<GhostBadge>
-													{formatAllergyVerificationLabel(
-														allergy.verificationStatus,
-													)}
-												</GhostBadge>
-											</ItemTitle>
-											<ItemDescription className="line-clamp-2 leading-relaxed">
-												{allergy.refutedOrResolvedReason ??
-													allergy.reactionDescription}
-											</ItemDescription>
-										</ItemContent>
-										<ChevronRight
-											className="size-4 shrink-0 text-muted-foreground"
-											aria-hidden="true"
-										/>
-									</Item>
-								))}
-							</ItemGroup>
-						</CollapsibleContent>
-					</Collapsible>
-				</AppCardFooter>
-			) : null}
+			<PetAllergyArchivedFooter />
 		</AppCard>
 	);
 }

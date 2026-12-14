@@ -3,7 +3,7 @@ import {
 	ValidationDomainError,
 } from "#/server/domain/common/errors";
 import { ValueObject } from "#/server/domain/common/value-object.base";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 
 const CALENDAR_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 

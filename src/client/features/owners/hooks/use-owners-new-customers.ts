@@ -1,14 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { formatRegisteredDate } from "#/client/shared/helpers/formatters";
 import {
 	getOwnerDisplayName,
 	getOwnerInitials,
 	OWNER_TYPE_LABEL_MAP,
 } from "#/client/shared/helpers/owner-display.helper";
-import { getPastDaysBangkokStartIsoDateTime } from "#/shared/schemas/owners.schema";
 import { selectLatestOwners } from "../models/owners-table.model";
+import { useRecentNewOwnersQuery } from "./use-owners";
 
 const RECENT_DAYS_WINDOW = 6;
 const RECENT_PREVIEW_LIMIT = 3;
@@ -24,20 +22,10 @@ export interface NewCustomerPreviewItem {
 }
 
 export function useOwnersNewCustomers() {
-	const createdFrom = useMemo(
-		() => getPastDaysBangkokStartIsoDateTime(RECENT_DAYS_WINDOW),
-		[],
+	const query = useRecentNewOwnersQuery(
+		RECENT_DAYS_WINDOW,
+		RECENT_PREVIEW_LIMIT,
 	);
-
-	const query = useQuery({
-		...getOwnersQuery({
-			page: 1,
-			limit: RECENT_PREVIEW_LIMIT,
-			createdFrom,
-			sort: "created_at:desc",
-		}),
-		staleTime: 60_000,
-	});
 
 	const newOwnersCount = query.data?.totalItems ?? null;
 

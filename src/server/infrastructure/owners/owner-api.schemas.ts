@@ -162,6 +162,7 @@ const ownerApiListItemCommonFields = {
 	created_at: z.iso.datetime({ offset: true }),
 	address: ownerApiDefaultAddressSchema.nullable(),
 	consents: ownerApiConsentsSchema,
+	pet_count: z.int().min(0),
 };
 
 export const ownerApiListItemSchema = z.discriminatedUnion("type", [

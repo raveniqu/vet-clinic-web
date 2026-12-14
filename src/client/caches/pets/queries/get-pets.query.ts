@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { listPetsFn } from "#/server-functions/pets/list-pets.fn";
-import type { PetsSearchParams } from "#/shared/schemas/pets.schema";
+import type { PetsSearchParams } from "#/shared/schemas/pets/pet-inputs.schema";
 import { petsKeys } from "../keys";
 
 export function getPetsQuery(params: PetsSearchParams) {

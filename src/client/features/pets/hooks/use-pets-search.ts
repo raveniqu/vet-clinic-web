@@ -15,9 +15,11 @@ export function usePetsSearch() {
 		return parsed.success ? parsed.data : petsRouteSearchSchema.parse({});
 	}, [rawSearch]);
 
+	const { page, limit, search, ownerId, sort } = routeSearch;
+
 	const apiSearch = useMemo(
-		() => pickPetsApiSearchParams(routeSearch),
-		[routeSearch],
+		() => pickPetsApiSearchParams({ page, limit, search, ownerId, sort }),
+		[page, limit, search, ownerId, sort],
 	);
 
 	const updateSearch = useCallback(

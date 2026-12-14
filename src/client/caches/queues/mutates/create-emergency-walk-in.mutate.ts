@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CreateEmergencyWalkInInput } from "#/shared/schemas/queues/queue-inputs.schema";
 import type { QueueMutationResponse } from "#/shared/schemas/queues/queue-responses.schema";
-import { createEmergencyWalkInInStore } from "../queues.mock-store";
+import { createEmergencyWalkInInStore } from "../mocks/queues.mock-store";
 import { syncQueueBoardCache } from "./sync-queue-board-cache";
 
 export function useCreateEmergencyWalkInMutation() {

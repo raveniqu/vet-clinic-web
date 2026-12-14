@@ -1,6 +1,6 @@
 import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { reconcileSearchInputSync } from "#/client/features/owners/hooks/use-owners-search-input";
+import { reconcileSearchInputSync } from "#/client/shared/helpers/search-input-sync.helper";
 import { usePetsDashboardContext } from "../contexts/pets-dashboard.context";
 import { usePetsSearch } from "./use-pets-search";
 

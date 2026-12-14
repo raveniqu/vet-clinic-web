@@ -1,6 +1,6 @@
 import { NotFoundDomainError } from "#/server/domain/common/errors";
 import type { IPetRepository } from "#/server/domain/pets/interfaces/pet.interface";
-import type { PetDetailResponse } from "#/shared/schemas/pets.schema";
+import type { PetDetailResponse } from "#/shared/schemas/pets/pet-responses.schema";
 import { PetMapper } from "../mappers/pet.mapper";
 
 export interface GetPetByIdUseCaseInput {

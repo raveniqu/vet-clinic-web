@@ -14,11 +14,11 @@ import {
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 import type {
 	PetDetailResponse,
 	PetListItem,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-responses.schema";
 import { useQueueOverlayContext } from "./queue-overlay.context";
 import { useWalkInCaseContext } from "./walk-in-case.context";
 import { WalkInPetRegistrationBridge } from "./walk-in-pet-registration.context";

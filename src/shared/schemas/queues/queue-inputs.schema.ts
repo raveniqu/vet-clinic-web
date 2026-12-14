@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "../core.schema";
-import { ownerRegistrationCompletenessSchema } from "../owners.schema";
+import { ownerRegistrationCompletenessSchema } from "../owners/owner-enums.schema";
+import { petStatusSchema } from "../pets/pet-enums.schema";
 import {
 	petClinicalSafetySchema,
 	petDemographicsSchema,
-	petStatusSchema,
-} from "../pets.schema";
+} from "../pets/pet-responses.schema";
 import {
 	queuePriorityLevelSchema,
 	queueStatusSchema,

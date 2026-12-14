@@ -3,7 +3,7 @@ import { queueKeys } from "../keys";
 import {
 	getQueueBoardSnapshot,
 	getQueueBoardSnapshotSync,
-} from "../queues.mock-store";
+} from "../mocks/queues.mock-store";
 
 export function getQueueBoardQuery() {
 	return queryOptions({

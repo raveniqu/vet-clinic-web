@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { PREFIX_LABEL_MAP } from "#/client/shared/helpers/owner-display.helper";
-import type { OwnerIndividualPrefixDto } from "#/shared/schemas/owners.schema";
-import { ownerIndividualPrefixSchema } from "#/shared/schemas/owners.schema";
-import { PET_NAME_MAX_LENGTH } from "#/shared/schemas/pets.schema";
+import type { OwnerIndividualPrefixDto } from "#/shared/schemas/owners/owner-enums.schema";
+import { ownerIndividualPrefixSchema } from "#/shared/schemas/owners/owner-enums.schema";
+import { PET_NAME_MAX_LENGTH } from "#/shared/schemas/pets/pet-enums.schema";
 import { queueVisitReasonSchema } from "#/shared/schemas/queues/queue-inputs.schema";
 
 export type EmergencyModalMode = "standalone" | "queue";

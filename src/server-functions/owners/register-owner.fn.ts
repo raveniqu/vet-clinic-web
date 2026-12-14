@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { registerOwnerUseCase } from "#/server/composition/owners.container";
-import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
-import { registerOwnerInputSchema } from "#/shared/schemas/owners.schema";
+import { registerOwnerInputSchema } from "#/shared/schemas/owners/owner-inputs.schema";
+import type { OwnerDetailsResponse } from "#/shared/schemas/owners/owner-responses.schema";
 import { apiContextMiddleware } from "../middlewares/api-context.middleware";
 
 export const registerOwnerFn = createServerFn({ method: "POST" })

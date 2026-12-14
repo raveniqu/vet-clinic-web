@@ -22,7 +22,7 @@ import {
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
 import { Popover } from "#/client/shared/shadcn/components/ui/popover";
-import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets.schema";
+import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets/pet-enums.schema";
 
 export function PetWeightRecordForm() {
 	const {
@@ -83,7 +83,7 @@ export function PetWeightRecordForm() {
 									variant="ghost"
 									aria-invalid={Boolean(recordedAtError)}
 									className={cn(
-										"w-full justify-start border-0 px-3 text-left font-normal",
+										"w-full justify-start px-3 text-left font-normal",
 										!recordedAt && "text-muted-foreground",
 									)}
 								/>

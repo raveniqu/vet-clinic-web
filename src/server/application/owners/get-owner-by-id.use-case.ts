@@ -1,6 +1,6 @@
 import { NotFoundDomainError } from "#/server/domain/common/errors";
 import type { IOwnerRepository } from "#/server/domain/owners/interfaces/owner.interface";
-import type { OwnerDetailsResponse } from "#/shared/schemas/owners.schema";
+import type { OwnerDetailsResponse } from "#/shared/schemas/owners/owner-responses.schema";
 import { OwnerMapper } from "../mappers/owner.mapper";
 
 export interface GetOwnerByIdUseCaseInput {

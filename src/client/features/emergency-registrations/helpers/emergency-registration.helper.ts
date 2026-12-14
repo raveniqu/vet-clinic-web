@@ -6,8 +6,8 @@ import {
 } from "#/client/shared/helpers/pet-display.helper";
 import type { RegisterEmergencyInput } from "#/shared/schemas/emergency-registrations/emergency-registration-inputs.schema";
 import { registerEmergencyInputSchema } from "#/shared/schemas/emergency-registrations/emergency-registration-inputs.schema";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
-import type { PetSpeciesItemDto } from "#/shared/schemas/pets.schema";
+import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
+import type { PetSpeciesItemDto } from "#/shared/schemas/pets/pet-responses.schema";
 import type { EmergencyRegistrationFormValues } from "../models/emergency-registration-form.model";
 
 export interface EmergencySpeciesCatalog {

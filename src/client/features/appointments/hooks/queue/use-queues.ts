@@ -20,11 +20,11 @@ import {
 	buildBangkokIsoDateTime,
 	getBangkokMinuteOfDay,
 } from "#/client/shared/helpers/bangkok-time.helper";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
+import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 import type {
 	PetDetailResponse,
 	PetListItem,
-} from "#/shared/schemas/pets.schema";
+} from "#/shared/schemas/pets/pet-responses.schema";
 import type {
 	QueueEmergencyClientRecordDto,
 	QueueEntryDto,

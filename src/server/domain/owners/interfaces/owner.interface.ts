@@ -1,7 +1,5 @@
-import type {
-	OwnerListResponse,
-	OwnersSearchParams,
-} from "#/shared/schemas/owners.schema";
+import type { OwnersSearchParams } from "#/shared/schemas/owners/owner-inputs.schema";
+import type { OwnerListResponse } from "#/shared/schemas/owners/owner-responses.schema";
 import type { Owner } from "../entities/owner.entity";
 
 export interface IOwnerRepository {

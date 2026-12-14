@@ -5,8 +5,11 @@ import {
 	ownerGenderSchema,
 	ownerPrefixSchema,
 	ownerTypeSchema,
-} from "./owners.schema";
-import { petReproductiveStatusSchema, petSexSchema } from "./pets.schema";
+} from "./owners/owner-enums.schema";
+import {
+	petReproductiveStatusSchema,
+	petSexSchema,
+} from "./pets/pet-enums.schema";
 
 export const appointmentRangeSchema = z.enum(["day", "week", "month"]);
 export type AppointmentsRange = z.infer<typeof appointmentRangeSchema>;

@@ -1,3 +1,4 @@
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
@@ -5,7 +6,6 @@ import type {
 	ServiceCategoryDto,
 	ServicePriceDto,
 } from "#/shared/schemas/core.schema";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 
 function addDaysToIsoDate(isoDate: string, deltaDays: number): string {
 	const [year, month, day] = isoDate.split("-").map(Number);

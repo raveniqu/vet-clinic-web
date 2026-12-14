@@ -1,4 +1,5 @@
 import { SEED_CORE_SERVICE_CATALOGS } from "#/client/caches/core/core.mock-seed";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	LegacyAppointmentQueueEntryItemDto,
 	LegacyAppointmentQueueStatusDto,
@@ -28,7 +29,6 @@ import type {
 	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
 } from "#/shared/schemas/appointments-old.schema";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 
 export const MOCK_STAFF_ACTOR_NAME = "น.สพ. สมศักดิ์ ใจดี";
 

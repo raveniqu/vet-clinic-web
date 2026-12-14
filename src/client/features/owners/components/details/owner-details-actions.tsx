@@ -1,4 +1,5 @@
 import { Edit, Plus, Trash2 } from "lucide-react";
+import { useOwnerAddPetAction } from "#/client/features/owners/hooks/use-owner-add-pet-action";
 import { useOwnerDetails } from "#/client/features/owners/hooks/use-owner-details";
 import {
 	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
@@ -9,8 +10,8 @@ import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function OwnerDetailsActions() {
 	const isMobile = useIsMobile();
-	const { handleEditOwner, handleDeleteOwner, handleAddPetForOwner } =
-		useOwnerDetails();
+	const { handleEditOwner, handleDeleteOwner } = useOwnerDetails();
+	const { handleAddPetForOwner } = useOwnerAddPetAction();
 
 	return (
 		<>

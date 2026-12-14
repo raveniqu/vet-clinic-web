@@ -1,3 +1,4 @@
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	ClinicScheduleConfigDto,
 	CreateServiceCatalogInput,
@@ -10,7 +11,6 @@ import {
 	createServiceCatalogInputSchema,
 	createServiceCategoryInputSchema,
 } from "#/shared/schemas/core.schema";
-import { getTodayBangkokIsoDate } from "#/shared/schemas/owners.schema";
 import {
 	buildSeedCoreClinicClosures,
 	SEED_CORE_CLINIC_BUSINESS_HOURS,

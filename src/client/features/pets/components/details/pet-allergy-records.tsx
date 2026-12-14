@@ -1,10 +1,11 @@
 import { ArrowUpRight, Stethoscope } from "lucide-react";
+import { usePetAllergyRecordsContext } from "#/client/features/pets/contexts/pet-allergy-records.context";
 import {
 	formatAlertCategoryLabel,
 	formatAlertSeverityLabel,
 	formatSafetyLongDate,
-	usePetAllergyRecordsContext,
-} from "#/client/features/pets/contexts/pet-allergy-records.context";
+} from "#/client/features/pets/helpers/pet-allergy-records.helper";
+import { usePetAllergyActions } from "#/client/features/pets/hooks/use-pet-allergy-actions";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
@@ -17,13 +18,9 @@ import { PetAllergyListCard } from "./pet-allergy-list-card";
 import { PetChronicConditionsCard } from "./pet-chronic-conditions-card";
 
 export function PetAllergyRecords() {
-	const {
-		isDeceased,
-		lastReviewedAt,
-		lastReviewedByName,
-		medicalAlerts,
-		onOpenMedicalRecord,
-	} = usePetAllergyRecordsContext();
+	const { isDeceased, lastReviewedAt, lastReviewedByName, medicalAlerts } =
+		usePetAllergyRecordsContext();
+	const { onOpenMedicalRecord } = usePetAllergyActions();
 
 	return (
 		<div className="flex flex-col gap-6 pt-4">

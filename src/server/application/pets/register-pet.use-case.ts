@@ -1,9 +1,7 @@
 import { Pet } from "#/server/domain/pets/entities/pet.entity";
 import type { IPetRepository } from "#/server/domain/pets/interfaces/pet.interface";
-import type {
-	PetDetailResponse,
-	RegisterPetInput,
-} from "#/shared/schemas/pets.schema";
+import type { RegisterPetInput } from "#/shared/schemas/pets/pet-inputs.schema";
+import type { PetDetailResponse } from "#/shared/schemas/pets/pet-responses.schema";
 import { PetMapper } from "../mappers/pet.mapper";
 
 export interface RegisterPetUseCaseInput {

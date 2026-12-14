@@ -16,11 +16,11 @@ import {
 	mapQueueOwnerToPetPrefill,
 } from "#/client/features/appointments-old/models/walk-in-standard-bridge.helpers";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
+import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-	OwnerWritePayload,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 export type WalkInStandardDialogKind = null | "OWNER" | "PET";
 

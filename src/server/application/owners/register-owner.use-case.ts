@@ -1,9 +1,7 @@
 import { Owner } from "#/server/domain/owners/entities/owner.entity";
 import type { IOwnerRepository } from "#/server/domain/owners/interfaces/owner.interface";
-import type {
-	OwnerDetailsResponse,
-	RegisterOwnerInput,
-} from "#/shared/schemas/owners.schema";
+import type { RegisterOwnerInput } from "#/shared/schemas/owners/owner-inputs.schema";
+import type { OwnerDetailsResponse } from "#/shared/schemas/owners/owner-responses.schema";
 import { OwnerMapper } from "../mappers/owner.mapper";
 
 export interface RegisterOwnerUseCaseInput {

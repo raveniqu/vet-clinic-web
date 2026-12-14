@@ -1,4 +1,4 @@
-import type { OwnersSearchParams } from "#/shared/schemas/owners.schema";
+import type { OwnersSearchParams } from "#/shared/schemas/owners/owner-inputs.schema";
 
 export const ownersKeys = {
 	all: ["owners"] as const,

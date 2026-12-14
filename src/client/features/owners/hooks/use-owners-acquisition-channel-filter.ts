@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import type { AcquisitionChannelDto } from "#/shared/schemas/owners.schema";
-import { acquisitionChannelSchema } from "#/shared/schemas/owners.schema";
+import type { AcquisitionChannelDto } from "#/shared/schemas/owners/owner-enums.schema";
+import { acquisitionChannelSchema } from "#/shared/schemas/owners/owner-enums.schema";
 import { ACQUISITION_CHANNEL_SELECT_ITEMS } from "../models/owner-form.model";
 import { useOwnersSearch } from "./use-owners-search";
 

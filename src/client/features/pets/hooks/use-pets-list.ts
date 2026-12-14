@@ -1,15 +1,11 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { getPetsQuery } from "#/client/caches/pets/queries/get-pets.query";
+import { usePetsListQuery } from "./use-pets";
 import { usePetsSearch } from "./use-pets-search";
 
 export function usePetsList() {
 	const { apiSearch } = usePetsSearch();
 
-	const query = useQuery({
-		...getPetsQuery(apiSearch),
-		placeholderData: keepPreviousData,
-	});
+	const query = usePetsListQuery(apiSearch, { keepPrevious: true });
 
 	const pets = query.data?.data ?? [];
 	const totalItems = query.data?.totalItems ?? 0;

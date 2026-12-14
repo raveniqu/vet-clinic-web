@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from "react";
-import type { ThaiAddressFieldValues } from "#/client/shared/hooks/use-thai-address-fields";
-import { useThaiAddressFields } from "#/client/shared/hooks/use-thai-address-fields";
 import {
 	useFormErrors,
 	useFormValues,
-} from "#/client/shared/hooks/use-wizard-form";
+} from "#/client/shared/hooks/use-multi-step-form";
+import type { ThaiAddressFieldValues } from "#/client/shared/hooks/use-thai-address-fields";
+import { useThaiAddressFields } from "#/client/shared/hooks/use-thai-address-fields";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 import type { DefaultAddressType } from "../models/owner-form.model";
 

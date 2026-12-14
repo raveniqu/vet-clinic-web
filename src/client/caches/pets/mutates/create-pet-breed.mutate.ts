@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 import { createPetBreedFn } from "#/server-functions/pets/create-pet-breed.fn";
-import type { CreatePetBreedInput } from "#/shared/schemas/pets.schema";
+import type { CreatePetBreedInput } from "#/shared/schemas/pets/pet-inputs.schema";
 import { petsKeys } from "../keys";
 
 export function useCreatePetBreedMutation() {

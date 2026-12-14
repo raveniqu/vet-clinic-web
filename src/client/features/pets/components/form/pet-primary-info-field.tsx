@@ -48,7 +48,7 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
+import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 
 export function PetPrimaryInfoField() {
 	const {
@@ -108,7 +108,7 @@ export function PetPrimaryInfoField() {
 				</AppFieldLabel>
 
 				{selectedOwnerSummary ? (
-					<Item className="gap-4 border-0 bg-primary/5 ring ring-primary/30">
+					<Item variant="outline" className="gap-4 bg-primary/5">
 						<ItemMedia
 							variant="icon"
 							className="size-8 rounded-full bg-primary/10 text-primary"

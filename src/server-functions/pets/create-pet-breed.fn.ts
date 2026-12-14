@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createPetBreedUseCase } from "#/server/composition/pets.container";
-import type { CreatedPetResourceResponse } from "#/shared/schemas/pets.schema";
-import { createPetBreedInputSchema } from "#/shared/schemas/pets.schema";
+import { createPetBreedInputSchema } from "#/shared/schemas/pets/pet-inputs.schema";
+import type { CreatedPetResourceResponse } from "#/shared/schemas/pets/pet-responses.schema";
 import { apiContextMiddleware } from "../middlewares/api-context.middleware";
 
 export const createPetBreedFn = createServerFn({ method: "POST" })

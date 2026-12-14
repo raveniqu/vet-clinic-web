@@ -17,6 +17,7 @@ import { PetsToolbar } from "../components/dashboard/pets-toolbar";
 import { AddNewPetTrigger } from "../components/form/add-new-pet-trigger";
 import { PetFormSheet } from "../components/form/pet-form-sheet";
 import { PetOwnerCreateModal } from "../components/form/pet-owner-create-modal";
+import { PetsRouteFormSync } from "../components/form/pets-route-form-sync";
 import { PetDeleteProvider } from "../contexts/pet-delete.context";
 import { PetFormProvider } from "../contexts/pet-form.context";
 import { PetsDashboardProvider } from "../contexts/pets-dashboard.context";
@@ -49,6 +50,7 @@ export function PetsScreen() {
 								</div>
 							</AppDashboardContent>
 						</AppDashboardRoot>
+						<PetsRouteFormSync />
 						<PetFormSheet />
 						<PetOwnerCreateModal />
 						<EmergencyRegistrationDialog />

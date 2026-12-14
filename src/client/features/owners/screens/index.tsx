@@ -20,6 +20,7 @@ import { OwnersToolbar } from "../components/dashboard/owners-toolbar";
 import { OwnersTotalCustomers } from "../components/dashboard/owners-total-customers";
 import { OwnerAddNewTrigger } from "../components/form/owner-add-new-trigger";
 import { OwnerFormSheet } from "../components/form/owner-form-sheet";
+import { OwnersRouteFormSync } from "../components/form/owners-route-form-sync";
 import { OwnerDeleteProvider } from "../contexts/owner-delete.context";
 import { OwnerFormProvider } from "../contexts/owner-form.context";
 import { OwnersDashboardProvider } from "../contexts/owners-dashboard.context";
@@ -57,6 +58,7 @@ export function OwnersScreen() {
 									</div>
 								</AppDashboardContent>
 							</AppDashboardRoot>
+							<OwnersRouteFormSync />
 							<OwnerFormSheet />
 							<EmergencyRegistrationDialog />
 							<PetFormSheet />

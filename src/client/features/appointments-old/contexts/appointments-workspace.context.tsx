@@ -44,13 +44,13 @@ import type {
 import { addMonthsToIsoDate } from "#/client/features/appointments-old/models/appointments-calendar.helpers";
 import { appointmentsRouteSearchSchema } from "#/client/features/appointments-old/models/appointments-route-search.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
-import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import {
 	addDaysToIsoDate,
 	buildBangkokIsoDateTime,
 	getBangkokMinuteOfDay,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
+import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import type {
 	AppointmentDirectoryPetDto,
 	AppointmentItemDto,
@@ -82,11 +82,11 @@ import type {
 	ServiceCategoryDto,
 	ServicePriceDto,
 } from "#/shared/schemas/core.schema";
+import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
-	OwnerWritePayload,
-} from "#/shared/schemas/owners.schema";
+} from "#/shared/schemas/owners/owner-responses.schema";
 
 function mapPetGroupToAppointmentSpecies(
 	speciesCode: string | undefined,
