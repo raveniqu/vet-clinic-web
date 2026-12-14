@@ -1,4 +1,11 @@
 import { SEED_CORE_SERVICE_CATALOGS } from "#/client/caches/core/mocks/core.mock-seed";
+import {
+	buildSeedEmployeeStaffLeaves,
+	buildSeedEmployeeWorkSchedules,
+	OWNER_ACTOR_DISPLAY_NAME,
+	SEED_OWNER_EMPLOYEE,
+	toAppointmentVetSummary,
+} from "#/client/caches/employees/mocks/employees.mock-seed";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type { LegacyAppointmentQueueStatusDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type { LegacyAppointmentQueueEntryItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
@@ -28,7 +35,7 @@ import type {
 	VetWorkScheduleDto,
 } from "#/shared/schemas/appointments-old.schema";
 
-export const MOCK_STAFF_ACTOR_NAME = "น.สพ. สมศักดิ์ ใจดี";
+export const MOCK_STAFF_ACTOR_NAME = OWNER_ACTOR_DISPLAY_NAME;
 
 function addDaysIso(isoDate: string, deltaDays: number): string {
 	const [year, month, day] = isoDate.split("-").map(Number);
@@ -39,12 +46,6 @@ function addDaysIso(isoDate: string, deltaDays: number): string {
 	return `${y}-${m}-${d}`;
 }
 
-function getIsoWeekday(isoDate: string): number {
-	const [year, month, day] = isoDate.split("-").map(Number);
-	const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-	return dayOfWeek === 0 ? 7 : dayOfWeek;
-}
-
 export function buildBangkokIso(isoDate: string, minuteOfDay: number): string {
 	const clamped = Math.max(0, Math.min(23 * 60 + 59, minuteOfDay));
 	const hour = String(Math.floor(clamped / 60)).padStart(2, "0");
@@ -53,124 +54,19 @@ export function buildBangkokIso(isoDate: string, minuteOfDay: number): string {
 }
 
 export const SEED_APPOINTMENT_VETS: readonly AppointmentVetSummaryDto[] = [
-	{
-		employeeId: 1,
-		employeeCode: "EMP-202612-AA0001",
-		fullName: "น.สพ. สมศักดิ์ ใจดี",
-		shortName: "หมอสมศักดิ์",
-		role: "CLINIC_OWNER",
-		specialty: "อายุรกรรมทั่วไปและเวชศาสตร์ป้องกัน",
-		status: "ACTIVE",
-	},
-	{
-		employeeId: 2,
-		employeeCode: "EMP-202612-AB0002",
-		fullName: "สพ.ญ. พิมพ์ชนก วัฒนกุล",
-		shortName: "หมอพิมพ์",
-		role: "VETERINARIAN",
-		specialty: "ศัลยกรรมและทันตกรรม",
-		status: "ACTIVE",
-	},
-	{
-		employeeId: 3,
-		employeeCode: "EMP-202612-AE0003",
-		fullName: "น.สพ. กฤติน รักษ์สัตว์",
-		shortName: "หมอกฤติน",
-		role: "VETERINARIAN",
-		specialty: "สัตว์เลี้ยงพิเศษ (Exotic) และวินิจฉัย",
-		status: "ACTIVE",
-	},
+	toAppointmentVetSummary(SEED_OWNER_EMPLOYEE),
 ];
 
 export function buildSeedVetWorkSchedules(
 	todayIso: string,
 ): readonly VetWorkScheduleDto[] {
-	const todayDow = getIsoWeekday(todayIso);
-	return [
-		...[1, 2, 3, 4, 5, 6, 7].map((dow) => ({
-			scheduleId: dow,
-			employeeId: 1,
-			scheduleType: "RECURRING_WEEKLY" as const,
-			dayOfWeek: dow,
-			workDate: null,
-			startTime: "09:00",
-			endTime: dow === 7 ? "18:00" : "20:00",
-			effectiveFrom: "2026-01-01",
-			effectiveTo: null,
-			status: "ACTIVE" as const,
-			notes: "เวรตรวจรักษาทั่วไปประจำสัปดาห์",
-		})),
-		...[1, 2, 3, 4, 5, 6].map((dow, index) => ({
-			scheduleId: 20 + index,
-			employeeId: 2,
-			scheduleType: "RECURRING_WEEKLY" as const,
-			dayOfWeek: dow,
-			workDate: null,
-			startTime: "10:00",
-			endTime: "20:00",
-			effectiveFrom: "2026-01-01",
-			effectiveTo: null,
-			status: "ACTIVE" as const,
-			notes: "เวรศัลยกรรมและทันตกรรมประจำสัปดาห์",
-		})),
-		...(todayDow === 7
-			? [
-					{
-						scheduleId: 39,
-						employeeId: 2,
-						scheduleType: "SPECIFIC_DATE" as const,
-						dayOfWeek: null,
-						workDate: todayIso,
-						startTime: "10:00",
-						endTime: "18:00",
-						effectiveFrom: null,
-						effectiveTo: null,
-						status: "ACTIVE" as const,
-						notes: "เวรผ่าตัดเสริมวันอาทิตย์",
-					},
-				]
-			: []),
-		...[1, 2, 3, 4, 5, 6, 7].map((dow, index) => ({
-			scheduleId: 40 + index,
-			employeeId: 3,
-			scheduleType: "RECURRING_WEEKLY" as const,
-			dayOfWeek: dow,
-			workDate: null,
-			startTime: "09:00",
-			endTime: dow === 7 ? "18:00" : "19:00",
-			effectiveFrom: "2026-01-01",
-			effectiveTo: null,
-			status: "ACTIVE" as const,
-			notes: "เวรสัตว์เลี้ยงพิเศษและวินิจฉัย",
-		})),
-	];
+	return buildSeedEmployeeWorkSchedules(todayIso);
 }
 
 export function buildSeedVetApprovedLeaves(
 	todayIso: string,
 ): readonly VetApprovedLeaveDto[] {
-	const tomorrowIso = addDaysIso(todayIso, 1);
-	const nextWeekPlusTwoIso = addDaysIso(todayIso, 9);
-	return [
-		{
-			leaveId: 1,
-			employeeId: 2,
-			leaveType: "PERSONAL_LEAVE",
-			startAt: buildBangkokIso(tomorrowIso, 13 * 60),
-			endAt: buildBangkokIso(tomorrowIso, 20 * 60),
-			reason: "สัมมนาวิชาการศัลยกรรมสัตว์เล็ก (ช่วงบ่าย)",
-			leaveStatus: "APPROVED",
-		},
-		{
-			leaveId: 2,
-			employeeId: 3,
-			leaveType: "ANNUAL_LEAVE",
-			startAt: buildBangkokIso(nextWeekPlusTwoIso, 9 * 60),
-			endAt: buildBangkokIso(nextWeekPlusTwoIso, 13 * 60),
-			reason: "คำขอลาพักร้อนช่วงเช้า (รออนุมัติ)",
-			leaveStatus: "PENDING",
-		},
-	];
+	return buildSeedEmployeeStaffLeaves(todayIso);
 }
 
 export function buildSeedScheduleExceptions(
@@ -196,7 +92,7 @@ export function buildSeedScheduleExceptions(
 		},
 		{
 			scheduleExceptionId: 2,
-			veterinarianId: 2,
+			veterinarianId: 1,
 			exceptionType: "SURGERY_BLOCK",
 			exceptionDate: todayIso,
 			startAt: buildBangkokIso(todayIso, 14 * 60),
@@ -205,24 +101,24 @@ export function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIso(todayIso, 8 * 60),
 			updatedAt: buildBangkokIso(todayIso, 8 * 60),
-			createdByName: "สพ.ญ. พิมพ์ชนก วัฒนกุล",
+			createdByName: MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 3,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			exceptionType: "EMERGENCY_BUFFER",
 			exceptionDate: todayIso,
-			startAt: buildBangkokIso(todayIso, 16 * 60),
-			endAt: buildBangkokIso(todayIso, 17 * 60),
+			startAt: buildBangkokIso(todayIso, 18 * 60 + 30),
+			endAt: buildBangkokIso(todayIso, 19 * 60 + 30),
 			reason: "สำรองช่วงเวลาฉุกเฉินและอ่านผลแล็บ",
 			status: "ACTIVE",
 			createdAt: buildBangkokIso(todayIso, 8 * 60),
 			updatedAt: buildBangkokIso(todayIso, 8 * 60),
-			createdByName: "น.สพ. กฤติน รักษ์สัตว์",
+			createdByName: MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 4,
-			veterinarianId: 2,
+			veterinarianId: 1,
 			exceptionType: "EXTRA_OPEN_SLOT",
 			exceptionDate: tomorrowIso,
 			startAt: buildBangkokIso(tomorrowIso, 9 * 60),
@@ -248,20 +144,20 @@ export function buildSeedScheduleExceptions(
 		},
 		{
 			scheduleExceptionId: 6,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			exceptionType: "SURGERY_BLOCK",
 			exceptionDate: inTwoDaysIso,
-			startAt: buildBangkokIso(inTwoDaysIso, 16 * 60),
+			startAt: buildBangkokIso(inTwoDaysIso, 16 * 60 + 30),
 			endAt: buildBangkokIso(inTwoDaysIso, 18 * 60),
 			reason: "กันเวลาศัลยกรรมและทำฟันสัตว์เลี้ยงพิเศษ (Exotic)",
 			status: "ACTIVE",
 			createdAt: buildBangkokIso(todayIso, 9 * 60),
 			updatedAt: buildBangkokIso(todayIso, 9 * 60),
-			createdByName: "น.สพ. กฤติน รักษ์สัตว์",
+			createdByName: MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 7,
-			veterinarianId: 2,
+			veterinarianId: 1,
 			exceptionType: "BREAK",
 			exceptionDate: inFourDaysIso,
 			startAt: buildBangkokIso(inFourDaysIso, 12 * 60),
@@ -270,7 +166,7 @@ export function buildSeedScheduleExceptions(
 			status: "CANCELLED",
 			createdAt: buildBangkokIso(addDaysIso(todayIso, -1), 15 * 60),
 			updatedAt: buildBangkokIso(todayIso, 8 * 60),
-			createdByName: "สพ.ญ. พิมพ์ชนก วัฒนกุล",
+			createdByName: MOCK_STAFF_ACTOR_NAME,
 		},
 	];
 }
@@ -1427,8 +1323,8 @@ export function buildSeedAppointments(
 			petTemperament: "NERVOUS",
 			appointmentType: "DIAGNOSTIC",
 			appointmentDate: todayIso,
-			scheduledStartAt: buildBangkokIso(todayIso, 10 * 60),
-			scheduledEndAt: buildBangkokIso(todayIso, 10 * 60 + 45),
+			scheduledStartAt: buildBangkokIso(todayIso, 10 * 60 + 15),
+			scheduledEndAt: buildBangkokIso(todayIso, 11 * 60),
 			veterinarianId: 1,
 			appointmentReason:
 				"ตรวจติดตามอาการซึม เจาะเลือด CBC/เคมีตับไต และอัลตราซาวนด์ (J-08)",
@@ -1546,9 +1442,9 @@ export function buildSeedAppointments(
 			petTemperament: "DOCILE",
 			appointmentType: "VACCINATION",
 			appointmentDate: todayIso,
-			scheduledStartAt: buildBangkokIso(todayIso, 13 * 60 + 30),
-			scheduledEndAt: buildBangkokIso(todayIso, 14 * 60),
-			veterinarianId: 3,
+			scheduledStartAt: buildBangkokIso(todayIso, 13 * 60),
+			scheduledEndAt: buildBangkokIso(todayIso, 13 * 60 + 30),
+			veterinarianId: 1,
 			appointmentReason: "ฉีดวัคซีนพิษสุนัขบ้าประจำปี (มาพร้อมเจ้าแดง J-12)",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CONFIRMED",
@@ -1666,7 +1562,7 @@ export function buildSeedAppointments(
 			appointmentDate: todayIso,
 			scheduledStartAt: buildBangkokIso(todayIso, 14 * 60),
 			scheduledEndAt: buildBangkokIso(todayIso, 16 * 60),
-			veterinarianId: 2,
+			veterinarianId: 1,
 			appointmentReason: "ผ่าตัดทำหมันสุนัขเพศเมีย & พักฟื้นวันเดียว (J-09 งดอาหาร 8 ชม.)",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CONFIRMED",
@@ -1686,7 +1582,7 @@ export function buildSeedAppointments(
 					serviceCodeSnapshot: "SRV-SUR-001",
 					serviceNameSnapshot: "ผ่าตัดทำหมันสุนัข (รวมพักฟื้นระหว่างวัน)",
 					durationMinutes: 120,
-					notes: "ตรงกับช่วง SURGERY_BLOCK ของหมอพิมพ์",
+					notes: "ตรงกับช่วง SURGERY_BLOCK ของหมอสมศักดิ์",
 				},
 			],
 			linkedQueueEntryId: null,
@@ -1725,7 +1621,7 @@ export function buildSeedAppointments(
 			appointmentDate: todayIso,
 			scheduledStartAt: buildBangkokIso(todayIso, 9 * 60),
 			scheduledEndAt: buildBangkokIso(todayIso, 9 * 60 + 45),
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ตรวจสุขภาพช่องปากและฟันกระต่ายประจำรอบ 6 เดือน",
 			bookingChannel: "COUNTER",
 			bookingStatus: "COMPLETED",
@@ -1757,7 +1653,7 @@ export function buildSeedAppointments(
 			createdByName: MOCK_STAFF_ACTOR_NAME,
 			updatedByName: MOCK_STAFF_ACTOR_NAME,
 		},
-		// Tomorrow appointments conflicting with Vet 2 approved leave (J-03)
+		// Tomorrow appointments conflicting with owner approved leave (J-03)
 		{
 			appointmentId: 8,
 			appointmentNumber: "APT-202612-LV0008",
@@ -1785,7 +1681,7 @@ export function buildSeedAppointments(
 			appointmentDate: tomorrowIso,
 			scheduledStartAt: buildBangkokIso(tomorrowIso, 14 * 60),
 			scheduledEndAt: buildBangkokIso(tomorrowIso, 14 * 60 + 45),
-			veterinarianId: 2,
+			veterinarianId: 1,
 			appointmentReason: "ตรวจสุขภาพหลังฉีดวัคซีนและประเมินฟันน้ำนม",
 			bookingChannel: "PHONE",
 			bookingStatus: "CONFIRMED",
@@ -1797,7 +1693,7 @@ export function buildSeedAppointments(
 			cancelledByName: null,
 			noShowMarkedAt: null,
 			noShowNotes: null,
-			internalNotes: "นัดเดิมจองกับหมอพิมพ์ (ทับวันลาช่วงบ่ายวันพรุ่งนี้)",
+			internalNotes: "นัดเดิมจองกับหมอสมศักดิ์ (ทับวันลาช่วงบ่ายวันพรุ่งนี้)",
 			services: [
 				{
 					appointmentServiceId: 8,
@@ -1844,7 +1740,7 @@ export function buildSeedAppointments(
 			appointmentDate: tomorrowIso,
 			scheduledStartAt: buildBangkokIso(tomorrowIso, 15 * 60 + 30),
 			scheduledEndAt: buildBangkokIso(tomorrowIso, 17 * 60),
-			veterinarianId: 2,
+			veterinarianId: 1,
 			appointmentReason: "ขูดหินปูนและตรวจช่องปาก (ไม่ยินยอมรับข้อความ)",
 			bookingChannel: "COUNTER",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -1944,7 +1840,7 @@ export function buildSeedAppointments(
 			appointmentDate: minusSevenDaysIso,
 			startMinuteOfDay: 10 * 60,
 			endMinuteOfDay: 10 * 60 + 30,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ตรวจสุขภาพนกซันคอนัวร์ ชั่งน้ำหนัก และตรวจช่องปากประจำปี",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "COMPLETED",
@@ -1953,7 +1849,7 @@ export function buildSeedAppointments(
 			serviceCatalogIds: [13],
 			createdAt: buildBangkokIso(addDaysIso(todayIso, -10), 11 * 60),
 			updatedAt: buildBangkokIso(minusSevenDaysIso, 10 * 60 + 35),
-			updatedByName: "น.สพ. กฤติน รักษ์สัตว์",
+			updatedByName: MOCK_STAFF_ACTOR_NAME,
 		}),
 		createSeedAppointment({
 			appointmentId: 12,
@@ -1964,7 +1860,7 @@ export function buildSeedAppointments(
 			appointmentDate: minusFiveDaysIso,
 			startMinuteOfDay: 11 * 60,
 			endMinuteOfDay: 11 * 60 + 45,
-			veterinarianId: 2,
+			veterinarianId: 1,
 			appointmentReason: "พ่นยาขยายหลอดลมและประเมินอาการหอบหืดในแมว",
 			bookingChannel: "PHONE",
 			bookingStatus: "NO_SHOW",
@@ -1987,7 +1883,7 @@ export function buildSeedAppointments(
 			appointmentDate: minusThreeDaysIso,
 			startMinuteOfDay: 15 * 60,
 			endMinuteOfDay: 15 * 60 + 30,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ปรึกษาโภชนาการเต่าซูคาต้าและตรวจการเจริญเติบโตกระดอง",
 			bookingChannel: "COUNTER",
 			bookingStatus: "CANCELLED",
@@ -2033,7 +1929,7 @@ export function buildSeedAppointments(
 			appointmentDate: minusOneDayIso,
 			startMinuteOfDay: 16 * 60,
 			endMinuteOfDay: 16 * 60 + 20,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ถ่ายพยาธิและตรวจไรหูชูการ์ไกลเดอร์ตามแผนป้องกันปรสิต",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "COMPLETED",
@@ -2043,7 +1939,7 @@ export function buildSeedAppointments(
 			serviceCatalogIds: [15],
 			createdAt: buildBangkokIso(addDaysIso(todayIso, -4), 14 * 60),
 			updatedAt: buildBangkokIso(minusOneDayIso, 16 * 60 + 25),
-			updatedByName: "น.สพ. กฤติน รักษ์สัตว์",
+			updatedByName: MOCK_STAFF_ACTOR_NAME,
 		}),
 		createSeedAppointment({
 			appointmentId: 16,
@@ -2054,7 +1950,7 @@ export function buildSeedAppointments(
 			appointmentDate: todayIso,
 			startMinuteOfDay: 9 * 60 + 45,
 			endMinuteOfDay: 10 * 60 + 15,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ซึมและจามมีน้ำมูกใส 1 วัน นัดตรวจระบบทางเดินหายใจนกแก้ว",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CHECKED_IN",
@@ -2074,9 +1970,9 @@ export function buildSeedAppointments(
 			petId: 216,
 			appointmentType: "HEALTH_CHECK",
 			appointmentDate: todayIso,
-			startMinuteOfDay: 10 * 60 + 15,
-			endMinuteOfDay: 11 * 60 + 15,
-			veterinarianId: 2,
+			startMinuteOfDay: 16 * 60 + 30,
+			endMinuteOfDay: 17 * 60 + 30,
+			veterinarianId: 1,
 			appointmentReason:
 				"ตรวจสุขภาพสุนัขสูงวัย (Senior Check-up) และฟังเสียงหัวใจรอบ 6 เดือน",
 			bookingChannel: "COUNTER",
@@ -2085,11 +1981,11 @@ export function buildSeedAppointments(
 			confirmedAt: buildBangkokIso(minusOneDayIso, 15 * 60),
 			linkedQueueEntryId: 7,
 			linkedQueueNumber: "Q-007",
-			internalNotes: "กำลังตรวจในห้องตรวจ 2 (ห้ามใช้ Meloxicam)",
+			internalNotes: "กำลังตรวจในห้องตรวจ (ห้ามใช้ Meloxicam)",
 			serviceCatalogIds: [23],
 			createdAt: buildBangkokIso(minusThreeDaysIso, 11 * 60),
 			updatedAt: buildBangkokIso(todayIso, 10 * 60 + 15),
-			updatedByName: "สพ.ญ. พิมพ์ชนก วัฒนกุล",
+			updatedByName: MOCK_STAFF_ACTOR_NAME,
 		}),
 		createSeedAppointment({
 			appointmentId: 18,
@@ -2098,8 +1994,8 @@ export function buildSeedAppointments(
 			petId: 213,
 			appointmentType: "MEDICAL_TREATMENT",
 			appointmentDate: todayIso,
-			startMinuteOfDay: 15 * 60,
-			endMinuteOfDay: 15 * 60 + 45,
+			startMinuteOfDay: 17 * 60 + 30,
+			endMinuteOfDay: 18 * 60 + 15,
 			veterinarianId: 1,
 			appointmentReason: "ล้างแผลข่วนและฉีดยาปฏิชีวนะต่อเนื่อง (สัตว์ดุ เตรียมตะกร้าบังคับ)",
 			bookingChannel: "PHONE",
@@ -2118,9 +2014,9 @@ export function buildSeedAppointments(
 			petId: 217,
 			appointmentType: "FOLLOW_UP",
 			appointmentDate: todayIso,
-			startMinuteOfDay: 11 * 60 + 30,
-			endMinuteOfDay: 12 * 60,
-			veterinarianId: 3,
+			startMinuteOfDay: 16 * 60,
+			endMinuteOfDay: 16 * 60 + 30,
+			veterinarianId: 1,
 			appointmentReason: "ตรวจติดตามแผลผิวหนังและออกใบรับรองสุขภาพ (เลื่อนมาจากนัดเดิม)",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CHECKED_IN",
@@ -2151,7 +2047,7 @@ export function buildSeedAppointments(
 			bookingStatus: "CONFIRMED",
 			confirmationStatus: "CONFIRMED",
 			confirmedAt: buildBangkokIso(todayIso, 8 * 60),
-			internalNotes: "ต้องย้ายไปให้ น.สพ. กฤติน หรือ สพ.ญ. พิมพ์ชนก ตรวจแทน",
+			internalNotes: "ติดช่วงบล็อกเวลาประชุม — ต้องติดต่อขอเลื่อนนัด",
 			serviceCatalogIds: [3],
 			createdAt: buildBangkokIso(minusThreeDaysIso, 14 * 60),
 			updatedAt: buildBangkokIso(todayIso, 8 * 60),
@@ -2166,7 +2062,7 @@ export function buildSeedAppointments(
 			appointmentDate: inFiveDaysIso,
 			startMinuteOfDay: 10 * 60 + 30,
 			endMinuteOfDay: 11 * 60,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason:
 				"ถ่ายภาพรังสีเอกซเรย์ติดตามความหนาแน่นกระดองเต่า (ชนวันปิดคลินิก J-03)",
 			bookingChannel: "COUNTER",
@@ -2188,7 +2084,7 @@ export function buildSeedAppointments(
 			appointmentDate: inFiveDaysIso,
 			startMinuteOfDay: 13 * 60 + 30,
 			endMinuteOfDay: 15 * 60,
-			veterinarianId: 2,
+			veterinarianId: 1,
 			appointmentReason: "ขูดหินปูนและตรวจช่องปาก (ชนวันปิดคลินิกซ่อมบำรุง J-03)",
 			bookingChannel: "PHONE",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -2227,7 +2123,7 @@ export function buildSeedAppointments(
 			appointmentDate: inTwoDaysIso,
 			startMinuteOfDay: 13 * 60 + 30,
 			endMinuteOfDay: 14 * 60,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "กรอฟันหน้าแฮมสเตอร์ยาวผิดปกติและติดตามอาการกินอาหาร",
 			bookingChannel: "COUNTER",
 			bookingStatus: "CONFIRMED",
@@ -2305,7 +2201,7 @@ export function buildSeedAppointments(
 			appointmentDate: inSevenDaysIso,
 			startMinuteOfDay: 14 * 60,
 			endMinuteOfDay: 14 * 60 + 45,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ตรวจเลือดติดตามค่าไต (BUN/Creatinine) รอบ 1 สัปดาห์",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CONFIRMED",
@@ -2324,7 +2220,7 @@ export function buildSeedAppointments(
 			appointmentDate: inSevenDaysIso,
 			startMinuteOfDay: 16 * 60,
 			endMinuteOfDay: 16 * 60 + 30,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ตรวจสุขภาพชูการ์ไกลเดอร์หลังถ่ายพยาธิครบกำหนด",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -2383,7 +2279,7 @@ export function buildSeedQueueEntries(
 			petDemographics: SEED_DIRECTORY_PETS[9].demographics,
 			clinicalSafety: SEED_DIRECTORY_PETS[9].clinicalSafety,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: 3,
+			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "ไม่ค่อยกินหญ้า อึเม็ดเล็กลงตั้งแต่เมื่อคืน",
 			queueStatus: "WAITING",
@@ -2510,7 +2406,7 @@ export function buildSeedQueueEntries(
 			petDemographics: SEED_DIRECTORY_PETS[9].demographics,
 			clinicalSafety: SEED_DIRECTORY_PETS[9].clinicalSafety,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: 3,
+			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "ตรวจสุขภาพช่องปากและฟันกระต่ายประจำรอบ 6 เดือน",
 			queueStatus: "COMPLETED",
@@ -2541,7 +2437,7 @@ export function buildSeedQueueEntries(
 			appointmentType: "CONSULTATION",
 			ownerId: 108,
 			petId: 211,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "นกซันคอนัวร์ซึม จามมีน้ำมูกใส 1 วัน (Check-in จากนัดหมาย)",
 			queueStatus: "WAITING",
@@ -2575,13 +2471,13 @@ export function buildSeedQueueEntries(
 			appointmentType: "HEALTH_CHECK",
 			ownerId: 110,
 			petId: 216,
-			veterinarianId: 2,
+			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "ตรวจสุขภาพสุนัขสูงวัย (Senior Check-up) และตรวจคลื่นหัวใจ",
 			queueStatus: "IN_SERVICE",
 			arrivedMinuteOfDay: 10 * 60,
 			serviceStartedMinuteOfDay: 10 * 60 + 15,
-			notes: "กำลังตรวจร่างกายและฟังเสียงหัวใจในห้องตรวจ 2",
+			notes: "กำลังตรวจร่างกายและฟังเสียงหัวใจในห้องตรวจ",
 			linkedEncounter: {
 				encounterNumber: "ENC-202612-HC0020",
 				encounterStatus: "IN_PROGRESS",
@@ -2600,7 +2496,7 @@ export function buildSeedQueueEntries(
 			appointmentType: "FOLLOW_UP",
 			ownerId: 111,
 			petId: 217,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "ตรวจแผลผิวหนังและออกใบรับรองสุขภาพ (พร้อมรับกลับบ้าน)",
 			queueStatus: "ON_HOLD",
@@ -2622,7 +2518,7 @@ export function buildSeedQueueEntries(
 			entryType: "WALK_IN",
 			ownerId: 112,
 			petId: 219,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			priorityLevel: "EMERGENCY",
 			visitReason: "ไข้สูง 40.5°C ซึมไม่กินน้ำ (J-10 รับด่วนข้อมูลย่อ รอตามเก็บข้อมูลเจ้าของ)",
 			queueStatus: "WAITING",
@@ -2637,7 +2533,7 @@ export function buildSeedQueueEntries(
 			entryType: "WALK_IN",
 			ownerId: 109,
 			petId: 214,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "ตรวจแผลเล็กน้อยบริเวณแก้มแฮมสเตอร์",
 			queueStatus: "ON_HOLD",
@@ -2770,7 +2666,7 @@ export function buildSeedReminders(
 			channel: "LINE_OA",
 			recipient: "@petcare_corp",
 			messageContent:
-				"อัปเดตเวลานัดหมายใหม่: น้องปุยฝ้าย ย้ายมาวันนี้เวลา 11:30 น. กับ น.สพ. กฤติน เรียบร้อยแล้ว",
+				"อัปเดตเวลานัดหมายใหม่: น้องปุยฝ้าย ย้ายมาวันนี้เวลา 16:00 น. กับ น.สพ. สมศักดิ์ เรียบร้อยแล้ว",
 			scheduledAt: buildBangkokIso(addDaysIso(todayIso, -2), 9 * 60 + 10),
 			sentAt: buildBangkokIso(addDaysIso(todayIso, -2), 9 * 60 + 11),
 			deliveryStatus: "DELIVERED",
@@ -2922,7 +2818,7 @@ export function buildSeedFollowUps(
 			ownerName: "นายต้น ธีรภัทร",
 			ownerPhone: "0859412038",
 			ownerAppointmentConsent: true,
-			veterinarianId: 2,
+			veterinarianId: 1,
 			followUpType: "SUTURE_REMOVAL",
 			recommendedDate: addDaysIso(todayIso, 7),
 			reason: "นัดตัดไหมและประเมินแผลผ่าตัดทำหมัน (7 วันหลังผ่าตัด J-09)",
@@ -2930,7 +2826,7 @@ export function buildSeedFollowUps(
 			linkedAppointmentNumber: null,
 			status: "PENDING",
 			contactLogNotes: null,
-			createdByName: "สพ.ญ. พิมพ์ชนก วัฒนกุล",
+			createdByName: MOCK_STAFF_ACTOR_NAME,
 			createdAt: buildBangkokIso(todayIso, 9 * 60),
 		},
 		createSeedFollowUp({
@@ -2939,7 +2835,7 @@ export function buildSeedFollowUps(
 			encounterNumber: "ENC-202612-DN0015",
 			ownerId: 109,
 			petId: 214,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			followUpType: "RECHECK",
 			recommendedDate: addDaysIso(todayIso, 2),
 			reason: "ตรวจติดตามการเคี้ยวอาหารและการสบฟันหลังกรอฟันหน้าแฮมสเตอร์",
@@ -2947,7 +2843,7 @@ export function buildSeedFollowUps(
 			linkedAppointmentId: 24,
 			linkedAppointmentNumber: "APT-202612-DN0024",
 			contactLogNotes: "ลงนัดหมายรอบบ่ายไว้ในอีก 2 วันเรียบร้อย",
-			createdByName: "น.สพ. กฤติน รักษ์สัตว์",
+			createdByName: MOCK_STAFF_ACTOR_NAME,
 			createdAt: buildBangkokIso(addDaysIso(todayIso, -2), 16 * 60),
 		}),
 		createSeedFollowUp({
@@ -2956,12 +2852,12 @@ export function buildSeedFollowUps(
 			encounterNumber: "ENC-202612-AV0016",
 			ownerId: 108,
 			petId: 211,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			followUpType: "PHONE_CHECK",
 			recommendedDate: todayIso,
 			reason: "โทรสอบถามอาการหายใจและปริมาณกินอาหารนกซันคอนัวร์หลังรับยา 3 วัน",
 			status: "PENDING",
-			createdByName: "น.สพ. กฤติน รักษ์สัตว์",
+			createdByName: MOCK_STAFF_ACTOR_NAME,
 			createdAt: buildBangkokIso(addDaysIso(todayIso, -3), 17 * 60),
 		}),
 		createSeedFollowUp({
@@ -2984,13 +2880,13 @@ export function buildSeedFollowUps(
 			encounterNumber: "ENC-202612-EX0014",
 			ownerId: 108,
 			petId: 212,
-			veterinarianId: 3,
+			veterinarianId: 1,
 			followUpType: "RECHECK",
 			recommendedDate: addDaysIso(todayIso, -4),
 			reason: "ตรวจซ้ำภาวะผิวหนังแห้งในชูการ์ไกลเดอร์หลังปรับอาหารเสริม",
 			status: "COMPLETED",
 			contactLogNotes: "เจ้าของพามาตรวจตามรอบเสร็จสิ้นใน ENC-202612-EX0014",
-			createdByName: "น.สพ. กฤติน รักษ์สัตว์",
+			createdByName: MOCK_STAFF_ACTOR_NAME,
 			createdAt: buildBangkokIso(addDaysIso(todayIso, -11), 14 * 60),
 		}),
 		createSeedFollowUp({
@@ -3110,7 +3006,7 @@ export function buildSeedVaccinePlans(
 			linkedAppointmentId: 15,
 			linkedAppointmentNumber: "APT-202612-PR0015",
 			contactLogNotes: "รับบริการเรียบร้อยเมื่อวานตามนัดหมาย APT-202612-PR0015",
-			plannedByName: "น.สพ. กฤติน รักษ์สัตว์",
+			plannedByName: MOCK_STAFF_ACTOR_NAME,
 		}),
 		createSeedVaccinePlan({
 			vaccinationPlanId: 5,
@@ -3152,7 +3048,7 @@ export function buildSeedVaccinePlans(
 			latestValidDate: addDaysIso(todayIso, 4),
 			planStatus: "SKIPPED",
 			skipOrCancelReason: "สัตวแพทย์ให้เว้นช่วงชั่วคราวระหว่างตรวจประเมินค่าตับและโรคหัวใจ",
-			plannedByName: "สพ.ญ. พิมพ์ชนก วัฒนกุล",
+			plannedByName: MOCK_STAFF_ACTOR_NAME,
 		}),
 		createSeedVaccinePlan({
 			vaccinationPlanId: 8,

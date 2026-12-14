@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
 import {
+	employeeCodeSchema,
+	employeeRoleSchema,
+	employeeStatusSchema,
+} from "#/shared/schemas/employees/employee-enums.schema";
+import {
 	vetApprovedLeaveSchema,
 	veterinarianScheduleExceptionSchema,
 	vetWorkScheduleSchema,
@@ -155,12 +160,12 @@ export type AppointmentItemDto = z.infer<typeof appointmentItemSchema>;
 
 export const appointmentVetSummarySchema = z.object({
 	employeeId: z.int().positive(),
-	employeeCode: z.string().trim().min(1).max(30),
+	employeeCode: employeeCodeSchema,
 	fullName: z.string().trim().min(1).max(200),
 	shortName: z.string().trim().min(1).max(100),
-	role: z.enum(["VETERINARIAN", "CLINIC_OWNER"]),
+	role: employeeRoleSchema.extract(["VETERINARIAN", "CLINIC_OWNER"]),
 	specialty: z.string().trim().max(150),
-	status: z.enum(["ACTIVE", "INACTIVE", "RESIGNED"]),
+	status: employeeStatusSchema,
 });
 export type AppointmentVetSummaryDto = z.infer<
 	typeof appointmentVetSummarySchema

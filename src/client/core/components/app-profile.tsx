@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { ChevronsUpDown, LogOut, Ticket } from "lucide-react";
+import { getClinicOwnerQuery } from "#/client/caches/employees/queries/get-clinic-owner.query";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { AppThemeSwitcher } from "#/client/shared/components/app-theme-switcher";
 import { AppUserProfile } from "#/client/shared/components/app-user-profile";
@@ -19,6 +21,8 @@ import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 export function AppProfile() {
 	const isMobile = useIsMobile();
 	const { open: isSidebarOpen } = useSidebar();
+	const { data: owner } = useQuery(getClinicOwnerQuery());
+
 	return (
 		<SidebarMenu>
 			<SidebarMenuItem>
@@ -33,10 +37,10 @@ export function AppProfile() {
 					>
 						<AppUserProfile
 							imageSrc=""
-							prefix="น.สพ."
-							firstName="สมศักดิ์"
-							lastName="มักแมวมาก"
-							subText="สัตวแพทย์เวร / เจ้าหน้าที่คลินิก"
+							prefix={owner.prefix ?? undefined}
+							firstName={owner.firstName}
+							lastName={owner.lastName}
+							subText={owner.roleLabel}
 						/>
 						<ChevronsUpDown className="size-3.5! stroke-muted-foreground" />
 					</DropdownMenuTrigger>
@@ -48,10 +52,10 @@ export function AppProfile() {
 						<DropdownMenuItem>
 							<AppUserProfile
 								imageSrc=""
-								prefix="น.สพ."
-								firstName="สมศักดิ์"
-								lastName="มักแมวมาก"
-								subText="สัตวแพทย์เวร / เจ้าหน้าที่คลินิก"
+								prefix={owner.prefix ?? undefined}
+								firstName={owner.firstName}
+								lastName={owner.lastName}
+								subText={owner.roleLabel}
 							/>
 						</DropdownMenuItem>
 						<DropdownMenuSeparator />

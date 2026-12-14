@@ -4,6 +4,10 @@ import {
 	appointmentTypeSchema,
 } from "../appointments/appointment-enums.schema";
 import { coreSpeciesGroupSchema } from "../core/core-enums.schema";
+import {
+	employeeCodeSchema,
+	employeeStatusSchema,
+} from "../employees/employee-enums.schema";
 import { encounterStatusSchema } from "../encounters/encounter-enums.schema";
 import { ownerRegistrationCompletenessSchema } from "../owners/owner-enums.schema";
 import { petStatusSchema } from "../pets/pet-enums.schema";
@@ -23,11 +27,11 @@ import {
 
 export const queueVetSummarySchema = z.object({
 	employeeId: z.int().positive(),
-	employeeCode: z.string().trim().min(1).max(30),
+	employeeCode: employeeCodeSchema,
 	fullName: z.string().trim().min(1).max(200),
 	shortName: z.string().trim().min(1).max(100),
 	specialty: z.string().trim().max(150),
-	status: z.enum(["ACTIVE", "INACTIVE", "RESIGNED"]),
+	status: employeeStatusSchema,
 });
 export type QueueVetSummaryDto = z.infer<typeof queueVetSummarySchema>;
 

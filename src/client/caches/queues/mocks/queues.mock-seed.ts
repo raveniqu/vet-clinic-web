@@ -1,3 +1,8 @@
+import {
+	OWNER_ACTOR_DISPLAY_NAME,
+	SEED_OWNER_EMPLOYEE,
+	toQueueVetSummary,
+} from "#/client/caches/employees/mocks/employees.mock-seed";
 import { buildBangkokIsoDateTime } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
@@ -8,33 +13,10 @@ import type {
 	QueueVetSummaryDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
 
-export const QUEUE_MOCK_STAFF_ACTOR_NAME = "น.สพ. สมศักดิ์ ใจดี";
+export const QUEUE_MOCK_STAFF_ACTOR_NAME = OWNER_ACTOR_DISPLAY_NAME;
 
 export const SEED_QUEUE_VETS: readonly QueueVetSummaryDto[] = [
-	{
-		employeeId: 1,
-		employeeCode: "EMP-202612-AA0001",
-		fullName: "น.สพ. สมศักดิ์ ใจดี",
-		shortName: "หมอสมศักดิ์",
-		specialty: "อายุรกรรมทั่วไปและเวชศาสตร์ป้องกัน",
-		status: "ACTIVE",
-	},
-	{
-		employeeId: 2,
-		employeeCode: "EMP-202612-AB0002",
-		fullName: "สพ.ญ. พิมพ์ชนก วัฒนกุล",
-		shortName: "หมอพิมพ์",
-		specialty: "ศัลยกรรมและทันตกรรม",
-		status: "ACTIVE",
-	},
-	{
-		employeeId: 3,
-		employeeCode: "EMP-202612-AE0003",
-		fullName: "น.สพ. กฤติน รักษ์สัตว์",
-		shortName: "หมอกฤติน",
-		specialty: "สัตว์เลี้ยงพิเศษ (Exotic) และวินิจฉัย",
-		status: "ACTIVE",
-	},
+	toQueueVetSummary(SEED_OWNER_EMPLOYEE),
 ];
 
 function buildSeedTodayAppointments(
@@ -188,7 +170,7 @@ function buildSeedTodayAppointments(
 				chronicConditions: ["โรคหัวใจระดับ 2"],
 				criticalAlerts: ["ระวังการวางยาสลบ"],
 			},
-			veterinarianId: 2,
+			veterinarianId: 1,
 			appointmentReason: "ตรวจประเมินช่องปากและหินปูนก่อนนัดขูดหินปูน",
 			bookingChannel: "COUNTER",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -241,7 +223,7 @@ function buildSeedTodayAppointments(
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
-			veterinarianId: 3,
+			veterinarianId: 1,
 			appointmentReason: "ติดตามอาการหลังทำแผลและดูการกินอาหาร",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "NO_SHOW",
@@ -362,7 +344,7 @@ function buildSeedQueueEntries(
 				criticalAlerts: [],
 			},
 			registrationCompleteness: "EMERGENCY_MINIMAL",
-			veterinarianId: 2,
+			veterinarianId: 1,
 			priorityLevel: "EMERGENCY",
 			visitReason: "ถูกรถเฉี่ยว มีแผลถลอกและหายใจเร็ว",
 			queueStatus: "IN_SERVICE",
@@ -478,7 +460,7 @@ function buildSeedQueueEntries(
 				criticalAlerts: [],
 			},
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: 3,
+			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "ตรวจสุขภาพทั่วไปและตัดเล็บ",
 			queueStatus: "COMPLETED",

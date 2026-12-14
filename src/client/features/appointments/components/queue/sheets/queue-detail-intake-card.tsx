@@ -1,4 +1,10 @@
-import { Ban, ClipboardList, Stethoscope, StickyNote } from "lucide-react";
+import {
+	Ban,
+	ClipboardList,
+	Stethoscope,
+	StickyNote,
+	UsersRoundCollaboration,
+} from "lucide-react";
 import { useQueueDetailIntake } from "#/client/features/appointments/hooks/queue/use-queue-detail-intake";
 import {
 	GhostBadge,
@@ -18,6 +24,7 @@ import {
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Item, ItemContent } from "#/client/shared/shadcn/components/ui/item";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 const ENCOUNTER_BADGE_MAP = {
 	info: InfoBadge,
@@ -27,6 +34,8 @@ const ENCOUNTER_BADGE_MAP = {
 } as const;
 
 export function QueueDetailIntakeCard() {
+	const isMobile = useIsMobile();
+
 	const {
 		selectedEntry,
 		vetDisplayName,
@@ -65,11 +74,11 @@ export function QueueDetailIntakeCard() {
 						<Button
 							type="button"
 							variant="ghost"
-							size="xs"
+							size={isMobile ? "xs" : "sm"}
 							onClick={handleOpenAssignVet}
 							className={BUTTON_TRANSLUCENT_HOVER}
 						>
-							<Stethoscope className="size-4" aria-hidden="true" />
+							<UsersRoundCollaboration className="size-4" aria-hidden="true" />
 							<span>
 								{hasUnassignedVet ? "มอบหมายสัตวแพทย์" : "เปลี่ยนสัตวแพทย์"}
 							</span>

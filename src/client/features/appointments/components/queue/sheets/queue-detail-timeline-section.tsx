@@ -1,17 +1,21 @@
 import { cn } from "cn";
-import { CheckCircle2, Clock } from "lucide-react";
+import { CheckCircle2, Clock, Stethoscope } from "lucide-react";
 import { useQueueDetailTimeline } from "#/client/features/appointments/hooks/queue/use-queue-detail-timeline";
 import {
 	AppCard,
+	AppCardAction,
 	AppCardContent,
 	AppCardDescription,
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { AppButtonLink } from "#/client/shared/components/app-link";
 import { Item, ItemContent } from "#/client/shared/shadcn/components/ui/item";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function QueueDetailTimelineSection() {
-	const { timeline } = useQueueDetailTimeline();
+	const isMobile = useIsMobile();
+	const { timeline, isServiceStepActive } = useQueueDetailTimeline();
 
 	if (!timeline) {
 		return null;
@@ -30,6 +34,14 @@ export function QueueDetailTimelineSection() {
 				<AppCardDescription>
 					บันทึกเวลารับบริการประจำวันที่ {timeline.queueDateLabel}
 				</AppCardDescription>
+				{isServiceStepActive ? (
+					<AppCardAction>
+						<AppButtonLink to="/encounters" size={isMobile ? "xs" : "sm"}>
+							<Stethoscope />
+							<span>เปิด OPD</span>
+						</AppButtonLink>
+					</AppCardAction>
+				) : null}
 			</AppCardHeader>
 
 			<AppCardContent className="gap-4">
