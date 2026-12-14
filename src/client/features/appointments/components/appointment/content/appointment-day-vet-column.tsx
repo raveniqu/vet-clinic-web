@@ -19,6 +19,8 @@ export function AppointmentDayVetColumn() {
 	const {
 		column,
 		isAllVetsColumn,
+		dropColumnRef,
+		dropPreviewBox,
 		hourHeightPx,
 		positionedEvents,
 		overlayZones,
@@ -49,6 +51,7 @@ export function AppointmentDayVetColumn() {
 
 			{/* Time-grid Body */}
 			<div
+				ref={dropColumnRef}
 				className="relative w-full flex-1 bg-background"
 				style={{
 					height: `${(clickableSlots.length / 2) * hourHeightPx}px`,
@@ -204,6 +207,23 @@ export function AppointmentDayVetColumn() {
 						<AppointmentEventBlock />
 					</AppointmentEventProvider>
 				))}
+
+				{dropPreviewBox ? (
+					<div
+						style={{
+							top: `${dropPreviewBox.topPx}px`,
+							height: `${dropPreviewBox.heightPx}px`,
+						}}
+						className={cn(
+							"pointer-events-none absolute inset-x-1 z-20 flex items-center justify-center rounded-xl px-2 text-center text-xs font-semibold tabular-nums",
+							dropPreviewBox.isValid
+								? "bg-primary/15 text-primary"
+								: "bg-destructive/15 text-destructive",
+						)}
+					>
+						<span className="truncate">{dropPreviewBox.label}</span>
+					</div>
+				) : null}
 			</div>
 		</div>
 	);

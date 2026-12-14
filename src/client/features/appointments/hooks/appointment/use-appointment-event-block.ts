@@ -1,4 +1,6 @@
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { useCallback, useMemo } from "react";
+import { useAppointmentDndContext } from "#/client/features/appointments/contexts/appointment/appointment-dnd.context";
 import { useAppointmentEventContext } from "#/client/features/appointments/contexts/appointment/appointment-event.context";
 import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
 import {
@@ -8,6 +10,7 @@ import {
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import {
 	BOOKING_STATUS_META_MAP,
+	getAllowedAppointmentActions,
 	getAppointmentTypeVisualMeta,
 } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
@@ -17,9 +20,17 @@ export function useAppointmentEventBlock() {
 	const { appointment, layoutMode } = eventCtx;
 	const { getVetShortName } = useAppointmentsBoardData();
 	const { openAppointmentDetail } = useAppointmentOverlayContext();
+	const { activeDrag, startPointerDrag, consumeSuppressedClick } =
+		useAppointmentDndContext();
 
 	const typeMeta = getAppointmentTypeVisualMeta(appointment.appointmentType);
 	const bookingMeta = BOOKING_STATUS_META_MAP[appointment.bookingStatus];
+	const allowedActions = getAllowedAppointmentActions(appointment);
+	const isGridCard = layoutMode === "day" || layoutMode === "week";
+	const canDrag = isGridCard && allowedActions.canDrag;
+	const isBeingDragged =
+		isGridCard &&
+		activeDrag?.appointment.appointmentId === appointment.appointmentId;
 
 	const timeRangeLabel = useMemo(
 		() =>
@@ -64,8 +75,21 @@ export function useAppointmentEventBlock() {
 	const isNarrowOverlap = layoutMode === "day" && eventCtx.columnCount > 1;
 
 	const handleClick = useCallback(() => {
+		if (consumeSuppressedClick()) return;
 		openAppointmentDetail(appointment.appointmentId);
-	}, [appointment.appointmentId, openAppointmentDetail]);
+	}, [
+		appointment.appointmentId,
+		consumeSuppressedClick,
+		openAppointmentDetail,
+	]);
+
+	const handlePointerDown = useCallback(
+		(event: ReactPointerEvent<HTMLButtonElement>) => {
+			if (!canDrag) return;
+			startPointerDrag(event, appointment);
+		},
+		[appointment, canDrag, startPointerDrag],
+	);
 
 	return {
 		appointment,
@@ -80,6 +104,10 @@ export function useAppointmentEventBlock() {
 		isCompactHeight,
 		isNarrowOverlap,
 		geometryStyle,
+		canDrag,
+		isBeingDragged,
+		dragDisabledReason: allowedActions.dragDisabledReason,
 		handleClick,
+		handlePointerDown,
 	};
 }

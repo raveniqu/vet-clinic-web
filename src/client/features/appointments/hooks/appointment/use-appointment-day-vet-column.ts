@@ -1,5 +1,9 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAppointmentDayColumnContext } from "#/client/features/appointments/contexts/appointment/appointment-day-column.context";
+import {
+	formatDropPreviewRange,
+	useAppointmentDndContext,
+} from "#/client/features/appointments/contexts/appointment/appointment-dnd.context";
 import { useAppointmentFilterContext } from "#/client/features/appointments/contexts/appointment/appointment-filter.context";
 import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
@@ -35,8 +39,36 @@ export function useAppointmentDayVetColumn() {
 		closeSlotActionPopover,
 		openCreateBooking,
 	} = useAppointmentOverlayContext();
+	const { dropTargetPreview, registerDropColumn } = useAppointmentDndContext();
 
 	const isAllVetsColumn = Boolean(column.isAllVetsColumn);
+	const dropColumnId = isAllVetsColumn
+		? "day-all"
+		: `day-vet-${column.veterinarianId ?? "unassigned"}`;
+	const dropColumnRef = useRef<HTMLDivElement | null>(null);
+
+	useEffect(() => {
+		registerDropColumn(dropColumnId, dropColumnRef.current, {
+			kind: "day",
+			appointmentDate: selectedDateParam,
+			veterinarianId: column.veterinarianId,
+			isAllVetsColumn,
+		});
+		return () => {
+			registerDropColumn(dropColumnId, null, {
+				kind: "day",
+				appointmentDate: selectedDateParam,
+				veterinarianId: column.veterinarianId,
+				isAllVetsColumn,
+			});
+		};
+	}, [
+		column.veterinarianId,
+		dropColumnId,
+		isAllVetsColumn,
+		registerDropColumn,
+		selectedDateParam,
+	]);
 
 	const positionedEvents = useMemo(
 		() => layoutOverlappingEvents(column.appointments),
@@ -193,9 +225,34 @@ export function useAppointmentDayVetColumn() {
 		],
 	);
 
+	const dropPreviewBox = useMemo(() => {
+		if (!dropTargetPreview || dropTargetPreview.columnId !== dropColumnId) {
+			return null;
+		}
+		return {
+			topPx:
+				(dropTargetPreview.startMinute - CALENDAR_START_MINUTE) *
+				CALENDAR_PX_PER_MINUTE,
+			heightPx: Math.max(
+				28,
+				(dropTargetPreview.endMinute - dropTargetPreview.startMinute) *
+					CALENDAR_PX_PER_MINUTE,
+			),
+			isValid: dropTargetPreview.isValid,
+			label: dropTargetPreview.isValid
+				? formatDropPreviewRange(
+						dropTargetPreview.startMinute,
+						dropTargetPreview.endMinute,
+					)
+				: (dropTargetPreview.reason ?? "ไม่สามารถวางช่วงนี้ได้"),
+		};
+	}, [dropColumnId, dropTargetPreview]);
+
 	return {
 		column,
 		isAllVetsColumn,
+		dropColumnRef,
+		dropPreviewBox,
 		hourHeightPx: CALENDAR_HOUR_HEIGHT_PX,
 		positionedEvents,
 		overlayZones,

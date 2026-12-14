@@ -10,6 +10,8 @@ import { AppointmentEventBlock } from "./appointment-event-block";
 export function AppointmentWeekDayColumn() {
 	const {
 		column,
+		dropColumnRef,
+		dropPreviewBox,
 		hourHeightPx,
 		totalGridHeightPx,
 		hourMarks,
@@ -85,6 +87,7 @@ export function AppointmentWeekDayColumn() {
 			<Separator />
 
 			<div
+				ref={dropColumnRef}
 				className={cn(
 					"relative w-full flex-1",
 					isClosedAllDay ? "bg-muted/40" : "bg-background",
@@ -198,6 +201,23 @@ export function AppointmentWeekDayColumn() {
 						<AppointmentEventBlock />
 					</AppointmentEventProvider>
 				))}
+
+				{dropPreviewBox ? (
+					<div
+						style={{
+							top: `${dropPreviewBox.topPx}px`,
+							height: `${dropPreviewBox.heightPx}px`,
+						}}
+						className={cn(
+							"pointer-events-none absolute inset-x-1 z-20 flex items-center justify-center rounded-xl px-2 text-center text-xs font-semibold tabular-nums",
+							dropPreviewBox.isValid
+								? "bg-primary/15 text-primary"
+								: "bg-destructive/15 text-destructive",
+						)}
+					>
+						<span className="truncate">{dropPreviewBox.label}</span>
+					</div>
+				) : null}
 			</div>
 		</div>
 	);

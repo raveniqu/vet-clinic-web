@@ -1,10 +1,14 @@
 import { getAppointmentTypeLabel } from "#/client/features/appointments/helpers/queue/queue-status.helper";
 import { SCHEDULE_EXCEPTION_TYPE_LABEL_MAP } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import type {
+	AppointmentBookingChannelDto,
 	AppointmentBookingStatusDto,
+	AppointmentReminderChannelDto,
 	AppointmentTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
+import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 
 export interface AppointmentTypeVisualMeta {
 	label: string;
@@ -149,4 +153,80 @@ export function getScheduleExceptionTypeLabel(
 	type: ScheduleExceptionTypeDto,
 ): string {
 	return SCHEDULE_EXCEPTION_TYPE_LABEL_MAP[type];
+}
+
+export const BOOKING_CHANNEL_LABEL_MAP: Record<
+	AppointmentBookingChannelDto,
+	string
+> = {
+	COUNTER: "หน้าเคาน์เตอร์",
+	PHONE: "โทรศัพท์",
+	LINE_OA: "LINE OA",
+	OTHER: "ช่องทางอื่น",
+};
+
+export const REMINDER_CHANNEL_LABEL_MAP: Record<
+	AppointmentReminderChannelDto,
+	string
+> = {
+	PHONE: "โทรศัพท์แจ้ง",
+	LINE_OA: "LINE OA",
+	SMS: "SMS",
+	EMAIL: "อีเมล",
+};
+
+export interface PetStatusBookingMeta {
+	label: string;
+	canBook: boolean;
+	tone: "neutral" | "ghost" | "negative";
+}
+
+const PET_STATUS_BOOKING_META_MAP: Record<PetStatusDto, PetStatusBookingMeta> =
+	{
+		ACTIVE: { label: "ปกติ", canBook: true, tone: "neutral" },
+		INACTIVE: { label: "ไม่ได้ใช้งาน", canBook: false, tone: "ghost" },
+		LOST: { label: "สูญหาย", canBook: false, tone: "negative" },
+		TRANSFERRED: { label: "โอนย้ายเจ้าของ", canBook: false, tone: "ghost" },
+		DECEASED: { label: "เสียชีวิต", canBook: false, tone: "negative" },
+	};
+
+export function getPetStatusBookingMeta(
+	status: PetStatusDto,
+): PetStatusBookingMeta {
+	return PET_STATUS_BOOKING_META_MAP[status];
+}
+
+export interface AllowedAppointmentActions {
+	canDrag: boolean;
+	canReschedule: boolean;
+	dragDisabledReason: string | null;
+}
+
+const NON_DRAGGABLE_REASON_MAP: Record<
+	AppointmentBookingStatusDto,
+	string | null
+> = {
+	PENDING_CONFIRMATION: null,
+	CONFIRMED: null,
+	CHECKED_IN: "เช็คอินเข้าคิวแล้ว ไม่สามารถลากย้ายเวลานัดได้",
+	IN_SERVICE: "กำลังรับบริการในห้องตรวจ ไม่สามารถย้ายเวลานัดได้",
+	COMPLETED: "รับบริการเสร็จสิ้นแล้ว",
+	CANCELLED: "นัดหมายถูกยกเลิกแล้ว",
+	NO_SHOW: "บันทึกไม่มาตามนัดแล้ว",
+	RESCHEDULED: "ถูกเลื่อนไปใบนัดใหม่แล้ว",
+};
+
+export function getAllowedAppointmentActions(
+	appointment: Pick<AppointmentItemDto, "bookingStatus">,
+): AllowedAppointmentActions {
+	const status = appointment.bookingStatus;
+	const isEditable =
+		status === "PENDING_CONFIRMATION" || status === "CONFIRMED";
+	const canReschedule = isEditable || status === "NO_SHOW";
+
+	return {
+		canDrag: isEditable,
+		canReschedule,
+		dragDisabledReason: NON_DRAGGABLE_REASON_MAP[status],
+	};
 }

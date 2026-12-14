@@ -1,4 +1,8 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import {
+	formatDropPreviewRange,
+	useAppointmentDndContext,
+} from "#/client/features/appointments/contexts/appointment/appointment-dnd.context";
 import { useAppointmentFilterContext } from "#/client/features/appointments/contexts/appointment/appointment-filter.context";
 import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
 import { useAppointmentWeekColumnContext } from "#/client/features/appointments/contexts/appointment/appointment-week-column.context";
@@ -28,6 +32,22 @@ export function useAppointmentWeekDayColumn() {
 	} = useAppointmentsBoardData();
 	const { visibleVetKeys } = useAppointmentFilterContext();
 	const { openCreateBooking } = useAppointmentOverlayContext();
+	const { dropTargetPreview, registerDropColumn } = useAppointmentDndContext();
+
+	const dropColumnRef = useRef<HTMLDivElement | null>(null);
+
+	useEffect(() => {
+		registerDropColumn(column.columnId, dropColumnRef.current, {
+			kind: "week",
+			appointmentDate: column.isoDate,
+		});
+		return () => {
+			registerDropColumn(column.columnId, null, {
+				kind: "week",
+				appointmentDate: column.isoDate,
+			});
+		};
+	}, [column.columnId, column.isoDate, registerDropColumn]);
 
 	const totalGridHeightPx =
 		(CALENDAR_END_MINUTE - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE;
@@ -146,8 +166,33 @@ export function useAppointmentWeekDayColumn() {
 		],
 	);
 
+	const dropPreviewBox = useMemo(() => {
+		if (!dropTargetPreview || dropTargetPreview.columnId !== column.columnId) {
+			return null;
+		}
+		return {
+			topPx:
+				(dropTargetPreview.startMinute - CALENDAR_START_MINUTE) *
+				CALENDAR_PX_PER_MINUTE,
+			heightPx: Math.max(
+				28,
+				(dropTargetPreview.endMinute - dropTargetPreview.startMinute) *
+					CALENDAR_PX_PER_MINUTE,
+			),
+			isValid: dropTargetPreview.isValid,
+			label: dropTargetPreview.isValid
+				? formatDropPreviewRange(
+						dropTargetPreview.startMinute,
+						dropTargetPreview.endMinute,
+					)
+				: (dropTargetPreview.reason ?? "ไม่สามารถวางช่วงนี้ได้"),
+		};
+	}, [column.columnId, dropTargetPreview]);
+
 	return {
 		column,
+		dropColumnRef,
+		dropPreviewBox,
 		hourHeightPx: CALENDAR_HOUR_HEIGHT_PX,
 		totalGridHeightPx,
 		hourMarks,
