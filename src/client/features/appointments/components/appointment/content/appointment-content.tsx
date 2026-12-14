@@ -8,8 +8,8 @@ export function AppointmentContent() {
 	const { selectedRange } = useAppointmentsHeaderContext();
 
 	return (
-		<Card className="flex h-full min-h-0 w-full flex-col p-0">
-			<CardContent className="min-h-0 flex-1 overflow-y-auto p-0">
+		<Card className="flex h-144 min-h-0 w-full flex-col p-0 sm:h-160 @4xl/appointment:h-full">
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto p-0">
 				{selectedRange === "day" ? <AppointmentByDate /> : null}
 				{selectedRange === "week" ? <AppointmentByWeek /> : null}
 				{selectedRange === "month" ? <AppointmentByMonth /> : null}

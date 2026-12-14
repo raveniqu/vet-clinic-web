@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import {
 	AppButtonLink,
@@ -7,7 +8,9 @@ import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function AppointmentGoCurrentRangeTrigger() {
 	const isMobile = useIsMobile();
-	const { selectedRange, todayDate } = useAppointmentsHeaderContext();
+	const { selectedRange, todayDate, isCurrentToday } =
+		useAppointmentsHeaderContext();
+
 	return (
 		<AppButtonLink
 			to="/appointments"
@@ -16,12 +19,13 @@ export function AppointmentGoCurrentRangeTrigger() {
 				date: todayDate,
 			})}
 			size={isMobile ? "sm" : "default"}
-			className={`${BUTTON_TRANSLUCENT_IDLE} min-w-16 text-xs md:min-w-20 md:text-sm`}
+			className={cn(
+				BUTTON_TRANSLUCENT_IDLE,
+				"min-w-16 text-xs md:min-w-20 md:text-sm",
+				isCurrentToday &&
+					"bg-primary/10 text-primary shadow-md/20 inset-shadow-sm/10",
+			)}
 			variant="ghost"
-			inactiveProps={{
-				className:
-					"bg-primary/10 shadow-primary inset-shadow-primary shadow-md/20 inset-shadow-sm/10",
-			}}
 		>
 			{selectedRange === "day" ? "วันนี้" : null}
 			{selectedRange === "week" ? "สัปดาห์นี้" : null}

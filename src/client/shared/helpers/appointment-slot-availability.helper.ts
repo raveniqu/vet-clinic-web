@@ -5,30 +5,28 @@ import {
 	getIsoDayOfWeek,
 	parseHhMmToMinutes,
 } from "#/client/shared/helpers/bangkok-time.helper";
-import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
-	AppointmentPetStatusDto,
-	BookingStatusDto,
-	ScheduleExceptionTypeDto,
-	VetApprovedLeaveDto,
-	VeterinarianScheduleExceptionDto,
-	VetWorkScheduleDto,
-} from "#/shared/schemas/appointments-old.schema";
+	AppointmentBookingStatusDto,
+	AppointmentTypeDto,
+} from "#/shared/schemas/appointments/appointment-enums.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
 } from "#/shared/schemas/core/core-responses.schema";
+import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
+import type {
+	VetApprovedLeaveDto,
+	VeterinarianScheduleExceptionDto,
+	VetWorkScheduleDto,
+} from "#/shared/schemas/employees/employee-responses.schema";
+import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 
 export const SLOT_CALENDAR_START_MINUTE = 8 * 60;
 export const SLOT_CALENDAR_END_MINUTE = 21 * 60;
 
-export const ACTIVE_CONFLICT_STATUSES: ReadonlySet<BookingStatusDto> = new Set([
-	"PENDING_CONFIRMATION",
-	"CONFIRMED",
-	"CHECKED_IN",
-	"IN_SERVICE",
-]);
+export const ACTIVE_CONFLICT_STATUSES: ReadonlySet<AppointmentBookingStatusDto> =
+	new Set(["PENDING_CONFIRMATION", "CONFIRMED", "CHECKED_IN", "IN_SERVICE"]);
 
 export const SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES: ReadonlySet<AppointmentTypeDto> =
 	new Set(["SURGERY", "DENTAL"]);
@@ -70,7 +68,7 @@ export interface EvaluateSlotAvailabilityInput {
 	endMinuteOfDay: number;
 	veterinarianId: number | null;
 	petId: number | null;
-	petStatus?: AppointmentPetStatusDto | null;
+	petStatus?: PetStatusDto | null;
 	appointmentType?: AppointmentTypeDto | null;
 	ignoreAppointmentId?: number | null;
 	businessHours: readonly ClinicBusinessHourDto[];

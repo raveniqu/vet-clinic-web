@@ -13,7 +13,7 @@ export function DashboardHeader() {
 	const { selectedMode } = useAppointmentsHeaderContext();
 
 	return (
-		<AppDashboardHeader className="flex-row gap-2 md:gap-4">
+		<AppDashboardHeader className="shrink-0 flex-row gap-2 md:gap-4">
 			{isMobile ? (
 				<AppSidebarTrigger />
 			) : isSidebarOpen ? (

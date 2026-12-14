@@ -9,14 +9,14 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { useCheckInAppointmentMutation } from "#/client/caches/appointments/mutates/check-in-appointment.mutate";
-import { useCreateWalkInQueueMutation } from "#/client/caches/appointments/mutates/create-walk-in-queue.mutate";
-import { useMarkNoShowMutation } from "#/client/caches/appointments/mutates/mark-no-show.mutate";
-import { useRegisterDirectoryOwnerMutation } from "#/client/caches/appointments/mutates/register-directory-owner.mutate";
-import { useRegisterDirectoryPetMutation } from "#/client/caches/appointments/mutates/register-directory-pet.mutate";
-import { useTransitionQueueStatusMutation } from "#/client/caches/appointments/mutates/transition-queue-status.mutate";
-import { useUpdateQueueEntryMutation } from "#/client/caches/appointments/mutates/update-queue-entry.mutate";
-import { getAppointmentsWorkspaceQuery } from "#/client/caches/appointments/queries/get-appointments-workspace.query";
+import { useCheckInAppointmentMutation } from "#/client/caches/appointments-old/mutates/check-in-appointment.mutate";
+import { useCreateWalkInQueueMutation } from "#/client/caches/appointments-old/mutates/create-walk-in-queue.mutate";
+import { useMarkNoShowMutation } from "#/client/caches/appointments-old/mutates/mark-no-show.mutate";
+import { useRegisterDirectoryOwnerMutation } from "#/client/caches/appointments-old/mutates/register-directory-owner.mutate";
+import { useRegisterDirectoryPetMutation } from "#/client/caches/appointments-old/mutates/register-directory-pet.mutate";
+import { useTransitionQueueStatusMutation } from "#/client/caches/appointments-old/mutates/transition-queue-status.mutate";
+import { useUpdateQueueEntryMutation } from "#/client/caches/appointments-old/mutates/update-queue-entry.mutate";
+import { getAppointmentsWorkspaceQuery } from "#/client/caches/appointments-old/queries/get-appointments-workspace.query";
 import { sortQueueEntries } from "#/client/features/appointments-old/models/queue.helpers";
 import type {
 	MockQueueVet,

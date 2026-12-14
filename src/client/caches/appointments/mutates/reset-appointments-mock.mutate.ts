@@ -1,16 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { resetAppointmentsMockStore } from "../mocks/appointments.mock-store";
-import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
+import { resetAppointmentsMockInStore } from "../mocks/appointments.mock-store";
+import { applyAppointmentBoardSnapshot } from "./sync-appointment-board-cache";
 
 export function useResetAppointmentsMockMutation() {
 	const queryClient = useQueryClient();
+
 	return useMutation({
-		mutationFn: () => resetAppointmentsMockStore(),
+		mutationFn: () => resetAppointmentsMockInStore(),
 		meta: {
-			successToast: "รีเซ็ตข้อมูลจำลองนัดหมายและคิวเรียบร้อยแล้ว",
+			successToast: "รีเซ็ตข้อมูลจำลองนัดหมายเป็นค่าเริ่มต้นแล้ว",
 		},
-		onSuccess: async (snapshot) => {
-			await applyAppointmentsSnapshot(queryClient, snapshot);
+		onSuccess: async (board) => {
+			await applyAppointmentBoardSnapshot(queryClient, board);
 		},
 	});
 }

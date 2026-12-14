@@ -1,4 +1,5 @@
 import { Calendar, ClipboardList } from "lucide-react";
+import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_HOVER,
@@ -9,6 +10,7 @@ import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function DashboardHeaderTabs() {
 	const isMobile = useIsMobile();
+	const { todayDate } = useAppointmentsHeaderContext();
 
 	return (
 		<ButtonGroup
@@ -26,7 +28,7 @@ export function DashboardHeaderTabs() {
 					className: "border-0 bg-primary/10 shadow-md/20 inset-shadow-sm/10",
 				}}
 			>
-				<ClipboardList />
+				<ClipboardList aria-hidden="true" />
 				<span className="sr-only">คิวตรวจ</span>
 			</AppButtonLink>
 			<AppButtonLink
@@ -35,7 +37,7 @@ export function DashboardHeaderTabs() {
 					...prev,
 					mode: "appointment",
 					range: "day",
-					date: undefined,
+					date: todayDate,
 				})}
 				variant="ghost"
 				size={isMobile ? "sm" : "default"}
@@ -44,7 +46,7 @@ export function DashboardHeaderTabs() {
 					className: "border-0 bg-primary/10 shadow-md/20 inset-shadow-sm/10",
 				}}
 			>
-				<Calendar />
+				<Calendar aria-hidden="true" />
 				<span className="sr-only">นัดหมาย</span>
 			</AppButtonLink>
 		</ButtonGroup>

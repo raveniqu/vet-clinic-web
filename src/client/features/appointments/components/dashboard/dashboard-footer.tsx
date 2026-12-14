@@ -8,7 +8,7 @@ export function DashboardFooter() {
 	return (
 		<>
 			{selectedMode === "appointment" ? (
-				<AppDashboardFooter className="flex w-full items-center justify-between">
+				<AppDashboardFooter className="flex w-full shrink-0 flex-wrap items-center justify-between gap-2">
 					<AppointmentFilterByVets />
 					<AppointmentServiceLegend />
 				</AppDashboardFooter>

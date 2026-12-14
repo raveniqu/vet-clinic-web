@@ -10,20 +10,24 @@ export function DashboardWorkSpace() {
 
 	return (
 		<AppDashboardContent
-			className={cn("flex-1 gap-4", {
-				"@container/appointment": selectedMode === "appointment",
+			data-slot={
+				selectedMode === "appointment" ? "appointment-workspace" : undefined
+			}
+			className={cn("min-h-0 flex-1 gap-4", {
+				"@container/appointment @4xl/appointment:grid-rows-[minmax(0,1fr)]":
+					selectedMode === "appointment",
 			})}
 		>
 			{selectedMode === "queue" ? <QueueWorkspace /> : null}
 			{selectedMode === "appointment" ? (
 				<>
 					{selectedRange !== "week" ? (
-						<div className="col-span-full @4xl/appointment:col-span-4 @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2">
+						<div className="col-span-full min-h-0 @4xl/appointment:col-span-4 @4xl/appointment:overflow-y-auto @[80rem]/appointment:col-span-3 @[112rem]/appointment:col-span-2">
 							<AppointmentSidebar />
 						</div>
 					) : null}
 					<div
-						className={cn("col-span-full", {
+						className={cn("col-span-full flex min-h-0 flex-col", {
 							"@4xl/appointment:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
 								selectedRange !== "week",
 						})}

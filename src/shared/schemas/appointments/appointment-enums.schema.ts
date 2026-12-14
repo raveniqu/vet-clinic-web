@@ -136,25 +136,3 @@ export const appointmentCancellationTypeSchema = z.enum([
 export type AppointmentCancellationTypeDto = z.infer<
 	typeof appointmentCancellationTypeSchema
 >;
-
-export const legacyQueueNumberSchema = z
-	.string()
-	.trim()
-	.max(20)
-	.regex(/^Q-[0-9]{3,}$/);
-export const legacyQueueEntryTypeSchema = z.enum(["APPOINTMENT", "WALK_IN"]);
-export const legacyQueuePriorityLevelSchema = z.enum([
-	"NORMAL",
-	"URGENT",
-	"EMERGENCY",
-]);
-export const legacyQueueStatusSchema = z.enum([
-	"WAITING",
-	"IN_SERVICE",
-	"ON_HOLD",
-	"COMPLETED",
-	"CANCELLED",
-]);
-export type LegacyAppointmentQueueStatusDto = z.infer<
-	typeof legacyQueueStatusSchema
->;

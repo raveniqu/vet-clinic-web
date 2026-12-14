@@ -11,15 +11,17 @@ import {
 	startOfWeek,
 } from "date-fns";
 import { th } from "date-fns/locale";
-
-import type { AppointmentsRange } from "#/shared/schemas/appointments-old.schema";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
+import type { AppointmentsRange } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 const DATE_PARAM_FORMAT = "yyyy-MM-dd";
 
 export function parseAnchorDate(dateParam?: string): Date {
-	if (!dateParam) return new Date();
-	const parsed = parseISO(dateParam);
-	return isValid(parsed) ? parsed : new Date();
+	if (dateParam) {
+		const parsed = parseISO(dateParam);
+		if (isValid(parsed)) return parsed;
+	}
+	return parseISO(getTodayBangkokIsoDate());
 }
 
 export function formatDateParam(date: Date): string {

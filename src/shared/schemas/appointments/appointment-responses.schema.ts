@@ -5,27 +5,12 @@ import {
 	employeeRoleSchema,
 	employeeStatusSchema,
 } from "#/shared/schemas/employees/employee-enums.schema";
-import {
-	vetApprovedLeaveSchema,
-	veterinarianScheduleExceptionSchema,
-	vetWorkScheduleSchema,
-} from "#/shared/schemas/employees/employee-responses.schema";
-import { encounterStatusSchema } from "#/shared/schemas/encounters/encounter-enums.schema";
-import {
-	acquisitionChannelSchema,
-	ownerGenderSchema,
-	ownerPrefixSchema,
-	ownerRegistrationCompletenessSchema,
-	ownerTypeSchema,
-} from "#/shared/schemas/owners/owner-enums.schema";
+import { veterinarianScheduleExceptionSchema } from "#/shared/schemas/employees/employee-responses.schema";
 import {
 	petStatusSchema,
 	petTemperamentSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
-import {
-	petClinicalSafetySchema,
-	petDemographicsSchema,
-} from "#/shared/schemas/pets/pet-responses.schema";
+import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
 	appointmentBookingChannelSchema,
 	appointmentBookingStatusSchema,
@@ -38,74 +23,30 @@ import {
 	appointmentReminderDeliveryStatusSchema,
 	appointmentReminderTypeSchema,
 	appointmentTypeSchema,
-	legacyQueueEntryTypeSchema,
-	legacyQueueNumberSchema,
-	legacyQueuePriorityLevelSchema,
-	legacyQueueStatusSchema,
 	vaccinePlanCategorySchema,
 	vaccinePlanStatusSchema,
 } from "./appointment-enums.schema";
+import { appointmentServiceInputSchema } from "./appointment-inputs.schema";
 
-const legacyQueueLinkedEncounterSchema = z.object({
-	encounterNumber: z.string().trim().min(1).max(30),
-	encounterStatus: encounterStatusSchema,
-	startedAt: z.iso.datetime({ offset: true }),
-	closedAt: z.iso.datetime({ offset: true }).nullable(),
-});
-
-export const legacyQueueEntryItemSchema = z.object({
-	queueEntryId: z.int().positive(),
-	queueDate: z.iso.date(),
-	queueNumber: legacyQueueNumberSchema,
-	sequenceNumber: z.int().positive(),
-	entryType: legacyQueueEntryTypeSchema,
-	appointmentId: z.int().positive().nullable(),
-	appointmentNumber: appointmentNumberSchema.nullable(),
-	appointmentType: appointmentTypeSchema.nullable(),
-	ownerId: z.int().positive(),
-	ownerCode: z.string().trim().min(1).max(30),
-	ownerName: z.string().trim().min(1).max(255),
-	ownerPhone: z.string().trim().min(1).max(30),
-	ownerAppointmentConsent: z.boolean(),
-	petId: z.int().positive(),
-	petCode: z.string().trim().min(1).max(30),
-	petName: z.string().trim().min(1).max(150),
-	speciesName: z.string().trim().min(1).max(100),
-	speciesGroup: coreSpeciesGroupSchema,
-	breedName: z.string().trim().min(1).max(150),
-	petStatus: petStatusSchema,
-	petDemographics: petDemographicsSchema,
-	clinicalSafety: petClinicalSafetySchema,
-	registrationCompleteness: ownerRegistrationCompletenessSchema,
-	veterinarianId: z.int().positive().nullable(),
-	priorityLevel: legacyQueuePriorityLevelSchema,
-	visitReason: z.string().trim().max(1000),
-	queueStatus: legacyQueueStatusSchema,
-	arrivedAt: z.iso.datetime({ offset: true }),
-	serviceStartedAt: z.iso.datetime({ offset: true }).nullable(),
-	completedAt: z.iso.datetime({ offset: true }).nullable(),
-	notes: z.string().nullable(),
-	cancellationReason: z.string().nullable(),
-	linkedEncounter: legacyQueueLinkedEncounterSchema.nullable(),
-	createdAt: z.iso.datetime({ offset: true }),
-	updatedAt: z.iso.datetime({ offset: true }),
-	createdByName: z.string().trim().min(1),
-	updatedByName: z.string().nullable(),
-});
-export type LegacyAppointmentQueueEntryItemDto = z.infer<
-	typeof legacyQueueEntryItemSchema
->;
-
-export const appointmentServiceSnapshotSchema = z.object({
-	appointmentServiceId: z.int().positive().optional(),
-	serviceCatalogId: z.int().positive(),
-	serviceCodeSnapshot: z.string().trim().min(1).max(50),
-	serviceNameSnapshot: z.string().trim().min(1).max(200),
-	durationMinutes: z.int().positive(),
-	notes: z.string().trim().max(500).nullable().optional(),
-});
+export const appointmentServiceSnapshotSchema =
+	appointmentServiceInputSchema.extend({
+		appointmentServiceId: z.int().positive().optional(),
+	});
 export type AppointmentServiceSnapshotDto = z.infer<
 	typeof appointmentServiceSnapshotSchema
+>;
+
+export const appointmentVetSummarySchema = z.object({
+	employeeId: z.int().positive(),
+	employeeCode: employeeCodeSchema,
+	fullName: z.string().trim().min(1).max(200),
+	shortName: z.string().trim().min(1).max(100),
+	role: employeeRoleSchema.extract(["VETERINARIAN", "CLINIC_OWNER"]),
+	specialty: z.string().trim().max(150),
+	status: employeeStatusSchema,
+});
+export type AppointmentVetSummaryDto = z.infer<
+	typeof appointmentVetSummarySchema
 >;
 
 export const appointmentItemSchema = z.object({
@@ -150,69 +91,15 @@ export const appointmentItemSchema = z.object({
 	noShowNotes: z.string().nullable(),
 	services: z.array(appointmentServiceSnapshotSchema),
 	linkedQueueEntryId: z.int().positive().nullable(),
-	linkedQueueNumber: legacyQueueNumberSchema.nullable(),
+	linkedQueueNumber: queueNumberSchema.nullable(),
 	linkedFollowUpId: z.int().positive().nullable(),
 	linkedVaccinePlanId: z.int().positive().nullable(),
 	createdAt: z.iso.datetime({ offset: true }),
 	updatedAt: z.iso.datetime({ offset: true }),
+	createdByName: z.string().trim().min(1),
+	updatedByName: z.string().nullable(),
 });
 export type AppointmentItemDto = z.infer<typeof appointmentItemSchema>;
-
-export const appointmentVetSummarySchema = z.object({
-	employeeId: z.int().positive(),
-	employeeCode: employeeCodeSchema,
-	fullName: z.string().trim().min(1).max(200),
-	shortName: z.string().trim().min(1).max(100),
-	role: employeeRoleSchema.extract(["VETERINARIAN", "CLINIC_OWNER"]),
-	specialty: z.string().trim().max(150),
-	status: employeeStatusSchema,
-});
-export type AppointmentVetSummaryDto = z.infer<
-	typeof appointmentVetSummarySchema
->;
-
-export const appointmentDirectoryOwnerSchema = z.object({
-	ownerId: z.int().positive(),
-	ownerCode: z.string().trim().min(1).max(30),
-	ownerType: ownerTypeSchema,
-	prefix: ownerPrefixSchema,
-	firstName: z.string().trim().min(1).max(255),
-	lastName: z.string().trim().max(255).nullable(),
-	displayName: z.string().trim().min(1).max(255),
-	phoneNumber: z.string().trim().min(1).max(30),
-	taxId: z.string().trim().max(13).nullable(),
-	dateOfBirth: z.iso.date().nullable(),
-	gender: ownerGenderSchema.nullable(),
-	lineId: z.string().max(100).nullable(),
-	email: z.string().max(255).nullable(),
-	acquisitionChannel: acquisitionChannelSchema,
-	hasResidentialAddress: z.boolean(),
-	hasBillingAddress: z.boolean(),
-	appointmentConsent: z.boolean(),
-	privacyPolicyConsent: z.boolean(),
-	registrationCompleteness: ownerRegistrationCompletenessSchema,
-});
-export type AppointmentDirectoryOwnerDto = z.infer<
-	typeof appointmentDirectoryOwnerSchema
->;
-
-export const appointmentDirectoryPetSchema = z.object({
-	petId: z.int().positive(),
-	petCode: z.string().trim().min(1).max(30),
-	ownerId: z.int().positive(),
-	petName: z.string().trim().min(1).max(150),
-	speciesName: z.string().trim().min(1).max(100),
-	speciesGroup: coreSpeciesGroupSchema,
-	breedName: z.string().trim().min(1).max(150),
-	ageLabel: z.string().trim().min(1).max(50),
-	status: petStatusSchema,
-	demographics: petDemographicsSchema,
-	clinicalSafety: petClinicalSafetySchema,
-	registrationCompleteness: ownerRegistrationCompletenessSchema,
-});
-export type AppointmentDirectoryPetDto = z.infer<
-	typeof appointmentDirectoryPetSchema
->;
 
 export const appointmentReminderItemSchema = z.object({
 	reminderId: z.int().positive(),
@@ -292,20 +179,30 @@ export type RecallVaccinePlanItemDto = z.infer<
 	typeof recallVaccinePlanItemSchema
 >;
 
-export const appointmentWorkspaceSnapshotSchema = z.object({
+export const appointmentBoardResponseSchema = z.object({
 	referenceTodayIso: z.iso.date(),
-	vets: z.array(appointmentVetSummarySchema),
-	workSchedules: z.array(vetWorkScheduleSchema),
-	approvedLeaves: z.array(vetApprovedLeaveSchema),
-	scheduleExceptions: z.array(veterinarianScheduleExceptionSchema),
-	owners: z.array(appointmentDirectoryOwnerSchema),
-	pets: z.array(appointmentDirectoryPetSchema),
 	appointments: z.array(appointmentItemSchema),
+	scheduleExceptions: z.array(veterinarianScheduleExceptionSchema),
 	reminders: z.array(appointmentReminderItemSchema),
-	queueEntries: z.array(legacyQueueEntryItemSchema),
 	followUps: z.array(recallFollowUpItemSchema),
 	vaccinePlans: z.array(recallVaccinePlanItemSchema),
 });
-export type AppointmentWorkspaceSnapshotDto = z.infer<
-	typeof appointmentWorkspaceSnapshotSchema
+export type AppointmentBoardResponse = z.infer<
+	typeof appointmentBoardResponseSchema
+>;
+
+export const appointmentMutationResponseSchema = z.object({
+	appointment: appointmentItemSchema,
+	board: appointmentBoardResponseSchema,
+});
+export type AppointmentMutationResponse = z.infer<
+	typeof appointmentMutationResponseSchema
+>;
+
+export const scheduleExceptionMutationResponseSchema = z.object({
+	scheduleException: veterinarianScheduleExceptionSchema,
+	board: appointmentBoardResponseSchema,
+});
+export type ScheduleExceptionMutationResponse = z.infer<
+	typeof scheduleExceptionMutationResponseSchema
 >;

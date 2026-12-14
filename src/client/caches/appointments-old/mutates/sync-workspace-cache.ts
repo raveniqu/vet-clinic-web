@@ -1,12 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { AppointmentWorkspaceSnapshotDto } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type { AppointmentsWorkspaceSnapshotDto } from "#/shared/schemas/appointments-old.schema";
 import { appointmentKeys } from "../keys";
 
 export async function applyAppointmentsSnapshot(
 	queryClient: QueryClient,
-	snapshot: AppointmentWorkspaceSnapshotDto,
+	snapshot: AppointmentsWorkspaceSnapshotDto,
 ): Promise<void> {
-	queryClient.setQueryData<AppointmentWorkspaceSnapshotDto>(
+	queryClient.setQueryData<AppointmentsWorkspaceSnapshotDto>(
 		appointmentKeys.workspace(),
 		snapshot,
 	);

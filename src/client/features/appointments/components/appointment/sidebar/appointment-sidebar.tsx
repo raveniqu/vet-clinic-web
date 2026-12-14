@@ -7,7 +7,7 @@ export function AppointmentSidebar() {
 	const { selectedRange } = useAppointmentsHeaderContext();
 
 	return (
-		<div className="flex flex-col gap-4">
+		<div className="flex flex-col gap-4 p-px">
 			{selectedRange === "day" ? (
 				<>
 					<AppointmentImpactBanner />

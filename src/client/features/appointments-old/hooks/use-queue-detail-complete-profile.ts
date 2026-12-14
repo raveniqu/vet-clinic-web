@@ -1,6 +1,6 @@
 import type { ChangeEvent, SubmitEvent } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useCompleteEmergencyProfileMutation } from "#/client/caches/appointments/mutates/complete-emergency-profile.mutate";
+import { useCompleteEmergencyProfileMutation } from "#/client/caches/appointments-old/mutates/complete-emergency-profile.mutate";
 import { useQueueBoardContext } from "#/client/features/appointments-old/contexts/queue-board.context";
 import { useQueueDetailContext } from "#/client/features/appointments-old/contexts/queue-detail.context";
 import { WALK_IN_GENDER_OPTIONS } from "#/client/features/appointments-old/models/walk-in.model";

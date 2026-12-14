@@ -1,0 +1,115 @@
+import { useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+import { useCancelAppointmentMutation } from "#/client/caches/appointments/mutates/cancel-appointment.mutate";
+import { useCancelScheduleExceptionMutation } from "#/client/caches/appointments/mutates/cancel-schedule-exception.mutate";
+import { useCreateAppointmentMutation } from "#/client/caches/appointments/mutates/create-appointment.mutate";
+import { useCreateScheduleExceptionMutation } from "#/client/caches/appointments/mutates/create-schedule-exception.mutate";
+import { useMarkNoShowMutation } from "#/client/caches/appointments/mutates/mark-no-show.mutate";
+import { useRescheduleAppointmentMutation } from "#/client/caches/appointments/mutates/reschedule-appointment.mutate";
+import { useResetAppointmentsMockMutation } from "#/client/caches/appointments/mutates/reset-appointments-mock.mutate";
+import { useUpdateAppointmentMutation } from "#/client/caches/appointments/mutates/update-appointment.mutate";
+import { useUpdateConfirmationMutation } from "#/client/caches/appointments/mutates/update-confirmation.mutate";
+import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
+import { getClinicScheduleConfigQuery } from "#/client/caches/core/queries/get-clinic-schedule-config.query";
+import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
+import type { AppointmentVetSummaryDto } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type { EmployeeRecordDto } from "#/shared/schemas/employees/employee-responses.schema";
+
+function mapEmployeeToVetSummary(
+	employee: EmployeeRecordDto,
+): AppointmentVetSummaryDto {
+	return {
+		employeeId: employee.employeeId,
+		employeeCode: employee.employeeCode,
+		fullName: employee.fullName,
+		shortName: employee.shortName,
+		role: employee.role === "CLINIC_OWNER" ? "CLINIC_OWNER" : "VETERINARIAN",
+		specialty: employee.specialty,
+		status: employee.status,
+	};
+}
+
+export function useAppointmentsBoardData() {
+	const boardQuery = useQuery(getAppointmentsBoardQuery());
+	const rosterQuery = useQuery(getEmployeeRosterQuery());
+	const scheduleConfigQuery = useQuery(getClinicScheduleConfigQuery());
+
+	const board = boardQuery.data;
+	const roster = rosterQuery.data;
+	const scheduleConfig = scheduleConfigQuery.data;
+
+	const vets = useMemo<readonly AppointmentVetSummaryDto[]>(() => {
+		return roster.employees
+			.filter(
+				(emp) =>
+					(emp.role === "VETERINARIAN" || emp.role === "CLINIC_OWNER") &&
+					emp.deletedAt === null,
+			)
+			.map(mapEmployeeToVetSummary);
+	}, [roster.employees]);
+
+	const vetsById = useMemo(() => {
+		const map = new Map<number, AppointmentVetSummaryDto>();
+		for (const vet of vets) {
+			map.set(vet.employeeId, vet);
+		}
+		return map;
+	}, [vets]);
+
+	const getVetShortName = useCallback(
+		(veterinarianId: number | null): string => {
+			if (veterinarianId === null) return "ไม่ระบุหมอ";
+			return vetsById.get(veterinarianId)?.shortName ?? "สัตวแพทย์";
+		},
+		[vetsById],
+	);
+
+	return {
+		todayIso: board.referenceTodayIso,
+		appointments: board.appointments,
+		scheduleExceptions: board.scheduleExceptions,
+		reminders: board.reminders,
+		followUps: board.followUps,
+		vaccinePlans: board.vaccinePlans,
+		vets,
+		vetsById,
+		getVetShortName,
+		workSchedules: roster.workSchedules,
+		approvedLeaves: roster.staffLeaves,
+		businessHours: scheduleConfig.businessHours,
+		closures: scheduleConfig.closures,
+	};
+}
+
+export function useAppointmentActions() {
+	const createAppointmentMutation = useCreateAppointmentMutation();
+	const updateAppointmentMutation = useUpdateAppointmentMutation();
+	const rescheduleAppointmentMutation = useRescheduleAppointmentMutation();
+	const cancelAppointmentMutation = useCancelAppointmentMutation();
+	const markNoShowMutation = useMarkNoShowMutation();
+	const updateConfirmationMutation = useUpdateConfirmationMutation();
+	const createScheduleExceptionMutation = useCreateScheduleExceptionMutation();
+	const cancelScheduleExceptionMutation = useCancelScheduleExceptionMutation();
+	const resetAppointmentsMockMutation = useResetAppointmentsMockMutation();
+
+	return {
+		createAppointment: createAppointmentMutation.mutateAsync,
+		isCreatingAppointment: createAppointmentMutation.isPending,
+		updateAppointment: updateAppointmentMutation.mutateAsync,
+		isUpdatingAppointment: updateAppointmentMutation.isPending,
+		rescheduleAppointment: rescheduleAppointmentMutation.mutateAsync,
+		isReschedulingAppointment: rescheduleAppointmentMutation.isPending,
+		cancelAppointment: cancelAppointmentMutation.mutateAsync,
+		isCancellingAppointment: cancelAppointmentMutation.isPending,
+		markNoShow: markNoShowMutation.mutateAsync,
+		isMarkingNoShow: markNoShowMutation.isPending,
+		updateConfirmation: updateConfirmationMutation.mutateAsync,
+		isUpdatingConfirmation: updateConfirmationMutation.isPending,
+		createScheduleException: createScheduleExceptionMutation.mutateAsync,
+		isCreatingScheduleException: createScheduleExceptionMutation.isPending,
+		cancelScheduleException: cancelScheduleExceptionMutation.mutateAsync,
+		isCancellingScheduleException: cancelScheduleExceptionMutation.isPending,
+		resetAppointmentsMock: resetAppointmentsMockMutation.mutateAsync,
+		isResettingMock: resetAppointmentsMockMutation.isPending,
+	};
+}
