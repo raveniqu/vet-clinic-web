@@ -1,11 +1,17 @@
 import { useCallback } from "react";
 import { useQueueDetailContext } from "#/client/features/appointments/contexts/queue/queue-detail.context";
-import { mapUpdatedOwnerPayloadToCompleteProfileInput } from "#/client/features/appointments/helpers/queue/queue-form-mapper.helper";
+import {
+	mapUpdatedOwnerPayloadToCompleteProfileInput,
+	mapUpdatedPetPayloadToCompleteProfileInput,
+} from "#/client/features/appointments/helpers/queue/queue-form-mapper.helper";
+import { usePetFormContext } from "#/client/features/pets/contexts/pet-form.context";
+import type { PetUpdatedPayload } from "#/client/features/pets/hooks/use-pet-form";
 import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
 import { useQueueActions } from "./use-queues";
 
 export function useQueueDetailOwnerSync() {
 	const { selectedEntry } = useQueueDetailContext();
+	const { openEdit: openPetEdit } = usePetFormContext();
 	const { completeEmergencyProfile } = useQueueActions({
 		suppressCompleteProfileToast: true,
 	});
@@ -24,11 +30,37 @@ export function useQueueDetailOwnerSync() {
 			await completeEmergencyProfile(
 				mapUpdatedOwnerPayloadToCompleteProfileInput(selectedEntry, payload),
 			);
+			if (selectedEntry.registrationCompleteness === "EMERGENCY_MINIMAL") {
+				openPetEdit(selectedEntry.petId);
+			}
+		},
+		[completeEmergencyProfile, openPetEdit, selectedEntry],
+	);
+
+	return {
+		handleOwnerUpdated,
+	};
+}
+
+export function useQueueDetailPetSync() {
+	const { selectedEntry } = useQueueDetailContext();
+	const { completeEmergencyProfile } = useQueueActions({
+		suppressCompleteProfileToast: true,
+	});
+
+	const handlePetUpdated = useCallback(
+		(payload: PetUpdatedPayload) => {
+			if (!selectedEntry) {
+				return;
+			}
+			void completeEmergencyProfile(
+				mapUpdatedPetPayloadToCompleteProfileInput(selectedEntry, payload),
+			);
 		},
 		[completeEmergencyProfile, selectedEntry],
 	);
 
 	return {
-		handleOwnerUpdated,
+		handlePetUpdated,
 	};
 }

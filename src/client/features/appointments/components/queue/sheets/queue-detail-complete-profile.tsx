@@ -17,7 +17,7 @@ export function QueueDetailCompleteProfile() {
 		petName,
 		ownerName,
 		ownerPhoneLabel,
-		isMockSeed,
+		isOwnerCompleted,
 		isPending,
 		handleCompleteProfile,
 	} = useQueueDetailCompleteProfile();
@@ -29,18 +29,24 @@ export function QueueDetailCompleteProfile() {
 	return (
 		<AppCard>
 			<AppCardHeader>
-				<WarningBadge>โปรไฟล์ฉุกเฉินยังไม่ครบ</WarningBadge>
+				<WarningBadge>
+					{isOwnerCompleted ? "รอเติมข้อมูลสัตว์เลี้ยง" : "โปรไฟล์ฉุกเฉินยังไม่ครบ"}
+				</WarningBadge>
 				<AppCardTitle>
 					<UserRoundCheck
 						className="size-4 shrink-0 stroke-primary"
 						aria-hidden="true"
 					/>
-					<span>เติมข้อมูลโปรไฟล์เจ้าของให้ครบ</span>
+					<span>
+						{isOwnerCompleted
+							? "เติมข้อมูลสัตว์เลี้ยงให้ครบ"
+							: "เติมข้อมูลเจ้าของและสัตว์เลี้ยงให้ครบ"}
+					</span>
 				</AppCardTitle>
 				<AppCardDescription className="text-sm leading-relaxed">
-					ผู้ติดต่อ {ownerName} ({ownerPhoneLabel}) ของ {petName} — อัปเดตเลขประจำตัว
-					13 หลัก ที่อยู่ปัจจุบัน และความยินยอม PDPA หลังพ้นภาวะวิกฤต
-					{isMockSeed ? " (รายการตัวอย่าง Q-002 เป็นข้อมูลจำลองในบอร์ด)" : null}
+					{isOwnerCompleted
+						? `บันทึกข้อมูลเจ้าของ ${ownerName} (${ownerPhoneLabel}) ครบแล้ว — เหลืออัปเดตข้อมูล ${petName} (สายพันธุ์ เพศ วันเกิด ลักษณะ) ให้ครบถ้วน`
+						: `ผู้ติดต่อ ${ownerName} (${ownerPhoneLabel}) ของ ${petName} — อัปเดตข้อมูลเจ้าของ (เลขประจำตัว 13 หลัก ที่อยู่ PDPA) และข้อมูลสัตว์เลี้ยงให้ครบหลังพ้นภาวะวิกฤต`}
 				</AppCardDescription>
 				<AppCardAction>
 					<Button
@@ -54,8 +60,8 @@ export function QueueDetailCompleteProfile() {
 						<span>
 							{isPending
 								? "กำลังอัปเดต..."
-								: isMockSeed
-									? "อัปเดตข้อมูลตัวอย่าง"
+								: isOwnerCompleted
+									? "เติมข้อมูลสัตว์เลี้ยง"
 									: "เติมข้อมูลให้ครบ"}
 						</span>
 					</Button>

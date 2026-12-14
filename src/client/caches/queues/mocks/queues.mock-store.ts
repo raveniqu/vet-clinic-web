@@ -309,11 +309,27 @@ export async function completeEmergencyProfileInStore(
 	const nowIso = getBangkokNowIso();
 	const cleanedBaseName = existing.ownerName.replace(/\s*\(ฉุกเฉิน\)\s*$/, "");
 	const nextOwnerName = parsed.ownerName?.trim() || cleanedBaseName;
+	const nextOwnerPhone = parsed.ownerPhone?.trim() || existing.ownerPhone;
+	const nextPetName = parsed.petName?.trim() || existing.petName;
+	const nextSpeciesName = parsed.speciesName?.trim() || existing.speciesName;
+	const nextSpeciesGroup = parsed.speciesGroup ?? existing.speciesGroup;
+	const nextBreedName = parsed.breedName?.trim() || existing.breedName;
+	const nextPetDemographics =
+		parsed.petDemographics ?? existing.petDemographics;
+	const nextCompleteness = parsed.markComplete
+		? "COMPLETE"
+		: existing.registrationCompleteness;
 
 	const updatedEntry: QueueEntryDto = {
 		...existing,
 		ownerName: nextOwnerName,
-		registrationCompleteness: "COMPLETE",
+		ownerPhone: nextOwnerPhone,
+		petName: nextPetName,
+		speciesName: nextSpeciesName,
+		speciesGroup: nextSpeciesGroup,
+		breedName: nextBreedName,
+		petDemographics: nextPetDemographics,
+		registrationCompleteness: nextCompleteness,
 		updatedAt: nowIso,
 		updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
 	};
@@ -325,7 +341,19 @@ export async function completeEmergencyProfileInStore(
 				? {
 						...client,
 						ownerName: nextOwnerName,
-						registrationCompleteness: "COMPLETE",
+						ownerPhone: nextOwnerPhone,
+						...(client.petId === parsed.petId
+							? {
+									petName: nextPetName,
+									speciesName: nextSpeciesName,
+									speciesGroup: nextSpeciesGroup,
+									breedName: nextBreedName,
+									petDemographics: nextPetDemographics,
+									registrationCompleteness: parsed.markComplete
+										? "COMPLETE"
+										: client.registrationCompleteness,
+								}
+							: {}),
 					}
 				: client,
 		),

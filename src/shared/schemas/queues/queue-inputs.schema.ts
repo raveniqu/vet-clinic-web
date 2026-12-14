@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "../core/core-enums.schema";
 import { ownerRegistrationCompletenessSchema } from "../owners/owner-enums.schema";
-import { petStatusSchema } from "../pets/pet-enums.schema";
+import { PET_NAME_MAX_LENGTH, petStatusSchema } from "../pets/pet-enums.schema";
 import {
 	petClinicalSafetySchema,
 	petDemographicsSchema,
@@ -110,7 +110,14 @@ export const completeEmergencyProfileInputSchema = z.object({
 	queueEntryId: z.int().positive(),
 	ownerId: z.int().positive(),
 	petId: z.int().positive(),
+	markComplete: z.boolean().default(true),
 	ownerName: z.string().trim().min(1).max(255).optional(),
+	ownerPhone: z.string().trim().min(1).max(30).optional(),
+	petName: z.string().trim().min(1).max(PET_NAME_MAX_LENGTH).optional(),
+	speciesName: z.string().trim().min(1).max(100).optional(),
+	speciesGroup: coreSpeciesGroupSchema.optional(),
+	breedName: z.string().trim().min(1).max(150).optional(),
+	petDemographics: petDemographicsSchema.optional(),
 });
 export type CompleteEmergencyProfileInput = z.infer<
 	typeof completeEmergencyProfileInputSchema
