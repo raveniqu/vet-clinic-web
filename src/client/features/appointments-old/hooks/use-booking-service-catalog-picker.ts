@@ -9,11 +9,11 @@ import {
 	isServiceApplicableToSpecies,
 	resolveAppointmentTypeForCategory,
 } from "#/client/features/appointments-old/models/appointment-service-matching.helpers";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type {
-	CoreSpeciesGroupDto,
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
-} from "#/shared/schemas/core.schema";
+} from "#/shared/schemas/core/core-responses.schema";
 
 export const INLINE_DURATION_PRESETS = [15, 30, 45, 60, 90, 120] as const;
 

@@ -9,13 +9,6 @@ import {
 	useState,
 } from "react";
 import type {
-	PetBookStatus,
-	PetVaccineHistoryMock,
-	PetVaccinePlanMock,
-	VaccineSafetyAlertMock,
-} from "#/client/caches/pets/mocks/pet-vaccine-book.mock-store";
-import { getPetVaccineBookScenarioMock } from "#/client/caches/pets/mocks/pet-vaccine-book.mock-store";
-import type {
 	CategoryFilterOption,
 	HistorySourceFilter,
 	PreventiveCategoryFilter,
@@ -26,20 +19,27 @@ import {
 	HISTORY_PAGE_SIZE,
 	partitionVaccinePlans,
 } from "#/client/features/pets/helpers/pet-vaccine-book.helper";
+import { usePetVaccineBookQuery } from "#/client/features/pets/hooks/use-pets";
+import type { PetClinicalRecordStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
+import type {
+	PetVaccineHistoryDto,
+	PetVaccinePlanDto,
+	VaccineSafetyAlertDto,
+} from "#/shared/schemas/pets/pet-responses.schema";
 
 interface PetVaccineBookContextValue {
 	petId: string;
-	petStatus: PetBookStatus;
+	petStatus: PetClinicalRecordStatusDto;
 	isDeceased: boolean;
 	referenceDate: string;
 	isCompletelyEmpty: boolean;
-	safetyAlerts: readonly VaccineSafetyAlertMock[];
-	plans: readonly PetVaccinePlanMock[];
+	safetyAlerts: readonly VaccineSafetyAlertDto[];
+	plans: readonly PetVaccinePlanDto[];
 	activeCategory: PreventiveCategoryFilter;
 	categoryOptions: readonly CategoryFilterOption[];
 	setActiveCategory: (next: PreventiveCategoryFilter) => void;
-	activePlans: readonly PetVaccinePlanMock[];
-	archivedPlans: readonly PetVaccinePlanMock[];
+	activePlans: readonly PetVaccinePlanDto[];
+	archivedPlans: readonly PetVaccinePlanDto[];
 	visibleOverdueCount: number;
 	visibleDueCount: number;
 	searchQuery: string;
@@ -53,7 +53,7 @@ interface PetVaccineBookContextValue {
 	clearAllFilters: () => void;
 	totalHistoryCount: number;
 	filteredHistoryCount: number;
-	paginatedHistory: readonly PetVaccineHistoryMock[];
+	paginatedHistory: readonly PetVaccineHistoryDto[];
 	currentPage: number;
 	totalPages: number;
 	canGoPrevious: boolean;
@@ -61,7 +61,7 @@ interface PetVaccineBookContextValue {
 	goToPage: (page: number) => void;
 	goToPreviousPage: () => void;
 	goToNextPage: () => void;
-	selectedRecord: PetVaccineHistoryMock | null;
+	selectedRecord: PetVaccineHistoryDto | null;
 	isDetailSheetOpen: boolean;
 	openRecordDetail: (recordId: number) => void;
 	closeRecordDetail: () => void;
@@ -73,8 +73,9 @@ const PetVaccineBookContext = createContext<PetVaccineBookContextValue | null>(
 
 export function PetVaccineBookProvider({ children }: { children: ReactNode }) {
 	const { petId } = useParams({ from: "/_private/pets/$petId" });
-	const { petStatus, referenceDate, safetyAlerts, plans, history } =
-		getPetVaccineBookScenarioMock(petId);
+	const {
+		data: { petStatus, referenceDate, safetyAlerts, plans, history },
+	} = usePetVaccineBookQuery(Number(petId));
 
 	const [prevPetId, setPrevPetId] = useState(petId);
 	const [activeCategory, setActiveCategoryState] =

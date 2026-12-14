@@ -3,8 +3,10 @@ import {
 	useInfiniteQuery,
 	useQuery,
 } from "@tanstack/react-query";
+import { getPetAllergyRecordsQuery } from "#/client/caches/pets/queries/get-pet-allergy-records.query";
 import { getPetBreedsQuery } from "#/client/caches/pets/queries/get-pet-breeds.query";
 import { getPetSpeciesQuery } from "#/client/caches/pets/queries/get-pet-species.query";
+import { getPetVaccineBookQuery } from "#/client/caches/pets/queries/get-pet-vaccine-book.query";
 import {
 	getPetsInfiniteQuery,
 	getPetsQuery,
@@ -55,5 +57,17 @@ export function usePetBreedsQuery(
 	return useQuery({
 		...getPetBreedsQuery(speciesId),
 		enabled: options?.enabled ?? speciesId > 0,
+	});
+}
+
+export function usePetVaccineBookQuery(petId: number) {
+	return useQuery({
+		...getPetVaccineBookQuery(petId),
+	});
+}
+
+export function usePetAllergyRecordsQuery(petId: number) {
+	return useQuery({
+		...getPetAllergyRecordsQuery(petId),
 	});
 }

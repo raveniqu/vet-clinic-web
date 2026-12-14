@@ -1,55 +1,45 @@
 import { z } from "zod";
-import type {
-	AppointmentNumberDto,
-	AppointmentTypeDto,
-} from "./appointment-primitives.schema";
-import {
-	APPOINTMENT_NUMBER_MAX_LENGTH,
-	APPOINTMENT_NUMBER_PATTERN,
-	appointmentNumberSchema,
-	appointmentTypeSchema,
-} from "./appointment-primitives.schema";
-import { coreSpeciesGroupSchema } from "./core.schema";
+import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
 import {
 	vetApprovedLeaveSchema,
 	veterinarianScheduleExceptionSchema,
 	vetWorkScheduleSchema,
-} from "./employees.schema";
-import { encounterStatusSchema } from "./encounters.schema";
+} from "#/shared/schemas/employees/employee-responses.schema";
+import { encounterStatusSchema } from "#/shared/schemas/encounters/encounter-enums.schema";
 import {
 	acquisitionChannelSchema,
 	ownerGenderSchema,
 	ownerPrefixSchema,
 	ownerRegistrationCompletenessSchema,
 	ownerTypeSchema,
-} from "./owners/owner-enums.schema";
-import { petStatusSchema, petTemperamentSchema } from "./pets/pet-enums.schema";
+} from "#/shared/schemas/owners/owner-enums.schema";
+import {
+	petStatusSchema,
+	petTemperamentSchema,
+} from "#/shared/schemas/pets/pet-enums.schema";
 import {
 	petClinicalSafetySchema,
 	petDemographicsSchema,
-} from "./pets/pet-responses.schema";
-
-const legacyQueueNumberSchema = z
-	.string()
-	.trim()
-	.max(20)
-	.regex(/^Q-[0-9]{3,}$/);
-const legacyQueueEntryTypeSchema = z.enum(["APPOINTMENT", "WALK_IN"]);
-const legacyQueuePriorityLevelSchema = z.enum([
-	"NORMAL",
-	"URGENT",
-	"EMERGENCY",
-]);
-const legacyQueueStatusSchema = z.enum([
-	"WAITING",
-	"IN_SERVICE",
-	"ON_HOLD",
-	"COMPLETED",
-	"CANCELLED",
-]);
-export type LegacyAppointmentQueueStatusDto = z.infer<
-	typeof legacyQueueStatusSchema
->;
+} from "#/shared/schemas/pets/pet-responses.schema";
+import {
+	appointmentBookingChannelSchema,
+	appointmentBookingStatusSchema,
+	appointmentCancellationTypeSchema,
+	appointmentConfirmationStatusSchema,
+	appointmentFollowUpStatusSchema,
+	appointmentFollowUpTypeSchema,
+	appointmentNumberSchema,
+	appointmentReminderChannelSchema,
+	appointmentReminderDeliveryStatusSchema,
+	appointmentReminderTypeSchema,
+	appointmentTypeSchema,
+	legacyQueueEntryTypeSchema,
+	legacyQueueNumberSchema,
+	legacyQueuePriorityLevelSchema,
+	legacyQueueStatusSchema,
+	vaccinePlanCategorySchema,
+	vaccinePlanStatusSchema,
+} from "./appointment-enums.schema";
 
 const legacyQueueLinkedEncounterSchema = z.object({
 	encounterNumber: z.string().trim().min(1).max(30),
@@ -99,152 +89,6 @@ export const legacyQueueEntryItemSchema = z.object({
 });
 export type LegacyAppointmentQueueEntryItemDto = z.infer<
 	typeof legacyQueueEntryItemSchema
->;
-
-export const legacyQueueTransitionStatusInputSchema = z.object({
-	queueEntryId: z.int().positive(),
-	targetStatus: legacyQueueStatusSchema,
-	veterinarianId: z.int().positive().nullable().optional(),
-	cancellationReason: z.string().trim().max(500).nullable().optional(),
-});
-
-export {
-	APPOINTMENT_NUMBER_MAX_LENGTH,
-	APPOINTMENT_NUMBER_PATTERN,
-	type AppointmentNumberDto,
-	type AppointmentTypeDto,
-	appointmentNumberSchema,
-	appointmentTypeSchema,
-};
-
-export const appointmentRangeSchema = z.enum(["day", "week", "month"]);
-export type AppointmentsRange = z.infer<typeof appointmentRangeSchema>;
-
-export const appointmentsModeSchema = z.enum(["appointment", "queue"]);
-export type AppointmentsMode = z.infer<typeof appointmentsModeSchema>;
-
-export const appointmentsSearchSchema = z.object({
-	mode: appointmentsModeSchema.optional(),
-	range: appointmentRangeSchema.optional(),
-	date: z
-		.string()
-		.regex(/^\d{4}-\d{2}-\d{2}$/)
-		.optional()
-		.catch(undefined),
-});
-
-export const appointmentBookingChannelSchema = z.enum([
-	"COUNTER",
-	"PHONE",
-	"LINE_OA",
-	"OTHER",
-]);
-export type AppointmentBookingChannelDto = z.infer<
-	typeof appointmentBookingChannelSchema
->;
-
-export const appointmentBookingStatusSchema = z.enum([
-	"PENDING_CONFIRMATION",
-	"CONFIRMED",
-	"CHECKED_IN",
-	"IN_SERVICE",
-	"COMPLETED",
-	"CANCELLED",
-	"NO_SHOW",
-	"RESCHEDULED",
-]);
-export type AppointmentBookingStatusDto = z.infer<
-	typeof appointmentBookingStatusSchema
->;
-
-export const appointmentReminderTypeSchema = z.enum([
-	"BEFORE_APPOINTMENT",
-	"CONFIRMATION_FOLLOW_UP",
-	"APPOINTMENT_UPDATE",
-	"APPOINTMENT_CANCELLATION",
-]);
-export type AppointmentReminderTypeDto = z.infer<
-	typeof appointmentReminderTypeSchema
->;
-
-export const appointmentReminderChannelSchema = z.enum([
-	"PHONE",
-	"LINE_OA",
-	"SMS",
-	"EMAIL",
-]);
-export type AppointmentReminderChannelDto = z.infer<
-	typeof appointmentReminderChannelSchema
->;
-
-export const appointmentReminderDeliveryStatusSchema = z.enum([
-	"PENDING",
-	"SENT",
-	"DELIVERED",
-	"FAILED",
-	"CANCELLED",
-	"BLOCKED_NO_CONSENT",
-]);
-export type AppointmentReminderDeliveryStatusDto = z.infer<
-	typeof appointmentReminderDeliveryStatusSchema
->;
-
-export const appointmentFollowUpTypeSchema = z.enum([
-	"RECHECK",
-	"SUTURE_REMOVAL",
-	"LAB_RECHECK",
-	"VACCINE_NEXT",
-	"PHONE_CHECK",
-]);
-export type AppointmentFollowUpTypeDto = z.infer<
-	typeof appointmentFollowUpTypeSchema
->;
-
-export const appointmentFollowUpStatusSchema = z.enum([
-	"PENDING",
-	"SCHEDULED",
-	"COMPLETED",
-	"CANCELLED",
-]);
-export type AppointmentFollowUpStatusDto = z.infer<
-	typeof appointmentFollowUpStatusSchema
->;
-
-export const vaccinePlanCategorySchema = z.enum([
-	"VACCINE",
-	"DEWORMING",
-	"PARASITE_CONTROL",
-]);
-export type VaccinePlanCategoryDto = z.infer<typeof vaccinePlanCategorySchema>;
-
-export const vaccinePlanStatusSchema = z.enum([
-	"PLANNED",
-	"DUE",
-	"OVERDUE",
-	"COMPLETED",
-	"SKIPPED",
-	"CANCELLED",
-]);
-export type VaccinePlanStatusDto = z.infer<typeof vaccinePlanStatusSchema>;
-
-export const appointmentConfirmationStatusSchema = z.enum([
-	"PENDING",
-	"CONFIRMED",
-	"DECLINED",
-	"NO_RESPONSE",
-]);
-export type AppointmentConfirmationStatusDto = z.infer<
-	typeof appointmentConfirmationStatusSchema
->;
-
-export const appointmentCancellationTypeSchema = z.enum([
-	"OWNER_REQUEST",
-	"VET_UNAVAILABLE",
-	"CLINIC_CLOSURE",
-	"OTHER",
-]);
-export type AppointmentCancellationTypeDto = z.infer<
-	typeof appointmentCancellationTypeSchema
 >;
 
 export const appointmentServiceSnapshotSchema = z.object({

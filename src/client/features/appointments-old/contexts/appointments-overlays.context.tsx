@@ -31,7 +31,7 @@ import type {
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
 } from "#/shared/schemas/appointments-old.schema";
-import type { ServiceCatalogItemDto } from "#/shared/schemas/core.schema";
+import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
 import type { OwnerDetailsResponse } from "#/shared/schemas/owners/owner-responses.schema";
 import { useAppointmentsWorkspaceContext } from "./appointments-workspace.context";
 

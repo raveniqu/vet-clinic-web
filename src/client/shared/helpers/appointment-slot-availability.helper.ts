@@ -5,10 +5,8 @@ import {
 	getIsoDayOfWeek,
 	parseHhMmToMinutes,
 } from "#/client/shared/helpers/bangkok-time.helper";
-import type {
-	AppointmentItemDto,
-	AppointmentTypeDto,
-} from "#/shared/schemas/appointments.schema";
+import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	AppointmentPetStatusDto,
 	BookingStatusDto,
@@ -20,7 +18,7 @@ import type {
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
-} from "#/shared/schemas/core.schema";
+} from "#/shared/schemas/core/core-responses.schema";
 
 export const SLOT_CALENDAR_START_MINUTE = 8 * 60;
 export const SLOT_CALENDAR_END_MINUTE = 21 * 60;

@@ -72,16 +72,18 @@ import type {
 	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
 } from "#/shared/schemas/appointments-old.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
+import type {
+	CreateServiceCatalogInput,
+	CreateServiceCategoryInput,
+} from "#/shared/schemas/core/core-inputs.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
-	CoreSpeciesGroupDto,
-	CreateServiceCatalogInput,
-	CreateServiceCategoryInput,
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
 	ServicePriceDto,
-} from "#/shared/schemas/core.schema";
+} from "#/shared/schemas/core/core-responses.schema";
 import type { OwnerWritePayload } from "#/shared/schemas/owners/owner-inputs.schema";
 import type {
 	OwnerDetailsResponse,

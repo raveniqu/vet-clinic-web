@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { coreSpeciesGroupSchema } from "../core.schema";
+import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
 
 export const PET_CODE_MAX_LENGTH = 30;
 export const PET_CODE_PATTERN = /^PET-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
@@ -74,3 +74,137 @@ export const petSortOrderSchema = z
 	.enum(["id:desc", "id:asc"])
 	.default("id:desc");
 export type PetSortOrder = z.infer<typeof petSortOrderSchema>;
+
+export const petClinicalRecordStatusSchema = z.enum(["ACTIVE", "DECEASED"]);
+export type PetClinicalRecordStatusDto = z.infer<
+	typeof petClinicalRecordStatusSchema
+>;
+
+export const petPreventiveCategorySchema = z.enum([
+	"VACCINE",
+	"DEWORMING",
+	"PARASITE_CONTROL",
+]);
+export type PetPreventiveCategoryDto = z.infer<
+	typeof petPreventiveCategorySchema
+>;
+
+export const petVaccinePlanStatusSchema = z.enum([
+	"OVERDUE",
+	"DUE",
+	"PLANNED",
+	"SKIPPED",
+	"CANCELLED",
+]);
+export type PetVaccinePlanStatusDto = z.infer<
+	typeof petVaccinePlanStatusSchema
+>;
+
+export const petVaccinationSourceSchema = z.enum([
+	"IN_CLINIC",
+	"EXTERNAL_CLINIC",
+	"OWNER_REPORTED",
+]);
+export type PetVaccinationSourceDto = z.infer<
+	typeof petVaccinationSourceSchema
+>;
+
+export const petVaccineVerificationStatusSchema = z.enum([
+	"VERIFIED_IN_CLINIC",
+	"DOCUMENT_VERIFIED",
+	"UNVERIFIED_OWNER_REPORT",
+]);
+export type PetVaccineVerificationStatusDto = z.infer<
+	typeof petVaccineVerificationStatusSchema
+>;
+
+export const petAdministrationRouteSchema = z.enum([
+	"SUBCUTANEOUS",
+	"INTRAMUSCULAR",
+	"ORAL",
+	"TOPICAL",
+	"INTRANASAL",
+]);
+export type PetAdministrationRouteDto = z.infer<
+	typeof petAdministrationRouteSchema
+>;
+
+export const petAllergyTypeSchema = z.enum([
+	"MEDICATION",
+	"VACCINE",
+	"FOOD",
+	"CHEMICAL",
+	"ENVIRONMENTAL",
+	"OTHER",
+]);
+export type PetAllergyTypeDto = z.infer<typeof petAllergyTypeSchema>;
+
+export const petAllergySeveritySchema = z.enum([
+	"LIFE_THREATENING",
+	"SEVERE",
+	"MODERATE",
+	"MILD",
+	"UNKNOWN",
+]);
+export type PetAllergySeverityDto = z.infer<typeof petAllergySeveritySchema>;
+
+export const petAllergyVerificationStatusSchema = z.enum([
+	"CONFIRMED",
+	"SUSPECTED",
+	"REFUTED",
+	"RESOLVED",
+]);
+export type PetAllergyVerificationStatusDto = z.infer<
+	typeof petAllergyVerificationStatusSchema
+>;
+
+export const petClinicalDataSourceSchema = z.enum([
+	"CLINICIAN_OBSERVED",
+	"TEST_CONFIRMED",
+	"EXTERNAL_RECORD",
+	"OWNER_REPORTED",
+]);
+export type PetClinicalDataSourceDto = z.infer<
+	typeof petClinicalDataSourceSchema
+>;
+
+export const petChronicConditionSeveritySchema = z.enum([
+	"SEVERE",
+	"MODERATE",
+	"MILD",
+	"UNKNOWN",
+]);
+export type PetChronicConditionSeverityDto = z.infer<
+	typeof petChronicConditionSeveritySchema
+>;
+
+export const petChronicConditionStatusSchema = z.enum([
+	"ACTIVE",
+	"SUSPECTED",
+	"CONTROLLED",
+	"IN_REMISSION",
+	"RESOLVED",
+]);
+export type PetChronicConditionStatusDto = z.infer<
+	typeof petChronicConditionStatusSchema
+>;
+
+export const petMedicalAlertCategorySchema = z.enum([
+	"MEDICATION_PRECAUTION",
+	"ANESTHESIA_RISK",
+	"INFECTIOUS_RISK",
+	"HIGH_RISK_PATIENT",
+]);
+export type PetMedicalAlertCategoryDto = z.infer<
+	typeof petMedicalAlertCategorySchema
+>;
+
+export const petMedicalAlertSeveritySchema = z.enum([
+	"CRITICAL",
+	"HIGH",
+	"WARNING",
+	"INFO",
+]);
+export type PetMedicalAlertSeverityDto = z.infer<
+	typeof petMedicalAlertSeveritySchema
+>;

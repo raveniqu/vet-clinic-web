@@ -28,19 +28,45 @@ flowchart TD
     HOOKS -->|consumes| CTX
     HOOKS -->|queries & mutates| CACHE
     CACHE -->|invokes| SF["src/server-functions/**"]
+    MOCKS["caches/&lt;module&gt;/mocks/ (*.mock-seed, *.mock-store)"] -->|wrapped by| CACHE
+    SHARED["src/shared/schemas/**"] -. "Contract-First" .-> MOCKS
 ```
 
 ---
 
 ## `ARCH-09`: Caches (`src/client/caches/`)
 
-ศูนย์กลาง Server State ห้าม Component เรียก `src/server-functions/` โดยตรง
+ศูนย์กลาง Server State และ Client Mock Adapters ห้าม Component เรียก `src/server-functions/` หรือ `caches/**/mocks/` โดยตรง
 
-- `<module>/queries/*.query.ts`: กำหนด `queryOptions` ระบุ `queryKey` และเรียก `server-functions`
-- `<module>/mutates/*.mutate.ts`: Mutation Hooks จัดการ Optimistic Update, Rollback, Cache Invalidation และ Toast meta
+- `<module>/queries/*.query.ts`: กำหนด `queryOptions` ระบุ `queryKey` และเรียก `server-functions` (หรือ Mock Store Snapshot ผ่าน `queryFn` + `initialData`)
+- `<module>/mutates/*.mutate.ts`: Mutation Hooks จัดการ Optimistic Update, Rollback, Cache Invalidation (`sync*Cache`) และ Toast `meta`
 - `<module>/keys.ts`: Query Key Factory สร้าง Cache Keys แบบ Type-safe
+- `<module>/mocks/`: ตำแหน่งเดียวสำหรับ Client-Side Mocks ยึดตาม Baseline ของ `queues/`:
+  - `<name>.mock-seed.ts`: Readonly seed fixtures / scenario builders (ห้ามมี Mutable State, ห้ามใช้ React/Router/Toast)
+  - `<name>.mock-store.ts`: Isolated in-memory state, sync/async snapshot readers และ mutators ที่ตรวจสอบ Input & DTO ผ่าน Zod Schema จาก `src/shared/schemas/**` (ห้าม `mock-store` import จาก `features/**`)
+  - `<module>/mutates/reset-*-mock.mutate.ts` (ถ้ามี): Mutation สำหรับ Reset Mock Store ผ่าน QueryClient
 - `global.ts`: กำหนด `QueryClient` และดักจับ `mutationCache` เพื่อยิง Sonner Toast อัตโนมัติจาก `meta`
 - **หมายเหตุ (TanStack DB)**: กรณีใช้ TanStack DB ให้ใช้ `<module>/actions/*.action.ts` สำหรับขาเข้าและ `<module>/collections/*.collection.ts` สำหรับขาออก
+
+```typescript
+// Standard Mock Cache Flow (queues baseline)
+// 1. src/client/caches/queues/mocks/queues.mock-seed.ts (readonly fixtures)
+// 2. src/client/caches/queues/mocks/queues.mock-store.ts (validates via shared Zod)
+export function getQueueBoardSnapshotSync(): QueueBoardResponse { /* ... */ }
+export async function createWalkInQueueInStore(input: CreateWalkInQueueInput) {
+  const parsed = createWalkInQueueInputSchema.parse(input);
+  // mutate in-memory state & return QueueMutationResponse
+}
+
+// 3. src/client/caches/queues/queries/get-queue-board.query.ts
+export function getQueueBoardQuery() {
+  return queryOptions({
+    queryKey: queueKeys.board(),
+    queryFn: () => getQueueBoardSnapshot(),
+    initialData: () => getQueueBoardSnapshotSync(),
+  });
+}
+```
 
 ---
 

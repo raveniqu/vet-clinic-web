@@ -1,32 +1,24 @@
 import { z } from "zod";
-
-export const scheduleExceptionTypeSchema = z.enum([
-	"SURGERY_BLOCK",
-	"EMERGENCY_BUFFER",
-	"BREAK",
-	"NO_BOOKING_SLOT",
-	"EXTRA_OPEN_SLOT",
-]);
-export type ScheduleExceptionTypeDto = z.infer<
-	typeof scheduleExceptionTypeSchema
->;
-
-export const scheduleExceptionStatusSchema = z.enum(["ACTIVE", "CANCELLED"]);
-export type ScheduleExceptionStatusDto = z.infer<
-	typeof scheduleExceptionStatusSchema
->;
+import {
+	employeeLeaveStatusSchema,
+	employeeLeaveTypeSchema,
+	employeeRecordStatusSchema,
+	employeeWorkScheduleTypeSchema,
+	scheduleExceptionStatusSchema,
+	scheduleExceptionTypeSchema,
+} from "./employee-enums.schema";
 
 export const vetWorkScheduleSchema = z.object({
 	scheduleId: z.int().positive(),
 	employeeId: z.int().positive(),
-	scheduleType: z.enum(["RECURRING_WEEKLY", "SPECIFIC_DATE"]),
+	scheduleType: employeeWorkScheduleTypeSchema,
 	dayOfWeek: z.int().min(1).max(7).nullable(),
 	workDate: z.iso.date().nullable(),
 	startTime: z.string().regex(/^\d{2}:\d{2}$/),
 	endTime: z.string().regex(/^\d{2}:\d{2}$/),
 	effectiveFrom: z.iso.date().nullable(),
 	effectiveTo: z.iso.date().nullable(),
-	status: z.enum(["ACTIVE", "INACTIVE"]),
+	status: employeeRecordStatusSchema,
 	notes: z.string().nullable(),
 });
 export type VetWorkScheduleDto = z.infer<typeof vetWorkScheduleSchema>;
@@ -34,11 +26,11 @@ export type VetWorkScheduleDto = z.infer<typeof vetWorkScheduleSchema>;
 export const vetApprovedLeaveSchema = z.object({
 	leaveId: z.int().positive(),
 	employeeId: z.int().positive(),
-	leaveType: z.enum(["SICK_LEAVE", "PERSONAL_LEAVE", "ANNUAL_LEAVE", "OTHER"]),
+	leaveType: employeeLeaveTypeSchema,
 	startAt: z.iso.datetime({ offset: true }),
 	endAt: z.iso.datetime({ offset: true }),
 	reason: z.string().nullable(),
-	leaveStatus: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED"]),
+	leaveStatus: employeeLeaveStatusSchema,
 });
 export type VetApprovedLeaveDto = z.infer<typeof vetApprovedLeaveSchema>;
 

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReassignAppointmentVetInput } from "#/shared/schemas/appointments-old.schema";
-import { reassignAppointmentVetInStore } from "../appointments.mock-store";
+import { reassignAppointmentVetInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useReassignAppointmentVetMutation() {

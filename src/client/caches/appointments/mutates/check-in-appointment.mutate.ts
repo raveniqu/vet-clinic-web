@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CheckInAppointmentInput } from "#/shared/schemas/appointments-old.schema";
-import { checkInAppointmentInStore } from "../appointments.mock-store";
+import { checkInAppointmentInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useCheckInAppointmentMutation() {

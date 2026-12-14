@@ -12,7 +12,7 @@ import {
 import { getAppointmentTypeLabel } from "#/client/features/appointments-old/models/appointment-transitions.helpers";
 import { APPOINTMENT_TYPE_VISUAL_MAP } from "#/client/features/appointments-old/models/appointments.model";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments-old.schema";
-import type { ServiceCategoryDto } from "#/shared/schemas/core.schema";
+import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
 
 const APPOINTMENT_TYPE_CHOICES: readonly AppointmentTypeDto[] = [
 	"CONSULTATION",

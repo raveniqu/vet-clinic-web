@@ -1,7 +1,8 @@
-import { getCoreScheduleConfigSnapshot } from "#/client/caches/core/core.mock-store";
+import { getCoreScheduleConfigSnapshot } from "#/client/caches/core/mocks/core.mock-store";
 import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
+import { legacyQueueTransitionStatusInputSchema } from "#/shared/schemas/appointments/appointment-inputs.schema";
 import type {
 	AppointmentDirectoryOwnerDto,
 	AppointmentDirectoryPetDto,
@@ -9,8 +10,7 @@ import type {
 	AppointmentReminderItemDto,
 	AppointmentWorkspaceSnapshotDto,
 	LegacyAppointmentQueueEntryItemDto,
-} from "#/shared/schemas/appointments.schema";
-import { legacyQueueTransitionStatusInputSchema } from "#/shared/schemas/appointments.schema";
+} from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	CancelAppointmentInput,
 	CancelFollowUpInput,
@@ -61,7 +61,7 @@ import {
 	updateConfirmationInputSchema,
 	updateQueueEntryInputSchema,
 } from "#/shared/schemas/appointments-old.schema";
-import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import {
 	buildSeedAppointments,
 	buildSeedFollowUps,

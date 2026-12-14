@@ -25,7 +25,7 @@ import type {
 	PetOwnerComboboxPetItem,
 } from "#/client/shared/hooks/use-pet-owner-combobox";
 import { usePetOwnerCombobox } from "#/client/shared/hooks/use-pet-owner-combobox";
-import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 
 export interface BookingPetOption {
 	petId: number;

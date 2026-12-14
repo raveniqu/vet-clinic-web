@@ -11,6 +11,10 @@ export const petsKeys = {
 	details: () => [...petsKeys.all, "detail"] as const,
 	detail: (petId: number) => [...petsKeys.details(), petId] as const,
 	weights: (petId: number) => [...petsKeys.detail(petId), "weights"] as const,
+	vaccineBook: (petId: number) =>
+		[...petsKeys.detail(petId), "vaccine-book"] as const,
+	allergyRecords: (petId: number) =>
+		[...petsKeys.detail(petId), "allergy-records"] as const,
 	species: () => [...petsKeys.all, "species"] as const,
 	breeds: (speciesId: number) =>
 		[...petsKeys.species(), speciesId, "breeds"] as const,

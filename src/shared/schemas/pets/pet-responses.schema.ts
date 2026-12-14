@@ -10,14 +10,28 @@ import {
 	PET_MAX_WEIGHT_KG,
 	PET_NAME_MAX_LENGTH,
 	PET_SPECIES_CODE_MAX_LENGTH,
+	petAdministrationRouteSchema,
 	petAllergyAssessmentStatusSchema,
+	petAllergySeveritySchema,
+	petAllergyTypeSchema,
+	petAllergyVerificationStatusSchema,
+	petChronicConditionSeveritySchema,
+	petChronicConditionStatusSchema,
+	petClinicalDataSourceSchema,
+	petClinicalRecordStatusSchema,
 	petCodeSchema,
 	petConditionAssessmentStatusSchema,
+	petMedicalAlertCategorySchema,
+	petMedicalAlertSeveritySchema,
+	petPreventiveCategorySchema,
 	petReproductiveStatusSchema,
 	petSexSchema,
 	petSpeciesGroupSchema,
 	petStatusSchema,
 	petTemperamentSchema,
+	petVaccinationSourceSchema,
+	petVaccinePlanStatusSchema,
+	petVaccineVerificationStatusSchema,
 } from "./pet-enums.schema";
 
 export const createdPetResourceSchema = z.object({
@@ -176,3 +190,155 @@ export const petClinicalSafetySchema = z.object({
 	criticalAlerts: z.array(z.string().trim().min(1)),
 });
 export type PetClinicalSafetyDto = z.infer<typeof petClinicalSafetySchema>;
+
+export const vaccineSafetyAlertSchema = z.object({
+	alertId: z.int().positive(),
+	type: z.enum(["VACCINE_ALLERGY", "ADVERSE_REACTION"]),
+	vaccineName: z.string().min(1),
+	reactionSummary: z.string().min(1),
+	severity: z.enum(["MILD", "MODERATE", "SEVERE"]),
+	verificationStatus: z.enum(["CONFIRMED", "SUSPECTED"]),
+	recordedDate: z.iso.date(),
+});
+export type VaccineSafetyAlertDto = z.infer<typeof vaccineSafetyAlertSchema>;
+
+export const petLinkedAppointmentSchema = z.object({
+	appointmentId: z.int().positive(),
+	appointmentCode: z.string().min(1),
+	scheduledAt: z.iso.datetime({ offset: true }),
+});
+export type PetLinkedAppointmentDto = z.infer<
+	typeof petLinkedAppointmentSchema
+>;
+
+export const petVaccinePlanSchema = z.object({
+	planId: z.int().positive(),
+	category: petPreventiveCategorySchema,
+	itemName: z.string().min(1),
+	doseSequence: z.string().nullable(),
+	targetDiseases: z.string().min(1),
+	plannedDueDate: z.iso.date(),
+	earliestValidDate: z.iso.date().nullable(),
+	latestValidDate: z.iso.date().nullable(),
+	planStatus: petVaccinePlanStatusSchema,
+	plannedByName: z.string().min(1),
+	skipOrCancelReason: z.string().nullable(),
+	linkedAppointment: petLinkedAppointmentSchema.nullable(),
+});
+export type PetVaccinePlanDto = z.infer<typeof petVaccinePlanSchema>;
+
+export const vaccineAttachmentSchema = z.object({
+	attachmentId: z.int().positive(),
+	fileName: z.string().min(1),
+	fileSizeLabel: z.string().min(1),
+	uploadedAt: z.iso.date(),
+});
+export type VaccineAttachmentDto = z.infer<typeof vaccineAttachmentSchema>;
+
+export const petVaccineHistorySchema = z.object({
+	recordId: z.int().positive(),
+	category: petPreventiveCategorySchema,
+	itemName: z.string().min(1),
+	vaccineCategory: z.enum(["CORE", "NON_CORE"]).nullable(),
+	targetDiseases: z.string().min(1),
+	administeredDate: z.iso.date(),
+	administeredAt: z.iso.datetime({ offset: true }).nullable(),
+	source: petVaccinationSourceSchema,
+	verificationStatus: petVaccineVerificationStatusSchema,
+	nextDueDate: z.iso.date().nullable(),
+	adverseReactionObserved: z.boolean(),
+	adverseReactionSummary: z.string().nullable(),
+	lotNumber: z.string().nullable(),
+	expiryDate: z.iso.date().nullable(),
+	manufacturer: z.string().nullable(),
+	doseVolume: z.string().nullable(),
+	route: petAdministrationRouteSchema.nullable(),
+	injectionSite: z.string().nullable(),
+	administeredByName: z.string().nullable(),
+	responsibleVetName: z.string().nullable(),
+	branchName: z.string().nullable(),
+	externalClinicName: z.string().nullable(),
+	externalVetName: z.string().nullable(),
+	encounterCode: z.string().nullable(),
+	notes: z.string().nullable(),
+	attachments: z.array(vaccineAttachmentSchema),
+});
+export type PetVaccineHistoryDto = z.infer<typeof petVaccineHistorySchema>;
+
+export const petVaccineBookResponseSchema = z.object({
+	petId: z.int().positive(),
+	petStatus: petClinicalRecordStatusSchema,
+	referenceDate: z.iso.date(),
+	safetyAlerts: z.array(vaccineSafetyAlertSchema),
+	plans: z.array(petVaccinePlanSchema),
+	history: z.array(petVaccineHistorySchema),
+	overduePlanCount: z.int().min(0),
+	duePlanCount: z.int().min(0),
+	urgentPlanCount: z.int().min(0),
+	hasOverduePlan: z.boolean(),
+});
+export type PetVaccineBookResponse = z.infer<
+	typeof petVaccineBookResponseSchema
+>;
+
+export const petMedicalAlertSchema = z.object({
+	alertId: z.int().positive(),
+	category: petMedicalAlertCategorySchema,
+	title: z.string().min(1),
+	description: z.string().min(1),
+	severity: petMedicalAlertSeveritySchema,
+	effectiveFrom: z.iso.date(),
+	createdByName: z.string().min(1),
+	encounterCode: z.string().nullable(),
+});
+export type PetMedicalAlertDto = z.infer<typeof petMedicalAlertSchema>;
+
+export const petAllergySchema = z.object({
+	allergyId: z.int().positive(),
+	allergyType: petAllergyTypeSchema,
+	allergenName: z.string().min(1),
+	relatedProductName: z.string().nullable(),
+	reactionDescription: z.string().min(1),
+	severity: petAllergySeveritySchema,
+	dataSource: petClinicalDataSourceSchema,
+	verificationStatus: petAllergyVerificationStatusSchema,
+	identifiedDate: z.iso.date().nullable(),
+	recordedByName: z.string().min(1),
+	verifiedByName: z.string().nullable(),
+	verifiedAt: z.iso.date().nullable(),
+	refutedOrResolvedReason: z.string().nullable(),
+	encounterCode: z.string().nullable(),
+	notes: z.string().nullable(),
+});
+export type PetAllergyDto = z.infer<typeof petAllergySchema>;
+
+export const petChronicConditionSchema = z.object({
+	conditionId: z.int().positive(),
+	conditionName: z.string().min(1),
+	severity: petChronicConditionSeveritySchema,
+	conditionStatus: petChronicConditionStatusSchema,
+	dataSource: petClinicalDataSourceSchema,
+	diagnosedDate: z.iso.date().nullable(),
+	diagnosedByName: z.string().nullable(),
+	externalClinicName: z.string().nullable(),
+	managementNotes: z.string().min(1),
+	recordedByName: z.string().min(1),
+	encounterCode: z.string().nullable(),
+	resolvedReason: z.string().nullable(),
+});
+export type PetChronicConditionDto = z.infer<typeof petChronicConditionSchema>;
+
+export const petAllergyRecordsResponseSchema = z.object({
+	petId: z.int().positive(),
+	petStatus: petClinicalRecordStatusSchema,
+	allergyAssessmentStatus: petAllergyAssessmentStatusSchema,
+	conditionAssessmentStatus: petConditionAssessmentStatusSchema,
+	lastReviewedAt: z.iso.date().nullable(),
+	lastReviewedByName: z.string().nullable(),
+	medicalAlerts: z.array(petMedicalAlertSchema),
+	allergies: z.array(petAllergySchema),
+	chronicConditions: z.array(petChronicConditionSchema),
+});
+export type PetAllergyRecordsResponse = z.infer<
+	typeof petAllergyRecordsResponseSchema
+>;

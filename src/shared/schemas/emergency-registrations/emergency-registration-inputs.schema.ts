@@ -1,13 +1,7 @@
 import { z } from "zod";
 import { ownerIndividualPrefixSchema } from "#/shared/schemas/owners/owner-enums.schema";
 import { PET_NAME_MAX_LENGTH } from "#/shared/schemas/pets/pet-enums.schema";
-
-export const emergencyPhoneNumberSchema = z
-	.string()
-	.trim()
-	.min(1, "กรุณากรอกเบอร์โทรศัพท์")
-	.max(30, "เบอร์โทรศัพท์ต้องไม่เกิน 30 ตัวอักษร")
-	.regex(/^[0-9]{9,10}$/, "กรุณากรอกเบอร์โทรศัพท์ 9-10 หลักให้ถูกต้อง");
+import { emergencyPhoneNumberSchema } from "./emergency-registration-enums.schema";
 
 export const registerEmergencyInputSchema = z.object({
 	prefix: ownerIndividualPrefixSchema,

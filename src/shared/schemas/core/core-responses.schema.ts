@@ -1,80 +1,13 @@
 import { z } from "zod";
-
-export const coreActiveStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
-export type CoreActiveStatusDto = z.infer<typeof coreActiveStatusSchema>;
-
-export const serviceCatalogStatusSchema = z.enum([
-	"DRAFT",
-	"ACTIVE",
-	"INACTIVE",
-	"DISCONTINUED",
-]);
-export type ServiceCatalogStatusDto = z.infer<
-	typeof serviceCatalogStatusSchema
->;
-
-export const unitOfServiceSchema = z.enum([
-	"PER_SERVICE",
-	"PER_SESSION",
-	"PER_VISIT",
-	"PER_HOUR",
-	"PER_PROCEDURE",
-]);
-export type UnitOfServiceDto = z.infer<typeof unitOfServiceSchema>;
-
-export const clinicClosureTypeSchema = z.enum([
-	"PUBLIC_HOLIDAY",
-	"ANNUAL_HOLIDAY",
-	"MAINTENANCE",
-	"EMERGENCY",
-	"SPECIAL_CLOSURE",
-]);
-export type ClinicClosureTypeDto = z.infer<typeof clinicClosureTypeSchema>;
-
-export const clinicClosureStatusSchema = z.enum([
-	"SCHEDULED",
-	"ACTIVE",
-	"CANCELLED",
-	"COMPLETED",
-]);
-export type ClinicClosureStatusDto = z.infer<typeof clinicClosureStatusSchema>;
-
-export const servicePriceStatusSchema = z.enum([
-	"DRAFT",
-	"ACTIVE",
-	"EXPIRED",
-	"CANCELLED",
-]);
-export type ServicePriceStatusDto = z.infer<typeof servicePriceStatusSchema>;
-
-export const coreSpeciesGroupSchema = z.enum([
-	"CANINE",
-	"FELINE",
-	"RABBIT",
-	"HAMSTER",
-	"AVIAN",
-	"SNAKE",
-	"TURTLE",
-	"EXOTIC",
-]);
-export type CoreSpeciesGroupDto = z.infer<typeof coreSpeciesGroupSchema>;
-
-export const standardServiceCategoryCodeSchema = z.enum([
-	"CONSULTATION",
-	"HEALTH_CHECK",
-	"VACCINATION",
-	"MEDICAL_TREATMENT",
-	"SURGERY",
-	"DENTAL",
-	"LABORATORY",
-	"DIAGNOSTIC",
-	"PREVENTIVE_CARE",
-	"WOUND_CARE",
-	"OTHER",
-]);
-export type StandardServiceCategoryCodeDto = z.infer<
-	typeof standardServiceCategoryCodeSchema
->;
+import {
+	clinicClosureStatusSchema,
+	clinicClosureTypeSchema,
+	coreActiveStatusSchema,
+	coreSpeciesGroupSchema,
+	serviceCatalogStatusSchema,
+	servicePriceStatusSchema,
+	unitOfServiceSchema,
+} from "./core-enums.schema";
 
 export const serviceCategorySchema = z.object({
 	serviceCategoryId: z.int().positive(),
@@ -160,40 +93,4 @@ export const clinicScheduleConfigSchema = z.object({
 });
 export type ClinicScheduleConfigDto = z.infer<
 	typeof clinicScheduleConfigSchema
->;
-
-export const createServiceCategoryInputSchema = z.object({
-	categoryName: z
-		.string()
-		.trim()
-		.min(1, "กรุณาระบุชื่อหมวดบริการ")
-		.max(150, "ชื่อหมวดบริการต้องไม่เกิน 150 ตัวอักษร"),
-	categoryNameEn: z.string().trim().max(150).nullable().optional(),
-	description: z.string().trim().max(500).nullable().optional(),
-	parentCategoryId: z.int().positive("กรุณาเลือกหมวดหมู่หลักสำหรับแสดงสีบนปฏิทิน"),
-});
-export type CreateServiceCategoryInput = z.infer<
-	typeof createServiceCategoryInputSchema
->;
-
-export const createServiceCatalogInputSchema = z.object({
-	serviceName: z
-		.string()
-		.trim()
-		.min(1, "กรุณาระบุชื่อรายการบริการ")
-		.max(200, "ชื่อรายการบริการต้องไม่เกิน 200 ตัวอักษร"),
-	serviceCategoryId: z.int().positive("กรุณาเลือกหมวดบริการ"),
-	defaultDurationMinutes: z
-		.int()
-		.min(5, "ระยะเวลาต้องไม่น้อยกว่า 5 นาที")
-		.max(240, "ระยะเวลาต้องไม่เกิน 240 นาที"),
-	preBufferMinutes: z.int().min(0).max(60).default(0),
-	postBufferMinutes: z.int().min(0).max(60).default(0),
-	requiresVeterinarian: z.boolean().default(true),
-	applicableSpeciesGroups: z.array(coreSpeciesGroupSchema).optional(),
-	visitIntentHint: z.enum(["FOLLOW_UP", "TREATMENT"]).optional(),
-	initialUnitPrice: z.number().min(0).optional(),
-});
-export type CreateServiceCatalogInput = z.infer<
-	typeof createServiceCatalogInputSchema
 >;

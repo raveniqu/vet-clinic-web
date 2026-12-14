@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { MarkNoShowInput } from "#/shared/schemas/appointments-old.schema";
-import { markNoShowInStore } from "../appointments.mock-store";
+import { markNoShowInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useMarkNoShowMutation() {

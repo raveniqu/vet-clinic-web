@@ -1,9 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
+import { coreKeys } from "../keys";
 import {
 	getCoreCategoriesSnapshot,
 	listCoreServiceCategories,
-} from "../core.mock-store";
-import { coreKeys } from "../keys";
+} from "../mocks/core.mock-store";
 
 export function listServiceCategoriesQuery() {
 	return queryOptions({

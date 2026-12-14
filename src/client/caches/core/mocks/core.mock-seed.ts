@@ -5,7 +5,7 @@ import type {
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
 	ServicePriceDto,
-} from "#/shared/schemas/core.schema";
+} from "#/shared/schemas/core/core-responses.schema";
 
 function addDaysToIsoDate(isoDate: string, deltaDays: number): string {
 	const [year, month, day] = isoDate.split("-").map(Number);

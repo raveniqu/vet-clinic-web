@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { coreSpeciesGroupSchema } from "../core.schema";
+import { coreSpeciesGroupSchema } from "../core/core-enums.schema";
 import { ownerRegistrationCompletenessSchema } from "../owners/owner-enums.schema";
 import { petStatusSchema } from "../pets/pet-enums.schema";
 import {

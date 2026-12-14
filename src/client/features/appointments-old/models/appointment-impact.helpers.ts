@@ -18,7 +18,7 @@ import type {
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
-} from "#/shared/schemas/core.schema";
+} from "#/shared/schemas/core/core-responses.schema";
 
 export type AppointmentImpactKind =
 	| "CLINIC_CLOSURE"

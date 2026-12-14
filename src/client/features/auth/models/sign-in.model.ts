@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { CalendarClock, FileHeart, Pill } from "lucide-react";
 import { z } from "zod";
-import { signInCredentialsSchema } from "#/shared/schemas/auth.schema";
+import { signInCredentialsSchema } from "#/shared/schemas/auth/auth-inputs.schema";
 
 export const signInFormSchema = signInCredentialsSchema.extend({
 	rememberUsername: z.boolean(),

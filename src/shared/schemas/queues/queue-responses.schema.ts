@@ -2,9 +2,9 @@ import { z } from "zod";
 import {
 	appointmentNumberSchema,
 	appointmentTypeSchema,
-} from "../appointment-primitives.schema";
-import { coreSpeciesGroupSchema } from "../core.schema";
-import { encounterStatusSchema } from "../encounters.schema";
+} from "../appointments/appointment-enums.schema";
+import { coreSpeciesGroupSchema } from "../core/core-enums.schema";
+import { encounterStatusSchema } from "../encounters/encounter-enums.schema";
 import { ownerRegistrationCompletenessSchema } from "../owners/owner-enums.schema";
 import { petStatusSchema } from "../pets/pet-enums.schema";
 import {

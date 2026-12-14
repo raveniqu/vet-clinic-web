@@ -1,9 +1,7 @@
-import { SEED_CORE_SERVICE_CATALOGS } from "#/client/caches/core/core.mock-seed";
+import { SEED_CORE_SERVICE_CATALOGS } from "#/client/caches/core/mocks/core.mock-seed";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
-import type {
-	LegacyAppointmentQueueEntryItemDto,
-	LegacyAppointmentQueueStatusDto,
-} from "#/shared/schemas/appointments.schema";
+import type { LegacyAppointmentQueueStatusDto } from "#/shared/schemas/appointments/appointment-enums.schema";
+import type { LegacyAppointmentQueueEntryItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	AppointmentDirectoryOwnerDto,
 	AppointmentDirectoryPetDto,

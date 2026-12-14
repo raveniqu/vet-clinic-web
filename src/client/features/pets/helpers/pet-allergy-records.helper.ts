@@ -1,25 +1,27 @@
-import type {
-	AllergySeverity,
-	AllergyType,
-	AllergyVerificationStatus,
-	ChronicConditionSeverity,
-	ChronicConditionStatus,
-	ClinicalDataSource,
-	MedicalAlertCategory,
-	MedicalAlertSeverity,
-	PetAllergyMock,
-	PetChronicConditionMock,
-} from "#/client/caches/pets/mocks/pet-allergy-records.mock-store";
 import {
 	formatThaiLongDate,
 	formatThaiShortDate,
 } from "#/client/shared/helpers/formatters";
+import type {
+	PetAllergySeverityDto,
+	PetAllergyTypeDto,
+	PetAllergyVerificationStatusDto,
+	PetChronicConditionSeverityDto,
+	PetChronicConditionStatusDto,
+	PetClinicalDataSourceDto,
+	PetMedicalAlertCategoryDto,
+	PetMedicalAlertSeverityDto,
+} from "#/shared/schemas/pets/pet-enums.schema";
+import type {
+	PetAllergyDto,
+	PetChronicConditionDto,
+} from "#/shared/schemas/pets/pet-responses.schema";
 
 export type SelectedSafetyDetailItem =
-	| { kind: "ALLERGY"; data: PetAllergyMock }
-	| { kind: "CONDITION"; data: PetChronicConditionMock };
+	| { kind: "ALLERGY"; data: PetAllergyDto }
+	| { kind: "CONDITION"; data: PetChronicConditionDto };
 
-const ALLERGY_SEVERITY_PRIORITY: Record<AllergySeverity, number> = {
+const ALLERGY_SEVERITY_PRIORITY: Record<PetAllergySeverityDto, number> = {
 	LIFE_THREATENING: 0,
 	SEVERE: 1,
 	MODERATE: 2,
@@ -27,30 +29,36 @@ const ALLERGY_SEVERITY_PRIORITY: Record<AllergySeverity, number> = {
 	UNKNOWN: 4,
 };
 
-const ALLERGY_VERIFICATION_PRIORITY: Record<AllergyVerificationStatus, number> =
-	{
-		CONFIRMED: 0,
-		SUSPECTED: 1,
-		RESOLVED: 2,
-		REFUTED: 3,
-	};
-
-const CONDITION_STATUS_PRIORITY: Record<ChronicConditionStatus, number> = {
-	ACTIVE: 0,
+const ALLERGY_VERIFICATION_PRIORITY: Record<
+	PetAllergyVerificationStatusDto,
+	number
+> = {
+	CONFIRMED: 0,
 	SUSPECTED: 1,
-	CONTROLLED: 2,
-	IN_REMISSION: 3,
-	RESOLVED: 4,
+	RESOLVED: 2,
+	REFUTED: 3,
 };
 
-const CONDITION_SEVERITY_PRIORITY: Record<ChronicConditionSeverity, number> = {
+const CONDITION_STATUS_PRIORITY: Record<PetChronicConditionStatusDto, number> =
+	{
+		ACTIVE: 0,
+		SUSPECTED: 1,
+		CONTROLLED: 2,
+		IN_REMISSION: 3,
+		RESOLVED: 4,
+	};
+
+const CONDITION_SEVERITY_PRIORITY: Record<
+	PetChronicConditionSeverityDto,
+	number
+> = {
 	SEVERE: 0,
 	MODERATE: 1,
 	MILD: 2,
 	UNKNOWN: 3,
 };
 
-export function formatAllergyTypeLabel(type: AllergyType): string {
+export function formatAllergyTypeLabel(type: PetAllergyTypeDto): string {
 	switch (type) {
 		case "MEDICATION":
 			return "แพ้ยา";
@@ -67,7 +75,9 @@ export function formatAllergyTypeLabel(type: AllergyType): string {
 	}
 }
 
-export function formatAllergySeverityLabel(severity: AllergySeverity): string {
+export function formatAllergySeverityLabel(
+	severity: PetAllergySeverityDto,
+): string {
 	switch (severity) {
 		case "LIFE_THREATENING":
 			return "อันตรายถึงชีวิต";
@@ -83,7 +93,7 @@ export function formatAllergySeverityLabel(severity: AllergySeverity): string {
 }
 
 export function formatAllergyVerificationLabel(
-	status: AllergyVerificationStatus,
+	status: PetAllergyVerificationStatusDto,
 ): string {
 	switch (status) {
 		case "CONFIRMED":
@@ -97,7 +107,9 @@ export function formatAllergyVerificationLabel(
 	}
 }
 
-export function formatDataSourceLabel(source: ClinicalDataSource): string {
+export function formatDataSourceLabel(
+	source: PetClinicalDataSourceDto,
+): string {
 	switch (source) {
 		case "CLINICIAN_OBSERVED":
 			return "สัตวแพทย์ตรวจพบ";
@@ -111,7 +123,7 @@ export function formatDataSourceLabel(source: ClinicalDataSource): string {
 }
 
 export function formatConditionStatusLabel(
-	status: ChronicConditionStatus,
+	status: PetChronicConditionStatusDto,
 ): string {
 	switch (status) {
 		case "ACTIVE":
@@ -128,7 +140,7 @@ export function formatConditionStatusLabel(
 }
 
 export function formatConditionSeverityLabel(
-	severity: ChronicConditionSeverity,
+	severity: PetChronicConditionSeverityDto,
 ): string {
 	switch (severity) {
 		case "SEVERE":
@@ -143,7 +155,7 @@ export function formatConditionSeverityLabel(
 }
 
 export function formatAlertCategoryLabel(
-	category: MedicalAlertCategory,
+	category: PetMedicalAlertCategoryDto,
 ): string {
 	switch (category) {
 		case "MEDICATION_PRECAUTION":
@@ -158,7 +170,7 @@ export function formatAlertCategoryLabel(
 }
 
 export function formatAlertSeverityLabel(
-	severity: MedicalAlertSeverity,
+	severity: PetMedicalAlertSeverityDto,
 ): string {
 	switch (severity) {
 		case "CRITICAL":
@@ -180,7 +192,7 @@ export function formatSafetyLongDate(isoDate: string | null): string {
 	return formatThaiLongDate(isoDate, "ไม่ระบุวันที่");
 }
 
-export function partitionAllergies(allergies: readonly PetAllergyMock[]) {
+export function partitionAllergies(allergies: readonly PetAllergyDto[]) {
 	const activeAllergies = allergies
 		.filter(
 			(item) =>
@@ -221,7 +233,7 @@ export function partitionAllergies(allergies: readonly PetAllergyMock[]) {
 }
 
 export function partitionChronicConditions(
-	chronicConditions: readonly PetChronicConditionMock[],
+	chronicConditions: readonly PetChronicConditionDto[],
 ) {
 	const activeConditions = chronicConditions
 		.filter((item) => item.conditionStatus !== "RESOLVED")

@@ -13,7 +13,7 @@ import type {
 	AppointmentItemDto,
 	AppointmentVetSummaryDto,
 } from "#/shared/schemas/appointments-old.schema";
-import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 
 export type QuickSearchHit =
 	| {

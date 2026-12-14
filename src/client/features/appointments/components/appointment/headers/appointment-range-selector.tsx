@@ -16,7 +16,7 @@ import {
 	SelectSeparator,
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
-import type { AppointmentsRange } from "#/shared/schemas/appointments.schema";
+import type { AppointmentsRange } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 export function AppointmentRangeSelector() {
 	const { selectItems, selectedRange, setSelectedRange } =

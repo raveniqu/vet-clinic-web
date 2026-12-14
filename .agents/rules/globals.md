@@ -10,7 +10,7 @@ description: "Global repository hygiene, TypeScript/import discipline, Bun runti
 Before planning, creating files, or editing code in any governed domain—or when hitting edge cases, design trade-offs, or potential conflicts—you **MUST** call `read_file` on the matching `.agents/references/rules/<domain>/<topic>.md` file at least once per session, verify exact rationale and examples, and cite applied Rule IDs (`GLOB-*`, `SCHEMA-*`, `ARCH-*`, `SRV-*`, `CLI-*`) in architectural explanations.
 
 - `GLOB-01`–`GLOB-11`: `.agents/references/rules/globals/repo-and-typescript.md`
-- `SCHEMA-01`–`SCHEMA-04`: `.agents/references/rules/globals/shared-schemas.md`
+- `SCHEMA-01`–`SCHEMA-07`: `.agents/references/rules/globals/shared-schemas.md`
 
 ---
 
@@ -36,3 +36,6 @@ Before planning, creating files, or editing code in any governed domain—or whe
 - **`[SCHEMA-02]` Zod-First Derivation**: Define shared contracts as Zod schemas in `src/shared/schemas/**` and derive TS types via `z.infer<typeof Schema>`; MUST NOT hand-maintain separate `interface`/`type` DTOs *(guarantees compile-time and runtime parity)*.
 - **`[SCHEMA-03]` Direct Contract Consumption**: `src/server/`, `src/server-functions/`, `src/client/caches/`, and features MUST import shared schemas or inferred types directly; MUST NOT copy, recreate, or create equivalent local DTOs *(propagates validation changes immediately)*.
 - **`[SCHEMA-04]` Boundary-Only Scope**: Store only cross-boundary DTOs, requests, responses, and params in `src/shared/schemas/**`; MUST NOT move server internals, DB models, or client-only UI state there *(prevents internal coupling)*.
+- **`[SCHEMA-05]` Strict 3-File Domain Module Folders**: Place every business domain module under `src/shared/schemas/<plural-module>/` split into ALL THREE singular-prefixed files: `<singular>-enums.schema.ts`, `<singular>-inputs.schema.ts`, and `<singular>-responses.schema.ts` (if a layer has no active schemas yet, create it with `export {};` and a reserved comment). Reserve root `src/shared/schemas/*.schema.ts` strictly for cross-cutting infrastructure primitives (e.g., `pagination.schema.ts`) and untouched legacy snapshots (`appointments-old.schema.ts`) *(guarantees uniform discovery and prevents monolithic schema files)*.
+- **`[SCHEMA-06]` Unidirectional Flow & Contract-First Mocks**: Import strictly downward within a domain module (`*-enums` -> `*-inputs` -> `*-responses`), NEVER reverse, and NEVER create `index.ts` barrels (`GLOB-05`). For client-mocked or pre-backend features, author their Zod DTO and input schemas in `src/shared/schemas/<plural-module>/` from day one (Contract-First) so `caches/<module>/mocks/` and `features/` share verified contracts ready for backend cutover.
+- **`[SCHEMA-07]` Cross-Module Schema Composition**: Reuse existing enums, regex constants, or DTO fragments across modules via direct file imports (`#/shared/schemas/<module>/<singular>-*.schema`); MUST NOT re-declare duplicate regexes, enum tuples, or identical object shapes across domains *(prevents silent validation drift)*.

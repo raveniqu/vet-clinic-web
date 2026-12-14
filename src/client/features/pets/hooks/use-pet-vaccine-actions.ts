@@ -1,8 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
-import type { PetVaccinePlanMock } from "#/client/caches/pets/mocks/pet-vaccine-book.mock-store";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import type { PetVaccinePlanDto } from "#/shared/schemas/pets/pet-responses.schema";
 
 export function usePetVaccineActions() {
 	const navigate = useNavigate();
@@ -27,7 +27,7 @@ export function usePetVaccineActions() {
 	}, []);
 
 	const onBookVaccineAppointment = useCallback(
-		(plan: PetVaccinePlanMock) => {
+		(plan: PetVaccinePlanDto) => {
 			void navigate({
 				to: "/appointments",
 				search: {

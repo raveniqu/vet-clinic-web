@@ -1,9 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
+import { coreKeys } from "../keys";
 import {
 	getCorePricesSnapshot,
 	listCoreServicePrices,
-} from "../core.mock-store";
-import { coreKeys } from "../keys";
+} from "../mocks/core.mock-store";
 
 export function listServicePricesQuery() {
 	return queryOptions({

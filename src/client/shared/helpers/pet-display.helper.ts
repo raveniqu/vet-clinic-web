@@ -1,4 +1,4 @@
-import type { CoreSpeciesGroupDto } from "#/shared/schemas/core.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type {
 	PetReproductiveStatusDto,
 	PetSexDto,

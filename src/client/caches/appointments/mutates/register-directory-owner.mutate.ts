@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { RegisterDirectoryOwnerInput } from "#/shared/schemas/appointments-old.schema";
-import { registerDirectoryOwnerInStore } from "../appointments.mock-store";
+import { registerDirectoryOwnerInStore } from "../mocks/appointments.mock-store";
 import { applyAppointmentsSnapshot } from "./sync-workspace-cache";
 
 export function useRegisterDirectoryOwnerMutation() {

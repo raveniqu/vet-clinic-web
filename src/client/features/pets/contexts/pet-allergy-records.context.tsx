@@ -7,35 +7,37 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import type {
-	AllergyAssessmentStatus,
-	ConditionAssessmentStatus,
-	PetAllergyMock,
-	PetChronicConditionMock,
-	PetMedicalAlertMock,
-	PetSafetyStatus,
-} from "#/client/caches/pets/mocks/pet-allergy-records.mock-store";
-import { getPetAllergyRecordsScenarioMock } from "#/client/caches/pets/mocks/pet-allergy-records.mock-store";
 import type { SelectedSafetyDetailItem } from "#/client/features/pets/helpers/pet-allergy-records.helper";
 import {
 	partitionAllergies,
 	partitionChronicConditions,
 } from "#/client/features/pets/helpers/pet-allergy-records.helper";
+import { usePetAllergyRecordsQuery } from "#/client/features/pets/hooks/use-pets";
+import type {
+	PetAllergyAssessmentStatusDto,
+	PetClinicalRecordStatusDto,
+	PetConditionAssessmentStatusDto,
+} from "#/shared/schemas/pets/pet-enums.schema";
+import type {
+	PetAllergyDto,
+	PetChronicConditionDto,
+	PetMedicalAlertDto,
+} from "#/shared/schemas/pets/pet-responses.schema";
 
 interface PetAllergyRecordsContextValue {
 	petId: string;
-	petStatus: PetSafetyStatus;
+	petStatus: PetClinicalRecordStatusDto;
 	isDeceased: boolean;
-	allergyAssessmentStatus: AllergyAssessmentStatus;
-	conditionAssessmentStatus: ConditionAssessmentStatus;
+	allergyAssessmentStatus: PetAllergyAssessmentStatusDto;
+	conditionAssessmentStatus: PetConditionAssessmentStatusDto;
 	lastReviewedAt: string | null;
 	lastReviewedByName: string | null;
-	medicalAlerts: readonly PetMedicalAlertMock[];
-	activeAllergies: readonly PetAllergyMock[];
-	archivedAllergies: readonly PetAllergyMock[];
+	medicalAlerts: readonly PetMedicalAlertDto[];
+	activeAllergies: readonly PetAllergyDto[];
+	archivedAllergies: readonly PetAllergyDto[];
 	hasCriticalAllergy: boolean;
-	activeConditions: readonly PetChronicConditionMock[];
-	resolvedConditions: readonly PetChronicConditionMock[];
+	activeConditions: readonly PetChronicConditionDto[];
+	resolvedConditions: readonly PetChronicConditionDto[];
 	hasSevereCondition: boolean;
 	selectedDetail: SelectedSafetyDetailItem | null;
 	isDetailSheetOpen: boolean;
@@ -54,15 +56,17 @@ export function PetAllergyRecordsProvider({
 }) {
 	const { petId } = useParams({ from: "/_private/pets/$petId" });
 	const {
-		petStatus,
-		allergyAssessmentStatus,
-		conditionAssessmentStatus,
-		lastReviewedAt,
-		lastReviewedByName,
-		medicalAlerts,
-		allergies,
-		chronicConditions,
-	} = getPetAllergyRecordsScenarioMock(petId);
+		data: {
+			petStatus,
+			allergyAssessmentStatus,
+			conditionAssessmentStatus,
+			lastReviewedAt,
+			lastReviewedByName,
+			medicalAlerts,
+			allergies,
+			chronicConditions,
+		},
+	} = usePetAllergyRecordsQuery(Number(petId));
 
 	const [prevPetId, setPrevPetId] = useState(petId);
 	const [selectedTarget, setSelectedTarget] = useState<

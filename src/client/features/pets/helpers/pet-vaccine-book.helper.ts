@@ -1,18 +1,20 @@
-import type {
-	AdministrationRoute,
-	PetVaccineHistoryMock,
-	PetVaccinePlanMock,
-	PreventiveCategory,
-	VaccinationSource,
-	VerificationStatus,
-} from "#/client/caches/pets/mocks/pet-vaccine-book.mock-store";
 import {
 	formatThaiLongDate,
 	formatThaiShortDate,
 } from "#/client/shared/helpers/formatters";
+import type {
+	PetAdministrationRouteDto,
+	PetPreventiveCategoryDto,
+	PetVaccinationSourceDto,
+	PetVaccineVerificationStatusDto,
+} from "#/shared/schemas/pets/pet-enums.schema";
+import type {
+	PetVaccineHistoryDto,
+	PetVaccinePlanDto,
+} from "#/shared/schemas/pets/pet-responses.schema";
 
-export type PreventiveCategoryFilter = "ALL" | PreventiveCategory;
-export type HistorySourceFilter = "ALL" | VaccinationSource;
+export type PreventiveCategoryFilter = "ALL" | PetPreventiveCategoryDto;
+export type HistorySourceFilter = "ALL" | PetVaccinationSourceDto;
 
 export interface CategoryFilterOption {
 	value: PreventiveCategoryFilter;
@@ -27,7 +29,7 @@ export interface SourceFilterOption {
 
 export const HISTORY_PAGE_SIZE = 6;
 
-const PLAN_STATUS_PRIORITY: Record<PetVaccinePlanMock["planStatus"], number> = {
+const PLAN_STATUS_PRIORITY: Record<PetVaccinePlanDto["planStatus"], number> = {
 	OVERDUE: 0,
 	DUE: 1,
 	PLANNED: 2,
@@ -65,7 +67,9 @@ function getDayDifference(targetIso: string, referenceIso: string): number {
 	return Math.round((target.getTime() - reference.getTime()) / msPerDay);
 }
 
-export function formatCategoryLabel(category: PreventiveCategory): string {
+export function formatCategoryLabel(
+	category: PetPreventiveCategoryDto,
+): string {
 	switch (category) {
 		case "VACCINE":
 			return "วัคซีน";
@@ -76,7 +80,7 @@ export function formatCategoryLabel(category: PreventiveCategory): string {
 	}
 }
 
-export function formatSourceLabel(source: VaccinationSource): string {
+export function formatSourceLabel(source: PetVaccinationSourceDto): string {
 	switch (source) {
 		case "IN_CLINIC":
 			return "ในคลินิก";
@@ -87,7 +91,9 @@ export function formatSourceLabel(source: VaccinationSource): string {
 	}
 }
 
-export function formatVerificationLabel(status: VerificationStatus): string {
+export function formatVerificationLabel(
+	status: PetVaccineVerificationStatusDto,
+): string {
 	switch (status) {
 		case "VERIFIED_IN_CLINIC":
 			return "ยืนยันจากการรับบริการในคลินิก";
@@ -98,7 +104,9 @@ export function formatVerificationLabel(status: VerificationStatus): string {
 	}
 }
 
-export function formatRouteLabel(route: AdministrationRoute | null): string {
+export function formatRouteLabel(
+	route: PetAdministrationRouteDto | null,
+): string {
 	switch (route) {
 		case "SUBCUTANEOUS":
 			return "ฉีดใต้ผิวหนัง (SC)";
@@ -116,7 +124,7 @@ export function formatRouteLabel(route: AdministrationRoute | null): string {
 }
 
 export function formatPlanUrgencyLabel(
-	plan: PetVaccinePlanMock,
+	plan: PetVaccinePlanDto,
 	referenceDate: string,
 ): string {
 	if (plan.planStatus === "SKIPPED") return "ข้ามรอบนี้";
@@ -152,10 +160,10 @@ export function formatLongThaiDate(isoDate: string | null): string {
 }
 
 export function buildCategoryOptions(
-	plans: readonly PetVaccinePlanMock[],
-	history: readonly PetVaccineHistoryMock[],
+	plans: readonly PetVaccinePlanDto[],
+	history: readonly PetVaccineHistoryDto[],
 ): readonly CategoryFilterOption[] {
-	const countByCategory = (cat: PreventiveCategory) =>
+	const countByCategory = (cat: PetPreventiveCategoryDto) =>
 		plans.filter((plan) => plan.category === cat).length +
 		history.filter((record) => record.category === cat).length;
 
@@ -176,7 +184,7 @@ export function buildCategoryOptions(
 }
 
 export function partitionVaccinePlans(
-	plans: readonly PetVaccinePlanMock[],
+	plans: readonly PetVaccinePlanDto[],
 	activeCategory: PreventiveCategoryFilter,
 ) {
 	const scopedPlans =
@@ -217,13 +225,13 @@ export function partitionVaccinePlans(
 }
 
 export function filterAndSortVaccineHistory(
-	history: readonly PetVaccineHistoryMock[],
+	history: readonly PetVaccineHistoryDto[],
 	filters: {
 		activeCategory: PreventiveCategoryFilter;
 		sourceFilter: HistorySourceFilter;
 		searchQuery: string;
 	},
-): readonly PetVaccineHistoryMock[] {
+): readonly PetVaccineHistoryDto[] {
 	const normalizedQuery = filters.searchQuery.trim().toLowerCase();
 
 	return history

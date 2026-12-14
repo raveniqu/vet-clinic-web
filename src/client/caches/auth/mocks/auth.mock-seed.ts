@@ -1,0 +1,16 @@
+import type { SignInResponse } from "#/shared/schemas/auth/auth-responses.schema";
+
+export const AUTH_MOCK_LATENCY_MS = 650;
+
+export const SEED_LOCKED_USERNAMES = ["locked"] as const;
+export const SEED_WRONG_PASSWORD_PREFIX = "wrong";
+
+export function buildSeedMockSession(username: string): SignInResponse {
+	const normalizedUsername = username.trim();
+	return {
+		staffId: "STAFF-MOCK-001",
+		username: normalizedUsername,
+		displayName: `เจ้าหน้าที่ (${normalizedUsername})`,
+		roleLabel: "สัตวแพทย์ / เจ้าหน้าที่คลินิก",
+	};
+}

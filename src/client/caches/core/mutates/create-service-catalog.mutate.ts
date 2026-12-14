@@ -1,10 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type {
-	CreateServiceCatalogInput,
-	ServiceCatalogItemDto,
-} from "#/shared/schemas/core.schema";
-import { createCoreServiceCatalog } from "../core.mock-store";
+import type { CreateServiceCatalogInput } from "#/shared/schemas/core/core-inputs.schema";
+import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
 import { coreKeys } from "../keys";
+import { createCoreServiceCatalog } from "../mocks/core.mock-store";
 
 export function useCreateServiceCatalogMutation() {
 	const queryClient = useQueryClient();
