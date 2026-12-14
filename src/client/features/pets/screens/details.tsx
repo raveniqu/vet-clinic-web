@@ -5,6 +5,7 @@ import {
 	TriangleAlert,
 	Undo2,
 } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { PetAllergyRecordsProvider } from "#/client/features/pets/contexts/pet-allergy-records.context";
 import { PetDeleteProvider } from "#/client/features/pets/contexts/pet-delete.context";
 import { PetFormProvider } from "#/client/features/pets/contexts/pet-form.context";
@@ -19,6 +20,7 @@ import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
+import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 import {
 	Tabs,
 	TabsContent,
@@ -30,11 +32,20 @@ import { PetAllergyRecords } from "../components/details/pet-allergy-records";
 import { PetGeneralInfo } from "../components/details/pet-general-info";
 import { PetDetailsHeader } from "../components/details/pet-header";
 import { PetVaccineBook } from "../components/details/pet-vaccine-book";
-import { PetWeightHistoryChart } from "../components/details/pet-weight-history-chart";
 import { PetWeightRecord } from "../components/details/pet-weight-record";
-import { PetFormSheet } from "../components/form/pet-form-sheet";
 import { PetOwnerCreateModal } from "../components/form/pet-owner-create-modal";
 import { usePetDetailsScreen } from "../hooks/use-pet-details-screen";
+
+const LazyPetWeightHistoryChart = lazy(() =>
+	import("../components/details/pet-weight-history-chart").then((module) => ({
+		default: module.PetWeightHistoryChart,
+	})),
+);
+const LazyPetFormSheet = lazy(() =>
+	import("../components/form/pet-form-sheet").then((module) => ({
+		default: module.PetFormSheet,
+	})),
+);
 
 export function PetDetailsScreen() {
 	const { isMobile, activeTab, handleTabChange } = usePetDetailsScreen();
@@ -78,7 +89,13 @@ export function PetDetailsScreen() {
 								>
 									{activeTab === "weight-history" ? (
 										<>
-											<PetWeightHistoryChart />
+											<Suspense
+												fallback={
+													<Skeleton className="col-span-full h-64 w-full rounded-2xl sm:h-72 lg:col-span-7" />
+												}
+											>
+												<LazyPetWeightHistoryChart />
+											</Suspense>
 											<PetWeightRecord />
 										</>
 									) : null}
@@ -116,7 +133,9 @@ export function PetDetailsScreen() {
 							</AppDashboardFooter>
 						) : null}
 					</AppDashboardRoot>
-					<PetFormSheet />
+					<Suspense fallback={null}>
+						<LazyPetFormSheet />
+					</Suspense>
 					<PetOwnerCreateModal />
 					<PetsDeleteAlertDialog />
 				</PetFormProvider>

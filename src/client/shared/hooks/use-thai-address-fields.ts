@@ -1,14 +1,17 @@
-import { address, byPostalCode, search } from "@geothai/core";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChangeEvent } from "react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { listGeoDistrictsQuery } from "#/client/caches/core/queries/list-geo-districts.query";
+import { listGeoProvincesQuery } from "#/client/caches/core/queries/list-geo-provinces.query";
+import { listGeoSubdistrictsQuery } from "#/client/caches/core/queries/list-geo-subdistricts.query";
+import { lookupGeoPostalCodeQuery } from "#/client/caches/core/queries/lookup-geo-postal-code.query";
+import type {
+	GeoDistrictItemDto,
+	GeoSubdistrictItemDto,
+} from "#/shared/schemas/core/core-responses.schema";
+import { useDebouncedValue } from "./use-debounced-value";
 import type { GeoAddressSuggestion } from "./use-geo-thai";
-import {
-	allProvinces,
-	getAllDistrictsWithProvince,
-	getDistrictsForProvince,
-	getSubdistrictsForDistrict,
-	useGeoThai,
-} from "./use-geo-thai";
+import { useGeoThai } from "./use-geo-thai";
 
 export interface ThaiAddressFieldValues {
 	addressLine: string;
@@ -22,26 +25,9 @@ export type ThaiAddressFieldErrors = Partial<
 	Record<keyof ThaiAddressFieldValues, string>
 >;
 
-export interface ThaiSubdistrictItem {
-	id: string;
-	nameEn: string;
-	nameTh: string;
-	districtNameEn: string;
-	districtNameTh: string;
-	provinceNameEn: string;
-	provinceNameTh: string;
-	postalCode: string;
-	displayText: string;
-}
+export type ThaiSubdistrictItem = GeoSubdistrictItemDto;
 
-export interface ThaiDistrictItem {
-	id: string;
-	nameEn: string;
-	nameTh: string;
-	provinceNameEn: string;
-	provinceNameTh: string;
-	displayText: string;
-}
+export type ThaiDistrictItem = GeoDistrictItemDto;
 
 export interface UseThaiAddressFieldsOptions {
 	values: ThaiAddressFieldValues;
@@ -81,11 +67,63 @@ export function useThaiAddressFields({
 	onChangeField,
 	onPatchFields,
 }: UseThaiAddressFieldsOptions): UseThaiAddressFieldsReturn {
+	const queryClient = useQueryClient();
 	const { query, setQuery, suggestions } = useGeoThai();
 
 	const [provinceSearchInput, setProvinceSearchInput] = useState("");
 	const [districtSearchInput, setDistrictSearchInput] = useState("");
 	const [subdistrictSearchInput, setSubdistrictSearchInput] = useState("");
+
+	const latestPostalValueRef = useRef(values.postalCode);
+	latestPostalValueRef.current = values.postalCode;
+
+	const debouncedDistrictSearch = useDebouncedValue(
+		districtSearchInput.trim(),
+		200,
+	);
+	const debouncedSubdistrictSearch = useDebouncedValue(
+		subdistrictSearchInput.trim(),
+		200,
+	);
+
+	const { data: allProvinces = [] } = useQuery(listGeoProvincesQuery());
+
+	const hasProvince = Boolean(values.province);
+	const hasDistrict = Boolean(values.district);
+
+	const { data: scopedDistricts = [] } = useQuery({
+		...listGeoDistrictsQuery({ provinceName: values.province }),
+		enabled: hasProvince,
+	});
+
+	const { data: unscopedDistricts = [] } = useQuery({
+		...listGeoDistrictsQuery({
+			searchQuery: debouncedDistrictSearch || undefined,
+		}),
+		enabled: !hasProvince,
+	});
+
+	const { data: scopedSubdistricts = [] } = useQuery({
+		...listGeoSubdistrictsQuery({
+			provinceName: values.province,
+			districtName: values.district,
+		}),
+		enabled: hasProvince && hasDistrict,
+	});
+
+	const canSearchUnscopedSubdistricts =
+		(!hasProvince || !hasDistrict) && debouncedSubdistrictSearch.length >= 2;
+
+	const { data: unscopedSubdistricts = [] } = useQuery({
+		...listGeoSubdistrictsQuery({
+			provinceName: "",
+			districtName: "",
+			searchQuery: canSearchUnscopedSubdistricts
+				? debouncedSubdistrictSearch
+				: undefined,
+		}),
+		enabled: canSearchUnscopedSubdistricts,
+	});
 
 	const provinceOptions = useMemo(() => {
 		const trimmed = provinceSearchInput.trim().toLowerCase();
@@ -99,124 +137,49 @@ export function useThaiAddressFields({
 					p.nameEn.toLowerCase().includes(trimmed),
 			)
 			.map((p) => p.nameTh);
-	}, [provinceSearchInput]);
-
-	const allDistricts = useMemo<ThaiDistrictItem[]>(
-		() => getAllDistrictsWithProvince(),
-		[],
-	);
+	}, [allProvinces, provinceSearchInput]);
 
 	const districtItems = useMemo<ThaiDistrictItem[]>(() => {
+		if (!values.province) {
+			return unscopedDistricts;
+		}
 		const trimmed = districtSearchInput.trim().toLowerCase();
-
-		if (values.province) {
-			const scoped = getDistrictsForProvince(values.province).map((d) => ({
-				id: d.code,
-				nameEn: d.nameEn,
-				nameTh: d.nameTh,
-				provinceNameEn: "",
-				provinceNameTh: values.province,
-				displayText: d.nameTh || d.nameEn,
-			}));
-
-			if (!trimmed) return scoped;
-
-			return scoped.filter(
-				(d) =>
-					d.nameTh.includes(trimmed) ||
-					d.nameEn.toLowerCase().includes(trimmed),
-			);
-		}
-
 		if (!trimmed) {
-			return allDistricts.slice(0, 50);
+			return scopedDistricts;
 		}
-
-		return allDistricts
-			.filter(
-				(d) =>
-					d.nameTh.includes(trimmed) ||
-					d.nameEn.toLowerCase().includes(trimmed) ||
-					d.provinceNameTh.includes(trimmed) ||
-					d.provinceNameEn.toLowerCase().includes(trimmed),
-			)
-			.slice(0, 30);
-	}, [allDistricts, districtSearchInput, values.province]);
-
-	const scopedSubdistricts = useMemo(() => {
-		if (!values.province || !values.district) return [];
-		return getSubdistrictsForDistrict(values.province, values.district);
-	}, [values.province, values.district]);
+		return scopedDistricts.filter(
+			(d) =>
+				d.nameTh.includes(trimmed) || d.nameEn.toLowerCase().includes(trimmed),
+		);
+	}, [
+		districtSearchInput,
+		scopedDistricts,
+		unscopedDistricts,
+		values.province,
+	]);
 
 	const subdistrictItems = useMemo<ThaiSubdistrictItem[]>(() => {
-		const trimmed = subdistrictSearchInput.trim().toLowerCase();
-
-		if (scopedSubdistricts.length > 0) {
-			const scoped = scopedSubdistricts.map((s) => ({
-				id: `${s.code}-${s.postalCode}`,
-				nameEn: s.nameEn,
-				nameTh: s.nameTh,
-				districtNameEn: "",
-				districtNameTh: values.district,
-				provinceNameEn: "",
-				provinceNameTh: values.province,
-				postalCode: s.postalCode,
-				displayText: s.nameTh || s.nameEn,
-			}));
-
-			if (!trimmed) return scoped;
-
-			return scoped.filter(
+		if (hasProvince && hasDistrict) {
+			const trimmed = subdistrictSearchInput.trim().toLowerCase();
+			if (!trimmed) {
+				return scopedSubdistricts;
+			}
+			return scopedSubdistricts.filter(
 				(s) =>
 					s.nameTh.includes(trimmed) ||
 					s.nameEn.toLowerCase().includes(trimmed),
 			);
 		}
-
-		if (trimmed.length < 2) return [];
-
-		const searchResults = search(trimmed, { limit: 10 });
-		const items: ThaiSubdistrictItem[] = [];
-
-		for (const res of searchResults) {
-			if (res.level === "subdistrict") {
-				const fullAddr = address(res.area.code);
-				if (!fullAddr) continue;
-
-				const subNameEn =
-					fullAddr.subdistrict.name_en || fullAddr.subdistrict.name_th;
-				const subNameTh =
-					fullAddr.subdistrict.name_th || fullAddr.subdistrict.name_en;
-				const distNameEn =
-					fullAddr.district.name_en || fullAddr.district.name_th;
-				const distNameTh =
-					fullAddr.district.name_th || fullAddr.district.name_en;
-				const provNameEn =
-					fullAddr.province.name_en || fullAddr.province.name_th;
-				const provNameTh =
-					fullAddr.province.name_th || fullAddr.province.name_en;
-				const postal = fullAddr.subdistrict.postal_codes[0] ?? "";
-
-				items.push({
-					id: `${fullAddr.subdistrict.code}-${postal}`,
-					nameEn: subNameEn,
-					nameTh: subNameTh,
-					districtNameEn: distNameEn,
-					districtNameTh: distNameTh,
-					provinceNameEn: provNameEn,
-					provinceNameTh: provNameTh,
-					postalCode: postal,
-					displayText: `${subNameTh} (${distNameTh}, ${provNameTh})`,
-				});
-			}
+		if (subdistrictSearchInput.trim().length < 2) {
+			return [];
 		}
-
-		return items;
+		return unscopedSubdistricts;
 	}, [
+		hasDistrict,
+		hasProvince,
 		scopedSubdistricts,
-		values.district,
-		values.province,
 		subdistrictSearchInput,
+		unscopedSubdistricts,
 	]);
 
 	const selectedDistrictItem = useMemo<ThaiDistrictItem | null>(() => {
@@ -269,6 +232,7 @@ export function useThaiAddressFields({
 	const handleSuggestionSelect = useCallback(
 		(item: GeoAddressSuggestion | null) => {
 			if (!item) return;
+			latestPostalValueRef.current = item.postalCode;
 			onPatchFields({
 				subdistrict: item.subdistrict,
 				district: item.district,
@@ -290,6 +254,7 @@ export function useThaiAddressFields({
 		(newProvince: string | null) => {
 			const val = newProvince ?? "";
 			if (val !== values.province) {
+				latestPostalValueRef.current = "";
 				onPatchFields({
 					province: val,
 					district: "",
@@ -308,6 +273,7 @@ export function useThaiAddressFields({
 	const handleDistrictSelect = useCallback(
 		(item: ThaiDistrictItem | null) => {
 			if (!item) {
+				latestPostalValueRef.current = "";
 				onPatchFields({
 					district: "",
 					subdistrict: "",
@@ -317,6 +283,7 @@ export function useThaiAddressFields({
 			}
 
 			const nextProvince = item.provinceNameTh || item.provinceNameEn;
+			latestPostalValueRef.current = "";
 			onPatchFields({
 				district: item.nameTh || item.nameEn,
 				...(nextProvince && nextProvince !== values.province
@@ -333,6 +300,7 @@ export function useThaiAddressFields({
 	const handleSubdistrictSelect = useCallback(
 		(item: ThaiSubdistrictItem | null) => {
 			if (!item) {
+				latestPostalValueRef.current = "";
 				onPatchFields({
 					subdistrict: "",
 					postalCode: "",
@@ -342,6 +310,9 @@ export function useThaiAddressFields({
 
 			const nextDistrict = item.districtNameTh || item.districtNameEn;
 			const nextProvince = item.provinceNameTh || item.provinceNameEn;
+			if (item.postalCode) {
+				latestPostalValueRef.current = item.postalCode;
+			}
 			onPatchFields({
 				subdistrict: item.nameTh || item.nameEn,
 				...(nextDistrict ? { district: nextDistrict } : {}),
@@ -355,42 +326,28 @@ export function useThaiAddressFields({
 	const handlePostalCodeChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
 			const rawDigits = event.target.value.replace(/\D/g, "").slice(0, 5);
+			latestPostalValueRef.current = rawDigits;
+			onChangeField("postalCode", rawDigits);
 
-			if (rawDigits.length === 5) {
-				const matches = byPostalCode(rawDigits);
-				if (matches.length > 0) {
-					const sampleAddr = address(matches[0].code);
-					if (sampleAddr) {
-						const provName =
-							sampleAddr.province.name_th || sampleAddr.province.name_en;
-						const distName =
-							sampleAddr.district.name_th || sampleAddr.district.name_en;
-
-						const uniqueDistricts = new Set<string>();
-						for (const match of matches) {
-							const found = address(match.code);
-							if (found) {
-								uniqueDistricts.add(
-									found.district.name_th || found.district.name_en,
-								);
-							}
-						}
-
-						onPatchFields({
-							postalCode: rawDigits,
-							...(provName ? { province: provName } : {}),
-							...(uniqueDistricts.size === 1 && distName
-								? { district: distName }
-								: {}),
-						});
-						return;
-					}
-				}
+			if (rawDigits.length !== 5) {
+				return;
 			}
 
-			onChangeField("postalCode", rawDigits);
+			void queryClient
+				.fetchQuery(lookupGeoPostalCodeQuery({ postalCode: rawDigits }))
+				.then((result) => {
+					if (latestPostalValueRef.current !== rawDigits) return;
+					if (result.province || result.district) {
+						onPatchFields({
+							postalCode: rawDigits,
+							...(result.province ? { province: result.province } : {}),
+							...(result.district ? { district: result.district } : {}),
+						});
+					}
+				})
+				.catch(() => undefined);
 		},
-		[onChangeField, onPatchFields],
+		[onChangeField, onPatchFields, queryClient],
 	);
 
 	return {

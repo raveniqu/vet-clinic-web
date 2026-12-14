@@ -1,4 +1,4 @@
-import { EmergencyRegistrationDialog } from "#/client/features/emergency-registrations/components/emergency-registration-dialog";
+import { lazy, Suspense } from "react";
 import { EmergencyRegistrationTrigger } from "#/client/features/emergency-registrations/components/emergency-registration-trigger";
 import { EmergencyRegistrationProvider } from "#/client/features/emergency-registrations/contexts/emergency-registration.context";
 import {
@@ -15,13 +15,23 @@ import { PetsSummary } from "../components/dashboard/pets-summary";
 import { PetsTableView } from "../components/dashboard/pets-table-view";
 import { PetsToolbar } from "../components/dashboard/pets-toolbar";
 import { AddNewPetTrigger } from "../components/form/add-new-pet-trigger";
-import { PetFormSheet } from "../components/form/pet-form-sheet";
 import { PetOwnerCreateModal } from "../components/form/pet-owner-create-modal";
 import { PetsRouteFormSync } from "../components/form/pets-route-form-sync";
 import { PetDeleteProvider } from "../contexts/pet-delete.context";
 import { PetFormProvider } from "../contexts/pet-form.context";
 import { PetsDashboardProvider } from "../contexts/pets-dashboard.context";
 import { usePetsScreen } from "../hooks/use-pets-screen";
+
+const LazyEmergencyRegistrationDialog = lazy(() =>
+	import(
+		"#/client/features/emergency-registrations/components/emergency-registration-dialog"
+	).then((module) => ({ default: module.EmergencyRegistrationDialog })),
+);
+const LazyPetFormSheet = lazy(() =>
+	import("../components/form/pet-form-sheet").then((module) => ({
+		default: module.PetFormSheet,
+	})),
+);
 
 export function PetsScreen() {
 	const { isMobile } = usePetsScreen();
@@ -51,9 +61,11 @@ export function PetsScreen() {
 							</AppDashboardContent>
 						</AppDashboardRoot>
 						<PetsRouteFormSync />
-						<PetFormSheet />
+						<Suspense fallback={null}>
+							<LazyPetFormSheet />
+							<LazyEmergencyRegistrationDialog />
+						</Suspense>
 						<PetOwnerCreateModal />
-						<EmergencyRegistrationDialog />
 						<PetsDeleteAlertDialog />
 					</PetDeleteProvider>
 				</PetFormProvider>

@@ -1,11 +1,27 @@
 import type { ReactNode } from "react";
-import { createContext, useContext, useEffect, useMemo } from "react";
-import { OwnerFormDialog } from "#/client/features/owners/components/form/owner-form-dialog";
+import {
+	createContext,
+	lazy,
+	Suspense,
+	useContext,
+	useEffect,
+	useMemo,
+} from "react";
 import { useOwnerFormContext } from "#/client/features/owners/contexts/owner-form.context";
-import { PetFormDialog } from "#/client/features/pets/components/form/pet-form-dialog";
 import { usePetFormContext } from "#/client/features/pets/contexts/pet-form.context";
 import type { PetCreateOpenOptions } from "#/client/features/pets/hooks/use-pet-form";
 import { useWalkInRegistrationContext } from "./walk-in-registration.context";
+
+const LazyOwnerFormDialog = lazy(() =>
+	import("#/client/features/owners/components/form/owner-form-dialog").then(
+		(module) => ({ default: module.OwnerFormDialog }),
+	),
+);
+const LazyPetFormDialog = lazy(() =>
+	import("#/client/features/pets/components/form/pet-form-dialog").then(
+		(module) => ({ default: module.PetFormDialog }),
+	),
+);
 
 interface WalkInDialogTriggersContextValue {
 	openCreateOwnerDialog: () => void;
@@ -42,8 +58,10 @@ export function WalkInRegistrationDialogsHost({
 	return (
 		<WalkInDialogTriggersContext.Provider value={value}>
 			{children}
-			<OwnerFormDialog />
-			<PetFormDialog />
+			<Suspense fallback={null}>
+				<LazyOwnerFormDialog />
+				<LazyPetFormDialog />
+			</Suspense>
 		</WalkInDialogTriggersContext.Provider>
 	);
 }

@@ -94,3 +94,54 @@ export const clinicScheduleConfigSchema = z.object({
 export type ClinicScheduleConfigDto = z.infer<
 	typeof clinicScheduleConfigSchema
 >;
+
+export const geoProvinceSchema = z.object({
+	code: z.string().min(1),
+	nameEn: z.string().min(1),
+	nameTh: z.string().min(1),
+});
+export type GeoProvinceDto = z.infer<typeof geoProvinceSchema>;
+
+export const geoDistrictItemSchema = z.object({
+	id: z.string().min(1),
+	nameEn: z.string(),
+	nameTh: z.string(),
+	provinceNameEn: z.string(),
+	provinceNameTh: z.string(),
+	displayText: z.string(),
+});
+export type GeoDistrictItemDto = z.infer<typeof geoDistrictItemSchema>;
+
+export const geoSubdistrictItemSchema = z.object({
+	id: z.string().min(1),
+	nameEn: z.string(),
+	nameTh: z.string(),
+	districtNameEn: z.string(),
+	districtNameTh: z.string(),
+	provinceNameEn: z.string(),
+	provinceNameTh: z.string(),
+	postalCode: z.string(),
+	displayText: z.string(),
+});
+export type GeoSubdistrictItemDto = z.infer<typeof geoSubdistrictItemSchema>;
+
+export const geoAddressSuggestionSchema = z.object({
+	id: z.string().min(1),
+	subdistrict: z.string(),
+	district: z.string(),
+	province: z.string(),
+	postalCode: z.string(),
+	displayText: z.string(),
+});
+export type GeoAddressSuggestionDto = z.infer<
+	typeof geoAddressSuggestionSchema
+>;
+
+export const geoPostalLookupResultSchema = z.object({
+	postalCode: z.string(),
+	province: z.string().nullable(),
+	district: z.string().nullable(),
+});
+export type GeoPostalLookupResultDto = z.infer<
+	typeof geoPostalLookupResultSchema
+>;

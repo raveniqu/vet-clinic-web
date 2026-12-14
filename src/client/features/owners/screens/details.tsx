@@ -5,7 +5,7 @@ import {
 	Receipt,
 	Undo2,
 } from "lucide-react";
-import { PetFormSheet } from "#/client/features/pets/components/form/pet-form-sheet";
+import { lazy, Suspense } from "react";
 import { PetFormProvider } from "#/client/features/pets/contexts/pet-form.context";
 import {
 	AppDashboardContent,
@@ -25,10 +25,20 @@ import { OwnerBillingRecords } from "../components/details/owner-billing-records
 import { OwnerDetailsHeader } from "../components/details/owner-details-header";
 import { OwnerGeneralInfo } from "../components/details/owner-general-info";
 import { OwnerPetsOwned } from "../components/details/owner-pets-owned";
-import { OwnerFormSheet } from "../components/form/owner-form-sheet";
 import { OwnerDeleteProvider } from "../contexts/owner-delete.context";
 import { OwnerFormProvider } from "../contexts/owner-form.context";
 import { useOwnerDetailsScreen } from "../hooks/use-owner-details-screen";
+
+const LazyOwnerFormSheet = lazy(() =>
+	import("../components/form/owner-form-sheet").then((module) => ({
+		default: module.OwnerFormSheet,
+	})),
+);
+const LazyPetFormSheet = lazy(() =>
+	import("#/client/features/pets/components/form/pet-form-sheet").then(
+		(module) => ({ default: module.PetFormSheet }),
+	),
+);
 
 export function OwnerDetailsScreen() {
 	const { isMobile, activeTab, handleTabChange } = useOwnerDetailsScreen();
@@ -96,9 +106,11 @@ export function OwnerDetailsScreen() {
 							</AppDashboardFooter>
 						) : null}
 					</AppDashboardRoot>
-					<OwnerFormSheet />
+					<Suspense fallback={null}>
+						<LazyOwnerFormSheet />
+						<LazyPetFormSheet />
+					</Suspense>
 					<OwnersDeleteAlertDialog />
-					<PetFormSheet />
 				</PetFormProvider>
 			</OwnerDeleteProvider>
 		</OwnerFormProvider>

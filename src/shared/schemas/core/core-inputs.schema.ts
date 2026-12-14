@@ -36,3 +36,34 @@ export const createServiceCatalogInputSchema = z.object({
 export type CreateServiceCatalogInput = z.infer<
 	typeof createServiceCatalogInputSchema
 >;
+
+export const geoDistrictsQueryInputSchema = z.object({
+	provinceName: z.string().trim().max(150).optional(),
+	searchQuery: z.string().trim().max(150).optional(),
+});
+export type GeoDistrictsQueryInput = z.infer<
+	typeof geoDistrictsQueryInputSchema
+>;
+
+export const geoSubdistrictsQueryInputSchema = z.object({
+	provinceName: z.string().trim().max(150).default(""),
+	districtName: z.string().trim().max(150).default(""),
+	searchQuery: z.string().trim().max(150).optional(),
+});
+export type GeoSubdistrictsQueryInput = z.infer<
+	typeof geoSubdistrictsQueryInputSchema
+>;
+
+export const geoAddressSearchInputSchema = z.object({
+	query: z.string().trim().min(2).max(150),
+	limit: z.int().min(1).max(30).default(8),
+});
+export type GeoAddressSearchInput = z.infer<typeof geoAddressSearchInputSchema>;
+
+export const geoPostalLookupInputSchema = z.object({
+	postalCode: z
+		.string()
+		.trim()
+		.regex(/^\d{5}$/),
+});
+export type GeoPostalLookupInput = z.infer<typeof geoPostalLookupInputSchema>;

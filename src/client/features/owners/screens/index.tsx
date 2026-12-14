@@ -1,7 +1,6 @@
-import { EmergencyRegistrationDialog } from "#/client/features/emergency-registrations/components/emergency-registration-dialog";
+import { lazy, Suspense } from "react";
 import { EmergencyRegistrationTrigger } from "#/client/features/emergency-registrations/components/emergency-registration-trigger";
 import { EmergencyRegistrationProvider } from "#/client/features/emergency-registrations/contexts/emergency-registration.context";
-import { PetFormSheet } from "#/client/features/pets/components/form/pet-form-sheet";
 import { PetFormProvider } from "#/client/features/pets/contexts/pet-form.context";
 import {
 	AppDashboardActions,
@@ -19,12 +18,27 @@ import { OwnersTableView } from "../components/dashboard/owners-table-view";
 import { OwnersToolbar } from "../components/dashboard/owners-toolbar";
 import { OwnersTotalCustomers } from "../components/dashboard/owners-total-customers";
 import { OwnerAddNewTrigger } from "../components/form/owner-add-new-trigger";
-import { OwnerFormSheet } from "../components/form/owner-form-sheet";
 import { OwnersRouteFormSync } from "../components/form/owners-route-form-sync";
 import { OwnerDeleteProvider } from "../contexts/owner-delete.context";
 import { OwnerFormProvider } from "../contexts/owner-form.context";
 import { OwnersDashboardProvider } from "../contexts/owners-dashboard.context";
 import { useOwnersScreen } from "../hooks/use-owners-screen";
+
+const LazyEmergencyRegistrationDialog = lazy(() =>
+	import(
+		"#/client/features/emergency-registrations/components/emergency-registration-dialog"
+	).then((module) => ({ default: module.EmergencyRegistrationDialog })),
+);
+const LazyOwnerFormSheet = lazy(() =>
+	import("../components/form/owner-form-sheet").then((module) => ({
+		default: module.OwnerFormSheet,
+	})),
+);
+const LazyPetFormSheet = lazy(() =>
+	import("#/client/features/pets/components/form/pet-form-sheet").then(
+		(module) => ({ default: module.PetFormSheet }),
+	),
+);
 
 export function OwnersScreen() {
 	const { isMobile } = useOwnersScreen();
@@ -59,9 +73,11 @@ export function OwnersScreen() {
 								</AppDashboardContent>
 							</AppDashboardRoot>
 							<OwnersRouteFormSync />
-							<OwnerFormSheet />
-							<EmergencyRegistrationDialog />
-							<PetFormSheet />
+							<Suspense fallback={null}>
+								<LazyOwnerFormSheet />
+								<LazyEmergencyRegistrationDialog />
+								<LazyPetFormSheet />
+							</Suspense>
 							<OwnersDeleteAlertDialog />
 						</PetFormProvider>
 					</OwnerDeleteProvider>

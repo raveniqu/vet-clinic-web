@@ -1,6 +1,12 @@
+import { lazy, Suspense } from "react";
 import { useWalkInEmergencyModal } from "#/client/features/appointments/hooks/queue/use-walk-in-emergency-modal";
-import { EmergencyRegistrationDialog } from "#/client/features/emergency-registrations/components/emergency-registration-dialog";
 import { EmergencyRegistrationProvider } from "#/client/features/emergency-registrations/contexts/emergency-registration.context";
+
+const LazyEmergencyRegistrationDialog = lazy(() =>
+	import(
+		"#/client/features/emergency-registrations/components/emergency-registration-dialog"
+	).then((module) => ({ default: module.EmergencyRegistrationDialog })),
+);
 
 export function WalkInEmergencyModal() {
 	const {
@@ -20,7 +26,9 @@ export function WalkInEmergencyModal() {
 			onQueueSubmit={handleQueueSubmit}
 			onDuplicatePhoneJumpToWalkIn={handleDuplicatePhoneJumpToWalkIn}
 		>
-			<EmergencyRegistrationDialog />
+			<Suspense fallback={null}>
+				<LazyEmergencyRegistrationDialog />
+			</Suspense>
 		</EmergencyRegistrationProvider>
 	);
 }

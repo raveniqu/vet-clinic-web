@@ -17,7 +17,7 @@ import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function OwnerDetailsErrorHeader() {
 	const isMobile = useIsMobile();
-	const { ownerIdLabel, presentation, isRetrying, retryLoadOwner } =
+	const { ownerIdLabel, presentation, isRetrying, retryError } =
 		useOwnerDetailsError();
 
 	const isWarningTone =
@@ -57,7 +57,7 @@ export function OwnerDetailsErrorHeader() {
 						variant="outline"
 						disabled={isRetrying}
 						aria-label={isRetrying ? "กำลังลองโหลดข้อมูลใหม่" : "ลองโหลดข้อมูลใหม่"}
-						onClick={() => void retryLoadOwner()}
+						onClick={() => void retryError()}
 					>
 						<RefreshCw
 							className={cn(

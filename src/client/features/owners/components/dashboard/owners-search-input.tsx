@@ -1,13 +1,5 @@
-import { Search, X } from "lucide-react";
 import { useOwnersSearchInput } from "#/client/features/owners/hooks/use-owners-search-input";
-import {
-	AppInputGroup,
-	AppInputGroupInput,
-} from "#/client/shared/components/app-input-group";
-import {
-	InputGroupAddon,
-	InputGroupButton,
-} from "#/client/shared/shadcn/components/ui/input-group";
+import { AppSearchInput } from "#/client/shared/components/app-search-input";
 
 export function OwnersSearchInput() {
 	const {
@@ -19,30 +11,14 @@ export function OwnersSearchInput() {
 	} = useOwnersSearchInput();
 
 	return (
-		<AppInputGroup className="w-full">
-			<AppInputGroupInput
-				ref={inputRef}
-				value={searchInput}
-				onChange={handleSearchChange}
-				placeholder="รหัสลูกค้า, ชื่อ, เบอร์โทร หรือเลขผู้เสียภาษี 13 หลัก..."
-				aria-label="ค้นหาเจ้าของสัตว์เลี้ยง"
-			/>
-			<InputGroupAddon>
-				<Search className="size-4 text-muted-foreground" aria-hidden="true" />
-			</InputGroupAddon>
-			{hasSearchTerm ? (
-				<InputGroupAddon align="inline-end">
-					<InputGroupButton
-						type="button"
-						size="icon-sm"
-						variant="ghost"
-						aria-label="ล้างคำค้นหา"
-						onClick={clearSearch}
-					>
-						<X aria-hidden="true" />
-					</InputGroupButton>
-				</InputGroupAddon>
-			) : null}
-		</AppInputGroup>
+		<AppSearchInput
+			inputRef={inputRef}
+			value={searchInput}
+			placeholder="รหัสลูกค้า, ชื่อ, เบอร์โทร หรือเลขผู้เสียภาษี 13 หลัก..."
+			ariaLabel="ค้นหาเจ้าของสัตว์เลี้ยง"
+			hasSearchTerm={hasSearchTerm}
+			onChange={handleSearchChange}
+			onClear={clearSearch}
+		/>
 	);
 }
