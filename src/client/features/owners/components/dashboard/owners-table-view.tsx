@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, MapPin, Phone } from "lucide-react";
 import { OwnerRowProvider } from "#/client/features/owners/contexts/owner-row.context";
 import { useOwnersTable } from "#/client/features/owners/hooks/use-owners-table";
+import { WarningBadge } from "#/client/shared/components/app-badge";
 import { AppDataTable } from "#/client/shared/components/app-data-table";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
@@ -65,6 +66,9 @@ export function OwnersTableView() {
 										นิติบุคคล
 									</Badge>
 								) : null}
+								{rowView.isEmergencyIncomplete ? (
+									<WarningBadge>รอเติมประวัติ (ฉุกเฉิน)</WarningBadge>
+								) : null}
 							</div>
 						</div>
 					);
@@ -117,19 +121,26 @@ export function OwnersTableView() {
 
 				if (cell.column.id === "taxId") {
 					const taxIdCopied = isTaxIdCopied(owner.ownerId);
+					const taxIdValue = owner.taxId;
 					return (
 						<div className="flex items-center gap-1">
-							<span className="font-mono text-sm text-foreground tabular-nums">
+							<span
+								className={
+									taxIdValue
+										? "font-mono text-sm text-foreground tabular-nums"
+										: "text-sm text-muted-foreground"
+								}
+							>
 								{rowView.formattedTaxId}
 							</span>
-							{rowView.canCopyFullTaxId ? (
+							{rowView.canCopyFullTaxId && taxIdValue ? (
 								<Button
 									type="button"
 									size="icon-xs"
 									variant="ghost"
 									className="text-muted-foreground opacity-75 transition-opacity group-hover/row:opacity-100 hover:text-foreground"
 									aria-label={`คัดลอกเลขประจำตัวผู้เสียภาษีของ ${rowView.displayName}`}
-									onClick={() => void copyTaxId(owner.ownerId, owner.taxId)}
+									onClick={() => void copyTaxId(owner.ownerId, taxIdValue)}
 								>
 									{taxIdCopied ? (
 										<Check className="text-primary" aria-hidden="true" />

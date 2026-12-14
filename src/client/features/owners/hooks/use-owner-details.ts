@@ -19,6 +19,7 @@ import {
 	formatGenderLabel,
 	getOwnerDisplayName,
 	hasNonEmptyText,
+	isIncompleteEmergencyOwner,
 	OWNER_TYPE_LABEL_MAP,
 	PREFIX_LABEL_MAP,
 } from "#/client/shared/helpers/owner-display.helper";
@@ -59,7 +60,14 @@ export function useOwnerDetails() {
 		() => formatPhoneNumber(owner.phoneNumber),
 		[owner.phoneNumber],
 	);
-	const formattedTaxId = useMemo(() => formatTaxId(owner.taxId), [owner.taxId]);
+	const formattedTaxId = useMemo(
+		() => (owner.taxId ? formatTaxId(owner.taxId) : "ยังไม่ระบุ"),
+		[owner.taxId],
+	);
+	const isEmergencyIncomplete = useMemo(
+		() => isIncompleteEmergencyOwner(owner),
+		[owner],
+	);
 	const formattedDob = useMemo(
 		() => formatThaiLongDate(owner.dateOfBirth),
 		[owner.dateOfBirth],
@@ -95,10 +103,10 @@ export function useOwnerDetails() {
 		[copyValue, owner.ownerCode],
 	);
 
-	const handleCopyTaxId = useCallback(
-		() => copyValue("taxId", owner.taxId),
-		[copyValue, owner.taxId],
-	);
+	const handleCopyTaxId = useCallback(() => {
+		if (!owner.taxId) return;
+		return copyValue("taxId", owner.taxId);
+	}, [copyValue, owner.taxId]);
 
 	const handleCopyPhone = useCallback(
 		() => copyValue("phone", owner.phoneNumber),
@@ -155,6 +163,7 @@ export function useOwnerDetails() {
 		isBillingDefault: owner.addresses.billing?.isDefault ?? false,
 		pdpaSummary,
 		canCopyTaxId,
+		isEmergencyIncomplete,
 		isOwnerCodeCopied: isCopied("ownerCode"),
 		isTaxIdCopied: isCopied("taxId"),
 		isPhoneCopied: isCopied("phone"),

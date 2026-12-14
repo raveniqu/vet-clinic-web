@@ -494,7 +494,7 @@ export function mapOwnerDetailsToFormValues(
 		prefix: owner.prefix,
 		firstName: owner.firstName,
 		lastName: owner.lastName ?? "",
-		taxId: owner.taxId,
+		taxId: owner.taxId ?? "",
 		dateOfBirth: owner.dateOfBirth ?? "",
 		gender: owner.gender ?? "OTHER",
 		phoneNumber: owner.phoneNumber,

@@ -4,17 +4,25 @@ import type { QueueMutationResponse } from "#/shared/schemas/queues/queue-respon
 import { completeEmergencyProfileInStore } from "../queues.mock-store";
 import { syncQueueBoardCache } from "./sync-queue-board-cache";
 
-export function useCompleteEmergencyProfileMutation() {
+export interface UseCompleteEmergencyProfileMutationOptions {
+	readonly suppressSuccessToast?: boolean;
+}
+
+export function useCompleteEmergencyProfileMutation(
+	options?: UseCompleteEmergencyProfileMutationOptions,
+) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
 		mutationFn: (input: CompleteEmergencyProfileInput) =>
 			completeEmergencyProfileInStore(input),
 		meta: {
-			successToast: (data) => {
-				const result = data as QueueMutationResponse;
-				return `บันทึกโปรไฟล์เจ้าของ ${result.queueEntry.ownerName} ครบถ้วนแล้ว`;
-			},
+			successToast: options?.suppressSuccessToast
+				? undefined
+				: (data) => {
+						const result = data as QueueMutationResponse;
+						return `บันทึกโปรไฟล์เจ้าของ ${result.queueEntry.ownerName} ครบถ้วนแล้ว`;
+					},
 		},
 		onSuccess: async (result) => {
 			await syncQueueBoardCache(queryClient, result.board);

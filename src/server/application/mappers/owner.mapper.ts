@@ -102,19 +102,14 @@ export class OwnerMapper {
 			);
 		}
 
-		const base = {
+		const commonBase = {
 			ownerId: owner.id,
 			ownerCode: owner.ownerCode.value,
 			firstName: owner.firstName,
-			taxId: owner.taxId.value,
 			phoneNumber: owner.phoneNumber,
 			lineId: owner.lineId,
 			email: owner.email,
 			acquisitionChannel: owner.acquisitionChannel,
-			addresses: {
-				residential: mapAddressToDto(owner.residentialAddress),
-				billing: mapAddressToDto(owner.billingAddress),
-			},
 			consents: owner.consents.toPlainObject(),
 			createdAt: owner.createdAt.toISOString(),
 			updatedAt: owner.updatedAt.toISOString(),
@@ -123,22 +118,39 @@ export class OwnerMapper {
 		const classification = owner.classification;
 		if (classification.ownerType === "INDIVIDUAL") {
 			return {
-				...base,
+				...commonBase,
 				ownerType: "INDIVIDUAL",
 				prefix: classification.prefix,
 				lastName: classification.lastName,
+				taxId: owner.taxId?.value ?? null,
 				dateOfBirth: classification.dateOfBirth?.isoDate ?? null,
 				gender: classification.gender,
+				addresses: {
+					residential: mapAddressToDto(owner.residentialAddress),
+					billing: mapAddressToDto(owner.billingAddress),
+				},
 			};
 		}
 
+		const residential = mapAddressToDto(owner.residentialAddress);
+		if (!owner.taxId || !residential) {
+			throw new ValidationDomainError(
+				"Juristic owner requires taxId and residential address.",
+			);
+		}
+
 		return {
-			...base,
+			...commonBase,
 			ownerType: "JURISTIC",
 			prefix: classification.prefix,
 			lastName: null,
+			taxId: owner.taxId.value,
 			dateOfBirth: null,
 			gender: null,
+			addresses: {
+				residential,
+				billing: mapAddressToDto(owner.billingAddress),
+			},
 		};
 	}
 }

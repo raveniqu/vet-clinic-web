@@ -5,7 +5,7 @@ import { CancelQueueDialog } from "./dialogs/cancel-queue-dialog";
 import { NoShowDialog } from "./dialogs/no-show-dialog";
 import { QueueKanbanBoard } from "./kanban/queue-kanban-board";
 import { QueueMobileTabsBoard } from "./kanban/queue-mobile-tabs-board";
-import { QueueDetailSheet } from "./sheets/queue-detail-sheet";
+import { QueueDetailOwnerHost } from "./sheets/queue-detail-owner-host";
 import { QueueOpenNewCaseSheet } from "./sheets/queue-open-new-case-sheet";
 import { QueueTodayAppointmentSheet } from "./sheets/queue-today-appointment-sheet";
 
@@ -19,7 +19,7 @@ export function QueueWorkspace() {
 			<QueueTodayAppointmentSheet />
 			<QueueOpenNewCaseSheet />
 			<QueueDetailProvider>
-				<QueueDetailSheet />
+				<QueueDetailOwnerHost />
 			</QueueDetailProvider>
 			<AssignVetDialog />
 			<CancelQueueDialog />

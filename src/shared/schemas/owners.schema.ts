@@ -118,15 +118,10 @@ const ownerDetailsCommonFields = {
 	ownerId: z.int().positive(),
 	ownerCode: ownerCodeSchema,
 	firstName: z.string().min(1).max(255),
-	taxId: z.string().regex(/^[0-9]{13}$/),
 	phoneNumber: z.string().min(1).max(30),
 	lineId: z.string().max(100).nullable(),
 	email: z.email().max(255).nullable(),
 	acquisitionChannel: acquisitionChannelSchema,
-	addresses: z.object({
-		residential: ownerAddressSchema.nullable(),
-		billing: ownerAddressSchema.nullable(),
-	}),
 	consents: ownerConsentsSchema,
 	createdAt: z.iso.datetime({ offset: true }),
 	updatedAt: z.iso.datetime({ offset: true }),
@@ -137,8 +132,16 @@ export const ownerIndividualDetailsSchema = z.object({
 	ownerType: z.literal("INDIVIDUAL"),
 	prefix: ownerIndividualPrefixSchema,
 	lastName: z.string().max(100).nullable(),
+	taxId: z
+		.string()
+		.regex(/^[0-9]{13}$/)
+		.nullable(),
 	dateOfBirth: z.iso.date().nullable(),
 	gender: ownerGenderSchema.nullable(),
+	addresses: z.object({
+		residential: ownerAddressSchema.nullable(),
+		billing: ownerAddressSchema.nullable(),
+	}),
 });
 
 export const ownerJuristicDetailsSchema = z.object({
@@ -146,8 +149,13 @@ export const ownerJuristicDetailsSchema = z.object({
 	ownerType: z.literal("JURISTIC"),
 	prefix: ownerJuristicPrefixSchema,
 	lastName: z.null(),
+	taxId: z.string().regex(/^[0-9]{13}$/),
 	dateOfBirth: z.null(),
 	gender: z.null(),
+	addresses: z.object({
+		residential: ownerAddressSchema,
+		billing: ownerAddressSchema.nullable(),
+	}),
 });
 
 export const ownerDetailsResponseSchema = z.discriminatedUnion("ownerType", [
@@ -163,7 +171,6 @@ const ownerListItemCommonFields = {
 	phoneNumber: z.string().min(1).max(30),
 	lineId: z.string().max(100).nullable(),
 	email: z.email().max(255).nullable(),
-	taxId: z.string().regex(/^([0-9]{3}X{6}[0-9]{4}|[0-9]{13})$/),
 	acquisitionChannel: acquisitionChannelSchema,
 	defaultAddress: ownerSummaryAddressSchema.nullable(),
 	consents: ownerConsentsSchema,
@@ -176,12 +183,17 @@ export const ownerListItemSchema = z.discriminatedUnion("ownerType", [
 		ownerType: z.literal("INDIVIDUAL"),
 		prefix: ownerIndividualPrefixSchema,
 		lastName: z.string().max(100).nullable(),
+		taxId: z
+			.string()
+			.regex(/^([0-9]{3}X{6}[0-9]{4}|[0-9]{13})$/)
+			.nullable(),
 	}),
 	z.object({
 		...ownerListItemCommonFields,
 		ownerType: z.literal("JURISTIC"),
 		prefix: ownerJuristicPrefixSchema,
 		lastName: z.null(),
+		taxId: z.string().regex(/^([0-9]{3}X{6}[0-9]{4}|[0-9]{13})$/),
 	}),
 ]);
 export type OwnerListItem = z.infer<typeof ownerListItemSchema>;

@@ -51,6 +51,10 @@ if (import.meta.hot) {
 export interface OwnerFormProviderProps {
 	children: ReactNode;
 	onCreated?: (owner: OwnerDetailsResponse) => void;
+	onUpdated?: (updated: {
+		ownerId: number;
+		payload: OwnerWritePayload;
+	}) => void | Promise<void>;
 	onCreateSubmit?: (
 		payload: OwnerWritePayload,
 	) => Promise<OwnerDetailsResponse>;
@@ -59,9 +63,14 @@ export interface OwnerFormProviderProps {
 export function OwnerFormProvider({
 	children,
 	onCreated,
+	onUpdated,
 	onCreateSubmit,
 }: OwnerFormProviderProps) {
-	const formController = useOwnerForm({ onCreated, onCreateSubmit });
+	const formController = useOwnerForm({
+		onCreated,
+		onUpdated,
+		onCreateSubmit,
+	});
 
 	const value = useMemo<OwnerFormContextValue>(
 		() => formController,

@@ -8,6 +8,7 @@ import {
 	X,
 } from "lucide-react";
 import { useOwnerDetails } from "#/client/features/owners/hooks/use-owner-details";
+import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	InfoBadge,
 	SuccessBadge,
@@ -20,6 +21,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -46,14 +48,34 @@ export function OwnerGeneralInfo() {
 		isBillingDefault,
 		pdpaSummary,
 		canCopyTaxId,
+		isEmergencyIncomplete,
 		isOwnerCodeCopied,
 		isTaxIdCopied,
 		handleCopyOwnerCode,
 		handleCopyTaxId,
+		handleEditOwner,
 	} = useOwnerDetails();
 
 	return (
 		<div className="flex flex-col gap-4">
+			{isEmergencyIncomplete ? (
+				<AppAlert
+					alertType="warning"
+					title="ข้อมูลเจ้าของยังไม่ครบถ้วน (ลงทะเบียนฉุกเฉิน)"
+					description="เจ้าของรายนี้ลงทะเบียนผ่านช่องทางฉุกเฉินและยังไม่มีเลขประจำตัวประชาชน ที่อยู่ หรือความยินยอม PDPA โปรดเติมข้อมูลให้ครบหลังพ้นภาวะวิกฤต"
+					actions={
+						<Button
+							type="button"
+							size="xs"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+							onClick={handleEditOwner}
+						>
+							เติมข้อมูลให้ครบ
+						</Button>
+					}
+				/>
+			) : null}
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 				<AppCard>
 					<AppCardHeader>
@@ -155,7 +177,13 @@ export function OwnerGeneralInfo() {
 								<ItemDescription className="text-xs">
 									เลขประจำตัวผู้เสียภาษี
 								</ItemDescription>
-								<ItemTitle className="flex items-center gap-1 font-mono text-sm leading-relaxed font-medium text-foreground tabular-nums">
+								<ItemTitle
+									className={
+										owner.taxId
+											? "flex items-center gap-1 font-mono text-sm leading-relaxed font-medium text-foreground tabular-nums"
+											: "flex items-center gap-1 text-sm leading-relaxed font-medium text-muted-foreground"
+									}
+								>
 									<span>{formattedTaxId}</span>
 									{canCopyTaxId ? (
 										<Button

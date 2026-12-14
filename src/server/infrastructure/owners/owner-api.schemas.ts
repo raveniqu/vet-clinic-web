@@ -41,15 +41,10 @@ const ownerApiDetailCommonFields = {
 	id: z.int().positive(),
 	owner_code: apiOwnerCodeSchema,
 	first_name: z.string().min(1).max(255),
-	tax_id: z.string().regex(/^[0-9]{13}$/),
 	phone_no: z.string().min(1).max(30),
 	email: z.email().max(255).nullable(),
 	line_id: z.string().max(100).nullable(),
 	acquisition_channel: apiAcquisitionChannelSchema,
-	addresses: z.object({
-		residential: ownerApiDetailAddressSchema.nullable(),
-		billing: ownerApiDetailAddressSchema.nullable(),
-	}),
 	consents: ownerApiConsentsSchema,
 	created_at: z.iso.datetime({ offset: true }),
 	updated_at: z.iso.datetime({ offset: true }),
@@ -61,16 +56,29 @@ export const ownerApiDetailResponseSchema = z.discriminatedUnion("type", [
 		type: z.literal("INDIVIDUAL"),
 		prefix: apiIndividualPrefixSchema,
 		last_name: z.string().max(100).nullable(),
+		tax_id: z
+			.string()
+			.regex(/^[0-9]{13}$/)
+			.nullable(),
 		date_of_birth: z.iso.date().nullable(),
 		gender: apiGenderSchema,
+		addresses: z.object({
+			residential: ownerApiDetailAddressSchema.nullable(),
+			billing: ownerApiDetailAddressSchema.nullable(),
+		}),
 	}),
 	z.object({
 		...ownerApiDetailCommonFields,
 		type: z.literal("JURISTIC"),
 		prefix: apiJuristicPrefixSchema,
 		last_name: z.null(),
+		tax_id: z.string().regex(/^[0-9]{13}$/),
 		date_of_birth: z.null(),
 		gender: z.null(),
+		addresses: z.object({
+			residential: ownerApiDetailAddressSchema,
+			billing: ownerApiDetailAddressSchema.nullable(),
+		}),
 	}),
 ]);
 export type OwnerApiDetailResponse = z.infer<
@@ -150,7 +158,6 @@ const ownerApiListItemCommonFields = {
 	phone_no: z.string().min(1).max(30),
 	line_id: z.string().max(100).nullable(),
 	email: z.email().max(255).nullable(),
-	tax_id: z.string().regex(/^([0-9]{3}X{6}[0-9]{4}|[0-9]{13})$/),
 	acquisition_channel: apiAcquisitionChannelSchema,
 	created_at: z.iso.datetime({ offset: true }),
 	address: ownerApiDefaultAddressSchema.nullable(),
@@ -163,12 +170,17 @@ export const ownerApiListItemSchema = z.discriminatedUnion("type", [
 		type: z.literal("INDIVIDUAL"),
 		prefix: apiIndividualPrefixSchema,
 		last_name: z.string().max(100).nullable(),
+		tax_id: z
+			.string()
+			.regex(/^([0-9]{3}X{6}[0-9]{4}|[0-9]{13})$/)
+			.nullable(),
 	}),
 	z.object({
 		...ownerApiListItemCommonFields,
 		type: z.literal("JURISTIC"),
 		prefix: apiJuristicPrefixSchema,
 		last_name: z.null(),
+		tax_id: z.string().regex(/^([0-9]{3}X{6}[0-9]{4}|[0-9]{13})$/),
 	}),
 ]);
 export type OwnerApiListItem = z.infer<typeof ownerApiListItemSchema>;

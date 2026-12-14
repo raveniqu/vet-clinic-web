@@ -117,7 +117,7 @@ export function getOwnerColumnVisibilityState(
 }
 
 export function getOwnerTaxIdCopyHint(owner: OwnerListItem): boolean {
-	return !owner.taxId.includes("X");
+	return owner.taxId !== null && !owner.taxId.includes("X");
 }
 
 /**

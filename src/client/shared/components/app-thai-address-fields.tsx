@@ -99,6 +99,7 @@ export function AppThaiAddressFields({
 			<Field data-invalid={Boolean(errors.addressLine)} className="gap-2">
 				<AppFieldLabel htmlFor={`${idPrefix}-address-line`}>
 					<span>ที่อยู่ (บ้านเลขที่ อาคาร หมู่บ้าน ซอย ถนน)</span>
+					<span className="font-bold text-destructive">*</span>
 				</AppFieldLabel>
 				<AppInput
 					id={`${idPrefix}-address-line`}
@@ -121,6 +122,7 @@ export function AppThaiAddressFields({
 				<Field data-invalid={Boolean(errors.subdistrict)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-subdistrict`}>
 						<span>แขวง / ตำบล</span>
+						<span className="font-bold text-destructive">*</span>
 					</AppFieldLabel>
 					<Combobox<ThaiSubdistrictItem>
 						items={subdistrictItems}
@@ -167,6 +169,7 @@ export function AppThaiAddressFields({
 				<Field data-invalid={Boolean(errors.district)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-district`}>
 						<span>เขต / อำเภอ</span>
+						<span className="font-bold text-destructive">*</span>
 					</AppFieldLabel>
 					<Combobox<ThaiDistrictItem>
 						items={districtItems}
@@ -213,6 +216,7 @@ export function AppThaiAddressFields({
 				<Field data-invalid={Boolean(errors.province)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-province`}>
 						<span>จังหวัด</span>
+						<span className="font-bold text-destructive">*</span>
 					</AppFieldLabel>
 					<Combobox<string>
 						items={provinceOptions}
@@ -257,6 +261,7 @@ export function AppThaiAddressFields({
 				<Field data-invalid={Boolean(errors.postalCode)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-postal-code`}>
 						<span>รหัสไปรษณีย์</span>
+						<span className="font-bold text-destructive">*</span>
 					</AppFieldLabel>
 					<AppInput
 						id={`${idPrefix}-postal-code`}

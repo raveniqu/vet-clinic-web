@@ -1,3 +1,6 @@
+import { EmergencyRegistrationDialog } from "#/client/features/emergency-registrations/components/emergency-registration-dialog";
+import { EmergencyRegistrationTrigger } from "#/client/features/emergency-registrations/components/emergency-registration-trigger";
+import { EmergencyRegistrationProvider } from "#/client/features/emergency-registrations/contexts/emergency-registration.context";
 import { PetFormSheet } from "#/client/features/pets/components/form/pet-form-sheet";
 import { PetFormProvider } from "#/client/features/pets/contexts/pet-form.context";
 import {
@@ -27,37 +30,41 @@ export function OwnersScreen() {
 
 	return (
 		<OwnersDashboardProvider>
-			<OwnerFormProvider>
-				<OwnerDeleteProvider>
-					<PetFormProvider>
-						<AppDashboardRoot className="mx-auto max-w-7xl lg:p-0">
-							<AppDashboardHeader>
-								<AppDashboardTitle>ข้อมูลเจ้าของสัตว์เลี้ยง</AppDashboardTitle>
-								<AppDashboardDescription>
-									จัดการประวัติเจ้าของสัตว์เลี้ยง ค้นหา แก้ไขข้อมูล และสถานะความยินยอม PDPA
-								</AppDashboardDescription>
-								<AppDashboardActions>
-									<OwnerAddNewTrigger />
-								</AppDashboardActions>
-							</AppDashboardHeader>
-							<AppDashboardContent>
-								<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-8">
-									<OwnersToolbar />
-									{isMobile ? <OwnersMobileView /> : <OwnersTableView />}
-								</div>
-								<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-4">
-									<OwnersTotalCustomers />
-									<OwnersNewCustomers />
-									<OwnersRecentVisits />
-								</div>
-							</AppDashboardContent>
-						</AppDashboardRoot>
-						<OwnerFormSheet />
-						<PetFormSheet />
-						<OwnersDeleteAlertDialog />
-					</PetFormProvider>
-				</OwnerDeleteProvider>
-			</OwnerFormProvider>
+			<EmergencyRegistrationProvider mode="standalone">
+				<OwnerFormProvider>
+					<OwnerDeleteProvider>
+						<PetFormProvider>
+							<AppDashboardRoot className="mx-auto max-w-7xl lg:p-0">
+								<AppDashboardHeader>
+									<AppDashboardTitle>ข้อมูลเจ้าของสัตว์เลี้ยง</AppDashboardTitle>
+									<AppDashboardDescription>
+										จัดการประวัติเจ้าของสัตว์เลี้ยง ค้นหา แก้ไขข้อมูล และสถานะความยินยอม PDPA
+									</AppDashboardDescription>
+									<AppDashboardActions>
+										<EmergencyRegistrationTrigger />
+										<OwnerAddNewTrigger />
+									</AppDashboardActions>
+								</AppDashboardHeader>
+								<AppDashboardContent>
+									<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-8">
+										<OwnersToolbar />
+										{isMobile ? <OwnersMobileView /> : <OwnersTableView />}
+									</div>
+									<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-4">
+										<OwnersTotalCustomers />
+										<OwnersNewCustomers />
+										<OwnersRecentVisits />
+									</div>
+								</AppDashboardContent>
+							</AppDashboardRoot>
+							<OwnerFormSheet />
+							<EmergencyRegistrationDialog />
+							<PetFormSheet />
+							<OwnersDeleteAlertDialog />
+						</PetFormProvider>
+					</OwnerDeleteProvider>
+				</OwnerFormProvider>
+			</EmergencyRegistrationProvider>
 		</OwnersDashboardProvider>
 	);
 }

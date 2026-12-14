@@ -262,6 +262,7 @@ export function OwnerStepIdentityContact() {
 						>
 							<AppFieldLabel htmlFor="owner-last-name">
 								<span>นามสกุล</span>
+								<span className="font-bold text-destructive">*</span>
 							</AppFieldLabel>
 							<AppInput
 								id="owner-last-name"
@@ -291,6 +292,7 @@ export function OwnerStepIdentityContact() {
 									? "เลขประจำตัวผู้เสียภาษีนิติบุคคล (13 หลัก)"
 									: "เลขบัตรประชาชน / เลขประจำตัวผู้เสียภาษี (13 หลัก)"}
 							</span>
+							<span className="font-bold text-destructive">*</span>
 						</AppFieldLabel>
 						<AppInput
 							id="owner-tax-id"
@@ -333,6 +335,7 @@ export function OwnerStepIdentityContact() {
 						<Field data-invalid={Boolean(errors.dateOfBirth)} className="gap-2">
 							<AppFieldLabel htmlFor="owner-dob">
 								<span>วันเกิด</span>
+								<span className="font-bold text-destructive">*</span>
 							</AppFieldLabel>
 							<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
 								<AppPopoverTrigger
@@ -384,6 +387,7 @@ export function OwnerStepIdentityContact() {
 						<Field data-invalid={Boolean(errors.gender)} className="gap-2">
 							<AppFieldLabel htmlFor="owner-gender">
 								<span>เพศ</span>
+								<span className="font-bold text-destructive">*</span>
 							</AppFieldLabel>
 							<Select
 								value={values.gender}

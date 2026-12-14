@@ -75,7 +75,7 @@ export interface OwnerProps {
 	readonly ownerCode: OwnerCode | null;
 	readonly classification: OwnerClassification;
 	readonly firstName: string;
-	readonly taxId: TaxId;
+	readonly taxId: TaxId | null;
 	readonly phoneNumber: string;
 	readonly lineId: string | null;
 	readonly email: string | null;
@@ -253,9 +253,18 @@ function validateAndNormalizeProps(props: OwnerProps): OwnerProps {
 		);
 	}
 
+	const classification = normalizeAndValidateClassification(
+		props.classification,
+	);
+	if (classification.ownerType === "JURISTIC" && !props.taxId) {
+		throw new ValidationDomainError(
+			"เจ้าของประเภทนิติบุคคลต้องระบุเลขประจำตัวผู้เสียภาษี",
+		);
+	}
+
 	return {
 		ownerCode: props.ownerCode,
-		classification: normalizeAndValidateClassification(props.classification),
+		classification,
 		firstName: normalizeRequiredString(props.firstName, "firstName", 255),
 		taxId: props.taxId,
 		phoneNumber: normalizeRequiredString(props.phoneNumber, "phoneNumber", 30),
@@ -425,7 +434,7 @@ export class Owner extends AggregateRoot<OwnerProps, number> {
 		return this.props.classification.lastName;
 	}
 
-	get taxId(): TaxId {
+	get taxId(): TaxId | null {
 		return this.props.taxId;
 	}
 

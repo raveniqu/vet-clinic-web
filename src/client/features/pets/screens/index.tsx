@@ -1,3 +1,6 @@
+import { EmergencyRegistrationDialog } from "#/client/features/emergency-registrations/components/emergency-registration-dialog";
+import { EmergencyRegistrationTrigger } from "#/client/features/emergency-registrations/components/emergency-registration-trigger";
+import { EmergencyRegistrationProvider } from "#/client/features/emergency-registrations/contexts/emergency-registration.context";
 import {
 	AppDashboardActions,
 	AppDashboardContent,
@@ -24,31 +27,35 @@ export function PetsScreen() {
 
 	return (
 		<PetsDashboardProvider>
-			<PetFormProvider>
-				<PetDeleteProvider>
-					<AppDashboardRoot className="mx-auto max-w-7xl lg:p-0">
-						<AppDashboardHeader>
-							<AppDashboardTitle>ทะเบียนสัตว์เลี้ยง</AppDashboardTitle>
-							<AppDashboardDescription>
-								รายการสัตว์เลี้ยงทั้งหมดในระบบ ดูประวัติการรักษา และจัดการข้อมูลสัตว์เลี้ยง
-							</AppDashboardDescription>
-							<AppDashboardActions>
-								<AddNewPetTrigger />
-							</AppDashboardActions>
-						</AppDashboardHeader>
-						<AppDashboardContent>
-							<PetsSummary />
-							<div className="col-span-full flex flex-col gap-6">
-								<PetsToolbar />
-								{isMobile ? <PetsCardView /> : <PetsTableView />}
-							</div>
-						</AppDashboardContent>
-					</AppDashboardRoot>
-					<PetFormSheet />
-					<PetOwnerCreateModal />
-					<PetsDeleteAlertDialog />
-				</PetDeleteProvider>
-			</PetFormProvider>
+			<EmergencyRegistrationProvider mode="standalone">
+				<PetFormProvider>
+					<PetDeleteProvider>
+						<AppDashboardRoot className="mx-auto max-w-7xl lg:p-0">
+							<AppDashboardHeader>
+								<AppDashboardTitle>ทะเบียนสัตว์เลี้ยง</AppDashboardTitle>
+								<AppDashboardDescription>
+									รายการสัตว์เลี้ยงทั้งหมดในระบบ ดูประวัติการรักษา และจัดการข้อมูลสัตว์เลี้ยง
+								</AppDashboardDescription>
+								<AppDashboardActions>
+									<EmergencyRegistrationTrigger />
+									<AddNewPetTrigger />
+								</AppDashboardActions>
+							</AppDashboardHeader>
+							<AppDashboardContent>
+								<PetsSummary />
+								<div className="col-span-full flex flex-col gap-6">
+									<PetsToolbar />
+									{isMobile ? <PetsCardView /> : <PetsTableView />}
+								</div>
+							</AppDashboardContent>
+						</AppDashboardRoot>
+						<PetFormSheet />
+						<PetOwnerCreateModal />
+						<EmergencyRegistrationDialog />
+						<PetsDeleteAlertDialog />
+					</PetDeleteProvider>
+				</PetFormProvider>
+			</EmergencyRegistrationProvider>
 		</PetsDashboardProvider>
 	);
 }

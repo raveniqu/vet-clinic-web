@@ -18,6 +18,7 @@ import {
 	formatFullAddress,
 	getOwnerDisplayName,
 	getOwnerInitials,
+	isIncompleteEmergencyOwner,
 } from "#/client/shared/helpers/owner-display.helper";
 import type { OwnerListItem } from "#/shared/schemas/owners.schema";
 import { DEFAULT_PAGE_SIZE } from "#/shared/schemas/pagination.schema";
@@ -35,6 +36,7 @@ export interface OwnerMobileCardItem {
 	readonly displayName: string;
 	readonly initials: string;
 	readonly isJuristic: boolean;
+	readonly isEmergencyIncomplete: boolean;
 	readonly formattedTaxId: string;
 	readonly formattedPhone: string;
 	readonly acquisitionChannelLabel: string;
@@ -113,7 +115,8 @@ export function useOwnersMobile() {
 					displayName: getOwnerDisplayName(owner),
 					initials: getOwnerInitials(owner),
 					isJuristic: owner.ownerType === "JURISTIC",
-					formattedTaxId: formatTaxId(owner.taxId),
+					isEmergencyIncomplete: isIncompleteEmergencyOwner(owner),
+					formattedTaxId: owner.taxId ? formatTaxId(owner.taxId) : "ยังไม่ระบุ",
 					formattedPhone: formatPhoneNumber(owner.phoneNumber),
 					acquisitionChannelLabel: formatAcquisitionChannelLabel(
 						owner.acquisitionChannel,

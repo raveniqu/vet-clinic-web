@@ -233,11 +233,16 @@ export function useWalkInClientDirectory(enabled: boolean) {
 	};
 }
 
-export function useQueueActions() {
+export interface UseQueueActionsOptions {
+	readonly suppressCompleteProfileToast?: boolean;
+}
+
+export function useQueueActions(options?: UseQueueActionsOptions) {
 	const createWalkInMutation = useCreateWalkInQueueMutation();
 	const createEmergencyWalkInMutation = useCreateEmergencyWalkInMutation();
-	const completeEmergencyProfileMutation =
-		useCompleteEmergencyProfileMutation();
+	const completeEmergencyProfileMutation = useCompleteEmergencyProfileMutation({
+		suppressSuccessToast: options?.suppressCompleteProfileToast,
+	});
 	const checkInMutation = useCheckInAppointmentMutation();
 	const markNoShowMutation = useMarkAppointmentNoShowMutation();
 	const transitionMutation = useTransitionQueueStatusMutation();

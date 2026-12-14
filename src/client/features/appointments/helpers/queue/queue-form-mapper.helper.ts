@@ -1,10 +1,9 @@
 import type { WalkInSelectedPetState } from "#/client/features/appointments/models/queue/queue-board.model";
 import type {
-	QueueCompleteProfileFormValues,
 	QueueDetailEditFormValues,
-	WalkInEmergencyFormValues,
 	WalkInIntakeFormValues,
 } from "#/client/features/appointments/models/queue/queue-forms.model";
+import type { EmergencyQueueSubmitPayload } from "#/client/features/emergency-registrations/contexts/emergency-registration.context";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
 import { formatPetAge } from "#/client/shared/helpers/formatters";
 import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
@@ -12,7 +11,10 @@ import {
 	formatSpeciesDisplayLabel,
 	resolveCoreSpeciesGroupFromCode,
 } from "#/client/shared/helpers/pet-display.helper";
-import type { OwnerListItem } from "#/shared/schemas/owners.schema";
+import type {
+	OwnerListItem,
+	OwnerWritePayload,
+} from "#/shared/schemas/owners.schema";
 import type {
 	PetDetailResponse,
 	PetListItem,
@@ -270,41 +272,62 @@ export function mapWalkInFormToInput(
 	});
 }
 
-export function mapEmergencyFormToInput(
-	values: WalkInEmergencyFormValues,
+export function isMockSeedEmergencyEntry(
+	entry: Pick<QueueEntryDto, "ownerId" | "ownerCode">,
+): boolean {
+	return entry.ownerId === 9005 && entry.ownerCode === "OWN-202612-EM0005";
+}
+
+export function mapEmergencyRegistrationToQueueInput(
+	payload: EmergencyQueueSubmitPayload,
 ): CreateEmergencyWalkInInput {
+	const { registration, values, resolvedSpeciesCode } = payload;
+	const fallbackSpeciesCode =
+		values.speciesQuickPick === "DOG"
+			? "DOG"
+			: values.speciesQuickPick === "CAT"
+				? "CAT"
+				: "EXOTIC";
+	const speciesCode = resolvedSpeciesCode ?? fallbackSpeciesCode;
+
+	const ownerDisplayName = getOwnerDisplayName({
+		ownerType: "INDIVIDUAL",
+		prefix: values.prefix,
+		firstName: values.firstName.trim(),
+		lastName: null,
+	});
+
 	return createEmergencyWalkInInputSchema.parse({
-		ownerName: values.ownerName,
-		phoneNumber: values.phoneNumber,
-		petName: values.petName,
-		speciesGroup: values.speciesGroup,
+		ownerId: registration.ownerId,
+		petId: registration.petId,
+		ownerName: ownerDisplayName,
+		phoneNumber: values.phoneNumber.replace(/\D/g, ""),
+		petName: values.petName.trim(),
+		speciesName: formatSpeciesDisplayLabel(speciesCode),
+		speciesGroup: resolveCoreSpeciesGroupFromCode(speciesCode),
 		verbalPrivacyAccepted: true,
-		visitReason: values.visitReason,
+		visitReason: values.visitReason.trim(),
 		veterinarianId: parseSelectVetId(values.veterinarianId),
 		notes: values.notes.trim() || null,
 	});
 }
 
-export function mapCompleteProfileFormToInput(
+export function mapUpdatedOwnerPayloadToCompleteProfileInput(
 	entry: QueueEntryDto,
-	values: QueueCompleteProfileFormValues,
+	payload: OwnerWritePayload,
 ): CompleteEmergencyProfileInput {
-	const trimmedDob = values.dateOfBirth.trim();
+	const ownerName = getOwnerDisplayName({
+		ownerType: payload.ownerType,
+		prefix: payload.prefix,
+		firstName: payload.firstName,
+		lastName: payload.ownerType === "INDIVIDUAL" ? payload.lastName : null,
+	});
+
 	return completeEmergencyProfileInputSchema.parse({
 		queueEntryId: entry.queueEntryId,
 		ownerId: entry.ownerId,
 		petId: entry.petId,
-		lastName: values.isJuristicOwner ? null : values.lastName.trim() || null,
-		taxId: values.taxId.replace(/\D/g, ""),
-		dateOfBirth:
-			values.isJuristicOwner || trimmedDob.length === 0 ? null : trimmedDob,
-		gender: values.isJuristicOwner ? null : values.gender,
-		addressLine: values.addressLine,
-		subdistrict: values.subdistrict,
-		district: values.district,
-		province: values.province,
-		postalCode: values.postalCode,
-		appointmentConsent: values.appointmentConsent,
+		ownerName,
 	});
 }
 

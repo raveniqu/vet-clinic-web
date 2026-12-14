@@ -31,8 +31,8 @@ export function QueueOpenNewCaseSheet() {
 								<GhostBadge className="font-mono">{nextQueueNumber}</GhostBadge>
 							</div>
 							<AppSheetDescription>
-								เลือกสัตว์เลี้ยงจากทะเบียน ลงทะเบียนใหม่ หรือใช้ช่องทางฉุกเฉินเร่งด่วน 4
-								ช่องเพื่อออกบัตรคิวทันที
+								เลือกสัตว์เลี้ยงจากทะเบียน ลงทะเบียนใหม่
+								หรือใช้ช่องทางฉุกเฉินข้อมูลเร่งด่วนเพื่อออกบัตรคิวทันที
 							</AppSheetDescription>
 						</AppSheetHeader>
 

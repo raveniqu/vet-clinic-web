@@ -110,6 +110,22 @@ export function formatFullAddress(
 	return parts.length > 0 ? parts.join(", ") : "—";
 }
 
+export function isIncompleteEmergencyOwner(owner: {
+	ownerType: OwnerTypeDto;
+	taxId: string | null;
+	consents: { privacyPolicy: boolean };
+	addresses?: { residential: OwnerAddressDto | null };
+}): boolean {
+	if (owner.ownerType !== "INDIVIDUAL") {
+		return false;
+	}
+	return (
+		owner.taxId === null ||
+		!owner.consents.privacyPolicy ||
+		(owner.addresses !== undefined && owner.addresses.residential === null)
+	);
+}
+
 export function formatAcquisitionChannelLabel(
 	channel: AcquisitionChannelDto | null | undefined,
 ): string {

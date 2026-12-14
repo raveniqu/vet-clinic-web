@@ -26,6 +26,10 @@ import { ownersRouteSearchSchema } from "../models/owners-route-search.model";
 
 export interface UseOwnerFormOptions {
 	onCreated?: (owner: OwnerDetailsResponse) => void;
+	onUpdated?: (updated: {
+		ownerId: number;
+		payload: OwnerWritePayload;
+	}) => void | Promise<void>;
 	onCreateSubmit?: (
 		payload: OwnerWritePayload,
 	) => Promise<OwnerDetailsResponse>;
@@ -78,6 +82,8 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 	>(null);
 	const onCreatedRef = useRef(options?.onCreated);
 	onCreatedRef.current = options?.onCreated;
+	const onUpdatedRef = useRef(options?.onUpdated);
+	onUpdatedRef.current = options?.onUpdated;
 	const onCreateSubmitRef = useRef(options?.onCreateSubmit);
 	onCreateSubmitRef.current = options?.onCreateSubmit;
 	const hydratedKeyRef = useRef<string | null>(null);
@@ -243,6 +249,10 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 					payload,
 				});
 				setIsOpen(false);
+				await onUpdatedRef.current?.({
+					ownerId: editingOwnerId,
+					payload,
+				});
 				return;
 			}
 

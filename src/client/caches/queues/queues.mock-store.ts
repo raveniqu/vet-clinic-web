@@ -192,14 +192,19 @@ export async function createEmergencyWalkInInStore(
 	const nowIso = getBangkokNowIso();
 	const todayIso = getTodayBangkokIsoDate();
 
-	const ownerId = mockState.nextEmergencyOwnerId;
-	const petId = mockState.nextEmergencyPetId;
-	mockState.nextEmergencyOwnerId += 1;
-	mockState.nextEmergencyPetId += 1;
+	const ownerId = parsed.ownerId ?? mockState.nextEmergencyOwnerId;
+	const petId = parsed.petId ?? mockState.nextEmergencyPetId;
+	if (parsed.ownerId === undefined) {
+		mockState.nextEmergencyOwnerId += 1;
+	}
+	if (parsed.petId === undefined) {
+		mockState.nextEmergencyPetId += 1;
+	}
 
-	const ownerCode = formatMockEmergencyCode("OWN", ownerId);
-	const petCode = formatMockEmergencyCode("PET", petId);
-	const speciesName = formatSpeciesDisplayLabel(parsed.speciesGroup);
+	const ownerCode = parsed.ownerCode ?? formatMockEmergencyCode("OWN", ownerId);
+	const petCode = parsed.petCode ?? formatMockEmergencyCode("PET", petId);
+	const speciesName =
+		parsed.speciesName ?? formatSpeciesDisplayLabel(parsed.speciesGroup);
 
 	const emergencyClient: QueueEmergencyClientRecordDto = {
 		ownerId,
@@ -303,9 +308,7 @@ export async function completeEmergencyProfileInStore(
 
 	const nowIso = getBangkokNowIso();
 	const cleanedBaseName = existing.ownerName.replace(/\s*\(ฉุกเฉิน\)\s*$/, "");
-	const nextOwnerName = parsed.lastName
-		? `${cleanedBaseName} ${parsed.lastName}`.trim()
-		: cleanedBaseName;
+	const nextOwnerName = parsed.ownerName?.trim() || cleanedBaseName;
 
 	const updatedEntry: QueueEntryDto = {
 		...existing,

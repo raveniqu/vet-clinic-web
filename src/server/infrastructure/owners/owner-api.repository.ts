@@ -104,7 +104,6 @@ function mapWireListItem(wire: OwnerApiListItem): OwnerListItem {
 		phoneNumber: wire.phone_no,
 		lineId: wire.line_id,
 		email: wire.email,
-		taxId: wire.tax_id,
 		acquisitionChannel: wire.acquisition_channel,
 		defaultAddress: mapWireDefaultAddress(wire.address),
 		consents: {
@@ -120,6 +119,7 @@ function mapWireListItem(wire: OwnerApiListItem): OwnerListItem {
 			ownerType: "INDIVIDUAL",
 			prefix: wire.prefix,
 			lastName: wire.last_name,
+			taxId: wire.tax_id,
 		};
 	}
 
@@ -128,6 +128,7 @@ function mapWireListItem(wire: OwnerApiListItem): OwnerListItem {
 		ownerType: "JURISTIC",
 		prefix: wire.prefix,
 		lastName: null,
+		taxId: wire.tax_id,
 	};
 }
 
@@ -271,6 +272,9 @@ export class ApiOwnerRepository implements IOwnerRepository {
 				"Residential address is required to persist owner.",
 			);
 		}
+		if (!owner.taxId) {
+			throw new ValidationDomainError("Tax ID is required to persist owner.");
+		}
 		if (!owner.consents.privacyPolicy) {
 			throw new ValidationDomainError(
 				"Privacy policy consent must be true to persist owner.",
@@ -330,7 +334,7 @@ export class ApiOwnerRepository implements IOwnerRepository {
 			ownerCode: OwnerCode.create(wire.owner_code),
 			classification: mapWireClassification(wire),
 			firstName: wire.first_name,
-			taxId: TaxId.create(wire.tax_id),
+			taxId: wire.tax_id ? TaxId.create(wire.tax_id) : null,
 			phoneNumber: wire.phone_no,
 			lineId: wire.line_id,
 			email: wire.email,

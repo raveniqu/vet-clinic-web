@@ -22,6 +22,7 @@ import {
 	getOwnerDisplayName,
 	getOwnerInitials,
 	hasNonEmptyText,
+	isIncompleteEmergencyOwner,
 } from "#/client/shared/helpers/owner-display.helper";
 import type { OwnerListItem } from "#/shared/schemas/owners.schema";
 import { useOwnersDashboardContext } from "../contexts/owners-dashboard.context";
@@ -38,6 +39,7 @@ export interface OwnerTableRowPresentation {
 	readonly displayName: string;
 	readonly initials: string;
 	readonly isJuristic: boolean;
+	readonly isEmergencyIncomplete: boolean;
 	readonly formattedPhone: string;
 	readonly formattedTaxId: string;
 	readonly canCopyFullTaxId: boolean;
@@ -221,8 +223,9 @@ export function useOwnersTable() {
 				displayName: getOwnerDisplayName(owner),
 				initials: getOwnerInitials(owner),
 				isJuristic: owner.ownerType === "JURISTIC",
+				isEmergencyIncomplete: isIncompleteEmergencyOwner(owner),
 				formattedPhone: formatPhoneNumber(owner.phoneNumber),
-				formattedTaxId: formatTaxId(owner.taxId),
+				formattedTaxId: owner.taxId ? formatTaxId(owner.taxId) : "ยังไม่ระบุ",
 				canCopyFullTaxId: getOwnerTaxIdCopyHint(owner),
 				hasAdditionalContact:
 					hasNonEmptyText(owner.lineId) || hasNonEmptyText(owner.email),
@@ -243,8 +246,9 @@ export function useOwnersTable() {
 				displayName: getOwnerDisplayName(owner),
 				initials: getOwnerInitials(owner),
 				isJuristic: owner.ownerType === "JURISTIC",
+				isEmergencyIncomplete: isIncompleteEmergencyOwner(owner),
 				formattedPhone: formatPhoneNumber(owner.phoneNumber),
-				formattedTaxId: formatTaxId(owner.taxId),
+				formattedTaxId: owner.taxId ? formatTaxId(owner.taxId) : "ยังไม่ระบุ",
 				canCopyFullTaxId: getOwnerTaxIdCopyHint(owner),
 				hasAdditionalContact:
 					hasNonEmptyText(owner.lineId) || hasNonEmptyText(owner.email),

@@ -15,6 +15,7 @@ import {
 	UsersRound,
 } from "lucide-react";
 import { useOwnersMobile } from "#/client/features/owners/hooks/use-owners-mobile";
+import { WarningBadge } from "#/client/shared/components/app-badge";
 import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_HOVER,
@@ -287,6 +288,9 @@ export function OwnersMobileView() {
 										<span>{card.displayName}</span>
 										{card.isJuristic ? (
 											<Badge variant="outline">นิติบุคคล</Badge>
+										) : null}
+										{card.isEmergencyIncomplete ? (
+											<WarningBadge>รอเติมประวัติ (ฉุกเฉิน)</WarningBadge>
 										) : null}
 									</CardTitle>
 									<CardDescription className="flex flex-wrap items-center gap-2">
