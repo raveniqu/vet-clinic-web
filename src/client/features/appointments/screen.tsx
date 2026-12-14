@@ -4,6 +4,7 @@ import { AppointmentRescheduleConfirmDialog } from "./components/appointment/dia
 import { AppointmentDetailSheet } from "./components/appointment/sheets/appointment-detail-sheet";
 import { DashboardFooter } from "./components/dashboard/dashboard-footer";
 import { DashboardHeader } from "./components/dashboard/dashboard-header";
+import { DashboardSearchDialog } from "./components/dashboard/dashboard-search-dialog";
 import { DashboardWorkSpace } from "./components/dashboard/dashboard-workspace";
 import { AppointmentBookingProviders } from "./contexts/appointment/appointment-booking-providers";
 import { AppointmentDndProvider } from "./contexts/appointment/appointment-dnd.context";
@@ -11,36 +12,40 @@ import { AppointmentFilterProvider } from "./contexts/appointment/appointment-fi
 import { AppointmentNewSheetProvider } from "./contexts/appointment/appointment-new-sheet.context";
 import { AppointmentOverlayProvider } from "./contexts/appointment/appointment-overlay.context";
 import { AppointmentsHeaderProvider } from "./contexts/appointments-header.context";
+import { DashboardSearchProvider } from "./contexts/dashboard-search.context";
 import { QueueFilterProvider } from "./contexts/queue/queue-filter.context";
 import { QueueOverlayProvider } from "./contexts/queue/queue-overlay.context";
 
 export function AppointmentsScreen() {
 	return (
 		<AppointmentsHeaderProvider>
-			<AppointmentNewSheetProvider>
-				<AppointmentBookingProviders>
-					<AppointmentOverlayProvider>
-						<AppointmentFilterProvider>
-							<AppointmentDndProvider>
-								<QueueOverlayProvider>
-									<QueueFilterProvider>
-										<div className="@container/appointments flex min-h-0 w-full flex-1 flex-col">
-											<AppDashboardRoot className="max-w-full lg:px-4 lg:pt-4 @4xl/appointments:has-data-[slot=appointment-workspace]:h-svh @4xl/appointments:has-data-[slot=appointment-workspace]:min-h-0 @4xl/appointments:has-data-[slot=appointment-workspace]:flex-none @4xl/appointments:has-data-[slot=appointment-workspace]:overflow-hidden">
-												<DashboardHeader />
-												<DashboardWorkSpace />
-												<DashboardFooter />
-											</AppDashboardRoot>
-											<AppointmentDragGhost />
-											<AppointmentRescheduleConfirmDialog />
-											<AppointmentDetailSheet />
-										</div>
-									</QueueFilterProvider>
-								</QueueOverlayProvider>
-							</AppointmentDndProvider>
-						</AppointmentFilterProvider>
-					</AppointmentOverlayProvider>
-				</AppointmentBookingProviders>
-			</AppointmentNewSheetProvider>
+			<DashboardSearchProvider>
+				<AppointmentNewSheetProvider>
+					<AppointmentBookingProviders>
+						<AppointmentOverlayProvider>
+							<AppointmentFilterProvider>
+								<AppointmentDndProvider>
+									<QueueOverlayProvider>
+										<QueueFilterProvider>
+											<div className="@container/appointments flex min-h-0 w-full flex-1 flex-col">
+												<AppDashboardRoot className="max-w-full lg:px-4 lg:pt-4 @4xl/appointments:has-data-[slot=appointment-workspace]:h-svh @4xl/appointments:has-data-[slot=appointment-workspace]:min-h-0 @4xl/appointments:has-data-[slot=appointment-workspace]:flex-none @4xl/appointments:has-data-[slot=appointment-workspace]:overflow-hidden">
+													<DashboardHeader />
+													<DashboardWorkSpace />
+													<DashboardFooter />
+												</AppDashboardRoot>
+												<AppointmentDragGhost />
+												<AppointmentRescheduleConfirmDialog />
+												<AppointmentDetailSheet />
+												<DashboardSearchDialog />
+											</div>
+										</QueueFilterProvider>
+									</QueueOverlayProvider>
+								</AppointmentDndProvider>
+							</AppointmentFilterProvider>
+						</AppointmentOverlayProvider>
+					</AppointmentBookingProviders>
+				</AppointmentNewSheetProvider>
+			</DashboardSearchProvider>
 		</AppointmentsHeaderProvider>
 	);
 }

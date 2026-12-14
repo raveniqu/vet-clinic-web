@@ -30,6 +30,10 @@ interface AppointmentsHeaderContextValue {
 	setSelectedRange: (range: AppointmentsRange) => void;
 	setSelectedDate: (dateParam: string) => void;
 	setDateAndRange: (dateParam: string, range: AppointmentsRange) => void;
+	openAppointmentDateView: (
+		dateParam: string,
+		range?: AppointmentsRange,
+	) => void;
 }
 
 const AppointmentsHeaderContext =
@@ -98,6 +102,20 @@ export function AppointmentsHeaderProvider({
 		});
 	};
 
+	const openAppointmentDateView = (
+		dateParam: string,
+		nextRange: AppointmentsRange = "day",
+	) => {
+		navigate({
+			search: (prev) => ({
+				...prev,
+				mode: "appointment",
+				date: dateParam,
+				range: nextRange,
+			}),
+		});
+	};
+
 	const todayDate = getTodayBangkokIsoDate();
 	const anchorDate = parseAnchorDate(date);
 	const selectedDateParam = formatDateParam(anchorDate);
@@ -128,6 +146,7 @@ export function AppointmentsHeaderProvider({
 				setSelectedRange,
 				setSelectedDate,
 				setDateAndRange,
+				openAppointmentDateView,
 			}}
 		>
 			{children}

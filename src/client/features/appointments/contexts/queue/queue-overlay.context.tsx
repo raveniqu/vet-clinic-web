@@ -5,6 +5,7 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { useAppointmentsHeaderContext } from "../appointments-header.context";
@@ -58,15 +59,19 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 	const [noShowTargetAppointmentId, setNoShowTargetAppointmentId] = useState<
 		number | null
 	>(null);
+	const previousModeRef = useRef(selectedMode);
 
 	useEffect(() => {
-		if (selectedMode === "queue") return;
-		setTodaySheetOpen(false);
-		setWalkInSheetOpen(false);
-		setSelectedQueueId(null);
-		setAssignVetTarget(null);
-		setCancelTargetQueueId(null);
-		setNoShowTargetAppointmentId(null);
+		const previousMode = previousModeRef.current;
+		previousModeRef.current = selectedMode;
+		if (previousMode === "queue" && selectedMode !== "queue") {
+			setTodaySheetOpen(false);
+			setWalkInSheetOpen(false);
+			setSelectedQueueId(null);
+			setAssignVetTarget(null);
+			setCancelTargetQueueId(null);
+			setNoShowTargetAppointmentId(null);
+		}
 	}, [selectedMode]);
 
 	const openTodaySheet = useCallback(() => setTodaySheetOpen(true), []);

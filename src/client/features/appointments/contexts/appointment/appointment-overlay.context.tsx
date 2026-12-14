@@ -5,6 +5,7 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
@@ -43,11 +44,15 @@ export function AppointmentOverlayProvider({
 	const [selectedAppointmentId, setSelectedAppointmentId] = useState<
 		number | null
 	>(null);
+	const previousModeRef = useRef(selectedMode);
 
 	useEffect(() => {
-		if (selectedMode === "appointment") return;
-		setSlotActionPopover(null);
-		setSelectedAppointmentId(null);
+		const previousMode = previousModeRef.current;
+		previousModeRef.current = selectedMode;
+		if (previousMode === "appointment" && selectedMode !== "appointment") {
+			setSlotActionPopover(null);
+			setSelectedAppointmentId(null);
+		}
 	}, [selectedMode]);
 
 	const openSlotActionPopover = useCallback(

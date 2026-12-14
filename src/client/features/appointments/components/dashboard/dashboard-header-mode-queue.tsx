@@ -5,8 +5,8 @@ import { QueueFilterByVeterinarian } from "../queue/header/queue-filter-by-veter
 import { QueueFilterReset } from "../queue/header/queue-filter-reset";
 import { QueueMobileFilterPopover } from "../queue/header/queue-mobile-filter-popover";
 import { QueueOpenNewCaseTrigger } from "../queue/header/queue-open-new-case-trigger";
-import { QueueQuickSearchPopover } from "../queue/header/queue-quick-search-popover";
 import { QueueTodayAppointmentTrigger } from "../queue/header/queue-today-appointment-trigger";
+import { DashboardSearchTrigger } from "./dashboard-search-trigger";
 
 export function DashboardHeaderModeQueue() {
 	const { open: isSidebarOpen } = useSidebar();
@@ -28,7 +28,7 @@ export function DashboardHeaderModeQueue() {
 				})}
 			>
 				<QueueMobileFilterPopover />
-				<QueueQuickSearchPopover />
+				<DashboardSearchTrigger />
 				<QueueTodayAppointmentTrigger />
 				<QueueOpenNewCaseTrigger />
 			</div>

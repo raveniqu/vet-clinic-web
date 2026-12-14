@@ -1,4 +1,3 @@
-import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
 import type { WalkInPetSnapshotInput } from "#/shared/schemas/queues/queue-inputs.schema";
 import type { QueueVetSummaryDto } from "#/shared/schemas/queues/queue-responses.schema";
@@ -79,18 +78,4 @@ export interface QueueTimelineView {
 	readonly examDurationLabel: string | null;
 	readonly totalVisitLabel: string | null;
 	readonly steps: readonly QueueTimelineStepView[];
-}
-
-export interface QueueQuickSearchHit {
-	readonly id: string;
-	readonly kind: "QUEUE" | "APPOINTMENT";
-	readonly targetId: number;
-	readonly codeLabel: string;
-	readonly titleLabel: string;
-	readonly subtitleLabel: string;
-	readonly metaLabel: string;
-	readonly speciesGroup: CoreSpeciesGroupDto;
-	readonly statusLabel: string;
-	readonly statusTone: "info" | "warning" | "success" | "negative" | "ghost";
-	readonly badgeHint: string | null;
 }
