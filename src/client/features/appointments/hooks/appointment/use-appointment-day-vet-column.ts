@@ -299,9 +299,16 @@ export function useAppointmentDayVetColumn() {
 		};
 	}, [dropColumnId, dropTargetPreview]);
 
+	const toggleColumnCollapse = useCallback(() => {
+		column.onToggleCollapse?.();
+	}, [column]);
+
 	return {
 		column,
 		isAllVetsColumn,
+		isCollapsible: Boolean(column.isCollapsible),
+		isCollapsed: Boolean(column.isCollapsed),
+		toggleColumnCollapse,
 		dropColumnRef,
 		dropPreviewBox,
 		hourHeightPx: CALENDAR_HOUR_HEIGHT_PX,

@@ -10,6 +10,11 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "#/client/shared/shadcn/components/ui/dropdown-menu";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/client/shared/shadcn/components/ui/tooltip";
 
 export function AppointmentDetailSheetFooter() {
 	const {
@@ -103,14 +108,34 @@ export function AppointmentDetailSheetFooter() {
 							<span className="sr-only">จัดการนัดหมาย</span>
 						</DropdownMenuTrigger>
 						<AppDropdownMenuContent align="start" className="w-auto min-w-56">
-							{regularOverflow.map((item) => (
-								<DropdownMenuItem
-									key={item.kind}
-									onClick={() => openDialog(item.kind)}
-								>
-									<span>{item.label}</span>
-								</DropdownMenuItem>
-							))}
+							{regularOverflow.map((item) =>
+								item.disabled ? (
+									<Tooltip key={item.kind}>
+										<TooltipTrigger
+											render={
+												<span className="flex w-full cursor-not-allowed">
+													<DropdownMenuItem
+														disabled
+														className="w-full opacity-60"
+													>
+														<span>{item.label}</span>
+													</DropdownMenuItem>
+												</span>
+											}
+										/>
+										<TooltipContent side="right">
+											{item.disabledTooltip ?? "ไม่สามารถดำเนินการได้ในขณะนี้"}
+										</TooltipContent>
+									</Tooltip>
+								) : (
+									<DropdownMenuItem
+										key={item.kind}
+										onClick={() => openDialog(item.kind)}
+									>
+										<span>{item.label}</span>
+									</DropdownMenuItem>
+								),
+							)}
 
 							{regularOverflow.length > 0 && destructiveOverflow.length > 0 ? (
 								<DropdownMenuSeparator />

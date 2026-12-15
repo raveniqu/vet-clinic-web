@@ -53,6 +53,8 @@ interface AppointmentClientRegistrationContextValue {
 	pets: readonly PetListItem[];
 	ownersById: ReadonlyMap<number, OwnerListItem>;
 	petsById: ReadonlyMap<number, PetListItem>;
+	searchQuery: string;
+	setSearchQuery: (query: string) => void;
 	isLoading: boolean;
 	isError: boolean;
 	fetchPetDetailOrNull: (petId: number) => Promise<PetDetailResponse | null>;
@@ -105,6 +107,8 @@ function AppointmentClientRegistrationInner({
 			pets: directory.pets,
 			ownersById: directory.ownersById,
 			petsById: directory.petsById,
+			searchQuery: directory.searchQuery,
+			setSearchQuery: directory.setSearchQuery,
 			isLoading: directory.isLoading,
 			isError: directory.isError,
 			fetchPetDetailOrNull: directory.fetchPetDetailOrNull,
@@ -122,6 +126,8 @@ function AppointmentClientRegistrationInner({
 			directory.pets,
 			directory.petsById,
 			directory.refetchDirectory,
+			directory.searchQuery,
+			directory.setSearchQuery,
 			openCreateOwnerDialog,
 			openCreatePetDialog,
 			setOnPatientCreatedHandler,

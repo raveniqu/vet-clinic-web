@@ -1,5 +1,11 @@
 import { cn } from "cn";
-import { CalendarPlus, ClockAlert, Plus } from "lucide-react";
+import {
+	CalendarPlus,
+	ClockAlert,
+	PanelRightClose,
+	PanelRightOpen,
+	Plus,
+} from "lucide-react";
 import { AppointmentEventProvider } from "#/client/features/appointments/contexts/appointment/appointment-event.context";
 import { useAppointmentDayVetColumn } from "#/client/features/appointments/hooks/appointment/use-appointment-day-vet-column";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
@@ -14,12 +20,20 @@ import {
 	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/client/shared/shadcn/components/ui/tooltip";
 import { AppointmentEventBlock } from "./appointment-event-block";
 
 export function AppointmentDayVetColumn() {
 	const {
 		column,
 		isAllVetsColumn,
+		isCollapsible,
+		isCollapsed,
+		toggleColumnCollapse,
 		dropColumnRef,
 		dropPreviewBox,
 		hourHeightPx,
@@ -33,6 +47,83 @@ export function AppointmentDayVetColumn() {
 		handleOpenExceptionOverlay,
 	} = useAppointmentDayVetColumn();
 
+	if (isCollapsed) {
+		return (
+			<div className="flex w-12 shrink-0 flex-col bg-muted/20">
+				<div className="sticky top-0 z-30 flex h-18 shrink-0 flex-col items-center justify-center gap-1 bg-card p-1">
+					<Tooltip>
+						<TooltipTrigger
+							render={
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon-xs"
+									onClick={toggleColumnCollapse}
+									aria-label={`ขยายคอลัมน์${column.columnLabel}`}
+								/>
+							}
+						>
+							<PanelRightOpen className="size-4" aria-hidden="true" />
+						</TooltipTrigger>
+						<TooltipContent side="left">
+							ขยายคอลัมน์ &quot;{column.columnLabel}&quot;
+						</TooltipContent>
+					</Tooltip>
+					{column.appointments.length > 0 ? (
+						<Badge variant="secondary" className="tabular-nums">
+							{column.appointments.length}
+						</Badge>
+					) : null}
+				</div>
+
+				<Separator />
+
+				<div
+					ref={dropColumnRef}
+					className="relative flex w-full flex-1 flex-col items-center justify-start bg-muted/15 p-2"
+					style={{
+						height: `${(clickableSlots.length / 2) * hourHeightPx}px`,
+					}}
+				>
+					<Tooltip>
+						<TooltipTrigger
+							render={
+								<button
+									type="button"
+									onClick={toggleColumnCollapse}
+									aria-label={`ขยายคอลัมน์${column.columnLabel}`}
+									className="sticky top-22 flex flex-col items-center gap-2 rounded-xl px-1 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+								/>
+							}
+						>
+							<span className="[writing-mode:vertical-rl]">
+								{column.columnLabel}
+							</span>
+						</TooltipTrigger>
+						<TooltipContent side="left">
+							คลิกเพื่อขยายคอลัมน์ &quot;{column.columnLabel}&quot;
+						</TooltipContent>
+					</Tooltip>
+
+					{dropPreviewBox ? (
+						<div
+							style={{
+								top: `${dropPreviewBox.topPx}px`,
+								height: `${dropPreviewBox.heightPx}px`,
+							}}
+							className={cn(
+								"pointer-events-none absolute inset-x-1 z-20 flex items-center justify-center rounded-xl px-1 text-center text-xs font-semibold",
+								dropPreviewBox.isValid
+									? "bg-primary/15 text-primary"
+									: "bg-destructive/15 text-destructive",
+							)}
+						/>
+					) : null}
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div className="flex min-w-0 flex-1 flex-col md:min-w-56">
 			{/* Sticky Vet Column Header */}
@@ -41,9 +132,31 @@ export function AppointmentDayVetColumn() {
 					<span className="truncate text-sm font-semibold text-foreground">
 						{column.columnLabel}
 					</span>
-					<Badge variant="secondary" className="shrink-0 tabular-nums">
-						{column.appointments.length}
-					</Badge>
+					<div className="flex shrink-0 items-center gap-1">
+						<Badge variant="secondary" className="shrink-0 tabular-nums">
+							{column.appointments.length}
+						</Badge>
+						{isCollapsible ? (
+							<Tooltip>
+								<TooltipTrigger
+									render={
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-xs"
+											onClick={toggleColumnCollapse}
+											aria-label={`ยุบคอลัมน์${column.columnLabel}`}
+										/>
+									}
+								>
+									<PanelRightClose className="size-4" aria-hidden="true" />
+								</TooltipTrigger>
+								<TooltipContent side="left">
+									ยุบคอลัมน์ &quot;{column.columnLabel}&quot;
+								</TooltipContent>
+							</Tooltip>
+						) : null}
+					</div>
 				</div>
 				<span className="truncate text-xs text-muted-foreground">
 					{column.columnSubtitle}

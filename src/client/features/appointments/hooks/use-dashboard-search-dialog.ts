@@ -1,40 +1,35 @@
 import type { ChangeEvent, KeyboardEvent } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import { useDashboardSearchContext } from "#/client/features/appointments/contexts/dashboard-search.context";
 import { useQueueOverlayContext } from "#/client/features/appointments/contexts/queue/queue-overlay.context";
-import type {
-	DashboardSearchHit,
-	DashboardSearchScope,
-} from "#/client/features/appointments/helpers/dashboard-search.helper";
+import type { DashboardSearchHit } from "#/client/features/appointments/helpers/dashboard-search.helper";
 import { searchClinicAppointmentsAndQueues } from "#/client/features/appointments/helpers/dashboard-search.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 import { useQueueBoardData } from "#/client/features/appointments/hooks/queue/use-queues";
 
 export function useDashboardSearchDialog() {
-	const { isOpen, closeSearch, setSearchOpen } = useDashboardSearchContext();
+	const {
+		isOpen,
+		query,
+		scope,
+		activeIndex,
+		searchInputRef,
+		listContainerRef,
+		closeSearch,
+		setSearchOpen,
+		setQuery,
+		setScope,
+		setActiveIndex,
+		resetSearchState,
+	} = useDashboardSearchContext();
 	const { setSelectedMode, openAppointmentDateView } =
 		useAppointmentsHeaderContext();
 	const { todayIso, appointments, vets } = useAppointmentsBoardData();
 	const { sortedQueueEntries } = useQueueBoardData();
 	const { openAppointmentDetail } = useAppointmentOverlayContext();
 	const { openQueueDetail } = useQueueOverlayContext();
-
-	const [query, setQuery] = useState("");
-	const [scope, setScope] = useState<DashboardSearchScope>("ALL");
-	const [activeIndex, setActiveIndex] = useState(0);
-
-	const searchInputRef = useRef<HTMLInputElement | null>(null);
-	const listContainerRef = useRef<HTMLDivElement | null>(null);
-
-	useEffect(() => {
-		if (!isOpen) return;
-		const frameId = requestAnimationFrame(() => {
-			searchInputRef.current?.focus();
-		});
-		return () => cancelAnimationFrame(frameId);
-	}, [isOpen]);
 
 	const resultSet = useMemo(
 		() =>
@@ -54,20 +49,11 @@ export function useDashboardSearchDialog() {
 			? -1
 			: Math.min(Math.max(activeIndex, 0), resultSet.hits.length - 1);
 
-	const resetLocalSearchState = useCallback(() => {
-		setQuery("");
-		setScope("ALL");
-		setActiveIndex(0);
-	}, []);
-
 	const handleOpenChange = useCallback(
 		(nextOpen: boolean) => {
 			setSearchOpen(nextOpen);
-			if (!nextOpen) {
-				resetLocalSearchState();
-			}
 		},
-		[resetLocalSearchState, setSearchOpen],
+		[setSearchOpen],
 	);
 
 	const handleQueryChange = useCallback(
@@ -75,7 +61,7 @@ export function useDashboardSearchDialog() {
 			setQuery(event.target.value);
 			setActiveIndex(0);
 		},
-		[],
+		[setActiveIndex, setQuery],
 	);
 
 	const handleClearQuery = useCallback(() => {
@@ -84,26 +70,28 @@ export function useDashboardSearchDialog() {
 		requestAnimationFrame(() => {
 			searchInputRef.current?.focus();
 		});
-	}, []);
+	}, [searchInputRef, setActiveIndex, setQuery]);
 
-	const handleScopeChange = useCallback((nextValue: unknown) => {
-		if (
-			nextValue === "ALL" ||
-			nextValue === "APPOINTMENTS" ||
-			nextValue === "QUEUES"
-		) {
-			setScope(nextValue);
-			setActiveIndex(0);
-			requestAnimationFrame(() => {
-				searchInputRef.current?.focus();
-			});
-		}
-	}, []);
+	const handleScopeChange = useCallback(
+		(nextValue: unknown) => {
+			if (
+				nextValue === "ALL" ||
+				nextValue === "APPOINTMENTS" ||
+				nextValue === "QUEUES"
+			) {
+				setScope(nextValue);
+				setActiveIndex(0);
+				requestAnimationFrame(() => {
+					searchInputRef.current?.focus();
+				});
+			}
+		},
+		[searchInputRef, setActiveIndex, setScope],
+	);
 
 	const handleSelectHit = useCallback(
 		(hit: DashboardSearchHit) => {
 			closeSearch();
-			resetLocalSearchState();
 
 			if (hit.kind === "APPOINTMENT") {
 				openAppointmentDateView(hit.appointmentDate, "day");
@@ -119,7 +107,6 @@ export function useDashboardSearchDialog() {
 			openAppointmentDateView,
 			openAppointmentDetail,
 			openQueueDetail,
-			resetLocalSearchState,
 			setSelectedMode,
 		],
 	);
@@ -157,7 +144,13 @@ export function useDashboardSearchDialog() {
 				}
 			}
 		},
-		[handleSelectHit, resultSet.hits, safeActiveIndex],
+		[
+			handleSelectHit,
+			listContainerRef,
+			resultSet.hits,
+			safeActiveIndex,
+			setActiveIndex,
+		],
 	);
 
 	return {
@@ -173,6 +166,7 @@ export function useDashboardSearchDialog() {
 		searchInputRef,
 		listContainerRef,
 		setActiveIndex,
+		resetSearchState,
 		handleOpenChange,
 		handleQueryChange,
 		handleClearQuery,

@@ -29,6 +29,11 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/client/shared/shadcn/components/ui/tooltip";
 
 export function AppointmentImpactedCard() {
 	const {
@@ -203,7 +208,28 @@ export function AppointmentImpactedCard() {
 							โอนให้หมออื่น ({item.replacementCount})
 						</span>
 					</Button>
-				) : null}
+				) : (
+					<Tooltip>
+						<TooltipTrigger
+							render={
+								<Button
+									type="button"
+									variant="secondary"
+									size="sm"
+									aria-disabled="true"
+									className="cursor-not-allowed gap-2 text-muted-foreground opacity-50 hover:bg-secondary active:translate-y-0"
+								>
+									<ArrowRightLeft className="size-4" aria-hidden="true" />
+									<span>โอนให้หมออื่น</span>
+								</Button>
+							}
+						/>
+						<TooltipContent>
+							{item.replacementVetSummary ||
+								"ต้องมีสัตวแพทย์ที่ปฏิบัติงานมากกว่า 1 ท่านจึงจะโอนเคสได้"}
+						</TooltipContent>
+					</Tooltip>
+				)}
 
 				<Button
 					type="button"

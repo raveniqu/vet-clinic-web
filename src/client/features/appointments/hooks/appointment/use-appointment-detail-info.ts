@@ -10,12 +10,24 @@ import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 export function useAppointmentDetailInfo() {
 	const {
 		appointment,
+		vets,
 		vetsById,
 		getVetShortName,
 		allowedActions,
 		enterEditMode,
 		openDialog,
 	} = useAppointmentDetailContext();
+
+	const activeVetsCount = useMemo(
+		() => vets.filter((vet) => vet.status === "ACTIVE").length,
+		[vets],
+	);
+	const isReassignVetDisabled = Boolean(
+		allowedActions.canReassignVet &&
+			appointment &&
+			appointment.veterinarianId !== null &&
+			activeVetsCount <= 1,
+	);
 
 	const infoView = useMemo(() => {
 		if (!appointment) return null;
@@ -67,8 +79,9 @@ export function useAppointmentDetailInfo() {
 	}, [openDialog]);
 
 	const handleOpenReassignVet = useCallback(() => {
+		if (isReassignVetDisabled) return;
 		openDialog("reassign-vet");
-	}, [openDialog]);
+	}, [isReassignVetDisabled, openDialog]);
 
 	return {
 		hasAppointment: infoView !== null,
@@ -76,6 +89,8 @@ export function useAppointmentDetailInfo() {
 		canEditDetails: allowedActions.canEditDetails,
 		canReschedule: allowedActions.canReschedule,
 		canReassignVet: allowedActions.canReassignVet,
+		isReassignVetDisabled,
+		reassignVetDisabledTooltip: "ต้องมีสัตวแพทย์ที่ปฏิบัติงานมากกว่า 1 ท่านจึงจะโอนเคสได้",
 		handleEnterEdit,
 		handleOpenReschedule,
 		handleOpenReassignVet,

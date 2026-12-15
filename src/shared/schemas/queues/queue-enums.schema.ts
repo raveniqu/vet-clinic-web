@@ -28,33 +28,3 @@ export const queueStatusSchema = z.enum([
 	"CANCELLED",
 ]);
 export type QueueStatusDto = z.infer<typeof queueStatusSchema>;
-
-export const queueBookingChannelSchema = z.enum([
-	"COUNTER",
-	"PHONE",
-	"LINE_OA",
-	"OTHER",
-]);
-export type QueueBookingChannelDto = z.infer<typeof queueBookingChannelSchema>;
-
-export const queueBookingStatusSchema = z.enum([
-	"PENDING_CONFIRMATION",
-	"CONFIRMED",
-	"CHECKED_IN",
-	"IN_SERVICE",
-	"COMPLETED",
-	"CANCELLED",
-	"NO_SHOW",
-	"RESCHEDULED",
-]);
-export type QueueBookingStatusDto = z.infer<typeof queueBookingStatusSchema>;
-
-export const queueConfirmationStatusSchema = z.enum([
-	"PENDING",
-	"CONFIRMED",
-	"DECLINED",
-	"NO_RESPONSE",
-]);
-export type QueueConfirmationStatusDto = z.infer<
-	typeof queueConfirmationStatusSchema
->;

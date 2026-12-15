@@ -47,7 +47,7 @@ export function WalkInRegistrationProvider({
 	children: ReactNode;
 }) {
 	const { walkInSheetOpen } = useQueueOverlayContext();
-	const { selectPet } = useWalkInCaseContext();
+	const { selectPet, walkInSearchQuery } = useWalkInCaseContext();
 	const {
 		owners,
 		pets,
@@ -57,7 +57,7 @@ export function WalkInRegistrationProvider({
 		isError,
 		fetchPetDetailOrNull,
 		refetchDirectory,
-	} = useWalkInClientDirectory(walkInSheetOpen);
+	} = useWalkInClientDirectory(walkInSheetOpen, walkInSearchQuery);
 
 	const petOpenCreateRef = useRef<
 		((options?: PetCreateOpenOptions) => void) | null

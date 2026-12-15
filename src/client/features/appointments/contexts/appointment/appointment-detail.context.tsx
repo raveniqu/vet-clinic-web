@@ -28,6 +28,7 @@ import type {
 	AppointmentVetSummaryDto,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
+	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	ClinicBusinessHourDto,
@@ -35,7 +36,6 @@ import type {
 } from "#/shared/schemas/core/core-responses.schema";
 import type {
 	StaffLeaveRecordDto,
-	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
 } from "#/shared/schemas/employees/employee-responses.schema";
 
@@ -409,6 +409,30 @@ export function AppointmentDetailProvider({
 			veterinarianId: appointment.veterinarianId,
 			ownerId: appointment.ownerId,
 			petId: appointment.petId,
+			fallbackPatient: {
+				ownerId: appointment.ownerId,
+				petId: appointment.petId,
+				petStatus: appointment.petStatus,
+				patientSnapshot: {
+					ownerCode: appointment.ownerCode,
+					ownerName: appointment.ownerName,
+					ownerPhone: appointment.ownerPhone,
+					ownerLineId: appointment.ownerLineId,
+					ownerEmail: appointment.ownerEmail,
+					ownerAppointmentConsent: appointment.ownerAppointmentConsent,
+					petCode: appointment.petCode,
+					petName: appointment.petName,
+					speciesName: appointment.speciesName,
+					speciesGroup: appointment.speciesGroup,
+					breedName: appointment.breedName,
+					petAgeLabel: appointment.petAgeLabel,
+					petStatus: appointment.petStatus,
+					petTemperament: appointment.petTemperament,
+				},
+				allergies: [],
+				chronicConditions: [],
+				criticalAlerts: [],
+			},
 			selectedServiceIds,
 			appointmentReason: appointment.appointmentReason,
 		};

@@ -20,6 +20,11 @@ import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/client/shared/shadcn/components/ui/tooltip";
 
 export function AppointmentDetailInfoCard() {
 	const {
@@ -28,6 +33,8 @@ export function AppointmentDetailInfoCard() {
 		canEditDetails,
 		canReschedule,
 		canReassignVet,
+		isReassignVetDisabled,
+		reassignVetDisabledTooltip,
 		handleEnterEdit,
 		handleOpenReschedule,
 		handleOpenReassignVet,
@@ -115,16 +122,36 @@ export function AppointmentDetailInfoCard() {
 						</div>
 
 						{canReassignVet ? (
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								onClick={handleOpenReassignVet}
-								className={BUTTON_TRANSLUCENT_HOVER}
-							>
-								<UsersRoundCollaboration aria-hidden="true" />
-								<span>เปลี่ยนหมอ</span>
-							</Button>
+							isReassignVetDisabled ? (
+								<Tooltip>
+									<TooltipTrigger
+										render={
+											<Button
+												type="button"
+												variant="ghost"
+												size="sm"
+												aria-disabled="true"
+												className="cursor-not-allowed text-muted-foreground opacity-50 hover:bg-transparent active:translate-y-0"
+											>
+												<UsersRoundCollaboration aria-hidden="true" />
+												<span>เปลี่ยนหมอ</span>
+											</Button>
+										}
+									/>
+									<TooltipContent>{reassignVetDisabledTooltip}</TooltipContent>
+								</Tooltip>
+							) : (
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									onClick={handleOpenReassignVet}
+									className={BUTTON_TRANSLUCENT_HOVER}
+								>
+									<UsersRoundCollaboration aria-hidden="true" />
+									<span>เปลี่ยนหมอ</span>
+								</Button>
+							)
 						) : null}
 					</div>
 

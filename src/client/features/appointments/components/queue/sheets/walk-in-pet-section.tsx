@@ -43,6 +43,7 @@ export function WalkInPetSection() {
 		refetchDirectory,
 		comboboxController,
 		isCheckingIn,
+		clinicalSafetyPromotionNote,
 		openCreateOwnerDialog,
 		handleOpenNewPetDialog,
 		handleOpenExistingQueue,
@@ -158,7 +159,7 @@ export function WalkInPetSection() {
 						</Button>
 					</CardHeader>
 
-					<CardContent className="flex flex-col px-4">
+					<CardContent className="flex flex-col gap-2 px-4">
 						<p className="leading-relaxed text-muted-foreground">
 							{snapshot.speciesName} · {snapshot.breedName} ·{" "}
 							{snapshot.petDemographics.ageLabel}
@@ -197,6 +198,10 @@ export function WalkInPetSection() {
 									</NegativeBadge>
 								))}
 							</div>
+						) : clinicalSafetyPromotionNote ? (
+							<p className="text-xs leading-relaxed text-muted-foreground">
+								{clinicalSafetyPromotionNote}
+							</p>
 						) : null}
 					</CardContent>
 				</Card>

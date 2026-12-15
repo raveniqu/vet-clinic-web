@@ -7,6 +7,10 @@ import {
 } from "#/client/features/appointments/helpers/appointment/appointment-recall.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 import type { AppointmentRecallTab } from "#/client/features/appointments/models/appointment/appointment-recall.model";
+import {
+	APPOINTMENT_DOMAIN_CAPABILITIES,
+	APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS,
+} from "#/client/features/appointments/models/appointment-domain-capabilities.model";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function useAppointmentRecallTrigger() {
@@ -58,15 +62,20 @@ export function useAppointmentRecallTrigger() {
 		};
 	}, [followUps, vaccinePlans, todayIso]);
 
+	const isRecallEnabled = APPOINTMENT_DOMAIN_CAPABILITIES.enableD03Recall;
+
 	const handleOpenRecallSheet = useCallback(() => {
+		if (!isRecallEnabled) return;
 		openRecallSheet(summary.preferredTab);
 	}, [openRecallSheet, summary.preferredTab]);
 
 	return {
 		isOpen: recallSheetOpen,
 		isMobile,
-		totalActionable: summary.totalActionable,
-		overdueCount: summary.overdueCount,
+		isRecallEnabled,
+		disabledTooltip: APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS.d03Recall,
+		totalActionable: isRecallEnabled ? summary.totalActionable : 0,
+		overdueCount: isRecallEnabled ? summary.overdueCount : 0,
 		handleOpenRecallSheet,
 	};
 }

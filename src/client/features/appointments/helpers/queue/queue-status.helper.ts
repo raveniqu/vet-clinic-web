@@ -2,12 +2,14 @@ import type {
 	QueueLaneId,
 	VetWorkloadView,
 } from "#/client/features/appointments/models/queue/queue-board.model";
-import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
+import type {
+	AppointmentBookingChannelDto,
+	AppointmentBookingStatusDto,
+	AppointmentConfirmationStatusDto,
+	AppointmentTypeDto,
+} from "#/shared/schemas/appointments/appointment-enums.schema";
 import type { EncounterStatusDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import type {
-	QueueBookingChannelDto,
-	QueueBookingStatusDto,
-	QueueConfirmationStatusDto,
 	QueueEntryTypeDto,
 	QueuePriorityLevelDto,
 	QueueStatusDto,
@@ -261,7 +263,7 @@ export function getAppointmentTypeLabel(type: AppointmentTypeDto): string {
 }
 
 export function getBookingChannelLabel(
-	channel: QueueBookingChannelDto,
+	channel: AppointmentBookingChannelDto,
 ): string {
 	switch (channel) {
 		case "COUNTER":
@@ -275,7 +277,9 @@ export function getBookingChannelLabel(
 	}
 }
 
-export function getBookingStatusLabel(status: QueueBookingStatusDto): string {
+export function getBookingStatusLabel(
+	status: AppointmentBookingStatusDto,
+): string {
 	switch (status) {
 		case "PENDING_CONFIRMATION":
 			return "รอยืนยันนัด";
@@ -297,7 +301,7 @@ export function getBookingStatusLabel(status: QueueBookingStatusDto): string {
 }
 
 export function getConfirmationStatusLabel(
-	status: QueueConfirmationStatusDto,
+	status: AppointmentConfirmationStatusDto,
 ): string {
 	switch (status) {
 		case "PENDING":

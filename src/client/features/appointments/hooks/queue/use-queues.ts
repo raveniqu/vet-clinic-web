@@ -1,5 +1,9 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import {
+	keepPreviousData,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { getPetByIdQuery } from "#/client/caches/pets/queries/get-pet-by-id.query";
 import { getPetsQuery } from "#/client/caches/pets/queries/get-pets.query";
@@ -11,6 +15,7 @@ import { useMarkAppointmentNoShowMutation } from "#/client/caches/queues/mutates
 import { useTransitionQueueStatusMutation } from "#/client/caches/queues/mutates/transition-queue-status.mutate";
 import { useUpdateQueueEntryMutation } from "#/client/caches/queues/mutates/update-queue-entry.mutate";
 import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
+import { isSyntheticMockPet } from "#/client/features/appointments/helpers/mock-patient-guard.helper";
 import {
 	computeVetWorkloads,
 	formatQueueNumber,
@@ -20,6 +25,7 @@ import {
 	buildBangkokIsoDateTime,
 	getBangkokMinuteOfDay,
 } from "#/client/shared/helpers/bangkok-time.helper";
+import { useDebouncedValue } from "#/client/shared/hooks/use-debounced-value";
 import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 import type {
 	PetDetailResponse,
@@ -159,16 +165,32 @@ export function useQueueBoardData() {
 	};
 }
 
-export function useWalkInClientDirectory(enabled: boolean) {
+export function useWalkInClientDirectory(
+	enabled: boolean,
+	externalSearchQuery?: string,
+) {
 	const queryClient = useQueryClient();
+	const [internalSearchQuery, setInternalSearchQuery] = useState("");
+	const activeSearchQuery = externalSearchQuery ?? internalSearchQuery;
+	const debouncedSearch = useDebouncedValue(activeSearchQuery.trim(), 300);
+	const normalizedSearch =
+		debouncedSearch.length > 0 ? debouncedSearch : undefined;
+
+	useEffect(() => {
+		if (!enabled) {
+			setInternalSearchQuery("");
+		}
+	}, [enabled]);
 
 	const ownersQuery = useQuery({
 		...getOwnersQuery({
 			page: 1,
 			limit: 100,
 			sort: "created_at:desc",
+			search: normalizedSearch,
 		}),
 		enabled,
+		placeholderData: keepPreviousData,
 	});
 
 	const petsQuery = useQuery({
@@ -176,8 +198,10 @@ export function useWalkInClientDirectory(enabled: boolean) {
 			page: 1,
 			limit: 100,
 			sort: "id:desc",
+			search: normalizedSearch,
 		}),
 		enabled,
+		placeholderData: keepPreviousData,
 	});
 
 	const owners = useMemo<readonly OwnerListItem[]>(
@@ -208,6 +232,9 @@ export function useWalkInClientDirectory(enabled: boolean) {
 
 	const fetchPetDetailOrNull = useCallback(
 		async (petId: number): Promise<PetDetailResponse | null> => {
+			if (petId <= 0 || isSyntheticMockPet({ petId })) {
+				return null;
+			}
 			try {
 				return await queryClient.fetchQuery(getPetByIdQuery(petId));
 			} catch {
@@ -226,7 +253,10 @@ export function useWalkInClientDirectory(enabled: boolean) {
 		pets,
 		ownersById,
 		petsById,
+		searchQuery: activeSearchQuery,
+		setSearchQuery: setInternalSearchQuery,
 		isLoading: ownersQuery.isPending || petsQuery.isPending,
+		isFetching: ownersQuery.isFetching || petsQuery.isFetching,
 		isError: ownersQuery.isError || petsQuery.isError,
 		fetchPetDetailOrNull,
 		refetchDirectory,

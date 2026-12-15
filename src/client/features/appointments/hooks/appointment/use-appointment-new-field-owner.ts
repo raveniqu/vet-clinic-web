@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useAppointmentClientRegistrationContext } from "#/client/features/appointments/contexts/appointment/appointment-client-registration.context";
 import { useAppointmentNewBookingContext } from "#/client/features/appointments/contexts/appointment/appointment-new-booking.context";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
@@ -32,6 +32,8 @@ export function useAppointmentNewFieldOwner() {
 		pets,
 		ownersById,
 		petsById,
+		searchQuery,
+		setSearchQuery,
 		isLoading,
 		isError,
 		fetchPetDetailOrNull,
@@ -46,7 +48,6 @@ export function useAppointmentNewFieldOwner() {
 	] as const);
 	const petFieldError = useFormFieldError(form, "petId") ?? null;
 
-	const [searchQuery, setSearchQuery] = useState("");
 	const selectedPetIdRef = useRef<number | null>(null);
 	selectedPetIdRef.current = petId;
 
@@ -149,6 +150,7 @@ export function useAppointmentNewFieldOwner() {
 			ownersById,
 			petsById,
 			setMultipleFields,
+			setSearchQuery,
 		],
 	);
 
@@ -191,7 +193,7 @@ export function useAppointmentNewFieldOwner() {
 			selectedPatient: null,
 		});
 		setSearchQuery("");
-	}, [clearFieldError, setMultipleFields]);
+	}, [clearFieldError, setMultipleFields, setSearchQuery]);
 
 	const comboboxController = usePetOwnerCombobox({
 		pets: comboboxPets,

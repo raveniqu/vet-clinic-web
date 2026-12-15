@@ -25,8 +25,17 @@ export function useWalkInIntakeForm() {
 	const { queueEntries, vetWorkloads } = useQueueBoardData();
 	const { createWalkInQueue, isCreatingWalkIn } = useQueueActions();
 
+	const soleVetOptionValue =
+		vetWorkloads.length === 1 && vetWorkloads[0]
+			? String(vetWorkloads[0].employeeId)
+			: null;
+
 	const form = useAppForm({
-		defaultValues: INITIAL_WALK_IN_INTAKE_VALUES,
+		defaultValues: {
+			...INITIAL_WALK_IN_INTAKE_VALUES,
+			veterinarianId:
+				soleVetOptionValue ?? INITIAL_WALK_IN_INTAKE_VALUES.veterinarianId,
+		},
 		validators: {
 			onSubmit: walkInIntakeFormSchema,
 		},
@@ -41,9 +50,21 @@ export function useWalkInIntakeForm() {
 
 	useEffect(() => {
 		if (!walkInSheetOpen) {
-			form.reset(INITIAL_WALK_IN_INTAKE_VALUES);
+			form.reset({
+				...INITIAL_WALK_IN_INTAKE_VALUES,
+				veterinarianId:
+					soleVetOptionValue ?? INITIAL_WALK_IN_INTAKE_VALUES.veterinarianId,
+			});
+			return;
 		}
-	}, [form, walkInSheetOpen]);
+		if (
+			soleVetOptionValue !== null &&
+			form.getFieldValue("veterinarianId") === "UNASSIGNED" &&
+			!form.getFieldMeta("veterinarianId")?.isDirty
+		) {
+			form.setFieldValue("veterinarianId", soleVetOptionValue);
+		}
+	}, [form, soleVetOptionValue, walkInSheetOpen]);
 
 	const selectedPriority = useStore(
 		form.store,

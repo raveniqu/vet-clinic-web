@@ -35,22 +35,6 @@ export const vetLicenseStatusSchema = z.enum([
 ]);
 export type VetLicenseStatusDto = z.infer<typeof vetLicenseStatusSchema>;
 
-export const scheduleExceptionTypeSchema = z.enum([
-	"SURGERY_BLOCK",
-	"EMERGENCY_BUFFER",
-	"BREAK",
-	"NO_BOOKING_SLOT",
-	"EXTRA_OPEN_SLOT",
-]);
-export type ScheduleExceptionTypeDto = z.infer<
-	typeof scheduleExceptionTypeSchema
->;
-
-export const scheduleExceptionStatusSchema = z.enum(["ACTIVE", "CANCELLED"]);
-export type ScheduleExceptionStatusDto = z.infer<
-	typeof scheduleExceptionStatusSchema
->;
-
 export const employeeWorkScheduleTypeSchema = z.enum([
 	"RECURRING_WEEKLY",
 	"SPECIFIC_DATE",

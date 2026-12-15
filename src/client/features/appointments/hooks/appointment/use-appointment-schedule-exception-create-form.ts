@@ -35,7 +35,7 @@ import {
 	parseIsoDateToUtcNoon,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
-import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
+import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 export const APPOINTMENT_SCHEDULE_EXCEPTION_FORM_ID =
 	"appointment-schedule-exception-create-form";

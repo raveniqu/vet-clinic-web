@@ -129,8 +129,6 @@ export function useAppointmentDetailEditForm() {
 					if (catalogItem) {
 						return {
 							serviceCatalogId: catalogItem.serviceCatalogId,
-							serviceCodeSnapshot: catalogItem.serviceCode,
-							serviceNameSnapshot: catalogItem.serviceName,
 							durationMinutes: catalogItem.defaultDurationMinutes,
 						};
 					}
@@ -138,8 +136,6 @@ export function useAppointmentDetailEditForm() {
 					return prevItem
 						? {
 								serviceCatalogId: prevItem.serviceCatalogId,
-								serviceCodeSnapshot: prevItem.serviceCodeSnapshot,
-								serviceNameSnapshot: prevItem.serviceNameSnapshot,
 								durationMinutes: prevItem.durationMinutes,
 							}
 						: null;

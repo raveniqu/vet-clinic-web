@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { appointmentKeys } from "#/client/caches/appointments/keys";
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
 import type { TransitionQueueStatusInput } from "#/shared/schemas/queues/queue-inputs.schema";
 import type { QueueMutationResponse } from "#/shared/schemas/queues/queue-responses.schema";
@@ -27,7 +28,10 @@ export function useTransitionQueueStatusMutation() {
 			},
 		},
 		onSuccess: async (result) => {
-			await syncQueueBoardCache(queryClient, result.board);
+			await Promise.all([
+				syncQueueBoardCache(queryClient, result.board),
+				queryClient.invalidateQueries({ queryKey: appointmentKeys.board() }),
+			]);
 		},
 	});
 }

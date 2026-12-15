@@ -12,14 +12,16 @@ import {
 	getIsoDayOfWeek,
 	parseIsoDateToUtcNoon,
 } from "#/client/shared/helpers/bangkok-time.helper";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type {
+	AppointmentItemDto,
+	VeterinarianScheduleExceptionDto,
+} from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
 } from "#/shared/schemas/core/core-responses.schema";
 import type {
 	VetApprovedLeaveDto,
-	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
 } from "#/shared/schemas/employees/employee-responses.schema";
 

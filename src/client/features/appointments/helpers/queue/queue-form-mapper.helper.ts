@@ -102,18 +102,10 @@ export function mapRegistryPetToWalkInState(
 			},
 			clinicalSafety: {
 				allergyAssessmentStatus:
-					allergies.length > 0
-						? "HAS_ALLERGIES"
-						: petDetail
-							? "NO_KNOWN_ALLERGIES"
-							: "UNASSESSED",
+					allergies.length > 0 ? "HAS_ALLERGIES" : "UNASSESSED",
 				allergies,
 				conditionAssessmentStatus:
-					chronicConditions.length > 0
-						? "HAS_CONDITIONS"
-						: petDetail
-							? "NO_KNOWN_CONDITIONS"
-							: "UNASSESSED",
+					chronicConditions.length > 0 ? "HAS_CONDITIONS" : "UNASSESSED",
 				chronicConditions,
 				criticalAlerts: [],
 			},
@@ -207,12 +199,10 @@ export function mapPetCreatedPayloadToWalkInState(
 			},
 			clinicalSafety: {
 				allergyAssessmentStatus:
-					allergies.length > 0 ? "HAS_ALLERGIES" : "NO_KNOWN_ALLERGIES",
+					allergies.length > 0 ? "HAS_ALLERGIES" : "UNASSESSED",
 				allergies,
 				conditionAssessmentStatus:
-					chronicConditions.length > 0
-						? "HAS_CONDITIONS"
-						: "NO_KNOWN_CONDITIONS",
+					chronicConditions.length > 0 ? "HAS_CONDITIONS" : "UNASSESSED",
 				chronicConditions,
 				criticalAlerts: [],
 			},

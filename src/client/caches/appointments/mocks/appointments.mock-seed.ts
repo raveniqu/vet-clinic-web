@@ -21,9 +21,9 @@ import type {
 	AppointmentServiceSnapshotDto,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
+	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
-import type { VeterinarianScheduleExceptionDto } from "#/shared/schemas/employees/employee-responses.schema";
 import type {
 	PetStatusDto,
 	PetTemperamentDto,
@@ -764,9 +764,9 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			appointmentId: 107,
 			ownerId: 106,
 			reminderType: "CONFIRMATION_FOLLOW_UP",
-			channel: "PHONE",
+			channel: "LINE_OA",
 			recipient: "0841937652",
-			messageContent: "ลูกค้าไม่ยินยอมรับข้อความอัตโนมัติ — ต้องโทรยืนยันด้วยตนเอง",
+			messageContent: "แจ้งเตือนนัดหมายตรวจสุขภาพผ่าน LINE OA",
 			scheduledAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 			sentAt: null,
 			deliveryStatus: "BLOCKED_NO_CONSENT",

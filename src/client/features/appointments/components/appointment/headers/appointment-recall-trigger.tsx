@@ -13,13 +13,43 @@ import {
 } from "#/client/shared/shadcn/components/ui/tooltip";
 
 export function AppointmentRecallTrigger() {
-	const { isMobile, totalActionable, overdueCount, handleOpenRecallSheet } =
-		useAppointmentRecallTrigger();
+	const {
+		isMobile,
+		isRecallEnabled,
+		disabledTooltip,
+		totalActionable,
+		overdueCount,
+		handleOpenRecallSheet,
+	} = useAppointmentRecallTrigger();
 
-	const tooltipLabel =
-		overdueCount > 0
+	const tooltipLabel = !isRecallEnabled
+		? disabledTooltip
+		: overdueCount > 0
 			? `ติดตามผลตรวจ & วัคซีน (ค้าง ${totalActionable} รายการ, เกินกำหนด ${overdueCount} รายการ)`
 			: `ติดตามผลตรวจ & วัคซีน (ค้าง ${totalActionable} รายการ)`;
+
+	if (!isRecallEnabled) {
+		return (
+			<Tooltip>
+				<TooltipTrigger
+					render={
+						<Button
+							type="button"
+							variant="ghost"
+							size={isMobile ? "icon-sm" : "default"}
+							aria-disabled="true"
+							aria-label={tooltipLabel}
+							className="relative shrink-0 cursor-not-allowed text-muted-foreground opacity-50 hover:bg-transparent active:translate-y-0"
+						>
+							<BellRing className="size-4" aria-hidden="true" />
+							<span className="sr-only md:not-sr-only">ติดตามผล &amp; วัคซีน</span>
+						</Button>
+					}
+				/>
+				<TooltipContent>{tooltipLabel}</TooltipContent>
+			</Tooltip>
+		);
+	}
 
 	return (
 		<Tooltip>

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
-import { scheduleExceptionTypeSchema } from "#/shared/schemas/employees/employee-enums.schema";
 import {
 	petStatusSchema,
 	petTemperamentSchema,
@@ -14,6 +13,7 @@ import {
 	appointmentReminderTypeSchema,
 	appointmentsModeSchema,
 	appointmentTypeSchema,
+	scheduleExceptionTypeSchema,
 } from "./appointment-enums.schema";
 
 export const appointmentsSearchSchema = z.object({
@@ -29,8 +29,6 @@ export type AppointmentsSearchParams = z.infer<typeof appointmentsSearchSchema>;
 
 export const appointmentServiceInputSchema = z.object({
 	serviceCatalogId: z.int().positive(),
-	serviceCodeSnapshot: z.string().trim().min(1).max(50),
-	serviceNameSnapshot: z.string().trim().min(1).max(200),
 	durationMinutes: z.int().positive(),
 	notes: z.string().trim().max(500).nullable().optional(),
 });

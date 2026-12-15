@@ -4,6 +4,7 @@ import { useAppointmentOverlayContext } from "#/client/features/appointments/con
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import { useQueueOverlayContext } from "#/client/features/appointments/contexts/queue/queue-overlay.context";
 import { useTodayAppointmentRowContext } from "#/client/features/appointments/contexts/queue/today-appointment-row.context";
+import { isSyntheticMockPet } from "#/client/features/appointments/helpers/mock-patient-guard.helper";
 import {
 	getAppointmentTypeLabel,
 	getBookingChannelLabel,
@@ -138,14 +139,22 @@ export function useQueueTodayAppointmentCard() {
 		referenceTodayIso,
 	]);
 
+	const hasKnownPetProfile = Boolean(
+		appointment.petId > 0 &&
+			!isSyntheticMockPet({
+				petId: appointment.petId,
+				petCode: appointment.petCode,
+			}),
+	);
+
 	const handleOpenPetProfile = useCallback(() => {
-		if (appointment.petId <= 0) return;
+		if (!hasKnownPetProfile) return;
 		closeTodaySheet();
 		void navigate({
 			to: "/pets/$petId",
 			params: { petId: String(appointment.petId) },
 		});
-	}, [appointment.petId, closeTodaySheet, navigate]);
+	}, [appointment.petId, closeTodaySheet, hasKnownPetProfile, navigate]);
 
 	const handleCopyPhone = useCallback(() => {
 		void copyValue("phone", appointment.ownerPhone);
@@ -176,7 +185,7 @@ export function useQueueTodayAppointmentCard() {
 		isDueNow: timingMeta.isDueNow,
 		timeBadgeLabel: timingMeta.timeBadgeLabel,
 		petName: appointment.petName,
-		hasKnownPetProfile: appointment.petId > 0,
+		hasKnownPetProfile,
 		speciesName: appointment.speciesName,
 		speciesGroup: appointment.speciesGroup,
 		breedName: appointment.breedName,

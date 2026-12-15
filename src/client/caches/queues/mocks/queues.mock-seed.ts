@@ -67,15 +67,15 @@ function buildSeedTodayAppointments(
 			internalNotes: "เจ้าของแจ้งว่าอดอาหารมาตั้งแต่ 22:00 น.",
 			services: [
 				{
-					serviceCatalogId: 1,
-					serviceCodeSnapshot: "SRV-HC-001",
-					serviceNameSnapshot: "ตรวจสุขภาพประจำปี",
+					serviceCatalogId: 5,
+					serviceCodeSnapshot: "SRV-VAC-003",
+					serviceNameSnapshot: "ฉีดวัคซีนพิษสุนัขบ้า + ป้องกันปรสิต",
 					durationMinutes: 20,
 				},
 				{
-					serviceCatalogId: 2,
-					serviceCodeSnapshot: "SRV-LAB-001",
-					serviceNameSnapshot: "ตรวจเลือดพื้นฐาน CBC + Chem",
+					serviceCatalogId: 12,
+					serviceCodeSnapshot: "SRV-OTH-001",
+					serviceNameSnapshot: "ตรวจออกใบรับรองสุขภาพสัตว์เลี้ยง",
 					durationMinutes: 10,
 				},
 			],
@@ -126,10 +126,10 @@ function buildSeedTodayAppointments(
 			internalNotes: "แมวตื่นกลัวเสียงดัง โปรดเตรียมห้องตรวจเงียบ",
 			services: [
 				{
-					serviceCatalogId: 3,
-					serviceCodeSnapshot: "SRV-VAC-CAT",
-					serviceNameSnapshot: "วัคซีนรวมแมว + พิษสุนัขบ้า",
-					durationMinutes: 20,
+					serviceCatalogId: 4,
+					serviceCodeSnapshot: "SRV-VAC-002",
+					serviceNameSnapshot: "ฉีดวัคซีนรวมแมว + ลิวคีเมีย",
+					durationMinutes: 30,
 				},
 			],
 			linkedQueueEntryId: null,
@@ -179,10 +179,10 @@ function buildSeedTodayAppointments(
 			internalNotes: null,
 			services: [
 				{
-					serviceCatalogId: 4,
-					serviceCodeSnapshot: "SRV-DNT-001",
-					serviceNameSnapshot: "ตรวจประเมินสุขภาพช่องปากและฟัน",
-					durationMinutes: 30,
+					serviceCatalogId: 10,
+					serviceCodeSnapshot: "SRV-DEN-001",
+					serviceNameSnapshot: "ขูดหินปูนและตรวจช่องปาก (วางยาสลบ)",
+					durationMinutes: 45,
 				},
 			],
 			linkedQueueEntryId: null,
@@ -232,10 +232,10 @@ function buildSeedTodayAppointments(
 			internalNotes: null,
 			services: [
 				{
-					serviceCatalogId: 5,
-					serviceCodeSnapshot: "SRV-FU-001",
-					serviceNameSnapshot: "ตรวจติดตามอาการต่อเนื่อง",
-					durationMinutes: 20,
+					serviceCatalogId: 6,
+					serviceCodeSnapshot: "SRV-FLW-001",
+					serviceNameSnapshot: "ตรวจติดตามอาการหลังรักษา / ดูแผล",
+					durationMinutes: 30,
 				},
 			],
 			linkedQueueEntryId: null,

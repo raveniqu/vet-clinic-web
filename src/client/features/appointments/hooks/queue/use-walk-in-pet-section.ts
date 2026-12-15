@@ -8,6 +8,10 @@ import {
 	mapRegistryPetToWalkInState,
 } from "#/client/features/appointments/helpers/queue/queue-form-mapper.helper";
 import {
+	APPOINTMENT_DOMAIN_CAPABILITIES,
+	APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS,
+} from "#/client/features/appointments/models/appointment-domain-capabilities.model";
+import {
 	mapOwnerListItemToSnapshot,
 	mapOwnerListItemToSummary,
 } from "#/client/features/pets/models/pet-form.model";
@@ -272,6 +276,10 @@ export function useWalkInPetSection() {
 		refetchDirectory,
 		comboboxController,
 		isCheckingIn,
+		clinicalSafetyPromotionNote:
+			APPOINTMENT_DOMAIN_CAPABILITIES.enableD03ClinicalSafetyPromotion
+				? null
+				: APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS.d03ClinicalSafetyPromotion,
 		openCreateOwnerDialog,
 		handleOpenNewPetDialog,
 		handleOpenExistingQueue,

@@ -270,7 +270,12 @@ export function QueueTodayAppointmentCard() {
 											<ExternalLink aria-hidden="true" />
 											<span>เปิดโปรไฟล์ {petName}</span>
 										</DropdownMenuItem>
-									) : null}
+									) : (
+										<DropdownMenuItem disabled>
+											<ExternalLink aria-hidden="true" />
+											<span>เปิดโปรไฟล์ {petName} (ข้อมูลจำลอง)</span>
+										</DropdownMenuItem>
+									)}
 									<DropdownMenuItem onClick={handleCopyAppointmentNumber}>
 										<Copy aria-hidden="true" />
 										<span>คัดลอกรหัสนัดหมาย</span>
