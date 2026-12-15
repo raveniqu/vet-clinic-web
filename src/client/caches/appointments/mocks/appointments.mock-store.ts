@@ -1,4 +1,7 @@
-import { getCoreScheduleConfigSnapshot } from "#/client/caches/core/mocks/core.mock-store";
+import {
+	getCoreCatalogsSnapshot,
+	getCoreScheduleConfigSnapshot,
+} from "#/client/caches/core/mocks/core.mock-store";
 import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
 import {
 	evaluateScheduleExceptionCandidate,
@@ -7,6 +10,12 @@ import {
 import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
+	AppointmentBookingStatusDto,
+	AppointmentReminderChannelDto,
+	AppointmentReminderTypeDto,
+} from "#/shared/schemas/appointments/appointment-enums.schema";
+import type {
+	AppointmentServiceInput,
 	CancelAppointmentInput,
 	CancelFollowUpInput,
 	CancelScheduleExceptionInput,
@@ -43,13 +52,14 @@ import type {
 	AppointmentItemDto,
 	AppointmentMutationResponse,
 	AppointmentReminderItemDto,
+	AppointmentServiceSnapshotDto,
 	FollowUpMutationResponse,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
 	ScheduleExceptionMutationResponse,
 	VaccinePlanMutationResponse,
+	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
-import type { VeterinarianScheduleExceptionDto } from "#/shared/schemas/employees/employee-responses.schema";
 import {
 	APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	createInitialAppointmentBoardData,
@@ -113,6 +123,108 @@ function createInitialMockState(): AppointmentsMockState {
 
 let mockState: AppointmentsMockState = createInitialMockState();
 
+type AppointmentsSyncListener = (board: AppointmentBoardResponse) => void;
+const appointmentsSyncListeners = new Set<AppointmentsSyncListener>();
+
+export function registerAppointmentsBoardSyncListener(
+	listener: AppointmentsSyncListener,
+): () => void {
+	appointmentsSyncListeners.add(listener);
+	return () => {
+		appointmentsSyncListeners.delete(listener);
+	};
+}
+
+function notifyAppointmentsChanged(): void {
+	const snapshot = cloneBoard();
+	for (const listener of appointmentsSyncListeners) {
+		listener(snapshot);
+	}
+}
+
+function resolveServiceSnapshots(
+	services: readonly AppointmentServiceInput[],
+	fallbackExisting?: readonly AppointmentServiceSnapshotDto[],
+): AppointmentServiceSnapshotDto[] {
+	const catalogsById = new Map(
+		getCoreCatalogsSnapshot().map((item) => [item.serviceCatalogId, item]),
+	);
+	const existingById = new Map(
+		(fallbackExisting ?? []).map((item) => [item.serviceCatalogId, item]),
+	);
+
+	return services.map((input) => {
+		const catalog = catalogsById.get(input.serviceCatalogId);
+		if (catalog) {
+			return {
+				serviceCatalogId: catalog.serviceCatalogId,
+				serviceCodeSnapshot: catalog.serviceCode,
+				serviceNameSnapshot: catalog.serviceName,
+				durationMinutes: input.durationMinutes,
+				notes: input.notes ?? null,
+			};
+		}
+		const prev = existingById.get(input.serviceCatalogId);
+		if (prev) {
+			return {
+				...prev,
+				durationMinutes: input.durationMinutes,
+				notes: input.notes ?? prev.notes ?? null,
+			};
+		}
+		throw new Error(
+			`ไม่พบบริการรหัส #${input.serviceCatalogId} ในทะเบียนบริการกลาง`,
+		);
+	});
+}
+
+function createAutoReminderItem(params: {
+	appointment: AppointmentItemDto;
+	reminderType: AppointmentReminderTypeDto;
+	channel: AppointmentReminderChannelDto;
+	messageContent: string;
+	nowIso: string;
+}): AppointmentReminderItemDto {
+	const reminderId = mockState.nextReminderId;
+	mockState.nextReminderId += 1;
+	const blocked =
+		!params.appointment.ownerAppointmentConsent && params.channel !== "PHONE";
+	return {
+		reminderId,
+		appointmentId: params.appointment.appointmentId,
+		ownerId: params.appointment.ownerId,
+		reminderType: params.reminderType,
+		channel: params.channel,
+		recipient:
+			params.channel === "LINE_OA"
+				? (params.appointment.ownerLineId ?? params.appointment.ownerPhone)
+				: params.appointment.ownerPhone,
+		messageContent: params.messageContent,
+		scheduledAt: params.nowIso,
+		sentAt: blocked ? null : params.nowIso,
+		deliveryStatus: blocked ? "BLOCKED_NO_CONSENT" : "SENT",
+		sentByName: blocked ? null : APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+		lastError: blocked ? "Owner did not consent to automated reminders" : null,
+		createdAt: params.nowIso,
+	};
+}
+
+function assertEditableAppointmentStatus(
+	appointment: AppointmentItemDto,
+	actionLabel: string,
+	allowNoShow = false,
+): void {
+	const allowed =
+		appointment.bookingStatus === "PENDING_CONFIRMATION" ||
+		appointment.bookingStatus === "CONFIRMED" ||
+		(allowNoShow && appointment.bookingStatus === "NO_SHOW");
+	if (!allowed) {
+		throw new Error(
+			`ไม่สามารถ${actionLabel}ได้ เนื่องจากนัดหมายอยู่ในสถานะ ${appointment.bookingStatus}`,
+		);
+	}
+}
+
 function cloneBoard(): AppointmentBoardResponse {
 	return structuredClone(mockState.board);
 }
@@ -127,6 +239,7 @@ export async function getAppointmentsBoardSnapshot(): Promise<AppointmentBoardRe
 
 export async function resetAppointmentsMockInStore(): Promise<AppointmentBoardResponse> {
 	mockState = createInitialMockState();
+	notifyAppointmentsChanged();
 	return cloneBoard();
 }
 
@@ -195,6 +308,8 @@ export async function createAppointmentInStore(
 	);
 	const snap = parsed.patientSnapshot;
 
+	const resolvedServices = resolveServiceSnapshots(parsed.services);
+
 	const created: AppointmentItemDto = {
 		appointmentId,
 		appointmentNumber,
@@ -246,7 +361,7 @@ export async function createAppointmentInStore(
 		cancelledByName: null,
 		noShowMarkedAt: null,
 		noShowNotes: null,
-		services: parsed.services,
+		services: resolvedServices,
 		linkedQueueEntryId: null,
 		linkedQueueNumber: null,
 		linkedFollowUpId: parsed.linkedFollowUpId,
@@ -287,6 +402,8 @@ export async function createAppointmentInStore(
 					),
 	};
 
+	notifyAppointmentsChanged();
+
 	return {
 		appointment: structuredClone(created),
 		board: cloneBoard(),
@@ -303,6 +420,7 @@ export async function updateAppointmentInStore(
 	if (!existing) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการแก้ไข");
 	}
+	assertEditableAppointmentStatus(existing, "แก้ไขรายละเอียดนัดหมาย");
 
 	assertSlotAvailable({
 		appointmentDate: existing.appointmentDate,
@@ -315,6 +433,11 @@ export async function updateAppointmentInStore(
 		ignoreAppointmentId: existing.appointmentId,
 	});
 
+	const resolvedServices = resolveServiceSnapshots(
+		parsed.services,
+		existing.services,
+	);
+
 	const updated: AppointmentItemDto = {
 		...existing,
 		appointmentType: parsed.appointmentType,
@@ -322,7 +445,7 @@ export async function updateAppointmentInStore(
 		appointmentReason: parsed.appointmentReason,
 		bookingChannel: parsed.bookingChannel,
 		internalNotes: parsed.internalNotes,
-		services: parsed.services,
+		services: resolvedServices,
 		updatedAt: getBangkokNowIso(),
 		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
@@ -332,34 +455,9 @@ export async function updateAppointmentInStore(
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
-		followUps:
-			existing.linkedFollowUpId === null
-				? mockState.board.followUps
-				: mockState.board.followUps.map((item) =>
-						item.followUpId === existing.linkedFollowUpId &&
-						item.linkedAppointmentId === existing.appointmentId
-							? {
-									...item,
-									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
-									linkedAppointmentId: null,
-									linkedAppointmentNumber: null,
-								}
-							: item,
-					),
-		vaccinePlans:
-			existing.linkedVaccinePlanId === null
-				? mockState.board.vaccinePlans
-				: mockState.board.vaccinePlans.map((item) =>
-						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
-						item.linkedAppointmentId === existing.appointmentId
-							? {
-									...item,
-									linkedAppointmentId: null,
-									linkedAppointmentNumber: null,
-								}
-							: item,
-					),
 	};
+
+	notifyAppointmentsChanged();
 
 	return {
 		appointment: structuredClone(updated),
@@ -377,6 +475,7 @@ export async function rescheduleAppointmentInStore(
 	if (!existing) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการเลื่อน");
 	}
+	assertEditableAppointmentStatus(existing, "เลื่อนนัดหมาย", true);
 
 	assertSlotAvailable({
 		appointmentDate: parsed.newAppointmentDate,
@@ -434,11 +533,23 @@ export async function rescheduleAppointmentInStore(
 			: existing.internalNotes,
 		linkedQueueEntryId: null,
 		linkedQueueNumber: null,
+		noShowMarkedAt: null,
+		noShowNotes: null,
 		createdAt: nowIso,
 		updatedAt: nowIso,
 		createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		updatedByName: null,
 	};
+
+	const autoReminder = parsed.sendReminderUpdate
+		? createAutoReminderItem({
+				appointment: newAppointment,
+				reminderType: "APPOINTMENT_UPDATE",
+				channel: parsed.reminderChannel,
+				messageContent: `แจ้งเปลี่ยนแปลงนัดหมาย ${newAppointment.appointmentNumber} (${newAppointment.petName}) เป็นวันที่ ${parsed.newAppointmentDate}`,
+				nowIso,
+			})
+		: null;
 
 	mockState.board = {
 		...mockState.board,
@@ -448,6 +559,9 @@ export async function rescheduleAppointmentInStore(
 			),
 			newAppointment,
 		],
+		reminders: autoReminder
+			? [autoReminder, ...mockState.board.reminders]
+			: mockState.board.reminders,
 		followUps:
 			existing.linkedFollowUpId === null
 				? mockState.board.followUps
@@ -474,6 +588,8 @@ export async function rescheduleAppointmentInStore(
 					),
 	};
 
+	notifyAppointmentsChanged();
+
 	return {
 		appointment: structuredClone(newAppointment),
 		board: cloneBoard(),
@@ -490,6 +606,7 @@ export async function reassignAppointmentVetInStore(
 	if (!existing) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการมอบหมายสัตวแพทย์ใหม่");
 	}
+	assertEditableAppointmentStatus(existing, "เปลี่ยนสัตวแพทย์ผู้ตรวจ");
 
 	assertSlotAvailable({
 		appointmentDate: existing.appointmentDate,
@@ -502,46 +619,35 @@ export async function reassignAppointmentVetInStore(
 		ignoreAppointmentId: existing.appointmentId,
 	});
 
+	const nowIso = getBangkokNowIso();
 	const updated: AppointmentItemDto = {
 		...existing,
 		veterinarianId: parsed.newVeterinarianId,
-		updatedAt: getBangkokNowIso(),
+		updatedAt: nowIso,
 		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
+
+	const autoReminder = parsed.sendNoticeIfConsented
+		? createAutoReminderItem({
+				appointment: updated,
+				reminderType: "APPOINTMENT_UPDATE",
+				channel: parsed.noticeChannel,
+				messageContent: `แจ้งเปลี่ยนสัตวแพทย์ผู้ตรวจสำหรับนัด ${updated.appointmentNumber} (${updated.petName})${parsed.reason ? `: ${parsed.reason}` : ""}`,
+				nowIso,
+			})
+		: null;
 
 	mockState.board = {
 		...mockState.board,
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
-		followUps:
-			existing.linkedFollowUpId === null
-				? mockState.board.followUps
-				: mockState.board.followUps.map((item) =>
-						item.followUpId === existing.linkedFollowUpId &&
-						item.linkedAppointmentId === existing.appointmentId
-							? {
-									...item,
-									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
-									linkedAppointmentId: null,
-									linkedAppointmentNumber: null,
-								}
-							: item,
-					),
-		vaccinePlans:
-			existing.linkedVaccinePlanId === null
-				? mockState.board.vaccinePlans
-				: mockState.board.vaccinePlans.map((item) =>
-						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
-						item.linkedAppointmentId === existing.appointmentId
-							? {
-									...item,
-									linkedAppointmentId: null,
-									linkedAppointmentNumber: null,
-								}
-							: item,
-					),
+		reminders: autoReminder
+			? [autoReminder, ...mockState.board.reminders]
+			: mockState.board.reminders,
 	};
+
+	notifyAppointmentsChanged();
 
 	return {
 		appointment: structuredClone(updated),
@@ -559,6 +665,7 @@ export async function cancelAppointmentInStore(
 	if (!existing) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการยกเลิก");
 	}
+	assertEditableAppointmentStatus(existing, "ยกเลิกนัดหมาย");
 
 	const nowIso = getBangkokNowIso();
 	const updated: AppointmentItemDto = {
@@ -572,11 +679,29 @@ export async function cancelAppointmentInStore(
 		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
+	const autoReminder = parsed.sendCancellationNotice
+		? createAutoReminderItem({
+				appointment: updated,
+				reminderType: "APPOINTMENT_CANCELLATION",
+				channel: parsed.noticeChannel,
+				messageContent: `แจ้งยกเลิกนัดหมาย ${updated.appointmentNumber} (${updated.petName}): ${parsed.cancellationReason}`,
+				nowIso,
+			})
+		: null;
+
+	const nextReminders = mockState.board.reminders.map((rem) =>
+		rem.appointmentId === existing.appointmentId &&
+		rem.deliveryStatus === "PENDING"
+			? { ...rem, deliveryStatus: "CANCELLED" as const }
+			: rem,
+	);
+
 	mockState.board = {
 		...mockState.board,
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
+		reminders: autoReminder ? [autoReminder, ...nextReminders] : nextReminders,
 		followUps:
 			existing.linkedFollowUpId === null
 				? mockState.board.followUps
@@ -606,6 +731,8 @@ export async function cancelAppointmentInStore(
 					),
 	};
 
+	notifyAppointmentsChanged();
+
 	return {
 		appointment: structuredClone(updated),
 		board: cloneBoard(),
@@ -622,6 +749,7 @@ export async function markNoShowInStore(
 	if (!existing) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการบันทึกไม่มาตามนัด");
 	}
+	assertEditableAppointmentStatus(existing, "บันทึกไม่มาตามนัด");
 
 	const nowIso = getBangkokNowIso();
 	const updated: AppointmentItemDto = {
@@ -667,6 +795,8 @@ export async function markNoShowInStore(
 					),
 	};
 
+	notifyAppointmentsChanged();
+
 	return {
 		appointment: structuredClone(updated),
 		board: cloneBoard(),
@@ -683,6 +813,7 @@ export async function updateAppointmentConfirmationInStore(
 	if (!existing) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการอัปเดตสถานะยืนยัน");
 	}
+	assertEditableAppointmentStatus(existing, "อัปเดตสถานะยืนยันนัด");
 
 	const nowIso = getBangkokNowIso();
 	const nextBookingStatus =
@@ -706,34 +837,9 @@ export async function updateAppointmentConfirmationInStore(
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === parsed.appointmentId ? updated : item,
 		),
-		followUps:
-			existing.linkedFollowUpId === null
-				? mockState.board.followUps
-				: mockState.board.followUps.map((item) =>
-						item.followUpId === existing.linkedFollowUpId &&
-						item.linkedAppointmentId === existing.appointmentId
-							? {
-									...item,
-									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
-									linkedAppointmentId: null,
-									linkedAppointmentNumber: null,
-								}
-							: item,
-					),
-		vaccinePlans:
-			existing.linkedVaccinePlanId === null
-				? mockState.board.vaccinePlans
-				: mockState.board.vaccinePlans.map((item) =>
-						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
-						item.linkedAppointmentId === existing.appointmentId
-							? {
-									...item,
-									linkedAppointmentId: null,
-									linkedAppointmentNumber: null,
-								}
-							: item,
-					),
 	};
+
+	notifyAppointmentsChanged();
 
 	return {
 		appointment: structuredClone(updated),
@@ -770,9 +876,7 @@ export async function createAppointmentReminderInStore(
 		recipient:
 			parsed.channel === "LINE_OA"
 				? (existing.ownerLineId ?? existing.ownerPhone)
-				: parsed.channel === "EMAIL"
-					? (existing.ownerEmail ?? existing.ownerPhone)
-					: existing.ownerPhone,
+				: existing.ownerPhone,
 		messageContent: parsed.messageContent,
 		scheduledAt: nowIso,
 		sentAt: blocked ? null : nowIso,
@@ -1049,6 +1153,107 @@ export function markAppointmentCheckedInFromQueueInStore(params: {
 				: existing.veterinarianId,
 		linkedQueueEntryId: params.queueEntryId,
 		linkedQueueNumber: params.queueNumber,
+		updatedAt: nowIso,
+		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+	};
+
+	mockState.board = {
+		...mockState.board,
+		appointments: mockState.board.appointments.map((item) =>
+			item.appointmentId === params.appointmentId ? updated : item,
+		),
+	};
+
+	return structuredClone(updated);
+}
+
+export function syncAppointmentNoShowFromQueueInStore(params: {
+	appointmentId: number;
+	noShowNotes: string | null;
+	noShowMarkedAt: string;
+}): AppointmentItemDto | null {
+	const existing = mockState.board.appointments.find(
+		(item) => item.appointmentId === params.appointmentId,
+	);
+	if (!existing) return null;
+
+	const updated: AppointmentItemDto = {
+		...existing,
+		bookingStatus: "NO_SHOW",
+		noShowMarkedAt: params.noShowMarkedAt,
+		noShowNotes: params.noShowNotes,
+		updatedAt: params.noShowMarkedAt,
+		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+	};
+
+	mockState.board = {
+		...mockState.board,
+		appointments: mockState.board.appointments.map((item) =>
+			item.appointmentId === params.appointmentId ? updated : item,
+		),
+		followUps:
+			existing.linkedFollowUpId === null
+				? mockState.board.followUps
+				: mockState.board.followUps.map((item) =>
+						item.followUpId === existing.linkedFollowUpId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
+		vaccinePlans:
+			existing.linkedVaccinePlanId === null
+				? mockState.board.vaccinePlans
+				: mockState.board.vaccinePlans.map((item) =>
+						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
+						item.linkedAppointmentId === existing.appointmentId
+							? {
+									...item,
+									linkedAppointmentId: null,
+									linkedAppointmentNumber: null,
+								}
+							: item,
+					),
+	};
+
+	return structuredClone(updated);
+}
+
+export function syncAppointmentStatusFromQueueInStore(params: {
+	appointmentId: number;
+	bookingStatus: AppointmentBookingStatusDto;
+	queueEntryId: number | null;
+	queueNumber: string | null;
+	veterinarianId?: number | null;
+	cancellationReason?: string | null;
+}): AppointmentItemDto | null {
+	const existing = mockState.board.appointments.find(
+		(item) => item.appointmentId === params.appointmentId,
+	);
+	if (!existing) return null;
+
+	const nowIso = getBangkokNowIso();
+	const updated: AppointmentItemDto = {
+		...existing,
+		bookingStatus: params.bookingStatus,
+		linkedQueueEntryId: params.queueEntryId,
+		linkedQueueNumber: params.queueNumber,
+		veterinarianId:
+			params.veterinarianId !== undefined
+				? params.veterinarianId
+				: existing.veterinarianId,
+		...(params.bookingStatus === "CANCELLED"
+			? {
+					cancellationType: "OWNER_REQUEST" as const,
+					cancellationReason: params.cancellationReason ?? "ยกเลิกคิวรับบริการ",
+					cancelledAt: nowIso,
+					cancelledByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+				}
+			: {}),
 		updatedAt: nowIso,
 		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};

@@ -1,5 +1,9 @@
 import { useQueueDetailContext } from "#/client/features/appointments/contexts/queue/queue-detail.context";
 import {
+	APPOINTMENT_DOMAIN_CAPABILITIES,
+	APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS,
+} from "#/client/features/appointments/models/appointment-domain-capabilities.model";
+import {
 	formatTemperamentGuidance,
 	getPetTemperamentMeta,
 } from "#/client/shared/helpers/pet-display.helper";
@@ -17,6 +21,7 @@ export function useQueueDetailSafetyAlert() {
 			chronicConditions: [] as readonly string[],
 			criticalAlerts: [] as readonly string[],
 			needsAllergyAssessmentNotice: false,
+			clinicalSafetyPromotionNote: null as string | null,
 		};
 	}
 
@@ -61,5 +66,9 @@ export function useQueueDetailSafetyAlert() {
 		chronicConditions,
 		criticalAlerts,
 		needsAllergyAssessmentNotice,
+		clinicalSafetyPromotionNote:
+			APPOINTMENT_DOMAIN_CAPABILITIES.enableD03ClinicalSafetyPromotion
+				? null
+				: APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS.d03ClinicalSafetyPromotion,
 	};
 }

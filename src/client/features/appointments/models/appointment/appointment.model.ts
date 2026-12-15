@@ -32,6 +32,9 @@ export interface AppointmentDayColumnModel {
 	columnSubtitle: string;
 	appointments: readonly AppointmentItemDto[];
 	isAllVetsColumn: boolean;
+	isCollapsible?: boolean;
+	isCollapsed?: boolean;
+	onToggleCollapse?: () => void;
 }
 
 export interface AppointmentNewSheetPrefill {

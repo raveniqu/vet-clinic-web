@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
-import { scheduleExceptionTypeSchema } from "#/shared/schemas/employees/employee-enums.schema";
+import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
+import { scheduleExceptionTypeSchema } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 export type ScheduleExceptionIntent = "BLOCK" | "EXTRA_OPEN";
 

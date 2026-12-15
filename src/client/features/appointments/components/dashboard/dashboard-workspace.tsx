@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 import { AppointmentContent } from "../appointment/content/appointment-content";
+import { AppointmentImpactBanner } from "../appointment/sidebar/appointment-impact-banner";
 import { AppointmentSidebar } from "../appointment/sidebar/appointment-sidebar";
 import { QueueSummary } from "../queue/content/queue-summary";
 import { QueueWorkspace } from "../queue/content/queue-workspace";
@@ -49,12 +50,14 @@ export function DashboardWorkSpace() {
 					) : null}
 					<div
 						className={cn("col-span-full flex min-h-0 flex-col", {
+							"gap-4": selectedRange === "week",
 							"order-2 xl:order-1 xl:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
 								isMonthView,
 							"@4xl/appointment:col-span-8 @[80rem]/appointment:col-span-9 @[112rem]/appointment:col-span-10":
 								selectedRange !== "week" && !isMonthView,
 						})}
 					>
+						{selectedRange === "week" ? <AppointmentImpactBanner /> : null}
 						<AppointmentContent />
 					</div>
 				</>

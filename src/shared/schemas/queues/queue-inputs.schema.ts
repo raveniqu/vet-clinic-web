@@ -34,16 +34,6 @@ export const queuePhoneNumberSchema = z
 	.trim()
 	.regex(/^[0-9]{9,10}$/, "กรุณากรอกเบอร์โทรศัพท์ 9-10 หลักให้ถูกต้อง");
 
-export const queueTaxIdSchema = z
-	.string()
-	.trim()
-	.regex(/^[0-9]{13}$/, "กรุณากรอกเลขประจำตัวประชาชน 13 หลัก");
-
-export const queuePostalCodeSchema = z
-	.string()
-	.trim()
-	.regex(/^[0-9]{5}$/, "กรุณากรอกรหัสไปรษณีย์ 5 หลัก");
-
 export const walkInPetSnapshotInputSchema = z.object({
 	petId: z.int().positive(),
 	petCode: z.string().trim().min(1).max(30),

@@ -8,7 +8,7 @@ export function AppointmentRangePaginationTrigger() {
 	const { prevDate, nextDate } = useAppointmentsHeaderContext();
 
 	return (
-		<div className="hidden items-center gap-2 md:flex">
+		<div className="flex items-center gap-2">
 			<AppButtonLink
 				to="/appointments"
 				search={(prev) => ({ ...prev, date: prevDate })}

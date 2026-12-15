@@ -96,7 +96,12 @@ export function QueueDetailSheetFooter() {
 												<ExternalLink aria-hidden="true" />
 												<span>เปิดโปรไฟล์ {petName}</span>
 											</DropdownMenuItem>
-										) : null}
+										) : (
+											<DropdownMenuItem disabled>
+												<ExternalLink aria-hidden="true" />
+												<span>เปิดโปรไฟล์ {petName} (ข้อมูลจำลอง)</span>
+											</DropdownMenuItem>
+										)}
 										<DropdownMenuItem onClick={handleCopyQueueNumber}>
 											<Copy aria-hidden="true" />
 											<span>คัดลอกรหัสคิว</span>

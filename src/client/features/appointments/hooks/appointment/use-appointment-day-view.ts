@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppointmentFilterContext } from "#/client/features/appointments/contexts/appointment/appointment-filter.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import {
@@ -137,18 +137,49 @@ export function useAppointmentDayView() {
 		],
 	);
 
+	const [unassignedCollapseOverride, setUnassignedCollapseOverride] = useState<{
+		date: string;
+		collapsed: boolean;
+	} | null>(null);
+
+	const unassignedAppointments = useMemo(
+		() => visibleAppointments.filter((apt) => apt.veterinarianId === null),
+		[visibleAppointments],
+	);
+
+	const isUnassignedCollapsed =
+		unassignedCollapseOverride?.date === selectedDateParam
+			? unassignedCollapseOverride.collapsed
+			: unassignedAppointments.length === 0;
+
+	const toggleUnassignedColumn = useCallback(() => {
+		setUnassignedCollapseOverride((prev) => {
+			const current =
+				prev?.date === selectedDateParam
+					? prev.collapsed
+					: unassignedAppointments.length === 0;
+			return { date: selectedDateParam, collapsed: !current };
+		});
+	}, [selectedDateParam, unassignedAppointments.length]);
+
 	const unassignedColumn = useMemo<AppointmentDayColumnModel>(
 		() => ({
 			veterinarianId: null,
 			vet: null,
 			columnLabel: "ยังไม่ระบุสัตวแพทย์",
 			columnSubtitle: "รอจัดสรรหน้าเคาน์เตอร์",
-			appointments: visibleAppointments.filter(
-				(apt) => apt.veterinarianId === null,
-			),
+			appointments: unassignedAppointments,
 			isAllVetsColumn: false,
+			isCollapsible: !isMobile,
+			isCollapsed: !isMobile && isUnassignedCollapsed,
+			onToggleCollapse: toggleUnassignedColumn,
 		}),
-		[visibleAppointments],
+		[
+			isMobile,
+			isUnassignedCollapsed,
+			toggleUnassignedColumn,
+			unassignedAppointments,
+		],
 	);
 
 	const allColumns = useMemo<readonly AppointmentDayColumnModel[]>(() => {

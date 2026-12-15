@@ -163,6 +163,15 @@ export function useEmergencyRegistrationController({
 		};
 	}, []);
 
+	const nonUnassignedVetOptions = useMemo(
+		() => vetOptions.filter((option) => option.value !== "UNASSIGNED"),
+		[vetOptions],
+	);
+	const soleVetOptionValue =
+		nonUnassignedVetOptions.length === 1 && nonUnassignedVetOptions[0]
+			? nonUnassignedVetOptions[0].value
+			: null;
+
 	const form = useAppForm<
 		EmergencyRegistrationFormValues,
 		undefined,
@@ -177,7 +186,11 @@ export function useEmergencyRegistrationController({
 		undefined,
 		never
 	>({
-		defaultValues: INITIAL_EMERGENCY_FORM_VALUES,
+		defaultValues: {
+			...INITIAL_EMERGENCY_FORM_VALUES,
+			veterinarianId:
+				soleVetOptionValue ?? INITIAL_EMERGENCY_FORM_VALUES.veterinarianId,
+		},
 		validators: {
 			onSubmit: validateOnSubmit,
 		},
@@ -307,11 +320,23 @@ export function useEmergencyRegistrationController({
 
 	useEffect(() => {
 		if (!open) {
-			form.reset(INITIAL_EMERGENCY_FORM_VALUES);
+			form.reset({
+				...INITIAL_EMERGENCY_FORM_VALUES,
+				veterinarianId:
+					soleVetOptionValue ?? INITIAL_EMERGENCY_FORM_VALUES.veterinarianId,
+			});
 			setConflictMessage(null);
 			setConflictMatchedOwner(null);
+			return;
 		}
-	}, [form, open]);
+		if (
+			soleVetOptionValue !== null &&
+			form.getFieldValue("veterinarianId") === "UNASSIGNED" &&
+			!form.getFieldMeta("veterinarianId")?.isDirty
+		) {
+			form.setFieldValue("veterinarianId", soleVetOptionValue);
+		}
+	}, [form, open, soleVetOptionValue]);
 
 	useEffect(() => {
 		if (!open) return;

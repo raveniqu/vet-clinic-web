@@ -43,7 +43,7 @@ import {
 	RadioGroupItem,
 } from "#/client/shared/shadcn/components/ui/radio-group";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
-import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
+import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 export function AppointmentScheduleExceptionCreateForm() {
 	const {

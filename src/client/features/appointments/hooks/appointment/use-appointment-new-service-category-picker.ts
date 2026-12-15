@@ -9,6 +9,10 @@ import {
 	getParentCategoryIdForAppointmentType,
 	resolveAppointmentTypeForCategory,
 } from "#/client/features/appointments/helpers/appointment/appointment-service-matching.helper";
+import {
+	APPOINTMENT_DOMAIN_CAPABILITIES,
+	APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS,
+} from "#/client/features/appointments/models/appointment-domain-capabilities.model";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { createServiceCategoryInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
@@ -176,7 +180,11 @@ export function useAppointmentNewServiceCategoryPicker() {
 		[setSelectedCategoryId],
 	);
 
+	const isQuickAddCategoryEnabled =
+		APPOINTMENT_DOMAIN_CAPABILITIES.enableD00InlineServiceCreate;
+
 	const openCreateCategoryForm = useCallback(() => {
+		if (!isQuickAddCategoryEnabled) return;
 		setNewCategoryName(searchQuery.trim());
 		setNewCategoryAppointmentType(appointmentType);
 		setInlineCategoryError(null);
@@ -252,6 +260,9 @@ export function useAppointmentNewServiceCategoryPicker() {
 		totalActiveServiceCount,
 		filteredCategoryOptions,
 		isQuickAddCategoryVisible,
+		isQuickAddCategoryEnabled,
+		quickAddDisabledTooltip:
+			APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS.d00InlineServiceCreate,
 		selectCategoryFilter,
 		openCreateCategoryForm,
 		cancelCreateCategoryForm,

@@ -67,10 +67,10 @@ export const standardServiceCategoryCodeSchema = z.enum([
 	"SURGERY",
 	"DENTAL",
 	"LABORATORY",
-	"DIAGNOSTIC",
+	"DIAGNOSTIC_IMAGING",
 	"PREVENTIVE_CARE",
 	"WOUND_CARE",
-	"OTHER",
+	"OTHER_SERVICES",
 ]);
 export type StandardServiceCategoryCodeDto = z.infer<
 	typeof standardServiceCategoryCodeSchema

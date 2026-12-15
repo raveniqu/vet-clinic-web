@@ -21,6 +21,7 @@ import {
 export function QueueKanbanCardHeaderAction() {
 	const {
 		petId,
+		hasKnownPetProfile,
 		queueNumber,
 		isInService,
 		secondaryActions,
@@ -59,14 +60,21 @@ export function QueueKanbanCardHeaderAction() {
 							</DropdownMenuItem>
 						) : null}
 						{petId > 0 ? (
-							<DropdownMenuItem
-								render={
-									<Link to="/pets/$petId" params={{ petId: String(petId) }} />
-								}
-							>
-								<ExternalLink aria-hidden="true" />
-								<span>เปิดโปรไฟล์สัตว์เลี้ยง</span>
-							</DropdownMenuItem>
+							hasKnownPetProfile ? (
+								<DropdownMenuItem
+									render={
+										<Link to="/pets/$petId" params={{ petId: String(petId) }} />
+									}
+								>
+									<ExternalLink aria-hidden="true" />
+									<span>เปิดโปรไฟล์สัตว์เลี้ยง</span>
+								</DropdownMenuItem>
+							) : (
+								<DropdownMenuItem disabled>
+									<ExternalLink aria-hidden="true" />
+									<span>เปิดโปรไฟล์สัตว์เลี้ยง (ข้อมูลจำลอง)</span>
+								</DropdownMenuItem>
+							)
 						) : null}
 					</DropdownMenuGroup>
 

@@ -670,8 +670,6 @@ export function AppointmentNewBookingProvider({
 			.filter((srv): srv is ServiceCatalogItemDto => srv !== undefined)
 			.map((srv) => ({
 				serviceCatalogId: srv.serviceCatalogId,
-				serviceCodeSnapshot: srv.serviceCode,
-				serviceNameSnapshot: srv.serviceName,
 				durationMinutes: srv.defaultDurationMinutes,
 				notes: null,
 			}));

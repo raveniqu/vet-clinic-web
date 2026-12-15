@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { createContext, useContext } from "react";
 import type { ScheduleExceptionIntent } from "#/client/features/appointments/models/appointment/appointment-schedule-exception.model";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
-import type { VeterinarianScheduleExceptionDto } from "#/shared/schemas/employees/employee-responses.schema";
+import type {
+	AppointmentItemDto,
+	VeterinarianScheduleExceptionDto,
+} from "#/shared/schemas/appointments/appointment-responses.schema";
 
 export interface ScheduleExceptionListItemView {
 	readonly raw: VeterinarianScheduleExceptionDto;

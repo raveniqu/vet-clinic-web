@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 import { useQueueBoardDndContext } from "#/client/features/appointments/contexts/queue/queue-board-dnd.context";
 import { useQueueCardContext } from "#/client/features/appointments/contexts/queue/queue-card.context";
 import { useQueueOverlayContext } from "#/client/features/appointments/contexts/queue/queue-overlay.context";
+import { isSyntheticMockPet } from "#/client/features/appointments/helpers/mock-patient-guard.helper";
 import {
 	getNextPrimaryAction,
 	getPriorityLabel,
@@ -158,6 +159,9 @@ export function useQueueKanbanCard() {
 	return {
 		queueNumber: entry.queueNumber,
 		petId: entry.petId,
+		hasKnownPetProfile:
+			entry.petId > 0 &&
+			!isSyntheticMockPet({ petId: entry.petId, petCode: entry.petCode }),
 		petName: entry.petName,
 		speciesName: entry.speciesName,
 		speciesGroup: entry.speciesGroup,

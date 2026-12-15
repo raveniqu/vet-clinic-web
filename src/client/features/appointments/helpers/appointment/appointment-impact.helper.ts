@@ -21,6 +21,7 @@ import type { AppointmentCancellationTypeDto } from "#/shared/schemas/appointmen
 import type {
 	AppointmentItemDto,
 	AppointmentVetSummaryDto,
+	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	ClinicBusinessHourDto,
@@ -29,7 +30,6 @@ import type {
 import type { EmployeeLeaveTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
 import type {
 	VetApprovedLeaveDto,
-	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
 } from "#/shared/schemas/employees/employee-responses.schema";
 

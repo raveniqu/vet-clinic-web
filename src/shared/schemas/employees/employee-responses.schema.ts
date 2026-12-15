@@ -7,8 +7,6 @@ import {
 	employeeRoleSchema,
 	employeeStatusSchema,
 	employeeWorkScheduleTypeSchema,
-	scheduleExceptionStatusSchema,
-	scheduleExceptionTypeSchema,
 	vetLicenseClassSchema,
 	vetLicenseStatusSchema,
 } from "./employee-enums.schema";
@@ -80,23 +78,6 @@ export const staffLeaveRecordSchema = vetApprovedLeaveSchema.extend({
 	reviewNotes: z.string().nullable(),
 });
 export type StaffLeaveRecordDto = z.infer<typeof staffLeaveRecordSchema>;
-
-export const veterinarianScheduleExceptionSchema = z.object({
-	scheduleExceptionId: z.int().positive(),
-	veterinarianId: z.int().positive(),
-	exceptionType: scheduleExceptionTypeSchema,
-	exceptionDate: z.iso.date(),
-	startAt: z.iso.datetime({ offset: true }),
-	endAt: z.iso.datetime({ offset: true }),
-	reason: z.string().nullable(),
-	status: scheduleExceptionStatusSchema,
-	createdAt: z.iso.datetime({ offset: true }),
-	updatedAt: z.iso.datetime({ offset: true }),
-	createdByName: z.string().trim().min(1),
-});
-export type VeterinarianScheduleExceptionDto = z.infer<
-	typeof veterinarianScheduleExceptionSchema
->;
 
 export const vetWorkloadItemSchema = z.object({
 	veterinarianId: z.int().positive(),

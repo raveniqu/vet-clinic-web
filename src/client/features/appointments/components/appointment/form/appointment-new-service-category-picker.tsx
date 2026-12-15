@@ -39,6 +39,11 @@ import {
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/client/shared/shadcn/components/ui/tooltip";
 
 export function AppointmentNewServiceCategoryPicker() {
 	const {
@@ -56,6 +61,8 @@ export function AppointmentNewServiceCategoryPicker() {
 		totalActiveServiceCount,
 		filteredCategoryOptions,
 		isQuickAddCategoryVisible,
+		isQuickAddCategoryEnabled,
+		quickAddDisabledTooltip,
 		selectCategoryFilter,
 		openCreateCategoryForm,
 		cancelCreateCategoryForm,
@@ -291,20 +298,46 @@ export function AppointmentNewServiceCategoryPicker() {
 								<>
 									<Separator />
 									<div className="p-2">
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											className="w-full justify-start text-primary"
-											onClick={openCreateCategoryForm}
-										>
-											<Plus aria-hidden="true" />
-											<span>
-												{searchQuery.trim()
-													? `เพิ่มหมวดหมู่ "${searchQuery.trim()}"`
-													: "เพิ่มหมวดบริการใหม่"}
-											</span>
-										</Button>
+										{isQuickAddCategoryEnabled ? (
+											<Button
+												type="button"
+												variant="ghost"
+												size="sm"
+												className="w-full justify-start text-primary"
+												onClick={openCreateCategoryForm}
+											>
+												<Plus aria-hidden="true" />
+												<span>
+													{searchQuery.trim()
+														? `เพิ่มหมวดหมู่ "${searchQuery.trim()}"`
+														: "เพิ่มหมวดบริการใหม่"}
+												</span>
+											</Button>
+										) : (
+											<Tooltip>
+												<TooltipTrigger
+													render={
+														<Button
+															type="button"
+															variant="ghost"
+															size="sm"
+															aria-disabled="true"
+															className="w-full cursor-not-allowed justify-start text-muted-foreground opacity-50 hover:bg-transparent active:translate-y-0"
+														>
+															<Plus aria-hidden="true" />
+															<span>
+																{searchQuery.trim()
+																	? `เพิ่มหมวดหมู่ "${searchQuery.trim()}"`
+																	: "เพิ่มหมวดบริการใหม่"}
+															</span>
+														</Button>
+													}
+												/>
+												<TooltipContent>
+													{quickAddDisabledTooltip}
+												</TooltipContent>
+											</Tooltip>
+										)}
 									</div>
 								</>
 							) : null}
@@ -313,7 +346,9 @@ export function AppointmentNewServiceCategoryPicker() {
 				</AppPopoverContent>
 			</Popover>
 			<AppFieldDescription>
-				กรองรายการบริการตามหมวดหมู่หรือเพิ่มหมวดหมู่ใหม่ได้ทันที
+				{isQuickAddCategoryEnabled
+					? "กรองรายการบริการตามหมวดหมู่หรือเพิ่มหมวดหมู่ใหม่ได้ทันที"
+					: "กรองรายการบริการตามหมวดหมู่ (การเพิ่มหมวดใหม่ถาวรรอเชื่อม Domain 00)"}
 			</AppFieldDescription>
 		</Field>
 	);

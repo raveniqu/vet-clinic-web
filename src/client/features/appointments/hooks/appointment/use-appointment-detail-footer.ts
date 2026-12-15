@@ -17,11 +17,14 @@ export interface DetailFooterOverflowAction {
 	readonly kind: Exclude<AppointmentDetailDialogKind, null>;
 	readonly label: string;
 	readonly destructive: boolean;
+	readonly disabled?: boolean;
+	readonly disabledTooltip?: string;
 }
 
 export function useAppointmentDetailFooter() {
 	const {
 		appointment,
+		vets,
 		allowedActions,
 		isEditMode,
 		isEditDirty,
@@ -127,15 +130,26 @@ export function useAppointmentDetailFooter() {
 		isUpdatingConfirmation,
 	]);
 
+	const activeVetsCount = useMemo(
+		() => vets.filter((vet) => vet.status === "ACTIVE").length,
+		[vets],
+	);
+
 	const overflowActions = useMemo<readonly DetailFooterOverflowAction[]>(() => {
 		if (!appointment) return [];
 		const list: DetailFooterOverflowAction[] = [];
 
 		if (allowedActions.canReassignVet) {
+			const isSingleVetTransferDisabled =
+				appointment.veterinarianId !== null && activeVetsCount <= 1;
 			list.push({
 				kind: "reassign-vet",
 				label: "เปลี่ยนสัตวแพทย์ผู้ตรวจ",
 				destructive: false,
+				disabled: isSingleVetTransferDisabled,
+				disabledTooltip: isSingleVetTransferDisabled
+					? "ต้องมีสัตวแพทย์ที่ปฏิบัติงานมากกว่า 1 ท่านจึงจะโอนเคสได้"
+					: undefined,
 			});
 		}
 		if (allowedActions.canReschedule) {
@@ -167,7 +181,7 @@ export function useAppointmentDetailFooter() {
 			});
 		}
 		return list;
-	}, [allowedActions, appointment]);
+	}, [activeVetsCount, allowedActions, appointment]);
 
 	const handlePrimaryClick = useCallback(() => {
 		if (!primaryAction || isMutating) return;

@@ -8,16 +8,18 @@ import {
 import type {
 	AppointmentBookingStatusDto,
 	AppointmentTypeDto,
+	ScheduleExceptionTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type {
+	AppointmentItemDto,
+	VeterinarianScheduleExceptionDto,
+} from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
 } from "#/shared/schemas/core/core-responses.schema";
-import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
 import type {
 	VetApprovedLeaveDto,
-	VeterinarianScheduleExceptionDto,
 	VetWorkScheduleDto,
 } from "#/shared/schemas/employees/employee-responses.schema";
 import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
@@ -51,6 +53,7 @@ export type SlotConflictCode =
 	| "VET_EXCEPTION_BLOCK"
 	| "VET_NOT_ON_DUTY"
 	| "VET_OVERLAP"
+	| "NO_AVAILABLE_VET"
 	| "PET_OVERLAP";
 
 export interface SlotAvailabilityEvaluation {
@@ -121,8 +124,8 @@ export function getClinicClosuresForDate(
 	isoDate: string,
 	closures: readonly ClinicClosureDto[],
 ): readonly ClinicClosureDto[] {
-	const dayStartMs = Date.parse(buildBangkokIsoDateTime(isoDate, 0));
-	const dayEndMs = Date.parse(buildBangkokIsoDateTime(isoDate, 23 * 60 + 59));
+	const dayStartMs = Date.parse(`${isoDate}T00:00:00.000+07:00`);
+	const dayEndMs = Date.parse(`${isoDate}T23:59:59.999+07:00`);
 	return closures.filter((closure) => {
 		if (closure.status !== "SCHEDULED" && closure.status !== "ACTIVE") {
 			return false;
@@ -177,8 +180,8 @@ export function getVetLeavesForDate(
 	isoDate: string,
 	approvedLeaves: readonly VetApprovedLeaveDto[],
 ): readonly VetApprovedLeaveDto[] {
-	const dayStartMs = Date.parse(buildBangkokIsoDateTime(isoDate, 0));
-	const dayEndMs = Date.parse(buildBangkokIsoDateTime(isoDate, 23 * 60 + 59));
+	const dayStartMs = Date.parse(`${isoDate}T00:00:00.000+07:00`);
+	const dayEndMs = Date.parse(`${isoDate}T23:59:59.999+07:00`);
 	return approvedLeaves.filter((leave) => {
 		if (
 			leave.employeeId !== veterinarianId ||
@@ -413,6 +416,29 @@ export function evaluateSlotAvailability(
 			});
 		}
 	} else {
+		const candidateVetIds = Array.from(
+			new Set(
+				input.workSchedules
+					.filter((item) => item.status === "ACTIVE")
+					.map((item) => item.employeeId),
+			),
+		);
+		if (candidateVetIds.length > 0) {
+			const hasAvailableVet = candidateVetIds.some(
+				(vetId) =>
+					evaluateSlotAvailability({
+						...input,
+						veterinarianId: vetId,
+						petId: null,
+					}).isAvailable,
+			);
+			if (!hasAvailableVet) {
+				hardConflicts.push({
+					code: "NO_AVAILABLE_VET",
+					message: "ไม่มีสัตวแพทย์ว่างในช่วงเวลานี้",
+				});
+			}
+		}
 		advisories.push(
 			"ยังไม่ระบุสัตวแพทย์ — สามารถจัดสรรสัตวแพทย์ภายหลังหรือตอนเช็คอินเข้าคิวได้",
 		);

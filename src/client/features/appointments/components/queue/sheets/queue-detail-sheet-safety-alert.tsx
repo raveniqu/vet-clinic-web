@@ -11,6 +11,7 @@ export function QueueDetailSheetSafetyAlert() {
 		chronicConditions,
 		criticalAlerts,
 		needsAllergyAssessmentNotice,
+		clinicalSafetyPromotionNote,
 	} = useQueueDetailSafetyAlert();
 
 	if (!shouldRender) {
@@ -56,6 +57,11 @@ export function QueueDetailSheetSafetyAlert() {
 						<p className="mb-0!">
 							เคสนี้เปิดคิวผ่านทางลัดฉุกเฉินวิกฤต กรุณาอัปเดตเลขประจำตัว 13 หลัก ที่อยู่
 							ความยินยอมของเจ้าของ และข้อมูลสัตว์เลี้ยงเพิ่มเติมหลังพ้นภาวะวิกฤต
+						</p>
+					) : null}
+					{clinicalSafetyPromotionNote ? (
+						<p className="mb-0! text-xs leading-relaxed text-muted-foreground">
+							{clinicalSafetyPromotionNote}
 						</p>
 					) : null}
 				</div>

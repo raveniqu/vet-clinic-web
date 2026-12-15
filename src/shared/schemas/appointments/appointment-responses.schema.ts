@@ -5,7 +5,6 @@ import {
 	employeeRoleSchema,
 	employeeStatusSchema,
 } from "#/shared/schemas/employees/employee-enums.schema";
-import { veterinarianScheduleExceptionSchema } from "#/shared/schemas/employees/employee-responses.schema";
 import {
 	petPreventiveCategorySchema,
 	petStatusSchema,
@@ -24,16 +23,38 @@ import {
 	appointmentReminderDeliveryStatusSchema,
 	appointmentReminderTypeSchema,
 	appointmentTypeSchema,
+	scheduleExceptionStatusSchema,
+	scheduleExceptionTypeSchema,
 	vaccinePlanStatusSchema,
 } from "./appointment-enums.schema";
-import { appointmentServiceInputSchema } from "./appointment-inputs.schema";
 
-export const appointmentServiceSnapshotSchema =
-	appointmentServiceInputSchema.extend({
-		appointmentServiceId: z.int().positive().optional(),
-	});
+export const appointmentServiceSnapshotSchema = z.object({
+	appointmentServiceId: z.int().positive().optional(),
+	serviceCatalogId: z.int().positive(),
+	serviceCodeSnapshot: z.string().trim().min(1).max(50),
+	serviceNameSnapshot: z.string().trim().min(1).max(200),
+	durationMinutes: z.int().positive(),
+	notes: z.string().trim().max(500).nullable().optional(),
+});
 export type AppointmentServiceSnapshotDto = z.infer<
 	typeof appointmentServiceSnapshotSchema
+>;
+
+export const veterinarianScheduleExceptionSchema = z.object({
+	scheduleExceptionId: z.int().positive(),
+	veterinarianId: z.int().positive(),
+	exceptionType: scheduleExceptionTypeSchema,
+	exceptionDate: z.iso.date(),
+	startAt: z.iso.datetime({ offset: true }),
+	endAt: z.iso.datetime({ offset: true }),
+	reason: z.string().nullable(),
+	status: scheduleExceptionStatusSchema,
+	createdAt: z.iso.datetime({ offset: true }),
+	updatedAt: z.iso.datetime({ offset: true }),
+	createdByName: z.string().trim().min(1),
+});
+export type VeterinarianScheduleExceptionDto = z.infer<
+	typeof veterinarianScheduleExceptionSchema
 >;
 
 export const appointmentVetSummarySchema = z.object({

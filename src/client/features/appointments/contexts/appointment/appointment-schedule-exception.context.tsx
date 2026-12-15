@@ -19,7 +19,7 @@ import type {
 	ScheduleExceptionSheetTab,
 } from "#/client/features/appointments/models/appointment/appointment-schedule-exception.model";
 import type { CreateScheduleExceptionInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
-import type { VeterinarianScheduleExceptionDto } from "#/shared/schemas/employees/employee-responses.schema";
+import type { VeterinarianScheduleExceptionDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 
 export interface ScheduleExceptionCreateFormFooterState {
 	readonly isBlocked: boolean;

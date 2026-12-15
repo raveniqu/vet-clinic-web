@@ -1,10 +1,17 @@
 import {
 	getAppointmentByIdFromStore,
+	getAppointmentsBoardSnapshotSync,
 	markAppointmentCheckedInFromQueueInStore,
+	registerAppointmentsBoardSyncListener,
+	syncAppointmentNoShowFromQueueInStore,
+	syncAppointmentStatusFromQueueInStore,
 } from "#/client/caches/appointments/mocks/appointments.mock-store";
 import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
-import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type {
+	AppointmentBoardResponse,
+	AppointmentItemDto,
+} from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	CheckInAppointmentInput,
 	CompleteEmergencyProfileInput,
@@ -76,19 +83,51 @@ function formatMockEmergencyCode(prefix: "OWN" | "PET", id: number): string {
 	return `${prefix}-202612-EM${seq}`;
 }
 
+function reconcileTodayAppointmentsFromAppointmentBoard(
+	appointmentBoard: AppointmentBoardResponse,
+	currentTodayAppointments: readonly QueueTodayAppointmentDto[],
+): QueueTodayAppointmentDto[] {
+	const existingById = new Map(
+		currentTodayAppointments.map((apt) => [apt.appointmentId, apt]),
+	);
+	const todayIso = appointmentBoard.referenceTodayIso;
+
+	return appointmentBoard.appointments
+		.filter((apt) => apt.appointmentDate === todayIso)
+		.map((apt) => {
+			const prev = existingById.get(apt.appointmentId);
+			const mapped = mapAppointmentItemToQueueTodayAppointment(apt);
+			if (!prev) return mapped;
+			return {
+				...mapped,
+				petDemographics: prev.petDemographics,
+				clinicalSafety: prev.clinicalSafety,
+			};
+		});
+}
+
 function createInitialMockState(): QueueMockState {
 	const board = createInitialQueueBoardData();
-	const maxQueueId = board.queueEntries.reduce(
+	const syncedTodayAppointments =
+		reconcileTodayAppointmentsFromAppointmentBoard(
+			getAppointmentsBoardSnapshotSync(),
+			board.todayAppointments,
+		);
+	const initialBoard: QueueBoardResponse = {
+		...board,
+		todayAppointments: syncedTodayAppointments,
+	};
+	const maxQueueId = initialBoard.queueEntries.reduce(
 		(max, entry) => Math.max(max, entry.queueEntryId),
 		0,
 	);
-	const maxQueueSeq = board.queueEntries.reduce(
+	const maxQueueSeq = initialBoard.queueEntries.reduce(
 		(max, entry) => Math.max(max, entry.sequenceNumber),
 		0,
 	);
 
 	return {
-		board,
+		board: initialBoard,
 		nextQueueEntryId: maxQueueId + 1,
 		nextQueueSequence: maxQueueSeq + 1,
 		nextEncounterSeq: 12,
@@ -98,6 +137,69 @@ function createInitialMockState(): QueueMockState {
 }
 
 const mockState: QueueMockState = createInitialMockState();
+
+registerAppointmentsBoardSyncListener((appointmentBoard) => {
+	const nextTodayAppointments = reconcileTodayAppointmentsFromAppointmentBoard(
+		appointmentBoard,
+		mockState.board.todayAppointments,
+	);
+	const appointmentById = new Map(
+		appointmentBoard.appointments.map((apt) => [apt.appointmentId, apt]),
+	);
+	const nowIso = getBangkokNowIso();
+
+	const nextQueueEntries = mockState.board.queueEntries.map((entry) => {
+		if (!entry.appointmentSummary) return entry;
+		const linkedApt = appointmentById.get(
+			entry.appointmentSummary.appointmentId,
+		);
+		if (!linkedApt) return entry;
+
+		const updatedSummary = {
+			appointmentId: linkedApt.appointmentId,
+			appointmentNumber: linkedApt.appointmentNumber,
+			appointmentType: linkedApt.appointmentType,
+			scheduledStartAt: linkedApt.scheduledStartAt,
+			scheduledEndAt: linkedApt.scheduledEndAt,
+			bookingChannel: linkedApt.bookingChannel,
+			internalNotes: linkedApt.internalNotes,
+			services: linkedApt.services.map((srv) => ({
+				serviceCatalogId: srv.serviceCatalogId,
+				serviceCodeSnapshot: srv.serviceCodeSnapshot,
+				serviceNameSnapshot: srv.serviceNameSnapshot,
+				durationMinutes: srv.durationMinutes,
+			})),
+		};
+
+		if (
+			linkedApt.bookingStatus === "CANCELLED" &&
+			entry.queueStatus !== "COMPLETED" &&
+			entry.queueStatus !== "CANCELLED"
+		) {
+			return {
+				...entry,
+				appointmentSummary: updatedSummary,
+				queueStatus: "CANCELLED" as const,
+				cancellationReason:
+					linkedApt.cancellationReason ?? "นัดหมายถูกยกเลิกจากหน้าปฏิทิน",
+				completedAt: null,
+				updatedAt: nowIso,
+				updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
+			};
+		}
+
+		return {
+			...entry,
+			appointmentSummary: updatedSummary,
+		};
+	});
+
+	mockState.board = {
+		...mockState.board,
+		todayAppointments: nextTodayAppointments,
+		queueEntries: nextQueueEntries,
+	};
+});
 
 function cloneBoardSnapshot(): QueueBoardResponse {
 	return structuredClone(mockState.board);
@@ -131,6 +233,9 @@ export async function createWalkInQueueInStore(
 	const parsed = createWalkInQueueInputSchema.parse(rawInput);
 	const { petSnapshot } = parsed;
 
+	if (petSnapshot.petStatus !== "ACTIVE") {
+		throw new Error("ไม่สามารถเปิดคิวให้สัตว์เลี้ยงที่มีสถานะเสียชีวิต สูญหาย หรือไม่ใช้งานได้");
+	}
 	ensureNoActiveQueueForPet(petSnapshot.petId);
 
 	const nowIso = getBangkokNowIso();
@@ -199,6 +304,7 @@ export async function createEmergencyWalkInInStore(
 
 	const ownerId = parsed.ownerId ?? mockState.nextEmergencyOwnerId;
 	const petId = parsed.petId ?? mockState.nextEmergencyPetId;
+	ensureNoActiveQueueForPet(petId);
 	if (parsed.ownerId === undefined) {
 		mockState.nextEmergencyOwnerId += 1;
 	}
@@ -390,10 +496,7 @@ function mapAppointmentItemToQueueTodayAppointment(
 		petCode: item.petCode,
 		petName: item.petName,
 		speciesName: item.speciesName,
-		speciesGroup:
-			item.speciesGroup === "CANINE" || item.speciesGroup === "FELINE"
-				? item.speciesGroup
-				: "EXOTIC",
+		speciesGroup: item.speciesGroup,
 		breedName: item.breedName,
 		petStatus: item.petStatus,
 		petDemographics: {
@@ -570,7 +673,14 @@ export async function markAppointmentNoShowInStore(
 	if (!existing) {
 		throw new Error("ไม่พบนัดหมายที่ต้องการบันทึกไม่มาตามนัด");
 	}
+	if (
+		existing.bookingStatus !== "PENDING_CONFIRMATION" &&
+		existing.bookingStatus !== "CONFIRMED"
+	) {
+		throw new Error("สามารถบันทึกไม่มาตามนัดได้เฉพาะรายการที่รอเช็คอินเท่านั้น");
+	}
 
+	const nowIso = getBangkokNowIso();
 	const updatedAppointment: QueueTodayAppointmentDto = {
 		...existing,
 		bookingStatus: "NO_SHOW",
@@ -583,6 +693,12 @@ export async function markAppointmentNoShowInStore(
 			item.appointmentId === parsed.appointmentId ? updatedAppointment : item,
 		),
 	};
+
+	syncAppointmentNoShowFromQueueInStore({
+		appointmentId: parsed.appointmentId,
+		noShowNotes: parsed.noShowNotes,
+		noShowMarkedAt: nowIso,
+	});
 
 	return {
 		appointment: structuredClone(updatedAppointment),
@@ -686,11 +802,31 @@ export async function transitionQueueStatusInStore(
 
 	const linkedAppointmentId =
 		existing.appointmentSummary?.appointmentId ?? null;
+	const revertedBeforeExam =
+		parsed.targetStatus === "CANCELLED" &&
+		linkedAppointmentId !== null &&
+		existing.serviceStartedAt === null;
+
+	if (
+		parsed.targetStatus === "WAITING" &&
+		existing.queueStatus === "CANCELLED"
+	) {
+		ensureNoActiveQueueForPet(existing.petId);
+	}
+
 	const nextTodayAppointments =
 		linkedAppointmentId === null
 			? mockState.board.todayAppointments
 			: mockState.board.todayAppointments.map((apt) => {
 					if (apt.appointmentId !== linkedAppointmentId) return apt;
+					if (revertedBeforeExam) {
+						return {
+							...apt,
+							bookingStatus: "CONFIRMED" as const,
+							linkedQueueEntryId: null,
+							linkedQueueNumber: null,
+						};
+					}
 					const nextBookingStatus =
 						parsed.targetStatus === "COMPLETED"
 							? ("COMPLETED" as const)
@@ -703,6 +839,8 @@ export async function transitionQueueStatusInStore(
 					return {
 						...apt,
 						bookingStatus: nextBookingStatus,
+						linkedQueueEntryId: existing.queueEntryId,
+						linkedQueueNumber: existing.queueNumber,
 					};
 				});
 
@@ -713,6 +851,36 @@ export async function transitionQueueStatusInStore(
 		),
 		todayAppointments: nextTodayAppointments,
 	};
+
+	if (linkedAppointmentId !== null) {
+		if (revertedBeforeExam) {
+			syncAppointmentStatusFromQueueInStore({
+				appointmentId: linkedAppointmentId,
+				bookingStatus: "CONFIRMED",
+				queueEntryId: null,
+				queueNumber: null,
+				veterinarianId: updatedEntry.veterinarianId,
+			});
+		} else {
+			const nextAptStatus =
+				parsed.targetStatus === "COMPLETED"
+					? ("COMPLETED" as const)
+					: parsed.targetStatus === "IN_SERVICE" ||
+							parsed.targetStatus === "ON_HOLD"
+						? ("IN_SERVICE" as const)
+						: parsed.targetStatus === "CANCELLED"
+							? ("CANCELLED" as const)
+							: ("CHECKED_IN" as const);
+			syncAppointmentStatusFromQueueInStore({
+				appointmentId: linkedAppointmentId,
+				bookingStatus: nextAptStatus,
+				queueEntryId: existing.queueEntryId,
+				queueNumber: existing.queueNumber,
+				veterinarianId: updatedEntry.veterinarianId,
+				cancellationReason: updatedEntry.cancellationReason,
+			});
+		}
+	}
 
 	return {
 		queueEntry: structuredClone(updatedEntry),
@@ -729,6 +897,12 @@ export async function updateQueueEntryInStore(
 	);
 	if (!existing) {
 		throw new Error("ไม่พบรายการคิวที่ต้องการแก้ไข");
+	}
+	if (
+		existing.queueStatus === "COMPLETED" ||
+		existing.queueStatus === "CANCELLED"
+	) {
+		throw new Error("ไม่สามารถแก้ไขรายการคิวที่เสร็จสิ้นหรือยกเลิกไปแล้วได้");
 	}
 	if (existing.queueStatus === "IN_SERVICE" && parsed.veterinarianId === null) {
 		throw new Error("คิวที่กำลังตรวจอยู่ต้องระบุสัตวแพทย์รับผิดชอบเสมอ");

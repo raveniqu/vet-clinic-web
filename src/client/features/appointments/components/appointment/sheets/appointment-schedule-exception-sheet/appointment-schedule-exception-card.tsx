@@ -29,7 +29,7 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
+import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 const EXCEPTION_TYPE_ICONS: Record<ScheduleExceptionTypeDto, LucideIcon> = {
 	SURGERY_BLOCK: Stethoscope,

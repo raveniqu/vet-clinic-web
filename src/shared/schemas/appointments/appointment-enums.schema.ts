@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { standardServiceCategoryCodeSchema } from "#/shared/schemas/core/core-enums.schema";
 import { petVaccinePlanStatusSchema } from "#/shared/schemas/pets/pet-enums.schema";
 
 export const APPOINTMENT_NUMBER_MAX_LENGTH = 30;
@@ -13,8 +12,18 @@ export const appointmentNumberSchema = z
 export type AppointmentNumberDto = z.infer<typeof appointmentNumberSchema>;
 
 export const appointmentTypeSchema = z.enum([
-	...standardServiceCategoryCodeSchema.options,
+	"CONSULTATION",
+	"HEALTH_CHECK",
+	"VACCINATION",
 	"FOLLOW_UP",
+	"MEDICAL_TREATMENT",
+	"SURGERY",
+	"DENTAL",
+	"LABORATORY",
+	"DIAGNOSTIC",
+	"PREVENTIVE_CARE",
+	"WOUND_CARE",
+	"OTHER",
 ]);
 export type AppointmentTypeDto = z.infer<typeof appointmentTypeSchema>;
 
@@ -58,12 +67,7 @@ export type AppointmentReminderTypeDto = z.infer<
 	typeof appointmentReminderTypeSchema
 >;
 
-export const appointmentReminderChannelSchema = z.enum([
-	"PHONE",
-	"LINE_OA",
-	"SMS",
-	"EMAIL",
-]);
+export const appointmentReminderChannelSchema = z.enum(["PHONE", "LINE_OA"]);
 export type AppointmentReminderChannelDto = z.infer<
 	typeof appointmentReminderChannelSchema
 >;
@@ -125,4 +129,20 @@ export const appointmentCancellationTypeSchema = z.enum([
 ]);
 export type AppointmentCancellationTypeDto = z.infer<
 	typeof appointmentCancellationTypeSchema
+>;
+
+export const scheduleExceptionTypeSchema = z.enum([
+	"SURGERY_BLOCK",
+	"EMERGENCY_BUFFER",
+	"BREAK",
+	"NO_BOOKING_SLOT",
+	"EXTRA_OPEN_SLOT",
+]);
+export type ScheduleExceptionTypeDto = z.infer<
+	typeof scheduleExceptionTypeSchema
+>;
+
+export const scheduleExceptionStatusSchema = z.enum(["ACTIVE", "CANCELLED"]);
+export type ScheduleExceptionStatusDto = z.infer<
+	typeof scheduleExceptionStatusSchema
 >;

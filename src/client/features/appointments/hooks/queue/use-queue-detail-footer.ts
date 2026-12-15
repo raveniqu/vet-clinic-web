@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useQueueDetailContext } from "#/client/features/appointments/contexts/queue/queue-detail.context";
+import { isSyntheticMockPet } from "#/client/features/appointments/helpers/mock-patient-guard.helper";
 import {
 	getEntryTypeLabel,
 	getNextPrimaryAction,
@@ -77,16 +78,24 @@ export function useQueueDetailFooter() {
 		});
 	}, [copyValue, selectedEntry]);
 
+	const hasKnownPetProfile = Boolean(
+		selectedEntry &&
+			selectedEntry.petId > 0 &&
+			!isSyntheticMockPet({
+				petId: selectedEntry.petId,
+				petCode: selectedEntry.petCode,
+			}),
+	);
+
 	const handleOpenPetProfile = useCallback(() => {
-		if (!selectedEntry || selectedEntry.petId <= 0) return;
+		if (!selectedEntry || !hasKnownPetProfile) return;
 		requestCloseSheet();
 		void navigate({
 			to: "/pets/$petId",
 			params: { petId: String(selectedEntry.petId) },
 		});
-	}, [navigate, requestCloseSheet, selectedEntry]);
+	}, [hasKnownPetProfile, navigate, requestCloseSheet, selectedEntry]);
 
-	const hasKnownPetProfile = Boolean(selectedEntry && selectedEntry.petId > 0);
 	const hasOverflowMenuItems = Boolean(selectedEntry);
 
 	return {

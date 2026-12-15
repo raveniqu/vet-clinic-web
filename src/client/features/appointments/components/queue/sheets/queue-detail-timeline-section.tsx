@@ -10,12 +10,23 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { AppButtonLink } from "#/client/shared/components/app-link";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Item, ItemContent } from "#/client/shared/shadcn/components/ui/item";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/client/shared/shadcn/components/ui/tooltip";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function QueueDetailTimelineSection() {
 	const isMobile = useIsMobile();
-	const { timeline, isServiceStepActive } = useQueueDetailTimeline();
+	const {
+		timeline,
+		isServiceStepActive,
+		isOpdNavigationEnabled,
+		opdDisabledTooltip,
+	} = useQueueDetailTimeline();
 
 	if (!timeline) {
 		return null;
@@ -36,10 +47,30 @@ export function QueueDetailTimelineSection() {
 				</AppCardDescription>
 				{isServiceStepActive ? (
 					<AppCardAction>
-						<AppButtonLink to="/encounters" size={isMobile ? "xs" : "sm"}>
-							<Stethoscope />
-							<span>เปิด OPD</span>
-						</AppButtonLink>
+						{isOpdNavigationEnabled ? (
+							<AppButtonLink to="/encounters" size={isMobile ? "xs" : "sm"}>
+								<Stethoscope />
+								<span>เปิด OPD</span>
+							</AppButtonLink>
+						) : (
+							<Tooltip>
+								<TooltipTrigger
+									render={
+										<Button
+											type="button"
+											variant="outline"
+											size={isMobile ? "xs" : "sm"}
+											aria-disabled="true"
+											className="cursor-not-allowed text-muted-foreground opacity-50 hover:bg-input/30 active:translate-y-0"
+										>
+											<Stethoscope aria-hidden="true" />
+											<span>เปิด OPD</span>
+										</Button>
+									}
+								/>
+								<TooltipContent>{opdDisabledTooltip}</TooltipContent>
+							</Tooltip>
+						)}
 					</AppCardAction>
 				) : null}
 			</AppCardHeader>

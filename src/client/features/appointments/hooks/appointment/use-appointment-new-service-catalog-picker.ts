@@ -8,6 +8,10 @@ import {
 	isServiceApplicableToSpecies,
 	resolveAppointmentTypeForService,
 } from "#/client/features/appointments/helpers/appointment/appointment-service-matching.helper";
+import {
+	APPOINTMENT_DOMAIN_CAPABILITIES,
+	APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS,
+} from "#/client/features/appointments/models/appointment-domain-capabilities.model";
 import { createServiceCatalogInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
 
@@ -218,7 +222,11 @@ export function useAppointmentNewServiceCatalogPicker() {
 		[],
 	);
 
+	const isQuickAddServiceEnabled =
+		APPOINTMENT_DOMAIN_CAPABILITIES.enableD00InlineServiceCreate;
+
 	const openCreateServiceForm = useCallback(() => {
+		if (!isQuickAddServiceEnabled) return;
 		const fallbackCategoryId =
 			selectedCategoryId !== "ALL"
 				? selectedCategoryId
@@ -302,6 +310,9 @@ export function useAppointmentNewServiceCatalogPicker() {
 		hasOnlySelectedMatches,
 		selectedCount,
 		isQuickAddServiceVisible,
+		isQuickAddServiceEnabled,
+		quickAddDisabledTooltip:
+			APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS.d00InlineServiceCreate,
 		triggerLabel,
 		toggleService,
 		openCreateServiceForm,

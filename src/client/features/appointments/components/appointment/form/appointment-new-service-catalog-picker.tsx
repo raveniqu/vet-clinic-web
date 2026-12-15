@@ -41,6 +41,11 @@ import {
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/client/shared/shadcn/components/ui/tooltip";
 
 export function AppointmentNewServiceCatalogPicker() {
 	const {
@@ -57,6 +62,8 @@ export function AppointmentNewServiceCatalogPicker() {
 		groupedCatalogs,
 		selectedCount,
 		isQuickAddServiceVisible,
+		isQuickAddServiceEnabled,
+		quickAddDisabledTooltip,
 		triggerLabel,
 		toggleService,
 		openCreateServiceForm,
@@ -325,20 +332,46 @@ export function AppointmentNewServiceCatalogPicker() {
 								<>
 									<Separator />
 									<div className="p-2">
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											className="w-full justify-start text-primary"
-											onClick={openCreateServiceForm}
-										>
-											<Plus aria-hidden="true" />
-											<span>
-												{searchQuery.trim()
-													? `เพิ่มบริการ "${searchQuery.trim()}"`
-													: "เพิ่มรายการบริการใหม่"}
-											</span>
-										</Button>
+										{isQuickAddServiceEnabled ? (
+											<Button
+												type="button"
+												variant="ghost"
+												size="sm"
+												className="w-full justify-start text-primary"
+												onClick={openCreateServiceForm}
+											>
+												<Plus aria-hidden="true" />
+												<span>
+													{searchQuery.trim()
+														? `เพิ่มบริการ "${searchQuery.trim()}"`
+														: "เพิ่มรายการบริการใหม่"}
+												</span>
+											</Button>
+										) : (
+											<Tooltip>
+												<TooltipTrigger
+													render={
+														<Button
+															type="button"
+															variant="ghost"
+															size="sm"
+															aria-disabled="true"
+															className="w-full cursor-not-allowed justify-start text-muted-foreground opacity-50 hover:bg-transparent active:translate-y-0"
+														>
+															<Plus aria-hidden="true" />
+															<span>
+																{searchQuery.trim()
+																	? `เพิ่มบริการ "${searchQuery.trim()}"`
+																	: "เพิ่มรายการบริการใหม่"}
+															</span>
+														</Button>
+													}
+												/>
+												<TooltipContent>
+													{quickAddDisabledTooltip}
+												</TooltipContent>
+											</Tooltip>
+										)}
 									</div>
 								</>
 							) : null}

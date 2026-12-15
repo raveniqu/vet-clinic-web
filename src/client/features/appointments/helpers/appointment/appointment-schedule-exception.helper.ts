@@ -5,7 +5,7 @@ import type {
 	ScheduleExceptionIntent,
 } from "#/client/features/appointments/models/appointment/appointment-schedule-exception.model";
 import { formatMinutesToHhMm } from "#/client/shared/helpers/bangkok-time.helper";
-import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
+import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 export const SCHEDULE_EXCEPTION_BLOCK_TYPES: readonly ScheduleExceptionTypeDto[] =
 	["SURGERY_BLOCK", "EMERGENCY_BUFFER", "BREAK", "NO_BOOKING_SLOT"] as const;

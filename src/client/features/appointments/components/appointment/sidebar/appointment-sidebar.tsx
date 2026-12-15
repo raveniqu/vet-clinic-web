@@ -8,12 +8,8 @@ export function AppointmentSidebar() {
 
 	return (
 		<div className="flex flex-col gap-4 p-px">
-			{selectedRange === "day" ? (
-				<>
-					<AppointmentImpactBanner />
-					<AppointmentMiniCalendar />
-				</>
-			) : null}
+			<AppointmentImpactBanner />
+			{selectedRange === "day" ? <AppointmentMiniCalendar /> : null}
 			{selectedRange === "month" ? <AppointmentSchedule /> : null}
 		</div>
 	);

@@ -9,9 +9,9 @@ import type {
 	AppointmentReminderDeliveryStatusDto,
 	AppointmentReminderTypeDto,
 	AppointmentTypeDto,
+	ScheduleExceptionTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
-import type { ScheduleExceptionTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
 import type {
 	PetStatusDto,
 	PetTemperamentDto,
@@ -178,8 +178,6 @@ export const REMINDER_CHANNEL_LABEL_MAP: Record<
 > = {
 	PHONE: "โทรศัพท์แจ้ง",
 	LINE_OA: "LINE OA",
-	SMS: "SMS",
-	EMAIL: "อีเมล",
 };
 
 export interface PetStatusBookingMeta {
@@ -349,8 +347,6 @@ export function buildReminderChannelOptions(ownerAppointmentConsent: boolean): {
 	const channels: readonly AppointmentReminderChannelDto[] = [
 		"PHONE",
 		"LINE_OA",
-		"SMS",
-		"EMAIL",
 	];
 	return channels.map((channel) => {
 		const isDigitalBlocked = !ownerAppointmentConsent && channel !== "PHONE";

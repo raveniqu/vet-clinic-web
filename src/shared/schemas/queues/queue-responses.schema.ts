@@ -1,5 +1,8 @@
 import { z } from "zod";
 import {
+	appointmentBookingChannelSchema,
+	appointmentBookingStatusSchema,
+	appointmentConfirmationStatusSchema,
 	appointmentNumberSchema,
 	appointmentTypeSchema,
 } from "../appointments/appointment-enums.schema";
@@ -16,9 +19,6 @@ import {
 	petDemographicsSchema,
 } from "../pets/pet-responses.schema";
 import {
-	queueBookingChannelSchema,
-	queueBookingStatusSchema,
-	queueConfirmationStatusSchema,
 	queueEntryTypeSchema,
 	queueNumberSchema,
 	queuePriorityLevelSchema,
@@ -61,7 +61,7 @@ export const queueAppointmentSummarySchema = z.object({
 	appointmentType: appointmentTypeSchema,
 	scheduledStartAt: z.iso.datetime({ offset: true }),
 	scheduledEndAt: z.iso.datetime({ offset: true }),
-	bookingChannel: queueBookingChannelSchema,
+	bookingChannel: appointmentBookingChannelSchema,
 	internalNotes: z.string().nullable(),
 	services: z.array(queueServiceSnapshotSchema),
 });
@@ -129,9 +129,9 @@ export const queueTodayAppointmentSchema = z.object({
 	clinicalSafety: petClinicalSafetySchema,
 	veterinarianId: z.int().positive().nullable(),
 	appointmentReason: z.string().trim().max(1000),
-	bookingChannel: queueBookingChannelSchema,
-	bookingStatus: queueBookingStatusSchema,
-	confirmationStatus: queueConfirmationStatusSchema,
+	bookingChannel: appointmentBookingChannelSchema,
+	bookingStatus: appointmentBookingStatusSchema,
+	confirmationStatus: appointmentConfirmationStatusSchema,
 	noShowNotes: z.string().nullable(),
 	internalNotes: z.string().nullable(),
 	services: z.array(queueServiceSnapshotSchema),
