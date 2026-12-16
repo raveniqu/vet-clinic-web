@@ -4,6 +4,7 @@ import {
 	CANCELLATION_TYPE_LABEL_MAP,
 	CONFIRMATION_STATUS_META_MAP,
 } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
+import { formatThaiDateTimeLabel } from "#/client/features/appointments/helpers/queue/queue-time.helper";
 import { parseIsoDateToUtcNoon } from "#/client/shared/helpers/bangkok-time.helper";
 
 export type AppointmentStepperNodeStatus = "done" | "current" | "upcoming";
@@ -29,6 +30,7 @@ export interface AppointmentNextActionBanner {
 	readonly tone: "warning" | "info" | "success" | "negative" | "neutral";
 	readonly title: string;
 	readonly description: string;
+	readonly metaDescription?: string | null;
 	readonly primaryActionKind: NextActionButtonKind | null;
 	readonly primaryActionLabel: string | null;
 	readonly secondaryActionKind: NextActionButtonKind | null;
@@ -201,18 +203,23 @@ export function useAppointmentDetailStepper() {
 					secondaryActionLabel: null,
 				};
 
-			case "NO_SHOW":
+			case "NO_SHOW": {
+				const noShowMeta = appointment.noShowMarkedAt
+					? `บันทึกเมื่อ ${formatThaiDateTimeLabel(appointment.noShowMarkedAt)}`
+					: null;
 				return {
 					tone: "negative",
 					title: "บันทึกไม่มาตามนัด",
 					description: appointment.noShowNotes
 						? `หมายเหตุ: ${appointment.noShowNotes}`
 						: "ลูกค้าไม่มาตามนัดหมาย สามารถสร้างใบนัดใหม่โดยดึงข้อมูลเดิมหรือเลื่อนนัดจากใบนี้",
+					metaDescription: noShowMeta,
 					primaryActionKind: "rebook",
 					primaryActionLabel: "สร้างใบนัดหมายใหม่",
 					secondaryActionKind: "reschedule",
 					secondaryActionLabel: "เลื่อนนัดจากใบนี้",
 				};
+			}
 
 			case "RESCHEDULED":
 				return {
@@ -233,7 +240,19 @@ export function useAppointmentDetailStepper() {
 					secondaryActionLabel: null,
 				};
 
-			case "CANCELLED":
+			case "CANCELLED": {
+				const cancelledMetaParts: string[] = [];
+				if (appointment.cancelledAt) {
+					cancelledMetaParts.push(
+						`ยกเลิกเมื่อ ${formatThaiDateTimeLabel(appointment.cancelledAt)}`,
+					);
+				}
+				if (appointment.cancelledByName?.trim()) {
+					cancelledMetaParts.push(`โดย ${appointment.cancelledByName.trim()}`);
+				}
+				const cancelledMeta =
+					cancelledMetaParts.length > 0 ? cancelledMetaParts.join(" · ") : null;
+
 				return {
 					tone: "negative",
 					title: appointment.cancellationType
@@ -242,11 +261,13 @@ export function useAppointmentDetailStepper() {
 					description: appointment.cancellationReason
 						? `สาเหตุ: ${appointment.cancellationReason}`
 						: "นัดหมายถูกยกเลิกแล้ว สามารถสร้างใบนัดใหม่จากข้อมูลเดิมได้",
+					metaDescription: cancelledMeta,
 					primaryActionKind: "rebook",
 					primaryActionLabel: "สร้างใบนัดหมายใหม่",
 					secondaryActionKind: null,
 					secondaryActionLabel: null,
 				};
+			}
 		}
 	}, [
 		appointment,

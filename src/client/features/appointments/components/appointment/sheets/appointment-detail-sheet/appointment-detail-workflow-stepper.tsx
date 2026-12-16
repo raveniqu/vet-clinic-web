@@ -135,6 +135,11 @@ export function AppointmentDetailWorkflowStepper() {
 					<ItemDescription className="text-xs leading-relaxed text-muted-foreground">
 						{nextAction.description}
 					</ItemDescription>
+					{nextAction.metaDescription ? (
+						<ItemDescription className="text-xs leading-relaxed text-muted-foreground tabular-nums">
+							{nextAction.metaDescription}
+						</ItemDescription>
+					) : null}
 				</ItemContent>
 
 				{nextAction.primaryActionKind && nextAction.primaryActionLabel ? (
@@ -160,8 +165,9 @@ export function AppointmentDetailWorkflowStepper() {
 
 						<Button
 							type="button"
-							variant="default"
+							variant="ghost"
 							size="sm"
+							className={BUTTON_TRANSLUCENT_HOVER}
 							disabled={isActionPending}
 							onClick={() => {
 								if (nextAction.primaryActionKind) {
