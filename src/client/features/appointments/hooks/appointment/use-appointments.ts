@@ -24,14 +24,14 @@ import type { EmployeeRecordDto } from "#/shared/schemas/employees/employee-resp
 
 function mapEmployeeToVetSummary(
 	employee: EmployeeRecordDto,
+	licenseNumber: string | null,
 ): AppointmentVetSummaryDto {
 	return {
 		employeeId: employee.employeeId,
-		employeeCode: employee.employeeCode,
 		fullName: employee.fullName,
 		shortName: employee.shortName,
 		role: employee.role === "CLINIC_OWNER" ? "CLINIC_OWNER" : "VETERINARIAN",
-		specialty: employee.specialty,
+		licenseNumber,
 		status: employee.status,
 	};
 }
@@ -46,14 +46,29 @@ export function useAppointmentsBoardData() {
 	const scheduleConfig = scheduleConfigQuery.data;
 
 	const vets = useMemo<readonly AppointmentVetSummaryDto[]>(() => {
+		const activeLicenseByEmployeeId = new Map<number, string>();
+		for (const license of roster.vetLicenses) {
+			if (license.licenseStatus === "ACTIVE") {
+				activeLicenseByEmployeeId.set(
+					license.employeeId,
+					license.licenseNumber,
+				);
+			}
+		}
+
 		return roster.employees
 			.filter(
 				(emp) =>
 					(emp.role === "VETERINARIAN" || emp.role === "CLINIC_OWNER") &&
 					emp.deletedAt === null,
 			)
-			.map(mapEmployeeToVetSummary);
-	}, [roster.employees]);
+			.map((emp) =>
+				mapEmployeeToVetSummary(
+					emp,
+					activeLicenseByEmployeeId.get(emp.employeeId) ?? null,
+				),
+			);
+	}, [roster.employees, roster.vetLicenses]);
 
 	const vetsById = useMemo(() => {
 		const map = new Map<number, AppointmentVetSummaryDto>();

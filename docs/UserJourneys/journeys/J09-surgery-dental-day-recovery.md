@@ -152,7 +152,7 @@ flowchart TB
 - **E-01 (ปฏิเสธใบประเมินราคา):** `billing.cost_estimates.estimate_status = 'DECLINED'` หรือ `'EXPIRED'`
 - **E-02 (ผลเลือด Pre-Op ไม่ผ่าน / ยกเลิกผ่าตัด):** `clinical.surgery_records.surgery_status = 'CANCELLED'` (Billing Engine ข้าม `surgery_record_id` ที่ `CANCELLED`, คิดเฉพาะ `diagnostic_orders` และค่าตรวจ), ปล่อย `SURGERY_BLOCK` เป็น `'CANCELLED'`
 - **E-03 (ส่งต่อค้างคืน — No IPD Pivot):** ปรับ `surgery_records.surgery_status = 'REFERRED'` + `INSERT clinical.medical_documents (document_type = 'REFERRAL_LETTER', referred_hospital_name, vet_license_number_snapshot)` ดึงข้อมูล `anesthetic_agents_used`, `operative_findings`, `complications`, และ `anesthesia_monitoring_logs` ล่าสุด → ส่งค่าผ่าตัด/ยาที่ทำแล้วเข้า `/pos` ปิดบิลวันเดียวกัน
-- **E-04 (หัตถการทันตกรรมเพิ่มจำนวนซี่):** ใช้ `unit_of_service = 'PER_PROCEDURE'` ใน `core.service_catalogs` และระบุช่วงจำนวนใน `cost_estimate_items` (`unit_price_min`..`unit_price_max`)
+- **E-04 (หัตถการทันตกรรมเพิ่มจำนวนซี่):** ระบุช่วงจำนวนใน `cost_estimate_items` (`unit_price_min`..`unit_price_max`) ร่วมกับบริการทันตกรรมจาก `core.service_catalogs`
 - **E-05 (หัตถการย่อยไม่บังคับ Consent):** `procedure_category = 'MINOR_PROCEDURE'` ร่วมกับ `anesthesia_type IN ('LOCAL', 'NONE')` → `treatment_consent_id = NULL` ได้
 - **E-06 (แนบใบยินยอมสแกนกระดาษ):** อัปโหลดไฟล์เข้า `clinical.treatment_consents.signature_file_url`
 - **E-07 (แบนเนอร์ความเสี่ยงยาสลบ):** `clinical.pet_medical_alerts` (`ANESTHESIA_RISK`) + `clinical.pet_allergies` แสดง Persistent ตลอดหน้า `treatment_consents`, `surgery_records`, และ `anesthesia_monitoring_logs`

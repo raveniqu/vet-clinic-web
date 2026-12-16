@@ -7,10 +7,7 @@ import {
 	appointmentTypeSchema,
 } from "../appointments/appointment-enums.schema";
 import { coreSpeciesGroupSchema } from "../core/core-enums.schema";
-import {
-	employeeCodeSchema,
-	employeeStatusSchema,
-} from "../employees/employee-enums.schema";
+import { employeeStatusSchema } from "../employees/employee-enums.schema";
 import { encounterStatusSchema } from "../encounters/encounter-enums.schema";
 import { ownerRegistrationCompletenessSchema } from "../owners/owner-enums.schema";
 import { petStatusSchema } from "../pets/pet-enums.schema";
@@ -27,10 +24,9 @@ import {
 
 export const queueVetSummarySchema = z.object({
 	employeeId: z.int().positive(),
-	employeeCode: employeeCodeSchema,
 	fullName: z.string().trim().min(1).max(200),
 	shortName: z.string().trim().min(1).max(100),
-	specialty: z.string().trim().max(150),
+	licenseNumber: z.string().trim().max(50).nullable(),
 	status: employeeStatusSchema,
 });
 export type QueueVetSummaryDto = z.infer<typeof queueVetSummarySchema>;
@@ -47,7 +43,6 @@ export type QueueLinkedEncounterDto = z.infer<
 
 export const queueServiceSnapshotSchema = z.object({
 	serviceCatalogId: z.int().positive(),
-	serviceCodeSnapshot: z.string().trim().min(1).max(50),
 	serviceNameSnapshot: z.string().trim().min(1).max(200),
 	durationMinutes: z.int().positive(),
 });
@@ -103,8 +98,6 @@ export const queueEntrySchema = z.object({
 	linkedEncounter: queueLinkedEncounterSchema.nullable(),
 	createdAt: z.iso.datetime({ offset: true }),
 	updatedAt: z.iso.datetime({ offset: true }),
-	createdByName: z.string().trim().min(1),
-	updatedByName: z.string().nullable(),
 });
 export type QueueEntryDto = z.infer<typeof queueEntrySchema>;
 

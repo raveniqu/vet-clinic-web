@@ -784,8 +784,6 @@ export function AppointmentNewBookingProvider({
 			selectedServiceIds: watched.selectedServiceIds,
 			selectedSpeciesGroup:
 				watched.selectedPatient?.patientSnapshot.speciesGroup,
-			selectedPetSpeciesLabel:
-				watched.selectedPatient?.patientSnapshot.speciesName ?? null,
 			serviceCatalogs,
 			serviceCategories,
 			selectedCategoryId,
@@ -802,7 +800,6 @@ export function AppointmentNewBookingProvider({
 			serviceCategories,
 			watched.appointmentType,
 			watched.selectedPatient?.patientSnapshot.speciesGroup,
-			watched.selectedPatient?.patientSnapshot.speciesName,
 			watched.selectedServiceIds,
 		],
 	);

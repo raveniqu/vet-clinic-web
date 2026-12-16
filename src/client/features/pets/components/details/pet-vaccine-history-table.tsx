@@ -121,9 +121,9 @@ export function PetVaccineHistoryTable() {
 								</span>
 								<span className="flex items-center gap-2 text-sm text-muted-foreground">
 									<span>
-										{record.branchName ??
-											record.externalVetName ??
-											"ไม่มีเอกสารอ้างอิง"}
+										{record.source === "IN_CLINIC"
+											? "คลินิกของเรา"
+											: (record.externalVetName ?? "ไม่มีเอกสารอ้างอิง")}
 									</span>
 									{record.attachments.length > 0 ? (
 										<span className="inline-flex items-center gap-2 text-primary">

@@ -114,9 +114,9 @@ export function AppointmentDetailInfoCard() {
 							>
 								{infoView.vetDisplayName}
 							</span>
-							{infoView.vetSpecialty ? (
+							{infoView.vetLicenseNumber ? (
 								<span className="text-xs text-muted-foreground">
-									({infoView.vetSpecialty})
+									({infoView.vetLicenseNumber})
 								</span>
 							) : null}
 						</div>
@@ -190,7 +190,7 @@ export function AppointmentDetailInfoCard() {
 					<div className="flex flex-wrap gap-2">
 						{infoView.services.map((service) => (
 							<Badge
-								key={`${service.serviceCatalogId}-${service.serviceCodeSnapshot}`}
+								key={service.serviceCatalogId}
 								variant="secondary"
 								className="gap-2 py-1"
 							>

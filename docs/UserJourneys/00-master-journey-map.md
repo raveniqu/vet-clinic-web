@@ -153,7 +153,7 @@ flowchart TB
 | 6 | `core.service_prices` | ราคามาตรฐานบริการตามช่วงเวลาบังคับใช้ | **J-01**, J-05, J-06, J-07, J-08, J-09, J-10 |
 | 7 | `core.audit_logs` | ประวัติการเปลี่ยนแปลงข้อมูลสำคัญแบบ Append-only | **J-04**, J-01, J-02, J-03, **J-12** |
 
-### Domain 01: `owner` Schema (8 ตาราง)
+### Domain 01: `owner` Schema (7 ตาราง)
 | # | ชื่อตาราง | หน้าที่หลัก | Journeys ที่ครอบคลุม |
 | :---: | :--- | :--- | :--- |
 | 8 | `owner.owners` | ข้อมูลหลักเจ้าของสัตว์ (`INDIVIDUAL` / `JURISTIC`, Soft Delete) | **J-05**, **J-12**, J-06, J-07, J-09, J-10, J-11 |
@@ -163,7 +163,6 @@ flowchart TB
 | 12 | `owner.breeds` | ทะเบียนสายพันธุ์สัตว์ (รองรับเพิ่มกำหนดเอง) | **J-01**, **J-05**, J-12 |
 | 13 | `owner.pets` | ข้อมูลหลักสัตว์เลี้ยง, นิสัยจับบังคับ, ไมโครชิป, สถานะสัตว์ | **J-05**, **J-12**, J-06, J-07, J-08, J-09, J-10 |
 | 14 | `owner.pet_weights` | ประวัติน้ำหนักอนุกรมเวลา (เริ่มต้น + ซิงค์จาก Vitals) | **J-05**, **J-06**, J-07, J-09 |
-| 15 | `owner.pet_documents` | เอกสารประจำตัวสัตว์ (ใบเพ็ดดีกรี, ใบไมโครชิป, ใบส่งต่อภายนอก) | **J-05**, **J-12** |
 
 ### Domain 02: `appointment` Schema (5 ตาราง)
 | # | ชื่อตาราง | หน้าที่หลัก | Journeys ที่ครอบคลุม |
@@ -318,7 +317,7 @@ flowchart TB
     - **Flexible Monitoring & Same-Day Discharge / `REFERRED`:** รองรับทั้งผู้ช่วยจด `anesthesia_monitoring_logs` สดและหมอคนเดียวบันทึกสรุปหลังถอดถุงมือ; ตัดวัสดุผ่าตัดด้วย `is_billable = FALSE` และยาเสริม/ยากลับบ้านด้วย `is_billable = TRUE`; อัปเดต `NEUTERED` อัตโนมัติเมื่อทำหมัน; หากใกล้ปิดร้านแล้วยังไม่ฟื้นดีให้กดเปลี่ยนเป็น `REFERRED` + ออก `REFERRAL_LETTER` ส่งต่อค้างคืนโดยห้ามปล่อยค้างคืนในคลินิก
 15. **VAT-Accurate Juristic Billing, Batch Multi-Invoice POS & Guarded Ownership Transfer / Compassionate Cascade (`J-12` — ข้อตกลง Wave 4):**
     - **นิติบุคคล & Batch Checkout:** คงโครงสร้าง `1 Encounter = 1 Invoice` ใน DB แต่ให้ `/pos` เลือกจ่ายรวบหลายใบแจ้งหนี้ของ `owner_id` เดียวกันในครั้งเดียว; ออก `RECEIPT` ระบุชื่อ/เลข 13 หลัก/ที่อยู่ `BILLING` (หรือ `RESIDENTIAL`) เมื่อ `is_vat_registered = FALSE` และออก `FULL_TAX_INVOICE` อัตโนมัติเมื่อ `is_vat_registered = TRUE`
-    - **Ownership Transfer vs `TRANSFERRED` & `LOST`/`DECEASED` Cascade:** แยกคำสั่ง **"โอนเปลี่ยนเจ้าของ (`owner_id`)"** (ทั้ง `RECEPTIONIST` และ `CLINIC_OWNER` ทำได้เมื่อไม่มีเคส/บิลค้าง + บันทึก `core.audit_logs` + คงชื่อเจ้าของเดิมในบิลเก่า) ออกจาก `status = 'TRANSFERRED'`; เมื่อสัตว์เป็น `LOST` ระงับ Recall Reminder อัตโนมัติและแสดงเบอร์เจ้าของคู่ไมโครชิป; เมื่อเป็น `DECEASED` ล็อกโปรไฟล์/ห้ามลบ `pet_documents` + ยกเลิกนัด/เตือนนัด (`appointments`, `appointment_reminders`) + ยกเลิกแผนวัคซีน/ติดตามผล (`vaccination_plans`, `follow_ups`) ข้าม 3 โดเมนในคราวเดียว (แก้กลับได้หากคลิกผิดตัว)
+    - **Ownership Transfer vs `TRANSFERRED` & `LOST`/`DECEASED` Cascade:** แยกคำสั่ง **"โอนเปลี่ยนเจ้าของ (`owner_id`)"** (ทั้ง `RECEPTIONIST` และ `CLINIC_OWNER` ทำได้เมื่อไม่มีเคส/บิลค้าง + คงชื่อเจ้าของเดิมในบิลเก่า) ออกจาก `status = 'TRANSFERRED'`; เมื่อสัตว์เป็น `LOST` ระงับ Recall Reminder อัตโนมัติและแสดงเบอร์เจ้าของคู่ไมโครชิป; เมื่อเป็น `DECEASED` ล็อกโปรไฟล์ + ยกเลิกนัด/เตือนนัด (`appointments`, `appointment_reminders`) + ยกเลิกแผนวัคซีน/ติดตามผล (`vaccination_plans`, `follow_ups`) ข้าม 3 โดเมนในคราวเดียว (แก้กลับได้หากคลิกผิดตัว)
 
 ### 7.2 รายการอัปเดตเอกสาร `BusinessDomain` / `Database` / `Schema` ก่อนเริ่มลงมือพัฒนา (Implementation Alignment Backlog)
 

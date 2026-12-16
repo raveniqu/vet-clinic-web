@@ -283,7 +283,6 @@ function buildServiceSnapshot(
 
 	return {
 		serviceCatalogId: catalog.serviceCatalogId,
-		serviceCodeSnapshot: catalog.serviceCode,
 		serviceNameSnapshot: catalog.serviceName,
 		durationMinutes: durationOverride ?? catalog.defaultDurationMinutes,
 		notes: null,
@@ -391,8 +390,6 @@ function createSeedAppointment(params: {
 		linkedVaccinePlanId: params.linkedVaccinePlanId ?? null,
 		createdAt,
 		updatedAt: createdAt,
-		createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 }
 
@@ -416,7 +413,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 2,
@@ -429,7 +425,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 3,
@@ -442,7 +437,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 4,
@@ -455,7 +449,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 5,
@@ -468,7 +461,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 30),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 30),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 6,
@@ -481,7 +473,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 7,
@@ -497,7 +488,6 @@ function buildSeedScheduleExceptions(
 				15 * 60,
 			),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 	];
 }
@@ -740,7 +730,7 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			ownerId: 101,
 			reminderType: "BEFORE_APPOINTMENT",
 			channel: "LINE_OA",
-			recipient: "@chatree.s",
+			recipient: "คุณชาตรี สุขสันต์ (น้องม็อคค่า)",
 			messageContent:
 				"แจ้งเตือนนัดหมายฉีดวัคซีนน้องม็อคค่า วันนี้เวลา 11:00 น. กับ น.สพ. สมศักดิ์ ใจดี",
 			scheduledAt: buildBangkokIsoDateTime(
@@ -765,7 +755,7 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			ownerId: 106,
 			reminderType: "CONFIRMATION_FOLLOW_UP",
 			channel: "LINE_OA",
-			recipient: "0841937652",
+			recipient: "คุณพิมพ์ชนก มั่นคง (น้องมิลค์)",
 			messageContent: "แจ้งเตือนนัดหมายตรวจสุขภาพผ่าน LINE OA",
 			scheduledAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 			sentAt: null,

@@ -65,8 +65,6 @@ export function PetAllergyRecords() {
 									<time dateTime={alert.effectiveFrom} className="tabular-nums">
 										{formatSafetyLongDate(alert.effectiveFrom)}
 									</time>
-									{" · บันทึกโดย "}
-									{alert.createdByName}
 								</span>
 							</div>
 						}

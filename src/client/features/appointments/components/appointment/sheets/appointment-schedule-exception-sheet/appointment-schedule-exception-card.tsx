@@ -120,7 +120,6 @@ export function AppointmentScheduleExceptionCard() {
 							/>
 							<span>{item.vetFullName}</span>
 						</span>
-						<span>บันทึกโดย {item.raw.createdByName}</span>
 					</div>
 
 					{item.impactedAppointments.length > 0 ? (

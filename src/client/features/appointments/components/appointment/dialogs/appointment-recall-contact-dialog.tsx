@@ -95,7 +95,7 @@ export function AppointmentRecallContactDialog() {
 							<AppAlert
 								alertType="warning"
 								title="ลูกค้าไม่ยินยอมรับข้อความแจ้งเตือนอัตโนมัติ"
-								description="กรุณาโทรติดต่อด้วยตนเองและบันทึกผลที่นี่ งดการส่งข้อความ LINE OA หรือ SMS อัตโนมัติ"
+								description="กรุณาโทรติดต่อด้วยตนเองและบันทึกผลที่นี่ งดการส่งข้อความแจ้งเตือนอัตโนมัติผ่าน LINE OA"
 							/>
 						) : null}
 

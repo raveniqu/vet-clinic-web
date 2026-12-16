@@ -37,7 +37,7 @@ export function useQueueDetailIntake() {
 		vetDisplayName: selectedEntry
 			? getVetDisplayName(selectedEntry.veterinarianId)
 			: "ยังไม่ระบุหมอ",
-		vetSpecialty: vet?.specialty ?? null,
+		vetLicenseNumber: vet?.licenseNumber ?? null,
 		hasUnassignedVet: selectedEntry?.veterinarianId === null,
 		canAssignVet,
 		handleOpenAssignVet,

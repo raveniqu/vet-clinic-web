@@ -115,7 +115,6 @@ export function useAppointmentNewServiceCategoryPicker() {
 				if (!trimmed) return true;
 				return (
 					cat.categoryName.toLowerCase().includes(trimmed) ||
-					(cat.categoryNameEn?.toLowerCase().includes(trimmed) ?? false) ||
 					cat.categoryCode.toLowerCase().includes(trimmed)
 				);
 			})

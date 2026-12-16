@@ -183,8 +183,8 @@ export function PetVaccineDetailBody() {
 							</Item>
 							<Item size="xs" className="gap-2 p-0">
 								<ItemContent className="gap-2">
-									<ItemDescription>สาขาที่ให้บริการ</ItemDescription>
-									<ItemTitle>{selectedRecord.branchName ?? "—"}</ItemTitle>
+									<ItemDescription>สถานที่ให้บริการ</ItemDescription>
+									<ItemTitle>คลินิกของเรา</ItemTitle>
 								</ItemContent>
 							</Item>
 							<Item size="xs" className="gap-2 p-0">

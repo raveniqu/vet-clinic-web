@@ -77,7 +77,7 @@ export function SignInForm() {
 						return (
 							<Field data-invalid={isInvalid} className="gap-2">
 								<AppFieldLabel htmlFor="sign-in-username">
-									<span>รหัสพนักงานหรือชื่อผู้ใช้</span>
+									<span>ชื่อผู้ใช้ (Username)</span>
 									<span className="font-bold text-destructive">*</span>
 								</AppFieldLabel>
 								<AppInput
@@ -96,7 +96,7 @@ export function SignInForm() {
 											? "sign-in-username-hint sign-in-username-error"
 											: "sign-in-username-hint"
 									}
-									placeholder="เช่น VET-014 หรือ somsak.m"
+									placeholder="เช่น somsak.jaidee"
 									className="h-11 placeholder:text-sm sm:h-9"
 									value={field.state.value}
 									onBlur={field.handleBlur}
@@ -110,7 +110,7 @@ export function SignInForm() {
 									</AppFieldError>
 								) : null}
 								<AppFieldDescription id="sign-in-username-hint">
-									ใช้รหัสพนักงานหรือบัญชีที่ได้รับจากผู้ดูแลระบบคลินิก
+									ใช้ชื่อผู้ใช้ (Username) ที่ได้รับจากผู้ดูแลระบบคลินิก
 								</AppFieldDescription>
 							</Field>
 						);

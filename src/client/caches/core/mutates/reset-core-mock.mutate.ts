@@ -3,6 +3,7 @@ import { coreKeys } from "../keys";
 import {
 	getCoreCatalogsSnapshot,
 	getCoreCategoriesSnapshot,
+	getCoreClinicProfileSnapshot,
 	getCorePricesSnapshot,
 	getCoreScheduleConfigSnapshot,
 	resetCoreMockStore,
@@ -15,6 +16,10 @@ export function useResetCoreMockMutation() {
 			resetCoreMockStore();
 		},
 		onSuccess: async () => {
+			queryClient.setQueryData(
+				coreKeys.clinicProfile(),
+				getCoreClinicProfileSnapshot(),
+			);
 			queryClient.setQueryData(
 				coreKeys.serviceCategories(),
 				getCoreCategoriesSnapshot(),

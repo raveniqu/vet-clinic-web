@@ -8,13 +8,7 @@ import {
 } from "#/client/shared/components/app-card";
 
 export function QueueDetailAuditSection() {
-	const {
-		hasEntry,
-		createdAtLabel,
-		createdByName,
-		updatedAtLabel,
-		updatedByName,
-	} = useQueueDetailAudit();
+	const { hasEntry, createdAtLabel, updatedAtLabel } = useQueueDetailAudit();
 
 	if (!hasEntry) {
 		return null;
@@ -31,14 +25,14 @@ export function QueueDetailAuditSection() {
 					<span>ประวัติการบันทึกรายการ</span>
 				</AppCardTitle>
 			</AppCardHeader>
-			<AppCardContent className="gap-2 text-xs text-muted-foreground">
+			<AppCardContent className="gap-2 text-xs text-muted-foreground tabular-nums">
 				<div className="flex flex-wrap items-center justify-between gap-2">
-					<span>เปิดคิวเมื่อ {createdAtLabel}</span>
-					<span>ผู้บันทึก: {createdByName}</span>
+					<span>วันที่เปิดคิว</span>
+					<span>{createdAtLabel}</span>
 				</div>
 				<div className="flex flex-wrap items-center justify-between gap-2">
-					<span>อัปเดตล่าสุด {updatedAtLabel}</span>
-					<span>ผู้แก้ไขล่าสุด: {updatedByName ?? createdByName}</span>
+					<span>อัปเดตล่าสุด</span>
+					<span>{updatedAtLabel}</span>
 				</div>
 			</AppCardContent>
 		</AppCard>

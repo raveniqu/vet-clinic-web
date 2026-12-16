@@ -43,9 +43,7 @@ export function useAppointmentDetailAudit() {
 					}
 				: null,
 			createdAtLabel: formatThaiDateTimeLabel(appointment.createdAt),
-			createdByName: appointment.createdByName,
 			updatedAtLabel: formatThaiDateTimeLabel(appointment.updatedAt),
-			updatedByName: appointment.updatedByName,
 		};
 	}, [appointment, linkedFollowUp, linkedVaccinePlan]);
 

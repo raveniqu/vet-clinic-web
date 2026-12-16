@@ -37,7 +37,6 @@ export function useAppointmentNewServiceCatalogPicker() {
 		appointmentType,
 		selectedServiceIds,
 		selectedSpeciesGroup,
-		selectedPetSpeciesLabel,
 		serviceCatalogs,
 		serviceCategories,
 		selectedCategoryId,
@@ -52,8 +51,6 @@ export function useAppointmentNewServiceCatalogPicker() {
 	const [newServiceName, setNewServiceName] = useState("");
 	const [newServiceCategoryId, setNewServiceCategoryId] = useState<string>("");
 	const [newServiceDuration, setNewServiceDuration] = useState<number>(30);
-	const [limitToSelectedPetSpecies, setLimitToSelectedPetSpecies] =
-		useState(false);
 	const [inlineServiceError, setInlineServiceError] = useState<string | null>(
 		null,
 	);
@@ -110,8 +107,6 @@ export function useAppointmentNewServiceCatalogPicker() {
 			const category = categoriesById.get(srv.serviceCategoryId);
 			return (
 				srv.serviceName.toLowerCase().includes(trimmed) ||
-				(srv.serviceNameEn?.toLowerCase().includes(trimmed) ?? false) ||
-				srv.serviceCode.toLowerCase().includes(trimmed) ||
 				(category?.categoryName.toLowerCase().includes(trimmed) ?? false)
 			);
 		});
@@ -237,7 +232,6 @@ export function useAppointmentNewServiceCatalogPicker() {
 		setNewServiceName(searchQuery.trim());
 		setNewServiceCategoryId(String(fallbackCategoryId));
 		setNewServiceDuration(30);
-		setLimitToSelectedPetSpecies(false);
 		setInlineServiceError(null);
 		setIsCreateMode(true);
 	}, [activeCategories, appointmentType, searchQuery, selectedCategoryId]);
@@ -259,10 +253,6 @@ export function useAppointmentNewServiceCatalogPicker() {
 			serviceCategoryId: parsedCategoryId,
 			defaultDurationMinutes: newServiceDuration,
 			requiresVeterinarian: true,
-			applicableSpeciesGroups:
-				limitToSelectedPetSpecies && selectedSpeciesGroup
-					? [selectedSpeciesGroup]
-					: undefined,
 		});
 		if (!parsed.success) {
 			setInlineServiceError(
@@ -281,12 +271,10 @@ export function useAppointmentNewServiceCatalogPicker() {
 		}
 	}, [
 		createServiceCatalogMutation,
-		limitToSelectedPetSpecies,
 		newServiceCategoryId,
 		newServiceDuration,
 		newServiceName,
 		onAfterServiceCreated,
-		selectedSpeciesGroup,
 	]);
 
 	const selectedCount = selectedServiceIds.length;
@@ -323,9 +311,6 @@ export function useAppointmentNewServiceCatalogPicker() {
 		handleNewServiceCategoryChange,
 		newServiceDuration,
 		setNewServiceDuration,
-		limitToSelectedPetSpecies,
-		setLimitToSelectedPetSpecies,
-		selectedPetSpeciesLabel,
 		inlineServiceError,
 		isSubmittingService: createServiceCatalogMutation.isPending,
 		handleSubmitCreateService,

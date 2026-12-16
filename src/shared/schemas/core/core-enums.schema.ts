@@ -13,14 +13,27 @@ export type ServiceCatalogStatusDto = z.infer<
 	typeof serviceCatalogStatusSchema
 >;
 
-export const unitOfServiceSchema = z.enum([
-	"PER_SERVICE",
-	"PER_SESSION",
-	"PER_VISIT",
-	"PER_HOUR",
-	"PER_PROCEDURE",
+export const closureRecurrenceFreqSchema = z.enum([
+	"WEEKLY",
+	"MONTHLY",
+	"YEARLY",
 ]);
-export type UnitOfServiceDto = z.infer<typeof unitOfServiceSchema>;
+export type ClosureRecurrenceFreqDto = z.infer<
+	typeof closureRecurrenceFreqSchema
+>;
+
+export const closureRecurrenceWeekdaySchema = z.enum([
+	"MO",
+	"TU",
+	"WE",
+	"TH",
+	"FR",
+	"SA",
+	"SU",
+]);
+export type ClosureRecurrenceWeekdayDto = z.infer<
+	typeof closureRecurrenceWeekdaySchema
+>;
 
 export const clinicClosureTypeSchema = z.enum([
 	"PUBLIC_HOLIDAY",

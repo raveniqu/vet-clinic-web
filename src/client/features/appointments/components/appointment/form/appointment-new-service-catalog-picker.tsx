@@ -30,7 +30,6 @@ import {
 } from "#/client/shared/components/app-select";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
 import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-group";
 import { Popover } from "#/client/shared/shadcn/components/ui/popover";
@@ -74,9 +73,6 @@ export function AppointmentNewServiceCatalogPicker() {
 		handleNewServiceCategoryChange,
 		newServiceDuration,
 		setNewServiceDuration,
-		limitToSelectedPetSpecies,
-		setLimitToSelectedPetSpecies,
-		selectedPetSpeciesLabel,
 		inlineServiceError,
 		isSubmittingService,
 		handleSubmitCreateService,
@@ -201,24 +197,6 @@ export function AppointmentNewServiceCatalogPicker() {
 								</div>
 							</Field>
 
-							{selectedPetSpeciesLabel ? (
-								<div className="flex items-center gap-2">
-									<Checkbox
-										id="new-service-limit-species"
-										checked={limitToSelectedPetSpecies}
-										onCheckedChange={(checked) =>
-											setLimitToSelectedPetSpecies(Boolean(checked))
-										}
-									/>
-									<AppFieldLabel
-										htmlFor="new-service-limit-species"
-										className="cursor-pointer font-normal"
-									>
-										จำกัดเฉพาะสายพันธุ์ {selectedPetSpeciesLabel}
-									</AppFieldLabel>
-								</div>
-							) : null}
-
 							{inlineServiceError ? (
 								<AppAlert alertType="negative" title={inlineServiceError} />
 							) : null}
@@ -257,7 +235,7 @@ export function AppointmentNewServiceCatalogPicker() {
 										value={searchQuery}
 										onChange={handleSearchChange}
 										onKeyDown={handleSearchKeyDown}
-										placeholder="พิมพ์ชื่อบริการหรือรหัส..."
+										placeholder="พิมพ์ชื่อบริการที่ต้องการ..."
 									/>
 									{searchQuery ? (
 										<InputGroupAddon align="inline-end">

@@ -256,7 +256,6 @@ export const petVaccineHistorySchema = z.object({
 	injectionSite: z.string().nullable(),
 	administeredByName: z.string().nullable(),
 	responsibleVetName: z.string().nullable(),
-	branchName: z.string().nullable(),
 	externalClinicName: z.string().nullable(),
 	externalVetName: z.string().nullable(),
 	encounterCode: z.string().nullable(),
@@ -288,7 +287,6 @@ export const petMedicalAlertSchema = z.object({
 	description: z.string().min(1),
 	severity: petMedicalAlertSeveritySchema,
 	effectiveFrom: z.iso.date(),
-	createdByName: z.string().min(1),
 	encounterCode: z.string().nullable(),
 });
 export type PetMedicalAlertDto = z.infer<typeof petMedicalAlertSchema>;

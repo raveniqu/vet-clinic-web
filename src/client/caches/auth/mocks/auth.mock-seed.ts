@@ -9,7 +9,7 @@ export const SEED_WRONG_PASSWORD_PREFIX = "wrong";
 export function buildSeedMockSession(username: string): SignInResponse {
 	const normalizedUsername = username.trim();
 	return {
-		staffId: SEED_OWNER_EMPLOYEE.employeeCode,
+		employeeId: SEED_OWNER_EMPLOYEE.employeeId,
 		username: normalizedUsername,
 		displayName: SEED_OWNER_EMPLOYEE.fullName,
 		roleLabel: SEED_OWNER_EMPLOYEE.roleLabel,

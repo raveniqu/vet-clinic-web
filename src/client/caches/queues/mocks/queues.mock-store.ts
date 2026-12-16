@@ -37,16 +37,12 @@ import type {
 	QueueMutationResponse,
 	QueueTodayAppointmentDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
-import {
-	createInitialQueueBoardData,
-	QUEUE_MOCK_STAFF_ACTOR_NAME,
-} from "./queues.mock-seed";
+import { createInitialQueueBoardData } from "./queues.mock-seed";
 
 interface QueueMockState {
 	board: QueueBoardResponse;
 	nextQueueEntryId: number;
 	nextQueueSequence: number;
-	nextEncounterSeq: number;
 	nextEmergencyOwnerId: number;
 	nextEmergencyPetId: number;
 }
@@ -70,12 +66,6 @@ function getBangkokNowIso(): string {
 
 function formatQueueNumber(sequenceNumber: number): string {
 	return `Q-${String(sequenceNumber).padStart(3, "0")}`;
-}
-
-function formatMockEncounterNumber(sequenceNumber: number): string {
-	const codeLetters = ["OP", "CL", "VT", "RX", "DX"];
-	const code = codeLetters[sequenceNumber % codeLetters.length] ?? "OP";
-	return `ENC-202612-${code}${String(sequenceNumber + 10).padStart(4, "0")}`;
 }
 
 function formatMockEmergencyCode(prefix: "OWN" | "PET", id: number): string {
@@ -130,7 +120,6 @@ function createInitialMockState(): QueueMockState {
 		board: initialBoard,
 		nextQueueEntryId: maxQueueId + 1,
 		nextQueueSequence: maxQueueSeq + 1,
-		nextEncounterSeq: 12,
 		nextEmergencyOwnerId: 9010,
 		nextEmergencyPetId: 9110,
 	};
@@ -165,7 +154,6 @@ registerAppointmentsBoardSyncListener((appointmentBoard) => {
 			internalNotes: linkedApt.internalNotes,
 			services: linkedApt.services.map((srv) => ({
 				serviceCatalogId: srv.serviceCatalogId,
-				serviceCodeSnapshot: srv.serviceCodeSnapshot,
 				serviceNameSnapshot: srv.serviceNameSnapshot,
 				durationMinutes: srv.durationMinutes,
 			})),
@@ -184,7 +172,6 @@ registerAppointmentsBoardSyncListener((appointmentBoard) => {
 					linkedApt.cancellationReason ?? "นัดหมายถูกยกเลิกจากหน้าปฏิทิน",
 				completedAt: null,
 				updatedAt: nowIso,
-				updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
 			};
 		}
 
@@ -278,8 +265,6 @@ export async function createWalkInQueueInStore(
 		linkedEncounter: null,
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 
 	mockState.nextQueueSequence += 1;
@@ -388,8 +373,6 @@ export async function createEmergencyWalkInInStore(
 		linkedEncounter: null,
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 
 	mockState.nextQueueSequence += 1;
@@ -442,7 +425,6 @@ export async function completeEmergencyProfileInStore(
 		petDemographics: nextPetDemographics,
 		registrationCompleteness: nextCompleteness,
 		updatedAt: nowIso,
-		updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {
@@ -526,7 +508,6 @@ function mapAppointmentItemToQueueTodayAppointment(
 		internalNotes: item.internalNotes,
 		services: item.services.map((srv) => ({
 			serviceCatalogId: srv.serviceCatalogId,
-			serviceCodeSnapshot: srv.serviceCodeSnapshot,
 			serviceNameSnapshot: srv.serviceNameSnapshot,
 			durationMinutes: srv.durationMinutes,
 		})),
@@ -618,8 +599,6 @@ export async function checkInAppointmentInStore(
 		linkedEncounter: null,
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 
 	const hasTodayEntry = mockState.board.todayAppointments.some(
@@ -730,59 +709,21 @@ export async function transitionQueueStatusInStore(
 	let nextServiceStartedAt = existing.serviceStartedAt;
 	let nextCompletedAt = existing.completedAt;
 	let nextCancellationReason = existing.cancellationReason;
-	let nextLinkedEncounter = existing.linkedEncounter;
-
 	if (parsed.targetStatus === "IN_SERVICE") {
 		if (!nextServiceStartedAt) {
 			nextServiceStartedAt = nowIso;
 		}
-		if (!nextLinkedEncounter) {
-			const encNumber = formatMockEncounterNumber(mockState.nextEncounterSeq);
-			mockState.nextEncounterSeq += 1;
-			nextLinkedEncounter = {
-				encounterNumber: encNumber,
-				encounterStatus: "IN_PROGRESS",
-				startedAt: nextServiceStartedAt,
-				closedAt: null,
-			};
-		} else {
-			nextLinkedEncounter = {
-				...nextLinkedEncounter,
-				encounterStatus: "IN_PROGRESS",
-				closedAt: null,
-			};
-		}
 		nextCompletedAt = null;
 		nextCancellationReason = null;
 	} else if (parsed.targetStatus === "ON_HOLD") {
-		if (nextLinkedEncounter) {
-			nextLinkedEncounter = {
-				...nextLinkedEncounter,
-				encounterStatus: "WAITING_RESULTS",
-			};
-		}
 		nextCompletedAt = null;
 		nextCancellationReason = null;
 	} else if (parsed.targetStatus === "COMPLETED") {
 		nextCompletedAt = nowIso;
 		nextCancellationReason = null;
-		if (nextLinkedEncounter) {
-			nextLinkedEncounter = {
-				...nextLinkedEncounter,
-				encounterStatus: "CLOSED",
-				closedAt: nowIso,
-			};
-		}
 	} else if (parsed.targetStatus === "CANCELLED") {
 		nextCancellationReason = parsed.cancellationReason ?? null;
 		nextCompletedAt = null;
-		if (nextLinkedEncounter) {
-			nextLinkedEncounter = {
-				...nextLinkedEncounter,
-				encounterStatus: "CANCELLED",
-				closedAt: nowIso,
-			};
-		}
 	} else if (parsed.targetStatus === "WAITING") {
 		nextCompletedAt = null;
 		nextCancellationReason = null;
@@ -795,9 +736,8 @@ export async function transitionQueueStatusInStore(
 		serviceStartedAt: nextServiceStartedAt,
 		completedAt: nextCompletedAt,
 		cancellationReason: nextCancellationReason,
-		linkedEncounter: nextLinkedEncounter,
+		linkedEncounter: null,
 		updatedAt: nowIso,
-		updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	const linkedAppointmentId =
@@ -916,7 +856,6 @@ export async function updateQueueEntryInStore(
 		visitReason: parsed.visitReason,
 		notes: parsed.notes,
 		updatedAt: nowIso,
-		updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {

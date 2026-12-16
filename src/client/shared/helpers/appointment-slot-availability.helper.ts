@@ -1,9 +1,11 @@
 import {
 	buildBangkokIsoDateTime,
+	formatDateToIsoDate,
 	formatMinutesToHhMm,
 	getBangkokMinuteOfDay,
 	getIsoDayOfWeek,
 	parseHhMmToMinutes,
+	parseIsoDateToUtcNoon,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentBookingStatusDto,
@@ -14,6 +16,7 @@ import type {
 	AppointmentItemDto,
 	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type { ClosureRecurrenceWeekdayDto } from "#/shared/schemas/core/core-enums.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
@@ -120,20 +123,207 @@ export function getClinicBusinessIntervalsForDate(
 		}));
 }
 
+const ISO_DOW_TO_RECURRENCE_WEEKDAY: Readonly<
+	Record<number, ClosureRecurrenceWeekdayDto>
+> = {
+	1: "MO",
+	2: "TU",
+	3: "WE",
+	4: "TH",
+	5: "FR",
+	6: "SA",
+	7: "SU",
+};
+
+function parseIsoDateParts(isoDate: string): {
+	year: number;
+	month: number;
+	day: number;
+} | null {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+	if (!match) return null;
+	return {
+		year: Number(match[1]),
+		month: Number(match[2]),
+		day: Number(match[3]),
+	};
+}
+
+function getMondayStartMsForIsoDate(isoDate: string): number {
+	const date = parseIsoDateToUtcNoon(isoDate);
+	const dow = getIsoDayOfWeek(isoDate);
+	return Date.UTC(
+		date.getUTCFullYear(),
+		date.getUTCMonth(),
+		date.getUTCDate() - (dow - 1),
+	);
+}
+
+function matchesWeekdayAndSetPos(
+	year: number,
+	month: number,
+	day: number,
+	byweekday: readonly ClosureRecurrenceWeekdayDto[] | undefined,
+	bysetpos: number | readonly number[] | undefined,
+	fallbackDay: number,
+): boolean {
+	if (!byweekday || byweekday.length === 0) {
+		return day === fallbackDay;
+	}
+	const isoDate = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+	const targetWeekday = ISO_DOW_TO_RECURRENCE_WEEKDAY[getIsoDayOfWeek(isoDate)];
+	if (!targetWeekday || !byweekday.includes(targetWeekday)) {
+		return false;
+	}
+	if (bysetpos === undefined) {
+		return true;
+	}
+	const positions = Array.isArray(bysetpos) ? bysetpos : [bysetpos];
+	const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+	const matchedDays: number[] = [];
+	for (let candidateDay = 1; candidateDay <= daysInMonth; candidateDay += 1) {
+		const candidateIso = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(candidateDay).padStart(2, "0")}`;
+		const candidateWeekday =
+			ISO_DOW_TO_RECURRENCE_WEEKDAY[getIsoDayOfWeek(candidateIso)];
+		if (candidateWeekday && byweekday.includes(candidateWeekday)) {
+			matchedDays.push(candidateDay);
+		}
+	}
+	return positions.some((pos) => {
+		if (pos === 0) return false;
+		const index = pos > 0 ? pos - 1 : matchedDays.length + pos;
+		return matchedDays[index] === day;
+	});
+}
+
+function doesRecurringClosureMatchDate(
+	isoDate: string,
+	closure: ClinicClosureDto,
+): boolean {
+	const rule = closure.recurrenceRule;
+	if (!rule) return false;
+
+	const startMs = Date.parse(closure.startAt);
+	if (Number.isNaN(startMs)) return false;
+	const anchorDateIso = formatDateToIsoDate(new Date(startMs));
+	if (isoDate < anchorDateIso) return false;
+	if (rule.until && isoDate > rule.until) return false;
+
+	const targetParts = parseIsoDateParts(isoDate);
+	const anchorParts = parseIsoDateParts(anchorDateIso);
+	if (!targetParts || !anchorParts) return false;
+
+	const interval = Math.max(1, rule.interval);
+
+	if (rule.freq === "WEEKLY") {
+		const weekDiff = Math.round(
+			(getMondayStartMsForIsoDate(isoDate) -
+				getMondayStartMsForIsoDate(anchorDateIso)) /
+				(7 * 86_400_000),
+		);
+		if (weekDiff < 0 || weekDiff % interval !== 0) return false;
+		const targetWeekday =
+			ISO_DOW_TO_RECURRENCE_WEEKDAY[getIsoDayOfWeek(isoDate)];
+		const anchorWeekday =
+			ISO_DOW_TO_RECURRENCE_WEEKDAY[getIsoDayOfWeek(anchorDateIso)];
+		const allowed = rule.byweekday?.length
+			? rule.byweekday
+			: anchorWeekday
+				? [anchorWeekday]
+				: [];
+		return targetWeekday ? allowed.includes(targetWeekday) : false;
+	}
+
+	if (rule.freq === "MONTHLY") {
+		const monthDiff =
+			(targetParts.year - anchorParts.year) * 12 +
+			(targetParts.month - anchorParts.month);
+		if (monthDiff < 0 || monthDiff % interval !== 0) return false;
+		if (rule.bymonthday?.length) {
+			return rule.bymonthday.includes(targetParts.day);
+		}
+		return matchesWeekdayAndSetPos(
+			targetParts.year,
+			targetParts.month,
+			targetParts.day,
+			rule.byweekday,
+			rule.bysetpos,
+			anchorParts.day,
+		);
+	}
+
+	const yearDiff = targetParts.year - anchorParts.year;
+	if (yearDiff < 0 || yearDiff % interval !== 0) return false;
+	const monthMatches = rule.bymonth?.length
+		? rule.bymonth.includes(targetParts.month)
+		: targetParts.month === anchorParts.month;
+	if (!monthMatches) return false;
+	if (rule.bymonthday?.length) {
+		return rule.bymonthday.includes(targetParts.day);
+	}
+	return matchesWeekdayAndSetPos(
+		targetParts.year,
+		targetParts.month,
+		targetParts.day,
+		rule.byweekday,
+		rule.bysetpos,
+		anchorParts.day,
+	);
+}
+
+export interface ClinicClosureOccurrence {
+	readonly closure: ClinicClosureDto;
+	readonly startMs: number;
+	readonly endMs: number;
+}
+
+export function getClinicClosureOccurrencesForDate(
+	isoDate: string,
+	closures: readonly ClinicClosureDto[],
+): readonly ClinicClosureOccurrence[] {
+	const dayStartMs = Date.parse(`${isoDate}T00:00:00.000+07:00`);
+	const dayEndMs = Date.parse(`${isoDate}T23:59:59.999+07:00`);
+	const occurrences: ClinicClosureOccurrence[] = [];
+
+	for (const closure of closures) {
+		if (closure.status !== "SCHEDULED" && closure.status !== "ACTIVE") {
+			continue;
+		}
+		const cStart = Date.parse(closure.startAt);
+		const cEnd = Date.parse(closure.endAt);
+		if (timestampIntervalsOverlap(dayStartMs, dayEndMs, cStart, cEnd)) {
+			occurrences.push({ closure, startMs: cStart, endMs: cEnd });
+			continue;
+		}
+		if (
+			closure.isRecurring &&
+			doesRecurringClosureMatchDate(isoDate, closure)
+		) {
+			const startDateIso = formatDateToIsoDate(new Date(cStart));
+			const endDateIso = formatDateToIsoDate(new Date(cEnd));
+			const startMin = getBangkokMinuteOfDay(closure.startAt);
+			const endMin =
+				startDateIso === endDateIso
+					? getBangkokMinuteOfDay(closure.endAt)
+					: 23 * 60 + 59;
+			occurrences.push({
+				closure,
+				startMs: Date.parse(buildBangkokIsoDateTime(isoDate, startMin)),
+				endMs: Date.parse(buildBangkokIsoDateTime(isoDate, endMin)),
+			});
+		}
+	}
+
+	return occurrences;
+}
+
 export function getClinicClosuresForDate(
 	isoDate: string,
 	closures: readonly ClinicClosureDto[],
 ): readonly ClinicClosureDto[] {
-	const dayStartMs = Date.parse(`${isoDate}T00:00:00.000+07:00`);
-	const dayEndMs = Date.parse(`${isoDate}T23:59:59.999+07:00`);
-	return closures.filter((closure) => {
-		if (closure.status !== "SCHEDULED" && closure.status !== "ACTIVE") {
-			return false;
-		}
-		const cStart = Date.parse(closure.startAt);
-		const cEnd = Date.parse(closure.endAt);
-		return timestampIntervalsOverlap(dayStartMs, dayEndMs, cStart, cEnd);
-	});
+	return getClinicClosureOccurrencesForDate(isoDate, closures).map(
+		(occurrence) => occurrence.closure,
+	);
 }
 
 export function getVetDutyIntervalsForDate(
@@ -256,22 +446,22 @@ export function evaluateSlotAvailability(
 	);
 
 	// 1. Clinic Closures
-	const closures = getClinicClosuresForDate(
+	const closureOccurrences = getClinicClosureOccurrencesForDate(
 		input.appointmentDate,
 		input.closures,
 	);
-	for (const closure of closures) {
+	for (const occurrence of closureOccurrences) {
 		if (
 			timestampIntervalsOverlap(
 				candidateStartMs,
 				candidateEndMs,
-				Date.parse(closure.startAt),
-				Date.parse(closure.endAt),
+				occurrence.startMs,
+				occurrence.endMs,
 			)
 		) {
 			hardConflicts.push({
 				code: "CLINIC_CLOSED",
-				message: `คลินิกปิดทำการ: ${closure.closureName}`,
+				message: `คลินิกปิดทำการ: ${occurrence.closure.closureName}`,
 			});
 			break;
 		}

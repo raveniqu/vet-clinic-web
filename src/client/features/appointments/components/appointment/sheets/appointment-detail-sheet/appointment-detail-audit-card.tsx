@@ -159,14 +159,11 @@ export function AppointmentDetailAuditCard() {
 
 				<div className="flex flex-col gap-1 text-xs text-muted-foreground tabular-nums">
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span>สร้างนัดหมายโดย {auditView.createdByName}</span>
+						<span>วันที่สร้างนัดหมาย</span>
 						<span>{auditView.createdAtLabel}</span>
 					</div>
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span>
-							แก้ไขล่าสุด
-							{auditView.updatedByName ? `โดย ${auditView.updatedByName}` : ""}
-						</span>
+						<span>แก้ไขล่าสุด</span>
 						<span>{auditView.updatedAtLabel}</span>
 					</div>
 				</div>

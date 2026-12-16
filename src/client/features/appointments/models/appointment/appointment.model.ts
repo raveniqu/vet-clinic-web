@@ -17,7 +17,6 @@ import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 
 export interface AppointmentServiceSnapshot {
 	serviceCatalogId: number;
-	serviceCodeSnapshot: string;
 	serviceNameSnapshot: string;
 	durationMinutes: number;
 }

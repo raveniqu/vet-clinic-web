@@ -357,7 +357,6 @@ export function useAppointmentDetailEditForm() {
 			appointmentType: currentValues.appointmentType,
 			selectedServiceIds: currentValues.selectedServiceIds,
 			selectedSpeciesGroup: appointment?.speciesGroup,
-			selectedPetSpeciesLabel: appointment?.speciesName ?? null,
 			serviceCatalogs,
 			serviceCategories,
 			selectedCategoryId,

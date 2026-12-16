@@ -148,7 +148,9 @@ export function useAppointmentNewFieldDateTime() {
 				disabled: false,
 			},
 			...vets.map((vet) => {
-				const baseLabel = `${vet.fullName} (${vet.specialty})`;
+				const baseLabel = vet.licenseNumber
+					? `${vet.fullName} (${vet.licenseNumber})`
+					: vet.fullName;
 				if (!open || !values.appointmentDate) {
 					return {
 						value: String(vet.employeeId),
