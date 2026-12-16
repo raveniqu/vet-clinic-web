@@ -158,7 +158,6 @@ function resolveServiceSnapshots(
 		if (catalog) {
 			return {
 				serviceCatalogId: catalog.serviceCatalogId,
-				serviceCodeSnapshot: catalog.serviceCode,
 				serviceNameSnapshot: catalog.serviceName,
 				durationMinutes: input.durationMinutes,
 				notes: input.notes ?? null,
@@ -169,7 +168,7 @@ function resolveServiceSnapshots(
 			return {
 				...prev,
 				durationMinutes: input.durationMinutes,
-				notes: input.notes ?? prev.notes ?? null,
+				notes: input.notes !== undefined ? input.notes : (prev.notes ?? null),
 			};
 		}
 		throw new Error(
@@ -195,10 +194,7 @@ function createAutoReminderItem(params: {
 		ownerId: params.appointment.ownerId,
 		reminderType: params.reminderType,
 		channel: params.channel,
-		recipient:
-			params.channel === "LINE_OA"
-				? (params.appointment.ownerLineId ?? params.appointment.ownerPhone)
-				: params.appointment.ownerPhone,
+		recipient: `${params.appointment.ownerName} (${params.appointment.petName})`,
 		messageContent: params.messageContent,
 		scheduledAt: params.nowIso,
 		sentAt: blocked ? null : params.nowIso,
@@ -368,8 +364,6 @@ export async function createAppointmentInStore(
 		linkedVaccinePlanId: parsed.linkedVaccinePlanId,
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 
 	mockState.board = {
@@ -447,7 +441,6 @@ export async function updateAppointmentInStore(
 		internalNotes: parsed.internalNotes,
 		services: resolvedServices,
 		updatedAt: getBangkokNowIso(),
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {
@@ -504,7 +497,6 @@ export async function rescheduleAppointmentInStore(
 		rescheduledToAppointmentId: newAppointmentId,
 		rescheduledToAppointmentNumber: newAppointmentNumber,
 		updatedAt: nowIso,
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	const newAppointment: AppointmentItemDto = {
@@ -537,8 +529,6 @@ export async function rescheduleAppointmentInStore(
 		noShowNotes: null,
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 
 	const autoReminder = parsed.sendReminderUpdate
@@ -624,7 +614,6 @@ export async function reassignAppointmentVetInStore(
 		...existing,
 		veterinarianId: parsed.newVeterinarianId,
 		updatedAt: nowIso,
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	const autoReminder = parsed.sendNoticeIfConsented
@@ -676,7 +665,6 @@ export async function cancelAppointmentInStore(
 		cancelledAt: nowIso,
 		cancelledByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		updatedAt: nowIso,
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	const autoReminder = parsed.sendCancellationNotice
@@ -758,7 +746,6 @@ export async function markNoShowInStore(
 		noShowMarkedAt: nowIso,
 		noShowNotes: parsed.noShowNotes,
 		updatedAt: nowIso,
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {
@@ -829,7 +816,6 @@ export async function updateAppointmentConfirmationInStore(
 			parsed.confirmationStatus === "CONFIRMED" ? nowIso : existing.confirmedAt,
 		bookingStatus: nextBookingStatus,
 		updatedAt: nowIso,
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {
@@ -862,26 +848,44 @@ export async function createAppointmentReminderInStore(
 	}
 
 	const nowIso = getBangkokNowIso();
+	const nowMs = Date.parse(nowIso);
+	const blocked =
+		!existing.ownerAppointmentConsent && parsed.channel !== "PHONE";
+	const requestedScheduledAt = parsed.scheduledAt ?? null;
+	if (requestedScheduledAt !== null && parsed.channel !== "LINE_OA") {
+		throw new Error("การตั้งเวลาส่งล่วงหน้ารองรับเฉพาะช่องทาง LINE OA");
+	}
+	if (
+		requestedScheduledAt !== null &&
+		Date.parse(requestedScheduledAt) <= nowMs
+	) {
+		throw new Error("เวลาที่ตั้งส่งล่วงหน้าต้องเป็นเวลาในอนาคต");
+	}
+
+	const isScheduledPending =
+		!blocked &&
+		requestedScheduledAt !== null &&
+		Date.parse(requestedScheduledAt) > nowMs;
 	const reminderId = mockState.nextReminderId;
 	mockState.nextReminderId += 1;
 
-	const blocked =
-		!existing.ownerAppointmentConsent && parsed.channel !== "PHONE";
 	const reminder: AppointmentReminderItemDto = {
 		reminderId,
 		appointmentId: existing.appointmentId,
 		ownerId: existing.ownerId,
 		reminderType: parsed.reminderType,
 		channel: parsed.channel,
-		recipient:
-			parsed.channel === "LINE_OA"
-				? (existing.ownerLineId ?? existing.ownerPhone)
-				: existing.ownerPhone,
+		recipient: `${existing.ownerName} (${existing.petName})`,
 		messageContent: parsed.messageContent,
-		scheduledAt: nowIso,
-		sentAt: blocked ? null : nowIso,
-		deliveryStatus: blocked ? "BLOCKED_NO_CONSENT" : "SENT",
-		sentByName: blocked ? null : APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+		scheduledAt: requestedScheduledAt ?? nowIso,
+		sentAt: blocked || isScheduledPending ? null : nowIso,
+		deliveryStatus: blocked
+			? "BLOCKED_NO_CONSENT"
+			: isScheduledPending
+				? "PENDING"
+				: "SENT",
+		sentByName:
+			blocked || isScheduledPending ? null : APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		lastError: blocked ? "Owner did not consent to automated reminders" : null,
 		createdAt: nowIso,
 	};
@@ -937,7 +941,6 @@ export async function createScheduleExceptionInStore(
 		status: "ACTIVE",
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {
@@ -1154,7 +1157,6 @@ export function markAppointmentCheckedInFromQueueInStore(params: {
 		linkedQueueEntryId: params.queueEntryId,
 		linkedQueueNumber: params.queueNumber,
 		updatedAt: nowIso,
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {
@@ -1183,7 +1185,6 @@ export function syncAppointmentNoShowFromQueueInStore(params: {
 		noShowMarkedAt: params.noShowMarkedAt,
 		noShowNotes: params.noShowNotes,
 		updatedAt: params.noShowMarkedAt,
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {
@@ -1255,7 +1256,6 @@ export function syncAppointmentStatusFromQueueInStore(params: {
 				}
 			: {}),
 		updatedAt: nowIso,
-		updatedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	};
 
 	mockState.board = {

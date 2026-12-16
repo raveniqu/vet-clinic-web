@@ -110,7 +110,9 @@ export function AssignVetDialog() {
 																	{vet.fullName}
 																</FieldTitle>
 																<FieldDescription className="text-xs leading-relaxed">
-																	{vet.specialty} · {vet.workloadSummary}
+																	{vet.licenseNumber
+																		? `${vet.licenseNumber} · ${vet.workloadSummary}`
+																		: vet.workloadSummary}
 																</FieldDescription>
 															</FieldContent>
 														</Field>

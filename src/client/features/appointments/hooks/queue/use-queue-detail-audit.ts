@@ -8,17 +8,13 @@ export function useQueueDetailAudit() {
 		return {
 			hasEntry: false as const,
 			createdAtLabel: "",
-			createdByName: "",
 			updatedAtLabel: "",
-			updatedByName: null as string | null,
 		};
 	}
 
 	return {
 		hasEntry: true as const,
 		createdAtLabel: formatThaiDateTimeLabel(selectedEntry.createdAt),
-		createdByName: selectedEntry.createdByName,
 		updatedAtLabel: formatThaiDateTimeLabel(selectedEntry.updatedAt),
-		updatedByName: selectedEntry.updatedByName,
 	};
 }

@@ -16,6 +16,8 @@ export interface ScheduleExceptionListItemView {
 	readonly dateLabel: string;
 	readonly timeRangeLabel: string;
 	readonly durationLabel: string;
+	readonly createdAtLabel: string;
+	readonly updatedAtLabel: string | null;
 	readonly isToday: boolean;
 	readonly isSelectedDate: boolean;
 	readonly isHighlighted: boolean;

@@ -4,6 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-service-catalogs.query";
 import { listServiceCategoriesQuery } from "#/client/caches/core/queries/list-service-categories.query";
 import { useAppointmentDetailContext } from "#/client/features/appointments/contexts/appointment/appointment-detail.context";
+import type {
+	AppointmentSelectedServiceRow,
+	AppointmentSelectedServicesContextValue,
+} from "#/client/features/appointments/contexts/appointment/appointment-selected-services.context";
 import type { AppointmentServicesPickerContextValue } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import {
 	BOOKING_CHANNEL_LABEL_MAP,
@@ -11,11 +15,13 @@ import {
 } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import {
 	ALL_APPOINTMENT_TYPE_CHOICES,
+	buildCategoriesByIdMap,
 	calculateServicesDurationSummary,
 	evaluateServiceConsistency,
 	getParentCategoryIdForAppointmentType,
 } from "#/client/features/appointments/helpers/appointment/appointment-service-matching.helper";
 import { useAppointmentActions } from "#/client/features/appointments/hooks/appointment/use-appointments";
+import type { AppointmentServiceOverridesMap } from "#/client/features/appointments/models/appointment/appointment.model";
 import type { AppointmentDetailEditFormValues } from "#/client/features/appointments/models/appointment/appointment-detail-form.model";
 import {
 	appointmentDetailEditFormSchema,
@@ -40,6 +46,13 @@ function buildDefaultEditValues(
 	if (!appointment) {
 		return INITIAL_APPOINTMENT_DETAIL_EDIT_FORM_VALUES;
 	}
+	const serviceOverrides: AppointmentServiceOverridesMap = {};
+	for (const service of appointment.services) {
+		serviceOverrides[String(service.serviceCatalogId)] = {
+			durationMinutes: service.durationMinutes,
+			notes: service.notes ?? "",
+		};
+	}
 	return {
 		appointmentType: appointment.appointmentType,
 		veterinarianId: formatVeterinarianFieldValue(appointment.veterinarianId),
@@ -49,6 +62,7 @@ function buildDefaultEditValues(
 		selectedServiceIds: appointment.services.map(
 			(service) => service.serviceCatalogId,
 		),
+		serviceOverrides,
 	};
 }
 
@@ -67,7 +81,17 @@ function areEditValuesEqual(
 		return false;
 	}
 	for (let i = 0; i < a.selectedServiceIds.length; i += 1) {
-		if (a.selectedServiceIds[i] !== b.selectedServiceIds[i]) {
+		const id = a.selectedServiceIds[i];
+		if (id !== b.selectedServiceIds[i]) {
+			return false;
+		}
+		const key = String(id);
+		const aOv = a.serviceOverrides[key];
+		const bOv = b.serviceOverrides[key];
+		if (
+			(aOv?.durationMinutes ?? null) !== (bOv?.durationMinutes ?? null) ||
+			(aOv?.notes ?? "") !== (bOv?.notes ?? "")
+		) {
 			return false;
 		}
 	}
@@ -126,19 +150,25 @@ export function useAppointmentDetailEditForm() {
 			const mappedServices = value.selectedServiceIds
 				.map((serviceId) => {
 					const catalogItem = catalogsById.get(serviceId);
-					if (catalogItem) {
-						return {
-							serviceCatalogId: catalogItem.serviceCatalogId,
-							durationMinutes: catalogItem.defaultDurationMinutes,
-						};
-					}
 					const prevItem = existingById.get(serviceId);
-					return prevItem
-						? {
-								serviceCatalogId: prevItem.serviceCatalogId,
-								durationMinutes: prevItem.durationMinutes,
-							}
-						: null;
+					if (!catalogItem && !prevItem) return null;
+
+					const override = value.serviceOverrides[String(serviceId)];
+					const trimmedNotes = override?.notes?.trim() ?? "";
+					const fallbackDuration =
+						prevItem?.durationMinutes ??
+						catalogItem?.defaultDurationMinutes ??
+						30;
+					const durationMinutes =
+						override?.durationMinutes && override.durationMinutes > 0
+							? override.durationMinutes
+							: fallbackDuration;
+
+					return {
+						serviceCatalogId: serviceId,
+						durationMinutes,
+						notes: trimmedNotes.length > 0 ? trimmedNotes : null,
+					};
 				})
 				.filter((item): item is NonNullable<typeof item> => item !== null);
 
@@ -194,6 +224,17 @@ export function useAppointmentDetailEditForm() {
 		() => new Map(serviceCatalogs.map((srv) => [srv.serviceCatalogId, srv])),
 		[serviceCatalogs],
 	);
+	const categoriesById = useMemo(
+		() => buildCategoriesByIdMap(serviceCategories),
+		[serviceCategories],
+	);
+	const existingServicesById = useMemo(
+		() =>
+			new Map(
+				(appointment?.services ?? []).map((srv) => [srv.serviceCatalogId, srv]),
+			),
+		[appointment?.services],
+	);
 
 	const selectedServices = useMemo<readonly ServiceCatalogItemDto[]>(() => {
 		const resolved: ServiceCatalogItemDto[] = [];
@@ -204,10 +245,77 @@ export function useAppointmentDetailEditForm() {
 		return resolved;
 	}, [currentValues.selectedServiceIds, serviceCatalogsById]);
 
-	const durationSummary = useMemo(
-		() => calculateServicesDurationSummary(selectedServices),
-		[selectedServices],
-	);
+	const selectedServiceRows = useMemo<
+		readonly AppointmentSelectedServiceRow[]
+	>(() => {
+		const rows: AppointmentSelectedServiceRow[] = [];
+		for (const id of currentValues.selectedServiceIds) {
+			const catalogItem = serviceCatalogsById.get(id);
+			const existingItem = existingServicesById.get(id);
+			if (!catalogItem && !existingItem) continue;
+
+			const override = currentValues.serviceOverrides[String(id)];
+			const defaultDurationMinutes =
+				catalogItem?.defaultDurationMinutes ??
+				existingItem?.durationMinutes ??
+				30;
+			const durationMinutes =
+				override?.durationMinutes && override.durationMinutes > 0
+					? override.durationMinutes
+					: (existingItem?.durationMinutes ?? defaultDurationMinutes);
+			const notes = override?.notes ?? existingItem?.notes ?? "";
+
+			rows.push({
+				serviceCatalogId: id,
+				serviceName:
+					catalogItem?.serviceName ??
+					existingItem?.serviceNameSnapshot ??
+					`บริการ #${id}`,
+				categoryName: catalogItem
+					? (categoriesById.get(catalogItem.serviceCategoryId)?.categoryName ??
+						"บริการอื่น ๆ")
+					: "บริการที่บันทึกไว้",
+				defaultDurationMinutes,
+				durationMinutes,
+				notes,
+			});
+		}
+		return rows;
+	}, [
+		categoriesById,
+		currentValues.selectedServiceIds,
+		currentValues.serviceOverrides,
+		existingServicesById,
+		serviceCatalogsById,
+	]);
+
+	const durationSummary = useMemo(() => {
+		const durationInputs = currentValues.selectedServiceIds
+			.map((id) => {
+				const catalogItem = serviceCatalogsById.get(id);
+				const existingItem = existingServicesById.get(id);
+				if (catalogItem) return catalogItem;
+				if (existingItem) {
+					return {
+						serviceCatalogId: id,
+						defaultDurationMinutes: existingItem.durationMinutes,
+						preBufferMinutes: 0,
+						postBufferMinutes: 0,
+					};
+				}
+				return null;
+			})
+			.filter((item): item is NonNullable<typeof item> => item !== null);
+		return calculateServicesDurationSummary(
+			durationInputs,
+			currentValues.serviceOverrides,
+		);
+	}, [
+		currentValues.selectedServiceIds,
+		currentValues.serviceOverrides,
+		existingServicesById,
+		serviceCatalogsById,
+	]);
 
 	const appointmentTypeOptions = useMemo(
 		() =>
@@ -320,13 +428,76 @@ export function useAppointmentDetailEditForm() {
 	const handleTogglePickerService = useCallback(
 		(serviceId: number) => {
 			const current = form.state.values.selectedServiceIds;
-			const nextIds = current.includes(serviceId)
+			const exists = current.includes(serviceId);
+			const nextIds = exists
 				? current.filter((id) => id !== serviceId)
 				: [...current, serviceId];
 			applyNextServiceIds(nextIds);
+			if (exists) {
+				const nextOverrides = { ...form.state.values.serviceOverrides };
+				delete nextOverrides[String(serviceId)];
+				form.setFieldValue("serviceOverrides", nextOverrides);
+			}
 		},
 		[applyNextServiceIds, form],
 	);
+
+	const handleUpdateServiceDetail = useCallback(
+		(
+			serviceCatalogId: number,
+			patch: { readonly durationMinutes: number; readonly notes: string },
+		) => {
+			const nextOverrides = {
+				...form.state.values.serviceOverrides,
+				[String(serviceCatalogId)]: {
+					durationMinutes: patch.durationMinutes,
+					notes: patch.notes,
+				},
+			};
+			form.setFieldValue("serviceOverrides", nextOverrides);
+		},
+		[form],
+	);
+
+	const slotDurationMinutes = useMemo(() => {
+		if (!slotMinuteBounds) return null;
+		return Math.max(15, slotMinuteBounds.endMin - slotMinuteBounds.startMin);
+	}, [slotMinuteBounds]);
+
+	const durationExceedsSlotNotice = useMemo(() => {
+		if (
+			selectedServiceRows.length === 0 ||
+			slotDurationMinutes === null ||
+			durationSummary.totalDurationMinutes <= slotDurationMinutes
+		) {
+			return null;
+		}
+		return `เวลารวมของบริการ (${durationSummary.totalDurationMinutes} นาที) มากกว่าสล็อตเวลานัดเดิม (${slotDurationMinutes} นาที) ระบบจะคงเวลาสิ้นสุดเดิมไว้ หากต้องการขยายเวลานัด กรุณาใช้เมนู “เลื่อนนัดหมาย”`;
+	}, [
+		durationSummary.totalDurationMinutes,
+		selectedServiceRows.length,
+		slotDurationMinutes,
+	]);
+
+	const selectedServicesContextValue =
+		useMemo<AppointmentSelectedServicesContextValue>(
+			() => ({
+				items: selectedServiceRows,
+				totalDurationMinutes: durationSummary.totalDurationMinutes,
+				isDisabled: isUpdatingAppointment,
+				durationExceedsSlotNotice,
+				onUpdateService: handleUpdateServiceDetail,
+				onRemoveService: handleTogglePickerService,
+			}),
+			[
+				durationExceedsSlotNotice,
+				durationSummary.totalDurationMinutes,
+				handleTogglePickerService,
+				handleUpdateServiceDetail,
+				isUpdatingAppointment,
+				selectedServiceRows,
+			],
+		);
 
 	const handleAfterPickerServiceCreated = useCallback(
 		(created: ServiceCatalogItemDto) => {
@@ -357,7 +528,6 @@ export function useAppointmentDetailEditForm() {
 			appointmentType: currentValues.appointmentType,
 			selectedServiceIds: currentValues.selectedServiceIds,
 			selectedSpeciesGroup: appointment?.speciesGroup,
-			selectedPetSpeciesLabel: appointment?.speciesName ?? null,
 			serviceCatalogs,
 			serviceCategories,
 			selectedCategoryId,
@@ -384,13 +554,11 @@ export function useAppointmentDetailEditForm() {
 		form,
 		isPending: isUpdatingAppointment,
 		servicesPickerValue,
+		selectedServicesContextValue,
 		appointmentTypeOptions,
 		bookingChannelOptions,
 		vetOptions,
-		selectedServices,
-		durationSummary,
 		serviceConsistency,
-		handleTogglePickerService,
 		handleSwitchSuggestedType,
 		handleCancelEdit: requestCancelEdit,
 	};

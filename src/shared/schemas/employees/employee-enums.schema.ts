@@ -1,15 +1,5 @@
 import { z } from "zod";
 
-export const EMPLOYEE_CODE_MAX_LENGTH = 30;
-export const EMPLOYEE_CODE_PATTERN = /^EMP-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
-
-export const employeeCodeSchema = z
-	.string()
-	.trim()
-	.max(EMPLOYEE_CODE_MAX_LENGTH)
-	.regex(EMPLOYEE_CODE_PATTERN);
-export type EmployeeCodeDto = z.infer<typeof employeeCodeSchema>;
-
 export const employeeRoleSchema = z.enum([
 	"RECEPTIONIST",
 	"VET_ASSISTANT",

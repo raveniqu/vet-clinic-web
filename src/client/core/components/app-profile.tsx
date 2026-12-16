@@ -38,8 +38,8 @@ export function AppProfile() {
 						<AppUserProfile
 							imageSrc=""
 							prefix={owner.prefix ?? undefined}
-							firstName={owner.firstName}
-							lastName={owner.lastName}
+							firstName={owner.firstName ?? owner.fullName}
+							lastName={owner.lastName ?? ""}
 							subText={owner.roleLabel}
 						/>
 						<ChevronsUpDown className="size-3.5! stroke-muted-foreground" />
@@ -53,8 +53,8 @@ export function AppProfile() {
 							<AppUserProfile
 								imageSrc=""
 								prefix={owner.prefix ?? undefined}
-								firstName={owner.firstName}
-								lastName={owner.lastName}
+								firstName={owner.firstName ?? owner.fullName}
+								lastName={owner.lastName ?? ""}
 								subText={owner.roleLabel}
 							/>
 						</DropdownMenuItem>

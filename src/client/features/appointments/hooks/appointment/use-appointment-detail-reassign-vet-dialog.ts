@@ -110,8 +110,8 @@ export function useAppointmentDetailReassignVetDialog() {
 				label:
 					!evaluation.isAvailable && firstConflict
 						? `${vet.fullName} (${firstConflict.message})`
-						: vet.specialty
-							? `${vet.fullName} · ${vet.specialty}`
+						: vet.licenseNumber
+							? `${vet.fullName} · ${vet.licenseNumber}`
 							: vet.fullName,
 				disabled: !evaluation.isAvailable,
 			};

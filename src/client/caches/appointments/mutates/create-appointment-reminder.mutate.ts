@@ -22,6 +22,9 @@ export function useCreateAppointmentReminderMutation() {
 				if (result.reminder.deliveryStatus === "BLOCKED_NO_CONSENT") {
 					return "ระบบบันทึกคำขอแล้ว แต่ระงับการส่งอัตโนมัติเนื่องจากลูกค้าไม่รับข้อความ";
 				}
+				if (result.reminder.deliveryStatus === "PENDING") {
+					return "ตั้งเวลาส่งข้อความแจ้งเตือนล่วงหน้าแล้ว";
+				}
 				return result.reminder.channel === "PHONE"
 					? "บันทึกผลการโทรติดต่อนัดหมายแล้ว"
 					: "ส่งข้อความแจ้งเตือนนัดหมายแล้ว";

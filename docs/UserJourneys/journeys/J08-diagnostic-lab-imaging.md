@@ -173,7 +173,7 @@ flowchart TB
 - **E-01 (ผลวิกฤต):** `clinical.diagnostic_results.abnormal_flag = 'CRITICAL'` (หรือ `'ABNORMAL'`) → แสดง `NegativeBadge` + ไอคอนแจ้งเตือนเด่นชัด
 - **E-02 (ยกเลิกคำสั่งตรวจก่อนคิดเงิน):** `clinical.diagnostic_orders.order_status = 'CANCELLED'` → Billing Engine ข้ามแถวที่ `order_status = 'CANCELLED'`
 - **E-03 (ใบประเมินราคาก่อนตรวจ):** เชื่อม `billing.cost_estimates` / `cost_estimate_items (SERVICE)` ก่อนเปิดคำสั่งตรวจ
-- **E-04 (ไม่ยินยอมแจ้งผลดิจิทัล):** ตรวจสอบแถวล่าสุดใน `owner.owner_consents` (`consent_type = 'APPOINTMENT'`) → หาก `is_granted = FALSE` ห้ามส่ง LINE/Email ให้บันทึกเป็น `PHONE_CHECK` ใน `clinical.follow_ups`
+- **E-04 (ไม่ยินยอมแจ้งผลดิจิทัล):** ตรวจสอบแถวล่าสุดใน `owner.owner_consents` (`consent_type = 'APPOINTMENT'`) → หาก `is_granted = FALSE` ห้ามส่ง LINE OA ให้บันทึกเป็น `PHONE_CHECK` ใน `clinical.follow_ups`
 - **E-05 (ผลแล็บนอกต้องสั่งยาเพิ่ม):** บันทึก `clinical.clinical_amendments` ในเคสเดิม + เปิด `clinical.encounters` ใหม่ (`encounter_type = 'FOLLOW_UP'`) เพื่อสั่งจ่ายยา `PRESCRIPTION` และคิดเงินรอบใหม่
 - **E-06 (ส่งต่อ/ผ่าตัดเร่งด่วน):** เชื่อม `clinical.treatment_consents` / `surgery_records` (`J-09`) หรือ `clinical.medical_documents (REFERRAL_LETTER)` (`J-10`)
 - **E-07 (เครื่องในคลินิกเสีย):** ปรับ `clinical.diagnostic_catalogs.status = 'INACTIVE'` แล้วสั่งรายการ `OUTSOURCED` แทน

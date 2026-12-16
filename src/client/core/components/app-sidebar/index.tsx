@@ -9,7 +9,7 @@ import {
 	useSidebar,
 } from "#/client/shared/shadcn/components/ui/sidebar";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import { AppBranchSwitcher } from "../app-branch-switcher";
+import { AppClinicIdentity } from "../app-clinic-identity";
 import { AppProfile } from "../app-profile";
 import { AppSidebarSettingsLink } from "./app-sidebar-settings-link";
 import { AppSidebarTrigger } from "./app-sidebar-trigger";
@@ -31,9 +31,9 @@ export function AppSidebar() {
 					<SidebarMenu>
 						<SidebarMenuItem className="flex items-center pt-2">
 							{isMobile ? (
-								<AppBranchSwitcher />
+								<AppClinicIdentity />
 							) : isSidebarOpen ? (
-								<AppBranchSwitcher />
+								<AppClinicIdentity />
 							) : null}
 							{isMobile ? null : isSidebarOpen ? null : (
 								<AppSidebarTrigger className="ml-auto" />

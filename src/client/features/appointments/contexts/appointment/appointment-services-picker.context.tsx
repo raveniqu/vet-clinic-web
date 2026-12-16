@@ -12,7 +12,6 @@ export interface AppointmentServicesPickerContextValue {
 	appointmentType: AppointmentTypeDto;
 	selectedServiceIds: readonly number[];
 	selectedSpeciesGroup?: CoreSpeciesGroupDto;
-	selectedPetSpeciesLabel: string | null;
 	serviceCatalogs: readonly ServiceCatalogItemDto[];
 	serviceCategories: readonly ServiceCategoryDto[];
 	selectedCategoryId: number | "ALL";

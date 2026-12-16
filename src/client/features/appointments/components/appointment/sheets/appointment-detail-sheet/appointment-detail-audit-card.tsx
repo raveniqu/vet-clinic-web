@@ -157,19 +157,48 @@ export function AppointmentDetailAuditCard() {
 					</>
 				) : null}
 
-				<div className="flex flex-col gap-1 text-xs text-muted-foreground tabular-nums">
+				<dl className="flex flex-col gap-2 text-xs tabular-nums">
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span>สร้างนัดหมายโดย {auditView.createdByName}</span>
-						<span>{auditView.createdAtLabel}</span>
+						<dt className="text-muted-foreground">วันที่สร้างนัดหมาย</dt>
+						<dd className="font-medium text-foreground">
+							{auditView.createdAtLabel}
+						</dd>
 					</div>
+
+					{auditView.cancelledAtLabel ? (
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<dt className="text-muted-foreground">เวลาที่ยกเลิกนัดหมาย</dt>
+							<dd className="font-medium text-foreground">
+								{auditView.cancelledAtLabel}
+							</dd>
+						</div>
+					) : null}
+
+					{auditView.cancelledByName ? (
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<dt className="text-muted-foreground">ผู้ดำเนินการยกเลิก</dt>
+							<dd className="font-medium text-foreground">
+								{auditView.cancelledByName}
+							</dd>
+						</div>
+					) : null}
+
+					{auditView.noShowMarkedAtLabel ? (
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<dt className="text-muted-foreground">เวลาที่บันทึกไม่มาตามนัด</dt>
+							<dd className="font-medium text-foreground">
+								{auditView.noShowMarkedAtLabel}
+							</dd>
+						</div>
+					) : null}
+
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span>
-							แก้ไขล่าสุด
-							{auditView.updatedByName ? `โดย ${auditView.updatedByName}` : ""}
-						</span>
-						<span>{auditView.updatedAtLabel}</span>
+						<dt className="text-muted-foreground">แก้ไขล่าสุด</dt>
+						<dd className="font-medium text-foreground">
+							{auditView.updatedAtLabel}
+						</dd>
 					</div>
-				</div>
+				</dl>
 			</AppCardContent>
 		</AppCard>
 	);

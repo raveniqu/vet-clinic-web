@@ -1,3 +1,8 @@
+import {
+	inferApplicableSpeciesGroups,
+	inferServiceVisitIntentHint,
+	isFrequentSmallClinicService,
+} from "#/client/features/appointments/helpers/appointment/appointment-service-classification.helper";
 import { getAppointmentTypeLabel } from "#/client/features/appointments/helpers/queue/queue-status.helper";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { appointmentTypeSchema } from "#/shared/schemas/appointments/appointment-enums.schema";
@@ -168,7 +173,7 @@ export function resolveAppointmentTypeForService(
 	categoriesById: ReadonlyMap<number, ServiceCategoryDto>,
 ): AppointmentTypeDto {
 	const category = categoriesById.get(service.serviceCategoryId);
-	const visitHint = service.metadata?.visitIntentHint;
+	const visitHint = inferServiceVisitIntentHint(service);
 	if (visitHint === "FOLLOW_UP") return "FOLLOW_UP";
 	if (
 		visitHint === "TREATMENT" &&
@@ -194,7 +199,7 @@ export function isServiceApplicableToSpecies(
 	service: ServiceCatalogItemDto,
 	petSpeciesGroup: CoreSpeciesGroupDto | null | undefined,
 ): boolean {
-	const speciesFilter = service.metadata?.applicableSpeciesGroups;
+	const speciesFilter = inferApplicableSpeciesGroups(service);
 	if (!petSpeciesGroup || !speciesFilter || speciesFilter.length === 0) {
 		return true;
 	}
@@ -267,17 +272,13 @@ export function getFastPathServices(params: {
 		a: FastPathServiceOption,
 		b: FastPathServiceOption,
 	): number => {
-		const aSpecific = a.service.metadata?.applicableSpeciesGroups?.length
-			? 1
-			: 0;
-		const bSpecific = b.service.metadata?.applicableSpeciesGroups?.length
-			? 1
-			: 0;
+		const aSpecific = inferApplicableSpeciesGroups(a.service)?.length ? 1 : 0;
+		const bSpecific = inferApplicableSpeciesGroups(b.service)?.length ? 1 : 0;
 		if (petSpeciesGroup && aSpecific !== bSpecific) {
 			return bSpecific - aSpecific;
 		}
-		const aFreq = a.service.metadata?.isFrequentInSmallClinic ? 1 : 0;
-		const bFreq = b.service.metadata?.isFrequentInSmallClinic ? 1 : 0;
+		const aFreq = isFrequentSmallClinicService(a.service) ? 1 : 0;
+		const bFreq = isFrequentSmallClinicService(b.service) ? 1 : 0;
 		if (aFreq !== bFreq) return bFreq - aFreq;
 		return a.service.displayOrder - b.service.displayOrder;
 	};
@@ -295,7 +296,16 @@ export function getFastPathServices(params: {
 }
 
 export function calculateServicesDurationSummary(
-	selectedServices: readonly ServiceCatalogItemDto[],
+	selectedServices: readonly Pick<
+		ServiceCatalogItemDto,
+		| "serviceCatalogId"
+		| "defaultDurationMinutes"
+		| "preBufferMinutes"
+		| "postBufferMinutes"
+	>[],
+	serviceOverrides?: Readonly<
+		Record<string, { readonly durationMinutes?: number } | undefined>
+	>,
 ): ServicesDurationSummary {
 	if (selectedServices.length === 0) {
 		return {
@@ -309,7 +319,12 @@ export function calculateServicesDurationSummary(
 	let totalBufferMinutes = 0;
 
 	for (const srv of selectedServices) {
-		baseDurationMinutes += srv.defaultDurationMinutes;
+		const override =
+			serviceOverrides?.[String(srv.serviceCatalogId)]?.durationMinutes;
+		baseDurationMinutes +=
+			override !== undefined && override > 0
+				? override
+				: srv.defaultDurationMinutes;
 		totalBufferMinutes += srv.preBufferMinutes + srv.postBufferMinutes;
 	}
 

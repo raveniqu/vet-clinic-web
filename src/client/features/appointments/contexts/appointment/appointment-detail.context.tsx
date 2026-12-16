@@ -403,6 +403,15 @@ export function AppointmentDetailProvider({
 		const selectedServiceIds = appointment.services.map(
 			(service) => service.serviceCatalogId,
 		);
+		const selectedServiceOverrides = Object.fromEntries(
+			appointment.services.map((service) => [
+				String(service.serviceCatalogId),
+				{
+					durationMinutes: service.durationMinutes,
+					notes: service.notes ?? "",
+				},
+			]),
+		);
 		const prefill = {
 			appointmentDate: todayIso,
 			appointmentType: appointment.appointmentType,
@@ -434,6 +443,7 @@ export function AppointmentDetailProvider({
 				criticalAlerts: [],
 			},
 			selectedServiceIds,
+			selectedServiceOverrides,
 			appointmentReason: appointment.appointmentReason,
 		};
 		setIsEditMode(false);

@@ -250,7 +250,7 @@ export function AppointmentDetailRescheduleDialog() {
 									<AppAlert
 										alertType="warning"
 										title="เจ้าของสัตว์ไม่รับแจ้งเตือนอัตโนมัติ"
-										description="ระบบระงับการส่ง LINE OA / SMS / อีเมลอัตโนมัติ กรุณาโทรแจ้งการเลื่อนนัดกับลูกค้าโดยตรง"
+										description="ระบบระงับการส่งข้อความ LINE OA อัตโนมัติ กรุณาโทรแจ้งการเลื่อนนัดกับลูกค้าโดยตรง"
 									/>
 								) : (
 									<div className="flex flex-col gap-3">

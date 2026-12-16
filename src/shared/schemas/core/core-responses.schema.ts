@@ -2,18 +2,29 @@ import { z } from "zod";
 import {
 	clinicClosureStatusSchema,
 	clinicClosureTypeSchema,
+	closureRecurrenceFreqSchema,
+	closureRecurrenceWeekdaySchema,
 	coreActiveStatusSchema,
-	coreSpeciesGroupSchema,
 	serviceCatalogStatusSchema,
 	servicePriceStatusSchema,
-	unitOfServiceSchema,
 } from "./core-enums.schema";
+
+export const clinicProfileSchema = z.object({
+	clinicName: z.string().trim().min(1).max(200),
+	phoneNumber: z.string().trim().min(1).max(30),
+	addressLine: z.string().trim().max(500).nullable(),
+	taxId: z.string().trim().max(20).nullable(),
+	licenseNumber: z.string().trim().max(100).nullable(),
+	logoUrl: z.string().trim().nullable(),
+	createdAt: z.iso.datetime({ offset: true }),
+	updatedAt: z.iso.datetime({ offset: true }),
+});
+export type ClinicProfileDto = z.infer<typeof clinicProfileSchema>;
 
 export const serviceCategorySchema = z.object({
 	serviceCategoryId: z.int().positive(),
 	categoryCode: z.string().trim().min(1).max(30),
 	categoryName: z.string().trim().min(1).max(150),
-	categoryNameEn: z.string().trim().max(150).nullable().default(null),
 	description: z.string().trim().max(500).nullable().default(null),
 	parentCategoryId: z.int().positive().nullable().default(null),
 	displayOrder: z.int().min(0).default(0),
@@ -21,26 +32,12 @@ export const serviceCategorySchema = z.object({
 });
 export type ServiceCategoryDto = z.infer<typeof serviceCategorySchema>;
 
-export const serviceCatalogMetadataSchema = z.object({
-	applicableSpeciesGroups: z.array(coreSpeciesGroupSchema).optional(),
-	isFrequentInSmallClinic: z.boolean().optional(),
-	companionCategoryCodes: z.array(z.string().trim().min(1).max(30)).optional(),
-	visitIntentHint: z.enum(["FOLLOW_UP", "TREATMENT"]).optional(),
-	isCustom: z.boolean().optional(),
-});
-export type ServiceCatalogMetadataDto = z.infer<
-	typeof serviceCatalogMetadataSchema
->;
-
 export const serviceCatalogItemSchema = z.object({
 	serviceCatalogId: z.int().positive(),
-	serviceCode: z.string().trim().min(1).max(50),
 	serviceName: z.string().trim().min(1).max(200),
-	serviceNameEn: z.string().trim().max(200).nullable().default(null),
 	serviceCategoryId: z.int().positive(),
 	categoryCode: z.string().trim().min(1).max(30),
 	description: z.string().trim().max(500).nullable().default(null),
-	unitOfService: unitOfServiceSchema.default("PER_SERVICE"),
 	defaultDurationMinutes: z.int().positive(),
 	preBufferMinutes: z.int().min(0).default(0),
 	postBufferMinutes: z.int().min(0).default(0),
@@ -49,7 +46,6 @@ export const serviceCatalogItemSchema = z.object({
 	isTaxable: z.boolean().default(false),
 	status: serviceCatalogStatusSchema,
 	displayOrder: z.int().min(0).default(0),
-	metadata: serviceCatalogMetadataSchema.nullable().default(null),
 });
 export type ServiceCatalogItemDto = z.infer<typeof serviceCatalogItemSchema>;
 
@@ -76,6 +72,21 @@ export const clinicBusinessHourSchema = z.object({
 });
 export type ClinicBusinessHourDto = z.infer<typeof clinicBusinessHourSchema>;
 
+export const clinicClosureRecurrenceRuleSchema = z.object({
+	freq: closureRecurrenceFreqSchema,
+	interval: z.int().positive().default(1),
+	bymonth: z.array(z.int().min(1).max(12)).optional(),
+	bymonthday: z.array(z.int().min(1).max(31)).optional(),
+	byweekday: z.array(closureRecurrenceWeekdaySchema).optional(),
+	bysetpos: z
+		.union([z.int().min(-5).max(5), z.array(z.int().min(-5).max(5))])
+		.optional(),
+	until: z.iso.date().nullable().optional(),
+});
+export type ClinicClosureRecurrenceRuleDto = z.infer<
+	typeof clinicClosureRecurrenceRuleSchema
+>;
+
 export const clinicClosureSchema = z.object({
 	closureId: z.int().positive(),
 	closureType: clinicClosureTypeSchema,
@@ -83,6 +94,8 @@ export const clinicClosureSchema = z.object({
 	closureReason: z.string().nullable(),
 	startAt: z.iso.datetime({ offset: true }),
 	endAt: z.iso.datetime({ offset: true }),
+	isRecurring: z.boolean().default(false),
+	recurrenceRule: clinicClosureRecurrenceRuleSchema.nullable().default(null),
 	status: clinicClosureStatusSchema,
 });
 export type ClinicClosureDto = z.infer<typeof clinicClosureSchema>;

@@ -2,6 +2,8 @@ import {
 	CalendarClock,
 	Check,
 	Copy,
+	Mail,
+	MessageCircle,
 	Pencil,
 	Phone,
 	ShieldAlert,
@@ -24,10 +26,20 @@ import {
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function AppointmentDetailSheetHeader() {
-	const { hasAppointment, viewModel, isPhoneCopied, handleCopyPhone } =
-		useAppointmentDetailHeader();
+	const isMobile = useIsMobile();
+	const {
+		hasAppointment,
+		viewModel,
+		isPhoneCopied,
+		isLineIdCopied,
+		isEmailCopied,
+		handleCopyPhone,
+		handleCopyLineId,
+		handleCopyEmail,
+	} = useAppointmentDetailHeader();
 
 	if (!hasAppointment || !viewModel) {
 		return (
@@ -39,7 +51,7 @@ export function AppointmentDetailSheetHeader() {
 	}
 
 	return (
-		<AppSheetHeader className="gap-3 px-6 pt-6 pb-4">
+		<AppSheetHeader className="gap-3 bg-background px-6 pt-6 pb-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-wrap items-center gap-2">
 					<AppSheetTitle icon={CalendarClock} className="font-mono">
@@ -103,57 +115,115 @@ export function AppointmentDetailSheetHeader() {
 					) : null}
 				</div>
 
-				<AppSheetDescription className="text-xs leading-relaxed">
+				<AppSheetDescription className="text-sm leading-relaxed">
 					{viewModel.petDemographicsSummary}
 				</AppSheetDescription>
 			</div>
 
-			<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-				<div className="flex flex-wrap items-center gap-2">
-					<span className="font-medium text-foreground">
-						เจ้าของ: {viewModel.ownerName}
-					</span>
-					<span className="font-mono">({viewModel.ownerCode})</span>
+			<div className="flex flex-col gap-2 text-sm text-muted-foreground">
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<div className="flex min-w-0 flex-wrap items-center gap-2">
+						<span className="font-medium text-foreground">
+							เจ้าของ: {viewModel.ownerName}
+						</span>
+						<span className="font-mono">({viewModel.ownerCode})</span>
+					</div>
 
-					{viewModel.hasValidPhone ? (
-						<Button
-							type="button"
-							variant="ghost"
-							size="xs"
-							onClick={handleCopyPhone}
-							aria-label={`คัดลอกเบอร์โทร ${viewModel.formattedPhone}`}
-							className="gap-1 font-mono"
-						>
-							{isPhoneCopied ? (
-								<Check className="size-3 text-primary" aria-hidden="true" />
-							) : (
-								<Phone
-									className="size-3 text-muted-foreground"
-									aria-hidden="true"
-								/>
-							)}
-							<span>{viewModel.formattedPhone}</span>
-							<Copy className="size-3 opacity-60" aria-hidden="true" />
-						</Button>
-					) : null}
+					<div className="flex flex-wrap items-center gap-2">
+						{viewModel.ownerAppointmentConsent ? (
+							<SuccessBadge>
+								<ShieldCheck className="size-3" aria-hidden="true" />
+								<span>รับแจ้งเตือนอัตโนมัติ</span>
+							</SuccessBadge>
+						) : (
+							<WarningBadge>
+								<ShieldAlert className="size-3" aria-hidden="true" />
+								<span>ไม่รับแจ้งเตือนอัตโนมัติ</span>
+							</WarningBadge>
+						)}
+					</div>
 				</div>
 
-				<div className="flex flex-wrap items-center gap-2">
-					{viewModel.ownerAppointmentConsent ? (
-						<SuccessBadge>
-							<ShieldCheck className="size-3" aria-hidden="true" />
-							<span>รับแจ้งเตือนอัตโนมัติ</span>
-						</SuccessBadge>
-					) : (
-						<WarningBadge>
-							<ShieldAlert className="size-3" aria-hidden="true" />
-							<span>ไม่รับแจ้งเตือนอัตโนมัติ</span>
-						</WarningBadge>
-					)}
-				</div>
+				{viewModel.hasValidPhone ||
+				viewModel.hasValidLineId ||
+				viewModel.hasValidEmail ? (
+					<div className="flex flex-wrap items-center gap-1">
+						{viewModel.hasValidPhone ? (
+							<Button
+								type="button"
+								variant="ghost"
+								size={isMobile ? "xs" : "sm"}
+								onClick={handleCopyPhone}
+								aria-label={`คัดลอกเบอร์โทร ${viewModel.formattedPhone}`}
+								className="gap-1 font-mono tabular-nums"
+							>
+								{isPhoneCopied ? (
+									<Check className="size-3 text-primary" aria-hidden="true" />
+								) : (
+									<Phone
+										className="size-3 text-muted-foreground"
+										aria-hidden="true"
+									/>
+								)}
+								<span>{viewModel.formattedPhone}</span>
+								<Copy className="size-3 opacity-60" aria-hidden="true" />
+							</Button>
+						) : null}
+
+						{viewModel.hasValidLineId ? (
+							<Button
+								type="button"
+								variant="ghost"
+								size={isMobile ? "xs" : "sm"}
+								onClick={handleCopyLineId}
+								aria-label={`คัดลอก LINE ID ${viewModel.ownerLineId}`}
+								title={viewModel.ownerLineId}
+								className="gap-1 font-mono"
+							>
+								{isLineIdCopied ? (
+									<Check className="size-3 text-primary" aria-hidden="true" />
+								) : (
+									<MessageCircle
+										className="size-3 text-muted-foreground"
+										aria-hidden="true"
+									/>
+								)}
+								<span className="max-w-36 truncate">
+									{viewModel.ownerLineId}
+								</span>
+								<Copy className="size-3 opacity-60" aria-hidden="true" />
+							</Button>
+						) : null}
+
+						{viewModel.hasValidEmail ? (
+							<Button
+								type="button"
+								variant="ghost"
+								size={isMobile ? "xs" : "sm"}
+								onClick={handleCopyEmail}
+								aria-label={`คัดลอกอีเมล ${viewModel.ownerEmail}`}
+								title={viewModel.ownerEmail}
+								className="gap-1"
+							>
+								{isEmailCopied ? (
+									<Check className="size-3 text-primary" aria-hidden="true" />
+								) : (
+									<Mail
+										className="size-3 text-muted-foreground"
+										aria-hidden="true"
+									/>
+								)}
+								<span className="max-w-48 truncate">
+									{viewModel.ownerEmail}
+								</span>
+								<Copy className="size-3 opacity-60" aria-hidden="true" />
+							</Button>
+						) : null}
+					</div>
+				) : null}
 			</div>
 
-			<div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/50 px-3 py-2 text-xs text-foreground">
+			<div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/50 px-3 py-2 text-sm text-foreground">
 				<CalendarClock
 					className="size-4 shrink-0 text-primary"
 					aria-hidden="true"

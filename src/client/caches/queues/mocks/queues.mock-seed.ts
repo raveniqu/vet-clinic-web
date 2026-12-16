@@ -1,5 +1,4 @@
 import {
-	OWNER_ACTOR_DISPLAY_NAME,
 	SEED_OWNER_EMPLOYEE,
 	toQueueVetSummary,
 } from "#/client/caches/employees/mocks/employees.mock-seed";
@@ -12,8 +11,6 @@ import type {
 	QueueTodayAppointmentDto,
 	QueueVetSummaryDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
-
-export const QUEUE_MOCK_STAFF_ACTOR_NAME = OWNER_ACTOR_DISPLAY_NAME;
 
 export const SEED_QUEUE_VETS: readonly QueueVetSummaryDto[] = [
 	toQueueVetSummary(SEED_OWNER_EMPLOYEE),
@@ -52,9 +49,9 @@ function buildSeedTodayAppointments(
 				microchipNumber: "900118000123456",
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+				allergyAssessmentStatus: "UNASSESSED",
 				allergies: [],
-				conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+				conditionAssessmentStatus: "UNASSESSED",
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
@@ -68,15 +65,15 @@ function buildSeedTodayAppointments(
 			services: [
 				{
 					serviceCatalogId: 5,
-					serviceCodeSnapshot: "SRV-VAC-003",
 					serviceNameSnapshot: "ฉีดวัคซีนพิษสุนัขบ้า + ป้องกันปรสิต",
 					durationMinutes: 20,
+					notes: "เจาะเลือดตรวจ CBC + เคมีตับไตหลังอดอาหาร",
 				},
 				{
 					serviceCatalogId: 12,
-					serviceCodeSnapshot: "SRV-OTH-001",
 					serviceNameSnapshot: "ตรวจออกใบรับรองสุขภาพสัตว์เลี้ยง",
 					durationMinutes: 10,
+					notes: "ลูกค้าต้องการรับใบรับรองฉบับภาษาอังกฤษ",
 				},
 			],
 			linkedQueueEntryId: 1,
@@ -111,9 +108,9 @@ function buildSeedTodayAppointments(
 				microchipNumber: null,
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+				allergyAssessmentStatus: "UNASSESSED",
 				allergies: [],
-				conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+				conditionAssessmentStatus: "UNASSESSED",
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
@@ -127,7 +124,6 @@ function buildSeedTodayAppointments(
 			services: [
 				{
 					serviceCatalogId: 4,
-					serviceCodeSnapshot: "SRV-VAC-002",
 					serviceNameSnapshot: "ฉีดวัคซีนรวมแมว + ลิวคีเมีย",
 					durationMinutes: 30,
 				},
@@ -164,11 +160,11 @@ function buildSeedTodayAppointments(
 				microchipNumber: null,
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "HAS_ALLERGIES",
-				allergies: ["Amoxicillin"],
-				conditionAssessmentStatus: "HAS_CONDITIONS",
-				chronicConditions: ["โรคหัวใจระดับ 2"],
-				criticalAlerts: ["ระวังการวางยาสลบ"],
+				allergyAssessmentStatus: "UNASSESSED",
+				allergies: [],
+				conditionAssessmentStatus: "UNASSESSED",
+				chronicConditions: [],
+				criticalAlerts: [],
 			},
 			veterinarianId: 1,
 			appointmentReason: "ตรวจประเมินช่องปากและหินปูนก่อนนัดขูดหินปูน",
@@ -180,7 +176,6 @@ function buildSeedTodayAppointments(
 			services: [
 				{
 					serviceCatalogId: 10,
-					serviceCodeSnapshot: "SRV-DEN-001",
 					serviceNameSnapshot: "ขูดหินปูนและตรวจช่องปาก (วางยาสลบ)",
 					durationMinutes: 45,
 				},
@@ -217,9 +212,9 @@ function buildSeedTodayAppointments(
 				microchipNumber: null,
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+				allergyAssessmentStatus: "UNASSESSED",
 				allergies: [],
-				conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+				conditionAssessmentStatus: "UNASSESSED",
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
@@ -233,7 +228,6 @@ function buildSeedTodayAppointments(
 			services: [
 				{
 					serviceCatalogId: 6,
-					serviceCodeSnapshot: "SRV-FLW-001",
 					serviceNameSnapshot: "ตรวจติดตามอาการหลังรักษา / ดูแผล",
 					durationMinutes: 30,
 				},
@@ -303,8 +297,6 @@ function buildSeedQueueEntries(
 			linkedEncounter: null,
 			createdAt: arrived1,
 			updatedAt: arrived1,
-			createdByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
-			updatedByName: null,
 		},
 		{
 			queueEntryId: 2,
@@ -337,9 +329,9 @@ function buildSeedQueueEntries(
 				microchipNumber: null,
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+				allergyAssessmentStatus: "UNASSESSED",
 				allergies: [],
-				conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+				conditionAssessmentStatus: "UNASSESSED",
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
@@ -353,16 +345,9 @@ function buildSeedQueueEntries(
 			completedAt: null,
 			notes: "รับเข้าห้องฉุกเฉินทันที เจ้าของลงทะเบียนข้อมูลครบถ้วนแล้ว",
 			cancellationReason: null,
-			linkedEncounter: {
-				encounterNumber: "ENC-202612-OP0002",
-				encounterStatus: "IN_PROGRESS",
-				startedAt: started2,
-				closedAt: null,
-			},
+			linkedEncounter: null,
 			createdAt: arrived2,
 			updatedAt: started2,
-			createdByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
-			updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			queueEntryId: 3,
@@ -395,11 +380,11 @@ function buildSeedQueueEntries(
 				microchipNumber: null,
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "HAS_ALLERGIES",
-				allergies: ["Sulfonamide"],
-				conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+				allergyAssessmentStatus: "UNASSESSED",
+				allergies: [],
+				conditionAssessmentStatus: "UNASSESSED",
 				chronicConditions: [],
-				criticalAlerts: ["ระวังกัดเวลาจับบังคับ"],
+				criticalAlerts: [],
 			},
 			registrationCompleteness: "COMPLETE",
 			veterinarianId: 1,
@@ -411,16 +396,9 @@ function buildSeedQueueEntries(
 			completedAt: null,
 			notes: "รอผลตรวจเลือดและเอกซเรย์ช่องท้อง",
 			cancellationReason: null,
-			linkedEncounter: {
-				encounterNumber: "ENC-202612-OP0003",
-				encounterStatus: "WAITING_RESULTS",
-				startedAt: started3,
-				closedAt: null,
-			},
+			linkedEncounter: null,
 			createdAt: arrived3,
 			updatedAt: started3,
-			createdByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
-			updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			queueEntryId: 4,
@@ -453,9 +431,9 @@ function buildSeedQueueEntries(
 				microchipNumber: null,
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+				allergyAssessmentStatus: "UNASSESSED",
 				allergies: [],
-				conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+				conditionAssessmentStatus: "UNASSESSED",
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
@@ -469,16 +447,9 @@ function buildSeedQueueEntries(
 			completedAt: completed4,
 			notes: null,
 			cancellationReason: null,
-			linkedEncounter: {
-				encounterNumber: "ENC-202612-OP0004",
-				encounterStatus: "CLOSED",
-				startedAt: started4,
-				closedAt: completed4,
-			},
+			linkedEncounter: null,
 			createdAt: arrived4,
 			updatedAt: completed4,
-			createdByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
-			updatedByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			queueEntryId: 5,
@@ -511,9 +482,9 @@ function buildSeedQueueEntries(
 				microchipNumber: null,
 			},
 			clinicalSafety: {
-				allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+				allergyAssessmentStatus: "UNASSESSED",
 				allergies: [],
-				conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+				conditionAssessmentStatus: "UNASSESSED",
 				chronicConditions: [],
 				criticalAlerts: [],
 			},
@@ -530,8 +501,6 @@ function buildSeedQueueEntries(
 			linkedEncounter: null,
 			createdAt: arrived5,
 			updatedAt: arrived5,
-			createdByName: QUEUE_MOCK_STAFF_ACTOR_NAME,
-			updatedByName: null,
 		},
 	];
 }

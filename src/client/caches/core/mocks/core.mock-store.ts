@@ -8,6 +8,7 @@ import {
 	createServiceCategoryInputSchema,
 } from "#/shared/schemas/core/core-inputs.schema";
 import type {
+	ClinicProfileDto,
 	ClinicScheduleConfigDto,
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
@@ -16,6 +17,7 @@ import type {
 import {
 	buildSeedCoreClinicClosures,
 	SEED_CORE_CLINIC_BUSINESS_HOURS,
+	SEED_CORE_CLINIC_PROFILE,
 	SEED_CORE_SERVICE_CATALOGS,
 	SEED_CORE_SERVICE_CATEGORIES,
 	SEED_CORE_SERVICE_PRICES,
@@ -53,6 +55,14 @@ export function getCoreCatalogsSnapshot(): readonly ServiceCatalogItemDto[] {
 
 export function getCorePricesSnapshot(): readonly ServicePriceDto[] {
 	return coreMockState.prices;
+}
+
+export function getCoreClinicProfileSnapshot(): ClinicProfileDto {
+	return { ...SEED_CORE_CLINIC_PROFILE };
+}
+
+export async function getCoreClinicProfile(): Promise<ClinicProfileDto> {
+	return getCoreClinicProfileSnapshot();
 }
 
 export function getCoreScheduleConfigSnapshot(): ClinicScheduleConfigDto {
@@ -109,7 +119,6 @@ export async function createCoreServiceCategory(
 		serviceCategoryId: nextId,
 		categoryCode: `CAT-CUS-${String(nextId).padStart(4, "0")}`,
 		categoryName: parsed.categoryName.trim(),
-		categoryNameEn: parsed.categoryNameEn?.trim() || null,
 		description: parsed.description?.trim() || null,
 		parentCategoryId: parentCategory.serviceCategoryId,
 		displayOrder: coreMockState.categories.length + 1,
@@ -151,13 +160,10 @@ export async function createCoreServiceCatalog(
 	const nextId = coreMockState.nextCatalogId;
 	const created: ServiceCatalogItemDto = {
 		serviceCatalogId: nextId,
-		serviceCode: `SRV-CUS-${String(nextId).padStart(4, "0")}`,
 		serviceName: parsed.serviceName.trim(),
-		serviceNameEn: null,
 		serviceCategoryId: category.serviceCategoryId,
 		categoryCode: category.categoryCode,
 		description: null,
-		unitOfService: "PER_SERVICE",
 		defaultDurationMinutes: parsed.defaultDurationMinutes,
 		preBufferMinutes: parsed.preBufferMinutes,
 		postBufferMinutes: parsed.postBufferMinutes,
@@ -166,14 +172,6 @@ export async function createCoreServiceCatalog(
 		isTaxable: false,
 		status: "ACTIVE",
 		displayOrder: coreMockState.catalogs.length + 1,
-		metadata: {
-			applicableSpeciesGroups: parsed.applicableSpeciesGroups?.length
-				? parsed.applicableSpeciesGroups
-				: undefined,
-			isFrequentInSmallClinic: true,
-			visitIntentHint: parsed.visitIntentHint,
-			isCustom: true,
-		},
 	};
 
 	const nextPrices = [...coreMockState.prices];

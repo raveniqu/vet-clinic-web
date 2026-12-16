@@ -39,7 +39,7 @@ export function QueueDetailIntakeCard() {
 	const {
 		selectedEntry,
 		vetDisplayName,
-		vetSpecialty,
+		vetLicenseNumber,
 		hasUnassignedVet,
 		canAssignVet,
 		handleOpenAssignVet,
@@ -109,8 +109,8 @@ export function QueueDetailIntakeCard() {
 							</span>
 							{hasUnassignedVet ? (
 								<WarningBadge>ยังไม่ระบุสัตวแพทย์</WarningBadge>
-							) : vetSpecialty ? (
-								<GhostBadge>{vetSpecialty}</GhostBadge>
+							) : vetLicenseNumber ? (
+								<GhostBadge>{vetLicenseNumber}</GhostBadge>
 							) : null}
 						</div>
 					</ItemContent>

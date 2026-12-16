@@ -16,12 +16,24 @@ import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
 export function useAppointmentDetailHeader() {
 	const { appointment, getVetShortName, isEditMode, isSameDayAsToday } =
 		useAppointmentDetailContext();
-	const { isCopied, copyValue } = useClipboardCopy<"phone">();
+	const { isCopied, copyValue } = useClipboardCopy<
+		"phone" | "lineId" | "email"
+	>();
 
 	const handleCopyPhone = useCallback(() => {
 		if (!appointment?.ownerPhone) return;
 		void copyValue("phone", appointment.ownerPhone);
 	}, [appointment?.ownerPhone, copyValue]);
+
+	const handleCopyLineId = useCallback(() => {
+		if (!appointment?.ownerLineId) return;
+		void copyValue("lineId", appointment.ownerLineId);
+	}, [appointment?.ownerLineId, copyValue]);
+
+	const handleCopyEmail = useCallback(() => {
+		if (!appointment?.ownerEmail) return;
+		void copyValue("email", appointment.ownerEmail);
+	}, [appointment?.ownerEmail, copyValue]);
 
 	const viewModel = useMemo(() => {
 		if (!appointment) return null;
@@ -46,6 +58,9 @@ export function useAppointmentDetailHeader() {
 			.filter(Boolean)
 			.join(" · ");
 
+		const cleanLineId = appointment.ownerLineId?.trim() ?? "";
+		const cleanEmail = appointment.ownerEmail?.trim() ?? "";
+
 		return {
 			appointmentNumber: appointment.appointmentNumber,
 			typeMeta,
@@ -67,6 +82,10 @@ export function useAppointmentDetailHeader() {
 			ownerAppointmentConsent: appointment.ownerAppointmentConsent,
 			hasValidPhone: appointment.ownerPhone.trim().length > 0,
 			formattedPhone: formatPhoneNumber(appointment.ownerPhone),
+			hasValidLineId: cleanLineId.length > 0,
+			ownerLineId: cleanLineId,
+			hasValidEmail: cleanEmail.length > 0,
+			ownerEmail: cleanEmail,
 			linkedQueueNumber: appointment.linkedQueueNumber,
 		};
 	}, [appointment, getVetShortName, isEditMode, isSameDayAsToday]);
@@ -75,6 +94,10 @@ export function useAppointmentDetailHeader() {
 		hasAppointment: viewModel !== null,
 		viewModel,
 		isPhoneCopied: isCopied("phone"),
+		isLineIdCopied: isCopied("lineId"),
+		isEmailCopied: isCopied("email"),
 		handleCopyPhone,
+		handleCopyLineId,
+		handleCopyEmail,
 	};
 }

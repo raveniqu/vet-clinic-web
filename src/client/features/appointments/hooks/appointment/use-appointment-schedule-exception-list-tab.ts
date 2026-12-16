@@ -8,6 +8,7 @@ import {
 	matchesScheduleExceptionListFilters,
 	SCHEDULE_EXCEPTION_TYPE_META_MAP,
 } from "#/client/features/appointments/helpers/appointment/appointment-schedule-exception.helper";
+import { formatThaiDateTimeLabel } from "#/client/features/appointments/helpers/queue/queue-time.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 import type {
 	ScheduleExceptionDateScope,
@@ -76,6 +77,13 @@ export function useAppointmentScheduleExceptionListTab() {
 							(Date.parse(item.endAt) - Date.parse(item.startAt)) / 60_000,
 						),
 					);
+					const createdAtLabel = formatThaiDateTimeLabel(item.createdAt);
+					const rawUpdatedAtLabel = formatThaiDateTimeLabel(item.updatedAt);
+					const updatedAtLabel =
+						item.updatedAt !== item.createdAt &&
+						rawUpdatedAtLabel !== createdAtLabel
+							? rawUpdatedAtLabel
+							: null;
 					return {
 						raw: item,
 						intent: meta.intent,
@@ -89,6 +97,8 @@ export function useAppointmentScheduleExceptionListTab() {
 							item.endAt,
 						),
 						durationLabel: formatDurationMinutesLabel(durationMinutes),
+						createdAtLabel,
+						updatedAtLabel,
 						isToday: item.exceptionDate === todayIso,
 						isSelectedDate: item.exceptionDate === selectedDateParam,
 						isHighlighted: highlightedExceptionId === item.scheduleExceptionId,
@@ -149,6 +159,7 @@ export function useAppointmentScheduleExceptionListTab() {
 						title: meta.label,
 						badges: [getVetShortName(item.veterinarianId), "ยกเลิกแล้ว"],
 						description: `${dateLabel} · ${timeRangeLabel}${item.reason ? ` — ${item.reason}` : ""}`,
+						meta: `บันทึกเมื่อ ${formatThaiDateTimeLabel(item.createdAt)} · ยกเลิกเมื่อ ${formatThaiDateTimeLabel(item.updatedAt)}`,
 					};
 				}),
 		[getVetShortName, scheduleExceptions],

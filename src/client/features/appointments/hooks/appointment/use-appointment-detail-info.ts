@@ -58,7 +58,7 @@ export function useAppointmentDetailInfo() {
 			durationMinutes,
 			vetDisplayName:
 				assignedVet?.fullName ?? getVetShortName(appointment.veterinarianId),
-			vetSpecialty: assignedVet?.specialty ?? null,
+			vetLicenseNumber: assignedVet?.licenseNumber ?? null,
 			isUnassignedVet: appointment.veterinarianId === null,
 			typeMeta: getAppointmentTypeVisualMeta(appointment.appointmentType),
 			bookingChannelLabel:

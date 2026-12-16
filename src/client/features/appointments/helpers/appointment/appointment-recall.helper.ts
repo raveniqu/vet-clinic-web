@@ -1,3 +1,7 @@
+import {
+	inferApplicableSpeciesGroups,
+	inferServiceVisitIntentHint,
+} from "#/client/features/appointments/helpers/appointment/appointment-service-classification.helper";
 import type { AppCollapsibleArchivedItem } from "#/client/shared/components/app-collapsible-archived-footer";
 import { parseIsoDateToUtcNoon } from "#/client/shared/helpers/bangkok-time.helper";
 import {
@@ -692,7 +696,7 @@ function isServiceApplicableForGroup(
 	speciesGroup: CoreSpeciesGroupDto,
 ): boolean {
 	if (service.status !== "ACTIVE") return false;
-	const groups = service.metadata?.applicableSpeciesGroups;
+	const groups = inferApplicableSpeciesGroups(service);
 	if (!groups || groups.length === 0) return true;
 	return groups.includes(speciesGroup);
 }
@@ -734,7 +738,7 @@ function findMatchingRecallService(
 			case "SUTURE_REMOVAL":
 				return (
 					fallbackPool.find((s) =>
-						`${s.serviceName} ${s.serviceCode}`.toLowerCase().includes("ตัดไหม"),
+						s.serviceName.toLowerCase().includes("ตัดไหม"),
 					) ??
 					findByCategory(["WOUND_CARE", "SURGERY"]) ??
 					findByCategory(["CONSULTATION"]) ??
@@ -745,7 +749,7 @@ function findMatchingRecallService(
 			case "PHONE_CHECK":
 				return (
 					fallbackPool.find(
-						(s) => s.metadata?.visitIntentHint === "FOLLOW_UP",
+						(s) => inferServiceVisitIntentHint(s) === "FOLLOW_UP",
 					) ??
 					findByCategory(["CONSULTATION"]) ??
 					fallbackPool[0] ??
@@ -764,9 +768,7 @@ function findMatchingRecallService(
 			normalizedName.includes("rabies")
 		) {
 			const rabiesMatch = vaccinationServices.find((service) =>
-				`${service.serviceName} ${service.serviceNameEn ?? ""}`
-					.toLowerCase()
-					.match(/rabies|พิษสุนัขบ้า/),
+				service.serviceName.toLowerCase().match(/rabies|พิษสุนัขบ้า/),
 			);
 			if (rabiesMatch) return rabiesMatch;
 		}

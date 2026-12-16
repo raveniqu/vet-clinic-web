@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { coreSpeciesGroupSchema } from "./core-enums.schema";
 
 export const createServiceCategoryInputSchema = z.object({
 	categoryName: z
@@ -7,7 +6,6 @@ export const createServiceCategoryInputSchema = z.object({
 		.trim()
 		.min(1, "กรุณาระบุชื่อหมวดบริการ")
 		.max(150, "ชื่อหมวดบริการต้องไม่เกิน 150 ตัวอักษร"),
-	categoryNameEn: z.string().trim().max(150).nullable().optional(),
 	description: z.string().trim().max(500).nullable().optional(),
 	parentCategoryId: z.int().positive("กรุณาเลือกหมวดหมู่หลักสำหรับแสดงสีบนปฏิทิน"),
 });
@@ -29,8 +27,6 @@ export const createServiceCatalogInputSchema = z.object({
 	preBufferMinutes: z.int().min(0).max(60).default(0),
 	postBufferMinutes: z.int().min(0).max(60).default(0),
 	requiresVeterinarian: z.boolean().default(true),
-	applicableSpeciesGroups: z.array(coreSpeciesGroupSchema).optional(),
-	visitIntentHint: z.enum(["FOLLOW_UP", "TREATMENT"]).optional(),
 	initialUnitPrice: z.number().min(0).optional(),
 });
 export type CreateServiceCatalogInput = z.infer<

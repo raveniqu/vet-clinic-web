@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
 import {
-	employeeCodeSchema,
 	employeeRoleSchema,
 	employeeStatusSchema,
 } from "#/shared/schemas/employees/employee-enums.schema";
@@ -31,7 +30,6 @@ import {
 export const appointmentServiceSnapshotSchema = z.object({
 	appointmentServiceId: z.int().positive().optional(),
 	serviceCatalogId: z.int().positive(),
-	serviceCodeSnapshot: z.string().trim().min(1).max(50),
 	serviceNameSnapshot: z.string().trim().min(1).max(200),
 	durationMinutes: z.int().positive(),
 	notes: z.string().trim().max(500).nullable().optional(),
@@ -51,7 +49,6 @@ export const veterinarianScheduleExceptionSchema = z.object({
 	status: scheduleExceptionStatusSchema,
 	createdAt: z.iso.datetime({ offset: true }),
 	updatedAt: z.iso.datetime({ offset: true }),
-	createdByName: z.string().trim().min(1),
 });
 export type VeterinarianScheduleExceptionDto = z.infer<
 	typeof veterinarianScheduleExceptionSchema
@@ -59,11 +56,10 @@ export type VeterinarianScheduleExceptionDto = z.infer<
 
 export const appointmentVetSummarySchema = z.object({
 	employeeId: z.int().positive(),
-	employeeCode: employeeCodeSchema,
 	fullName: z.string().trim().min(1).max(200),
 	shortName: z.string().trim().min(1).max(100),
 	role: employeeRoleSchema.extract(["VETERINARIAN", "CLINIC_OWNER"]),
-	specialty: z.string().trim().max(150),
+	licenseNumber: z.string().trim().max(50).nullable(),
 	status: employeeStatusSchema,
 });
 export type AppointmentVetSummaryDto = z.infer<
@@ -117,8 +113,6 @@ export const appointmentItemSchema = z.object({
 	linkedVaccinePlanId: z.int().positive().nullable(),
 	createdAt: z.iso.datetime({ offset: true }),
 	updatedAt: z.iso.datetime({ offset: true }),
-	createdByName: z.string().trim().min(1),
-	updatedByName: z.string().nullable(),
 });
 export type AppointmentItemDto = z.infer<typeof appointmentItemSchema>;
 

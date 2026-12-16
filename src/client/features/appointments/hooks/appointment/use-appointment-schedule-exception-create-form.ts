@@ -227,8 +227,8 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		() =>
 			vets.map((vet) => ({
 				value: String(vet.employeeId),
-				label: vet.specialty
-					? `${vet.fullName} · ${vet.specialty}`
+				label: vet.licenseNumber
+					? `${vet.fullName} · ${vet.licenseNumber}`
 					: vet.fullName,
 			})),
 		[vets],

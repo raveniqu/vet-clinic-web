@@ -104,13 +104,20 @@ export function QueueDetailAppointmentSection() {
 									size="xs"
 									className="gap-2 px-3 py-2"
 								>
-									<ItemContent className="flex-row items-center justify-between gap-2">
-										<span className="text-sm text-foreground">
-											{service.serviceNameSnapshot}
-										</span>
-										<span className="text-xs text-muted-foreground tabular-nums">
-											{service.durationMinutes} นาที
-										</span>
+									<ItemContent className="gap-1">
+										<div className="flex w-full items-center justify-between gap-2">
+											<span className="text-sm font-medium text-foreground">
+												{service.serviceNameSnapshot}
+											</span>
+											<span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+												{service.durationMinutes} นาที
+											</span>
+										</div>
+										{service.notes ? (
+											<p className="text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
+												{service.notes}
+											</p>
+										) : null}
 									</ItemContent>
 								</Item>
 							))}

@@ -23,7 +23,6 @@ function addDaysToIsoDate(isoDate: string, deltaDays: number): string {
 
 export const SEED_OWNER_EMPLOYEE: EmployeeRecordDto = {
 	employeeId: 1,
-	employeeCode: "EMP-202612-AA0001",
 	prefix: "น.สพ.",
 	firstName: "สมศักดิ์",
 	lastName: "ใจดี",
@@ -32,11 +31,9 @@ export const SEED_OWNER_EMPLOYEE: EmployeeRecordDto = {
 	shortName: "หมอสมศักดิ์",
 	role: "CLINIC_OWNER",
 	roleLabel: "เจ้าของคลินิก",
-	specialty: "อายุรกรรมทั่วไปและเวชศาสตร์ป้องกัน",
 	phoneNumber: "0819001122",
-	email: "somsak.jaidee@vetcare.local",
+	username: "somsak.jaidee",
 	status: "ACTIVE",
-	lastLoginAt: "2026-12-14T08:45:00+07:00",
 	createdAt: "2026-01-01T08:00:00+07:00",
 	updatedAt: "2026-12-01T08:00:00+07:00",
 	deletedAt: null,
@@ -114,13 +111,16 @@ export function buildSeedEmployeeStaffLeaves(
 export function toAppointmentVetSummary(
 	employee: EmployeeRecordDto,
 ): AppointmentVetSummaryDto {
+	const activeLicense = SEED_VET_LICENSES.find(
+		(lic) =>
+			lic.employeeId === employee.employeeId && lic.licenseStatus === "ACTIVE",
+	);
 	return {
 		employeeId: employee.employeeId,
-		employeeCode: employee.employeeCode,
 		fullName: employee.fullName,
 		shortName: employee.shortName,
 		role: employee.role === "CLINIC_OWNER" ? "CLINIC_OWNER" : "VETERINARIAN",
-		specialty: employee.specialty,
+		licenseNumber: activeLicense?.licenseNumber ?? null,
 		status: employee.status,
 	};
 }
@@ -128,12 +128,15 @@ export function toAppointmentVetSummary(
 export function toQueueVetSummary(
 	employee: EmployeeRecordDto,
 ): QueueVetSummaryDto {
+	const activeLicense = SEED_VET_LICENSES.find(
+		(lic) =>
+			lic.employeeId === employee.employeeId && lic.licenseStatus === "ACTIVE",
+	);
 	return {
 		employeeId: employee.employeeId,
-		employeeCode: employee.employeeCode,
 		fullName: employee.fullName,
 		shortName: employee.shortName,
-		specialty: employee.specialty,
+		licenseNumber: activeLicense?.licenseNumber ?? null,
 		status: employee.status,
 	};
 }

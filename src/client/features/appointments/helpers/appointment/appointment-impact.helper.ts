@@ -42,7 +42,7 @@ export interface ReplacementVetOption {
 	readonly veterinarianId: number;
 	readonly fullName: string;
 	readonly shortName: string;
-	readonly specialty: string;
+	readonly licenseNumber: string | null;
 }
 
 export interface ImpactedAppointmentItem {
@@ -134,7 +134,7 @@ function findAvailableReplacementVets(params: {
 				veterinarianId: vet.employeeId,
 				fullName: vet.fullName,
 				shortName: vet.shortName,
-				specialty: vet.specialty,
+				licenseNumber: vet.licenseNumber,
 			});
 		}
 	}

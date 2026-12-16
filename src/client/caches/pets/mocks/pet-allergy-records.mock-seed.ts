@@ -29,7 +29,6 @@ const MOCK_ALERTS_FULL: readonly PetMedicalAlertDto[] = [
 			"หลีกเลี่ยงการใช้ยาต้านอักเสบกลุ่ม NSAIDs ต่อเนื่อง เนื่องจากเคยมีประวัติกระเพาะอาหารอักเสบเรื้อรังและต้องเฝ้าระวังผลข้างเคียงต่อทางเดินอาหาร",
 		severity: "HIGH",
 		effectiveFrom: "2026-02-18",
-		createdByName: OWNER_ACTOR_DISPLAY_NAME,
 		encounterCode: "ENC-202602-MW0019",
 	},
 ];
@@ -168,7 +167,6 @@ const MOCK_ALERTS_DECEASED: readonly PetMedicalAlertDto[] = [
 			"ภาวะไตเรื้อรังระยะที่ 3 ร่วมกับลิ้นหัวใจรั่วระยะ B2 ต้องประเมินผลเลือดและปรับสูตรยาสลบเฉพาะทางก่อนหัตถการทุกครั้ง",
 		severity: "CRITICAL",
 		effectiveFrom: "2025-09-14",
-		createdByName: OWNER_ACTOR_DISPLAY_NAME,
 		encounterCode: "ENC-202509-JT0003",
 	},
 ];

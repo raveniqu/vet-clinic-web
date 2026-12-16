@@ -37,17 +37,38 @@ export function useAppointmentDetailPdpa() {
 
 	const reminderHistory = useMemo(
 		() =>
-			appointmentReminders.map((item) => ({
-				reminderId: item.reminderId,
-				reminderTypeLabel: REMINDER_TYPE_LABEL_MAP[item.reminderType],
-				channelLabel: REMINDER_CHANNEL_LABEL_MAP[item.channel],
-				deliveryMeta: REMINDER_DELIVERY_META_MAP[item.deliveryStatus],
-				timestampLabel: formatThaiDateTimeLabel(item.sentAt ?? item.createdAt),
-				recipient: item.recipient,
-				messageContent: item.messageContent,
-				sentByName: item.sentByName,
-				lastError: item.lastError,
-			})),
+			appointmentReminders.map((item) => {
+				const scheduledLabel = formatThaiDateTimeLabel(item.scheduledAt);
+				let timestampLabel = `กำหนดส่ง ${scheduledLabel}`;
+
+				if (item.sentAt) {
+					const sentLabel = formatThaiDateTimeLabel(item.sentAt);
+					const scheduledMs = Date.parse(item.scheduledAt);
+					const sentMs = Date.parse(item.sentAt);
+					const hasScheduledGap =
+						!Number.isNaN(scheduledMs) &&
+						!Number.isNaN(sentMs) &&
+						Math.abs(sentMs - scheduledMs) >= 60_000 &&
+						sentLabel !== scheduledLabel;
+
+					timestampLabel = hasScheduledGap
+						? `ส่งเมื่อ ${sentLabel} (กำหนด ${scheduledLabel})`
+						: `ส่งเมื่อ ${sentLabel}`;
+				}
+
+				return {
+					reminderId: item.reminderId,
+					reminderTypeLabel: REMINDER_TYPE_LABEL_MAP[item.reminderType],
+					channel: item.channel,
+					channelLabel: REMINDER_CHANNEL_LABEL_MAP[item.channel],
+					deliveryMeta: REMINDER_DELIVERY_META_MAP[item.deliveryStatus],
+					timestampLabel,
+					recipient: item.recipient,
+					messageContent: item.messageContent,
+					sentByName: item.sentByName,
+					lastError: item.lastError,
+				};
+			}),
 		[appointmentReminders],
 	);
 

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { appointmentServiceOverridesMapSchema } from "#/client/features/appointments/models/appointment/appointment.model";
+import { buildBangkokIsoDateTime } from "#/client/shared/helpers/bangkok-time.helper";
 import {
 	appointmentBookingChannelSchema,
 	appointmentCancellationTypeSchema,
@@ -20,6 +22,7 @@ export const appointmentDetailEditFormSchema = z.object({
 	selectedServiceIds: z
 		.array(z.number().int().positive())
 		.min(1, "กรุณาเลือกบริการอย่างน้อย 1 รายการ"),
+	serviceOverrides: appointmentServiceOverridesMapSchema,
 });
 export type AppointmentDetailEditFormValues = z.infer<
 	typeof appointmentDetailEditFormSchema
@@ -33,6 +36,7 @@ export const INITIAL_APPOINTMENT_DETAIL_EDIT_FORM_VALUES: AppointmentDetailEditF
 		appointmentReason: "",
 		internalNotes: "",
 		selectedServiceIds: [],
+		serviceOverrides: {},
 	};
 
 export const appointmentDetailRescheduleFormSchema = z.object({
@@ -79,15 +83,52 @@ export const INITIAL_APPOINTMENT_DETAIL_REASSIGN_VET_VALUES: AppointmentDetailRe
 		noticeChannel: "LINE_OA",
 	};
 
-export const appointmentDetailReminderFormSchema = z.object({
-	reminderType: appointmentReminderTypeSchema,
-	channel: appointmentReminderChannelSchema,
-	messageContent: z
-		.string()
-		.trim()
-		.min(1, "กรุณาระบุข้อความหรือบันทึกผลการติดต่อ")
-		.max(1000, "ข้อความต้องไม่เกิน 1,000 ตัวอักษร"),
-});
+export const reminderScheduleModeSchema = z.enum(["IMMEDIATE", "SCHEDULED"]);
+export type ReminderScheduleMode = z.infer<typeof reminderScheduleModeSchema>;
+
+export const appointmentDetailReminderFormSchema = z
+	.object({
+		reminderType: appointmentReminderTypeSchema,
+		channel: appointmentReminderChannelSchema,
+		scheduleMode: reminderScheduleModeSchema,
+		scheduledDate: z.string(),
+		scheduledMinuteOfDay: z.string(),
+		messageContent: z
+			.string()
+			.trim()
+			.min(1, "กรุณาระบุข้อความหรือบันทึกผลการติดต่อ")
+			.max(1000, "ข้อความต้องไม่เกิน 1,000 ตัวอักษร"),
+	})
+	.superRefine((val, ctx) => {
+		if (val.channel !== "LINE_OA" || val.scheduleMode !== "SCHEDULED") {
+			return;
+		}
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(val.scheduledDate)) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["scheduledDate"],
+				message: "กรุณาระบุวันที่ต้องการส่งข้อความ",
+			});
+			return;
+		}
+		const minute = Number(val.scheduledMinuteOfDay);
+		if (!Number.isFinite(minute) || minute < 0 || minute >= 24 * 60) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["scheduledMinuteOfDay"],
+				message: "กรุณาเลือกเวลาที่ต้องการส่งข้อความ",
+			});
+			return;
+		}
+		const scheduledIso = buildBangkokIsoDateTime(val.scheduledDate, minute);
+		if (Date.parse(scheduledIso) <= Date.now()) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["scheduledMinuteOfDay"],
+				message: "เวลาที่ตั้งส่งล่วงหน้าต้องเป็นเวลาในอนาคต",
+			});
+		}
+	});
 export type AppointmentDetailReminderFormValues = z.infer<
 	typeof appointmentDetailReminderFormSchema
 >;
@@ -96,6 +137,9 @@ export const INITIAL_APPOINTMENT_DETAIL_REMINDER_VALUES: AppointmentDetailRemind
 	{
 		reminderType: "BEFORE_APPOINTMENT",
 		channel: "LINE_OA",
+		scheduleMode: "IMMEDIATE",
+		scheduledDate: "",
+		scheduledMinuteOfDay: "540",
 		messageContent: "",
 	};
 

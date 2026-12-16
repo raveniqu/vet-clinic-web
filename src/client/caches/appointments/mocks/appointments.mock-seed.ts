@@ -275,6 +275,7 @@ function getSeedPartyFields(petId: number) {
 function buildServiceSnapshot(
 	serviceCatalogId: number,
 	durationOverride?: number,
+	notesOverride?: string | null,
 ): AppointmentServiceSnapshotDto {
 	const catalog =
 		SEED_CORE_SERVICE_CATALOGS.find(
@@ -283,10 +284,9 @@ function buildServiceSnapshot(
 
 	return {
 		serviceCatalogId: catalog.serviceCatalogId,
-		serviceCodeSnapshot: catalog.serviceCode,
 		serviceNameSnapshot: catalog.serviceName,
 		durationMinutes: durationOverride ?? catalog.defaultDurationMinutes,
-		notes: null,
+		notes: notesOverride ?? null,
 	};
 }
 
@@ -391,8 +391,6 @@ function createSeedAppointment(params: {
 		linkedVaccinePlanId: params.linkedVaccinePlanId ?? null,
 		createdAt,
 		updatedAt: createdAt,
-		createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
-		updatedByName: null,
 	};
 }
 
@@ -416,7 +414,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 2,
@@ -429,7 +426,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 3,
@@ -442,7 +438,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 4,
@@ -455,7 +450,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 5,
@@ -468,7 +462,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 30),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 30),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 6,
@@ -481,7 +474,6 @@ function buildSeedScheduleExceptions(
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
 			scheduleExceptionId: 7,
@@ -497,7 +489,6 @@ function buildSeedScheduleExceptions(
 				15 * 60,
 			),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
-			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 	];
 }
@@ -524,7 +515,10 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			bookingStatus: "CHECKED_IN",
 			confirmationStatus: "CONFIRMED",
 			internalNotes: "เจ้าของแจ้งว่าอดอาหารมาตั้งแต่ 22:00 น.",
-			services: [buildServiceSnapshot(5, 20), buildServiceSnapshot(12, 10)],
+			services: [
+				buildServiceSnapshot(5, 20, "เจาะเลือดตรวจ CBC + เคมีตับไตหลังอดอาหาร"),
+				buildServiceSnapshot(12, 10, "ลูกค้าต้องการรับใบรับรองฉบับภาษาอังกฤษ"),
+			],
 			linkedQueueEntryId: 1,
 			linkedQueueNumber: "Q-001",
 		}),
@@ -740,7 +734,7 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			ownerId: 101,
 			reminderType: "BEFORE_APPOINTMENT",
 			channel: "LINE_OA",
-			recipient: "@chatree.s",
+			recipient: "คุณชาตรี สุขสันต์ (น้องม็อคค่า)",
 			messageContent:
 				"แจ้งเตือนนัดหมายฉีดวัคซีนน้องม็อคค่า วันนี้เวลา 11:00 น. กับ น.สพ. สมศักดิ์ ใจดี",
 			scheduledAt: buildBangkokIsoDateTime(
@@ -765,7 +759,7 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			ownerId: 106,
 			reminderType: "CONFIRMATION_FOLLOW_UP",
 			channel: "LINE_OA",
-			recipient: "0841937652",
+			recipient: "คุณพิมพ์ชนก มั่นคง (น้องมิลค์)",
 			messageContent: "แจ้งเตือนนัดหมายตรวจสุขภาพผ่าน LINE OA",
 			scheduledAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 			sentAt: null,
@@ -773,6 +767,25 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			sentByName: null,
 			lastError: "Owner declined automated appointment messages",
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
+		},
+		{
+			reminderId: 3,
+			appointmentId: 110,
+			ownerId: 101,
+			reminderType: "BEFORE_APPOINTMENT",
+			channel: "LINE_OA",
+			recipient: "คุณชาตรี สุขสันต์ (น้องม็อคค่า)",
+			messageContent:
+				"แจ้งเตือนนัดตรวจติดตามหลังฉีดวัคซีนน้องม็อคค่า วันนี้เวลา 14:00 น. กับ น.สพ. สมศักดิ์ ใจดี",
+			scheduledAt: buildBangkokIsoDateTime(
+				addDaysToIsoDate(todayIso, 1),
+				9 * 60,
+			),
+			sentAt: null,
+			deliveryStatus: "PENDING",
+			sentByName: null,
+			lastError: null,
+			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 30),
 		},
 	];
 }

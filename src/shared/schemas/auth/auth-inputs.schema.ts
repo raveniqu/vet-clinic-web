@@ -12,11 +12,11 @@ export const signInCredentialsSchema = z.object({
 		.trim()
 		.min(
 			AUTH_USERNAME_MIN_LENGTH,
-			`กรุณากรอกรหัสพนักงานหรือชื่อผู้ใช้อย่างน้อย ${AUTH_USERNAME_MIN_LENGTH} ตัวอักษร`,
+			`กรุณากรอกชื่อผู้ใช้ (Username) อย่างน้อย ${AUTH_USERNAME_MIN_LENGTH} ตัวอักษร`,
 		)
 		.max(
 			AUTH_USERNAME_MAX_LENGTH,
-			`รหัสพนักงานหรือชื่อผู้ใช้ต้องไม่เกิน ${AUTH_USERNAME_MAX_LENGTH} ตัวอักษร`,
+			`ชื่อผู้ใช้ (Username) ต้องไม่เกิน ${AUTH_USERNAME_MAX_LENGTH} ตัวอักษร`,
 		),
 	password: z
 		.string()
