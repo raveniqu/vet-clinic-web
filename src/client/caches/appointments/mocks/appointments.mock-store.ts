@@ -848,11 +848,27 @@ export async function createAppointmentReminderInStore(
 	}
 
 	const nowIso = getBangkokNowIso();
+	const nowMs = Date.parse(nowIso);
+	const blocked =
+		!existing.ownerAppointmentConsent && parsed.channel !== "PHONE";
+	const requestedScheduledAt = parsed.scheduledAt ?? null;
+	if (requestedScheduledAt !== null && parsed.channel !== "LINE_OA") {
+		throw new Error("การตั้งเวลาส่งล่วงหน้ารองรับเฉพาะช่องทาง LINE OA");
+	}
+	if (
+		requestedScheduledAt !== null &&
+		Date.parse(requestedScheduledAt) <= nowMs
+	) {
+		throw new Error("เวลาที่ตั้งส่งล่วงหน้าต้องเป็นเวลาในอนาคต");
+	}
+
+	const isScheduledPending =
+		!blocked &&
+		requestedScheduledAt !== null &&
+		Date.parse(requestedScheduledAt) > nowMs;
 	const reminderId = mockState.nextReminderId;
 	mockState.nextReminderId += 1;
 
-	const blocked =
-		!existing.ownerAppointmentConsent && parsed.channel !== "PHONE";
 	const reminder: AppointmentReminderItemDto = {
 		reminderId,
 		appointmentId: existing.appointmentId,
@@ -861,10 +877,15 @@ export async function createAppointmentReminderInStore(
 		channel: parsed.channel,
 		recipient: `${existing.ownerName} (${existing.petName})`,
 		messageContent: parsed.messageContent,
-		scheduledAt: nowIso,
-		sentAt: blocked ? null : nowIso,
-		deliveryStatus: blocked ? "BLOCKED_NO_CONSENT" : "SENT",
-		sentByName: blocked ? null : APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+		scheduledAt: requestedScheduledAt ?? nowIso,
+		sentAt: blocked || isScheduledPending ? null : nowIso,
+		deliveryStatus: blocked
+			? "BLOCKED_NO_CONSENT"
+			: isScheduledPending
+				? "PENDING"
+				: "SENT",
+		sentByName:
+			blocked || isScheduledPending ? null : APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		lastError: blocked ? "Owner did not consent to automated reminders" : null,
 		createdAt: nowIso,
 	};

@@ -183,6 +183,7 @@ export const createAppointmentReminderInputSchema = z.object({
 		.trim()
 		.min(1, "กรุณาระบุข้อความหรือบันทึกผลการติดต่อ")
 		.max(1000),
+	scheduledAt: z.iso.datetime({ offset: true }).optional(),
 });
 export type CreateAppointmentReminderInput = z.infer<
 	typeof createAppointmentReminderInputSchema

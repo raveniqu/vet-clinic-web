@@ -1,4 +1,11 @@
-import { Bell, PhoneCall, Send, ShieldAlert, ShieldCheck } from "lucide-react";
+import {
+	Bell,
+	MessageCircle,
+	PhoneCall,
+	Send,
+	ShieldAlert,
+	ShieldCheck,
+} from "lucide-react";
 import { useAppointmentDetailPdpa } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-pdpa";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
@@ -142,7 +149,14 @@ export function AppointmentDetailPdpaCard() {
 									<ItemHeader className="flex w-full flex-wrap items-center justify-between">
 										<ItemTitle className="flex flex-wrap items-center gap-2">
 											<Badge variant="outline" className="gap-1">
-												<PhoneCall className="size-3" aria-hidden="true" />
+												{item.channel === "LINE_OA" ? (
+													<MessageCircle
+														className="size-3"
+														aria-hidden="true"
+													/>
+												) : (
+													<PhoneCall className="size-3" aria-hidden="true" />
+												)}
 												<span>{item.channelLabel}</span>
 											</Badge>
 											<span className="text-sm font-medium text-foreground">

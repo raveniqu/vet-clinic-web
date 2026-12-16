@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import {
 	AlertTriangle,
 	CalendarPlus,
+	Clock,
 	ClockAlert,
 	Coffee,
 	ExternalLink,
@@ -119,6 +120,13 @@ export function AppointmentScheduleExceptionCard() {
 								aria-hidden="true"
 							/>
 							<span>{item.vetFullName}</span>
+						</span>
+						<span className="inline-flex items-center gap-1 tabular-nums">
+							<Clock className="size-3 shrink-0" aria-hidden="true" />
+							<span>
+								บันทึกเมื่อ {item.createdAtLabel}
+								{item.updatedAtLabel ? ` · อัปเดต ${item.updatedAtLabel}` : ""}
+							</span>
 						</span>
 					</div>
 

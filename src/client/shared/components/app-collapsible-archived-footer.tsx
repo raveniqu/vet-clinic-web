@@ -21,6 +21,7 @@ export interface AppCollapsibleArchivedItem {
 	readonly title: string;
 	readonly badges?: readonly string[];
 	readonly description: ReactNode;
+	readonly meta?: string;
 	readonly onClick?: () => void;
 }
 
@@ -89,6 +90,11 @@ export function AppCollapsibleArchivedFooter({
 									<ItemDescription className="line-clamp-2 leading-relaxed">
 										{item.description}
 									</ItemDescription>
+									{item.meta ? (
+										<span className="text-xs leading-relaxed text-muted-foreground tabular-nums">
+											{item.meta}
+										</span>
+									) : null}
 								</ItemContent>
 								{item.onClick ? (
 									<ChevronRight

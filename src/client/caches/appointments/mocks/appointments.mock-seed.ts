@@ -768,6 +768,25 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			lastError: "Owner declined automated appointment messages",
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 		},
+		{
+			reminderId: 3,
+			appointmentId: 110,
+			ownerId: 101,
+			reminderType: "BEFORE_APPOINTMENT",
+			channel: "LINE_OA",
+			recipient: "คุณชาตรี สุขสันต์ (น้องม็อคค่า)",
+			messageContent:
+				"แจ้งเตือนนัดตรวจติดตามหลังฉีดวัคซีนน้องม็อคค่า วันนี้เวลา 14:00 น. กับ น.สพ. สมศักดิ์ ใจดี",
+			scheduledAt: buildBangkokIsoDateTime(
+				addDaysToIsoDate(todayIso, 1),
+				9 * 60,
+			),
+			sentAt: null,
+			deliveryStatus: "PENDING",
+			sentByName: null,
+			lastError: null,
+			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 30),
+		},
 	];
 }
 
