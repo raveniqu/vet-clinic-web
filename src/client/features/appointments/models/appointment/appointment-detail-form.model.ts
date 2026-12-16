@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appointmentServiceOverridesMapSchema } from "#/client/features/appointments/models/appointment/appointment.model";
 import {
 	appointmentBookingChannelSchema,
 	appointmentCancellationTypeSchema,
@@ -20,6 +21,7 @@ export const appointmentDetailEditFormSchema = z.object({
 	selectedServiceIds: z
 		.array(z.number().int().positive())
 		.min(1, "กรุณาเลือกบริการอย่างน้อย 1 รายการ"),
+	serviceOverrides: appointmentServiceOverridesMapSchema,
 });
 export type AppointmentDetailEditFormValues = z.infer<
 	typeof appointmentDetailEditFormSchema
@@ -33,6 +35,7 @@ export const INITIAL_APPOINTMENT_DETAIL_EDIT_FORM_VALUES: AppointmentDetailEditF
 		appointmentReason: "",
 		internalNotes: "",
 		selectedServiceIds: [],
+		serviceOverrides: {},
 	};
 
 export const appointmentDetailRescheduleFormSchema = z.object({

@@ -67,11 +67,13 @@ function buildSeedTodayAppointments(
 					serviceCatalogId: 5,
 					serviceNameSnapshot: "ฉีดวัคซีนพิษสุนัขบ้า + ป้องกันปรสิต",
 					durationMinutes: 20,
+					notes: "เจาะเลือดตรวจ CBC + เคมีตับไตหลังอดอาหาร",
 				},
 				{
 					serviceCatalogId: 12,
 					serviceNameSnapshot: "ตรวจออกใบรับรองสุขภาพสัตว์เลี้ยง",
 					durationMinutes: 10,
+					notes: "ลูกค้าต้องการรับใบรับรองฉบับภาษาอังกฤษ",
 				},
 			],
 			linkedQueueEntryId: 1,

@@ -275,6 +275,7 @@ function getSeedPartyFields(petId: number) {
 function buildServiceSnapshot(
 	serviceCatalogId: number,
 	durationOverride?: number,
+	notesOverride?: string | null,
 ): AppointmentServiceSnapshotDto {
 	const catalog =
 		SEED_CORE_SERVICE_CATALOGS.find(
@@ -285,7 +286,7 @@ function buildServiceSnapshot(
 		serviceCatalogId: catalog.serviceCatalogId,
 		serviceNameSnapshot: catalog.serviceName,
 		durationMinutes: durationOverride ?? catalog.defaultDurationMinutes,
-		notes: null,
+		notes: notesOverride ?? null,
 	};
 }
 
@@ -514,7 +515,10 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			bookingStatus: "CHECKED_IN",
 			confirmationStatus: "CONFIRMED",
 			internalNotes: "เจ้าของแจ้งว่าอดอาหารมาตั้งแต่ 22:00 น.",
-			services: [buildServiceSnapshot(5, 20), buildServiceSnapshot(12, 10)],
+			services: [
+				buildServiceSnapshot(5, 20, "เจาะเลือดตรวจ CBC + เคมีตับไตหลังอดอาหาร"),
+				buildServiceSnapshot(12, 10, "ลูกค้าต้องการรับใบรับรองฉบับภาษาอังกฤษ"),
+			],
 			linkedQueueEntryId: 1,
 			linkedQueueNumber: "Q-001",
 		}),

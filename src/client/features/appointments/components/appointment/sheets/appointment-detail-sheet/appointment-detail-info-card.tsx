@@ -19,6 +19,11 @@ import {
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
+import {
+	Item,
+	ItemContent,
+	ItemGroup,
+} from "#/client/shared/shadcn/components/ui/item";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import {
 	Tooltip,
@@ -187,20 +192,32 @@ export function AppointmentDetailInfoCard() {
 						) : null}
 					</div>
 
-					<div className="flex flex-wrap gap-2">
+					<ItemGroup className="gap-2">
 						{infoView.services.map((service) => (
-							<Badge
+							<Item
 								key={service.serviceCatalogId}
-								variant="secondary"
-								className="gap-2 py-1"
+								variant="muted"
+								size="xs"
+								className="gap-2 px-3 py-2"
 							>
-								<span>{service.serviceNameSnapshot}</span>
-								<span className="text-xs text-muted-foreground tabular-nums">
-									{service.durationMinutes}น.
-								</span>
-							</Badge>
+								<ItemContent className="gap-1">
+									<div className="flex w-full items-center justify-between gap-2">
+										<span className="text-sm font-medium text-foreground">
+											{service.serviceNameSnapshot}
+										</span>
+										<span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+											{service.durationMinutes} นาที
+										</span>
+									</div>
+									{service.notes ? (
+										<p className="text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
+											{service.notes}
+										</p>
+									) : null}
+								</ItemContent>
+							</Item>
 						))}
-					</div>
+					</ItemGroup>
 				</div>
 
 				{infoView.internalNotes ? (

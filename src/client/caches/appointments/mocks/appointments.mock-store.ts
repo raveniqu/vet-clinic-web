@@ -168,7 +168,7 @@ function resolveServiceSnapshots(
 			return {
 				...prev,
 				durationMinutes: input.durationMinutes,
-				notes: input.notes ?? prev.notes ?? null,
+				notes: input.notes !== undefined ? input.notes : (prev.notes ?? null),
 			};
 		}
 		throw new Error(

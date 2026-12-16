@@ -156,6 +156,7 @@ registerAppointmentsBoardSyncListener((appointmentBoard) => {
 				serviceCatalogId: srv.serviceCatalogId,
 				serviceNameSnapshot: srv.serviceNameSnapshot,
 				durationMinutes: srv.durationMinutes,
+				notes: srv.notes ?? null,
 			})),
 		};
 
@@ -510,6 +511,7 @@ function mapAppointmentItemToQueueTodayAppointment(
 			serviceCatalogId: srv.serviceCatalogId,
 			serviceNameSnapshot: srv.serviceNameSnapshot,
 			durationMinutes: srv.durationMinutes,
+			notes: srv.notes ?? null,
 		})),
 		linkedQueueEntryId: item.linkedQueueEntryId,
 		linkedQueueNumber: item.linkedQueueNumber,

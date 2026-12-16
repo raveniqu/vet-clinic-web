@@ -275,13 +275,19 @@ export function AppointmentNewBookingProvider({
 		const prefillServiceIds = prefill?.selectedServiceIds
 			? [...prefill.selectedServiceIds]
 			: [];
+		const prefillServiceOverrides = prefill?.selectedServiceOverrides
+			? { ...prefill.selectedServiceOverrides }
+			: {};
 		const prefillServices = defaults.serviceCatalogs.filter((srv) =>
 			prefillServiceIds.includes(srv.serviceCatalogId),
 		);
 		const targetDuration =
 			prefill?.durationMinutes ??
 			(prefillServices.length > 0
-				? calculateServicesDurationSummary(prefillServices).totalDurationMinutes
+				? calculateServicesDurationSummary(
+						prefillServices,
+						prefillServiceOverrides,
+					).totalDurationMinutes
 				: 30);
 
 		let initialStartMinute = prefill?.startMinuteOfDay;
@@ -324,6 +330,7 @@ export function AppointmentNewBookingProvider({
 			bookingChannel: prefill?.bookingChannel ?? "COUNTER",
 			internalNotes: "",
 			selectedServiceIds: prefillServiceIds,
+			serviceOverrides: prefillServiceOverrides,
 			confirmImmediately: false,
 		};
 
@@ -433,6 +440,7 @@ export function AppointmentNewBookingProvider({
 			"durationMinutes",
 			"veterinarianId",
 			"selectedServiceIds",
+			"serviceOverrides",
 		] as const,
 	);
 
@@ -450,8 +458,12 @@ export function AppointmentNewBookingProvider({
 	}, [serviceCatalogsById, watched.selectedServiceIds]);
 
 	const durationSummary = useMemo(
-		() => calculateServicesDurationSummary(selectedServices),
-		[selectedServices],
+		() =>
+			calculateServicesDurationSummary(
+				selectedServices,
+				watched.serviceOverrides,
+			),
+		[selectedServices, watched.serviceOverrides],
 	);
 
 	const serviceConsistency = useMemo(
@@ -668,11 +680,18 @@ export function AppointmentNewBookingProvider({
 		const mappedServices = values.selectedServiceIds
 			.map((id) => serviceCatalogsById.get(id))
 			.filter((srv): srv is ServiceCatalogItemDto => srv !== undefined)
-			.map((srv) => ({
-				serviceCatalogId: srv.serviceCatalogId,
-				durationMinutes: srv.defaultDurationMinutes,
-				notes: null,
-			}));
+			.map((srv) => {
+				const override = values.serviceOverrides[String(srv.serviceCatalogId)];
+				const trimmedNotes = override?.notes?.trim() ?? "";
+				return {
+					serviceCatalogId: srv.serviceCatalogId,
+					durationMinutes:
+						override?.durationMinutes && override.durationMinutes > 0
+							? override.durationMinutes
+							: srv.defaultDurationMinutes,
+					notes: trimmedNotes.length > 0 ? trimmedNotes : null,
+				};
+			});
 
 		if (mappedServices.length === 0) {
 			multiStep.setCurrentStep(2);
@@ -721,18 +740,29 @@ export function AppointmentNewBookingProvider({
 			const nextIds = exists
 				? currentIds.filter((id) => id !== serviceId)
 				: [...currentIds, serviceId];
+			const nextOverrides = { ...form.state.values.serviceOverrides };
+			if (exists) {
+				delete nextOverrides[String(serviceId)];
+			}
 
 			if (durationManuallyEdited) {
-				setFieldValue("selectedServiceIds", nextIds);
+				setMultipleFields({
+					selectedServiceIds: nextIds,
+					serviceOverrides: nextOverrides,
+				});
 				return;
 			}
 
 			const nextServices = serviceCatalogs.filter((srv) =>
 				nextIds.includes(srv.serviceCatalogId),
 			);
-			const summary = calculateServicesDurationSummary(nextServices);
+			const summary = calculateServicesDurationSummary(
+				nextServices,
+				nextOverrides,
+			);
 			setMultipleFields({
 				selectedServiceIds: nextIds,
+				serviceOverrides: nextOverrides,
 				durationMinutes: String(summary.totalDurationMinutes),
 			});
 		},
@@ -741,7 +771,6 @@ export function AppointmentNewBookingProvider({
 			form,
 			multiStep,
 			serviceCatalogs,
-			setFieldValue,
 			setMultipleFields,
 		],
 	);
@@ -763,7 +792,10 @@ export function AppointmentNewBookingProvider({
 			setMultipleFields({
 				selectedServiceIds: nextIds,
 				durationMinutes: String(
-					calculateServicesDurationSummary(nextServices).totalDurationMinutes,
+					calculateServicesDurationSummary(
+						nextServices,
+						form.state.values.serviceOverrides,
+					).totalDurationMinutes,
 				),
 			});
 		},

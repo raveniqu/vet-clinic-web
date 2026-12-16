@@ -1,5 +1,9 @@
 import { z } from "zod";
-import type { AppointmentSelectedPatientState } from "#/client/features/appointments/models/appointment/appointment.model";
+import type {
+	AppointmentSelectedPatientState,
+	AppointmentServiceOverridesMap,
+} from "#/client/features/appointments/models/appointment/appointment.model";
+import { appointmentServiceOverridesMapSchema } from "#/client/features/appointments/models/appointment/appointment.model";
 import type { WizardStepNumber } from "#/client/shared/hooks/use-multi-step-form";
 import type {
 	AppointmentBookingChannelDto,
@@ -25,6 +29,7 @@ export interface AppointmentNewFormValues extends Record<string, unknown> {
 	bookingChannel: AppointmentBookingChannelDto;
 	internalNotes: string;
 	selectedServiceIds: number[];
+	serviceOverrides: AppointmentServiceOverridesMap;
 	confirmImmediately: boolean;
 }
 
@@ -41,6 +46,7 @@ export const INITIAL_APPOINTMENT_NEW_FORM_VALUES: AppointmentNewFormValues = {
 	bookingChannel: "COUNTER",
 	internalNotes: "",
 	selectedServiceIds: [],
+	serviceOverrides: {},
 	confirmImmediately: false,
 };
 
@@ -62,6 +68,7 @@ export const APPOINTMENT_NEW_STEP_2_SCHEMA = z.object({
 	selectedServiceIds: z
 		.array(z.number().int().positive())
 		.min(1, "กรุณาเลือกบริการอย่างน้อย 1 รายการก่อนไปขั้นตอนถัดไป"),
+	serviceOverrides: appointmentServiceOverridesMapSchema,
 });
 
 export const APPOINTMENT_NEW_STEP_3_SCHEMA = z.object({
@@ -94,6 +101,7 @@ export const appointmentNewFormFullSchema = z.object({
 	selectedServiceIds: z
 		.array(z.number().int().positive())
 		.min(1, "กรุณาเลือกบริการอย่างน้อย 1 รายการ"),
+	serviceOverrides: appointmentServiceOverridesMapSchema,
 	bookingChannel: appointmentBookingChannelSchema,
 	appointmentReason: z
 		.string()

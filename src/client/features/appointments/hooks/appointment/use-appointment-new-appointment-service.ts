@@ -1,6 +1,10 @@
 import { useCallback, useMemo } from "react";
 import { useAppointmentNewBookingContext } from "#/client/features/appointments/contexts/appointment/appointment-new-booking.context";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
+import type {
+	AppointmentSelectedServiceRow,
+	AppointmentSelectedServicesContextValue,
+} from "#/client/features/appointments/contexts/appointment/appointment-selected-services.context";
 import {
 	buildCategoriesByIdMap,
 	calculateServicesDurationSummary,
@@ -34,11 +38,13 @@ export function useAppointmentNewAppointmentService() {
 	const {
 		appointmentType,
 		selectedServiceIds,
+		serviceOverrides,
 		selectedPatient,
 		durationMinutes,
 	} = useFormValues(form, [
 		"appointmentType",
 		"selectedServiceIds",
+		"serviceOverrides",
 		"selectedPatient",
 		"durationMinutes",
 	] as const);
@@ -79,15 +85,25 @@ export function useAppointmentNewAppointmentService() {
 		serviceCategories,
 	]);
 
-	const selectedServiceItems = useMemo(
+	const selectedServiceRows = useMemo<readonly AppointmentSelectedServiceRow[]>(
 		() =>
-			selectedServices.map((srv) => ({
-				service: srv,
-				categoryName:
-					categoriesById.get(srv.serviceCategoryId)?.categoryName ??
-					"บริการอื่น ๆ",
-			})),
-		[categoriesById, selectedServices],
+			selectedServices.map((srv) => {
+				const override = serviceOverrides[String(srv.serviceCatalogId)];
+				return {
+					serviceCatalogId: srv.serviceCatalogId,
+					serviceName: srv.serviceName,
+					categoryName:
+						categoriesById.get(srv.serviceCategoryId)?.categoryName ??
+						"บริการอื่น ๆ",
+					defaultDurationMinutes: srv.defaultDurationMinutes,
+					durationMinutes:
+						override?.durationMinutes && override.durationMinutes > 0
+							? override.durationMinutes
+							: srv.defaultDurationMinutes,
+					notes: override?.notes ?? "",
+				};
+			}),
+		[categoriesById, selectedServices, serviceOverrides],
 	);
 
 	const handleToggleService = useCallback(
@@ -98,9 +114,16 @@ export function useAppointmentNewAppointmentService() {
 			const nextIds = exists
 				? currentIds.filter((id) => id !== serviceId)
 				: [...currentIds, serviceId];
+			const nextOverrides = { ...form.state.values.serviceOverrides };
+			if (exists) {
+				delete nextOverrides[String(serviceId)];
+			}
 
 			if (durationManuallyEdited) {
-				setFieldValue("selectedServiceIds", nextIds);
+				setMultipleFields({
+					selectedServiceIds: nextIds,
+					serviceOverrides: nextOverrides,
+				});
 				return;
 			}
 
@@ -109,8 +132,10 @@ export function useAppointmentNewAppointmentService() {
 			);
 			setMultipleFields({
 				selectedServiceIds: nextIds,
+				serviceOverrides: nextOverrides,
 				durationMinutes: String(
-					calculateServicesDurationSummary(nextServices).totalDurationMinutes,
+					calculateServicesDurationSummary(nextServices, nextOverrides)
+						.totalDurationMinutes,
 				),
 			});
 		},
@@ -119,6 +144,41 @@ export function useAppointmentNewAppointmentService() {
 			durationManuallyEdited,
 			form,
 			serviceCatalogs,
+			setMultipleFields,
+		],
+	);
+
+	const handleUpdateServiceDetail = useCallback(
+		(
+			serviceCatalogId: number,
+			patch: { readonly durationMinutes: number; readonly notes: string },
+		) => {
+			const nextOverrides = {
+				...form.state.values.serviceOverrides,
+				[String(serviceCatalogId)]: {
+					durationMinutes: patch.durationMinutes,
+					notes: patch.notes,
+				},
+			};
+
+			if (durationManuallyEdited) {
+				setFieldValue("serviceOverrides", nextOverrides);
+				return;
+			}
+
+			const nextSummary = calculateServicesDurationSummary(
+				selectedServices,
+				nextOverrides,
+			);
+			setMultipleFields({
+				serviceOverrides: nextOverrides,
+				durationMinutes: String(nextSummary.totalDurationMinutes),
+			});
+		},
+		[
+			durationManuallyEdited,
+			form,
+			selectedServices,
 			setFieldValue,
 			setMultipleFields,
 		],
@@ -149,17 +209,42 @@ export function useAppointmentNewAppointmentService() {
 		[clearFieldError, serviceCategories, setFieldValue, setSelectedCategoryId],
 	);
 
+	const numericDurationMinutes = Number(durationMinutes) || 30;
+
+	const selectedServicesContextValue =
+		useMemo<AppointmentSelectedServicesContextValue>(
+			() => ({
+				items: selectedServiceRows,
+				totalDurationMinutes: durationSummary.totalDurationMinutes,
+				headerAction:
+					durationManuallyEdited &&
+					numericDurationMinutes !== durationSummary.totalDurationMinutes
+						? {
+								label: `ใช้ ${durationSummary.totalDurationMinutes} นาที`,
+								onClick: handleResetDurationToServices,
+							}
+						: null,
+				onUpdateService: handleUpdateServiceDetail,
+				onRemoveService: handleToggleService,
+			}),
+			[
+				durationManuallyEdited,
+				durationSummary.totalDurationMinutes,
+				handleResetDurationToServices,
+				handleToggleService,
+				handleUpdateServiceDetail,
+				numericDurationMinutes,
+				selectedServiceRows,
+			],
+		);
+
 	return {
 		hasDraft: open,
 		fastPathServices,
-		selectedServiceItems,
-		durationSummary,
-		durationMinutes: Number(durationMinutes) || 30,
-		durationManuallyEdited,
+		selectedServicesContextValue,
 		serviceConsistency,
 		servicesFieldError,
 		handleToggleService,
-		handleResetDurationToServices,
 		handleSwitchAppointmentType,
 	};
 }

@@ -45,6 +45,7 @@ export const queueServiceSnapshotSchema = z.object({
 	serviceCatalogId: z.int().positive(),
 	serviceNameSnapshot: z.string().trim().min(1).max(200),
 	durationMinutes: z.int().positive(),
+	notes: z.string().trim().max(500).nullable().optional(),
 });
 export type QueueServiceSnapshotDto = z.infer<
 	typeof queueServiceSnapshotSchema

@@ -49,11 +49,10 @@ export function AppointmentDetailSheetFooter() {
 			<AppSheetFooter className="flex-row items-center justify-end gap-2 px-6 py-4">
 				<Button
 					type="button"
-					variant="outline"
-					size="sm"
+					variant="ghost"
 					disabled={isSavingEdit}
 					onClick={handleCancelEdit}
-					className="gap-2"
+					className={`gap-2 ${BUTTON_TRANSLUCENT_HOVER}`}
 				>
 					<X className="size-4" aria-hidden="true" />
 					<span>ยกเลิกการแก้ไข</span>
@@ -62,7 +61,6 @@ export function AppointmentDetailSheetFooter() {
 				<Button
 					type="submit"
 					form={editFormId}
-					size="sm"
 					disabled={isSavingEdit}
 					className="gap-2"
 				>

@@ -296,7 +296,16 @@ export function getFastPathServices(params: {
 }
 
 export function calculateServicesDurationSummary(
-	selectedServices: readonly ServiceCatalogItemDto[],
+	selectedServices: readonly Pick<
+		ServiceCatalogItemDto,
+		| "serviceCatalogId"
+		| "defaultDurationMinutes"
+		| "preBufferMinutes"
+		| "postBufferMinutes"
+	>[],
+	serviceOverrides?: Readonly<
+		Record<string, { readonly durationMinutes?: number } | undefined>
+	>,
 ): ServicesDurationSummary {
 	if (selectedServices.length === 0) {
 		return {
@@ -310,7 +319,12 @@ export function calculateServicesDurationSummary(
 	let totalBufferMinutes = 0;
 
 	for (const srv of selectedServices) {
-		baseDurationMinutes += srv.defaultDurationMinutes;
+		const override =
+			serviceOverrides?.[String(srv.serviceCatalogId)]?.durationMinutes;
+		baseDurationMinutes +=
+			override !== undefined && override > 0
+				? override
+				: srv.defaultDurationMinutes;
 		totalBufferMinutes += srv.preBufferMinutes + srv.postBufferMinutes;
 	}
 

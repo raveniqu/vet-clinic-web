@@ -1,6 +1,8 @@
-import { Stethoscope, TextPen, X } from "lucide-react";
+import { Stethoscope, TextPen } from "lucide-react";
 import { AppointmentNewServiceCatalogPicker } from "#/client/features/appointments/components/appointment/form/appointment-new-service-catalog-picker";
 import { AppointmentNewServiceCategoryPicker } from "#/client/features/appointments/components/appointment/form/appointment-new-service-category-picker";
+import { AppointmentSelectedServicesList } from "#/client/features/appointments/components/appointment/form/appointment-selected-services-list";
+import { AppointmentSelectedServicesProvider } from "#/client/features/appointments/contexts/appointment/appointment-selected-services.context";
 import { AppointmentServicesPickerProvider } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import { useAppointmentDetailEditForm } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-edit-form";
 import { AppAlert } from "#/client/shared/components/app-alert";
@@ -9,14 +11,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "#/client/shared/shadcn/components/ui/card";
 import { Field, FieldGroup } from "#/client/shared/shadcn/components/ui/field";
 
 export function AppointmentDetailEditForm() {
@@ -26,13 +21,11 @@ export function AppointmentDetailEditForm() {
 		form,
 		isPending,
 		servicesPickerValue,
+		selectedServicesContextValue,
 		appointmentTypeOptions,
 		bookingChannelOptions,
 		vetOptions,
-		selectedServices,
-		durationSummary,
 		serviceConsistency,
-		handleTogglePickerService,
 		handleSwitchSuggestedType,
 	} = useAppointmentDetailEditForm();
 
@@ -130,47 +123,11 @@ export function AppointmentDetailEditForm() {
 						<form.AppField name="selectedServiceIds">
 							{(field) => (
 								<Field className="gap-2">
-									{selectedServices.length > 0 ? (
-										<Card
-											size="sm"
-											className="gap-3 rounded-2xl py-4 shadow-none"
-										>
-											<CardHeader className="flex flex-row items-center justify-between gap-2 px-4">
-												<CardTitle className="text-sm font-semibold">
-													บริการที่เลือก ({selectedServices.length})
-												</CardTitle>
-												<Badge variant="secondary" className="tabular-nums">
-													รวม {durationSummary.totalDurationMinutes} นาที
-												</Badge>
-											</CardHeader>
-											<CardContent className="flex flex-wrap gap-2 px-4">
-												{selectedServices.map((srv) => (
-													<Badge
-														key={srv.serviceCatalogId}
-														variant="outline"
-														className="gap-1 py-1 pr-1"
-													>
-														<span>{srv.serviceName}</span>
-														<span className="text-xs text-muted-foreground tabular-nums">
-															{srv.defaultDurationMinutes}น.
-														</span>
-														<Button
-															type="button"
-															variant="ghost"
-															size="icon-xs"
-															disabled={isPending}
-															aria-label={`นำ ${srv.serviceName} ออก`}
-															onClick={() =>
-																handleTogglePickerService(srv.serviceCatalogId)
-															}
-														>
-															<X className="size-3" aria-hidden="true" />
-														</Button>
-													</Badge>
-												))}
-											</CardContent>
-										</Card>
-									) : null}
+									<AppointmentSelectedServicesProvider
+										value={selectedServicesContextValue}
+									>
+										<AppointmentSelectedServicesList />
+									</AppointmentSelectedServicesProvider>
 
 									<AppFieldError errors={field.state.meta.errors} />
 								</Field>

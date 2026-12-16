@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type {
 	ColumnOverlayZone,
 	PositionedCalendarEvent,
@@ -15,10 +16,32 @@ import type {
 import type { ClinicClosureDto } from "#/shared/schemas/core/core-responses.schema";
 import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 
+export const appointmentServiceDetailOverrideSchema = z.object({
+	durationMinutes: z
+		.number()
+		.int("ระยะเวลาบริการต้องเป็นจำนวนเต็ม")
+		.min(5, "ระยะเวลาบริการขั้นต่ำ 5 นาที")
+		.max(480, "ระยะเวลาบริการสูงสุด 480 นาที")
+		.optional(),
+	notes: z.string().max(500, "หมายเหตุรายบริการต้องไม่เกิน 500 ตัวอักษร").optional(),
+});
+export type AppointmentServiceDetailOverride = z.infer<
+	typeof appointmentServiceDetailOverrideSchema
+>;
+
+export const appointmentServiceOverridesMapSchema = z.record(
+	z.string(),
+	appointmentServiceDetailOverrideSchema,
+);
+export type AppointmentServiceOverridesMap = z.infer<
+	typeof appointmentServiceOverridesMapSchema
+>;
+
 export interface AppointmentServiceSnapshot {
 	serviceCatalogId: number;
 	serviceNameSnapshot: string;
 	durationMinutes: number;
+	notes?: string | null;
 }
 
 export type CalendarVetKey = number | "UNASSIGNED";
@@ -47,6 +70,7 @@ export interface AppointmentNewSheetPrefill {
 	petId?: number;
 	fallbackPatient?: AppointmentSelectedPatientState;
 	selectedServiceIds?: number[];
+	selectedServiceOverrides?: AppointmentServiceOverridesMap;
 	appointmentReason?: string;
 	linkedFollowUpId?: number | null;
 	linkedVaccinePlanId?: number | null;
@@ -120,6 +144,7 @@ export interface AppointmentNewDraft {
 	bookingChannel: AppointmentBookingChannelDto;
 	internalNotes: string;
 	selectedServiceIds: number[];
+	serviceOverrides?: AppointmentServiceOverridesMap;
 	confirmImmediately: boolean;
 }
 

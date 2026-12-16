@@ -1,4 +1,5 @@
-import { Plus, RotateCcw, Sparkles, TextPen, X } from "lucide-react";
+import { Plus, Sparkles, TextPen } from "lucide-react";
+import { AppointmentSelectedServicesProvider } from "#/client/features/appointments/contexts/appointment/appointment-selected-services.context";
 import { useAppointmentNewAppointmentService } from "#/client/features/appointments/hooks/appointment/use-appointment-new-appointment-service";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
@@ -9,27 +10,18 @@ import {
 import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "#/client/shared/shadcn/components/ui/card";
 import { AppointmentNewServiceCatalogPicker } from "./appointment-new-service-catalog-picker";
 import { AppointmentNewServiceCategoryPicker } from "./appointment-new-service-category-picker";
+import { AppointmentSelectedServicesList } from "./appointment-selected-services-list";
 
 export function AppointmentNewAppointmentService() {
 	const {
 		hasDraft,
 		fastPathServices,
-		selectedServiceItems,
-		durationSummary,
-		durationMinutes,
-		durationManuallyEdited,
+		selectedServicesContextValue,
 		serviceConsistency,
 		servicesFieldError,
 		handleToggleService,
-		handleResetDurationToServices,
 		handleSwitchAppointmentType,
 	} = useAppointmentNewAppointmentService();
 
@@ -77,61 +69,9 @@ export function AppointmentNewAppointmentService() {
 				<AppointmentNewServiceCatalogPicker />
 			</div>
 
-			{selectedServiceItems.length > 0 ? (
-				<Card size="sm" className="min-w-0 gap-3 rounded-2xl py-4 shadow-none">
-					<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 px-4">
-						<CardTitle className="text-sm font-semibold">
-							บริการที่เลือก ({selectedServiceItems.length})
-						</CardTitle>
-						<div className="flex items-center gap-2">
-							<Badge variant="secondary" className="tabular-nums">
-								รวม {durationSummary.totalDurationMinutes} นาที
-							</Badge>
-							{durationManuallyEdited &&
-							durationMinutes !== durationSummary.totalDurationMinutes ? (
-								<Button
-									type="button"
-									variant="ghost"
-									size="xs"
-									onClick={handleResetDurationToServices}
-								>
-									<RotateCcw aria-hidden="true" />
-									<span>ใช้ {durationSummary.totalDurationMinutes} นาที</span>
-								</Button>
-							) : null}
-						</div>
-					</CardHeader>
-					<CardContent className="flex flex-col gap-2 px-4">
-						{selectedServiceItems.map((item) => (
-							<div
-								key={item.service.serviceCatalogId}
-								className="flex min-w-0 items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2"
-							>
-								<div className="flex min-w-0 flex-1 flex-col">
-									<span className="truncate text-sm font-medium text-foreground">
-										{item.service.serviceName}
-									</span>
-									<span className="truncate text-xs text-muted-foreground">
-										{item.categoryName} · {item.service.defaultDurationMinutes}{" "}
-										นาที
-									</span>
-								</div>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon-xs"
-									aria-label={`ลบบริการ ${item.service.serviceName}`}
-									onClick={() =>
-										handleToggleService(item.service.serviceCatalogId)
-									}
-								>
-									<X aria-hidden="true" />
-								</Button>
-							</div>
-						))}
-					</CardContent>
-				</Card>
-			) : null}
+			<AppointmentSelectedServicesProvider value={selectedServicesContextValue}>
+				<AppointmentSelectedServicesList />
+			</AppointmentSelectedServicesProvider>
 
 			{serviceConsistency.typeMismatch ? (
 				<AppAlert
