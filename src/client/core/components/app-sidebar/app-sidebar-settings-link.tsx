@@ -6,7 +6,7 @@ const SETTINGS_MENUS: AppSidebarMenuItem[] = [
 	{
 		id: "settings",
 		title: "ตั้งค่าคลินิก",
-		href: "/settings",
+		href: "/settings/clinic-profile",
 		icon: Settings,
 	},
 ];

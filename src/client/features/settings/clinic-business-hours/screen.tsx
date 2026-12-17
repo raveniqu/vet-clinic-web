@@ -4,8 +4,8 @@ import {
 	AppTabsTrigger,
 } from "#/client/shared/components/app-tabs";
 import { Tabs, TabsContent } from "#/client/shared/shadcn/components/ui/tabs";
-import { BusinessClosures } from "../components/business/business-closures";
-import { BusinessHours } from "../components/business/business-hours";
+import { BusinessClosures } from "./components/business-closures";
+import { BusinessHours } from "./components/business-hours";
 
 export function ClinicBusinessHoursScreen() {
 	return (

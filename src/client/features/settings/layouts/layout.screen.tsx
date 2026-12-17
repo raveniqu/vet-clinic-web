@@ -1,7 +1,7 @@
 import { Outlet } from "@tanstack/react-router";
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 import { SidebarProvider } from "#/client/shared/shadcn/components/ui/sidebar";
-import { SettingsSidebarMenus } from "../components/settings-sidebar-menus";
+import { SettingsSidebarMenus } from "./settings-sidebar-menus";
 
 export function SettingsLayoutScreen() {
 	return (
