@@ -5,6 +5,7 @@ export function AppErrorView() {
 	const {
 		presentation,
 		pathname,
+		redirectHref,
 		canGoBack,
 		goBack,
 		isDetailsOpen,
@@ -19,6 +20,7 @@ export function AppErrorView() {
 		<AppErrorCard
 			presentation={presentation}
 			pathname={pathname}
+			redirectHref={redirectHref}
 			canGoBack={canGoBack}
 			isDetailsOpen={isDetailsOpen}
 			isRetrying={isRetrying}

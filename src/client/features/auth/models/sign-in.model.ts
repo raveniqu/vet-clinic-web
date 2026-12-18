@@ -1,18 +1,16 @@
 import type { LucideIcon } from "lucide-react";
 import { CalendarClock, FileHeart, Pill } from "lucide-react";
-import { z } from "zod";
+import type { z } from "zod";
 import { signInCredentialsSchema } from "#/shared/schemas/auth/auth-inputs.schema";
 
-export const signInFormSchema = signInCredentialsSchema.extend({
-	rememberUsername: z.boolean(),
-});
+export const signInFormSchema = signInCredentialsSchema;
 
 export type SignInFormValues = z.infer<typeof signInFormSchema>;
 
 export const INITIAL_SIGN_IN_FORM_VALUES: SignInFormValues = {
 	username: "",
 	password: "",
-	rememberUsername: false,
+	rememberMe: false,
 };
 
 export type SignInFocusField = "username" | "password";
@@ -55,39 +53,3 @@ export const FORGOT_PASSWORD_STEPS: readonly string[] = [
 	"ติดต่อหัวหน้างานหรือผู้ดูแลระบบ IT ประจำคลินิก พร้อมแจ้งชื่อผู้ใช้ (Username) และชื่อ-นามสกุลเพื่อยืนยันตัวตน",
 	"รับรหัสผ่านชั่วคราวหรือลิงก์ตั้งรหัสผ่านใหม่จากผู้ดูแลระบบ แล้วกลับมาเข้าสู่ระบบอีกครั้ง",
 ];
-
-export const REMEMBERED_USERNAME_STORAGE_KEY = "vet-care:remembered-username";
-
-export function readRememberedUsername(): string {
-	if (typeof window === "undefined") {
-		return "";
-	}
-
-	try {
-		return window.localStorage.getItem(REMEMBERED_USERNAME_STORAGE_KEY) ?? "";
-	} catch {
-		return "";
-	}
-}
-
-export function persistRememberedUsername(
-	username: string,
-	shouldRemember: boolean,
-): void {
-	if (typeof window === "undefined") {
-		return;
-	}
-
-	try {
-		if (shouldRemember) {
-			window.localStorage.setItem(
-				REMEMBERED_USERNAME_STORAGE_KEY,
-				username.trim(),
-			);
-			return;
-		}
-		window.localStorage.removeItem(REMEMBERED_USERNAME_STORAGE_KEY);
-	} catch {
-		// Ignore storage quota or private browsing restrictions gracefully
-	}
-}

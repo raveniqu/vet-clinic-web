@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PrivateRouteRouteImport } from './routes/_private/route'
 import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as PrivateIndexRouteImport } from './routes/_private/index'
+import { Route as PrivateSettingsRouteRouteImport } from './routes/_private/settings/route'
 import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
 import { Route as PrivateAppointmentsIndexRouteImport } from './routes/_private/appointments/index'
 import { Route as PrivateApprovalsIndexRouteImport } from './routes/_private/approvals/index'
@@ -25,7 +26,9 @@ import { Route as PrivatePetsIndexRouteImport } from './routes/_private/pets/ind
 import { Route as PrivatePetsPetIdRouteImport } from './routes/_private/pets/$petId'
 import { Route as PrivatePosIndexRouteImport } from './routes/_private/pos/index'
 import { Route as PrivateReportsIndexRouteImport } from './routes/_private/reports/index'
-import { Route as PrivateSettingsIndexRouteImport } from './routes/_private/settings/index'
+import { Route as PrivateSettingsClinicBusinessHoursRouteImport } from './routes/_private/settings/clinic-business-hours'
+import { Route as PrivateSettingsClinicProfileRouteImport } from './routes/_private/settings/clinic-profile'
+import { Route as PrivateSettingsClinicServicesRouteImport } from './routes/_private/settings/clinic-services'
 import { Route as PrivateSurgeriesIndexRouteImport } from './routes/_private/surgeries/index'
 import { Route as PrivateBillingDailyClosingIndexRouteImport } from './routes/_private/billing/daily-closing/index'
 import { Route as PrivateBillingInvoicesIndexRouteImport } from './routes/_private/billing/invoices/index'
@@ -49,6 +52,11 @@ const PublicRouteRoute = PublicRouteRouteImport.update({
 const PrivateIndexRoute = PrivateIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PrivateRouteRoute,
+} as any)
+const PrivateSettingsRouteRoute = PrivateSettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
 const PublicSignInRoute = PublicSignInRouteImport.update({
@@ -117,11 +125,24 @@ const PrivateReportsIndexRoute = PrivateReportsIndexRouteImport.update({
   path: '/reports/',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
-const PrivateSettingsIndexRoute = PrivateSettingsIndexRouteImport.update({
-  id: '/settings/',
-  path: '/settings/',
-  getParentRoute: () => PrivateRouteRoute,
-} as any)
+const PrivateSettingsClinicBusinessHoursRoute =
+  PrivateSettingsClinicBusinessHoursRouteImport.update({
+    id: '/clinic-business-hours',
+    path: '/clinic-business-hours',
+    getParentRoute: () => PrivateSettingsRouteRoute,
+  } as any)
+const PrivateSettingsClinicProfileRoute =
+  PrivateSettingsClinicProfileRouteImport.update({
+    id: '/clinic-profile',
+    path: '/clinic-profile',
+    getParentRoute: () => PrivateSettingsRouteRoute,
+  } as any)
+const PrivateSettingsClinicServicesRoute =
+  PrivateSettingsClinicServicesRouteImport.update({
+    id: '/clinic-services',
+    path: '/clinic-services',
+    getParentRoute: () => PrivateSettingsRouteRoute,
+  } as any)
 const PrivateSurgeriesIndexRoute = PrivateSurgeriesIndexRouteImport.update({
   id: '/surgeries/',
   path: '/surgeries/',
@@ -189,9 +210,13 @@ const PrivateStaffSchedulesIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof PrivateIndexRoute
+  '/settings': typeof PrivateSettingsRouteRouteWithChildren
   '/sign-in': typeof PublicSignInRoute
   '/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/pets/$petId': typeof PrivatePetsPetIdRoute
+  '/settings/clinic-business-hours': typeof PrivateSettingsClinicBusinessHoursRoute
+  '/settings/clinic-profile': typeof PrivateSettingsClinicProfileRoute
+  '/settings/clinic-services': typeof PrivateSettingsClinicServicesRoute
   '/appointments/': typeof PrivateAppointmentsIndexRoute
   '/approvals/': typeof PrivateApprovalsIndexRoute
   '/diagnostics/': typeof PrivateDiagnosticsIndexRoute
@@ -202,7 +227,6 @@ export interface FileRoutesByFullPath {
   '/pets/': typeof PrivatePetsIndexRoute
   '/pos/': typeof PrivatePosIndexRoute
   '/reports/': typeof PrivateReportsIndexRoute
-  '/settings/': typeof PrivateSettingsIndexRoute
   '/surgeries/': typeof PrivateSurgeriesIndexRoute
   '/billing/daily-closing/': typeof PrivateBillingDailyClosingIndexRoute
   '/billing/invoices/': typeof PrivateBillingInvoicesIndexRoute
@@ -217,9 +241,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof PrivateIndexRoute
+  '/settings': typeof PrivateSettingsRouteRouteWithChildren
   '/sign-in': typeof PublicSignInRoute
   '/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/pets/$petId': typeof PrivatePetsPetIdRoute
+  '/settings/clinic-business-hours': typeof PrivateSettingsClinicBusinessHoursRoute
+  '/settings/clinic-profile': typeof PrivateSettingsClinicProfileRoute
+  '/settings/clinic-services': typeof PrivateSettingsClinicServicesRoute
   '/appointments': typeof PrivateAppointmentsIndexRoute
   '/approvals': typeof PrivateApprovalsIndexRoute
   '/diagnostics': typeof PrivateDiagnosticsIndexRoute
@@ -230,7 +258,6 @@ export interface FileRoutesByTo {
   '/pets': typeof PrivatePetsIndexRoute
   '/pos': typeof PrivatePosIndexRoute
   '/reports': typeof PrivateReportsIndexRoute
-  '/settings': typeof PrivateSettingsIndexRoute
   '/surgeries': typeof PrivateSurgeriesIndexRoute
   '/billing/daily-closing': typeof PrivateBillingDailyClosingIndexRoute
   '/billing/invoices': typeof PrivateBillingInvoicesIndexRoute
@@ -247,10 +274,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_private': typeof PrivateRouteRouteWithChildren
   '/_public': typeof PublicRouteRouteWithChildren
+  '/_private/settings': typeof PrivateSettingsRouteRouteWithChildren
   '/_public/sign-in': typeof PublicSignInRoute
   '/_private/': typeof PrivateIndexRoute
   '/_private/owners/$ownerId': typeof PrivateOwnersOwnerIdRoute
   '/_private/pets/$petId': typeof PrivatePetsPetIdRoute
+  '/_private/settings/clinic-business-hours': typeof PrivateSettingsClinicBusinessHoursRoute
+  '/_private/settings/clinic-profile': typeof PrivateSettingsClinicProfileRoute
+  '/_private/settings/clinic-services': typeof PrivateSettingsClinicServicesRoute
   '/_private/appointments/': typeof PrivateAppointmentsIndexRoute
   '/_private/approvals/': typeof PrivateApprovalsIndexRoute
   '/_private/diagnostics/': typeof PrivateDiagnosticsIndexRoute
@@ -261,7 +292,6 @@ export interface FileRoutesById {
   '/_private/pets/': typeof PrivatePetsIndexRoute
   '/_private/pos/': typeof PrivatePosIndexRoute
   '/_private/reports/': typeof PrivateReportsIndexRoute
-  '/_private/settings/': typeof PrivateSettingsIndexRoute
   '/_private/surgeries/': typeof PrivateSurgeriesIndexRoute
   '/_private/billing/daily-closing/': typeof PrivateBillingDailyClosingIndexRoute
   '/_private/billing/invoices/': typeof PrivateBillingInvoicesIndexRoute
@@ -278,9 +308,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/settings'
     | '/sign-in'
     | '/owners/$ownerId'
     | '/pets/$petId'
+    | '/settings/clinic-business-hours'
+    | '/settings/clinic-profile'
+    | '/settings/clinic-services'
     | '/appointments/'
     | '/approvals/'
     | '/diagnostics/'
@@ -291,7 +325,6 @@ export interface FileRouteTypes {
     | '/pets/'
     | '/pos/'
     | '/reports/'
-    | '/settings/'
     | '/surgeries/'
     | '/billing/daily-closing/'
     | '/billing/invoices/'
@@ -306,9 +339,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/settings'
     | '/sign-in'
     | '/owners/$ownerId'
     | '/pets/$petId'
+    | '/settings/clinic-business-hours'
+    | '/settings/clinic-profile'
+    | '/settings/clinic-services'
     | '/appointments'
     | '/approvals'
     | '/diagnostics'
@@ -319,7 +356,6 @@ export interface FileRouteTypes {
     | '/pets'
     | '/pos'
     | '/reports'
-    | '/settings'
     | '/surgeries'
     | '/billing/daily-closing'
     | '/billing/invoices'
@@ -335,10 +371,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_private'
     | '/_public'
+    | '/_private/settings'
     | '/_public/sign-in'
     | '/_private/'
     | '/_private/owners/$ownerId'
     | '/_private/pets/$petId'
+    | '/_private/settings/clinic-business-hours'
+    | '/_private/settings/clinic-profile'
+    | '/_private/settings/clinic-services'
     | '/_private/appointments/'
     | '/_private/approvals/'
     | '/_private/diagnostics/'
@@ -349,7 +389,6 @@ export interface FileRouteTypes {
     | '/_private/pets/'
     | '/_private/pos/'
     | '/_private/reports/'
-    | '/_private/settings/'
     | '/_private/surgeries/'
     | '/_private/billing/daily-closing/'
     | '/_private/billing/invoices/'
@@ -389,6 +428,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof PrivateIndexRouteImport
+      parentRoute: typeof PrivateRouteRoute
+    }
+    '/_private/settings': {
+      id: '/_private/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof PrivateSettingsRouteRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
     '/_public/sign-in': {
@@ -482,12 +528,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateReportsIndexRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
-    '/_private/settings/': {
-      id: '/_private/settings/'
-      path: '/settings'
-      fullPath: '/settings/'
-      preLoaderRoute: typeof PrivateSettingsIndexRouteImport
-      parentRoute: typeof PrivateRouteRoute
+    '/_private/settings/clinic-business-hours': {
+      id: '/_private/settings/clinic-business-hours'
+      path: '/clinic-business-hours'
+      fullPath: '/settings/clinic-business-hours'
+      preLoaderRoute: typeof PrivateSettingsClinicBusinessHoursRouteImport
+      parentRoute: typeof PrivateSettingsRouteRoute
+    }
+    '/_private/settings/clinic-profile': {
+      id: '/_private/settings/clinic-profile'
+      path: '/clinic-profile'
+      fullPath: '/settings/clinic-profile'
+      preLoaderRoute: typeof PrivateSettingsClinicProfileRouteImport
+      parentRoute: typeof PrivateSettingsRouteRoute
+    }
+    '/_private/settings/clinic-services': {
+      id: '/_private/settings/clinic-services'
+      path: '/clinic-services'
+      fullPath: '/settings/clinic-services'
+      preLoaderRoute: typeof PrivateSettingsClinicServicesRouteImport
+      parentRoute: typeof PrivateSettingsRouteRoute
     }
     '/_private/surgeries/': {
       id: '/_private/surgeries/'
@@ -569,7 +629,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface PrivateSettingsRouteRouteChildren {
+  PrivateSettingsClinicBusinessHoursRoute: typeof PrivateSettingsClinicBusinessHoursRoute
+  PrivateSettingsClinicProfileRoute: typeof PrivateSettingsClinicProfileRoute
+  PrivateSettingsClinicServicesRoute: typeof PrivateSettingsClinicServicesRoute
+}
+
+const PrivateSettingsRouteRouteChildren: PrivateSettingsRouteRouteChildren = {
+  PrivateSettingsClinicBusinessHoursRoute:
+    PrivateSettingsClinicBusinessHoursRoute,
+  PrivateSettingsClinicProfileRoute: PrivateSettingsClinicProfileRoute,
+  PrivateSettingsClinicServicesRoute: PrivateSettingsClinicServicesRoute,
+}
+
+const PrivateSettingsRouteRouteWithChildren =
+  PrivateSettingsRouteRoute._addFileChildren(PrivateSettingsRouteRouteChildren)
+
 interface PrivateRouteRouteChildren {
+  PrivateSettingsRouteRoute: typeof PrivateSettingsRouteRouteWithChildren
   PrivateIndexRoute: typeof PrivateIndexRoute
   PrivateOwnersOwnerIdRoute: typeof PrivateOwnersOwnerIdRoute
   PrivatePetsPetIdRoute: typeof PrivatePetsPetIdRoute
@@ -583,7 +660,6 @@ interface PrivateRouteRouteChildren {
   PrivatePetsIndexRoute: typeof PrivatePetsIndexRoute
   PrivatePosIndexRoute: typeof PrivatePosIndexRoute
   PrivateReportsIndexRoute: typeof PrivateReportsIndexRoute
-  PrivateSettingsIndexRoute: typeof PrivateSettingsIndexRoute
   PrivateSurgeriesIndexRoute: typeof PrivateSurgeriesIndexRoute
   PrivateBillingDailyClosingIndexRoute: typeof PrivateBillingDailyClosingIndexRoute
   PrivateBillingInvoicesIndexRoute: typeof PrivateBillingInvoicesIndexRoute
@@ -598,6 +674,7 @@ interface PrivateRouteRouteChildren {
 }
 
 const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
+  PrivateSettingsRouteRoute: PrivateSettingsRouteRouteWithChildren,
   PrivateIndexRoute: PrivateIndexRoute,
   PrivateOwnersOwnerIdRoute: PrivateOwnersOwnerIdRoute,
   PrivatePetsPetIdRoute: PrivatePetsPetIdRoute,
@@ -611,7 +688,6 @@ const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivatePetsIndexRoute: PrivatePetsIndexRoute,
   PrivatePosIndexRoute: PrivatePosIndexRoute,
   PrivateReportsIndexRoute: PrivateReportsIndexRoute,
-  PrivateSettingsIndexRoute: PrivateSettingsIndexRoute,
   PrivateSurgeriesIndexRoute: PrivateSurgeriesIndexRoute,
   PrivateBillingDailyClosingIndexRoute: PrivateBillingDailyClosingIndexRoute,
   PrivateBillingInvoicesIndexRoute: PrivateBillingInvoicesIndexRoute,

@@ -1,10 +1,14 @@
 import { z } from "zod";
+import { authStaffRoleSchema } from "./auth-enums.schema";
 
-export const signInResponseSchema = z.object({
-	employeeId: z.int().positive(),
+export const authenticatedStaffSchema = z.object({
+	staffId: z.int().positive(),
 	username: z.string().min(1),
-	displayName: z.string().min(1),
+	fullName: z.string().min(1),
+	role: authStaffRoleSchema,
 	roleLabel: z.string().min(1),
 });
+export type AuthenticatedStaffDto = z.infer<typeof authenticatedStaffSchema>;
 
-export type SignInResponse = z.infer<typeof signInResponseSchema>;
+export const currentStaffResponseSchema = authenticatedStaffSchema.nullable();
+export type CurrentStaffResponse = z.infer<typeof currentStaffResponseSchema>;

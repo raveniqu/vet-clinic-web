@@ -2,14 +2,12 @@ import { useForm, useSelector } from "@tanstack/react-form";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { KeyboardEvent, SubmitEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-	SignInMutationError,
-	useSignInMutation,
-} from "#/client/caches/auth/mutates/sign-in.mutate";
+import { useSignInMutation } from "#/client/caches/auth/mutates/sign-in.mutate";
 import {
 	createZodStepValidatorErrors,
 	extractFormErrorMessage,
 } from "#/client/shared/components/app-form";
+import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 import {
 	authRouteSearchSchema,
 	resolvePostSignInPath,
@@ -20,28 +18,39 @@ import type {
 } from "../models/sign-in.model";
 import {
 	INITIAL_SIGN_IN_FORM_VALUES,
-	persistRememberedUsername,
-	readRememberedUsername,
 	signInFormSchema,
 } from "../models/sign-in.model";
 
-function mapAuthErrorToPresentation(
-	error: SignInMutationError,
-): SignInErrorState {
-	switch (error.code) {
-		case "ACCOUNT_LOCKED":
-			return {
-				title: "บัญชีผู้ใช้งานถูกระงับชั่วคราว",
-				description:
-					"บัญชีนี้ยังไม่สามารถเข้าใช้งานได้ในขณะนี้ กรุณาติดต่อผู้ดูแลระบบประจำคลินิกเพื่อตรวจสอบสิทธิ์",
-				focusField: "username",
-			};
-		case "INVALID_CREDENTIALS":
+function mapAuthErrorToPresentation(error: unknown): SignInErrorState {
+	const parsed = parseRpcError(error);
+
+	switch (parsed?.code) {
+		case "UNAUTHORIZED":
 			return {
 				title: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
 				description:
 					"กรุณาตรวจสอบชื่อผู้ใช้ (Username) และรหัสผ่านอีกครั้ง หรือกดลืมรหัสผ่านเพื่อติดต่อผู้ดูแลระบบ",
 				focusField: "password",
+			};
+		case "FORBIDDEN":
+			return {
+				title: "บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานระบบ",
+				description:
+					"บัญชีผู้ใช้งานนี้ถูกระงับหรือยังไม่ได้รับอนุญาต กรุณาติดต่อผู้ดูแลระบบประจำคลินิก",
+				focusField: "username",
+			};
+		case "DOMAIN_VALIDATION_ERROR":
+		case "UNPROCESSABLE_ENTITY":
+			return {
+				title: "ข้อมูลเข้าสู่ระบบไม่ถูกต้อง",
+				description: "กรุณาตรวจสอบชื่อผู้ใช้และรหัสผ่านแล้วลองใหม่อีกครั้ง",
+				focusField: "username",
+			};
+		case "UPSTREAM_SERVICE_ERROR":
+			return {
+				title: "ไม่สามารถเชื่อมต่อบริการยืนยันตัวตนได้ชั่วคราว",
+				description: "ระบบหลักยังไม่พร้อมใช้งานในขณะนี้ กรุณาลองใหม่อีกครั้งในอีกสักครู่",
+				focusField: "username",
 			};
 		default:
 			return {
@@ -70,12 +79,11 @@ function focusFieldElement(element: HTMLInputElement | null): void {
 export function useSignInForm() {
 	const navigate = useNavigate();
 	const rawSearch = useSearch({ strict: false });
-	const { mutateAsync: executeSignIn, isPending: isMockPending } =
+	const { mutateAsync: executeSignIn, isPending: isSignInPending } =
 		useSignInMutation();
 
 	const usernameInputRef = useRef<HTMLInputElement | null>(null);
 	const passwordInputRef = useRef<HTMLInputElement | null>(null);
-	const hasEditedUsernameRef = useRef(false);
 
 	const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 	const [isCapsLockOn, setIsCapsLockOn] = useState(false);
@@ -132,31 +140,18 @@ export function useSignInForm() {
 				await executeSignIn({
 					username: parsed.username,
 					password: parsed.password,
+					rememberMe: parsed.rememberMe,
 				});
 
-				persistRememberedUsername(parsed.username, parsed.rememberUsername);
-
-				const safeTarget = redirectPath === "/sign-in" ? "/" : redirectPath;
-
-				if (safeTarget === "/") {
-					await navigate({ to: "/" });
+				if (redirectPath === "/") {
+					await navigate({ to: "/", replace: true });
 					return;
 				}
-				await navigate({ href: safeTarget });
+				await navigate({ href: redirectPath, replace: true });
 			} catch (error) {
-				if (error instanceof SignInMutationError) {
-					const presentation = mapAuthErrorToPresentation(error);
-					setAuthError(presentation);
-					setPendingFocusField(presentation.focusField);
-					return;
-				}
-
-				setAuthError({
-					title: "ไม่สามารถเข้าสู่ระบบได้ในขณะนี้",
-					description: "เกิดข้อผิดพลาดระหว่างตรวจสอบข้อมูล กรุณาลองใหม่อีกครั้ง",
-					focusField: "username",
-				});
-				setPendingFocusField("username");
+				const presentation = mapAuthErrorToPresentation(error);
+				setAuthError(presentation);
+				setPendingFocusField(presentation.focusField);
 			}
 		},
 	});
@@ -165,7 +160,7 @@ export function useSignInForm() {
 		form.store,
 		(state) => state.isSubmitting,
 	);
-	const isSubmitting = isFormSubmitting || isMockPending;
+	const isSubmitting = isFormSubmitting || isSignInPending;
 
 	useEffect(() => {
 		if (isSubmitting || !pendingFocusField) {
@@ -174,15 +169,6 @@ export function useSignInForm() {
 		focusByFieldName(pendingFocusField);
 		setPendingFocusField(null);
 	}, [isSubmitting, pendingFocusField, focusByFieldName]);
-
-	useEffect(() => {
-		const remembered = readRememberedUsername();
-		if (!remembered || hasEditedUsernameRef.current) {
-			return;
-		}
-		form.setFieldValue("username", remembered);
-		form.setFieldValue("rememberUsername", true);
-	}, [form]);
 
 	const clearFieldSubmitError = useCallback(
 		(fieldName: SignInFocusField) => {
@@ -206,7 +192,6 @@ export function useSignInForm() {
 
 	const handleUsernameChange = useCallback(
 		(nextValue: string, onFieldChange: (value: string) => void) => {
-			hasEditedUsernameRef.current = true;
 			setAuthError(null);
 			clearFieldSubmitError("username");
 			onFieldChange(nextValue);

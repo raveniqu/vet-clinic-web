@@ -1,6 +1,11 @@
-import { MutationCache, QueryClient } from "@tanstack/react-query";
-import { getUserFriendlyErrorMessage } from "#/client/shared/helpers/rpc-error";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import {
+	getUserFriendlyErrorMessage,
+	parseRpcError,
+} from "#/client/shared/helpers/rpc-error";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import type { AuthenticatedStaffDto } from "#/shared/schemas/auth/auth-responses.schema";
+import { authKeys } from "./auth/keys";
 
 declare module "@tanstack/react-query" {
 	interface Register {
@@ -15,12 +20,29 @@ declare module "@tanstack/react-query" {
 }
 
 export function createQueryClient() {
-	return new QueryClient({
+	let queryClient: QueryClient;
+
+	const clearSessionCacheIfUnauthorized = (error: Error) => {
+		if (parseRpcError(error)?.code !== "UNAUTHORIZED") {
+			return;
+		}
+		queryClient.setQueryData<AuthenticatedStaffDto | null>(
+			authKeys.currentStaff(),
+			null,
+		);
+	};
+
+	queryClient = new QueryClient({
 		defaultOptions: {
 			queries: {
 				staleTime: 30_000,
 			},
 		},
+		queryCache: new QueryCache({
+			onError: (error) => {
+				clearSessionCacheIfUnauthorized(error);
+			},
+		}),
 		mutationCache: new MutationCache({
 			onSuccess: (data, _variables, _context, mutation) => {
 				const meta = mutation.meta;
@@ -37,6 +59,8 @@ export function createQueryClient() {
 				});
 			},
 			onError: (error, _variables, _context, mutation) => {
+				clearSessionCacheIfUnauthorized(error);
+
 				const meta = mutation.meta;
 				if (meta?.errorToast === false) return;
 
@@ -55,4 +79,6 @@ export function createQueryClient() {
 			},
 		}),
 	});
+
+	return queryClient;
 }

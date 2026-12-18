@@ -2,7 +2,6 @@ import { cn } from "cn";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 import { AppointmentContent } from "../appointment/content/appointment-content";
-import { AppointmentImpactBanner } from "../appointment/sidebar/appointment-impact-banner";
 import { AppointmentSidebar } from "../appointment/sidebar/appointment-sidebar";
 import { QueueSummary } from "../queue/content/queue-summary";
 import { QueueWorkspace } from "../queue/content/queue-workspace";
@@ -57,7 +56,6 @@ export function DashboardWorkSpace() {
 								selectedRange !== "week" && !isMonthView,
 						})}
 					>
-						{selectedRange === "week" ? <AppointmentImpactBanner /> : null}
 						<AppointmentContent />
 					</div>
 				</>

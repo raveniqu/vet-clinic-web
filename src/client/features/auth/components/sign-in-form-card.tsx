@@ -25,7 +25,7 @@ export function SignInFormCard() {
 					</h1>
 				</AppCardTitle>
 				<CardDescription className="text-sm leading-relaxed text-pretty">
-					กรอกชื่อผู้ใช้ (Username) และรหัสผ่านเพื่อเข้าใช้งานระบบงานคลินิก
+					กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าใช้งานระบบงานคลินิก
 				</CardDescription>
 				<AppCardAction>
 					<GhostBadge>เฉพาะเจ้าหน้าที่</GhostBadge>

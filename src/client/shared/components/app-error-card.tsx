@@ -54,6 +54,7 @@ export interface AppErrorBackDestination {
 export interface AppErrorCardProps {
 	readonly presentation: AppErrorPresentation;
 	readonly pathname: string;
+	readonly redirectHref?: string;
 	readonly canGoBack: boolean;
 	readonly isDetailsOpen: boolean;
 	readonly isRetrying: boolean;
@@ -96,6 +97,7 @@ function getDestinationIcon(to: AppErrorDestinationPath) {
 export function AppErrorCard({
 	presentation,
 	pathname,
+	redirectHref,
 	canGoBack,
 	isDetailsOpen,
 	isRetrying,
@@ -113,6 +115,13 @@ export function AppErrorCard({
 
 	const isAtSignIn = pathname === "/sign-in";
 	const isAtBackDestination = pathname === backDestination.to;
+	const rawRedirect = redirectHref ?? pathname;
+	const signInRedirect =
+		rawRedirect.startsWith("/") &&
+		!rawRedirect.startsWith("//") &&
+		rawRedirect.split(/[?#]/)[0] !== "/sign-in"
+			? rawRedirect
+			: undefined;
 
 	const showSignIn = presentation.primaryAction === "sign-in" && !isAtSignIn;
 	const showBackDestination = !isAtBackDestination;
@@ -236,6 +245,9 @@ export function AppErrorCard({
 							{showSignIn ? (
 								<AppButtonLink
 									to="/sign-in"
+									search={
+										signInRedirect ? { redirect: signInRedirect } : undefined
+									}
 									size={isMobile ? "xs" : "sm"}
 									variant={
 										primaryActionKey === "sign-in" ? "default" : "outline"
