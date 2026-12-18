@@ -111,7 +111,7 @@ export function getClinicBusinessIntervalsForDate(
 	return businessHours
 		.filter(
 			(item) =>
-				item.status === "ACTIVE" &&
+				item.isOpen &&
 				item.dayOfWeek === dow &&
 				item.effectiveFrom <= isoDate &&
 				(item.effectiveTo === null || item.effectiveTo >= isoDate),

@@ -549,7 +549,7 @@ export const SEED_CORE_CLINIC_BUSINESS_HOURS: readonly ClinicBusinessHourDto[] =
 			closeTime: "20:00",
 			effectiveFrom: "2026-01-01",
 			effectiveTo: null,
-			status: "ACTIVE" as const,
+			isOpen: true,
 		})),
 		{
 			businessHourId: 7,
@@ -559,7 +559,7 @@ export const SEED_CORE_CLINIC_BUSINESS_HOURS: readonly ClinicBusinessHourDto[] =
 			closeTime: "18:00",
 			effectiveFrom: "2026-01-01",
 			effectiveTo: null,
-			status: "ACTIVE" as const,
+			isOpen: true,
 		},
 	];
 

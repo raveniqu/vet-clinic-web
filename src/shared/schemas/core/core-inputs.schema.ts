@@ -2,6 +2,9 @@ import { z } from "zod";
 import {
 	CLINIC_ADDRESS_LINE_MAX_LENGTH,
 	CLINIC_ADDRESS_PART_MAX_LENGTH,
+	CLINIC_BUSINESS_TIME_PATTERN,
+	CLINIC_CLOSURE_NAME_MAX_LENGTH,
+	CLINIC_CLOSURE_REASON_MAX_LENGTH,
 	CLINIC_LICENSE_NUMBER_MAX_LENGTH,
 	CLINIC_LINE_OA_ID_MAX_LENGTH,
 	CLINIC_NAME_MAX_LENGTH,
@@ -11,6 +14,9 @@ import {
 	CLINIC_POSTAL_CODE_PATTERN,
 	CLINIC_TAX_ID_MAX_LENGTH,
 	CLINIC_TAX_ID_PATTERN,
+	clinicClosureRecurrenceRuleSchema,
+	clinicClosureStatusSchema,
+	clinicClosureTypeSchema,
 	coreActiveStatusSchema,
 	SERVICE_BUFFER_MAX_MINUTES,
 	SERVICE_CATEGORY_NAME_MAX_LENGTH,
@@ -374,6 +380,100 @@ export const updateServicePriceStatusInputSchema = z.object({
 });
 export type UpdateServicePriceStatusInput = z.infer<
 	typeof updateServicePriceStatusInputSchema
+>;
+
+export const updateClinicBusinessHourInputSchema = z
+	.object({
+		businessHourId: z.int().positive(),
+		dayOfWeek: z.int().min(1).max(7),
+		openTime: z
+			.string()
+			.regex(CLINIC_BUSINESS_TIME_PATTERN, "กรุณาเลือกเวลาเปิดให้ถูกต้อง"),
+		closeTime: z
+			.string()
+			.regex(CLINIC_BUSINESS_TIME_PATTERN, "กรุณาเลือกเวลาปิดให้ถูกต้อง"),
+		isOpen: z.boolean(),
+	})
+	.refine((value) => !value.isOpen || value.closeTime > value.openTime, {
+		message: "เวลาปิดต้องมากกว่าเวลาเปิดทำการ",
+		path: ["closeTime"],
+	});
+export type UpdateClinicBusinessHourInput = z.infer<
+	typeof updateClinicBusinessHourInputSchema
+>;
+
+const clinicClosureBaseShape = {
+	closureType: clinicClosureTypeSchema,
+	closureName: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุชื่อวันหยุด")
+		.max(
+			CLINIC_CLOSURE_NAME_MAX_LENGTH,
+			`ชื่อวันหยุดต้องไม่เกิน ${CLINIC_CLOSURE_NAME_MAX_LENGTH} ตัวอักษร`,
+		),
+	closureReason: z
+		.string()
+		.trim()
+		.max(
+			CLINIC_CLOSURE_REASON_MAX_LENGTH,
+			`หมายเหตุต้องไม่เกิน ${CLINIC_CLOSURE_REASON_MAX_LENGTH} ตัวอักษร`,
+		)
+		.nullable(),
+	startAt: z.iso.datetime({ offset: true }),
+	endAt: z.iso.datetime({ offset: true }),
+	isRecurring: z.boolean(),
+	recurrenceRule: clinicClosureRecurrenceRuleSchema.nullable(),
+};
+
+function validateClinicClosureTimeAndRecurrence(
+	value: {
+		startAt: string;
+		endAt: string;
+		isRecurring: boolean;
+		recurrenceRule: z.infer<typeof clinicClosureRecurrenceRuleSchema> | null;
+	},
+	ctx: z.RefinementCtx,
+): void {
+	if (Date.parse(value.endAt) <= Date.parse(value.startAt)) {
+		ctx.addIssue({
+			code: "custom",
+			message: "วันและเวลาสิ้นสุดต้องมากกว่าวันและเวลาเริ่มต้น",
+			path: ["endAt"],
+		});
+	}
+	if (value.isRecurring && value.recurrenceRule === null) {
+		ctx.addIssue({
+			code: "custom",
+			message: "กรุณากำหนดรูปแบบการทำซ้ำสำหรับวันหยุดประจำ",
+			path: ["recurrenceRule"],
+		});
+	}
+}
+
+export const createClinicClosureInputSchema = z
+	.object(clinicClosureBaseShape)
+	.superRefine(validateClinicClosureTimeAndRecurrence);
+export type CreateClinicClosureInput = z.infer<
+	typeof createClinicClosureInputSchema
+>;
+
+export const updateClinicClosureInputSchema = z
+	.object({
+		closureId: z.int().positive(),
+		...clinicClosureBaseShape,
+	})
+	.superRefine(validateClinicClosureTimeAndRecurrence);
+export type UpdateClinicClosureInput = z.infer<
+	typeof updateClinicClosureInputSchema
+>;
+
+export const updateClinicClosureStatusInputSchema = z.object({
+	closureId: z.int().positive(),
+	status: clinicClosureStatusSchema,
+});
+export type UpdateClinicClosureStatusInput = z.infer<
+	typeof updateClinicClosureStatusInputSchema
 >;
 
 export const geoDistrictsQueryInputSchema = z.object({

@@ -2,16 +2,18 @@ import { z } from "zod";
 import {
 	CLINIC_ADDRESS_LINE_MAX_LENGTH,
 	CLINIC_ADDRESS_PART_MAX_LENGTH,
+	CLINIC_BUSINESS_TIME_PATTERN,
+	CLINIC_CLOSURE_NAME_MAX_LENGTH,
+	CLINIC_CLOSURE_REASON_MAX_LENGTH,
 	CLINIC_LICENSE_NUMBER_MAX_LENGTH,
 	CLINIC_LINE_OA_ID_MAX_LENGTH,
 	CLINIC_NAME_MAX_LENGTH,
 	CLINIC_PHONE_NUMBER_MAX_LENGTH,
 	CLINIC_POSTAL_CODE_MAX_LENGTH,
 	CLINIC_TAX_ID_MAX_LENGTH,
+	clinicClosureRecurrenceRuleSchema,
 	clinicClosureStatusSchema,
 	clinicClosureTypeSchema,
-	closureRecurrenceFreqSchema,
-	closureRecurrenceWeekdaySchema,
 	coreActiveStatusSchema,
 	SERVICE_CATEGORY_NAME_MAX_LENGTH,
 	SERVICE_DESCRIPTION_MAX_LENGTH,
@@ -101,34 +103,23 @@ export const clinicBusinessHourSchema = z.object({
 	businessHourId: z.int().positive(),
 	dayOfWeek: z.int().min(1).max(7),
 	sessionNumber: z.int().min(1),
-	openTime: z.string().regex(/^\d{2}:\d{2}$/),
-	closeTime: z.string().regex(/^\d{2}:\d{2}$/),
+	openTime: z.string().regex(CLINIC_BUSINESS_TIME_PATTERN),
+	closeTime: z.string().regex(CLINIC_BUSINESS_TIME_PATTERN),
 	effectiveFrom: z.iso.date(),
 	effectiveTo: z.iso.date().nullable(),
-	status: coreActiveStatusSchema,
+	isOpen: z.boolean(),
 });
 export type ClinicBusinessHourDto = z.infer<typeof clinicBusinessHourSchema>;
-
-export const clinicClosureRecurrenceRuleSchema = z.object({
-	freq: closureRecurrenceFreqSchema,
-	interval: z.int().positive().default(1),
-	bymonth: z.array(z.int().min(1).max(12)).optional(),
-	bymonthday: z.array(z.int().min(1).max(31)).optional(),
-	byweekday: z.array(closureRecurrenceWeekdaySchema).optional(),
-	bysetpos: z
-		.union([z.int().min(-5).max(5), z.array(z.int().min(-5).max(5))])
-		.optional(),
-	until: z.iso.date().nullable().optional(),
-});
-export type ClinicClosureRecurrenceRuleDto = z.infer<
-	typeof clinicClosureRecurrenceRuleSchema
->;
 
 export const clinicClosureSchema = z.object({
 	closureId: z.int().positive(),
 	closureType: clinicClosureTypeSchema,
-	closureName: z.string().trim().min(1).max(200),
-	closureReason: z.string().nullable(),
+	closureName: z.string().trim().min(1).max(CLINIC_CLOSURE_NAME_MAX_LENGTH),
+	closureReason: z
+		.string()
+		.trim()
+		.max(CLINIC_CLOSURE_REASON_MAX_LENGTH)
+		.nullable(),
 	startAt: z.iso.datetime({ offset: true }),
 	endAt: z.iso.datetime({ offset: true }),
 	isRecurring: z.boolean().default(false),
