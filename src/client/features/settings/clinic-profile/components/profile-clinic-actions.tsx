@@ -43,7 +43,13 @@ export function ProfileClinicActions() {
 					</Button>
 				</>
 			) : (
-				<Button type="button" size={buttonSize} onClick={startEditing}>
+				<Button
+					type="button"
+					variant="ghost"
+					className={BUTTON_TRANSLUCENT_HOVER}
+					size={buttonSize}
+					onClick={startEditing}
+				>
 					<Pencil data-icon="inline-start" aria-hidden="true" />
 					<span>แก้ไขข้อมูล</span>
 				</Button>
