@@ -11,7 +11,31 @@ import {
 	CLINIC_POSTAL_CODE_PATTERN,
 	CLINIC_TAX_ID_MAX_LENGTH,
 	CLINIC_TAX_ID_PATTERN,
+	coreActiveStatusSchema,
+	SERVICE_BUFFER_MAX_MINUTES,
+	SERVICE_CATEGORY_NAME_MAX_LENGTH,
+	SERVICE_DESCRIPTION_MAX_LENGTH,
+	SERVICE_DISPLAY_ORDER_MAX,
+	SERVICE_DURATION_MAX_MINUTES,
+	SERVICE_DURATION_MIN_MINUTES,
+	SERVICE_NAME_MAX_LENGTH,
+	SERVICE_PRICE_REASON_MAX_LENGTH,
+	serviceCatalogStatusSchema,
+	servicePriceEditableStatusSchema,
+	servicePriceLifecycleStatusSchema,
 } from "./core-enums.schema";
+
+function hasValidEffectiveRange(
+	effectiveFrom: string | undefined,
+	effectiveTo: string | null | undefined,
+): boolean {
+	if (!effectiveFrom || !effectiveTo) return true;
+	return Date.parse(effectiveTo) > Date.parse(effectiveFrom);
+}
+
+function hasAtMostTwoDecimals(value: number): boolean {
+	return Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+}
 
 export const updateClinicProfileInputSchema = z.object({
 	clinicName: z
@@ -126,32 +150,230 @@ export const createServiceCategoryInputSchema = z.object({
 		.string()
 		.trim()
 		.min(1, "กรุณาระบุชื่อหมวดบริการ")
-		.max(150, "ชื่อหมวดบริการต้องไม่เกิน 150 ตัวอักษร"),
-	description: z.string().trim().max(500).nullable().optional(),
+		.max(
+			SERVICE_CATEGORY_NAME_MAX_LENGTH,
+			`ชื่อหมวดบริการต้องไม่เกิน ${SERVICE_CATEGORY_NAME_MAX_LENGTH} ตัวอักษร`,
+		),
+	description: z
+		.string()
+		.trim()
+		.max(
+			SERVICE_DESCRIPTION_MAX_LENGTH,
+			`คำอธิบายต้องไม่เกิน ${SERVICE_DESCRIPTION_MAX_LENGTH} ตัวอักษร`,
+		)
+		.nullable()
+		.optional(),
 	parentCategoryId: z.int().positive("กรุณาเลือกหมวดหมู่หลักสำหรับแสดงสีบนปฏิทิน"),
+	displayOrder: z
+		.int()
+		.min(0, "ลำดับแสดงผลต้องไม่น้อยกว่า 0")
+		.max(SERVICE_DISPLAY_ORDER_MAX)
+		.optional(),
+	status: coreActiveStatusSchema.optional(),
 });
 export type CreateServiceCategoryInput = z.infer<
 	typeof createServiceCategoryInputSchema
 >;
 
-export const createServiceCatalogInputSchema = z.object({
+export const updateServiceCategoryInputSchema = z
+	.object({
+		serviceCategoryId: z.int().positive(),
+		categoryName: z
+			.string()
+			.trim()
+			.min(1, "กรุณาระบุชื่อหมวดบริการ")
+			.max(
+				SERVICE_CATEGORY_NAME_MAX_LENGTH,
+				`ชื่อหมวดบริการต้องไม่เกิน ${SERVICE_CATEGORY_NAME_MAX_LENGTH} ตัวอักษร`,
+			),
+		description: z
+			.string()
+			.trim()
+			.max(
+				SERVICE_DESCRIPTION_MAX_LENGTH,
+				`คำอธิบายต้องไม่เกิน ${SERVICE_DESCRIPTION_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		parentCategoryId: z.int().positive().nullable(),
+		displayOrder: z
+			.int()
+			.min(0, "ลำดับแสดงผลต้องไม่น้อยกว่า 0")
+			.max(SERVICE_DISPLAY_ORDER_MAX),
+		status: coreActiveStatusSchema,
+	})
+	.refine((value) => value.parentCategoryId !== value.serviceCategoryId, {
+		message: "หมวดหมู่ไม่สามารถสังกัดภายใต้ตนเองได้",
+		path: ["parentCategoryId"],
+	});
+export type UpdateServiceCategoryInput = z.infer<
+	typeof updateServiceCategoryInputSchema
+>;
+
+export const createServiceCatalogInputSchema = z
+	.object({
+		serviceName: z
+			.string()
+			.trim()
+			.min(1, "กรุณาระบุชื่อรายการบริการ")
+			.max(
+				SERVICE_NAME_MAX_LENGTH,
+				`ชื่อรายการบริการต้องไม่เกิน ${SERVICE_NAME_MAX_LENGTH} ตัวอักษร`,
+			),
+		serviceCategoryId: z.int().positive("กรุณาเลือกหมวดบริการ"),
+		description: z
+			.string()
+			.trim()
+			.max(
+				SERVICE_DESCRIPTION_MAX_LENGTH,
+				`คำอธิบายต้องไม่เกิน ${SERVICE_DESCRIPTION_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable()
+			.optional(),
+		defaultDurationMinutes: z
+			.int()
+			.min(
+				SERVICE_DURATION_MIN_MINUTES,
+				`ระยะเวลาต้องไม่น้อยกว่า ${SERVICE_DURATION_MIN_MINUTES} นาที`,
+			)
+			.max(
+				SERVICE_DURATION_MAX_MINUTES,
+				`ระยะเวลาต้องไม่เกิน ${SERVICE_DURATION_MAX_MINUTES} นาที`,
+			),
+		preBufferMinutes: z.int().min(0).max(SERVICE_BUFFER_MAX_MINUTES).default(0),
+		postBufferMinutes: z
+			.int()
+			.min(0)
+			.max(SERVICE_BUFFER_MAX_MINUTES)
+			.default(0),
+		requiresAppointment: z.boolean().default(true),
+		requiresVeterinarian: z.boolean().default(true),
+		isTaxable: z.boolean().default(false),
+		status: serviceCatalogStatusSchema.default("ACTIVE"),
+		displayOrder: z
+			.int()
+			.min(0, "ลำดับแสดงผลต้องไม่น้อยกว่า 0")
+			.max(SERVICE_DISPLAY_ORDER_MAX)
+			.optional(),
+		initialUnitPrice: z
+			.number()
+			.finite("กรุณาระบุราคาเป็นตัวเลขที่ถูกต้อง")
+			.min(0, "ราคาต้องไม่น้อยกว่า 0 บาท")
+			.refine(hasAtMostTwoDecimals, "ราคารองรับทศนิยมไม่เกิน 2 ตำแหน่ง")
+			.optional(),
+		initialPriceEffectiveFrom: z.iso.datetime({ offset: true }).optional(),
+		initialPriceEffectiveTo: z.iso
+			.datetime({ offset: true })
+			.nullable()
+			.optional(),
+		initialPriceStatus: servicePriceEditableStatusSchema.optional(),
+		initialPriceReason: z
+			.string()
+			.trim()
+			.max(
+				SERVICE_PRICE_REASON_MAX_LENGTH,
+				`เหตุผลในการตั้งราคาต้องไม่เกิน ${SERVICE_PRICE_REASON_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable()
+			.optional(),
+	})
+	.refine(
+		(value) =>
+			hasValidEffectiveRange(
+				value.initialPriceEffectiveFrom,
+				value.initialPriceEffectiveTo,
+			),
+		{
+			message: "วันที่สิ้นสุดราคาต้องมากกว่าวันที่เริ่มต้นมีผล",
+			path: ["initialPriceEffectiveTo"],
+		},
+	);
+export type CreateServiceCatalogInput = z.infer<
+	typeof createServiceCatalogInputSchema
+>;
+
+export const updateServiceCatalogInputSchema = z.object({
+	serviceCatalogId: z.int().positive(),
 	serviceName: z
 		.string()
 		.trim()
 		.min(1, "กรุณาระบุชื่อรายการบริการ")
-		.max(200, "ชื่อรายการบริการต้องไม่เกิน 200 ตัวอักษร"),
+		.max(
+			SERVICE_NAME_MAX_LENGTH,
+			`ชื่อรายการบริการต้องไม่เกิน ${SERVICE_NAME_MAX_LENGTH} ตัวอักษร`,
+		),
 	serviceCategoryId: z.int().positive("กรุณาเลือกหมวดบริการ"),
+	description: z
+		.string()
+		.trim()
+		.max(
+			SERVICE_DESCRIPTION_MAX_LENGTH,
+			`คำอธิบายต้องไม่เกิน ${SERVICE_DESCRIPTION_MAX_LENGTH} ตัวอักษร`,
+		)
+		.nullable(),
 	defaultDurationMinutes: z
 		.int()
-		.min(5, "ระยะเวลาต้องไม่น้อยกว่า 5 นาที")
-		.max(240, "ระยะเวลาต้องไม่เกิน 240 นาที"),
-	preBufferMinutes: z.int().min(0).max(60).default(0),
-	postBufferMinutes: z.int().min(0).max(60).default(0),
-	requiresVeterinarian: z.boolean().default(true),
-	initialUnitPrice: z.number().min(0).optional(),
+		.min(
+			SERVICE_DURATION_MIN_MINUTES,
+			`ระยะเวลาต้องไม่น้อยกว่า ${SERVICE_DURATION_MIN_MINUTES} นาที`,
+		)
+		.max(
+			SERVICE_DURATION_MAX_MINUTES,
+			`ระยะเวลาต้องไม่เกิน ${SERVICE_DURATION_MAX_MINUTES} นาที`,
+		),
+	preBufferMinutes: z.int().min(0).max(SERVICE_BUFFER_MAX_MINUTES),
+	postBufferMinutes: z.int().min(0).max(SERVICE_BUFFER_MAX_MINUTES),
+	requiresAppointment: z.boolean(),
+	requiresVeterinarian: z.boolean(),
+	isTaxable: z.boolean(),
+	status: serviceCatalogStatusSchema,
+	displayOrder: z
+		.int()
+		.min(0, "ลำดับแสดงผลต้องไม่น้อยกว่า 0")
+		.max(SERVICE_DISPLAY_ORDER_MAX),
 });
-export type CreateServiceCatalogInput = z.infer<
-	typeof createServiceCatalogInputSchema
+export type UpdateServiceCatalogInput = z.infer<
+	typeof updateServiceCatalogInputSchema
+>;
+
+export const createServicePriceInputSchema = z
+	.object({
+		serviceCatalogId: z.int().positive(),
+		unitPrice: z
+			.number()
+			.finite("กรุณาระบุราคาเป็นตัวเลขที่ถูกต้อง")
+			.min(0, "ราคาต้องไม่น้อยกว่า 0 บาท")
+			.refine(hasAtMostTwoDecimals, "ราคารองรับทศนิยมไม่เกิน 2 ตำแหน่ง"),
+		effectiveFrom: z.iso.datetime({ offset: true }),
+		effectiveTo: z.iso.datetime({ offset: true }).nullable(),
+		status: servicePriceEditableStatusSchema,
+		priceReason: z
+			.string()
+			.trim()
+			.max(
+				SERVICE_PRICE_REASON_MAX_LENGTH,
+				`เหตุผลในการตั้งราคาต้องไม่เกิน ${SERVICE_PRICE_REASON_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		autoCloseActiveOverlap: z.boolean().default(true),
+	})
+	.refine(
+		(value) => hasValidEffectiveRange(value.effectiveFrom, value.effectiveTo),
+		{
+			message: "วันที่สิ้นสุดราคาต้องมากกว่าวันที่เริ่มต้นมีผล",
+			path: ["effectiveTo"],
+		},
+	);
+export type CreateServicePriceInput = z.infer<
+	typeof createServicePriceInputSchema
+>;
+
+export const updateServicePriceStatusInputSchema = z.object({
+	servicePriceId: z.int().positive(),
+	status: servicePriceLifecycleStatusSchema,
+	autoCloseActiveOverlap: z.boolean().default(true),
+});
+export type UpdateServicePriceStatusInput = z.infer<
+	typeof updateServicePriceStatusInputSchema
 >;
 
 export const geoDistrictsQueryInputSchema = z.object({

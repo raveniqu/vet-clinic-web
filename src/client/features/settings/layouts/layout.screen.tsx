@@ -8,7 +8,7 @@ export function SettingsLayoutScreen() {
 		<AppDashboardContent className="mx-auto my-auto w-full max-w-5xl flex-1 flex-row overflow-hidden p-4 pt-0">
 			<SidebarProvider className="col-span-full min-h-0 overflow-clip rounded-2xl border">
 				<SettingsSidebarMenus />
-				<div className="min-w-0 flex-1 p-4">
+				<div className="flex min-h-0 min-w-0 flex-1 flex-col p-4">
 					<Outlet />
 				</div>
 			</SidebarProvider>

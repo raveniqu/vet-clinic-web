@@ -1,0 +1,426 @@
+import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useMemo,
+	useState,
+} from "react";
+import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-service-catalogs.query";
+import { listServiceCategoriesQuery } from "#/client/caches/core/queries/list-service-categories.query";
+import { listServicePricesQuery } from "#/client/caches/core/queries/list-service-prices.query";
+import { useDebouncedValue } from "#/client/shared/hooks/use-debounced-value";
+import type {
+	ServiceCatalogItemDto,
+	ServiceCategoryDto,
+	ServicePriceDto,
+} from "#/shared/schemas/core/core-responses.schema";
+import { buildClinicServiceBrowserData } from "../helpers/clinic-services.helper";
+import type {
+	ClinicServiceDetailTab,
+	ClinicServiceStatusFilter,
+	ClinicServicesSheetView,
+} from "../models/clinic-services.model";
+
+type PendingGuardAction =
+	| { readonly kind: "close" }
+	| { readonly kind: "back" }
+	| { readonly kind: "cancel-edit" };
+
+interface ClinicServicesBrowserContextValue {
+	categories: readonly ServiceCategoryDto[];
+	catalogs: readonly ServiceCatalogItemDto[];
+	prices: readonly ServicePriceDto[];
+	searchQuery: string;
+	setSearchQuery: (value: string) => void;
+	statusFilter: ClinicServiceStatusFilter;
+	setStatusFilter: (value: ClinicServiceStatusFilter) => void;
+	browserData: ReturnType<typeof buildClinicServiceBrowserData>;
+	sheetOpen: boolean;
+	viewStack: readonly ClinicServicesSheetView[];
+	currentView: ClinicServicesSheetView | null;
+	canGoBack: boolean;
+	activeServiceTab: ClinicServiceDetailTab;
+	setActiveServiceTab: (tab: ClinicServiceDetailTab) => void;
+	isDetailFormDirty: boolean;
+	setIsDetailFormDirty: (dirty: boolean) => void;
+	isDetailFormPending: boolean;
+	setIsDetailFormPending: (pending: boolean) => void;
+	isDetailFormEditing: boolean;
+	setIsDetailFormEditing: (editing: boolean) => void;
+	isPricingRevisionOpen: boolean;
+	setIsPricingRevisionOpen: (open: boolean) => void;
+	serviceEditResetNonce: number;
+	triggerServiceEditReset: () => void;
+	requestCancelDetailEdit: () => void;
+	activatePromptServiceId: number | null;
+	openActivatePrompt: (serviceCatalogId: number) => void;
+	closeActivatePrompt: () => void;
+	isDiscardDialogOpen: boolean;
+	openCategorySheet: (categoryId: number) => void;
+	openServiceDirect: (
+		serviceCatalogId: number,
+		initialTab?: ClinicServiceDetailTab,
+	) => void;
+	drillIntoService: (
+		serviceCatalogId: number,
+		initialTab?: ClinicServiceDetailTab,
+	) => void;
+	openCreateCategorySheet: (defaultParentCategoryId?: number | null) => void;
+	openEditCategorySheet: (categoryId: number) => void;
+	requestNavigateBackInSheet: () => void;
+	handleSheetOpenChange: (nextOpen: boolean) => void;
+	forcePopOrCloseAfterSave: () => void;
+	completeDetailEditSave: () => void;
+	confirmDiscardDetail: () => void;
+	handleDiscardDialogOpenChange: (nextOpen: boolean) => void;
+}
+
+const ClinicServicesBrowserContext =
+	createContext<ClinicServicesBrowserContextValue | null>(null);
+
+export function ClinicServicesBrowserProvider({
+	children,
+}: {
+	children: ReactNode;
+}) {
+	const { data: categories = [] } = useQuery(listServiceCategoriesQuery());
+	const { data: catalogs = [] } = useQuery(listServiceCatalogsQuery());
+	const { data: prices = [] } = useQuery(listServicePricesQuery());
+
+	const [searchQuery, setSearchQuery] = useState("");
+	const [statusFilter, setStatusFilter] =
+		useState<ClinicServiceStatusFilter>("ALL");
+	const debouncedSearch = useDebouncedValue(searchQuery, 180);
+
+	const [sheetOpen, setSheetOpen] = useState(false);
+	const [viewStack, setViewStack] = useState<
+		readonly ClinicServicesSheetView[]
+	>([]);
+	const [activeServiceTab, setActiveServiceTabState] =
+		useState<ClinicServiceDetailTab>("details");
+	const [isDetailFormDirty, setIsDetailFormDirty] = useState(false);
+	const [isDetailFormPending, setIsDetailFormPending] = useState(false);
+	const [isDetailFormEditing, setIsDetailFormEditing] = useState(false);
+	const [isPricingRevisionOpen, setIsPricingRevisionOpen] = useState(false);
+	const [serviceEditResetNonce, setServiceEditResetNonce] = useState(0);
+	const [activatePromptServiceId, setActivatePromptServiceId] = useState<
+		number | null
+	>(null);
+	const [pendingGuardAction, setPendingGuardAction] =
+		useState<PendingGuardAction | null>(null);
+
+	const openActivatePrompt = useCallback((serviceCatalogId: number) => {
+		setActivatePromptServiceId(serviceCatalogId);
+	}, []);
+
+	const closeActivatePrompt = useCallback(() => {
+		setActivatePromptServiceId(null);
+	}, []);
+
+	const setActiveServiceTab = useCallback((tab: ClinicServiceDetailTab) => {
+		setIsDetailFormDirty(false);
+		setIsDetailFormPending(false);
+		setIsDetailFormEditing(false);
+		setIsPricingRevisionOpen(false);
+		setActiveServiceTabState(tab);
+	}, []);
+
+	const triggerServiceEditReset = useCallback(() => {
+		setServiceEditResetNonce((prev) => prev + 1);
+	}, []);
+
+	const browserData = useMemo(
+		() =>
+			buildClinicServiceBrowserData({
+				categories,
+				catalogs,
+				prices,
+				searchQuery: debouncedSearch,
+				statusFilter,
+			}),
+		[categories, catalogs, prices, debouncedSearch, statusFilter],
+	);
+
+	const currentView =
+		viewStack.length > 0 ? viewStack[viewStack.length - 1] : null;
+	const canGoBack = viewStack.length > 1;
+
+	const openCategorySheet = useCallback((categoryId: number) => {
+		setIsDetailFormDirty(false);
+		setIsDetailFormPending(false);
+		setIsDetailFormEditing(false);
+		setIsPricingRevisionOpen(false);
+		setActivatePromptServiceId(null);
+		setPendingGuardAction(null);
+		setViewStack([{ kind: "category-services", categoryId }]);
+		setSheetOpen(true);
+	}, []);
+
+	const openServiceDirect = useCallback(
+		(
+			serviceCatalogId: number,
+			initialTab: ClinicServiceDetailTab = "details",
+		) => {
+			setIsDetailFormDirty(false);
+			setIsDetailFormPending(false);
+			setIsDetailFormEditing(false);
+			setIsPricingRevisionOpen(false);
+			setActivatePromptServiceId(null);
+			setPendingGuardAction(null);
+			setActiveServiceTabState(initialTab);
+			setViewStack([{ kind: "service-detail", serviceCatalogId }]);
+			setSheetOpen(true);
+		},
+		[],
+	);
+
+	const drillIntoService = useCallback(
+		(
+			serviceCatalogId: number,
+			initialTab: ClinicServiceDetailTab = "details",
+		) => {
+			setIsDetailFormDirty(false);
+			setIsDetailFormPending(false);
+			setIsDetailFormEditing(false);
+			setIsPricingRevisionOpen(false);
+			setActiveServiceTabState(initialTab);
+			setViewStack((prev) => [
+				...prev,
+				{ kind: "service-detail", serviceCatalogId },
+			]);
+		},
+		[],
+	);
+
+	const openCreateCategorySheet = useCallback(
+		(defaultParentCategoryId: number | null = null) => {
+			setIsDetailFormDirty(false);
+			setIsDetailFormEditing(false);
+			setPendingGuardAction(null);
+			setViewStack((prev) =>
+				sheetOpen
+					? [...prev, { kind: "category-create", defaultParentCategoryId }]
+					: [{ kind: "category-create", defaultParentCategoryId }],
+			);
+			setSheetOpen(true);
+		},
+		[sheetOpen],
+	);
+
+	const openEditCategorySheet = useCallback(
+		(categoryId: number) => {
+			setIsDetailFormDirty(false);
+			setIsDetailFormEditing(false);
+			setPendingGuardAction(null);
+			setViewStack((prev) =>
+				sheetOpen
+					? [...prev, { kind: "category-edit", categoryId }]
+					: [{ kind: "category-edit", categoryId }],
+			);
+			setSheetOpen(true);
+		},
+		[sheetOpen],
+	);
+
+	const performClose = useCallback(() => {
+		setIsDetailFormDirty(false);
+		setIsDetailFormPending(false);
+		setIsDetailFormEditing(false);
+		setIsPricingRevisionOpen(false);
+		setActivatePromptServiceId(null);
+		setPendingGuardAction(null);
+		setSheetOpen(false);
+		setViewStack([]);
+	}, []);
+
+	const performBack = useCallback(() => {
+		setIsDetailFormDirty(false);
+		setIsDetailFormPending(false);
+		setIsDetailFormEditing(false);
+		setIsPricingRevisionOpen(false);
+		setActivatePromptServiceId(null);
+		setPendingGuardAction(null);
+		setViewStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+	}, []);
+
+	const requestNavigateBackInSheet = useCallback(() => {
+		if (!canGoBack) {
+			if (isDetailFormDirty) {
+				setPendingGuardAction({ kind: "close" });
+				return;
+			}
+			performClose();
+			return;
+		}
+		if (isDetailFormDirty) {
+			setPendingGuardAction({ kind: "back" });
+			return;
+		}
+		performBack();
+	}, [canGoBack, isDetailFormDirty, performBack, performClose]);
+
+	const handleSheetOpenChange = useCallback(
+		(nextOpen: boolean) => {
+			if (nextOpen) {
+				setSheetOpen(true);
+				return;
+			}
+			if (isDetailFormDirty) {
+				setPendingGuardAction({ kind: "close" });
+				return;
+			}
+			performClose();
+		},
+		[isDetailFormDirty, performClose],
+	);
+
+	const requestCancelDetailEdit = useCallback(() => {
+		if (isDetailFormDirty) {
+			setPendingGuardAction({ kind: "cancel-edit" });
+			return;
+		}
+		setServiceEditResetNonce((prev) => prev + 1);
+		setIsDetailFormEditing(false);
+	}, [isDetailFormDirty]);
+
+	const forcePopOrCloseAfterSave = useCallback(() => {
+		setIsDetailFormDirty(false);
+		setIsDetailFormPending(false);
+		setIsDetailFormEditing(false);
+		setIsPricingRevisionOpen(false);
+		setPendingGuardAction(null);
+		if (viewStack.length > 1) {
+			setViewStack((prev) => prev.slice(0, -1));
+		} else {
+			setSheetOpen(false);
+			setViewStack([]);
+		}
+	}, [viewStack.length]);
+
+	const completeDetailEditSave = useCallback(() => {
+		setIsDetailFormDirty(false);
+		setIsDetailFormPending(false);
+		setIsDetailFormEditing(false);
+		setPendingGuardAction(null);
+	}, []);
+
+	const confirmDiscardDetail = useCallback(() => {
+		if (pendingGuardAction?.kind === "cancel-edit") {
+			setServiceEditResetNonce((prev) => prev + 1);
+			setIsDetailFormDirty(false);
+			setIsDetailFormEditing(false);
+			setPendingGuardAction(null);
+			return;
+		}
+		if (pendingGuardAction?.kind === "back") {
+			performBack();
+		} else {
+			performClose();
+		}
+	}, [pendingGuardAction, performBack, performClose]);
+
+	const handleDiscardDialogOpenChange = useCallback((nextOpen: boolean) => {
+		if (!nextOpen) {
+			setPendingGuardAction(null);
+		}
+	}, []);
+
+	const value = useMemo<ClinicServicesBrowserContextValue>(
+		() => ({
+			categories,
+			catalogs,
+			prices,
+			searchQuery,
+			setSearchQuery,
+			statusFilter,
+			setStatusFilter,
+			browserData,
+			sheetOpen,
+			viewStack,
+			currentView,
+			canGoBack,
+			activeServiceTab,
+			setActiveServiceTab,
+			isDetailFormDirty,
+			setIsDetailFormDirty,
+			isDetailFormPending,
+			setIsDetailFormPending,
+			isDetailFormEditing,
+			setIsDetailFormEditing,
+			isPricingRevisionOpen,
+			setIsPricingRevisionOpen,
+			serviceEditResetNonce,
+			triggerServiceEditReset,
+			requestCancelDetailEdit,
+			activatePromptServiceId,
+			openActivatePrompt,
+			closeActivatePrompt,
+			isDiscardDialogOpen: pendingGuardAction !== null,
+			openCategorySheet,
+			openServiceDirect,
+			drillIntoService,
+			openCreateCategorySheet,
+			openEditCategorySheet,
+			requestNavigateBackInSheet,
+			handleSheetOpenChange,
+			forcePopOrCloseAfterSave,
+			completeDetailEditSave,
+			confirmDiscardDetail,
+			handleDiscardDialogOpenChange,
+		}),
+		[
+			categories,
+			catalogs,
+			prices,
+			searchQuery,
+			statusFilter,
+			browserData,
+			sheetOpen,
+			viewStack,
+			currentView,
+			canGoBack,
+			activeServiceTab,
+			setActiveServiceTab,
+			isDetailFormDirty,
+			isDetailFormPending,
+			isDetailFormEditing,
+			isPricingRevisionOpen,
+			serviceEditResetNonce,
+			triggerServiceEditReset,
+			requestCancelDetailEdit,
+			activatePromptServiceId,
+			openActivatePrompt,
+			closeActivatePrompt,
+			pendingGuardAction,
+			openCategorySheet,
+			openServiceDirect,
+			drillIntoService,
+			openCreateCategorySheet,
+			openEditCategorySheet,
+			requestNavigateBackInSheet,
+			handleSheetOpenChange,
+			forcePopOrCloseAfterSave,
+			completeDetailEditSave,
+			confirmDiscardDetail,
+			handleDiscardDialogOpenChange,
+		],
+	);
+
+	return (
+		<ClinicServicesBrowserContext.Provider value={value}>
+			{children}
+		</ClinicServicesBrowserContext.Provider>
+	);
+}
+
+export function useClinicServicesBrowserContext(): ClinicServicesBrowserContextValue {
+	const context = useContext(ClinicServicesBrowserContext);
+	if (!context) {
+		throw new Error(
+			"useClinicServicesBrowserContext must be used inside ClinicServicesBrowserProvider",
+		);
+	}
+	return context;
+}

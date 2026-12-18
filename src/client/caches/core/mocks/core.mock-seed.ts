@@ -117,6 +117,15 @@ export const SEED_CORE_SERVICE_CATEGORIES: readonly ServiceCategoryDto[] = [
 		displayOrder: 11,
 		status: "ACTIVE",
 	},
+	{
+		serviceCategoryId: 12,
+		categoryCode: "CAT-CUS-0012",
+		categoryName: "คลินิกสัตว์เลี้ยงพิเศษ (Exotic Clinic)",
+		description: "หมวดย่อยเฉพาะทางสำหรับตรวจวินิจฉัยกระต่าย นก และสัตว์เลี้ยงขนาดเล็ก",
+		parentCategoryId: 1,
+		displayOrder: 10,
+		status: "ACTIVE",
+	},
 ];
 
 export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
@@ -509,16 +518,26 @@ const SEED_PRICES_BY_CATALOG_ID: Readonly<Record<number, number>> = {
 	24: 750,
 };
 
-export const SEED_CORE_SERVICE_PRICES: readonly ServicePriceDto[] =
-	SEED_CORE_SERVICE_CATALOGS.map((catalog, index) => ({
+export const SEED_CORE_SERVICE_PRICES: readonly ServicePriceDto[] = [
+	{
+		servicePriceId: 100,
+		serviceCatalogId: 1,
+		unitPrice: 250,
+		effectiveFrom: "2025-01-01T00:00:00+07:00",
+		effectiveTo: "2026-01-01T00:00:00+07:00",
+		status: "EXPIRED",
+		priceReason: "ราคามาตรฐานคลินิกปี 2568",
+	},
+	...SEED_CORE_SERVICE_CATALOGS.map((catalog, index) => ({
 		servicePriceId: index + 1,
 		serviceCatalogId: catalog.serviceCatalogId,
 		unitPrice: SEED_PRICES_BY_CATALOG_ID[catalog.serviceCatalogId] ?? 300,
 		effectiveFrom: "2026-01-01T00:00:00+07:00",
 		effectiveTo: null,
-		status: "ACTIVE",
+		status: "ACTIVE" as const,
 		priceReason: "ราคามาตรฐานคลินิกปี 2569",
-	}));
+	})),
+];
 
 export const SEED_CORE_CLINIC_BUSINESS_HOURS: readonly ClinicBusinessHourDto[] =
 	[
