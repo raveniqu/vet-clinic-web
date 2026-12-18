@@ -106,31 +106,65 @@ export function mapClosureDtoToFormValues(
 	};
 }
 
+function countInclusiveDateSpanDays(
+	startDateIso: string,
+	endDateIso: string,
+): number {
+	const startMs = Date.parse(`${startDateIso}T00:00:00Z`);
+	const endMs = Date.parse(`${endDateIso}T00:00:00Z`);
+	if (Number.isNaN(startMs) || Number.isNaN(endMs)) return 0;
+	return Math.round((endMs - startMs) / 86_400_000) + 1;
+}
+
+function formatYearlyDayRangeLabel(
+	startDateIso: string,
+	endDateIso: string,
+): string | null {
+	const startObj = isoDateToCalendarDate(startDateIso);
+	const endObj = isoDateToCalendarDate(endDateIso);
+	if (!startObj || !endObj) return null;
+
+	if (startDateIso === endDateIso) {
+		return `ทุกวันที่ ${THAI_MONTH_DAY_FORMATTER.format(startObj)} ของทุกปี`;
+	}
+	if (startDateIso.slice(0, 7) === endDateIso.slice(0, 7)) {
+		return `ทุกวันที่ ${startObj.getDate()}–${THAI_MONTH_DAY_FORMATTER.format(endObj)} ของทุกปี`;
+	}
+	return `ทุกวันที่ ${THAI_MONTH_DAY_FORMATTER.format(startObj)} – ${THAI_MONTH_DAY_FORMATTER.format(endObj)} ของทุกปี`;
+}
+
 export function buildYearlyRecurrenceRule(
 	startDateIso: string,
 	endDateIso: string,
 ): ClinicClosureRecurrenceRuleDto {
-	const [, startMonthStr, startDayStr] = startDateIso.split("-");
-	const [, endMonthStr, endDayStr] = endDateIso.split("-");
-	const month = Number(startMonthStr);
-	const endMonth = Number(endMonthStr);
-	const startDay = Number(startDayStr);
-	const endDay = Number(endDayStr);
-
-	if (month !== endMonth || endDay < startDay) {
-		throw new Error("วันหยุดซ้ำทุกปีรองรับช่วงวันภายในเดือนเดียวกัน");
+	if (endDateIso < startDateIso) {
+		throw new Error("วันที่สิ้นสุดต้องไม่น้อยกว่าวันที่เริ่มต้น");
 	}
 
-	const days: number[] = [];
-	for (let day = startDay; day <= endDay; day += 1) {
-		days.push(day);
+	if (startDateIso.slice(0, 7) === endDateIso.slice(0, 7)) {
+		const [, startMonthStr, startDayStr] = startDateIso.split("-");
+		const [, , endDayStr] = endDateIso.split("-");
+		const month = Number(startMonthStr);
+		const startDay = Number(startDayStr);
+		const endDay = Number(endDayStr);
+
+		const days: number[] = [];
+		for (let day = startDay; day <= endDay; day += 1) {
+			days.push(day);
+		}
+
+		return {
+			freq: "YEARLY",
+			interval: 1,
+			bymonth: [month],
+			bymonthday: days,
+			until: null,
+		};
 	}
 
 	return {
 		freq: "YEARLY",
 		interval: 1,
-		bymonth: [month],
-		bymonthday: days,
 		until: null,
 	};
 }
@@ -145,21 +179,23 @@ export function describeYearlyPreview(
 	) {
 		return null;
 	}
-	if (values.startDate.slice(0, 7) !== values.endDate.slice(0, 7)) {
-		return "รูปแบบซ้ำทุกปีรองรับช่วงวันที่อยู่ภายในเดือนเดียวกัน (เช่น 13–15 เม.ย.)";
+	if (values.endDate < values.startDate) {
+		return null;
 	}
-	const startObj = isoDateToCalendarDate(values.startDate);
-	const endObj = isoDateToCalendarDate(values.endDate);
-	if (!startObj || !endObj) return null;
+	if (countInclusiveDateSpanDays(values.startDate, values.endDate) >= 365) {
+		return "ช่วงวันหยุดซ้ำทุกปีต้องมีความยาวน้อยกว่า 365 วัน";
+	}
+	const rangeLabel = formatYearlyDayRangeLabel(
+		values.startDate,
+		values.endDate,
+	);
+	if (!rangeLabel) return null;
 
 	const timeLabel = values.isAllDay
 		? "ทั้งวัน"
 		: `เวลา ${values.startTime}–${values.endTime} น.`;
 
-	if (values.startDate === values.endDate) {
-		return `ระบบจะทำซ้ำทุกวันที่ ${THAI_MONTH_DAY_FORMATTER.format(startObj)} ของทุกปีอัตโนมัติ (${timeLabel})`;
-	}
-	return `ระบบจะทำซ้ำทุกวันที่ ${startObj.getDate()}–${THAI_MONTH_DAY_FORMATTER.format(endObj)} ของทุกปีอัตโนมัติ (${timeLabel})`;
+	return `ระบบจะทำซ้ำ${rangeLabel}อัตโนมัติ (${timeLabel})`;
 }
 
 export function validateClosureFormValues(values: ClosureFormValues): {
@@ -197,10 +233,9 @@ export function validateClosureFormValues(values: ClosureFormValues): {
 		ISO_DATE_PATTERN.test(values.startDate) &&
 		ISO_DATE_PATTERN.test(values.endDate) &&
 		values.endDate >= values.startDate &&
-		values.startDate.slice(0, 7) !== values.endDate.slice(0, 7)
+		countInclusiveDateSpanDays(values.startDate, values.endDate) >= 365
 	) {
-		errors.endDate =
-			"วันหยุดซ้ำทุกปีรองรับช่วงวันภายในเดือนเดียวกัน (หากข้ามเดือนกรุณาแยกรายการ)";
+		errors.endDate = "ช่วงวันหยุดซ้ำทุกปีต้องมีความยาวน้อยกว่า 365 วัน";
 	}
 
 	if (!values.isAllDay) {
@@ -256,13 +291,9 @@ export function describeClosureSchedule(closure: ClinicClosureDto): string {
 	const timeSuffix = isAllDay ? "ตลอดทั้งวัน" : `เวลา ${startTime}–${endTime} น.`;
 
 	if (closure.isRecurring && closure.recurrenceRule?.freq === "YEARLY") {
-		const startObj = isoDateToCalendarDate(startDate);
-		const endObj = isoDateToCalendarDate(endDate);
-		if (startObj && endObj) {
-			if (startDate === endDate) {
-				return `ทุกวันที่ ${THAI_MONTH_DAY_FORMATTER.format(startObj)} ของทุกปี (${timeSuffix})`;
-			}
-			return `ทุกวันที่ ${startObj.getDate()}–${THAI_MONTH_DAY_FORMATTER.format(endObj)} ของทุกปี (${timeSuffix})`;
+		const yearlyLabel = formatYearlyDayRangeLabel(startDate, endDate);
+		if (yearlyLabel) {
+			return `${yearlyLabel} (${timeSuffix})`;
 		}
 	}
 
