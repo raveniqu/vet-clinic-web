@@ -125,3 +125,30 @@ export const servicePriceLifecycleStatusSchema = z.enum([
 export type ServicePriceLifecycleStatusDto = z.infer<
 	typeof servicePriceLifecycleStatusSchema
 >;
+
+export const CLINIC_CLOSURE_NAME_MAX_LENGTH = 200;
+export const CLINIC_CLOSURE_REASON_MAX_LENGTH = 500;
+export const CLINIC_BUSINESS_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+export const closureFrequencyModeSchema = z.enum(["ONCE", "YEARLY"]);
+export type ClosureFrequencyModeDto = z.infer<
+	typeof closureFrequencyModeSchema
+>;
+
+export const closureListFilterSchema = z.enum(["ACTIVE_ONLY", "ALL"]);
+export type ClosureListFilterDto = z.infer<typeof closureListFilterSchema>;
+
+export const clinicClosureRecurrenceRuleSchema = z.object({
+	freq: closureRecurrenceFreqSchema,
+	interval: z.int().positive().default(1),
+	bymonth: z.array(z.int().min(1).max(12)).optional(),
+	bymonthday: z.array(z.int().min(1).max(31)).optional(),
+	byweekday: z.array(closureRecurrenceWeekdaySchema).optional(),
+	bysetpos: z
+		.union([z.int().min(-5).max(5), z.array(z.int().min(-5).max(5))])
+		.optional(),
+	until: z.iso.date().nullable().optional(),
+});
+export type ClinicClosureRecurrenceRuleDto = z.infer<
+	typeof clinicClosureRecurrenceRuleSchema
+>;

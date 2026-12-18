@@ -3,43 +3,48 @@ import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
-import { Field } from "#/client/shared/shadcn/components/ui/field";
+import {
+	Field,
+	FieldContent,
+} from "#/client/shared/shadcn/components/ui/field";
 import {
 	Select,
+	SelectGroup,
 	SelectItem,
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
-
-const MOCK_CLOSURE_TYPE_ITEMS = [
-	{ value: "PUBLIC_HOLIDAY", label: "วันหยุดนักขัตฤกษ์" },
-	{ value: "ANNUAL_HOLIDAY", label: "วันหยุดประจำปี" },
-	{ value: "MAINTENANCE", label: "ปิดปรับปรุง" },
-	{ value: "EMERGENCY", label: "ปิดฉุกเฉิน" },
-	{ value: "SPECIAL_CLOSURE", label: "ปิดกรณีพิเศษ" },
-];
+import { useBusinessClosuresForm } from "../hooks/use-business-closures-form";
 
 export function BusinessClosuresFieldTypes() {
+	const { values, typeOptions, isPending, handleClosureTypeChange } =
+		useBusinessClosuresForm();
+
 	return (
-		<Field className="flex-row">
-			<AppFieldLabel htmlFor="closure-type" className="max-w-24">
+		<Field className="flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4">
+			<AppFieldLabel htmlFor="closure-type" className="sm:w-32 sm:shrink-0">
 				ประเภท
 			</AppFieldLabel>
-			<Select
-				items={MOCK_CLOSURE_TYPE_ITEMS}
-				defaultValue={MOCK_CLOSURE_TYPE_ITEMS[0].value}
-				id="closure-type"
-			>
-				<AppSelectTrigger className="w-full">
-					<SelectValue />
-				</AppSelectTrigger>
-				<AppSelectContent align="start">
-					{MOCK_CLOSURE_TYPE_ITEMS.map((item) => (
-						<SelectItem key={item.value} value={item.value}>
-							{item.label}
-						</SelectItem>
-					))}
-				</AppSelectContent>
-			</Select>
+			<FieldContent className="min-w-0 flex-1">
+				<Select
+					items={typeOptions}
+					value={values.closureType}
+					onValueChange={handleClosureTypeChange}
+					disabled={isPending}
+				>
+					<AppSelectTrigger id="closure-type" className="w-full sm:max-w-sm">
+						<SelectValue />
+					</AppSelectTrigger>
+					<AppSelectContent align="start">
+						<SelectGroup>
+							{typeOptions.map((item) => (
+								<SelectItem key={item.value} value={item.value}>
+									{item.label}
+								</SelectItem>
+							))}
+						</SelectGroup>
+					</AppSelectContent>
+				</Select>
+			</FieldContent>
 		</Field>
 	);
 }

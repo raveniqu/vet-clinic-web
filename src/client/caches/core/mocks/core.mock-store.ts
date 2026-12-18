@@ -7,24 +7,34 @@ import {
 	standardServiceCategoryCodeSchema,
 } from "#/shared/schemas/core/core-enums.schema";
 import type {
+	CreateClinicClosureInput,
 	CreateServiceCatalogInput,
 	CreateServiceCategoryInput,
 	CreateServicePriceInput,
+	UpdateClinicBusinessHourInput,
+	UpdateClinicClosureInput,
+	UpdateClinicClosureStatusInput,
 	UpdateClinicProfileInput,
 	UpdateServiceCatalogInput,
 	UpdateServiceCategoryInput,
 	UpdateServicePriceStatusInput,
 } from "#/shared/schemas/core/core-inputs.schema";
 import {
+	createClinicClosureInputSchema,
 	createServiceCatalogInputSchema,
 	createServiceCategoryInputSchema,
 	createServicePriceInputSchema,
+	updateClinicBusinessHourInputSchema,
+	updateClinicClosureInputSchema,
+	updateClinicClosureStatusInputSchema,
 	updateClinicProfileInputSchema,
 	updateServiceCatalogInputSchema,
 	updateServiceCategoryInputSchema,
 	updateServicePriceStatusInputSchema,
 } from "#/shared/schemas/core/core-inputs.schema";
 import type {
+	ClinicBusinessHourDto,
+	ClinicClosureDto,
 	ClinicProfileDto,
 	ClinicScheduleConfigDto,
 	ServiceCatalogItemDto,
@@ -32,6 +42,8 @@ import type {
 	ServicePriceDto,
 } from "#/shared/schemas/core/core-responses.schema";
 import {
+	clinicBusinessHourSchema,
+	clinicClosureSchema,
 	clinicProfileSchema,
 	serviceCatalogItemSchema,
 	serviceCategorySchema,
@@ -152,20 +164,30 @@ function normalizeNullableString(value: string | null): string | null {
 
 interface CoreMockState {
 	clinicProfile: ClinicProfileDto;
+	businessHours: ClinicBusinessHourDto[];
+	closures: ClinicClosureDto[];
 	categories: ServiceCategoryDto[];
 	catalogs: ServiceCatalogItemDto[];
 	prices: ServicePriceDto[];
+	nextClosureId: number;
 	nextCategoryId: number;
 	nextCatalogId: number;
 	nextPriceId: number;
 }
 
 function createInitialCoreMockState(): CoreMockState {
+	const initialClosures = [...buildSeedCoreClinicClosures()];
 	return {
 		clinicProfile: { ...SEED_CORE_CLINIC_PROFILE },
+		businessHours: SEED_CORE_CLINIC_BUSINESS_HOURS.map((item) => ({ ...item })),
+		closures: initialClosures.map((item) => ({
+			...item,
+			recurrenceRule: item.recurrenceRule ? { ...item.recurrenceRule } : null,
+		})),
 		categories: [...SEED_CORE_SERVICE_CATEGORIES],
 		catalogs: [...SEED_CORE_SERVICE_CATALOGS],
 		prices: [...SEED_CORE_SERVICE_PRICES],
+		nextClosureId: initialClosures.length + 10,
 		nextCategoryId: 100,
 		nextCatalogId: 1000,
 		nextPriceId: 1000,
@@ -230,8 +252,196 @@ export async function updateCoreClinicProfile(
 
 export function getCoreScheduleConfigSnapshot(): ClinicScheduleConfigDto {
 	return {
-		businessHours: [...SEED_CORE_CLINIC_BUSINESS_HOURS],
-		closures: [...buildSeedCoreClinicClosures()],
+		businessHours: coreMockState.businessHours.map((item) => ({ ...item })),
+		closures: coreMockState.closures.map((item) => ({
+			...item,
+			recurrenceRule: item.recurrenceRule ? { ...item.recurrenceRule } : null,
+		})),
+	};
+}
+
+function resolveClosureInitialStatus(params: {
+	startAt: string;
+	endAt: string;
+	isRecurring: boolean;
+}): ClinicClosureDto["status"] {
+	const nowMs = Date.now();
+	const startMs = Date.parse(params.startAt);
+	const endMs = Date.parse(params.endAt);
+	if (startMs <= nowMs && nowMs < endMs) {
+		return "ACTIVE";
+	}
+	if (!params.isRecurring && endMs <= nowMs) {
+		return "COMPLETED";
+	}
+	return "SCHEDULED";
+}
+
+export async function updateCoreClinicBusinessHour(
+	rawInput: UpdateClinicBusinessHourInput,
+): Promise<ClinicBusinessHourDto> {
+	const parsed = updateClinicBusinessHourInputSchema.parse(rawInput);
+
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const existing = coreMockState.businessHours.find(
+		(item) => item.businessHourId === parsed.businessHourId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบข้อมูลเวลาทำการของวันที่เลือก");
+	}
+
+	const nextOpenTime =
+		parsed.isOpen || parsed.closeTime > parsed.openTime
+			? parsed.openTime
+			: existing.openTime;
+	const nextCloseTime =
+		parsed.isOpen || parsed.closeTime > parsed.openTime
+			? parsed.closeTime
+			: existing.closeTime;
+
+	const updated = clinicBusinessHourSchema.parse({
+		...existing,
+		dayOfWeek: parsed.dayOfWeek,
+		openTime: nextOpenTime,
+		closeTime: nextCloseTime,
+		isOpen: parsed.isOpen,
+	});
+
+	coreMockState = {
+		...coreMockState,
+		businessHours: coreMockState.businessHours.map((item) =>
+			item.businessHourId === updated.businessHourId ? updated : item,
+		),
+	};
+
+	return { ...updated };
+}
+
+export async function createCoreClinicClosure(
+	rawInput: CreateClinicClosureInput,
+): Promise<ClinicClosureDto> {
+	const parsed = createClinicClosureInputSchema.parse(rawInput);
+
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const created = clinicClosureSchema.parse({
+		closureId: coreMockState.nextClosureId,
+		closureType: parsed.closureType,
+		closureName: parsed.closureName.trim(),
+		closureReason: normalizeNullableString(parsed.closureReason),
+		startAt: parsed.startAt,
+		endAt: parsed.endAt,
+		isRecurring: parsed.isRecurring,
+		recurrenceRule: parsed.isRecurring ? parsed.recurrenceRule : null,
+		status: resolveClosureInitialStatus({
+			startAt: parsed.startAt,
+			endAt: parsed.endAt,
+			isRecurring: parsed.isRecurring,
+		}),
+	});
+
+	coreMockState = {
+		...coreMockState,
+		closures: [created, ...coreMockState.closures],
+		nextClosureId: coreMockState.nextClosureId + 1,
+	};
+
+	return {
+		...created,
+		recurrenceRule: created.recurrenceRule
+			? { ...created.recurrenceRule }
+			: null,
+	};
+}
+
+export async function updateCoreClinicClosure(
+	rawInput: UpdateClinicClosureInput,
+): Promise<ClinicClosureDto> {
+	const parsed = updateClinicClosureInputSchema.parse(rawInput);
+
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const existing = coreMockState.closures.find(
+		(item) => item.closureId === parsed.closureId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการวันหยุดที่ต้องการแก้ไข");
+	}
+	if (existing.status === "CANCELLED") {
+		throw new Error("ไม่สามารถแก้ไขวันหยุดที่ถูกยกเลิกไปแล้ว");
+	}
+
+	const updated = clinicClosureSchema.parse({
+		...existing,
+		closureType: parsed.closureType,
+		closureName: parsed.closureName.trim(),
+		closureReason: normalizeNullableString(parsed.closureReason),
+		startAt: parsed.startAt,
+		endAt: parsed.endAt,
+		isRecurring: parsed.isRecurring,
+		recurrenceRule: parsed.isRecurring ? parsed.recurrenceRule : null,
+		status: resolveClosureInitialStatus({
+			startAt: parsed.startAt,
+			endAt: parsed.endAt,
+			isRecurring: parsed.isRecurring,
+		}),
+	});
+
+	coreMockState = {
+		...coreMockState,
+		closures: coreMockState.closures.map((item) =>
+			item.closureId === updated.closureId ? updated : item,
+		),
+	};
+
+	return {
+		...updated,
+		recurrenceRule: updated.recurrenceRule
+			? { ...updated.recurrenceRule }
+			: null,
+	};
+}
+
+export async function updateCoreClinicClosureStatus(
+	rawInput: UpdateClinicClosureStatusInput,
+): Promise<ClinicClosureDto> {
+	const parsed = updateClinicClosureStatusInputSchema.parse(rawInput);
+
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const existing = coreMockState.closures.find(
+		(item) => item.closureId === parsed.closureId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการวันหยุดที่ต้องการปรับสถานะ");
+	}
+
+	const updated = clinicClosureSchema.parse({
+		...existing,
+		status: parsed.status,
+	});
+
+	coreMockState = {
+		...coreMockState,
+		closures: coreMockState.closures.map((item) =>
+			item.closureId === updated.closureId ? updated : item,
+		),
+	};
+
+	return {
+		...updated,
+		recurrenceRule: updated.recurrenceRule
+			? { ...updated.recurrenceRule }
+			: null,
 	};
 }
 
