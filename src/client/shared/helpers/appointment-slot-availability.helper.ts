@@ -277,6 +277,65 @@ export interface ClinicClosureOccurrence {
 	readonly endMs: number;
 }
 
+function formatPartsWithYearShift(
+	parts: { year: number; month: number; day: number },
+	yearOffset: number,
+): string {
+	const shiftedYear = parts.year + yearOffset;
+	const daysInMonth = new Date(
+		Date.UTC(shiftedYear, parts.month, 0),
+	).getUTCDate();
+	const clampedDay = Math.min(parts.day, daysInMonth);
+	return `${String(shiftedYear).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(clampedDay).padStart(2, "0")}`;
+}
+
+function findYearlySpanOccurrence(params: {
+	isoDate: string;
+	closure: ClinicClosureDto;
+	dayStartMs: number;
+	dayEndMs: number;
+}): ClinicClosureOccurrence | null {
+	const { isoDate, closure, dayStartMs, dayEndMs } = params;
+	const rule = closure.recurrenceRule;
+	if (rule?.freq !== "YEARLY") return null;
+	if (rule.until && isoDate > rule.until) return null;
+
+	const cStart = Date.parse(closure.startAt);
+	const cEnd = Date.parse(closure.endAt);
+	if (Number.isNaN(cStart) || Number.isNaN(cEnd)) return null;
+
+	const anchorStartIso = formatDateToIsoDate(new Date(cStart));
+	const anchorEndIso = formatDateToIsoDate(new Date(cEnd));
+	if (isoDate < anchorStartIso) return null;
+
+	const startParts = parseIsoDateParts(anchorStartIso);
+	const endParts = parseIsoDateParts(anchorEndIso);
+	const targetParts = parseIsoDateParts(isoDate);
+	if (!startParts || !endParts || !targetParts) return null;
+
+	const interval = Math.max(1, rule.interval);
+	const yearSpan = Math.max(0, endParts.year - startParts.year);
+	const baseOffset = targetParts.year - startParts.year;
+	const startMin = getBangkokMinuteOfDay(closure.startAt);
+	const endMin = getBangkokMinuteOfDay(closure.endAt);
+
+	const candidateOffsets = new Set([baseOffset - yearSpan, baseOffset]);
+	for (const yearOffset of candidateOffsets) {
+		if (yearOffset < 0 || yearOffset % interval !== 0) continue;
+		const occStartDate = formatPartsWithYearShift(startParts, yearOffset);
+		const occEndDate = formatPartsWithYearShift(endParts, yearOffset);
+		const occStartMs = Date.parse(
+			buildBangkokIsoDateTime(occStartDate, startMin),
+		);
+		const occEndMs = Date.parse(buildBangkokIsoDateTime(occEndDate, endMin));
+		if (timestampIntervalsOverlap(dayStartMs, dayEndMs, occStartMs, occEndMs)) {
+			return { closure, startMs: occStartMs, endMs: occEndMs };
+		}
+	}
+
+	return null;
+}
+
 export function getClinicClosureOccurrencesForDate(
 	isoDate: string,
 	closures: readonly ClinicClosureDto[],
@@ -295,10 +354,31 @@ export function getClinicClosureOccurrencesForDate(
 			occurrences.push({ closure, startMs: cStart, endMs: cEnd });
 			continue;
 		}
-		if (
-			closure.isRecurring &&
-			doesRecurringClosureMatchDate(isoDate, closure)
-		) {
+		if (!closure.isRecurring || !closure.recurrenceRule) {
+			continue;
+		}
+
+		const rule = closure.recurrenceRule;
+		const usesYearlySpan =
+			rule.freq === "YEARLY" &&
+			!rule.bymonth?.length &&
+			!rule.bymonthday?.length &&
+			!rule.byweekday?.length;
+
+		if (usesYearlySpan) {
+			const spanOccurrence = findYearlySpanOccurrence({
+				isoDate,
+				closure,
+				dayStartMs,
+				dayEndMs,
+			});
+			if (spanOccurrence) {
+				occurrences.push(spanOccurrence);
+			}
+			continue;
+		}
+
+		if (doesRecurringClosureMatchDate(isoDate, closure)) {
 			const startDateIso = formatDateToIsoDate(new Date(cStart));
 			const endDateIso = formatDateToIsoDate(new Date(cEnd));
 			const startMin = getBangkokMinuteOfDay(closure.startAt);
