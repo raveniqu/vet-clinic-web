@@ -3,7 +3,7 @@ import { ClinicServicesSearchInput } from "./clinic-services-search-input";
 
 export function ClinicServicesContent() {
 	return (
-		<div className="flex w-full flex-col gap-4">
+		<div className="flex min-h-0 w-full flex-1 flex-col gap-4">
 			<ClinicServicesSearchInput />
 			<ClinicServicesListItems />
 		</div>

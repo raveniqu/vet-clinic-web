@@ -13,6 +13,10 @@ import {
 	closureRecurrenceFreqSchema,
 	closureRecurrenceWeekdaySchema,
 	coreActiveStatusSchema,
+	SERVICE_CATEGORY_NAME_MAX_LENGTH,
+	SERVICE_DESCRIPTION_MAX_LENGTH,
+	SERVICE_NAME_MAX_LENGTH,
+	SERVICE_PRICE_REASON_MAX_LENGTH,
 	serviceCatalogStatusSchema,
 	servicePriceStatusSchema,
 } from "./core-enums.schema";
@@ -42,8 +46,13 @@ export type ClinicProfileDto = z.infer<typeof clinicProfileSchema>;
 export const serviceCategorySchema = z.object({
 	serviceCategoryId: z.int().positive(),
 	categoryCode: z.string().trim().min(1).max(30),
-	categoryName: z.string().trim().min(1).max(150),
-	description: z.string().trim().max(500).nullable().default(null),
+	categoryName: z.string().trim().min(1).max(SERVICE_CATEGORY_NAME_MAX_LENGTH),
+	description: z
+		.string()
+		.trim()
+		.max(SERVICE_DESCRIPTION_MAX_LENGTH)
+		.nullable()
+		.default(null),
 	parentCategoryId: z.int().positive().nullable().default(null),
 	displayOrder: z.int().min(0).default(0),
 	status: coreActiveStatusSchema,
@@ -52,10 +61,15 @@ export type ServiceCategoryDto = z.infer<typeof serviceCategorySchema>;
 
 export const serviceCatalogItemSchema = z.object({
 	serviceCatalogId: z.int().positive(),
-	serviceName: z.string().trim().min(1).max(200),
+	serviceName: z.string().trim().min(1).max(SERVICE_NAME_MAX_LENGTH),
 	serviceCategoryId: z.int().positive(),
 	categoryCode: z.string().trim().min(1).max(30),
-	description: z.string().trim().max(500).nullable().default(null),
+	description: z
+		.string()
+		.trim()
+		.max(SERVICE_DESCRIPTION_MAX_LENGTH)
+		.nullable()
+		.default(null),
 	defaultDurationMinutes: z.int().positive(),
 	preBufferMinutes: z.int().min(0).default(0),
 	postBufferMinutes: z.int().min(0).default(0),
@@ -70,11 +84,16 @@ export type ServiceCatalogItemDto = z.infer<typeof serviceCatalogItemSchema>;
 export const servicePriceSchema = z.object({
 	servicePriceId: z.int().positive(),
 	serviceCatalogId: z.int().positive(),
-	unitPrice: z.number().min(0),
+	unitPrice: z.number().finite().min(0),
 	effectiveFrom: z.iso.datetime({ offset: true }),
 	effectiveTo: z.iso.datetime({ offset: true }).nullable(),
 	status: servicePriceStatusSchema,
-	priceReason: z.string().trim().max(300).nullable().default(null),
+	priceReason: z
+		.string()
+		.trim()
+		.max(SERVICE_PRICE_REASON_MAX_LENGTH)
+		.nullable()
+		.default(null),
 });
 export type ServicePriceDto = z.infer<typeof servicePriceSchema>;
 

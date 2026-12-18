@@ -101,3 +101,27 @@ export const CLINIC_ADDRESS_PART_MAX_LENGTH = 100;
 export const CLINIC_POSTAL_CODE_MAX_LENGTH = 10;
 export const CLINIC_POSTAL_CODE_PATTERN = /^\d{5}$/;
 export const CLINIC_DEFAULT_VAT_RATE = 7;
+
+export const SERVICE_CATEGORY_NAME_MAX_LENGTH = 150;
+export const SERVICE_DESCRIPTION_MAX_LENGTH = 500;
+export const SERVICE_NAME_MAX_LENGTH = 200;
+export const SERVICE_PRICE_REASON_MAX_LENGTH = 300;
+export const SERVICE_DURATION_MIN_MINUTES = 5;
+export const SERVICE_DURATION_MAX_MINUTES = 480;
+export const SERVICE_BUFFER_MAX_MINUTES = 120;
+export const SERVICE_DISPLAY_ORDER_MAX = 32767;
+export const SERVICE_DISPLAY_ORDER_STEP = 10;
+
+export const servicePriceEditableStatusSchema = z.enum(["DRAFT", "ACTIVE"]);
+export type ServicePriceEditableStatusDto = z.infer<
+	typeof servicePriceEditableStatusSchema
+>;
+
+export const servicePriceLifecycleStatusSchema = z.enum([
+	"ACTIVE",
+	"EXPIRED",
+	"CANCELLED",
+]);
+export type ServicePriceLifecycleStatusDto = z.infer<
+	typeof servicePriceLifecycleStatusSchema
+>;

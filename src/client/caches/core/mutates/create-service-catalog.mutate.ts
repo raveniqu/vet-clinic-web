@@ -12,7 +12,9 @@ export function useCreateServiceCatalogMutation() {
 		meta: {
 			successToast: (data) => {
 				const created = data as ServiceCatalogItemDto;
-				return `เพิ่มรายการบริการ "${created.serviceName}" แล้ว`;
+				return created.status === "DRAFT"
+					? `บันทึกร่างบริการ "${created.serviceName}" แล้ว`
+					: `เพิ่มรายการบริการ "${created.serviceName}" แล้ว`;
 			},
 		},
 		onSuccess: async (created) => {

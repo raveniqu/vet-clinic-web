@@ -2,15 +2,27 @@ import {
 	getNowBangkokIsoDateTime,
 	getTodayBangkokIsoDate,
 } from "#/shared/helpers/bangkok-date.helper";
+import {
+	SERVICE_DISPLAY_ORDER_STEP,
+	standardServiceCategoryCodeSchema,
+} from "#/shared/schemas/core/core-enums.schema";
 import type {
 	CreateServiceCatalogInput,
 	CreateServiceCategoryInput,
+	CreateServicePriceInput,
 	UpdateClinicProfileInput,
+	UpdateServiceCatalogInput,
+	UpdateServiceCategoryInput,
+	UpdateServicePriceStatusInput,
 } from "#/shared/schemas/core/core-inputs.schema";
 import {
 	createServiceCatalogInputSchema,
 	createServiceCategoryInputSchema,
+	createServicePriceInputSchema,
 	updateClinicProfileInputSchema,
+	updateServiceCatalogInputSchema,
+	updateServiceCategoryInputSchema,
+	updateServicePriceStatusInputSchema,
 } from "#/shared/schemas/core/core-inputs.schema";
 import type {
 	ClinicProfileDto,
@@ -19,7 +31,12 @@ import type {
 	ServiceCategoryDto,
 	ServicePriceDto,
 } from "#/shared/schemas/core/core-responses.schema";
-import { clinicProfileSchema } from "#/shared/schemas/core/core-responses.schema";
+import {
+	clinicProfileSchema,
+	serviceCatalogItemSchema,
+	serviceCategorySchema,
+	servicePriceSchema,
+} from "#/shared/schemas/core/core-responses.schema";
 import {
 	buildSeedCoreClinicClosures,
 	SEED_CORE_CLINIC_BUSINESS_HOURS,
@@ -30,6 +47,102 @@ import {
 } from "./core.mock-seed";
 
 const MOCK_CLINIC_PROFILE_SAVE_DELAY_MS = 350;
+const MOCK_SERVICE_SAVE_DELAY_MS = 250;
+
+function getNextSpacedDisplayOrder(
+	items: readonly { displayOrder: number }[],
+): number {
+	const maxOrder = items.reduce(
+		(max, item) => Math.max(max, item.displayOrder),
+		0,
+	);
+	return maxOrder + SERVICE_DISPLAY_ORDER_STEP;
+}
+
+function isCategoryDescendant(
+	candidateParentId: number,
+	targetCategoryId: number,
+	categories: readonly ServiceCategoryDto[],
+): boolean {
+	const byId = new Map(categories.map((cat) => [cat.serviceCategoryId, cat]));
+	const visited = new Set<number>();
+	let currentId: number | null = candidateParentId;
+
+	while (currentId !== null) {
+		if (currentId === targetCategoryId) return true;
+		if (visited.has(currentId)) return true;
+		visited.add(currentId);
+		currentId = byId.get(currentId)?.parentCategoryId ?? null;
+	}
+
+	return false;
+}
+
+function doDateRangesOverlap(
+	startA: number,
+	endA: number | null,
+	startB: number,
+	endB: number | null,
+): boolean {
+	const effectiveEndA = endA ?? Number.POSITIVE_INFINITY;
+	const effectiveEndB = endB ?? Number.POSITIVE_INFINITY;
+	return startA < effectiveEndB && startB < effectiveEndA;
+}
+
+function applyActivePriceScheduleRules(params: {
+	prices: readonly ServicePriceDto[];
+	serviceCatalogId: number;
+	newEffectiveFrom: string;
+	newEffectiveTo: string | null;
+	autoCloseActiveOverlap: boolean;
+	excludePriceId?: number;
+}): ServicePriceDto[] {
+	const {
+		prices,
+		serviceCatalogId,
+		newEffectiveFrom,
+		newEffectiveTo,
+		autoCloseActiveOverlap,
+		excludePriceId,
+	} = params;
+
+	const newStartMs = Date.parse(newEffectiveFrom);
+	const newEndMs = newEffectiveTo ? Date.parse(newEffectiveTo) : null;
+	const nowMs = Date.now();
+
+	return prices.map((price) => {
+		if (
+			price.serviceCatalogId !== serviceCatalogId ||
+			price.servicePriceId === excludePriceId ||
+			price.status !== "ACTIVE"
+		) {
+			return price;
+		}
+
+		const existingStartMs = Date.parse(price.effectiveFrom);
+		const existingEndMs = price.effectiveTo
+			? Date.parse(price.effectiveTo)
+			: null;
+
+		if (
+			!doDateRangesOverlap(newStartMs, newEndMs, existingStartMs, existingEndMs)
+		) {
+			return price;
+		}
+
+		if (autoCloseActiveOverlap && existingStartMs < newStartMs) {
+			return servicePriceSchema.parse({
+				...price,
+				effectiveTo: newEffectiveFrom,
+				status: newStartMs <= nowMs ? "EXPIRED" : "ACTIVE",
+			});
+		}
+
+		throw new Error(
+			"ช่วงวันที่มีผลของราคาที่ใช้งานอยู่ซ้อนทับกับรายการราคาที่มีอยู่แล้ว กรุณาปรับวันเริ่มต้นหรือจัดการช่วงราคาเดิมก่อน",
+		);
+	});
+}
 
 function normalizeNullableString(value: string | null): string | null {
 	if (value === null) return null;
@@ -148,6 +261,10 @@ export async function createCoreServiceCategory(
 	rawInput: CreateServiceCategoryInput,
 ): Promise<ServiceCategoryDto> {
 	const parsed = createServiceCategoryInputSchema.parse(rawInput);
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
 	const normalizedName = parsed.categoryName.trim().toLowerCase();
 
 	const duplicate = coreMockState.categories.find(
@@ -165,15 +282,17 @@ export async function createCoreServiceCategory(
 	}
 
 	const nextId = coreMockState.nextCategoryId;
-	const created: ServiceCategoryDto = {
+	const created = serviceCategorySchema.parse({
 		serviceCategoryId: nextId,
 		categoryCode: `CAT-CUS-${String(nextId).padStart(4, "0")}`,
 		categoryName: parsed.categoryName.trim(),
 		description: parsed.description?.trim() || null,
 		parentCategoryId: parentCategory.serviceCategoryId,
-		displayOrder: coreMockState.categories.length + 1,
-		status: "ACTIVE",
-	};
+		displayOrder:
+			parsed.displayOrder ??
+			getNextSpacedDisplayOrder(coreMockState.categories),
+		status: parsed.status ?? "ACTIVE",
+	});
 
 	coreMockState = {
 		...coreMockState,
@@ -184,10 +303,85 @@ export async function createCoreServiceCategory(
 	return created;
 }
 
+export async function updateCoreServiceCategory(
+	rawInput: UpdateServiceCategoryInput,
+): Promise<ServiceCategoryDto> {
+	const parsed = updateServiceCategoryInputSchema.parse(rawInput);
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const existing = coreMockState.categories.find(
+		(cat) => cat.serviceCategoryId === parsed.serviceCategoryId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบหมวดหมู่บริการที่ต้องการแก้ไข");
+	}
+
+	const isStandardRoot = standardServiceCategoryCodeSchema.safeParse(
+		existing.categoryCode,
+	).success;
+	if (isStandardRoot && parsed.parentCategoryId !== null) {
+		throw new Error("หมวดหมู่มาตรฐานหลักไม่สามารถย้ายไปอยู่ใต้หมวดอื่นได้");
+	}
+
+	if (parsed.parentCategoryId !== null) {
+		const parent = coreMockState.categories.find(
+			(cat) => cat.serviceCategoryId === parsed.parentCategoryId,
+		);
+		if (!parent) {
+			throw new Error("ไม่พบหมวดหมู่หลักที่เลือก");
+		}
+		if (
+			isCategoryDescendant(
+				parsed.parentCategoryId,
+				parsed.serviceCategoryId,
+				coreMockState.categories,
+			)
+		) {
+			throw new Error(
+				"ไม่สามารถกำหนดหมวดหมู่หลักให้ซ้ำหรือวนกลับมายังหมวดย่อยของตนเองได้",
+			);
+		}
+	}
+
+	const normalizedName = parsed.categoryName.trim().toLowerCase();
+	const duplicate = coreMockState.categories.find(
+		(cat) =>
+			cat.serviceCategoryId !== parsed.serviceCategoryId &&
+			cat.categoryName.trim().toLowerCase() === normalizedName,
+	);
+	if (duplicate) {
+		throw new Error(`หมวดบริการ "${duplicate.categoryName}" มีอยู่ในระบบแล้ว`);
+	}
+
+	const updated = serviceCategorySchema.parse({
+		...existing,
+		categoryName: parsed.categoryName.trim(),
+		description: normalizeNullableString(parsed.description),
+		parentCategoryId: isStandardRoot ? null : parsed.parentCategoryId,
+		displayOrder: parsed.displayOrder,
+		status: parsed.status,
+	});
+
+	coreMockState = {
+		...coreMockState,
+		categories: coreMockState.categories.map((cat) =>
+			cat.serviceCategoryId === updated.serviceCategoryId ? updated : cat,
+		),
+	};
+
+	return updated;
+}
+
 export async function createCoreServiceCatalog(
 	rawInput: CreateServiceCatalogInput,
 ): Promise<ServiceCatalogItemDto> {
 	const parsed = createServiceCatalogInputSchema.parse(rawInput);
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
 	const category = coreMockState.categories.find(
 		(cat) => cat.serviceCategoryId === parsed.serviceCategoryId,
 	);
@@ -208,34 +402,41 @@ export async function createCoreServiceCatalog(
 	}
 
 	const nextId = coreMockState.nextCatalogId;
-	const created: ServiceCatalogItemDto = {
+	const created = serviceCatalogItemSchema.parse({
 		serviceCatalogId: nextId,
 		serviceName: parsed.serviceName.trim(),
 		serviceCategoryId: category.serviceCategoryId,
 		categoryCode: category.categoryCode,
-		description: null,
+		description: normalizeNullableString(parsed.description ?? null),
 		defaultDurationMinutes: parsed.defaultDurationMinutes,
 		preBufferMinutes: parsed.preBufferMinutes,
 		postBufferMinutes: parsed.postBufferMinutes,
-		requiresAppointment: true,
+		requiresAppointment: parsed.requiresAppointment,
 		requiresVeterinarian: parsed.requiresVeterinarian,
-		isTaxable: false,
-		status: "ACTIVE",
-		displayOrder: coreMockState.catalogs.length + 1,
-	};
+		isTaxable: parsed.isTaxable,
+		status: parsed.status,
+		displayOrder:
+			parsed.displayOrder ?? getNextSpacedDisplayOrder(coreMockState.catalogs),
+	});
 
 	const nextPrices = [...coreMockState.prices];
 	let nextPriceId = coreMockState.nextPriceId;
 	if (parsed.initialUnitPrice !== undefined) {
-		nextPrices.push({
-			servicePriceId: nextPriceId,
-			serviceCatalogId: created.serviceCatalogId,
-			unitPrice: parsed.initialUnitPrice,
-			effectiveFrom: `${getTodayBangkokIsoDate()}T00:00:00+07:00`,
-			effectiveTo: null,
-			status: "ACTIVE",
-			priceReason: "ราคาตั้งต้นจากการเพิ่มบริการระหว่างจองนัด",
-		});
+		nextPrices.push(
+			servicePriceSchema.parse({
+				servicePriceId: nextPriceId,
+				serviceCatalogId: created.serviceCatalogId,
+				unitPrice: Number(parsed.initialUnitPrice.toFixed(2)),
+				effectiveFrom:
+					parsed.initialPriceEffectiveFrom ??
+					`${getTodayBangkokIsoDate()}T00:00:00+07:00`,
+				effectiveTo: parsed.initialPriceEffectiveTo ?? null,
+				status: parsed.initialPriceStatus ?? "ACTIVE",
+				priceReason:
+					normalizeNullableString(parsed.initialPriceReason ?? null) ??
+					"ราคาตั้งต้นจากการเพิ่มบริการ",
+			}),
+		);
 		nextPriceId += 1;
 	}
 
@@ -248,6 +449,161 @@ export async function createCoreServiceCatalog(
 	};
 
 	return created;
+}
+
+export async function updateCoreServiceCatalog(
+	rawInput: UpdateServiceCatalogInput,
+): Promise<ServiceCatalogItemDto> {
+	const parsed = updateServiceCatalogInputSchema.parse(rawInput);
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const existing = coreMockState.catalogs.find(
+		(srv) => srv.serviceCatalogId === parsed.serviceCatalogId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการบริการที่ต้องการแก้ไข");
+	}
+
+	const targetCategory = coreMockState.categories.find(
+		(cat) => cat.serviceCategoryId === parsed.serviceCategoryId,
+	);
+	if (!targetCategory) {
+		throw new Error("ไม่พบหมวดบริการที่เลือก");
+	}
+
+	const normalizedName = parsed.serviceName.trim().toLowerCase();
+	const duplicate = coreMockState.catalogs.find(
+		(srv) =>
+			srv.serviceCatalogId !== parsed.serviceCatalogId &&
+			srv.serviceCategoryId === targetCategory.serviceCategoryId &&
+			srv.serviceName.trim().toLowerCase() === normalizedName,
+	);
+	if (duplicate) {
+		throw new Error(
+			`บริการ "${duplicate.serviceName}" มีอยู่แล้วในหมวด "${targetCategory.categoryName}"`,
+		);
+	}
+
+	const updated = serviceCatalogItemSchema.parse({
+		...existing,
+		serviceName: parsed.serviceName.trim(),
+		serviceCategoryId: targetCategory.serviceCategoryId,
+		categoryCode: targetCategory.categoryCode,
+		description: normalizeNullableString(parsed.description),
+		defaultDurationMinutes: parsed.defaultDurationMinutes,
+		preBufferMinutes: parsed.preBufferMinutes,
+		postBufferMinutes: parsed.postBufferMinutes,
+		requiresAppointment: parsed.requiresAppointment,
+		requiresVeterinarian: parsed.requiresVeterinarian,
+		isTaxable: parsed.isTaxable,
+		status: parsed.status,
+		displayOrder: parsed.displayOrder,
+	});
+
+	coreMockState = {
+		...coreMockState,
+		catalogs: coreMockState.catalogs.map((srv) =>
+			srv.serviceCatalogId === updated.serviceCatalogId ? updated : srv,
+		),
+	};
+
+	return updated;
+}
+
+export async function createCoreServicePrice(
+	rawInput: CreateServicePriceInput,
+): Promise<ServicePriceDto> {
+	const parsed = createServicePriceInputSchema.parse(rawInput);
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const catalog = coreMockState.catalogs.find(
+		(srv) => srv.serviceCatalogId === parsed.serviceCatalogId,
+	);
+	if (!catalog) {
+		throw new Error("ไม่พบรายการบริการที่ต้องการตั้งราคา");
+	}
+
+	const nextPrices =
+		parsed.status === "ACTIVE"
+			? applyActivePriceScheduleRules({
+					prices: coreMockState.prices,
+					serviceCatalogId: parsed.serviceCatalogId,
+					newEffectiveFrom: parsed.effectiveFrom,
+					newEffectiveTo: parsed.effectiveTo,
+					autoCloseActiveOverlap: parsed.autoCloseActiveOverlap,
+				})
+			: [...coreMockState.prices];
+
+	const nextId = coreMockState.nextPriceId;
+	const created = servicePriceSchema.parse({
+		servicePriceId: nextId,
+		serviceCatalogId: parsed.serviceCatalogId,
+		unitPrice: Number(parsed.unitPrice.toFixed(2)),
+		effectiveFrom: parsed.effectiveFrom,
+		effectiveTo: parsed.effectiveTo,
+		status: parsed.status,
+		priceReason: normalizeNullableString(parsed.priceReason),
+	});
+
+	coreMockState = {
+		...coreMockState,
+		prices: [...nextPrices, created],
+		nextPriceId: nextId + 1,
+	};
+
+	return created;
+}
+
+export async function updateCoreServicePriceStatus(
+	rawInput: UpdateServicePriceStatusInput,
+): Promise<ServicePriceDto> {
+	const parsed = updateServicePriceStatusInputSchema.parse(rawInput);
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const existing = coreMockState.prices.find(
+		(price) => price.servicePriceId === parsed.servicePriceId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการราคาที่ต้องการปรับสถานะ");
+	}
+
+	let workingPrices = [...coreMockState.prices];
+	if (parsed.status === "ACTIVE") {
+		workingPrices = applyActivePriceScheduleRules({
+			prices: workingPrices,
+			serviceCatalogId: existing.serviceCatalogId,
+			newEffectiveFrom: existing.effectiveFrom,
+			newEffectiveTo: existing.effectiveTo,
+			autoCloseActiveOverlap: parsed.autoCloseActiveOverlap,
+			excludePriceId: existing.servicePriceId,
+		});
+	}
+
+	const nextEffectiveTo =
+		parsed.status === "EXPIRED" && existing.effectiveTo === null
+			? getNowBangkokIsoDateTime()
+			: existing.effectiveTo;
+
+	const updated = servicePriceSchema.parse({
+		...existing,
+		effectiveTo: nextEffectiveTo,
+		status: parsed.status,
+	});
+
+	coreMockState = {
+		...coreMockState,
+		prices: workingPrices.map((price) =>
+			price.servicePriceId === updated.servicePriceId ? updated : price,
+		),
+	};
+
+	return updated;
 }
 
 export function resetCoreMockStore(): void {
