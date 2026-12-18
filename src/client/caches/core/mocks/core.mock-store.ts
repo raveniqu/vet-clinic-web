@@ -1,11 +1,16 @@
-import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
+import {
+	getNowBangkokIsoDateTime,
+	getTodayBangkokIsoDate,
+} from "#/shared/helpers/bangkok-date.helper";
 import type {
 	CreateServiceCatalogInput,
 	CreateServiceCategoryInput,
+	UpdateClinicProfileInput,
 } from "#/shared/schemas/core/core-inputs.schema";
 import {
 	createServiceCatalogInputSchema,
 	createServiceCategoryInputSchema,
+	updateClinicProfileInputSchema,
 } from "#/shared/schemas/core/core-inputs.schema";
 import type {
 	ClinicProfileDto,
@@ -14,6 +19,7 @@ import type {
 	ServiceCategoryDto,
 	ServicePriceDto,
 } from "#/shared/schemas/core/core-responses.schema";
+import { clinicProfileSchema } from "#/shared/schemas/core/core-responses.schema";
 import {
 	buildSeedCoreClinicClosures,
 	SEED_CORE_CLINIC_BUSINESS_HOURS,
@@ -23,7 +29,16 @@ import {
 	SEED_CORE_SERVICE_PRICES,
 } from "./core.mock-seed";
 
+const MOCK_CLINIC_PROFILE_SAVE_DELAY_MS = 350;
+
+function normalizeNullableString(value: string | null): string | null {
+	if (value === null) return null;
+	const trimmed = value.trim();
+	return trimmed.length > 0 ? trimmed : null;
+}
+
 interface CoreMockState {
+	clinicProfile: ClinicProfileDto;
 	categories: ServiceCategoryDto[];
 	catalogs: ServiceCatalogItemDto[];
 	prices: ServicePriceDto[];
@@ -34,6 +49,7 @@ interface CoreMockState {
 
 function createInitialCoreMockState(): CoreMockState {
 	return {
+		clinicProfile: { ...SEED_CORE_CLINIC_PROFILE },
 		categories: [...SEED_CORE_SERVICE_CATEGORIES],
 		catalogs: [...SEED_CORE_SERVICE_CATALOGS],
 		prices: [...SEED_CORE_SERVICE_PRICES],
@@ -58,11 +74,45 @@ export function getCorePricesSnapshot(): readonly ServicePriceDto[] {
 }
 
 export function getCoreClinicProfileSnapshot(): ClinicProfileDto {
-	return { ...SEED_CORE_CLINIC_PROFILE };
+	return { ...coreMockState.clinicProfile };
 }
 
 export async function getCoreClinicProfile(): Promise<ClinicProfileDto> {
 	return getCoreClinicProfileSnapshot();
+}
+
+export async function updateCoreClinicProfile(
+	rawInput: UpdateClinicProfileInput,
+): Promise<ClinicProfileDto> {
+	const parsed = updateClinicProfileInputSchema.parse(rawInput);
+
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_CLINIC_PROFILE_SAVE_DELAY_MS);
+	});
+
+	const updated = clinicProfileSchema.parse({
+		clinicName: parsed.clinicName.trim(),
+		licenseNumber: normalizeNullableString(parsed.licenseNumber),
+		taxId: normalizeNullableString(parsed.taxId),
+		isVatRegistered: parsed.isVatRegistered,
+		defaultVatRate: Number(parsed.defaultVatRate.toFixed(2)),
+		phoneNumber: normalizeNullableString(parsed.phoneNumber),
+		lineOaId: normalizeNullableString(parsed.lineOaId),
+		addressLine: normalizeNullableString(parsed.addressLine),
+		subdistrict: normalizeNullableString(parsed.subdistrict),
+		district: normalizeNullableString(parsed.district),
+		province: normalizeNullableString(parsed.province),
+		postalCode: normalizeNullableString(parsed.postalCode),
+		createdAt: coreMockState.clinicProfile.createdAt,
+		updatedAt: getNowBangkokIsoDateTime(),
+	});
+
+	coreMockState = {
+		...coreMockState,
+		clinicProfile: updated,
+	};
+
+	return { ...updated };
 }
 
 export function getCoreScheduleConfigSnapshot(): ClinicScheduleConfigDto {

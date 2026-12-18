@@ -13,6 +13,25 @@ export function getTodayBangkokIsoDate(referenceDate = new Date()): string {
 	return `${year}-${month}-${day}`;
 }
 
+const BANGKOK_DATETIME_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+	timeZone: "Asia/Bangkok",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+	hour: "2-digit",
+	minute: "2-digit",
+	second: "2-digit",
+	hour12: false,
+});
+
+export function getNowBangkokIsoDateTime(referenceDate = new Date()): string {
+	const parts = BANGKOK_DATETIME_FORMATTER.formatToParts(referenceDate);
+	const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+		parts.find((part) => part.type === type)?.value ?? "00";
+	const hour = getPart("hour") === "24" ? "00" : getPart("hour");
+	return `${getPart("year")}-${getPart("month")}-${getPart("day")}T${hour}:${getPart("minute")}:${getPart("second")}+07:00`;
+}
+
 export function getPastDaysBangkokStartIsoDateTime(
 	daysAgo: number,
 	referenceDate = new Date(),

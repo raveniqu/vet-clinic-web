@@ -88,3 +88,16 @@ export const standardServiceCategoryCodeSchema = z.enum([
 export type StandardServiceCategoryCodeDto = z.infer<
 	typeof standardServiceCategoryCodeSchema
 >;
+
+export const CLINIC_NAME_MAX_LENGTH = 150;
+export const CLINIC_LICENSE_NUMBER_MAX_LENGTH = 100;
+export const CLINIC_TAX_ID_MAX_LENGTH = 20;
+export const CLINIC_TAX_ID_PATTERN = /^[0-9]{13}$/;
+export const CLINIC_PHONE_NUMBER_MAX_LENGTH = 30;
+export const CLINIC_PHONE_PATTERN = /^[0-9]{9,10}$/;
+export const CLINIC_LINE_OA_ID_MAX_LENGTH = 100;
+export const CLINIC_ADDRESS_LINE_MAX_LENGTH = 255;
+export const CLINIC_ADDRESS_PART_MAX_LENGTH = 100;
+export const CLINIC_POSTAL_CODE_MAX_LENGTH = 10;
+export const CLINIC_POSTAL_CODE_PATTERN = /^\d{5}$/;
+export const CLINIC_DEFAULT_VAT_RATE = 7;
