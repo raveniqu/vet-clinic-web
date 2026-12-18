@@ -546,11 +546,17 @@ export const SEED_CORE_CLINIC_BUSINESS_HOURS: readonly ClinicBusinessHourDto[] =
 
 export const SEED_CORE_CLINIC_PROFILE: ClinicProfileDto = {
 	clinicName: "คลินิกรักษาสัตว์ เว็ทแคร์ (VetCare Clinic)",
-	phoneNumber: "028889999",
-	addressLine: "123/45 ถนนมิตรภาพ ตำบลในเมือง อำเภอเมือง จังหวัดขอนแก่น 40000",
-	taxId: "0405566001234",
 	licenseNumber: "ขก.012/2569",
-	logoUrl: null,
+	taxId: "0405566001234",
+	isVatRegistered: true,
+	defaultVatRate: 7,
+	phoneNumber: "028889999",
+	lineOaId: "@vet-clinic",
+	addressLine: "123/45 ถนนมิตรภาพ",
+	subdistrict: "ในเมือง",
+	district: "เมืองขอนแก่น",
+	province: "ขอนแก่น",
+	postalCode: "40000",
 	createdAt: "2026-01-01T08:00:00+07:00",
 	updatedAt: "2026-01-01T08:00:00+07:00",
 };

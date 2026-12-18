@@ -5,10 +5,10 @@ import { SettingsSidebarMenus } from "./settings-sidebar-menus";
 
 export function SettingsLayoutScreen() {
 	return (
-		<AppDashboardContent className="mx-auto my-auto max-w-5xl min-w-5xl flex-1 flex-row overflow-hidden p-4 pt-0">
+		<AppDashboardContent className="mx-auto my-auto w-full max-w-5xl flex-1 flex-row overflow-hidden p-4 pt-0">
 			<SidebarProvider className="col-span-full min-h-0 overflow-clip rounded-2xl border">
 				<SettingsSidebarMenus />
-				<div className="w-full p-4">
+				<div className="min-w-0 flex-1 p-4">
 					<Outlet />
 				</div>
 			</SidebarProvider>
