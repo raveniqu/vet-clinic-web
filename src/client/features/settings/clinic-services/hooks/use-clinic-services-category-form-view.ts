@@ -270,7 +270,7 @@ export function useClinicServicesCategoryFormView() {
 					description: formState.description.trim() || null,
 					parentCategoryId: parsedParentId,
 					displayOrder: parsedOrder,
-					status: formState.status,
+					status: "ACTIVE",
 				});
 				if (!parsed.success) {
 					setErrorMessage(

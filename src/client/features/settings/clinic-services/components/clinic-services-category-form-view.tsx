@@ -32,6 +32,7 @@ import { useClinicServicesCategoryFormView } from "../hooks/use-clinic-services-
 export function ClinicServicesCategoryFormView() {
 	const {
 		formId,
+		isEdit,
 		isStandardRoot,
 		formState,
 		standardRootOptions,
@@ -79,7 +80,7 @@ export function ClinicServicesCategoryFormView() {
 					</AppFieldDescription>
 				</Field>
 
-				{!isStandardRoot && (
+				{isEdit && !isStandardRoot && (
 					<Field className="gap-2">
 						<AppFieldLabel htmlFor="detail-category-parent">
 							สังกัดภายใต้หมวดมาตรฐาน
@@ -137,7 +138,7 @@ export function ClinicServicesCategoryFormView() {
 					</AppFieldDescription>
 				</Field>
 
-				{!isStandardRoot && (
+				{isEdit && !isStandardRoot && (
 					<Field className="gap-2">
 						<AppFieldLabel>สถานะหมวดหมู่</AppFieldLabel>
 						<ToggleGroup
