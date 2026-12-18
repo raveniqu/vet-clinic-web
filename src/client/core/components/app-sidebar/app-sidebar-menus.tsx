@@ -32,6 +32,7 @@ export function AppSidebarMenus({ menus }: { menus: AppSidebarMenuItem[] }) {
 		isCollapsedIconMode,
 		isGroupOpen,
 		hasActiveChild,
+		isMenuActive,
 		handleOpenChange,
 		handleNavigate,
 	} = useAppSidebarMenus(menus);
@@ -118,6 +119,7 @@ export function AppSidebarMenus({ menus }: { menus: AppSidebarMenuItem[] }) {
 							tooltip={menu.title}
 							aria-label={menu.title}
 							onClick={handleNavigate}
+							className={cn(isMenuActive(menu) && ACTIVE_MENU_CLASSES)}
 							activeProps={{
 								className: ACTIVE_MENU_CLASSES,
 							}}
