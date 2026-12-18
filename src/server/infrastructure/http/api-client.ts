@@ -9,12 +9,11 @@ import {
 } from "#/server/domain/common/errors";
 import { UpstreamServiceError } from "./errors";
 import { getApiRequestContext } from "./request-context";
+import { SAFE_COOKIE_VALUE_PATTERN } from "./session-cookie";
 
 const apiErrorResponseSchema = z.object({
 	error_message: z.string().min(1),
 });
-
-const SAFE_COOKIE_VALUE_PATTERN = /^[^\s;]+$/;
 
 interface ParsedApiErrorDetails {
 	readonly message: string;
@@ -32,10 +31,11 @@ export type ApiHttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export interface ApiGetOptions {
 	readonly query?: ApiQueryParams;
+	readonly sessionIdOverride?: string | null;
+	readonly includeOrigin?: boolean;
 }
 
-export interface ApiRequestOptions {
-	readonly query?: ApiQueryParams;
+export interface ApiRequestOptions extends ApiGetOptions {
 	readonly body?: unknown;
 }
 
@@ -55,9 +55,7 @@ export class ApiClient {
 		schema: z.ZodType<TOutput>,
 		options?: ApiGetOptions,
 	): Promise<TOutput> {
-		const response = await this.executeRequest("GET", path, {
-			query: options?.query,
-		});
+		const response = await this.executeRequest("GET", path, options);
 		if (!response.ok) {
 			throw await this.mapHttpError(path, response);
 		}
@@ -69,9 +67,7 @@ export class ApiClient {
 		schema: z.ZodType<TOutput>,
 		options?: ApiGetOptions,
 	): Promise<TOutput | null> {
-		const response = await this.executeRequest("GET", path, {
-			query: options?.query,
-		});
+		const response = await this.executeRequest("GET", path, options);
 		if (response.status === 404) {
 			return null;
 		}
@@ -88,13 +84,21 @@ export class ApiClient {
 		options?: ApiGetOptions,
 	): Promise<TOutput> {
 		const response = await this.executeRequest("POST", path, {
-			query: options?.query,
+			...options,
 			body,
 		});
 		if (!response.ok) {
 			throw await this.mapHttpError(path, response);
 		}
 		return this.parseSuccessResponse(path, response, schema);
+	}
+
+	async postNoContent(
+		path: string,
+		body?: unknown,
+		options?: ApiGetOptions,
+	): Promise<Headers> {
+		return this.sendNoContent("POST", path, body, options);
 	}
 
 	async putNoContent(
@@ -118,18 +122,21 @@ export class ApiClient {
 	}
 
 	private async sendNoContent(
-		method: "PUT" | "PATCH" | "DELETE",
+		method: "POST" | "PUT" | "PATCH" | "DELETE",
 		path: string,
 		body?: unknown,
 		options?: ApiGetOptions,
-	): Promise<void> {
+	): Promise<Headers> {
 		const response = await this.executeRequest(method, path, {
 			query: options?.query,
 			body,
+			sessionIdOverride: options?.sessionIdOverride,
+			includeOrigin: options?.includeOrigin,
 		});
 		if (!response.ok) {
 			throw await this.mapHttpError(path, response);
 		}
+		return response.headers;
 	}
 
 	private async executeRequest(
@@ -140,7 +147,18 @@ export class ApiClient {
 		const url = this.buildUrl(path, options?.query);
 		const requestContext = getApiRequestContext();
 		const hasBody = options?.body !== undefined;
-		const headers = this.buildHeaders(requestContext?.sessionId, hasBody);
+		const effectiveSessionId =
+			options?.sessionIdOverride !== undefined
+				? (options.sessionIdOverride ?? undefined)
+				: requestContext?.sessionId;
+		const originHeader = options?.includeOrigin
+			? requestContext?.origin
+			: undefined;
+		const headers = this.buildHeaders(
+			effectiveSessionId,
+			hasBody,
+			originHeader,
+		);
 		const timeoutSignal = AbortSignal.timeout(this.timeoutMs);
 		const signal = requestContext?.signal
 			? AbortSignal.any([requestContext.signal, timeoutSignal])
@@ -194,13 +212,21 @@ export class ApiClient {
 		return url;
 	}
 
-	private buildHeaders(sessionId?: string, hasBody = false): Headers {
+	private buildHeaders(
+		sessionId?: string,
+		hasBody = false,
+		originHeader?: string,
+	): Headers {
 		const headers = new Headers({
 			Accept: "application/json",
 		});
 
 		if (hasBody) {
 			headers.set("Content-Type", "application/json");
+		}
+
+		if (originHeader) {
+			headers.set("Origin", originHeader);
 		}
 
 		if (sessionId) {

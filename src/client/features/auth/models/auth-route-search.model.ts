@@ -12,7 +12,16 @@ export function resolvePostSignInPath(redirect?: string): string {
 	}
 
 	const trimmed = redirect.trim();
-	if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+	if (
+		!trimmed.startsWith("/") ||
+		trimmed.startsWith("//") ||
+		trimmed.startsWith("/\\")
+	) {
+		return "/";
+	}
+
+	const pathname = trimmed.split(/[?#]/)[0] ?? "";
+	if (pathname === "/sign-in" || pathname.startsWith("/sign-in/")) {
 		return "/";
 	}
 

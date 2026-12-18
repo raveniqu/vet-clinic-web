@@ -22,6 +22,9 @@ export function useAppErrorState({
 	const pathname = useLocation({
 		select: (location) => location.pathname,
 	});
+	const redirectHref = useLocation({
+		select: (location) => location.href,
+	});
 
 	const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 	const [isRetrying, setIsRetrying] = useState(false);
@@ -59,6 +62,7 @@ export function useAppErrorState({
 
 	return {
 		pathname,
+		redirectHref,
 		canGoBack,
 		goBack,
 		isDetailsOpen,

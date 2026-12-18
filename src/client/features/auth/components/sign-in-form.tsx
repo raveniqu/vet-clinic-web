@@ -77,7 +77,7 @@ export function SignInForm() {
 						return (
 							<Field data-invalid={isInvalid} className="gap-2">
 								<AppFieldLabel htmlFor="sign-in-username">
-									<span>ชื่อผู้ใช้ (Username)</span>
+									<span>ชื่อผู้ใช้</span>
 									<span className="font-bold text-destructive">*</span>
 								</AppFieldLabel>
 								<AppInput
@@ -96,7 +96,7 @@ export function SignInForm() {
 											? "sign-in-username-hint sign-in-username-error"
 											: "sign-in-username-hint"
 									}
-									placeholder="เช่น somsak.jaidee"
+									placeholder="เช่น somchai.admin"
 									className="h-11 placeholder:text-sm sm:h-9"
 									value={field.state.value}
 									onBlur={field.handleBlur}
@@ -110,7 +110,7 @@ export function SignInForm() {
 									</AppFieldError>
 								) : null}
 								<AppFieldDescription id="sign-in-username-hint">
-									ใช้ชื่อผู้ใช้ (Username) ที่ได้รับจากผู้ดูแลระบบคลินิก
+									ใช้ชื่อผู้ใช้ ที่ได้รับจากผู้ดูแลระบบคลินิก
 								</AppFieldDescription>
 							</Field>
 						);
@@ -207,7 +207,7 @@ export function SignInForm() {
 			</FieldGroup>
 
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<form.Field name="rememberUsername">
+				<form.Field name="rememberMe">
 					{(field) => (
 						<Field
 							orientation="horizontal"
@@ -225,7 +225,7 @@ export function SignInForm() {
 								htmlFor="sign-in-remember"
 								className="cursor-pointer font-normal text-foreground"
 							>
-								จดจำชื่อผู้ใช้ในเครื่องนี้
+								จดจำการเข้าสู่ระบบ (30 วัน)
 							</AppFieldLabel>
 						</Field>
 					)}

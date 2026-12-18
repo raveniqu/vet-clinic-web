@@ -1,5 +1,6 @@
 import "@tanstack/react-start/server-only";
 import { env } from "#/server/config/env";
+import { ApiAuthRepository } from "#/server/infrastructure/auth/auth-api.repository";
 import { GeoThaiCoreRepository } from "#/server/infrastructure/core/geothai-core.repository";
 import { ApiEmergencyRegistrationRepository } from "#/server/infrastructure/emergency-registrations/emergency-registration-api.repository";
 import { ApiClient } from "#/server/infrastructure/http/api-client";
@@ -12,6 +13,10 @@ export const apiClient = new ApiClient({
 	apidogToken: env.APIDOG_TOKEN,
 });
 
+export const authRepository = new ApiAuthRepository(
+	apiClient,
+	env.REQUIRE_SESSION_COOKIE,
+);
 export const ownerRepository = new ApiOwnerRepository(apiClient);
 export const petRepository = new ApiPetRepository(apiClient);
 export const emergencyRegistrationRepository =

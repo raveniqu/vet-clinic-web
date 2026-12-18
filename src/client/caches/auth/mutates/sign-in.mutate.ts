@@ -1,43 +1,26 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { AuthMockErrorCodeDto } from "#/shared/schemas/auth/auth-enums.schema";
+import { signInFn } from "#/server-functions/auth/sign-in.fn";
 import type { SignInCredentialsInput } from "#/shared/schemas/auth/auth-inputs.schema";
-import type { SignInResponse } from "#/shared/schemas/auth/auth-responses.schema";
+import type { AuthenticatedStaffDto } from "#/shared/schemas/auth/auth-responses.schema";
 import { authKeys } from "../keys";
-import { AuthMockError, signInInMockStore } from "../mocks/auth.mock-store";
-
-export class SignInMutationError extends Error {
-	readonly code: AuthMockErrorCodeDto;
-
-	constructor(code: AuthMockErrorCodeDto, message: string) {
-		super(message);
-		this.name = "SignInMutationError";
-		this.code = code;
-	}
-}
 
 export function useSignInMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: async (input: SignInCredentialsInput) => {
-			try {
-				return await signInInMockStore(input);
-			} catch (error) {
-				if (error instanceof AuthMockError) {
-					throw new SignInMutationError(error.code, error.message);
-				}
-				throw error;
-			}
-		},
+		mutationFn: (input: SignInCredentialsInput) => signInFn({ data: input }),
 		meta: {
 			successToast: (data) => {
-				const session = data as SignInResponse;
-				return `เข้าสู่ระบบสำเร็จ: ยินดีต้อนรับ ${session.displayName} (โหมดจำลองฝั่ง Client)`;
+				const staff = data as AuthenticatedStaffDto;
+				return `เข้าสู่ระบบสำเร็จ: ยินดีต้อนรับ ${staff.fullName}`;
 			},
 			errorToast: false,
 		},
-		onSuccess: (session) => {
-			queryClient.setQueryData<SignInResponse>(authKeys.session(), session);
+		onSuccess: (staff) => {
+			queryClient.setQueryData<AuthenticatedStaffDto | null>(
+				authKeys.currentStaff(),
+				staff,
+			);
 		},
 	});
 }
