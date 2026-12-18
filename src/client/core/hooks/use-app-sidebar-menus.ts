@@ -120,6 +120,28 @@ export function useAppSidebarMenus(menus: AppSidebarMenuItem[]) {
 		[location.pathname, location.search],
 	);
 
+	const isMenuActive = useCallback(
+		(menu: AppSidebarMenuItem) => {
+			if (menu.activePathPrefix) {
+				const normalizedCurrent = normalizePath(location.pathname);
+				const normalizedPrefix = normalizePath(menu.activePathPrefix);
+				if (
+					normalizedCurrent === normalizedPrefix ||
+					normalizedCurrent.startsWith(`${normalizedPrefix}/`)
+				) {
+					return true;
+				}
+			}
+			return isMenuHrefActive(
+				location.pathname,
+				location.search,
+				menu.href,
+				menu.exact,
+			);
+		},
+		[location.pathname, location.search],
+	);
+
 	const handleNavigate = useCallback(() => {
 		if (isMobile) {
 			setOpenMobile(false);
@@ -131,6 +153,7 @@ export function useAppSidebarMenus(menus: AppSidebarMenuItem[]) {
 		isGroupOpen,
 		hasActiveChild,
 		isItemActive,
+		isMenuActive,
 		handleOpenChange,
 		handleNavigate,
 	};

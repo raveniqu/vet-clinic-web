@@ -24,4 +24,5 @@ export type AppSidebarMenuItem = {
 	exact?: boolean;
 	items?: AppSidebarSubMenuItem[];
 	badge?: AppSidebarBadge;
+	activePathPrefix?: string;
 };

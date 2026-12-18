@@ -11,7 +11,7 @@ import {
 
 const SETTINGS_MENUS = [
 	{
-		name: "โปรไฟล์คลีนิก",
+		name: "โปรไฟล์คลินิก",
 		icon: BuildingComplex,
 		href: "/settings/clinic-profile",
 	},
@@ -36,7 +36,10 @@ export function SettingsSidebarMenus() {
 						<SidebarMenu>
 							{SETTINGS_MENUS.map((item) => (
 								<SidebarMenuItem key={item.name}>
-									<AppSidebarMenuButtonLink to={item.href}>
+									<AppSidebarMenuButtonLink
+										to={item.href}
+										className="h-auto min-h-8 py-1.5 leading-relaxed text-sidebar-foreground/80 data-[status=active]:bg-primary/10 data-[status=active]:font-medium data-[status=active]:text-primary data-[status=active]:hover:bg-primary/15 data-[status=active]:hover:text-primary dark:data-[status=active]:bg-sidebar-primary/8 dark:data-[status=active]:text-sidebar-primary dark:data-[status=active]:hover:bg-sidebar-primary/12 dark:data-[status=active]:hover:text-sidebar-primary"
+									>
 										<item.icon />
 										<span>{item.name}</span>
 									</AppSidebarMenuButtonLink>
