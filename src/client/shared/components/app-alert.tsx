@@ -58,7 +58,7 @@ export function AppAlert({
 
 	return (
 		<Alert
-			className={`gap-2 rounded-xl border-0 ring ${appearanceClasses} ${textClasses}`}
+			className={`m-px gap-2 rounded-xl border-0 ring ${appearanceClasses} ${textClasses}`}
 		>
 			<Icon className="shrink-0" />
 			<AlertTitle className="font-semibold lg:text-base">{title}</AlertTitle>
