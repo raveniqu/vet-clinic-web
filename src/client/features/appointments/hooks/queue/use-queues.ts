@@ -15,7 +15,6 @@ import { useMarkAppointmentNoShowMutation } from "#/client/caches/queues/mutates
 import { useTransitionQueueStatusMutation } from "#/client/caches/queues/mutates/transition-queue-status.mutate";
 import { useUpdateQueueEntryMutation } from "#/client/caches/queues/mutates/update-queue-entry.mutate";
 import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
-import { isSyntheticMockPet } from "#/client/features/appointments/helpers/mock-patient-guard.helper";
 import {
 	computeVetWorkloads,
 	formatQueueNumber,
@@ -25,6 +24,7 @@ import {
 	buildBangkokIsoDateTime,
 	getBangkokMinuteOfDay,
 } from "#/client/shared/helpers/bangkok-time.helper";
+import { isSyntheticMockPet } from "#/client/shared/helpers/mock-patient-guard.helper";
 import { useDebouncedValue } from "#/client/shared/hooks/use-debounced-value";
 import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 import type {

@@ -196,7 +196,7 @@ export function EmergencyRegistrationDialog() {
 							<Button
 								type="button"
 								size="sm"
-								variant={speciesQuickPick === "DOG" ? "secondary" : "outline"}
+								variant={speciesQuickPick === "DOG" ? "default" : "ghost"}
 								disabled={isPending || isLoadingSpecies || !dogSpeciesAvailable}
 								onClick={() => selectSpeciesQuickPick("DOG")}
 							>
@@ -206,7 +206,7 @@ export function EmergencyRegistrationDialog() {
 							<Button
 								type="button"
 								size="sm"
-								variant={speciesQuickPick === "CAT" ? "secondary" : "outline"}
+								variant={speciesQuickPick === "CAT" ? "default" : "ghost"}
 								disabled={isPending || isLoadingSpecies || !catSpeciesAvailable}
 								onClick={() => selectSpeciesQuickPick("CAT")}
 							>
@@ -216,7 +216,7 @@ export function EmergencyRegistrationDialog() {
 							<Button
 								type="button"
 								size="sm"
-								variant={speciesQuickPick === "OTHER" ? "secondary" : "outline"}
+								variant={speciesQuickPick === "OTHER" ? "default" : "ghost"}
 								disabled={isPending || isLoadingSpecies}
 								onClick={() => selectSpeciesQuickPick("OTHER")}
 							>

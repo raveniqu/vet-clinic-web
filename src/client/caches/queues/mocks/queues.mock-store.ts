@@ -34,6 +34,7 @@ import type {
 	QueueBoardResponse,
 	QueueEmergencyClientRecordDto,
 	QueueEntryDto,
+	QueueLinkedEncounterDto,
 	QueueMutationResponse,
 	QueueTodayAppointmentDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
@@ -189,6 +190,26 @@ registerAppointmentsBoardSyncListener((appointmentBoard) => {
 	};
 });
 
+type QueueBoardSyncListener = (board: QueueBoardResponse) => void;
+
+const queueBoardSyncListeners = new Set<QueueBoardSyncListener>();
+
+export function registerQueueBoardSyncListener(
+	listener: QueueBoardSyncListener,
+): () => void {
+	queueBoardSyncListeners.add(listener);
+	return () => {
+		queueBoardSyncListeners.delete(listener);
+	};
+}
+
+function notifyQueueBoardSyncListeners(): void {
+	const snapshot = cloneBoardSnapshot();
+	for (const listener of queueBoardSyncListeners) {
+		listener(snapshot);
+	}
+}
+
 function cloneBoardSnapshot(): QueueBoardResponse {
 	return structuredClone(mockState.board);
 }
@@ -275,6 +296,7 @@ export async function createWalkInQueueInStore(
 		queueEntries: [...mockState.board.queueEntries, createdEntry],
 	};
 
+	notifyQueueBoardSyncListeners();
 	return {
 		queueEntry: structuredClone(createdEntry),
 		board: cloneBoardSnapshot(),
@@ -384,6 +406,7 @@ export async function createEmergencyWalkInInStore(
 		queueEntries: [...mockState.board.queueEntries, createdEntry],
 	};
 
+	notifyQueueBoardSyncListeners();
 	return {
 		queueEntry: structuredClone(createdEntry),
 		board: cloneBoardSnapshot(),
@@ -456,6 +479,7 @@ export async function completeEmergencyProfileInStore(
 		),
 	};
 
+	notifyQueueBoardSyncListeners();
 	return {
 		queueEntry: structuredClone(updatedEntry),
 		board: cloneBoardSnapshot(),
@@ -635,6 +659,7 @@ export async function checkInAppointmentInStore(
 		veterinarianId: createdEntry.veterinarianId,
 	});
 
+	notifyQueueBoardSyncListeners();
 	return {
 		queueEntry: structuredClone(createdEntry),
 		board: cloneBoardSnapshot(),
@@ -681,6 +706,7 @@ export async function markAppointmentNoShowInStore(
 		noShowMarkedAt: nowIso,
 	});
 
+	notifyQueueBoardSyncListeners();
 	return {
 		appointment: structuredClone(updatedAppointment),
 		board: cloneBoardSnapshot(),
@@ -731,6 +757,24 @@ export async function transitionQueueStatusInStore(
 		nextCancellationReason = null;
 	}
 
+	const nextLinkedEncounter: QueueLinkedEncounterDto | null =
+		existing.linkedEncounter
+			? {
+					...existing.linkedEncounter,
+					encounterStatus:
+						parsed.targetStatus === "CANCELLED"
+							? "CANCELLED"
+							: parsed.targetStatus === "COMPLETED"
+								? "CLOSED"
+								: existing.linkedEncounter.encounterStatus,
+					closedAt:
+						parsed.targetStatus === "CANCELLED" ||
+						parsed.targetStatus === "COMPLETED"
+							? (existing.linkedEncounter.closedAt ?? nowIso)
+							: null,
+				}
+			: null;
+
 	const updatedEntry: QueueEntryDto = {
 		...existing,
 		veterinarianId: resolvedVetId,
@@ -738,7 +782,7 @@ export async function transitionQueueStatusInStore(
 		serviceStartedAt: nextServiceStartedAt,
 		completedAt: nextCompletedAt,
 		cancellationReason: nextCancellationReason,
-		linkedEncounter: null,
+		linkedEncounter: nextLinkedEncounter,
 		updatedAt: nowIso,
 	};
 
@@ -824,6 +868,7 @@ export async function transitionQueueStatusInStore(
 		}
 	}
 
+	notifyQueueBoardSyncListeners();
 	return {
 		queueEntry: structuredClone(updatedEntry),
 		board: cloneBoardSnapshot(),
@@ -867,8 +912,166 @@ export async function updateQueueEntryInStore(
 		),
 	};
 
+	notifyQueueBoardSyncListeners();
 	return {
 		queueEntry: structuredClone(updatedEntry),
 		board: cloneBoardSnapshot(),
 	};
+}
+
+export function attachLinkedEncounterToQueueEntryInStore(params: {
+	queueEntryId: number;
+	linkedEncounter: QueueLinkedEncounterDto;
+}): void {
+	const existing = mockState.board.queueEntries.find(
+		(entry) => entry.queueEntryId === params.queueEntryId,
+	);
+	if (!existing) return;
+
+	const updatedEntry: QueueEntryDto = {
+		...existing,
+		linkedEncounter: params.linkedEncounter,
+	};
+	mockState.board = {
+		...mockState.board,
+		queueEntries: mockState.board.queueEntries.map((entry) =>
+			entry.queueEntryId === params.queueEntryId ? updatedEntry : entry,
+		),
+	};
+}
+
+export function receiveQueueEntryIntoEncounterInStore(params: {
+	queueEntryId: number;
+	veterinarianId: number;
+	linkedEncounter: QueueLinkedEncounterDto;
+}): QueueEntryDto {
+	const existing = mockState.board.queueEntries.find(
+		(entry) => entry.queueEntryId === params.queueEntryId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการคิวรอตรวจที่เลือก");
+	}
+	if (
+		existing.queueStatus !== "WAITING" &&
+		!(existing.queueStatus === "IN_SERVICE" && !existing.linkedEncounter)
+	) {
+		throw new Error("คิวนี้ถูกรับเข้าห้องตรวจหรือปิดคิวเรียบร้อยแล้ว");
+	}
+
+	const nowIso = getBangkokNowIso();
+	const updatedEntry: QueueEntryDto = {
+		...existing,
+		veterinarianId: params.veterinarianId,
+		queueStatus: "IN_SERVICE",
+		serviceStartedAt: existing.serviceStartedAt ?? nowIso,
+		completedAt: null,
+		cancellationReason: null,
+		linkedEncounter: params.linkedEncounter,
+		updatedAt: nowIso,
+	};
+
+	const linkedAppointmentId =
+		existing.appointmentSummary?.appointmentId ?? null;
+	const nextTodayAppointments =
+		linkedAppointmentId === null
+			? mockState.board.todayAppointments
+			: mockState.board.todayAppointments.map((apt) =>
+					apt.appointmentId === linkedAppointmentId
+						? {
+								...apt,
+								bookingStatus: "IN_SERVICE" as const,
+								linkedQueueEntryId: existing.queueEntryId,
+								linkedQueueNumber: existing.queueNumber,
+							}
+						: apt,
+				);
+
+	mockState.board = {
+		...mockState.board,
+		queueEntries: mockState.board.queueEntries.map((entry) =>
+			entry.queueEntryId === params.queueEntryId ? updatedEntry : entry,
+		),
+		todayAppointments: nextTodayAppointments,
+	};
+
+	if (linkedAppointmentId !== null) {
+		syncAppointmentStatusFromQueueInStore({
+			appointmentId: linkedAppointmentId,
+			bookingStatus: "IN_SERVICE",
+			queueEntryId: existing.queueEntryId,
+			queueNumber: existing.queueNumber,
+			veterinarianId: params.veterinarianId,
+		});
+	}
+
+	return structuredClone(updatedEntry);
+}
+
+export function syncQueueEntryFromEncounterCancellationInStore(params: {
+	queueEntryId: number;
+	cancellationReason: string;
+	closedAt: string;
+}): void {
+	const existing = mockState.board.queueEntries.find(
+		(entry) => entry.queueEntryId === params.queueEntryId,
+	);
+	if (!existing) return;
+
+	const nowIso = params.closedAt;
+	const nextStatus =
+		existing.queueStatus === "COMPLETED" || existing.queueStatus === "CANCELLED"
+			? existing.queueStatus
+			: ("CANCELLED" as const);
+	const nextLinkedEncounter: QueueLinkedEncounterDto | null =
+		existing.linkedEncounter
+			? {
+					...existing.linkedEncounter,
+					encounterStatus: "CANCELLED",
+					closedAt: nowIso,
+				}
+			: null;
+
+	const updatedEntry: QueueEntryDto = {
+		...existing,
+		queueStatus: nextStatus,
+		cancellationReason:
+			existing.queueStatus === "CANCELLED"
+				? existing.cancellationReason
+				: params.cancellationReason,
+		linkedEncounter: nextLinkedEncounter,
+		updatedAt: nowIso,
+	};
+
+	const linkedAppointmentId =
+		existing.appointmentSummary?.appointmentId ?? null;
+	const nextTodayAppointments =
+		linkedAppointmentId === null || nextStatus !== "CANCELLED"
+			? mockState.board.todayAppointments
+			: mockState.board.todayAppointments.map((apt) =>
+					apt.appointmentId === linkedAppointmentId
+						? {
+								...apt,
+								bookingStatus: "CANCELLED" as const,
+							}
+						: apt,
+				);
+
+	mockState.board = {
+		...mockState.board,
+		queueEntries: mockState.board.queueEntries.map((entry) =>
+			entry.queueEntryId === params.queueEntryId ? updatedEntry : entry,
+		),
+		todayAppointments: nextTodayAppointments,
+	};
+
+	if (linkedAppointmentId !== null && nextStatus === "CANCELLED") {
+		syncAppointmentStatusFromQueueInStore({
+			appointmentId: linkedAppointmentId,
+			bookingStatus: "CANCELLED",
+			queueEntryId: existing.queueEntryId,
+			queueNumber: existing.queueNumber,
+			veterinarianId: existing.veterinarianId,
+			cancellationReason: params.cancellationReason,
+		});
+	}
 }

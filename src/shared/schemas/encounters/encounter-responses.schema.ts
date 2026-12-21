@@ -1,2 +1,125 @@
-// Reserved per SCHEMA-05: no shared encounter response DTOs yet.
-export {};
+import { z } from "zod";
+import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
+import {
+	OWNER_CODE_MAX_LENGTH,
+	ownerRegistrationCompletenessSchema,
+} from "#/shared/schemas/owners/owner-enums.schema";
+import { createPaginatedResultSchema } from "#/shared/schemas/pagination.schema";
+import {
+	PET_CODE_MAX_LENGTH,
+	PET_NAME_MAX_LENGTH,
+	petAllergyAssessmentStatusSchema,
+	petConditionAssessmentStatusSchema,
+	petStatusSchema,
+} from "#/shared/schemas/pets/pet-enums.schema";
+import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
+import {
+	encounterDocumentTypeSchema,
+	encounterNumberSchema,
+	encounterStatusSchema,
+	encounterTypeSchema,
+	medicalDocumentNumberSchema,
+} from "./encounter-enums.schema";
+import {
+	ENCOUNTER_CANCELLATION_REASON_MAX_LENGTH,
+	ENCOUNTER_CHIEF_COMPLAINT_MAX_LENGTH,
+} from "./encounter-inputs.schema";
+
+export const encounterVetSummarySchema = z.object({
+	veterinarianId: z.int().positive(),
+	fullName: z.string().trim().min(1).max(200),
+	shortName: z.string().trim().min(1).max(100),
+});
+export type EncounterVetSummaryDto = z.infer<typeof encounterVetSummarySchema>;
+
+export const encounterListItemSchema = z.object({
+	encounterId: z.int().positive(),
+	encounterNumber: encounterNumberSchema,
+	queueEntryId: z.int().positive().nullable(),
+	queueDate: z.string().nullable(),
+	queueNumber: queueNumberSchema.nullable(),
+	queueSequenceNumber: z.int().positive().nullable(),
+	appointmentId: z.int().positive().nullable(),
+	petId: z.int().positive(),
+	petCode: z.string().trim().min(1).max(PET_CODE_MAX_LENGTH),
+	petName: z.string().trim().min(1).max(PET_NAME_MAX_LENGTH),
+	speciesName: z.string().trim().min(1).max(100),
+	speciesGroup: coreSpeciesGroupSchema,
+	breedName: z.string().trim().min(1).max(150),
+	petStatus: petStatusSchema,
+	ownerId: z.int().positive(),
+	ownerCode: z.string().trim().min(1).max(OWNER_CODE_MAX_LENGTH),
+	ownerName: z.string().trim().min(1).max(255),
+	ownerPhone: z.string().trim().max(30).nullable(),
+	ownerIsJuristic: z.boolean(),
+	registrationCompleteness: ownerRegistrationCompletenessSchema,
+	veterinarianId: z.int().positive(),
+	veterinarianName: z.string().trim().min(1).max(255),
+	encounterType: encounterTypeSchema,
+	isEmergency: z.boolean(),
+	chiefComplaint: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_CHIEF_COMPLAINT_MAX_LENGTH)
+		.nullable(),
+	allergyAssessmentStatus: petAllergyAssessmentStatusSchema,
+	conditionAssessmentStatus: petConditionAssessmentStatusSchema,
+	encounterStatus: encounterStatusSchema,
+	startedAt: z.string(),
+	closedAt: z.string().nullable(),
+	closedByName: z.string().trim().max(255).nullable(),
+	cancellationReason: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_CANCELLATION_REASON_MAX_LENGTH)
+		.nullable(),
+	updatedAt: z.string(),
+});
+export type EncounterListItemDto = z.infer<typeof encounterListItemSchema>;
+
+export const encounterSummarySchema = z.object({
+	inProgressCount: z.int().nonnegative(),
+	waitingResultsCount: z.int().nonnegative(),
+	readyForDischargeCount: z.int().nonnegative(),
+	closedTodayCount: z.int().nonnegative(),
+	referenceTodayIso: z.string(),
+});
+export type EncounterSummaryResponse = z.infer<typeof encounterSummarySchema>;
+
+export const encounterListResponseSchema = createPaginatedResultSchema(
+	encounterListItemSchema,
+).extend({
+	vets: z.array(encounterVetSummarySchema),
+});
+export type EncounterListResponse = z.infer<typeof encounterListResponseSchema>;
+
+export const encounterMedicalDocumentSchema = z.object({
+	documentId: z.int().positive(),
+	documentNumber: medicalDocumentNumberSchema,
+	encounterId: z.int().positive(),
+	petId: z.int().positive(),
+	documentType: encounterDocumentTypeSchema,
+	title: z.string().trim().min(1).max(200),
+	contentSummary: z.string().trim().min(1),
+	issuedByVetName: z.string().trim().min(1).max(255),
+	issuedAt: z.string(),
+});
+export type EncounterMedicalDocumentDto = z.infer<
+	typeof encounterMedicalDocumentSchema
+>;
+
+export const encounterDocumentsResponseSchema = z.object({
+	encounter: encounterListItemSchema,
+	documents: z.array(encounterMedicalDocumentSchema),
+});
+export type EncounterDocumentsResponse = z.infer<
+	typeof encounterDocumentsResponseSchema
+>;
+
+export const encounterMutationResponseSchema = z.object({
+	encounter: encounterListItemSchema,
+	summary: encounterSummarySchema,
+});
+export type EncounterMutationResponse = z.infer<
+	typeof encounterMutationResponseSchema
+>;

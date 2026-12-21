@@ -4,7 +4,6 @@ import { useAppointmentOverlayContext } from "#/client/features/appointments/con
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import { useQueueOverlayContext } from "#/client/features/appointments/contexts/queue/queue-overlay.context";
 import { useTodayAppointmentRowContext } from "#/client/features/appointments/contexts/queue/today-appointment-row.context";
-import { isSyntheticMockPet } from "#/client/features/appointments/helpers/mock-patient-guard.helper";
 import {
 	getAppointmentTypeLabel,
 	getBookingChannelLabel,
@@ -16,6 +15,7 @@ import {
 	formatThaiShortTime,
 } from "#/client/features/appointments/helpers/queue/queue-time.helper";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
+import { isSyntheticMockPet } from "#/client/shared/helpers/mock-patient-guard.helper";
 import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import { useQueueActions, useQueueBoardData } from "./use-queues";
