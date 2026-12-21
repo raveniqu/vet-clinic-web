@@ -1,13 +1,13 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useQueueDetailContext } from "#/client/features/appointments/contexts/queue/queue-detail.context";
-import { isSyntheticMockPet } from "#/client/features/appointments/helpers/mock-patient-guard.helper";
 import {
 	getEntryTypeLabel,
 	getNextPrimaryAction,
 	getQueueTransitionActionLabel,
 	getSecondaryTransitions,
 } from "#/client/features/appointments/helpers/queue/queue-status.helper";
+import { isSyntheticMockPet } from "#/client/shared/helpers/mock-patient-guard.helper";
 import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";

@@ -1,0 +1,15 @@
+import type { EncounterListQueryInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
+
+export const encounterKeys = {
+	all: ["encounters"] as const,
+	summaries: () => [...encounterKeys.all, "summary"] as const,
+	summary: () => [...encounterKeys.summaries(), "current"] as const,
+	lists: () => [...encounterKeys.all, "list"] as const,
+	list: (params: EncounterListQueryInput) =>
+		[...encounterKeys.lists(), "table", params] as const,
+	infiniteLists: () => [...encounterKeys.all, "infinite"] as const,
+	infiniteList: (params: Omit<EncounterListQueryInput, "page">) =>
+		[...encounterKeys.infiniteLists(), params] as const,
+	documents: (encounterId: number) =>
+		[...encounterKeys.all, "documents", encounterId] as const,
+};

@@ -3,7 +3,6 @@ import { useCallback, useMemo } from "react";
 import { useQueueBoardDndContext } from "#/client/features/appointments/contexts/queue/queue-board-dnd.context";
 import { useQueueCardContext } from "#/client/features/appointments/contexts/queue/queue-card.context";
 import { useQueueOverlayContext } from "#/client/features/appointments/contexts/queue/queue-overlay.context";
-import { isSyntheticMockPet } from "#/client/features/appointments/helpers/mock-patient-guard.helper";
 import {
 	getNextPrimaryAction,
 	getPriorityLabel,
@@ -16,6 +15,7 @@ import {
 	formatThaiShortTime,
 	getElapsedMinutes,
 } from "#/client/features/appointments/helpers/queue/queue-time.helper";
+import { isSyntheticMockPet } from "#/client/shared/helpers/mock-patient-guard.helper";
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
 import { useQueueStatusTransition } from "./use-queue-status-transition";
 import { useQueueBoardData } from "./use-queues";
