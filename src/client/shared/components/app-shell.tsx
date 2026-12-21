@@ -52,10 +52,7 @@ export function AppShellContent({
 }: React.ComponentProps<"article">) {
 	return (
 		<article
-			className={cn(
-				"flex min-h-0 flex-1 flex-col overflow-x-clip pb-6",
-				className,
-			)}
+			className={cn("flex min-h-0 flex-1 flex-col overflow-x-clip", className)}
 			{...props}
 		/>
 	);

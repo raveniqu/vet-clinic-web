@@ -24,7 +24,7 @@ export function EncountersScreen() {
 	return (
 		<EncountersDashboardProvider>
 			<EncountersOverlayProvider>
-				<AppDashboardRoot className="mx-auto max-w-7xl lg:p-0">
+				<AppDashboardRoot className="lg:pt-0">
 					<AppDashboardHeader>
 						<AppDashboardTitle>ห้องตรวจ OPD</AppDashboardTitle>
 						<AppDashboardDescription>

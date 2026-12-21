@@ -41,7 +41,7 @@ export function PetsScreen() {
 			<EmergencyRegistrationProvider mode="standalone">
 				<PetFormProvider>
 					<PetDeleteProvider>
-						<AppDashboardRoot className="mx-auto max-w-7xl lg:p-0">
+						<AppDashboardRoot className="lg:pt-0">
 							<AppDashboardHeader>
 								<AppDashboardTitle>ทะเบียนสัตว์เลี้ยง</AppDashboardTitle>
 								<AppDashboardDescription>
