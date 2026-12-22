@@ -22,7 +22,10 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { AppButtonLink } from "#/client/shared/components/app-link";
+import {
+	AppButtonLink,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import {
 	Tabs,
 	TabsContent,
@@ -89,18 +92,18 @@ export function EncounterTabsWorkspace() {
 							<span>{tab.label}</span>
 							{tab.id === "safety-vaccines" && safetyTotal > 0 ? (
 								tabCounts.safetyRiskCount > 0 ? (
-									<NegativeBadge className="tabular-nums">
+									<NegativeBadge className="pr-0.5 pl-1.5 tabular-nums">
 										{safetyTotal}
 									</NegativeBadge>
 								) : (
-									<WarningBadge className="tabular-nums">
+									<WarningBadge className="pr-0.5 pl-1.5 tabular-nums">
 										{safetyTotal}
 									</WarningBadge>
 								)
 							) : null}
 							{tab.id === "medications" &&
 							tabCounts.activeMedicationCount > 0 ? (
-								<InfoBadge className="tabular-nums">
+								<InfoBadge className="pr-0.5 pl-1.5 tabular-nums">
 									{tabCounts.activeMedicationCount}
 								</InfoBadge>
 							) : null}
@@ -109,23 +112,23 @@ export function EncounterTabsWorkspace() {
 								tabCounts.criticalDiagnosticCount >
 								0 ? (
 								tabCounts.criticalDiagnosticCount > 0 ? (
-									<NegativeBadge className="tabular-nums">
+									<NegativeBadge className="pr-0.5 pl-1.5 tabular-nums">
 										{tabCounts.pendingDiagnosticCount}
 									</NegativeBadge>
 								) : (
-									<WarningBadge className="tabular-nums">
+									<WarningBadge className="pr-0.5 pl-1.5 tabular-nums">
 										{tabCounts.pendingDiagnosticCount}
 									</WarningBadge>
 								)
 							) : null}
 							{tab.id === "surgery" && tabCounts.activeSurgeryCount > 0 ? (
-								<WarningBadge className="tabular-nums">
+								<WarningBadge className="pr-0.5 pl-1.5 tabular-nums">
 									{tabCounts.activeSurgeryCount}
 								</WarningBadge>
 							) : null}
 							{tab.id === "documents-amendments" &&
 							tabCounts.documentCount + tabCounts.amendmentCount > 0 ? (
-								<GhostBadge className="tabular-nums">
+								<GhostBadge className="pr-0.5 pl-1.5 tabular-nums">
 									{tabCounts.documentCount + tabCounts.amendmentCount}
 								</GhostBadge>
 							) : null}
@@ -214,11 +217,21 @@ export function EncounterTabsWorkspace() {
 						</AppCardDescription>
 					</AppCardHeader>
 					<AppCardContent className="flex flex-wrap items-center gap-3">
-						<AppButtonLink to="/dispensing" size="sm" variant="outline">
+						<AppButtonLink
+							to="/dispensing"
+							size="sm"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+						>
 							<span>ไปยังคิวจ่ายยา (Dispensing)</span>
 							<ExternalLink aria-hidden="true" />
 						</AppButtonLink>
-						<AppButtonLink to="/estimates" size="sm" variant="outline">
+						<AppButtonLink
+							to="/estimates"
+							size="sm"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+						>
 							<span>ไปยังใบประเมินค่าใช้จ่าย</span>
 							<ExternalLink aria-hidden="true" />
 						</AppButtonLink>
@@ -241,7 +254,12 @@ export function EncounterTabsWorkspace() {
 						</AppCardDescription>
 					</AppCardHeader>
 					<AppCardContent className="flex flex-wrap items-center gap-3">
-						<AppButtonLink to="/diagnostics" size="sm" variant="outline">
+						<AppButtonLink
+							to="/diagnostics"
+							size="sm"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+						>
 							<span>เปิดคิวตรวจแล็บ &amp; รังสีวินิจฉัย</span>
 							<ExternalLink aria-hidden="true" />
 						</AppButtonLink>
@@ -262,7 +280,12 @@ export function EncounterTabsWorkspace() {
 						</AppCardDescription>
 					</AppCardHeader>
 					<AppCardContent className="flex flex-wrap items-center gap-3">
-						<AppButtonLink to="/surgeries" size="sm" variant="outline">
+						<AppButtonLink
+							to="/surgeries"
+							size="sm"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+						>
 							<span>เปิดตารางห้องผ่าตัด</span>
 							<ExternalLink aria-hidden="true" />
 						</AppButtonLink>
@@ -295,7 +318,12 @@ export function EncounterTabsWorkspace() {
 						<GhostBadge className="tabular-nums">
 							เอกสารทั้งหมดในเคสนี้: {tabCounts.documentCount} ฉบับ
 						</GhostBadge>
-						<AppButtonLink to="/appointments" size="sm" variant="outline">
+						<AppButtonLink
+							to="/appointments"
+							size="sm"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+						>
 							<span>เปิดตารางนัดหมาย &amp; คิว</span>
 							<ExternalLink aria-hidden="true" />
 						</AppButtonLink>

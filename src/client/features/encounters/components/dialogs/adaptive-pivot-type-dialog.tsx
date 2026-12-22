@@ -51,6 +51,7 @@ export function AdaptivePivotTypeDialog() {
 								placeholder="เลือกประเภทการรักษา"
 								options={typeOptions}
 								disabled={isPending}
+								selectContentClassName="bg-background/75"
 							/>
 						)}
 					</form.AppField>

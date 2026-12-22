@@ -131,7 +131,8 @@ export function CloseEncounterSummaryDialog() {
 							<Button
 								type="submit"
 								size="sm"
-								variant="outline"
+								variant="ghost"
+								className={BUTTON_TRANSLUCENT_HOVER}
 								disabled={isPending}
 							>
 								<span>{isPending ? "กำลังปิดเคส..." : "ลงนามปิดเคส"}</span>

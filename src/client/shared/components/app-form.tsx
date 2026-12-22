@@ -176,6 +176,7 @@ interface AppFormSelectFieldProps {
 	disabled?: boolean;
 	className?: string;
 	fieldClassName?: string;
+	selectContentClassName?: string;
 }
 
 export function AppFormSelectField({
@@ -186,6 +187,7 @@ export function AppFormSelectField({
 	disabled,
 	className,
 	fieldClassName,
+	selectContentClassName,
 }: AppFormSelectFieldProps) {
 	const field = useFieldContext<string>();
 	const firstError = extractFormErrorMessage(field.state.meta.errors[0]);
@@ -212,7 +214,10 @@ export function AppFormSelectField({
 				>
 					<SelectValue placeholder={placeholder} />
 				</AppSelectTrigger>
-				<AppSelectContent alignItemWithTrigger={false}>
+				<AppSelectContent
+					alignItemWithTrigger={false}
+					className={selectContentClassName}
+				>
 					{options.map((option) => (
 						<SelectItem
 							key={option.value}
