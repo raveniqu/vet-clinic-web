@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { appointmentKeys } from "#/client/caches/appointments/keys";
 import { ownersKeys } from "#/client/caches/owners/keys";
 import { petsKeys } from "#/client/caches/pets/keys";
+import { pharmacyKeys } from "#/client/caches/pharmacy/keys";
 import { queueKeys } from "#/client/caches/queues/keys";
 import { encounterKeys } from "../keys";
 
@@ -20,8 +21,10 @@ export async function syncEncountersCache(
 		queryClient.invalidateQueries({ queryKey: encounterKeys.lists() }),
 		queryClient.invalidateQueries({ queryKey: encounterKeys.infiniteLists() }),
 		queryClient.invalidateQueries({ queryKey: encounterKeys.summaries() }),
+		queryClient.invalidateQueries({ queryKey: encounterKeys.petTargets() }),
 		queryClient.invalidateQueries({ queryKey: queueKeys.board() }),
 		queryClient.invalidateQueries({ queryKey: appointmentKeys.board() }),
+		queryClient.invalidateQueries({ queryKey: pharmacyKeys.all }),
 		options?.encounterId
 			? queryClient.invalidateQueries({
 					queryKey: encounterKeys.detail(options.encounterId),

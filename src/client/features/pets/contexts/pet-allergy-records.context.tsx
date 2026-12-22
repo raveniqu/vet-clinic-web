@@ -7,12 +7,13 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import type { SelectedSafetyDetailItem } from "#/client/features/pets/helpers/pet-allergy-records.helper";
+import { usePetAllergyRecordsQuery } from "#/client/features/pets/hooks/use-pets";
+import type { SelectedSafetyDetailItem } from "#/client/shared/helpers/clinical-safety-display.helper";
 import {
 	partitionAllergies,
 	partitionChronicConditions,
-} from "#/client/features/pets/helpers/pet-allergy-records.helper";
-import { usePetAllergyRecordsQuery } from "#/client/features/pets/hooks/use-pets";
+	partitionMedicalAlerts,
+} from "#/client/shared/helpers/clinical-safety-display.helper";
 import type {
 	PetAllergyAssessmentStatusDto,
 	PetClinicalRecordStatusDto,
@@ -78,6 +79,11 @@ export function PetAllergyRecordsProvider({
 		setSelectedTarget(null);
 	}
 
+	const activeMedicalAlerts = useMemo(
+		() => partitionMedicalAlerts(medicalAlerts).activeAlerts,
+		[medicalAlerts],
+	);
+
 	const { activeAllergies, archivedAllergies, hasCriticalAllergy } = useMemo(
 		() => partitionAllergies(allergies),
 		[allergies],
@@ -125,7 +131,7 @@ export function PetAllergyRecordsProvider({
 			conditionAssessmentStatus,
 			lastReviewedAt,
 			lastReviewedByName,
-			medicalAlerts,
+			medicalAlerts: activeMedicalAlerts,
 			activeAllergies,
 			archivedAllergies,
 			hasCriticalAllergy,
@@ -145,7 +151,7 @@ export function PetAllergyRecordsProvider({
 			conditionAssessmentStatus,
 			lastReviewedAt,
 			lastReviewedByName,
-			medicalAlerts,
+			activeMedicalAlerts,
 			activeAllergies,
 			archivedAllergies,
 			hasCriticalAllergy,

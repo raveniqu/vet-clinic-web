@@ -159,7 +159,7 @@ export function mergeEncounterDetailData(
 	const nextSafetyRiskCount = allergyRecords
 		? activeAllergyCount +
 			activeConditionCount +
-			allergyRecords.medicalAlerts.length +
+			allergyRecords.medicalAlerts.filter((item) => item.isActive).length +
 			(vaccineBook?.safetyAlerts.length ?? 0)
 		: baseDetail.tabCounts.safetyRiskCount;
 

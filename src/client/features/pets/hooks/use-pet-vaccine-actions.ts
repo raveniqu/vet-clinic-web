@@ -1,30 +1,26 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
+import { usePetEncounterNavigation } from "#/client/features/pets/hooks/use-pet-encounter-navigation";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import type { PetVaccinePlanDto } from "#/shared/schemas/pets/pet-responses.schema";
 
 export function usePetVaccineActions() {
 	const navigate = useNavigate();
-	const { plans } = usePetVaccineBookContext();
+	const { petId, plans } = usePetVaccineBookContext();
+	const { openMedicalRecordTab, openEncounterRecordTab } =
+		usePetEncounterNavigation(Number(petId));
 
 	const onOpenMedicalRecord = useCallback(() => {
-		toast.add({
-			title: "รอเชื่อมต่อโมดูลเวชระเบียน",
-			description:
-				"การบันทึกฉีดวัคซีน วางแผน และบันทึกประวัติจากคลินิกอื่นจะพาไปที่หน้าเวชระเบียน (Domain 03) เมื่อพร้อมใช้งาน",
-			type: "info",
-		});
-	}, []);
+		void openMedicalRecordTab();
+	}, [openMedicalRecordTab]);
 
-	const onOpenEncounterRecord = useCallback((encounterCode: string) => {
-		toast.add({
-			title: `รอเปิดเวชระเบียน ${encounterCode}`,
-			description:
-				"ลิงก์เชื่อมต่อไปยังรายการตรวจรักษา (Clinical Encounter) กำลังอยู่ในระหว่างพัฒนา",
-			type: "info",
-		});
-	}, []);
+	const onOpenEncounterRecord = useCallback(
+		(encounterCode: string) => {
+			void openEncounterRecordTab(encounterCode);
+		},
+		[openEncounterRecordTab],
+	);
 
 	const onBookVaccineAppointment = useCallback(
 		(plan: PetVaccinePlanDto) => {
@@ -57,7 +53,7 @@ export function usePetVaccineActions() {
 			void navigate({
 				to: "/appointments",
 				search: {
-					date: new Date().toISOString(),
+					date: new Date().toISOString().slice(0, 10),
 				},
 			});
 		},
@@ -66,7 +62,7 @@ export function usePetVaccineActions() {
 
 	const onPreviewAttachment = useCallback((fileName: string) => {
 		toast.add({
-			title: "รอเชื่อมต่อระบบดูไฟล์แนบ",
+			title: "รอเชื่อมต่อระบบจัดเก็บเอกสารคลินิก",
 			description: `ไฟล์ "${fileName}" จะสามารถเปิดดูภาพขยายได้เมื่อเชื่อมต่อระบบจัดเก็บเอกสารแล้ว`,
 			type: "info",
 		});

@@ -1,6 +1,6 @@
 import { usePetAllergyRecordsContext } from "#/client/features/pets/contexts/pet-allergy-records.context";
-import { formatConditionStatusLabel } from "#/client/features/pets/helpers/pet-allergy-records.helper";
 import { AppCollapsibleArchivedFooter } from "#/client/shared/components/app-collapsible-archived-footer";
+import { formatConditionStatusLabel } from "#/client/shared/helpers/clinical-safety-display.helper";
 
 export function PetChronicResolvedFooter() {
 	const { resolvedConditions, openConditionDetail } =

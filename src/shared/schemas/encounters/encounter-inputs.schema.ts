@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
+import { employeeRoleSchema } from "#/shared/schemas/employees/employee-enums.schema";
 import {
 	OWNER_CODE_MAX_LENGTH,
 	ownerRegistrationCompletenessSchema,
@@ -16,8 +17,21 @@ import {
 	petStatusSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
 import {
+	administerPetVaccineInputSchema,
+	createPetAllergyInputSchema,
+	createPetChronicConditionInputSchema,
+	createPetMedicalAlertInputSchema,
+	createPetVaccinePlanInputSchema,
+	deactivatePetMedicalAlertInputSchema,
+	reportVaccineAdverseReactionInputSchema,
+	skipPetVaccinePlanInputSchema,
+	updatePetAllergyStatusInputSchema,
+	updatePetChronicConditionStatusInputSchema,
+} from "#/shared/schemas/pets/pet-inputs.schema";
+import {
 	encounterDiagnosisTypeSchema,
 	encounterMucousMembraneSchema,
+	encounterNumberSchema,
 	encounterStatusSchema,
 	encounterTypeSchema,
 } from "./encounter-enums.schema";
@@ -298,4 +312,104 @@ export const removeEncounterDiagnosisInputSchema = z.object({
 });
 export type RemoveEncounterDiagnosisInput = z.infer<
 	typeof removeEncounterDiagnosisInputSchema
+>;
+
+export const encounterActorRoleSchema = z.enum([
+	"ADMIN",
+	...employeeRoleSchema.options,
+]);
+export type EncounterActorRoleDto = z.infer<typeof encounterActorRoleSchema>;
+
+export const encounterPetNavigationTargetQuerySchema = z.object({
+	petId: z.int().positive(),
+	encounterCode: encounterNumberSchema.nullable().optional(),
+});
+export type EncounterPetNavigationTargetQueryInput = z.infer<
+	typeof encounterPetNavigationTargetQuerySchema
+>;
+
+const encounterSafetyActorFields = {
+	encounterId: z.int().positive(),
+	actorStaffId: z.int().positive(),
+	actorRole: encounterActorRoleSchema,
+};
+
+export const encounterCreatePetAllergyInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: createPetAllergyInputSchema,
+});
+export type EncounterCreatePetAllergyInput = z.infer<
+	typeof encounterCreatePetAllergyInputSchema
+>;
+
+export const encounterUpdatePetAllergyStatusInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: updatePetAllergyStatusInputSchema,
+});
+export type EncounterUpdatePetAllergyStatusInput = z.infer<
+	typeof encounterUpdatePetAllergyStatusInputSchema
+>;
+
+export const encounterCreatePetChronicConditionInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: createPetChronicConditionInputSchema,
+});
+export type EncounterCreatePetChronicConditionInput = z.infer<
+	typeof encounterCreatePetChronicConditionInputSchema
+>;
+
+export const encounterUpdatePetChronicConditionStatusInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: updatePetChronicConditionStatusInputSchema,
+});
+export type EncounterUpdatePetChronicConditionStatusInput = z.infer<
+	typeof encounterUpdatePetChronicConditionStatusInputSchema
+>;
+
+export const encounterCreatePetMedicalAlertInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: createPetMedicalAlertInputSchema,
+});
+export type EncounterCreatePetMedicalAlertInput = z.infer<
+	typeof encounterCreatePetMedicalAlertInputSchema
+>;
+
+export const encounterDeactivatePetMedicalAlertInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: deactivatePetMedicalAlertInputSchema,
+});
+export type EncounterDeactivatePetMedicalAlertInput = z.infer<
+	typeof encounterDeactivatePetMedicalAlertInputSchema
+>;
+
+export const encounterCreatePetVaccinePlanInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: createPetVaccinePlanInputSchema,
+});
+export type EncounterCreatePetVaccinePlanInput = z.infer<
+	typeof encounterCreatePetVaccinePlanInputSchema
+>;
+
+export const encounterSkipPetVaccinePlanInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: skipPetVaccinePlanInputSchema,
+});
+export type EncounterSkipPetVaccinePlanInput = z.infer<
+	typeof encounterSkipPetVaccinePlanInputSchema
+>;
+
+export const encounterAdministerPetVaccineInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: administerPetVaccineInputSchema,
+});
+export type EncounterAdministerPetVaccineInput = z.infer<
+	typeof encounterAdministerPetVaccineInputSchema
+>;
+
+export const encounterReportVaccineAdverseReactionInputSchema = z.object({
+	...encounterSafetyActorFields,
+	payload: reportVaccineAdverseReactionInputSchema,
+});
+export type EncounterReportVaccineAdverseReactionInput = z.infer<
+	typeof encounterReportVaccineAdverseReactionInputSchema
 >;

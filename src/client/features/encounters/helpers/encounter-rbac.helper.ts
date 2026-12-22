@@ -16,6 +16,13 @@ export interface EncounterRbacPermissions {
 	readonly canTransitionEncounterStatus: boolean;
 	readonly canPivotEncounterType: boolean;
 	readonly canConfirmSafety: boolean;
+	readonly canWriteSafetySuspectedItems: boolean;
+	readonly canVerifyOrResolveSafetyItem: boolean;
+	readonly canManageMedicalAlerts: boolean;
+	readonly canSkipVaccinePlan: boolean;
+	readonly canReportAdverseReaction: boolean;
+	readonly canRecordVaccination: boolean;
+	readonly mustAssignSupervisingVetForVaccine: boolean;
 	readonly canCloseEncounter: boolean;
 	readonly canMarkPetDeceased: boolean;
 	readonly canRecordVitalsAndIntake: boolean;
@@ -36,6 +43,13 @@ export function getEncounterRbacPermissions(
 			canTransitionEncounterStatus: true,
 			canPivotEncounterType: true,
 			canConfirmSafety: true,
+			canWriteSafetySuspectedItems: true,
+			canVerifyOrResolveSafetyItem: true,
+			canManageMedicalAlerts: true,
+			canSkipVaccinePlan: true,
+			canReportAdverseReaction: true,
+			canRecordVaccination: true,
+			mustAssignSupervisingVetForVaccine: false,
 			canCloseEncounter: true,
 			canMarkPetDeceased: true,
 			canRecordVitalsAndIntake: true,
@@ -54,6 +68,13 @@ export function getEncounterRbacPermissions(
 			canTransitionEncounterStatus: false,
 			canPivotEncounterType: false,
 			canConfirmSafety: false,
+			canWriteSafetySuspectedItems: true,
+			canVerifyOrResolveSafetyItem: false,
+			canManageMedicalAlerts: false,
+			canSkipVaccinePlan: false,
+			canReportAdverseReaction: false,
+			canRecordVaccination: true,
+			mustAssignSupervisingVetForVaccine: true,
 			canCloseEncounter: false,
 			canMarkPetDeceased: false,
 			canRecordVitalsAndIntake: true,
@@ -71,6 +92,13 @@ export function getEncounterRbacPermissions(
 		canTransitionEncounterStatus: false,
 		canPivotEncounterType: false,
 		canConfirmSafety: false,
+		canWriteSafetySuspectedItems: false,
+		canVerifyOrResolveSafetyItem: false,
+		canManageMedicalAlerts: false,
+		canSkipVaccinePlan: false,
+		canReportAdverseReaction: false,
+		canRecordVaccination: false,
+		mustAssignSupervisingVetForVaccine: false,
 		canCloseEncounter: false,
 		canMarkPetDeceased: false,
 		canRecordVitalsAndIntake: false,

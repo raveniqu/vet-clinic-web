@@ -47,7 +47,7 @@ export function AppCollapsibleArchivedFooter({
 							type="button"
 							variant="ghost"
 							size="sm"
-							className="w-full justify-between px-1 text-muted-foreground hover:bg-transparent hover:text-foreground"
+							className="w-full justify-between text-muted-foreground hover:bg-transparent hover:text-foreground"
 						/>
 					}
 				>
@@ -81,7 +81,7 @@ export function AppCollapsibleArchivedFooter({
 								}
 							>
 								<ItemContent className="min-w-0 gap-2">
-									<ItemTitle className="line-clamp-none flex-wrap gap-2 text-muted-foreground">
+									<ItemTitle className="flex-wrap gap-2 p-px text-muted-foreground">
 										<span>{item.title}</span>
 										{item.badges?.map((badgeLabel) => (
 											<GhostBadge key={badgeLabel}>{badgeLabel}</GhostBadge>

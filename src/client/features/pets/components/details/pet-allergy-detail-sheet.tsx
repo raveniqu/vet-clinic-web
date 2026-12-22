@@ -8,13 +8,6 @@ import {
 	Stethoscope,
 } from "lucide-react";
 import { usePetAllergyRecordsContext } from "#/client/features/pets/contexts/pet-allergy-records.context";
-import {
-	formatAllergySeverityLabel,
-	formatAllergyTypeLabel,
-	formatAllergyVerificationLabel,
-	formatConditionSeverityLabel,
-	formatConditionStatusLabel,
-} from "#/client/features/pets/helpers/pet-allergy-records.helper";
 import { usePetAllergyActions } from "#/client/features/pets/hooks/use-pet-allergy-actions";
 import {
 	GhostBadge,
@@ -24,6 +17,13 @@ import {
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
 import { AppSheetContent } from "#/client/shared/components/app-sheet";
+import {
+	formatAllergySeverityLabel,
+	formatAllergyTypeLabel,
+	formatAllergyVerificationLabel,
+	formatConditionSeverityLabel,
+	formatConditionStatusLabel,
+} from "#/client/shared/helpers/clinical-safety-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import {

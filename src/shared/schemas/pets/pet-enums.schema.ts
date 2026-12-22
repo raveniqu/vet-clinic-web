@@ -93,12 +93,16 @@ export const petVaccinePlanStatusSchema = z.enum([
 	"OVERDUE",
 	"DUE",
 	"PLANNED",
+	"COMPLETED",
 	"SKIPPED",
 	"CANCELLED",
 ]);
 export type PetVaccinePlanStatusDto = z.infer<
 	typeof petVaccinePlanStatusSchema
 >;
+
+export const petVaccineCategorySchema = z.enum(["CORE", "NON_CORE"]);
+export type PetVaccineCategoryDto = z.infer<typeof petVaccineCategorySchema>;
 
 export const petVaccinationSourceSchema = z.enum([
 	"IN_CLINIC",

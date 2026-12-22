@@ -86,3 +86,14 @@ export const encounterMucousMembraneSchema = z.enum([
 export type EncounterMucousMembraneDto = z.infer<
 	typeof encounterMucousMembraneSchema
 >;
+
+export const encounterAmendmentTargetSectionSchema = z.enum([
+	"CLINICAL_NOTE",
+	"VITAL_SIGNS",
+	"DIAGNOSIS",
+	"PRESCRIPTION",
+	"OTHER",
+]);
+export type EncounterAmendmentTargetSectionDto = z.infer<
+	typeof encounterAmendmentTargetSectionSchema
+>;

@@ -5,7 +5,6 @@ import {
 	Lock,
 	Pill,
 	Scissors,
-	ShieldAlert,
 } from "lucide-react";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { ENCOUNTER_DETAIL_TAB_DEFINITIONS } from "#/client/features/encounters/helpers/encounter-detail-labels.helper";
@@ -35,6 +34,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/tabs";
 import type { EncounterDetailTabDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import { EncounterTabClinical } from "../tab-clinical/encounter-tab-clinical";
+import { EncounterTabSafetyVaccines } from "../tab-safety/encounter-tab-safety-vaccines";
 
 export function EncounterTabsWorkspace() {
 	const { merged, activeTab, setActiveTab, permissions } =
@@ -142,38 +142,7 @@ export function EncounterTabsWorkspace() {
 			</TabsContent>
 
 			<TabsContent value="safety-vaccines">
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle className="flex items-center gap-2">
-							<ShieldAlert className="size-4 text-primary" aria-hidden="true" />
-							<span>ความปลอดภัย แพ้ยา โรคประจำตัว &amp; สมุดวัคซีน</span>
-						</AppCardTitle>
-						<AppCardDescription className="text-sm leading-relaxed">
-							ซิงค์ข้อมูลสดกับคลังเวชระเบียนของ {encounter.petName} (
-							{encounter.petCode}) เพื่อจัดการประวัติแพ้ยา โรคประจำตัว
-							และฉีดวัคซีน/ถ่ายพยาธิขณะตรวจ
-						</AppCardDescription>
-					</AppCardHeader>
-					<AppCardContent className="flex flex-wrap items-center gap-3 text-sm">
-						<GhostBadge className="tabular-nums">
-							รายการความเสี่ยง/โรคประจำตัว: {tabCounts.safetyRiskCount}
-						</GhostBadge>
-						<GhostBadge className="tabular-nums">
-							แผนวัคซีนที่ครบกำหนด/เกินกำหนด: {tabCounts.dueVaccineCount}
-						</GhostBadge>
-						{merged.canNavigatePetProfile ? (
-							<AppButtonLink
-								to="/pets/$petId"
-								params={{ petId: String(encounter.petId) }}
-								size="sm"
-								variant="outline"
-							>
-								<span>เปิดเวชระเบียนสัตว์เลี้ยง</span>
-								<ExternalLink aria-hidden="true" />
-							</AppButtonLink>
-						) : null}
-					</AppCardContent>
-				</AppCard>
+				<EncounterTabSafetyVaccines />
 			</TabsContent>
 
 			<TabsContent value="medications">

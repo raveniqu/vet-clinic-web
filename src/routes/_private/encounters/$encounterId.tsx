@@ -1,10 +1,14 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-service-catalogs.query";
+import { listServicePricesQuery } from "#/client/caches/core/queries/list-service-prices.query";
 import { getEncounterByIdQuery } from "#/client/caches/encounters/queries/get-encounter-by-id.query";
 import { getOwnerByIdQuery } from "#/client/caches/owners/queries/get-owner-by-id.query";
 import { getPetAllergyRecordsQuery } from "#/client/caches/pets/queries/get-pet-allergy-records.query";
 import { getPetByIdQuery } from "#/client/caches/pets/queries/get-pet-by-id.query";
 import { getPetVaccineBookQuery } from "#/client/caches/pets/queries/get-pet-vaccine-book.query";
 import { getPetWeightsQuery } from "#/client/caches/pets/queries/get-pet-weights.query";
+import { listPharmacyProductLotsQuery } from "#/client/caches/pharmacy/queries/list-pharmacy-product-lots.query";
+import { listPharmacyProductsQuery } from "#/client/caches/pharmacy/queries/list-pharmacy-products.query";
 import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
 import { encounterDetailRouteSearchSchema } from "#/client/features/encounters/models/encounters-route-search.model";
 import { EncounterDetailsScreen } from "#/client/features/encounters/screens/details";
@@ -47,6 +51,18 @@ export const Route = createFileRoute("/_private/encounters/$encounterId")({
 					.query(getPetVaccineBookQuery(detail.encounter.petId))
 					.catch(() => undefined),
 				context.queryClient.query(getQueueBoardQuery()).catch(() => undefined),
+				context.queryClient
+					.query(listServiceCatalogsQuery())
+					.catch(() => undefined),
+				context.queryClient
+					.query(listServicePricesQuery())
+					.catch(() => undefined),
+				context.queryClient
+					.query(listPharmacyProductsQuery({ status: "ACTIVE" }))
+					.catch(() => undefined),
+				context.queryClient
+					.query(listPharmacyProductLotsQuery({ includeUnavailable: true }))
+					.catch(() => undefined),
 			];
 
 			if (!isSyntheticPet) {

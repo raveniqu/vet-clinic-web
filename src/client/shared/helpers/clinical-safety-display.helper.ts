@@ -15,6 +15,7 @@ import type {
 import type {
 	PetAllergyDto,
 	PetChronicConditionDto,
+	PetMedicalAlertDto,
 } from "#/shared/schemas/pets/pet-responses.schema";
 
 export type SelectedSafetyDetailItem =
@@ -56,6 +57,13 @@ const CONDITION_SEVERITY_PRIORITY: Record<
 	MODERATE: 1,
 	MILD: 2,
 	UNKNOWN: 3,
+};
+
+const ALERT_SEVERITY_PRIORITY: Record<PetMedicalAlertSeverityDto, number> = {
+	CRITICAL: 0,
+	HIGH: 1,
+	WARNING: 2,
+	INFO: 3,
 };
 
 export function formatAllergyTypeLabel(type: PetAllergyTypeDto): string {
@@ -190,6 +198,32 @@ export function formatSafetyShortDate(isoDate: string | null): string {
 
 export function formatSafetyLongDate(isoDate: string | null): string {
 	return formatThaiLongDate(isoDate, "ไม่ระบุวันที่");
+}
+
+export function partitionMedicalAlerts(
+	medicalAlerts: readonly PetMedicalAlertDto[],
+) {
+	const activeAlerts = medicalAlerts
+		.filter((item) => item.isActive)
+		.sort(
+			(a, b) =>
+				ALERT_SEVERITY_PRIORITY[a.severity] -
+					ALERT_SEVERITY_PRIORITY[b.severity] ||
+				b.effectiveFrom.localeCompare(a.effectiveFrom),
+		);
+
+	const deactivatedAlerts = medicalAlerts
+		.filter((item) => !item.isActive)
+		.sort((a, b) =>
+			(b.deactivatedAt ?? b.effectiveFrom).localeCompare(
+				a.deactivatedAt ?? a.effectiveFrom,
+			),
+		);
+
+	return {
+		activeAlerts,
+		deactivatedAlerts,
+	};
 }
 
 export function partitionAllergies(allergies: readonly PetAllergyDto[]) {

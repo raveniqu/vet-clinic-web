@@ -15,6 +15,7 @@ import {
 import { petDemographicsSchema } from "#/shared/schemas/pets/pet-responses.schema";
 import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
+	encounterAmendmentTargetSectionSchema,
 	encounterDiagnosisTypeSchema,
 	encounterDocumentTypeSchema,
 	encounterMucousMembraneSchema,
@@ -214,6 +215,46 @@ export type EncounterDiagnosisItemDto = z.infer<
 	typeof encounterDiagnosisItemSchema
 >;
 
+export const encounterClinicalAmendmentItemSchema = z.object({
+	amendmentId: z.int().positive(),
+	encounterId: z.int().positive(),
+	targetSection: encounterAmendmentTargetSectionSchema,
+	amendmentReason: z.string().trim().min(1).max(500),
+	amendmentContent: z.string().trim().min(1).max(5000),
+	amendedByName: z.string().trim().min(1).max(255),
+	createdAt: z.string(),
+});
+export type EncounterClinicalAmendmentItemDto = z.infer<
+	typeof encounterClinicalAmendmentItemSchema
+>;
+
+export const encounterLinkedServiceChargeSchema = z.object({
+	serviceChargeId: z.int().positive(),
+	encounterId: z.int().positive(),
+	serviceCatalogId: z.int().positive(),
+	serviceNameSnapshot: z.string().trim().min(1).max(255),
+	unitPriceSnapshot: z.number().nonnegative(),
+	quantity: z.number().positive(),
+	lineTotal: z.number().nonnegative(),
+	linkedVaccineRecordId: z.int().positive().nullable(),
+	isBillable: z.boolean(),
+	recordedByName: z.string().trim().min(1).max(255),
+	createdAt: z.string(),
+});
+export type EncounterLinkedServiceChargeDto = z.infer<
+	typeof encounterLinkedServiceChargeSchema
+>;
+
+export const petEncounterNavigationTargetSchema = z.object({
+	encounterId: z.int().positive().nullable(),
+	encounterNumber: encounterNumberSchema.nullable(),
+	encounterStatus: encounterStatusSchema.nullable(),
+	matchType: z.enum(["CODED_ENCOUNTER", "ACTIVE_ENCOUNTER", "NONE"]),
+});
+export type PetEncounterNavigationTargetDto = z.infer<
+	typeof petEncounterNavigationTargetSchema
+>;
+
 export const encounterDetailResponseSchema = z.object({
 	encounter: encounterListItemSchema,
 	patientDemographics: petDemographicsSchema,
@@ -229,6 +270,10 @@ export const encounterDetailResponseSchema = z.object({
 	vitalSigns: z.array(encounterVitalSignItemSchema),
 	clinicalNote: encounterClinicalNoteSchema,
 	diagnoses: z.array(encounterDiagnosisItemSchema),
+	amendments: z.array(encounterClinicalAmendmentItemSchema).default([]),
+	vaccineServiceCharges: z
+		.array(encounterLinkedServiceChargeSchema)
+		.default([]),
 });
 export type EncounterDetailResponse = z.infer<
 	typeof encounterDetailResponseSchema

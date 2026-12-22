@@ -5,11 +5,11 @@ import {
 	TriangleAlert,
 } from "lucide-react";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
+import { usePetVaccineActions } from "#/client/features/pets/hooks/use-pet-vaccine-actions";
 import {
 	formatLongThaiDate,
 	formatRouteLabel,
-} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
-import { usePetVaccineActions } from "#/client/features/pets/hooks/use-pet-vaccine-actions";
+} from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import {
 	Alert,
 	AlertDescription,
@@ -153,6 +153,30 @@ export function PetVaccineDetailBody() {
 							<ItemTitle>{selectedRecord.manufacturer ?? "—"}</ItemTitle>
 						</ItemContent>
 					</Item>
+
+					{selectedRecord.dispensingNumber ? (
+						<>
+							<Item size="xs" className="gap-2 p-0">
+								<ItemContent className="gap-2">
+									<ItemDescription>เลขที่ใบเบิกใช้จากคลังยา</ItemDescription>
+									<ItemTitle className="font-mono tabular-nums">
+										{selectedRecord.dispensingNumber}
+									</ItemTitle>
+								</ItemContent>
+							</Item>
+							<Item size="xs" className="gap-2 p-0">
+								<ItemContent className="gap-2">
+									<ItemDescription>จำนวนที่ตัดสต็อก</ItemDescription>
+									<ItemTitle className="tabular-nums">
+										{selectedRecord.dispensedQty !== null &&
+										selectedRecord.dispensedUnit
+											? `${selectedRecord.dispensedQty.toLocaleString("th-TH", { maximumFractionDigits: 3 })} ${selectedRecord.dispensedUnit}`
+											: "—"}
+									</ItemTitle>
+								</ItemContent>
+							</Item>
+						</>
+					) : null}
 				</ItemGroup>
 			</section>
 

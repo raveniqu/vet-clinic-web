@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { OWNER_ACTOR_DISPLAY_NAME } from "#/client/caches/employees/mocks/employees.mock-seed";
 import type {
 	PetAllergyAssessmentStatusDto,
@@ -7,7 +8,7 @@ import type {
 import type {
 	PetAllergyDto,
 	PetChronicConditionDto,
-	PetMedicalAlertDto,
+	petMedicalAlertSchema,
 } from "#/shared/schemas/pets/pet-responses.schema";
 
 export interface PetAllergyRecordsSeedScenario {
@@ -16,11 +17,11 @@ export interface PetAllergyRecordsSeedScenario {
 	readonly conditionAssessmentStatus: PetConditionAssessmentStatusDto;
 	readonly lastReviewedAt: string | null;
 	readonly lastReviewedByName: string | null;
-	readonly medicalAlerts: readonly PetMedicalAlertDto[];
+	readonly medicalAlerts: readonly z.input<typeof petMedicalAlertSchema>[];
 	readonly allergies: readonly PetAllergyDto[];
 	readonly chronicConditions: readonly PetChronicConditionDto[];
 }
-const MOCK_ALERTS_FULL: readonly PetMedicalAlertDto[] = [
+const MOCK_ALERTS_FULL: readonly z.input<typeof petMedicalAlertSchema>[] = [
 	{
 		alertId: 1,
 		category: "MEDICATION_PRECAUTION",
@@ -158,7 +159,7 @@ const MOCK_CONDITIONS_FULL: readonly PetChronicConditionDto[] = [
 	},
 ];
 
-const MOCK_ALERTS_DECEASED: readonly PetMedicalAlertDto[] = [
+const MOCK_ALERTS_DECEASED: readonly z.input<typeof petMedicalAlertSchema>[] = [
 	{
 		alertId: 31,
 		category: "ANESTHESIA_RISK",
@@ -225,18 +226,19 @@ const MOCK_CONDITIONS_DECEASED: readonly PetChronicConditionDto[] = [
 	},
 ];
 
-const MOCK_ALERTS_CHAO_KUAY: readonly PetMedicalAlertDto[] = [
-	{
-		alertId: 914101,
-		category: "MEDICATION_PRECAUTION",
-		title: "หลีกเลี่ยงยากลุ่ม Aminopenicillin (Amoxicillin / Ampicillin)",
-		description:
-			"มีประวัติลมพิษเฉียบพลันและหน้าบวมหลังได้รับยา Amoxicillin — เลือกใช้ยากลุ่มอื่นที่ไม่เกิดการแพ้ข้ามกลุ่มและเฝ้าระวังอาการช็อก",
-		severity: "CRITICAL",
-		effectiveFrom: "2025-10-14",
-		encounterCode: "ENC-202612-EM0014",
-	},
-];
+const MOCK_ALERTS_CHAO_KUAY: readonly z.input<typeof petMedicalAlertSchema>[] =
+	[
+		{
+			alertId: 914101,
+			category: "MEDICATION_PRECAUTION",
+			title: "หลีกเลี่ยงยากลุ่ม Aminopenicillin (Amoxicillin / Ampicillin)",
+			description:
+				"มีประวัติลมพิษเฉียบพลันและหน้าบวมหลังได้รับยา Amoxicillin — เลือกใช้ยากลุ่มอื่นที่ไม่เกิดการแพ้ข้ามกลุ่มและเฝ้าระวังอาการช็อก",
+			severity: "CRITICAL",
+			effectiveFrom: "2025-10-14",
+			encounterCode: "ENC-202612-EM0014",
+		},
+	];
 
 const MOCK_ALLERGIES_CHAO_KUAY: readonly PetAllergyDto[] = [
 	{
@@ -275,7 +277,7 @@ const MOCK_CONDITIONS_LUCKY: readonly PetChronicConditionDto[] = [
 	},
 ];
 
-const MOCK_ALERTS_SOMCHAI: readonly PetMedicalAlertDto[] = [
+const MOCK_ALERTS_SOMCHAI: readonly z.input<typeof petMedicalAlertSchema>[] = [
 	{
 		alertId: 915101,
 		category: "ANESTHESIA_RISK",
