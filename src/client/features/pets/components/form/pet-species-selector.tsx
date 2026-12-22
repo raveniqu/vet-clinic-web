@@ -4,7 +4,6 @@ import {
 	Cat,
 	ChevronsUpDown,
 	Dog,
-	Info,
 	Loader2,
 	Plus,
 	Search,
@@ -23,11 +22,6 @@ import {
 } from "#/client/shared/components/app-input-group";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
-import {
-	Alert,
-	AlertDescription,
-	AlertTitle,
-} from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	DropdownMenu,
