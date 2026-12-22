@@ -110,3 +110,76 @@ export const getEncounterDocumentsInputSchema = z.object({
 export type GetEncounterDocumentsInput = z.infer<
 	typeof getEncounterDocumentsInputSchema
 >;
+
+export const ENCOUNTER_DISCHARGE_INSTRUCTIONS_MAX_LENGTH = 2000;
+export const ENCOUNTER_DECEASED_REASON_MAX_LENGTH = 500;
+
+export const encounterIdParamSchema = z.object({
+	encounterId: z.coerce.number().int().positive(),
+});
+export type EncounterIdParamInput = z.infer<typeof encounterIdParamSchema>;
+
+export const encounterTransitionTargetStatusSchema =
+	encounterStatusSchema.extract([
+		"IN_PROGRESS",
+		"WAITING_RESULTS",
+		"READY_FOR_DISCHARGE",
+	]);
+export type EncounterTransitionTargetStatusDto = z.infer<
+	typeof encounterTransitionTargetStatusSchema
+>;
+
+export const transitionEncounterStatusInputSchema = z.object({
+	encounterId: z.int().positive(),
+	targetStatus: encounterTransitionTargetStatusSchema,
+});
+export type TransitionEncounterStatusInput = z.infer<
+	typeof transitionEncounterStatusInputSchema
+>;
+
+export const pivotEncounterTypeInputSchema = z.object({
+	encounterId: z.int().positive(),
+	encounterType: encounterTypeSchema,
+});
+export type PivotEncounterTypeInput = z.infer<
+	typeof pivotEncounterTypeInputSchema
+>;
+
+export const confirmEncounterSafetyInputSchema = z
+	.object({
+		encounterId: z.int().positive(),
+		confirmNoKnownAllergies: z.boolean(),
+		confirmNoKnownConditions: z.boolean(),
+		reviewedByStaffId: z.int().positive(),
+	})
+	.refine(
+		(val) => val.confirmNoKnownAllergies || val.confirmNoKnownConditions,
+		{ message: "กรุณายืนยันอย่างน้อย 1 รายการ" },
+	);
+export type ConfirmEncounterSafetyInput = z.infer<
+	typeof confirmEncounterSafetyInputSchema
+>;
+
+export const closeEncounterInputSchema = z.object({
+	encounterId: z.int().positive(),
+	dischargeInstructions: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DISCHARGE_INSTRUCTIONS_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	redirectToPos: z.boolean().optional(),
+});
+export type CloseEncounterInput = z.infer<typeof closeEncounterInputSchema>;
+
+export const markPetDeceasedFromEncounterInputSchema = z.object({
+	encounterId: z.int().positive(),
+	reason: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DECEASED_REASON_MAX_LENGTH)
+		.optional(),
+});
+export type MarkPetDeceasedFromEncounterInput = z.infer<
+	typeof markPetDeceasedFromEncounterInputSchema
+>;

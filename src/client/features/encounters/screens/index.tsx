@@ -17,39 +17,42 @@ import { CancelEncounterDialog } from "../components/dialogs/cancel-encounter-di
 import { DirectEmergencyEncounterSheet } from "../components/sheets/direct-emergency-encounter-sheet";
 import { EncounterPrintDocumentsSheet } from "../components/sheets/encounter-print-documents-sheet";
 import { ReceiveFromQueueSheet } from "../components/sheets/receive-from-queue-sheet";
+import { EncounterSharedOverlayProvider } from "../contexts/encounter-shared-overlay.context";
 import { EncountersDashboardProvider } from "../contexts/encounters-dashboard.context";
 import { EncountersOverlayProvider } from "../contexts/encounters-overlay.context";
 
 export function EncountersScreen() {
 	return (
-		<EncountersDashboardProvider>
-			<EncountersOverlayProvider>
-				<AppDashboardRoot className="lg:pt-0">
-					<AppDashboardHeader>
-						<AppDashboardTitle>ห้องตรวจ OPD</AppDashboardTitle>
-						<AppDashboardDescription>
-							ติดตามเคสตรวจรักษา เคสรอผลตรวจ เคสรอลงนามปิด และค้นประวัติย้อนหลัง
-						</AppDashboardDescription>
-						<AppDashboardActions>
-							<EncounterDirectEmergencyTrigger />
-							<EncounterReceiveQueueTrigger />
-						</AppDashboardActions>
-					</AppDashboardHeader>
-					<AppDashboardContent>
-						<EncountersReadonlyBanner />
-						<EncountersSummary />
-						<div className="col-span-full flex flex-col gap-6">
-							<EncountersToolbar />
-							<EncountersWorklistView />
-						</div>
-					</AppDashboardContent>
-				</AppDashboardRoot>
-				<ReceiveFromQueueSheet />
-				<DirectEmergencyEncounterSheet />
-				<EncounterPrintDocumentsSheet />
-				<CancelEncounterDialog />
-				<EmergencyRegistrationDialog />
-			</EncountersOverlayProvider>
-		</EncountersDashboardProvider>
+		<EncounterSharedOverlayProvider>
+			<EncountersDashboardProvider>
+				<EncountersOverlayProvider>
+					<AppDashboardRoot className="lg:pt-0">
+						<AppDashboardHeader>
+							<AppDashboardTitle>ห้องตรวจ OPD</AppDashboardTitle>
+							<AppDashboardDescription>
+								ติดตามเคสตรวจรักษา เคสรอผลตรวจ เคสรอลงนามปิด และค้นประวัติย้อนหลัง
+							</AppDashboardDescription>
+							<AppDashboardActions>
+								<EncounterDirectEmergencyTrigger />
+								<EncounterReceiveQueueTrigger />
+							</AppDashboardActions>
+						</AppDashboardHeader>
+						<AppDashboardContent>
+							<EncountersReadonlyBanner />
+							<EncountersSummary />
+							<div className="col-span-full flex flex-col gap-6">
+								<EncountersToolbar />
+								<EncountersWorklistView />
+							</div>
+						</AppDashboardContent>
+					</AppDashboardRoot>
+					<ReceiveFromQueueSheet />
+					<DirectEmergencyEncounterSheet />
+					<EncounterPrintDocumentsSheet />
+					<CancelEncounterDialog />
+					<EmergencyRegistrationDialog />
+				</EncountersOverlayProvider>
+			</EncountersDashboardProvider>
+		</EncounterSharedOverlayProvider>
 	);
 }

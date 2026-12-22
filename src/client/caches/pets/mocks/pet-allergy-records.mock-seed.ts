@@ -225,6 +225,150 @@ const MOCK_CONDITIONS_DECEASED: readonly PetChronicConditionDto[] = [
 	},
 ];
 
+const MOCK_ALERTS_CHAO_KUAY: readonly PetMedicalAlertDto[] = [
+	{
+		alertId: 914101,
+		category: "MEDICATION_PRECAUTION",
+		title: "หลีกเลี่ยงยากลุ่ม Aminopenicillin (Amoxicillin / Ampicillin)",
+		description:
+			"มีประวัติลมพิษเฉียบพลันและหน้าบวมหลังได้รับยา Amoxicillin — เลือกใช้ยากลุ่มอื่นที่ไม่เกิดการแพ้ข้ามกลุ่มและเฝ้าระวังอาการช็อก",
+		severity: "CRITICAL",
+		effectiveFrom: "2025-10-14",
+		encounterCode: "ENC-202612-EM0014",
+	},
+];
+
+const MOCK_ALLERGIES_CHAO_KUAY: readonly PetAllergyDto[] = [
+	{
+		allergyId: 914101,
+		allergyType: "MEDICATION",
+		allergenName: "Amoxicillin",
+		relatedProductName: "Amoxicillin / Clavulanic Acid (Synulox)",
+		reactionDescription: "ลมพิษเฉียบพลันและบวมบริเวณใบหน้าภายใน 30 นาทีหลังรับประทานยา",
+		severity: "SEVERE",
+		dataSource: "CLINICIAN_OBSERVED",
+		verificationStatus: "CONFIRMED",
+		identifiedDate: "2025-10-14",
+		recordedByName: "น.สพ. สมศักดิ์ รักสัตว์",
+		verifiedByName: OWNER_ACTOR_DISPLAY_NAME,
+		verifiedAt: "2025-10-14",
+		refutedOrResolvedReason: null,
+		encounterCode: "ENC-202612-EM0014",
+		notes: "หลีกเลี่ยงยากลุ่ม Penicillin ในกรณีฉุกเฉิน",
+	},
+];
+
+const MOCK_CONDITIONS_LUCKY: readonly PetChronicConditionDto[] = [
+	{
+		conditionId: 910601,
+		conditionName: "โรคไตเรื้อรังระยะที่ 2 (CKD Stage 2)",
+		severity: "MODERATE",
+		conditionStatus: "CONTROLLED",
+		dataSource: "TEST_CONFIRMED",
+		diagnosedDate: "2026-04-12",
+		diagnosedByName: OWNER_ACTOR_DISPLAY_NAME,
+		externalClinicName: null,
+		managementNotes: "หลีกเลี่ยงยา NSAIDs และจำกัดโปรตีน/ฟอสฟอรัสด้วยอาหารสูตรโรคไต",
+		recordedByName: OWNER_ACTOR_DISPLAY_NAME,
+		encounterCode: "ENC-202612-WK0003",
+		resolvedReason: null,
+	},
+];
+
+const MOCK_ALERTS_SOMCHAI: readonly PetMedicalAlertDto[] = [
+	{
+		alertId: 915101,
+		category: "ANESTHESIA_RISK",
+		title: "เฝ้าระวังโรคหัวใจลิ้นหัวใจเสื่อม (MMVD) ก่อนวางยาสลบ",
+		description:
+			"ตรวจพบเสียงหัวใจรั่วระดับ 3/6 ควรประเมิน Echocardiogram และลดอัตราการให้สารน้ำเข้าหลอดเลือดดำก่อนทำหัตถการทันตกรรม",
+		severity: "HIGH",
+		effectiveFrom: "2026-07-08",
+		encounterCode: "ENC-202612-AA0006",
+	},
+];
+
+const MOCK_CONDITIONS_SOMCHAI: readonly PetChronicConditionDto[] = [
+	{
+		conditionId: 915101,
+		conditionName: "โรคลิ้นหัวใจไมตรัลเสื่อม (MMVD Stage B2)",
+		severity: "MODERATE",
+		conditionStatus: "ACTIVE",
+		dataSource: "TEST_CONFIRMED",
+		diagnosedDate: "2026-07-08",
+		diagnosedByName: OWNER_ACTOR_DISPLAY_NAME,
+		externalClinicName: null,
+		managementNotes:
+			"รับประทานยา Pimobendan ต่อเนื่อง หลีกเลี่ยงความเครียดและการให้สารน้ำปริมาณมากอย่างรวดเร็ว",
+		recordedByName: OWNER_ACTOR_DISPLAY_NAME,
+		encounterCode: "ENC-202612-AA0006",
+		resolvedReason: null,
+	},
+];
+
+const MOCK_ALLERGIES_BIGBIKE: readonly PetAllergyDto[] = [
+	{
+		allergyId: 915401,
+		allergyType: "MEDICATION",
+		allergenName: "Cephalexin",
+		relatedProductName: "Rilexine 300 mg",
+		reactionDescription: "อาเจียนรุนแรงและผื่นแดงที่หน้าท้องหลังได้รับยา",
+		severity: "MODERATE",
+		dataSource: "CLINICIAN_OBSERVED",
+		verificationStatus: "CONFIRMED",
+		identifiedDate: "2026-11-28",
+		recordedByName: "สพ.ญ. พิมพ์ชนก ใจดี",
+		verifiedByName: OWNER_ACTOR_DISPLAY_NAME,
+		verifiedAt: "2026-11-28",
+		refutedOrResolvedReason: null,
+		encounterCode: "ENC-202612-AA0009",
+		notes: "หลีกเลี่ยงยา Cephalosporin รุ่นที่ 1",
+	},
+];
+
+const MOCK_CONDITIONS_THONGYOD: readonly PetChronicConditionDto[] = [
+	{
+		conditionId: 915801,
+		conditionName: "กลุ่มอาการทางเดินปัสสาวะส่วนล่างในแมว (FLUTD)",
+		severity: "MILD",
+		conditionStatus: "CONTROLLED",
+		dataSource: "CLINICIAN_OBSERVED",
+		diagnosedDate: "2026-08-21",
+		diagnosedByName: "สพ.ญ. พิมพ์ชนก ใจดี",
+		externalClinicName: null,
+		managementNotes: "ควบคุมด้วยอาหารสูตร Urinary SO และกระตุ้นการดื่มน้ำ",
+		recordedByName: "สพ.ญ. พิมพ์ชนก ใจดี",
+		encounterCode: "ENC-202612-AA0013",
+		resolvedReason: null,
+	},
+];
+
+function createAssessedClearScenario(): PetAllergyRecordsSeedScenario {
+	return {
+		petStatus: "ACTIVE",
+		allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+		conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+		lastReviewedAt: "2026-12-01",
+		lastReviewedByName: OWNER_ACTOR_DISPLAY_NAME,
+		medicalAlerts: [],
+		allergies: [],
+		chronicConditions: [],
+	};
+}
+
+function createUnassessedScenario(): PetAllergyRecordsSeedScenario {
+	return {
+		petStatus: "ACTIVE",
+		allergyAssessmentStatus: "UNASSESSED",
+		conditionAssessmentStatus: "UNASSESSED",
+		lastReviewedAt: null,
+		lastReviewedByName: null,
+		medicalAlerts: [],
+		allergies: [],
+		chronicConditions: [],
+	};
+}
+
 export const SEED_ALLERGY_RECORDS_SCENARIOS_BY_PET_ID: Readonly<
 	Record<number, PetAllergyRecordsSeedScenario>
 > = {
@@ -238,16 +382,7 @@ export const SEED_ALLERGY_RECORDS_SCENARIOS_BY_PET_ID: Readonly<
 		allergies: MOCK_ALLERGIES_FULL,
 		chronicConditions: MOCK_CONDITIONS_FULL,
 	},
-	2: {
-		petStatus: "ACTIVE",
-		allergyAssessmentStatus: "UNASSESSED",
-		conditionAssessmentStatus: "UNASSESSED",
-		lastReviewedAt: null,
-		lastReviewedByName: null,
-		medicalAlerts: [],
-		allergies: [],
-		chronicConditions: [],
-	},
+	2: createUnassessedScenario(),
 	3: {
 		petStatus: "DECEASED",
 		allergyAssessmentStatus: "HAS_ALLERGIES",
@@ -268,4 +403,70 @@ export const SEED_ALLERGY_RECORDS_SCENARIOS_BY_PET_ID: Readonly<
 		allergies: [],
 		chronicConditions: [],
 	},
+	9141: {
+		petStatus: "ACTIVE",
+		allergyAssessmentStatus: "HAS_ALLERGIES",
+		conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+		lastReviewedAt: "2026-12-21",
+		lastReviewedByName: "น.สพ. สมศักดิ์ รักสัตว์",
+		medicalAlerts: MOCK_ALERTS_CHAO_KUAY,
+		allergies: MOCK_ALLERGIES_CHAO_KUAY,
+		chronicConditions: [],
+	},
+	9105: createAssessedClearScenario(),
+	9106: {
+		petStatus: "ACTIVE",
+		allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+		conditionAssessmentStatus: "HAS_CONDITIONS",
+		lastReviewedAt: "2026-12-21",
+		lastReviewedByName: "สพ.ญ. พิมพ์ชนก ใจดี",
+		medicalAlerts: [],
+		allergies: [],
+		chronicConditions: MOCK_CONDITIONS_LUCKY,
+	},
+	9107: createAssessedClearScenario(),
+	9150: createAssessedClearScenario(),
+	9151: {
+		petStatus: "ACTIVE",
+		allergyAssessmentStatus: "UNASSESSED",
+		conditionAssessmentStatus: "HAS_CONDITIONS",
+		lastReviewedAt: "2026-12-21",
+		lastReviewedByName: "สพ.ญ. พิมพ์ชนก ใจดี",
+		medicalAlerts: MOCK_ALERTS_SOMCHAI,
+		allergies: [],
+		chronicConditions: MOCK_CONDITIONS_SOMCHAI,
+	},
+	9152: createAssessedClearScenario(),
+	9153: createAssessedClearScenario(),
+	9154: {
+		petStatus: "ACTIVE",
+		allergyAssessmentStatus: "HAS_ALLERGIES",
+		conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
+		lastReviewedAt: "2026-11-28",
+		lastReviewedByName: "สพ.ญ. พิมพ์ชนก ใจดี",
+		medicalAlerts: [],
+		allergies: MOCK_ALLERGIES_BIGBIKE,
+		chronicConditions: [],
+	},
+	9155: createAssessedClearScenario(),
+	9156: createAssessedClearScenario(),
+	9157: createAssessedClearScenario(),
+	9158: {
+		petStatus: "ACTIVE",
+		allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
+		conditionAssessmentStatus: "HAS_CONDITIONS",
+		lastReviewedAt: "2026-12-01",
+		lastReviewedByName: "สพ.ญ. พิมพ์ชนก ใจดี",
+		medicalAlerts: [],
+		allergies: [],
+		chronicConditions: MOCK_CONDITIONS_THONGYOD,
+	},
+	9159: createAssessedClearScenario(),
+	9160: createAssessedClearScenario(),
+	9161: createAssessedClearScenario(),
+	9162: createUnassessedScenario(),
+	9163: createAssessedClearScenario(),
+	9164: createUnassessedScenario(),
+	9165: createAssessedClearScenario(),
+	9166: createAssessedClearScenario(),
 };

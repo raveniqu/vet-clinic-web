@@ -12,4 +12,7 @@ export const encounterKeys = {
 		[...encounterKeys.infiniteLists(), params] as const,
 	documents: (encounterId: number) =>
 		[...encounterKeys.all, "documents", encounterId] as const,
+	details: () => [...encounterKeys.all, "detail"] as const,
+	detail: (encounterId: number) =>
+		[...encounterKeys.details(), encounterId] as const,
 };

@@ -5,10 +5,14 @@ import {
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
+	EncounterCloseReadinessDto,
 	EncounterListItemDto,
 	EncounterMedicalDocumentDto,
+	EncounterTabBadgeCountsDto,
 	EncounterVetSummaryDto,
+	EncounterWeightSummaryDto,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
+import type { PetDemographicsDto } from "#/shared/schemas/pets/pet-responses.schema";
 
 export const SEED_ENCOUNTER_VETS: readonly EncounterVetSummaryDto[] = [
 	{
@@ -18,11 +22,118 @@ export const SEED_ENCOUNTER_VETS: readonly EncounterVetSummaryDto[] = [
 	},
 ];
 
+export interface EncounterDetailSeedExtension {
+	readonly initialAllergyHistory: string | null;
+	readonly initialMedicalHistory: string | null;
+	readonly safetyReviewedAt: string | null;
+	readonly safetyReviewedByName: string | null;
+	readonly dischargeInstructions: string | null;
+	readonly weightSummary: EncounterWeightSummaryDto;
+	readonly tabCounts: EncounterTabBadgeCountsDto;
+	readonly closeReadiness: EncounterCloseReadinessDto;
+}
+
 export interface EncountersMockSeedData {
 	readonly referenceTodayIso: string;
 	readonly encounters: readonly EncounterListItemDto[];
 	readonly medicalDocuments: readonly EncounterMedicalDocumentDto[];
+	readonly detailExtensionsByEncounterId: Readonly<
+		Record<number, EncounterDetailSeedExtension>
+	>;
 }
+
+export const SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID: Readonly<
+	Record<number, PetDemographicsDto>
+> = {
+	9141: {
+		sex: "MALE",
+		reproductiveStatus: "INTACT",
+		ageLabel: "4 ปี",
+		dateOfBirth: "2022-12-20",
+		birthDateIsEstimated: true,
+		color: "น้ำตาลเข้ม",
+		initialWeightKg: 4.4,
+		temperament: "NEEDS_MUZZLE",
+		microchipNumber: null,
+	},
+	9105: {
+		sex: "MALE",
+		reproductiveStatus: "INTACT",
+		ageLabel: "4 ปี 8 เดือน",
+		dateOfBirth: "2022-04-10",
+		birthDateIsEstimated: false,
+		color: "น้ำตาล",
+		initialWeightKg: 14.5,
+		temperament: "NERVOUS",
+		microchipNumber: null,
+	},
+	9106: {
+		sex: "MALE",
+		reproductiveStatus: "NEUTERED",
+		ageLabel: "4 ปี 2 เดือน",
+		dateOfBirth: "2022-10-01",
+		birthDateIsEstimated: false,
+		color: "ขาวลายสลิด",
+		initialWeightKg: 4.9,
+		temperament: "AGGRESSIVE",
+		microchipNumber: null,
+	},
+	9107: {
+		sex: "FEMALE",
+		reproductiveStatus: "UNKNOWN",
+		ageLabel: "1 ปี 1 เดือน",
+		dateOfBirth: "2025-11-20",
+		birthDateIsEstimated: false,
+		color: "ส้ม-เหลือง",
+		initialWeightKg: 0.12,
+		temperament: "DOCILE",
+		microchipNumber: null,
+	},
+	9150: {
+		sex: "FEMALE",
+		reproductiveStatus: "INTACT",
+		ageLabel: "1 ปี 6 เดือน",
+		dateOfBirth: "2025-06-15",
+		birthDateIsEstimated: false,
+		color: "ขาวครีม",
+		initialWeightKg: 3.4,
+		temperament: "DOCILE",
+		microchipNumber: null,
+	},
+	9151: {
+		sex: "MALE",
+		reproductiveStatus: "NEUTERED",
+		ageLabel: "7 ปี 3 เดือน",
+		dateOfBirth: "2019-09-12",
+		birthDateIsEstimated: false,
+		color: "ขาว-น้ำตาล",
+		initialWeightKg: 11.2,
+		temperament: "NERVOUS",
+		microchipNumber: "900118000554321",
+	},
+	9152: {
+		sex: "MALE",
+		reproductiveStatus: "NEUTERED",
+		ageLabel: "3 ปี",
+		dateOfBirth: "2023-12-01",
+		birthDateIsEstimated: false,
+		color: "ขาวล้วน",
+		initialWeightKg: 8.6,
+		temperament: "DOCILE",
+		microchipNumber: null,
+	},
+	9153: {
+		sex: "FEMALE",
+		reproductiveStatus: "NEUTERED",
+		ageLabel: "2 ปี 2 เดือน",
+		dateOfBirth: "2024-10-10",
+		birthDateIsEstimated: false,
+		color: "สามสี",
+		initialWeightKg: 3.9,
+		temperament: "DOCILE",
+		microchipNumber: null,
+	},
+};
 
 export function createInitialEncountersSeed(
 	todayIso = getTodayBangkokIsoDate(),
@@ -870,9 +981,191 @@ export function createInitialEncountersSeed(
 		},
 	];
 
+	const docCountByEncounterId = new Map<number, number>();
+	for (const doc of medicalDocuments) {
+		docCountByEncounterId.set(
+			doc.encounterId,
+			(docCountByEncounterId.get(doc.encounterId) ?? 0) + 1,
+		);
+	}
+
+	const detailExtensionsByEncounterId: Record<
+		number,
+		EncounterDetailSeedExtension
+	> = {};
+	for (const enc of encounters) {
+		const isClosed = enc.encounterStatus === "CLOSED";
+		const docCount = docCountByEncounterId.get(enc.encounterId) ?? 0;
+
+		if (enc.encounterId === 1) {
+			detailExtensionsByEncounterId[enc.encounterId] = {
+				initialAllergyHistory:
+					"เจ้าของแจ้งว่าเคยมีผื่นลมพิษหลังทานยาแก้ปวด/ยาแก้อักเสบคลินิกเดิม",
+				initialMedicalHistory: "ไม่มีประวัติโรคประจำตัว",
+				safetyReviewedAt: enc.startedAt,
+				safetyReviewedByName: enc.veterinarianName,
+				dischargeInstructions: null,
+				weightSummary: {
+					latestWeightKg: 4.4,
+					previousWeightKg: 4.5,
+					deltaKg: -0.1,
+					latestMeasuredAt: enc.startedAt,
+				},
+				tabCounts: {
+					safetyRiskCount: 2,
+					dueVaccineCount: 1,
+					activeMedicationCount: 2,
+					pendingDiagnosticCount: 1,
+					criticalDiagnosticCount: 0,
+					activeSurgeryCount: 0,
+					followUpCount: 0,
+					documentCount: docCount,
+					amendmentCount: 0,
+				},
+				closeReadiness: {
+					hasSafetyAssessment: true,
+					hasVitals: true,
+					hasSoapContent: true,
+					hasDiagnosis: true,
+					pendingLabCount: 1,
+					activeSurgeryCount: 0,
+				},
+			};
+			continue;
+		}
+
+		if (enc.encounterId === 2) {
+			detailExtensionsByEncounterId[enc.encounterId] = {
+				initialAllergyHistory: "ไม่เคยพบอาการแพ้ยาหรือวัคซีน",
+				initialMedicalHistory: "ไม่พบโรคประจำตัว",
+				safetyReviewedAt: enc.startedAt,
+				safetyReviewedByName: enc.veterinarianName,
+				dischargeInstructions: null,
+				weightSummary: {
+					latestWeightKg: 14.5,
+					previousWeightKg: 14.2,
+					deltaKg: 0.3,
+					latestMeasuredAt: enc.startedAt,
+				},
+				tabCounts: {
+					safetyRiskCount: 0,
+					dueVaccineCount: 0,
+					activeMedicationCount: 1,
+					pendingDiagnosticCount: 1,
+					criticalDiagnosticCount: 0,
+					activeSurgeryCount: 0,
+					followUpCount: 0,
+					documentCount: docCount,
+					amendmentCount: 0,
+				},
+				closeReadiness: {
+					hasSafetyAssessment: true,
+					hasVitals: true,
+					hasSoapContent: true,
+					hasDiagnosis: false,
+					pendingLabCount: 1,
+					activeSurgeryCount: 0,
+				},
+			};
+			continue;
+		}
+
+		if (enc.encounterId === 3) {
+			detailExtensionsByEncounterId[enc.encounterId] = {
+				initialAllergyHistory: "ไม่เคยแพ้ยา",
+				initialMedicalHistory: "โรคไตเรื้อรังระยะที่ 2",
+				safetyReviewedAt: enc.startedAt,
+				safetyReviewedByName: enc.veterinarianName,
+				dischargeInstructions: null,
+				weightSummary: {
+					latestWeightKg: 4.9,
+					previousWeightKg: 5.15,
+					deltaKg: -0.25,
+					latestMeasuredAt: enc.startedAt,
+				},
+				tabCounts: {
+					safetyRiskCount: 1,
+					dueVaccineCount: 0,
+					activeMedicationCount: 2,
+					pendingDiagnosticCount: 2,
+					criticalDiagnosticCount: 1,
+					activeSurgeryCount: 0,
+					followUpCount: 0,
+					documentCount: docCount,
+					amendmentCount: 0,
+				},
+				closeReadiness: {
+					hasSafetyAssessment: true,
+					hasVitals: true,
+					hasSoapContent: true,
+					hasDiagnosis: true,
+					pendingLabCount: 2,
+					activeSurgeryCount: 0,
+				},
+			};
+			continue;
+		}
+
+		const fallbackDemographics =
+			SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID[enc.petId];
+		const baseWeight = fallbackDemographics?.initialWeightKg ?? 6.5;
+		const isAssessed =
+			enc.allergyAssessmentStatus !== "UNASSESSED" &&
+			enc.conditionAssessmentStatus !== "UNASSESSED";
+
+		detailExtensionsByEncounterId[enc.encounterId] = {
+			initialAllergyHistory:
+				enc.allergyAssessmentStatus === "HAS_ALLERGIES"
+					? "เคยมีประวัติแพ้ยาปฏิชีวนะ"
+					: enc.allergyAssessmentStatus === "NO_KNOWN_ALLERGIES"
+						? "ไม่มีประวัติแพ้ยา"
+						: null,
+			initialMedicalHistory:
+				enc.conditionAssessmentStatus === "HAS_CONDITIONS"
+					? "มีโรคประจำตัวที่ต้องเฝ้าระวัง"
+					: enc.conditionAssessmentStatus === "NO_KNOWN_CONDITIONS"
+						? "ไม่มีโรคประจำตัว"
+						: null,
+			safetyReviewedAt: isAssessed ? enc.startedAt : null,
+			safetyReviewedByName: isAssessed ? enc.veterinarianName : null,
+			dischargeInstructions: isClosed
+				? "รับประทานยาตามสั่งให้ครบคอร์ส และสังเกตอาการอย่างใกล้ชิดภายใน 48 ชั่วโมง"
+				: null,
+			weightSummary: {
+				latestWeightKg: baseWeight,
+				previousWeightKg: null,
+				deltaKg: null,
+				latestMeasuredAt: enc.startedAt,
+			},
+			tabCounts: {
+				safetyRiskCount:
+					(enc.allergyAssessmentStatus === "HAS_ALLERGIES" ? 1 : 0) +
+					(enc.conditionAssessmentStatus === "HAS_CONDITIONS" ? 1 : 0),
+				dueVaccineCount: enc.petId === 9150 ? 1 : 0,
+				activeMedicationCount: isClosed ? 1 : 0,
+				pendingDiagnosticCount:
+					enc.encounterStatus === "WAITING_RESULTS" ? 1 : 0,
+				criticalDiagnosticCount: 0,
+				activeSurgeryCount: 0,
+				followUpCount: isClosed ? 1 : 0,
+				documentCount: docCount,
+				amendmentCount: 0,
+			},
+			closeReadiness: {
+				hasSafetyAssessment: isAssessed,
+				hasVitals: enc.encounterId !== 6,
+				hasSoapContent: enc.encounterId !== 6,
+				hasDiagnosis: isClosed || enc.encounterStatus === "READY_FOR_DISCHARGE",
+				pendingLabCount: enc.encounterStatus === "WAITING_RESULTS" ? 1 : 0,
+				activeSurgeryCount: 0,
+			},
+		};
+	}
+
 	return {
 		referenceTodayIso: todayIso,
 		encounters,
 		medicalDocuments,
+		detailExtensionsByEncounterId,
 	};
 }

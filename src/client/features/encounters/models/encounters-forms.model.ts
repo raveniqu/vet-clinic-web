@@ -2,8 +2,11 @@ import { z } from "zod";
 import { encounterTypeSchema } from "#/shared/schemas/encounters/encounter-enums.schema";
 import {
 	cancelEncounterInputSchema,
+	closeEncounterInputSchema,
 	ENCOUNTER_CHIEF_COMPLAINT_MAX_LENGTH,
+	ENCOUNTER_DISCHARGE_INSTRUCTIONS_MAX_LENGTH,
 	encounterChiefComplaintSchema,
+	pivotEncounterTypeInputSchema,
 } from "#/shared/schemas/encounters/encounter-inputs.schema";
 
 export const CANCEL_ENCOUNTER_REASON_PRESETS: readonly string[] = [
@@ -72,3 +75,26 @@ export const INITIAL_DIRECT_EMERGENCY_FORM_VALUES: DirectEmergencyFormValues = {
 	veterinarianId: "",
 	chiefComplaint: "",
 };
+
+export const closeEncounterFormSchema = z.object({
+	dischargeInstructions: closeEncounterInputSchema.shape.dischargeInstructions
+		.unwrap()
+		.unwrap()
+		.or(z.literal(""))
+		.refine(
+			(val) => val.trim().length <= ENCOUNTER_DISCHARGE_INSTRUCTIONS_MAX_LENGTH,
+			"คำแนะนำกลับบ้านต้องไม่เกิน 2,000 ตัวอักษร",
+		),
+});
+export type CloseEncounterFormValues = {
+	dischargeInstructions: string;
+};
+
+export const INITIAL_CLOSE_ENCOUNTER_FORM_VALUES: CloseEncounterFormValues = {
+	dischargeInstructions: "",
+};
+
+export const adaptivePivotFormSchema = pivotEncounterTypeInputSchema.pick({
+	encounterType: true,
+});
+export type AdaptivePivotFormValues = z.infer<typeof adaptivePivotFormSchema>;

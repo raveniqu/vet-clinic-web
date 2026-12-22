@@ -12,6 +12,7 @@ import {
 	petConditionAssessmentStatusSchema,
 	petStatusSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
+import { petDemographicsSchema } from "#/shared/schemas/pets/pet-responses.schema";
 import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
 	encounterDocumentTypeSchema,
@@ -122,4 +123,58 @@ export const encounterMutationResponseSchema = z.object({
 });
 export type EncounterMutationResponse = z.infer<
 	typeof encounterMutationResponseSchema
+>;
+
+export const encounterWeightSummarySchema = z.object({
+	latestWeightKg: z.number().positive().nullable(),
+	previousWeightKg: z.number().positive().nullable(),
+	deltaKg: z.number().nullable(),
+	latestMeasuredAt: z.string().nullable(),
+});
+export type EncounterWeightSummaryDto = z.infer<
+	typeof encounterWeightSummarySchema
+>;
+
+export const encounterTabBadgeCountsSchema = z.object({
+	safetyRiskCount: z.int().nonnegative(),
+	dueVaccineCount: z.int().nonnegative(),
+	activeMedicationCount: z.int().nonnegative(),
+	pendingDiagnosticCount: z.int().nonnegative(),
+	criticalDiagnosticCount: z.int().nonnegative(),
+	activeSurgeryCount: z.int().nonnegative(),
+	followUpCount: z.int().nonnegative(),
+	documentCount: z.int().nonnegative(),
+	amendmentCount: z.int().nonnegative(),
+});
+export type EncounterTabBadgeCountsDto = z.infer<
+	typeof encounterTabBadgeCountsSchema
+>;
+
+export const encounterCloseReadinessSchema = z.object({
+	hasSafetyAssessment: z.boolean(),
+	hasVitals: z.boolean(),
+	hasSoapContent: z.boolean(),
+	hasDiagnosis: z.boolean(),
+	pendingLabCount: z.int().nonnegative(),
+	activeSurgeryCount: z.int().nonnegative(),
+});
+export type EncounterCloseReadinessDto = z.infer<
+	typeof encounterCloseReadinessSchema
+>;
+
+export const encounterDetailResponseSchema = z.object({
+	encounter: encounterListItemSchema,
+	patientDemographics: petDemographicsSchema,
+	weightSummary: encounterWeightSummarySchema,
+	initialAllergyHistory: z.string().nullable(),
+	initialMedicalHistory: z.string().nullable(),
+	safetyReviewedAt: z.string().nullable(),
+	safetyReviewedByName: z.string().nullable(),
+	dischargeInstructions: z.string().nullable(),
+	tabCounts: encounterTabBadgeCountsSchema,
+	closeReadiness: encounterCloseReadinessSchema,
+	availableVets: z.array(encounterVetSummarySchema),
+});
+export type EncounterDetailResponse = z.infer<
+	typeof encounterDetailResponseSchema
 >;

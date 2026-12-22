@@ -645,6 +645,70 @@ const MOCK_VACCINE_HISTORY_DECEASED: readonly PetVaccineHistoryDto[] = [
 	},
 ];
 
+const MOCK_VACCINE_PLANS_CHAO_KUAY: readonly PetVaccinePlanDto[] = [
+	{
+		planId: 914101,
+		category: "VACCINE",
+		itemName: "วัคซีนป้องกันโรคพิษสุนัขบ้า (Rabies)",
+		doseSequence: "เข็มกระตุ้นประจำปี",
+		targetDiseases: "โรคพิษสุนัขบ้า",
+		plannedDueDate: "2026-11-25",
+		earliestValidDate: null,
+		latestValidDate: null,
+		planStatus: "OVERDUE",
+		plannedByName: "น.สพ. สมศักดิ์ รักสัตว์",
+		skipOrCancelReason: null,
+		linkedAppointment: null,
+	},
+];
+
+const MOCK_VACCINE_PLANS_MOJI: readonly PetVaccinePlanDto[] = [
+	{
+		planId: 915001,
+		category: "VACCINE",
+		itemName: "วัคซีนรวมแมว (FVRCP)",
+		doseSequence: "เข็มกระตุ้นประจำปี",
+		targetDiseases: "ไข้หัดแมว หวัดแมว",
+		plannedDueDate: "2026-12-28",
+		earliestValidDate: null,
+		latestValidDate: null,
+		planStatus: "DUE",
+		plannedByName: OWNER_ACTOR_DISPLAY_NAME,
+		skipOrCancelReason: null,
+		linkedAppointment: null,
+	},
+];
+
+const MOCK_VACCINE_HISTORY_SUSHI: readonly PetVaccineHistoryDto[] = [
+	{
+		recordId: 915301,
+		category: "VACCINE",
+		itemName: "Purevax FVRCP + Rabies",
+		vaccineCategory: "CORE",
+		targetDiseases: "ไข้หัดแมว หวัดแมว โรคพิษสุนัขบ้า",
+		administeredDate: "2026-12-21",
+		administeredAt: "2026-12-21T09:15:00+07:00",
+		source: "IN_CLINIC",
+		verificationStatus: "VERIFIED_IN_CLINIC",
+		nextDueDate: "2027-12-21",
+		adverseReactionObserved: false,
+		adverseReactionSummary: null,
+		lotNumber: "PV-2611B",
+		expiryDate: "2028-03-31",
+		manufacturer: "Boehringer Ingelheim",
+		doseVolume: "1.0 mL",
+		route: "SUBCUTANEOUS",
+		injectionSite: "สะโพกขวา (Right Rear Limb SC)",
+		administeredByName: OWNER_ACTOR_DISPLAY_NAME,
+		responsibleVetName: OWNER_ACTOR_DISPLAY_NAME,
+		externalClinicName: null,
+		externalVetName: null,
+		encounterCode: "ENC-202612-AA0008",
+		notes: "ฉีดครบตามนัด ไม่มีอาการแพ้หลังฉีด",
+		attachments: [],
+	},
+];
+
 export const SEED_VACCINE_BOOK_SCENARIOS_BY_PET_ID: Readonly<
 	Record<number, PetVaccineBookSeedScenario>
 > = {
@@ -668,5 +732,26 @@ export const SEED_VACCINE_BOOK_SCENARIOS_BY_PET_ID: Readonly<
 		safetyAlerts: [],
 		plans: MOCK_VACCINE_PLANS_DECEASED,
 		history: MOCK_VACCINE_HISTORY_DECEASED,
+	},
+	9141: {
+		petStatus: "ACTIVE",
+		referenceDate: REFERENCE_DATE_ISO,
+		safetyAlerts: [],
+		plans: MOCK_VACCINE_PLANS_CHAO_KUAY,
+		history: [],
+	},
+	9150: {
+		petStatus: "ACTIVE",
+		referenceDate: REFERENCE_DATE_ISO,
+		safetyAlerts: [],
+		plans: MOCK_VACCINE_PLANS_MOJI,
+		history: [],
+	},
+	9153: {
+		petStatus: "ACTIVE",
+		referenceDate: REFERENCE_DATE_ISO,
+		safetyAlerts: [],
+		plans: [],
+		history: MOCK_VACCINE_HISTORY_SUSHI,
 	},
 };

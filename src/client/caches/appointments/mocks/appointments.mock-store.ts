@@ -1267,3 +1267,67 @@ export function syncAppointmentStatusFromQueueInStore(params: {
 
 	return structuredClone(updated);
 }
+
+export function syncAppointmentPetDeceasedInStore(params: {
+	petId: number;
+	reason?: string | null;
+}): void {
+	const nowIso = getBangkokNowIso();
+	const cancelReason =
+		params.reason?.trim() || "ยกเลิกอัตโนมัติเนื่องจากสัตว์เลี้ยงเสียชีวิต";
+
+	mockState.board = {
+		...mockState.board,
+		appointments: mockState.board.appointments.map((item) => {
+			if (
+				item.petId !== params.petId ||
+				item.bookingStatus === "COMPLETED" ||
+				item.bookingStatus === "CANCELLED" ||
+				item.bookingStatus === "NO_SHOW" ||
+				item.bookingStatus === "RESCHEDULED"
+			) {
+				return item;
+			}
+			return {
+				...item,
+				bookingStatus: "CANCELLED" as const,
+				cancellationType: "OTHER" as const,
+				cancellationReason: cancelReason,
+				cancelledAt: nowIso,
+				cancelledByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+				updatedAt: nowIso,
+			};
+		}),
+		followUps: mockState.board.followUps.map((item) => {
+			if (
+				item.petId !== params.petId ||
+				item.status === "COMPLETED" ||
+				item.status === "CANCELLED"
+			) {
+				return item;
+			}
+			return {
+				...item,
+				status: "CANCELLED" as const,
+				contactLogNotes: cancelReason,
+			};
+		}),
+		vaccinePlans: mockState.board.vaccinePlans.map((item) => {
+			if (
+				item.petId !== params.petId ||
+				item.planStatus === "COMPLETED" ||
+				item.planStatus === "SKIPPED" ||
+				item.planStatus === "CANCELLED"
+			) {
+				return item;
+			}
+			return {
+				...item,
+				planStatus: "CANCELLED" as const,
+				skipOrCancelReason: cancelReason,
+			};
+		}),
+	};
+
+	notifyAppointmentsChanged();
+}

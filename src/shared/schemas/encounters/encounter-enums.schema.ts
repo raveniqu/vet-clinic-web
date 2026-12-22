@@ -55,3 +55,13 @@ export const medicalDocumentNumberSchema = z
 export type MedicalDocumentNumberDto = z.infer<
 	typeof medicalDocumentNumberSchema
 >;
+
+export const encounterDetailTabSchema = z.enum([
+	"clinical",
+	"safety-vaccines",
+	"medications",
+	"diagnostics",
+	"surgery",
+	"documents-amendments",
+]);
+export type EncounterDetailTabDto = z.infer<typeof encounterDetailTabSchema>;

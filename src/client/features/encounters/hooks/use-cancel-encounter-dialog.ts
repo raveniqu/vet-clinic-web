@@ -1,7 +1,7 @@
 import { useStore } from "@tanstack/react-form";
 import { useCallback, useEffect, useRef } from "react";
 import { useAppForm } from "#/client/shared/components/app-form";
-import { useEncountersOverlayContext } from "../contexts/encounters-overlay.context";
+import { useEncounterSharedOverlayContext } from "../contexts/encounter-shared-overlay.context";
 import {
 	CANCEL_ENCOUNTER_REASON_PRESETS,
 	cancelEncounterFormSchema,
@@ -10,7 +10,8 @@ import {
 import { useEncounterActions } from "./use-encounters";
 
 export function useCancelEncounterDialog() {
-	const { cancelTarget, closeCancelEncounter } = useEncountersOverlayContext();
+	const { cancelTarget, closeCancelEncounter } =
+		useEncounterSharedOverlayContext();
 	const { cancelEncounter, isCancellingEncounter } = useEncounterActions();
 
 	const actionRef = useRef({

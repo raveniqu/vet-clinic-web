@@ -12,6 +12,11 @@ import type {
 	AppointmentBoardResponse,
 	AppointmentItemDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type { EncounterStatusDto } from "#/shared/schemas/encounters/encounter-enums.schema";
+import type {
+	PetAllergyAssessmentStatusDto,
+	PetConditionAssessmentStatusDto,
+} from "#/shared/schemas/pets/pet-enums.schema";
 import type {
 	CheckInAppointmentInput,
 	CompleteEmergencyProfileInput,
@@ -1074,4 +1079,145 @@ export function syncQueueEntryFromEncounterCancellationInStore(params: {
 			cancellationReason: params.cancellationReason,
 		});
 	}
+}
+
+export function syncQueueEntryFromEncounterStatusInStore(params: {
+	queueEntryId: number;
+	targetStatus: EncounterStatusDto;
+	closedAt?: string | null;
+}): void {
+	const existing = mockState.board.queueEntries.find(
+		(entry) => entry.queueEntryId === params.queueEntryId,
+	);
+	if (!existing) return;
+
+	const nowIso = params.closedAt ?? getBangkokNowIso();
+	const nextQueueStatus =
+		params.targetStatus === "WAITING_RESULTS"
+			? ("ON_HOLD" as const)
+			: params.targetStatus === "CLOSED"
+				? ("COMPLETED" as const)
+				: params.targetStatus === "CANCELLED"
+					? ("CANCELLED" as const)
+					: existing.queueStatus === "WAITING" ||
+							existing.queueStatus === "ON_HOLD" ||
+							params.targetStatus === "IN_PROGRESS"
+						? ("IN_SERVICE" as const)
+						: existing.queueStatus;
+
+	const nextLinkedEncounter: QueueLinkedEncounterDto | null =
+		existing.linkedEncounter
+			? {
+					...existing.linkedEncounter,
+					encounterStatus: params.targetStatus,
+					closedAt:
+						params.targetStatus === "CLOSED" ||
+						params.targetStatus === "CANCELLED"
+							? (params.closedAt ?? existing.linkedEncounter.closedAt ?? nowIso)
+							: null,
+				}
+			: null;
+
+	const updatedEntry: QueueEntryDto = {
+		...existing,
+		queueStatus: nextQueueStatus,
+		completedAt: nextQueueStatus === "COMPLETED" ? nowIso : null,
+		linkedEncounter: nextLinkedEncounter,
+		updatedAt: nowIso,
+	};
+
+	const linkedAppointmentId =
+		existing.appointmentSummary?.appointmentId ?? null;
+	const nextAptBookingStatus =
+		nextQueueStatus === "COMPLETED"
+			? ("COMPLETED" as const)
+			: nextQueueStatus === "CANCELLED"
+				? ("CANCELLED" as const)
+				: ("IN_SERVICE" as const);
+
+	mockState.board = {
+		...mockState.board,
+		queueEntries: mockState.board.queueEntries.map((entry) =>
+			entry.queueEntryId === params.queueEntryId ? updatedEntry : entry,
+		),
+		todayAppointments:
+			linkedAppointmentId === null
+				? mockState.board.todayAppointments
+				: mockState.board.todayAppointments.map((apt) =>
+						apt.appointmentId === linkedAppointmentId
+							? {
+									...apt,
+									bookingStatus: nextAptBookingStatus,
+								}
+							: apt,
+					),
+	};
+
+	if (linkedAppointmentId !== null) {
+		syncAppointmentStatusFromQueueInStore({
+			appointmentId: linkedAppointmentId,
+			bookingStatus: nextAptBookingStatus,
+			queueEntryId: existing.queueEntryId,
+			queueNumber: existing.queueNumber,
+			veterinarianId: existing.veterinarianId,
+		});
+	}
+}
+
+export function syncQueueEntrySafetyFromEncounterInStore(params: {
+	queueEntryId: number;
+	allergyAssessmentStatus: PetAllergyAssessmentStatusDto;
+	conditionAssessmentStatus: PetConditionAssessmentStatusDto;
+}): void {
+	const existing = mockState.board.queueEntries.find(
+		(entry) => entry.queueEntryId === params.queueEntryId,
+	);
+	if (!existing) return;
+
+	const nowIso = getBangkokNowIso();
+	const updatedEntry: QueueEntryDto = {
+		...existing,
+		clinicalSafety: {
+			...existing.clinicalSafety,
+			allergyAssessmentStatus: params.allergyAssessmentStatus,
+			conditionAssessmentStatus: params.conditionAssessmentStatus,
+		},
+		updatedAt: nowIso,
+	};
+
+	mockState.board = {
+		...mockState.board,
+		queueEntries: mockState.board.queueEntries.map((entry) =>
+			entry.queueEntryId === params.queueEntryId ? updatedEntry : entry,
+		),
+	};
+}
+
+export function syncQueueEntryPetDeceasedInStore(params: {
+	petId: number;
+	closedAt: string;
+}): void {
+	const hasMatching = mockState.board.queueEntries.some(
+		(entry) => entry.petId === params.petId,
+	);
+	if (!hasMatching) return;
+
+	mockState.board = {
+		...mockState.board,
+		queueEntries: mockState.board.queueEntries.map((entry) => {
+			if (entry.petId !== params.petId) return entry;
+			const shouldCancelWaiting = entry.queueStatus === "WAITING";
+			return {
+				...entry,
+				petStatus: "DECEASED" as const,
+				queueStatus: shouldCancelWaiting
+					? ("CANCELLED" as const)
+					: entry.queueStatus,
+				cancellationReason: shouldCancelWaiting
+					? "สัตว์เลี้ยงเสียชีวิตแล้ว"
+					: entry.cancellationReason,
+				updatedAt: params.closedAt,
+			};
+		}),
+	};
 }

@@ -9,6 +9,7 @@ import {
 import { EmergencyRegistrationProvider } from "#/client/features/emergency-registrations/contexts/emergency-registration.context";
 import type { EmergencyRegistrationResponse } from "#/shared/schemas/emergency-registrations/emergency-registration-responses.schema";
 import type { EncounterListItemDto } from "#/shared/schemas/encounters/encounter-responses.schema";
+import { useEncounterSharedOverlayContext } from "./encounter-shared-overlay.context";
 
 interface EncountersOverlayContextValue {
 	readonly receiveFromQueueOpen: boolean;
@@ -43,11 +44,14 @@ export function EncountersOverlayProvider({
 	const [emergencyRegOpen, setEmergencyRegOpen] = useState(false);
 	const [pendingRegisteredEmergency, setPendingRegisteredEmergency] =
 		useState<EmergencyRegistrationResponse | null>(null);
-	const [cancelTarget, setCancelTarget] = useState<EncounterListItemDto | null>(
-		null,
-	);
-	const [printDocsTarget, setPrintDocsTarget] =
-		useState<EncounterListItemDto | null>(null);
+	const {
+		cancelTarget,
+		requestCancelEncounter,
+		closeCancelEncounter,
+		printDocsTarget,
+		openPrintDocuments,
+		closePrintDocuments,
+	} = useEncounterSharedOverlayContext();
 
 	const openReceiveFromQueue = useCallback(() => {
 		setDirectEmergencyOpen(false);
@@ -75,25 +79,6 @@ export function EncountersOverlayProvider({
 
 	const consumePendingRegisteredEmergency = useCallback(() => {
 		setPendingRegisteredEmergency(null);
-	}, []);
-
-	const requestCancelEncounter = useCallback(
-		(encounter: EncounterListItemDto) => {
-			setCancelTarget(encounter);
-		},
-		[],
-	);
-
-	const closeCancelEncounter = useCallback(() => {
-		setCancelTarget(null);
-	}, []);
-
-	const openPrintDocuments = useCallback((encounter: EncounterListItemDto) => {
-		setPrintDocsTarget(encounter);
-	}, []);
-
-	const closePrintDocuments = useCallback(() => {
-		setPrintDocsTarget(null);
 	}, []);
 
 	const value = useMemo<EncountersOverlayContextValue>(
