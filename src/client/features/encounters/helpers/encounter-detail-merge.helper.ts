@@ -20,6 +20,7 @@ import type {
 	PetAllergyRecordsResponse,
 	PetDetailResponse,
 	PetVaccineBookResponse,
+	PetWeightItemDto,
 	PetWeightListResponse,
 } from "#/shared/schemas/pets/pet-responses.schema";
 import type {
@@ -42,6 +43,7 @@ export interface MergedEncounterDetailView {
 	readonly detail: EncounterDetailResponse;
 	readonly allergyRecords: PetAllergyRecordsResponse | null;
 	readonly vaccineBook: PetVaccineBookResponse | null;
+	readonly recentWeights: readonly PetWeightItemDto[];
 	readonly queueEntry: QueueEntryDto | null;
 	readonly linkedAppointment: QueueAppointmentSummaryDto | null;
 	readonly isSyntheticPet: boolean;
@@ -49,6 +51,7 @@ export interface MergedEncounterDetailView {
 	readonly canNavigatePetProfile: boolean;
 	readonly canNavigateOwnerProfile: boolean;
 	readonly hasIncompleteEmergencyProfile: boolean;
+	readonly hasPendingInitialHealthReference: boolean;
 }
 
 function resolveMergedWeightSummary(params: {
@@ -211,6 +214,16 @@ export function mergeEncounterDetailData(
 			}
 		: baseDetail.patientDemographics;
 
+	const mergedInitialAllergyHistory =
+		petDetail?.initialAllergyHistory ?? baseDetail.initialAllergyHistory;
+	const mergedInitialMedicalHistory =
+		petDetail?.initialMedicalHistory ?? baseDetail.initialMedicalHistory;
+	const hasPendingInitialHealthReference =
+		(Boolean(mergedInitialAllergyHistory?.trim()) ||
+			Boolean(mergedInitialMedicalHistory?.trim())) &&
+		(mergedAllergyStatus === "UNASSESSED" ||
+			mergedConditionStatus === "UNASSESSED");
+
 	const detail: EncounterDetailResponse = {
 		...baseDetail,
 		encounter: nextEncounter,
@@ -220,10 +233,8 @@ export function mergeEncounterDetailData(
 			petDetail,
 			petWeights,
 		}),
-		initialAllergyHistory:
-			petDetail?.initialAllergyHistory ?? baseDetail.initialAllergyHistory,
-		initialMedicalHistory:
-			petDetail?.initialMedicalHistory ?? baseDetail.initialMedicalHistory,
+		initialAllergyHistory: mergedInitialAllergyHistory,
+		initialMedicalHistory: mergedInitialMedicalHistory,
 		safetyReviewedAt:
 			baseDetail.safetyReviewedAt ?? allergyRecords?.lastReviewedAt ?? null,
 		safetyReviewedByName:
@@ -243,10 +254,15 @@ export function mergeEncounterDetailData(
 		},
 	};
 
+	const recentWeights = [...(petWeights?.weights ?? [])].sort(
+		(a, b) => Date.parse(b.measuredAt) - Date.parse(a.measuredAt),
+	);
+
 	return {
 		detail,
 		allergyRecords,
 		vaccineBook,
+		recentWeights,
 		queueEntry,
 		linkedAppointment,
 		isSyntheticPet,
@@ -255,5 +271,6 @@ export function mergeEncounterDetailData(
 		canNavigateOwnerProfile: !isSyntheticOwner,
 		hasIncompleteEmergencyProfile:
 			nextCompleteness === "EMERGENCY_MINIMAL" || hasIncompleteOwner,
+		hasPendingInitialHealthReference,
 	};
 }

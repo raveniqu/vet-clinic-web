@@ -1,4 +1,5 @@
 import { FileQuestion, Undo2 } from "lucide-react";
+import { useEncounterDetailsNotFound } from "#/client/features/encounters/hooks/use-encounter-details-not-found";
 import { GhostBadge } from "#/client/shared/components/app-badge";
 import { AppCard, AppCardContent } from "#/client/shared/components/app-card";
 import { AppButtonLink } from "#/client/shared/components/app-link";
@@ -10,7 +11,6 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
-import { useEncounterDetailsNotFound } from "../../../hooks/use-encounter-details-not-found";
 
 export function EncounterDetailsNotFoundCard() {
 	const { encounterIdLabel } = useEncounterDetailsNotFound();

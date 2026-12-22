@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
+import { useEncounterSafetyStrip } from "#/client/features/encounters/hooks/use-encounter-safety-strip";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { SuccessBadge } from "#/client/shared/components/app-badge";
 import {
@@ -16,7 +17,6 @@ import {
 	ItemActions,
 	ItemContent,
 } from "#/client/shared/shadcn/components/ui/item";
-import { useEncounterSafetyStrip } from "../../../hooks/use-encounter-safety-strip";
 
 export function EncounterSafetyStrip() {
 	const {

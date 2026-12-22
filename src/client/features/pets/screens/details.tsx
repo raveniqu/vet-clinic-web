@@ -68,7 +68,7 @@ export function PetDetailsScreen() {
 								>
 									<TabsTrigger value="weight-history">
 										<Gauge aria-hidden="true" />
-										<span>ชั่งน้ำหนัก</span>
+										<span>น้ำหนักตัว</span>
 									</TabsTrigger>
 									<TabsTrigger value="vaccine-book">
 										<BookOpenText aria-hidden="true" />

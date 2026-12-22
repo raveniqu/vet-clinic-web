@@ -1,6 +1,6 @@
 import { Stethoscope } from "lucide-react";
+import { useEncountersSearch } from "#/client/features/encounters/hooks/use-encounters-search";
 import { AppTableEmpty } from "#/client/shared/components/app-table-empty";
-import { useEncountersSearch } from "../../hooks/use-encounters-search";
 
 export function EncountersTableEmpty() {
 	const { hasActiveFilters, clearAllFilters } = useEncountersSearch();

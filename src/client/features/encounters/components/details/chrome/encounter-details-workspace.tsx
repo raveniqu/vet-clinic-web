@@ -1,4 +1,5 @@
 import { Undo2 } from "lucide-react";
+import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import {
 	AppDashboardContent,
 	AppDashboardFooter,
@@ -6,7 +7,6 @@ import {
 } from "#/client/shared/components/app-dashboard";
 import { AppButtonLink } from "#/client/shared/components/app-link";
 import { ItemGroup } from "#/client/shared/shadcn/components/ui/item";
-import { useEncounterDetailContext } from "../../../contexts/encounter-detail.context";
 import { EncounterAccessRestrictedView } from "./encounter-access-restricted-view";
 import { EncounterDetailsHeader } from "./encounter-details-header";
 import { EncounterOwnerContextCard } from "./encounter-owner-context-card";

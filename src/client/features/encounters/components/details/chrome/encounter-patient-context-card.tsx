@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, Scale, ShieldAlert } from "lucide-react";
+import { useEncounterPatientContextCard } from "#/client/features/encounters/hooks/use-encounter-patient-context-card";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -15,7 +16,6 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import { useEncounterPatientContextCard } from "../../../hooks/use-encounter-patient-context-card";
 
 export function EncounterPatientContextCard() {
 	const {

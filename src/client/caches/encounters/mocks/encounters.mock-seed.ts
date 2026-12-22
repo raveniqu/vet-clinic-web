@@ -5,11 +5,14 @@ import {
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
+	EncounterClinicalNoteDto,
 	EncounterCloseReadinessDto,
+	EncounterDiagnosisItemDto,
 	EncounterListItemDto,
 	EncounterMedicalDocumentDto,
 	EncounterTabBadgeCountsDto,
 	EncounterVetSummaryDto,
+	EncounterVitalSignItemDto,
 	EncounterWeightSummaryDto,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
 import type { PetDemographicsDto } from "#/shared/schemas/pets/pet-responses.schema";
@@ -39,6 +42,15 @@ export interface EncountersMockSeedData {
 	readonly medicalDocuments: readonly EncounterMedicalDocumentDto[];
 	readonly detailExtensionsByEncounterId: Readonly<
 		Record<number, EncounterDetailSeedExtension>
+	>;
+	readonly vitalSignsByEncounterId: Readonly<
+		Record<number, readonly EncounterVitalSignItemDto[]>
+	>;
+	readonly clinicalNotesByEncounterId: Readonly<
+		Record<number, EncounterClinicalNoteDto>
+	>;
+	readonly diagnosesByEncounterId: Readonly<
+		Record<number, readonly EncounterDiagnosisItemDto[]>
 	>;
 }
 
@@ -1115,17 +1127,21 @@ export function createInitialEncountersSeed(
 
 		detailExtensionsByEncounterId[enc.encounterId] = {
 			initialAllergyHistory:
-				enc.allergyAssessmentStatus === "HAS_ALLERGIES"
-					? "เคยมีประวัติแพ้ยาปฏิชีวนะ"
-					: enc.allergyAssessmentStatus === "NO_KNOWN_ALLERGIES"
-						? "ไม่มีประวัติแพ้ยา"
-						: null,
+				enc.encounterId === 6
+					? "เจ้าของแจ้งว่าเคยคันผิวหนังและเกาหูบ่อยหลังเปลี่ยนอาหารเม็ด (รอยืนยัน)"
+					: enc.allergyAssessmentStatus === "HAS_ALLERGIES"
+						? "เคยมีประวัติแพ้ยาปฏิชีวนะ"
+						: enc.allergyAssessmentStatus === "NO_KNOWN_ALLERGIES"
+							? "ไม่มีประวัติแพ้ยา"
+							: null,
 			initialMedicalHistory:
-				enc.conditionAssessmentStatus === "HAS_CONDITIONS"
-					? "มีโรคประจำตัวที่ต้องเฝ้าระวัง"
-					: enc.conditionAssessmentStatus === "NO_KNOWN_CONDITIONS"
-						? "ไม่มีโรคประจำตัว"
-						: null,
+				enc.encounterId === 6
+					? "มีอาการไอแห้งเป็นบางครั้งเวลาตื่นเต้น และเคยมีเสียงหัวใจรั่ว (แจ้งตอนลงทะเบียน)"
+					: enc.conditionAssessmentStatus === "HAS_CONDITIONS"
+						? "มีโรคประจำตัวที่ต้องเฝ้าระวัง"
+						: enc.conditionAssessmentStatus === "NO_KNOWN_CONDITIONS"
+							? "ไม่มีโรคประจำตัว"
+							: null,
 			safetyReviewedAt: isAssessed ? enc.startedAt : null,
 			safetyReviewedByName: isAssessed ? enc.veterinarianName : null,
 			dischargeInstructions: isClosed
@@ -1162,10 +1178,274 @@ export function createInitialEncountersSeed(
 		};
 	}
 
+	const vitalSignsByEncounterId: Record<
+		number,
+		readonly EncounterVitalSignItemDto[]
+	> = {};
+	const clinicalNotesByEncounterId: Record<number, EncounterClinicalNoteDto> =
+		{};
+	const diagnosesByEncounterId: Record<
+		number,
+		readonly EncounterDiagnosisItemDto[]
+	> = {};
+
+	let vitalSeq = 1;
+	let noteSeq = 1;
+	let diagSeq = 1;
+
+	for (const enc of encounters) {
+		const ext = detailExtensionsByEncounterId[enc.encounterId];
+		const isClosed = enc.encounterStatus === "CLOSED";
+		const isCancelled = enc.encounterStatus === "CANCELLED";
+
+		if (enc.encounterId === 1) {
+			vitalSignsByEncounterId[enc.encounterId] = [
+				{
+					vitalSignId: vitalSeq++,
+					encounterId: enc.encounterId,
+					petId: enc.petId,
+					temperatureC: 38.2,
+					heartRateBpm: 155,
+					respiratoryRateBpm: 36,
+					mucousMembrane: "PINK",
+					crtSeconds: 1.5,
+					dehydrationPercent: 0,
+					bcsScore: 5,
+					painScore: 2,
+					notes: "ตอบสนองดีขึ้นหลังได้รับยาลดบวมและพ่นออกซิเจน",
+					measuredAt: buildBangkokIsoDateTime(todayIso, 10 * 60 + 5),
+					recordedByName: enc.veterinarianName,
+				},
+				{
+					vitalSignId: vitalSeq++,
+					encounterId: enc.encounterId,
+					petId: enc.petId,
+					temperatureC: 38.4,
+					heartRateBpm: 178,
+					respiratoryRateBpm: 48,
+					mucousMembrane: "INJECTED",
+					crtSeconds: 2,
+					dehydrationPercent: 5,
+					bcsScore: 5,
+					painScore: 4,
+					notes: "แรกรับมีอาการหน้าบวม ลมพิษขึ้นตามลำตัว และหายใจหอบ",
+					measuredAt: enc.startedAt,
+					recordedByName: enc.veterinarianName,
+				},
+			];
+			clinicalNotesByEncounterId[enc.encounterId] = {
+				clinicalNoteId: noteSeq++,
+				encounterId: enc.encounterId,
+				subjective:
+					"เจ้าของแจ้งว่าโดนผึ้งต่อยบริเวณริมฝีปากและหน้าประมาณ 30 นาทีก่อนมาคลินิก จากนั้นเริ่มซึมและหายใจเร็ว",
+				objective:
+					"หน้าและริมฝีปากบวมแดง มีผื่นลมพิษกระจายบริเวณหน้าท้อง เยื่อเมือกสีชมพูเข้ม ฟังปอดไม่มีเสียงน้ำคั่ง",
+				assessment: "ภาวะแพ้เฉียบพลันจากการถูกแมลงต่อย (เฝ้าระวังภาวะทางเดินหายใจบวม)",
+				plan: "ฉีดยาต้านฮีสตามีนและลดการอักเสบ ให้ออกซิเจนและเฝ้าสังเกตสัญญาณชีพซ้ำทุก 20 นาที",
+				isSigned: false,
+				signedAt: null,
+				signedByName: null,
+				updatedAt: enc.updatedAt,
+			};
+			diagnosesByEncounterId[enc.encounterId] = [
+				{
+					diagnosisId: diagSeq++,
+					encounterId: enc.encounterId,
+					diagnosisName: "ภาวะแพ้เฉียบพลันจากการถูกแมลงต่อย",
+					diagnosisType: "SYMPTOMATIC",
+					isPrimary: true,
+					notes: "ตอบสนองต่อยาลดแพ้ได้ดี เฝ้าระวังซ้ำต่ออีก 30 นาที",
+					diagnosedByName: enc.veterinarianName,
+					createdAt: enc.startedAt,
+				},
+				{
+					diagnosisId: diagSeq++,
+					encounterId: enc.encounterId,
+					diagnosisName: "ลมพิษเฉียบพลันและหน้าบวม",
+					diagnosisType: "CONFIRMED",
+					isPrimary: false,
+					notes: null,
+					diagnosedByName: enc.veterinarianName,
+					createdAt: enc.startedAt,
+				},
+			];
+			continue;
+		}
+
+		if (enc.encounterId === 2) {
+			vitalSignsByEncounterId[enc.encounterId] = [
+				{
+					vitalSignId: vitalSeq++,
+					encounterId: enc.encounterId,
+					petId: enc.petId,
+					temperatureC: 38.6,
+					heartRateBpm: 132,
+					respiratoryRateBpm: 38,
+					mucousMembrane: "PINK",
+					crtSeconds: 1.5,
+					dehydrationPercent: 0,
+					bcsScore: 5,
+					painScore: 5,
+					notes: "วัดสัญญาณชีพแรกรับฉุกเฉินหลังทำแผลห้ามเลือด",
+					measuredAt: enc.startedAt,
+					recordedByName: enc.veterinarianName,
+				},
+			];
+			clinicalNotesByEncounterId[enc.encounterId] = {
+				clinicalNoteId: noteSeq++,
+				encounterId: enc.encounterId,
+				subjective: enc.chiefComplaint,
+				objective: "พบบาดแผลถลอกบริเวณขาหน้าขวา ขอบแผลสะอาด มีอาการเจ็บเมื่อกดคลำ",
+				assessment: null,
+				plan: null,
+				isSigned: false,
+				signedAt: null,
+				signedByName: null,
+				updatedAt: enc.updatedAt,
+			};
+			diagnosesByEncounterId[enc.encounterId] = [];
+			continue;
+		}
+
+		if (enc.encounterId === 3) {
+			vitalSignsByEncounterId[enc.encounterId] = [
+				{
+					vitalSignId: vitalSeq++,
+					encounterId: enc.encounterId,
+					petId: enc.petId,
+					temperatureC: 38.1,
+					heartRateBpm: 168,
+					respiratoryRateBpm: 30,
+					mucousMembrane: "PALE",
+					crtSeconds: 2,
+					dehydrationPercent: 7,
+					bcsScore: 4,
+					painScore: 2,
+					notes: "ขาดน้ำระดับปานกลาง เจาะเลือดส่งตรวจการทำงานของไตและตับ",
+					measuredAt: enc.startedAt,
+					recordedByName: enc.veterinarianName,
+				},
+			];
+			clinicalNotesByEncounterId[enc.encounterId] = {
+				clinicalNoteId: noteSeq++,
+				encounterId: enc.encounterId,
+				subjective:
+					"อาเจียน 3 ครั้งและซึมไม่ทานอาหารตั้งแต่เมื่อคืน เจ้าของแจ้งว่ามีประวัติโรคไตเรื้อรังเดิม",
+				objective: "เยื่อเมือกซีดเล็กน้อย ภาวะขาดน้ำประมาณ 7% คลำช่องท้องตึงเล็กน้อย",
+				assessment: "สงสัยกระเพาะอาหารอักเสบร่วมกับภาวะขาดน้ำในสัตว์ป่วยโรคไตเรื้อรัง",
+				plan: "รอผลตรวจเลือด ให้น้ำเกลือใต้ผิวหนังและฉีดยาแก้อาเจียน",
+				isSigned: false,
+				signedAt: null,
+				signedByName: null,
+				updatedAt: enc.updatedAt,
+			};
+			diagnosesByEncounterId[enc.encounterId] = [
+				{
+					diagnosisId: diagSeq++,
+					encounterId: enc.encounterId,
+					diagnosisName: "กระเพาะอาหารอักเสบเฉียบพลัน",
+					diagnosisType: "PRELIMINARY",
+					isPrimary: true,
+					notes: "รอผลตรวจเลือดยืนยันค่าไตและอิเล็กโทรไลต์",
+					diagnosedByName: enc.veterinarianName,
+					createdAt: enc.startedAt,
+				},
+				{
+					diagnosisId: diagSeq++,
+					encounterId: enc.encounterId,
+					diagnosisName: "โรคไตเรื้อรังระยะที่ 2",
+					diagnosisType: "CONFIRMED",
+					isPrimary: false,
+					notes: "โรคร่วมเดิมที่ต้องระวังในการเลือกใช้ยา",
+					diagnosedByName: enc.veterinarianName,
+					createdAt: enc.startedAt,
+				},
+			];
+			continue;
+		}
+
+		if (enc.encounterId === 6) {
+			vitalSignsByEncounterId[enc.encounterId] = [];
+			clinicalNotesByEncounterId[enc.encounterId] = {
+				clinicalNoteId: noteSeq++,
+				encounterId: enc.encounterId,
+				subjective: null,
+				objective: null,
+				assessment: null,
+				plan: null,
+				isSigned: false,
+				signedAt: null,
+				signedByName: null,
+				updatedAt: enc.updatedAt,
+			};
+			diagnosesByEncounterId[enc.encounterId] = [];
+			continue;
+		}
+
+		vitalSignsByEncounterId[enc.encounterId] = isCancelled
+			? []
+			: [
+					{
+						vitalSignId: vitalSeq++,
+						encounterId: enc.encounterId,
+						petId: enc.petId,
+						temperatureC: 38.5,
+						heartRateBpm: 120,
+						respiratoryRateBpm: 26,
+						mucousMembrane: "PINK",
+						crtSeconds: 1.5,
+						dehydrationPercent: 0,
+						bcsScore: 5,
+						painScore: 0,
+						notes: null,
+						measuredAt: enc.startedAt,
+						recordedByName: enc.veterinarianName,
+					},
+				];
+
+		clinicalNotesByEncounterId[enc.encounterId] = {
+			clinicalNoteId: noteSeq++,
+			encounterId: enc.encounterId,
+			subjective: enc.chiefComplaint,
+			objective: isClosed ? "ตรวจร่างกายทั่วไปปกติ อุณหภูมิปกติ เยื่อเมือกสีชมพูชุ่มชื้น" : null,
+			assessment: isClosed ? "อาการคงที่ เหมาะสมตามแผนการรักษา" : null,
+			plan: isClosed ? (ext?.dischargeInstructions ?? null) : null,
+			isSigned: isClosed,
+			signedAt: isClosed ? enc.closedAt : null,
+			signedByName: isClosed
+				? (enc.closedByName ?? enc.veterinarianName)
+				: null,
+			updatedAt: enc.updatedAt,
+		};
+
+		diagnosesByEncounterId[enc.encounterId] =
+			isClosed || enc.encounterStatus === "READY_FOR_DISCHARGE"
+				? [
+						{
+							diagnosisId: diagSeq++,
+							encounterId: enc.encounterId,
+							diagnosisName:
+								enc.encounterType === "VACCINATION" ||
+								enc.encounterType === "HEALTH_CHECK"
+									? "สุขภาพแข็งแรงปกติ"
+									: "ภาวะสุขภาพตามอาการแรกรับ",
+							diagnosisType: "CONFIRMED",
+							isPrimary: true,
+							notes: null,
+							diagnosedByName: enc.veterinarianName,
+							createdAt: enc.startedAt,
+						},
+					]
+				: [];
+	}
+
 	return {
 		referenceTodayIso: todayIso,
 		encounters,
 		medicalDocuments,
 		detailExtensionsByEncounterId,
+		vitalSignsByEncounterId,
+		clinicalNotesByEncounterId,
+		diagnosesByEncounterId,
 	};
 }

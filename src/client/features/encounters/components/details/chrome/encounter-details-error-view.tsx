@@ -1,5 +1,5 @@
+import { useEncounterDetailsError } from "#/client/features/encounters/hooks/use-encounter-details-error";
 import { AppErrorCard } from "#/client/shared/components/app-error-card";
-import { useEncounterDetailsError } from "../../../hooks/use-encounter-details-error";
 
 const ENCOUNTER_DETAILS_BACK_DESTINATION = {
 	to: "/encounters",

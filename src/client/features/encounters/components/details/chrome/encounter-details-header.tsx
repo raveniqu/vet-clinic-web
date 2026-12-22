@@ -1,4 +1,5 @@
 import { Siren, Undo2 } from "lucide-react";
+import { useEncounterDetailsHeader } from "#/client/features/encounters/hooks/use-encounter-details-header";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -16,7 +17,6 @@ import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
-import { useEncounterDetailsHeader } from "../../../hooks/use-encounter-details-header";
 import { EncounterHeaderActions } from "./encounter-header-actions";
 
 export function EncounterDetailsHeader() {

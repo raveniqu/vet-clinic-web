@@ -65,3 +65,24 @@ export const encounterDetailTabSchema = z.enum([
 	"documents-amendments",
 ]);
 export type EncounterDetailTabDto = z.infer<typeof encounterDetailTabSchema>;
+
+export const encounterDiagnosisTypeSchema = z.enum([
+	"PRELIMINARY",
+	"DIFFERENTIAL",
+	"CONFIRMED",
+	"SYMPTOMATIC",
+]);
+export type EncounterDiagnosisTypeDto = z.infer<
+	typeof encounterDiagnosisTypeSchema
+>;
+
+export const encounterMucousMembraneSchema = z.enum([
+	"PINK",
+	"PALE",
+	"CYANOTIC",
+	"ICTERIC",
+	"INJECTED",
+]);
+export type EncounterMucousMembraneDto = z.infer<
+	typeof encounterMucousMembraneSchema
+>;

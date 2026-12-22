@@ -16,6 +16,8 @@ import {
 	petStatusSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
 import {
+	encounterDiagnosisTypeSchema,
+	encounterMucousMembraneSchema,
 	encounterStatusSchema,
 	encounterTypeSchema,
 } from "./encounter-enums.schema";
@@ -182,4 +184,118 @@ export const markPetDeceasedFromEncounterInputSchema = z.object({
 });
 export type MarkPetDeceasedFromEncounterInput = z.infer<
 	typeof markPetDeceasedFromEncounterInputSchema
+>;
+
+export const ENCOUNTER_VITAL_NOTES_MAX_LENGTH = 1000;
+export const ENCOUNTER_SOAP_TEXT_MAX_LENGTH = 5000;
+export const ENCOUNTER_DIAGNOSIS_NAME_MAX_LENGTH = 255;
+export const ENCOUNTER_DIAGNOSIS_NOTES_MAX_LENGTH = 1000;
+
+export const recordVitalSignInputSchema = z
+	.object({
+		encounterId: z.int().positive(),
+		temperatureC: z
+			.number()
+			.min(20, "อุณหภูมิร่างกายต้องไม่ต่ำกว่า 20 °C")
+			.max(45, "อุณหภูมิร่างกายต้องไม่เกิน 45 °C")
+			.nullable(),
+		heartRateBpm: z
+			.int("ชีพจรต้องเป็นจำนวนเต็ม")
+			.min(1, "ชีพจรต้องมากกว่า 0 ครั้ง/นาที")
+			.max(500, "ชีพจรต้องไม่เกิน 500 ครั้ง/นาที")
+			.nullable(),
+		respiratoryRateBpm: z
+			.int("อัตราการหายใจต้องเป็นจำนวนเต็ม")
+			.min(1, "อัตราการหายใจต้องมากกว่า 0 ครั้ง/นาที")
+			.max(300, "อัตราการหายใจต้องไม่เกิน 300 ครั้ง/นาที")
+			.nullable(),
+		mucousMembrane: encounterMucousMembraneSchema.nullable(),
+		crtSeconds: z
+			.number()
+			.positive("ระยะเวลาเลือดไหลกลับต้องมากกว่า 0 วินาที")
+			.max(15, "ระยะเวลาเลือดไหลกลับต้องไม่เกิน 15 วินาที")
+			.nullable(),
+		dehydrationPercent: z
+			.int("ระดับภาวะขาดน้ำต้องเป็นจำนวนเต็ม")
+			.min(0, "ระดับภาวะขาดน้ำต้องตั้งแต่ 0% ขึ้นไป")
+			.max(20, "ระดับภาวะขาดน้ำต้องไม่เกิน 20%")
+			.nullable(),
+		bcsScore: z
+			.int("คะแนนความสมบูรณ์ของร่างกายต้องเป็นจำนวนเต็ม")
+			.min(1, "คะแนน BCS อยู่ระหว่าง 1–9")
+			.max(9, "คะแนน BCS อยู่ระหว่าง 1–9")
+			.nullable(),
+		painScore: z
+			.int("คะแนนความเจ็บปวดต้องเป็นจำนวนเต็ม")
+			.min(0, "คะแนนความเจ็บปวดอยู่ระหว่าง 0–10")
+			.max(10, "คะแนนความเจ็บปวดอยู่ระหว่าง 0–10")
+			.nullable(),
+		notes: z.string().trim().max(ENCOUNTER_VITAL_NOTES_MAX_LENGTH).nullable(),
+		recordedByStaffId: z.int().positive(),
+	})
+	.refine(
+		(val) =>
+			val.temperatureC !== null ||
+			val.heartRateBpm !== null ||
+			val.respiratoryRateBpm !== null ||
+			val.mucousMembrane !== null ||
+			val.crtSeconds !== null ||
+			val.dehydrationPercent !== null ||
+			val.bcsScore !== null ||
+			val.painScore !== null ||
+			(val.notes !== null && val.notes.length > 0),
+		{ message: "กรุณากรอกค่าสัญญาณชีพหรือหมายเหตุอย่างน้อย 1 รายการ" },
+	);
+export type RecordVitalSignInput = z.infer<typeof recordVitalSignInputSchema>;
+
+export const saveClinicalNoteInputSchema = z.object({
+	encounterId: z.int().positive(),
+	chiefComplaint: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_CHIEF_COMPLAINT_MAX_LENGTH)
+		.nullable(),
+	subjective: z.string().trim().max(ENCOUNTER_SOAP_TEXT_MAX_LENGTH).nullable(),
+	objective: z.string().trim().max(ENCOUNTER_SOAP_TEXT_MAX_LENGTH).nullable(),
+	assessment: z.string().trim().max(ENCOUNTER_SOAP_TEXT_MAX_LENGTH).nullable(),
+	plan: z.string().trim().max(ENCOUNTER_SOAP_TEXT_MAX_LENGTH).nullable(),
+	dischargeInstructions: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DISCHARGE_INSTRUCTIONS_MAX_LENGTH)
+		.nullable(),
+	updatedByStaffId: z.int().positive(),
+});
+export type SaveClinicalNoteInput = z.infer<typeof saveClinicalNoteInputSchema>;
+
+export const addEncounterDiagnosisInputSchema = z.object({
+	encounterId: z.int().positive(),
+	diagnosisName: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุชื่อโรคหรือการวินิจฉัย")
+		.max(ENCOUNTER_DIAGNOSIS_NAME_MAX_LENGTH),
+	diagnosisType: encounterDiagnosisTypeSchema,
+	isPrimary: z.boolean().default(false),
+	notes: z.string().trim().max(ENCOUNTER_DIAGNOSIS_NOTES_MAX_LENGTH).nullable(),
+	diagnosedByStaffId: z.int().positive(),
+});
+export type AddEncounterDiagnosisInput = z.infer<
+	typeof addEncounterDiagnosisInputSchema
+>;
+
+export const setPrimaryEncounterDiagnosisInputSchema = z.object({
+	encounterId: z.int().positive(),
+	diagnosisId: z.int().positive(),
+});
+export type SetPrimaryEncounterDiagnosisInput = z.infer<
+	typeof setPrimaryEncounterDiagnosisInputSchema
+>;
+
+export const removeEncounterDiagnosisInputSchema = z.object({
+	encounterId: z.int().positive(),
+	diagnosisId: z.int().positive(),
+});
+export type RemoveEncounterDiagnosisInput = z.infer<
+	typeof removeEncounterDiagnosisInputSchema
 >;

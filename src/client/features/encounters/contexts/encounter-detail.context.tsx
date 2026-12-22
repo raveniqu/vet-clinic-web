@@ -4,13 +4,22 @@ import type { ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
 import { getCurrentStaffQuery } from "#/client/caches/auth/queries/get-current-staff.query";
 import type { MarkPetDeceasedFromEncounterMutationInput } from "#/client/caches/encounters/mutates/mark-pet-deceased-from-encounter.mutate";
+import type {
+	RecordEncounterPetWeightMutationInput,
+	RecordEncounterPetWeightMutationResult,
+} from "#/client/caches/encounters/mutates/record-encounter-pet-weight.mutate";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import type { AuthenticatedStaffDto } from "#/shared/schemas/auth/auth-responses.schema";
 import type { EncounterDetailTabDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import type {
+	AddEncounterDiagnosisInput,
 	CloseEncounterInput,
 	ConfirmEncounterSafetyInput,
 	PivotEncounterTypeInput,
+	RecordVitalSignInput,
+	RemoveEncounterDiagnosisInput,
+	SaveClinicalNoteInput,
+	SetPrimaryEncounterDiagnosisInput,
 	TransitionEncounterStatusInput,
 } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { EncounterMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
@@ -48,6 +57,30 @@ export interface EncounterDetailContextValue {
 		input: MarkPetDeceasedFromEncounterMutationInput,
 	) => Promise<EncounterMutationResponse>;
 	readonly isMarkingPetDeceased: boolean;
+	readonly recordPetWeight: (
+		input: RecordEncounterPetWeightMutationInput,
+	) => Promise<RecordEncounterPetWeightMutationResult>;
+	readonly isRecordingPetWeight: boolean;
+	readonly recordVitalSign: (
+		input: RecordVitalSignInput,
+	) => Promise<EncounterMutationResponse>;
+	readonly isRecordingVitalSign: boolean;
+	readonly saveClinicalNote: (
+		input: SaveClinicalNoteInput,
+	) => Promise<EncounterMutationResponse>;
+	readonly isSavingClinicalNote: boolean;
+	readonly addDiagnosis: (
+		input: AddEncounterDiagnosisInput,
+	) => Promise<EncounterMutationResponse>;
+	readonly isAddingDiagnosis: boolean;
+	readonly setPrimaryDiagnosis: (
+		input: SetPrimaryEncounterDiagnosisInput,
+	) => Promise<EncounterMutationResponse>;
+	readonly isSettingPrimaryDiagnosis: boolean;
+	readonly removeDiagnosis: (
+		input: RemoveEncounterDiagnosisInput,
+	) => Promise<EncounterMutationResponse>;
+	readonly isRemovingDiagnosis: boolean;
 }
 
 const EncounterDetailContext =

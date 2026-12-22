@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Files, FileText, Printer } from "lucide-react";
+import { useEncounterPrintDocumentsSheet } from "#/client/features/encounters/hooks/use-encounter-print-documents-sheet";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { GhostBadge, InfoBadge } from "#/client/shared/components/app-badge";
 import {
@@ -25,7 +26,6 @@ import {
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
-import { useEncounterPrintDocumentsSheet } from "../../hooks/use-encounter-print-documents-sheet";
 
 export function EncounterPrintDocumentsSheet() {
 	const {

@@ -6,8 +6,9 @@ import {
 	Pill,
 	Scissors,
 	ShieldAlert,
-	Stethoscope,
 } from "lucide-react";
+import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
+import { ENCOUNTER_DETAIL_TAB_DEFINITIONS } from "#/client/features/encounters/helpers/encounter-detail-labels.helper";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
@@ -33,13 +34,12 @@ import {
 	TabsTrigger,
 } from "#/client/shared/shadcn/components/ui/tabs";
 import type { EncounterDetailTabDto } from "#/shared/schemas/encounters/encounter-enums.schema";
-import { useEncounterDetailContext } from "../../../contexts/encounter-detail.context";
-import { ENCOUNTER_DETAIL_TAB_DEFINITIONS } from "../../../helpers/encounter-detail-labels.helper";
+import { EncounterTabClinical } from "../tab-clinical/encounter-tab-clinical";
 
 export function EncounterTabsWorkspace() {
 	const { merged, activeTab, setActiveTab, permissions } =
 		useEncounterDetailContext();
-	const { encounter, tabCounts, dischargeInstructions } = merged.detail;
+	const { encounter, tabCounts } = merged.detail;
 	const isTerminal =
 		encounter.encounterStatus === "CLOSED" ||
 		encounter.encounterStatus === "CANCELLED";
@@ -138,35 +138,7 @@ export function EncounterTabsWorkspace() {
 			</TabsList>
 
 			<TabsContent value="clinical">
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle className="flex items-center gap-2">
-							<Stethoscope className="size-4 text-primary" aria-hidden="true" />
-							<span>ตรวจรักษา Vitals &amp; SOAP Note</span>
-						</AppCardTitle>
-						<AppCardDescription className="text-sm leading-relaxed">
-							โครงสร้าง Persistent Chrome พร้อมใช้งานแล้ว — ฟอร์มซักประวัติแรกรับ
-							(Two-Stage Intake), ตาราง Vitals &amp; ปัญหา, บันทึก SOAP,
-							และการลงรหัสวินิจฉัยโรคจะถูกประกอบลงในแท็บนี้ในเฟสถัดไป
-						</AppCardDescription>
-					</AppCardHeader>
-					<AppCardContent className="flex flex-col gap-3 text-sm leading-relaxed">
-						<p className="text-muted-foreground">
-							อาการสำคัญปัจจุบัน:{" "}
-							<span className="font-medium text-foreground">
-								{encounter.chiefComplaint ?? "ยังไม่ระบุ"}
-							</span>
-						</p>
-						{dischargeInstructions ? (
-							<p className="text-muted-foreground">
-								คำแนะนำกลับบ้านล่าสุด:{" "}
-								<span className="font-medium text-foreground">
-									{dischargeInstructions}
-								</span>
-							</p>
-						) : null}
-					</AppCardContent>
-				</AppCard>
+				<EncounterTabClinical />
 			</TabsContent>
 
 			<TabsContent value="safety-vaccines">

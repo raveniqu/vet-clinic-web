@@ -11,6 +11,7 @@ import {
 	UserRound,
 	XCircle,
 } from "lucide-react";
+import { useEncounterHeaderActions } from "#/client/features/encounters/hooks/use-encounter-header-actions";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -21,7 +22,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "#/client/shared/shadcn/components/ui/dropdown-menu";
-import { useEncounterHeaderActions } from "../../../hooks/use-encounter-header-actions";
 
 export function EncounterHeaderActions() {
 	const {

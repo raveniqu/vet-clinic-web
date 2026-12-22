@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, Circle, Receipt } from "lucide-react";
+import { useCloseEncounterSummaryDialog } from "#/client/features/encounters/hooks/use-close-encounter-summary-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -11,7 +12,6 @@ import {
 	DialogTitle,
 } from "#/client/shared/shadcn/components/ui/dialog";
 import { Item, ItemContent } from "#/client/shared/shadcn/components/ui/item";
-import { useCloseEncounterSummaryDialog } from "../../hooks/use-close-encounter-summary-dialog";
 
 export function CloseEncounterSummaryDialog() {
 	const {

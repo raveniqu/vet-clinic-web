@@ -1,4 +1,5 @@
 import { HeartCrack } from "lucide-react";
+import { useMarkPetDeceasedDialog } from "#/client/features/encounters/hooks/use-mark-pet-deceased-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppFieldLabel } from "#/client/shared/components/app-field";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
@@ -14,7 +15,6 @@ import {
 } from "#/client/shared/shadcn/components/ui/alert-dialog";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
 import { Textarea } from "#/client/shared/shadcn/components/ui/textarea";
-import { useMarkPetDeceasedDialog } from "../../hooks/use-mark-pet-deceased-dialog";
 
 export function MarkPetDeceasedDialog() {
 	const {

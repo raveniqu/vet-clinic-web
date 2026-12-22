@@ -15,7 +15,9 @@ import {
 import { petDemographicsSchema } from "#/shared/schemas/pets/pet-responses.schema";
 import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
+	encounterDiagnosisTypeSchema,
 	encounterDocumentTypeSchema,
+	encounterMucousMembraneSchema,
 	encounterNumberSchema,
 	encounterStatusSchema,
 	encounterTypeSchema,
@@ -162,6 +164,56 @@ export type EncounterCloseReadinessDto = z.infer<
 	typeof encounterCloseReadinessSchema
 >;
 
+export const encounterVitalSignItemSchema = z.object({
+	vitalSignId: z.int().positive(),
+	encounterId: z.int().positive(),
+	petId: z.int().positive(),
+	temperatureC: z.number().positive().nullable(),
+	heartRateBpm: z.int().positive().nullable(),
+	respiratoryRateBpm: z.int().positive().nullable(),
+	mucousMembrane: encounterMucousMembraneSchema.nullable(),
+	crtSeconds: z.number().positive().nullable(),
+	dehydrationPercent: z.int().nonnegative().nullable(),
+	bcsScore: z.int().min(1).max(9).nullable(),
+	painScore: z.int().min(0).max(10).nullable(),
+	notes: z.string().nullable(),
+	measuredAt: z.string(),
+	recordedByName: z.string().trim().min(1).max(255),
+});
+export type EncounterVitalSignItemDto = z.infer<
+	typeof encounterVitalSignItemSchema
+>;
+
+export const encounterClinicalNoteSchema = z.object({
+	clinicalNoteId: z.int().positive(),
+	encounterId: z.int().positive(),
+	subjective: z.string().nullable(),
+	objective: z.string().nullable(),
+	assessment: z.string().nullable(),
+	plan: z.string().nullable(),
+	isSigned: z.boolean(),
+	signedAt: z.string().nullable(),
+	signedByName: z.string().trim().max(255).nullable(),
+	updatedAt: z.string(),
+});
+export type EncounterClinicalNoteDto = z.infer<
+	typeof encounterClinicalNoteSchema
+>;
+
+export const encounterDiagnosisItemSchema = z.object({
+	diagnosisId: z.int().positive(),
+	encounterId: z.int().positive(),
+	diagnosisName: z.string().trim().min(1).max(255),
+	diagnosisType: encounterDiagnosisTypeSchema,
+	isPrimary: z.boolean(),
+	notes: z.string().nullable(),
+	diagnosedByName: z.string().trim().min(1).max(255),
+	createdAt: z.string(),
+});
+export type EncounterDiagnosisItemDto = z.infer<
+	typeof encounterDiagnosisItemSchema
+>;
+
 export const encounterDetailResponseSchema = z.object({
 	encounter: encounterListItemSchema,
 	patientDemographics: petDemographicsSchema,
@@ -174,6 +226,9 @@ export const encounterDetailResponseSchema = z.object({
 	tabCounts: encounterTabBadgeCountsSchema,
 	closeReadiness: encounterCloseReadinessSchema,
 	availableVets: z.array(encounterVetSummarySchema),
+	vitalSigns: z.array(encounterVitalSignItemSchema),
+	clinicalNote: encounterClinicalNoteSchema,
+	diagnoses: z.array(encounterDiagnosisItemSchema),
 });
 export type EncounterDetailResponse = z.infer<
 	typeof encounterDetailResponseSchema

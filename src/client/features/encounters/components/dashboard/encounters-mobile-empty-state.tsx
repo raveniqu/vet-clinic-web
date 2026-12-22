@@ -1,9 +1,9 @@
 import { RefreshCw, Stethoscope } from "lucide-react";
+import { useEncountersDashboardContext } from "#/client/features/encounters/contexts/encounters-dashboard.context";
+import { useEncountersOverlayContext } from "#/client/features/encounters/contexts/encounters-overlay.context";
+import { useEncountersMobile } from "#/client/features/encounters/hooks/use-encounters-mobile";
+import { useEncountersScreen } from "#/client/features/encounters/hooks/use-encounters-screen";
 import { AppMobileEmptyState } from "#/client/shared/components/app-mobile-empty-state";
-import { useEncountersDashboardContext } from "../../contexts/encounters-dashboard.context";
-import { useEncountersOverlayContext } from "../../contexts/encounters-overlay.context";
-import { useEncountersMobile } from "../../hooks/use-encounters-mobile";
-import { useEncountersScreen } from "../../hooks/use-encounters-screen";
 
 export function EncountersMobileEmptyState() {
 	const {

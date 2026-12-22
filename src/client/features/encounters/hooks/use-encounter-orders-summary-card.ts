@@ -1,0 +1,90 @@
+import { useMemo } from "react";
+import type { EncounterDetailTabDto } from "#/shared/schemas/encounters/encounter-enums.schema";
+import { useEncounterDetailContext } from "../contexts/encounter-detail.context";
+
+export interface EncounterOrderSummaryRow {
+	readonly tabId: EncounterDetailTabDto;
+	readonly label: string;
+	readonly badgeText: string;
+	readonly tone: "negative" | "warning" | "info" | "ghost";
+}
+
+export function useEncounterOrdersSummaryCard() {
+	const { merged, setActiveTab } = useEncounterDetailContext();
+	const { tabCounts } = merged.detail;
+
+	const summaryRows = useMemo<readonly EncounterOrderSummaryRow[]>(() => {
+		const safetyCount = tabCounts.safetyRiskCount + tabCounts.dueVaccineCount;
+		const diagnosticsCritical = tabCounts.criticalDiagnosticCount;
+		const diagnosticsTotal = tabCounts.pendingDiagnosticCount;
+		const documentsTotal = tabCounts.documentCount + tabCounts.amendmentCount;
+
+		return [
+			{
+				tabId: "safety-vaccines",
+				label: "ความปลอดภัย แพ้ยา และวัคซีน",
+				badgeText: safetyCount > 0 ? `${safetyCount} รายการ` : "พร้อมตรวจสอบ",
+				tone:
+					tabCounts.safetyRiskCount > 0
+						? "negative"
+						: tabCounts.dueVaccineCount > 0
+							? "warning"
+							: "ghost",
+			},
+			{
+				tabId: "medications",
+				label: "ยาและเวชภัณฑ์ในเคส",
+				badgeText:
+					tabCounts.activeMedicationCount > 0
+						? `${tabCounts.activeMedicationCount} รายการ`
+						: "ยังไม่มี",
+				tone: tabCounts.activeMedicationCount > 0 ? "info" : "ghost",
+			},
+			{
+				tabId: "diagnostics",
+				label: "ตรวจแล็บและภาพวินิจฉัย",
+				badgeText:
+					diagnosticsCritical > 0
+						? `ค่าวิกฤต ${diagnosticsCritical} / รอผล ${diagnosticsTotal}`
+						: diagnosticsTotal > 0
+							? `รอผล ${diagnosticsTotal} รายการ`
+							: "ไม่มีค้างตรวจ",
+				tone:
+					diagnosticsCritical > 0
+						? "negative"
+						: diagnosticsTotal > 0
+							? "warning"
+							: "ghost",
+			},
+			{
+				tabId: "surgery",
+				label: "ผ่าตัดและหัตถการ",
+				badgeText:
+					tabCounts.activeSurgeryCount > 0
+						? `${tabCounts.activeSurgeryCount} รายการ`
+						: "ยังไม่มี",
+				tone: tabCounts.activeSurgeryCount > 0 ? "warning" : "ghost",
+			},
+			{
+				tabId: "documents-amendments",
+				label: "เอกสารและการแก้ไขบันทึก",
+				badgeText: documentsTotal > 0 ? `${documentsTotal} รายการ` : "ยังไม่มี",
+				tone: documentsTotal > 0 ? "ghost" : "ghost",
+			},
+		];
+	}, [
+		tabCounts.activeMedicationCount,
+		tabCounts.activeSurgeryCount,
+		tabCounts.amendmentCount,
+		tabCounts.criticalDiagnosticCount,
+		tabCounts.documentCount,
+		tabCounts.dueVaccineCount,
+		tabCounts.pendingDiagnosticCount,
+		tabCounts.safetyRiskCount,
+	]);
+
+	return {
+		summaryRows,
+		jumpToTab: setActiveTab,
+	};
+}

@@ -7,6 +7,7 @@ import {
 	Phone,
 	UserRound,
 } from "lucide-react";
+import { useEncounterOwnerContextCard } from "#/client/features/encounters/hooks/use-encounter-owner-context-card";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -21,7 +22,6 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import { useEncounterOwnerContextCard } from "../../../hooks/use-encounter-owner-context-card";
 
 export function EncounterOwnerContextCard() {
 	const {

@@ -1,4 +1,5 @@
 import { ArrowLeftRight } from "lucide-react";
+import { useAdaptivePivotTypeDialog } from "#/client/features/encounters/hooks/use-adaptive-pivot-type-dialog";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -9,7 +10,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/client/shared/shadcn/components/ui/dialog";
-import { useAdaptivePivotTypeDialog } from "../../hooks/use-adaptive-pivot-type-dialog";
 
 export function AdaptivePivotTypeDialog() {
 	const { open, onOpenChange, encounter, form, typeOptions, isPending } =

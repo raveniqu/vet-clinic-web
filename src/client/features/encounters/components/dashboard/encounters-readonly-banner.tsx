@@ -1,5 +1,5 @@
+import { useEncountersScreen } from "#/client/features/encounters/hooks/use-encounters-screen";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { useEncountersScreen } from "../../hooks/use-encounters-screen";
 
 export function EncountersReadonlyBanner() {
 	const { permissions } = useEncountersScreen();

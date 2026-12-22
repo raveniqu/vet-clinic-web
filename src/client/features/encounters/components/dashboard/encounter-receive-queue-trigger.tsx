@@ -1,6 +1,6 @@
 import { Stethoscope } from "lucide-react";
+import { useEncounterReceiveQueueTrigger } from "#/client/features/encounters/hooks/use-encounter-receive-queue-trigger";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { useEncounterReceiveQueueTrigger } from "../../hooks/use-encounter-receive-queue-trigger";
 
 export function EncounterReceiveQueueTrigger() {
 	const { isVisible, isMobile, waitingCount, onTrigger } =

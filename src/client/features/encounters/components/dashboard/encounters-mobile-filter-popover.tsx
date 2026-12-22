@@ -1,5 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useId } from "react";
+import { useEncountersMobileFilterPopover } from "#/client/features/encounters/hooks/use-encounters-mobile-filter-popover";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
@@ -8,7 +9,6 @@ import {
 	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
-import { useEncountersMobileFilterPopover } from "../../hooks/use-encounters-mobile-filter-popover";
 
 export function EncountersMobileFilterPopover() {
 	const baseId = useId();

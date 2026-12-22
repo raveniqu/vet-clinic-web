@@ -17,6 +17,9 @@ export interface EncounterDetailOverlayContextValue {
 	readonly markDeceasedOpen: boolean;
 	readonly openMarkDeceased: () => void;
 	readonly setMarkDeceasedOpen: (open: boolean) => void;
+	readonly recordVitalSignOpen: boolean;
+	readonly openRecordVitalSign: () => void;
+	readonly setRecordVitalSignOpen: (open: boolean) => void;
 }
 
 const EncounterDetailOverlayContext =
@@ -32,23 +35,34 @@ export function EncounterDetailOverlayProvider({
 	const [closeSummaryOpen, setCloseSummaryOpen] = useState(false);
 	const [adaptivePivotOpen, setAdaptivePivotOpen] = useState(false);
 	const [markDeceasedOpen, setMarkDeceasedOpen] = useState(false);
+	const [recordVitalSignOpen, setRecordVitalSignOpen] = useState(false);
 
 	const openCloseSummary = useCallback(() => {
 		setAdaptivePivotOpen(false);
 		setMarkDeceasedOpen(false);
+		setRecordVitalSignOpen(false);
 		setCloseSummaryOpen(true);
 	}, []);
 
 	const openAdaptivePivot = useCallback(() => {
 		setCloseSummaryOpen(false);
 		setMarkDeceasedOpen(false);
+		setRecordVitalSignOpen(false);
 		setAdaptivePivotOpen(true);
 	}, []);
 
 	const openMarkDeceased = useCallback(() => {
 		setCloseSummaryOpen(false);
 		setAdaptivePivotOpen(false);
+		setRecordVitalSignOpen(false);
 		setMarkDeceasedOpen(true);
+	}, []);
+
+	const openRecordVitalSign = useCallback(() => {
+		setCloseSummaryOpen(false);
+		setAdaptivePivotOpen(false);
+		setMarkDeceasedOpen(false);
+		setRecordVitalSignOpen(true);
 	}, []);
 
 	const value = useMemo<EncounterDetailOverlayContextValue>(
@@ -62,6 +76,9 @@ export function EncounterDetailOverlayProvider({
 			markDeceasedOpen,
 			openMarkDeceased,
 			setMarkDeceasedOpen,
+			recordVitalSignOpen,
+			openRecordVitalSign,
+			setRecordVitalSignOpen,
 		}),
 		[
 			adaptivePivotOpen,
@@ -70,6 +87,8 @@ export function EncounterDetailOverlayProvider({
 			openAdaptivePivot,
 			openCloseSummary,
 			openMarkDeceased,
+			openRecordVitalSign,
+			recordVitalSignOpen,
 		],
 	);
 

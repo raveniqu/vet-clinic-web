@@ -1,4 +1,5 @@
 import { Loader2, XCircle } from "lucide-react";
+import { useCancelEncounterDialog } from "#/client/features/encounters/hooks/use-cancel-encounter-dialog";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -9,7 +10,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/client/shared/shadcn/components/ui/dialog";
-import { useCancelEncounterDialog } from "../../hooks/use-cancel-encounter-dialog";
 
 export function CancelEncounterDialog() {
 	const {

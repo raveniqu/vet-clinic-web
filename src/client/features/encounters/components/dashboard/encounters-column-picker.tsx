@@ -1,5 +1,5 @@
+import { useEncountersColumns } from "#/client/features/encounters/hooks/use-encounters-columns";
 import { AppColumnPicker } from "#/client/shared/components/app-column-picker";
-import { useEncountersColumns } from "../../hooks/use-encounters-columns";
 
 export function EncountersColumnPicker() {
 	const {

@@ -10,8 +10,11 @@ import {
 	getPetStatusQueueMeta,
 	getPetTemperamentMeta,
 } from "#/client/shared/helpers/pet-display.helper";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	EncounterDetailTabDto,
+	EncounterDiagnosisTypeDto,
+	EncounterMucousMembraneDto,
 	EncounterStatusDto,
 	EncounterTypeDto,
 } from "#/shared/schemas/encounters/encounter-enums.schema";
@@ -21,6 +24,10 @@ import type {
 	PetConditionAssessmentStatusDto,
 } from "#/shared/schemas/pets/pet-enums.schema";
 import type { PetDemographicsDto } from "#/shared/schemas/pets/pet-responses.schema";
+import {
+	ENCOUNTER_DIAGNOSIS_TYPE_META_MAP,
+	MUCOUS_MEMBRANE_LABEL_MAP,
+} from "../models/encounters-forms.model";
 import {
 	ENCOUNTER_STATUS_META_MAP,
 	ENCOUNTER_TYPE_LABEL_MAP,
@@ -40,8 +47,8 @@ export const ENCOUNTER_DETAIL_TAB_DEFINITIONS: readonly EncounterTabDefinition[]
 	[
 		{
 			id: "clinical",
-			label: "ตรวจรักษา & SOAP",
-			shortLabel: "ตรวจ & SOAP",
+			label: "ตรวจรักษาและวินิจฉัย",
+			shortLabel: "ตรวจรักษา",
 		},
 		{
 			id: "safety-vaccines",
@@ -180,6 +187,28 @@ export function formatSafetyUnassessedReason(params: {
 	return missingAllergy
 		? "ยังไม่ประเมินประวัติแพ้ยา/อาหาร"
 		: "ยังไม่ประเมินประวัติโรคประจำตัว";
+}
+
+export function formatMucousMembraneLabel(
+	value: EncounterMucousMembraneDto | null,
+): string | null {
+	if (!value) return null;
+	return MUCOUS_MEMBRANE_LABEL_MAP[value];
+}
+
+export function getDiagnosisTypeBadgeMeta(
+	diagnosisType: EncounterDiagnosisTypeDto,
+) {
+	return ENCOUNTER_DIAGNOSIS_TYPE_META_MAP[diagnosisType];
+}
+
+export function getBangkokIsoDateFromDateTime(
+	isoDateTime: string | null | undefined,
+): string | null {
+	if (!isoDateTime) return null;
+	const ms = Date.parse(isoDateTime);
+	if (Number.isNaN(ms)) return null;
+	return getTodayBangkokIsoDate(new Date(ms));
 }
 
 export {
