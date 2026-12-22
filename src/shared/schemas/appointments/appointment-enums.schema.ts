@@ -105,10 +105,7 @@ export type AppointmentFollowUpStatusDto = z.infer<
 	typeof appointmentFollowUpStatusSchema
 >;
 
-export const vaccinePlanStatusSchema = z.enum([
-	...petVaccinePlanStatusSchema.options,
-	"COMPLETED",
-]);
+export const vaccinePlanStatusSchema = petVaccinePlanStatusSchema;
 export type VaccinePlanStatusDto = z.infer<typeof vaccinePlanStatusSchema>;
 
 export const appointmentConfirmationStatusSchema = z.enum([

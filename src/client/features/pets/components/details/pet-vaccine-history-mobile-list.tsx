@@ -3,14 +3,10 @@ import {
 	ChevronRight,
 	FileCheck2,
 	HelpCircle,
+	PackageCheck,
 	TriangleAlert,
 } from "lucide-react";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
-import {
-	formatCategoryLabel,
-	formatShortThaiDate,
-	formatSourceLabel,
-} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -18,6 +14,12 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
+import {
+	formatCategoryLabel,
+	formatDispensedInventorySummary,
+	formatShortThaiDate,
+	formatSourceLabel,
+} from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import {
 	Item,
 	ItemContent,
@@ -72,8 +74,8 @@ export function PetVaccineHistoryMobileList() {
 					</div>
 
 					<ItemContent className="gap-2">
-						<ItemTitle className="line-clamp-none flex-wrap gap-2 text-foreground">
-							<span>{record.itemName}</span>
+						<ItemTitle className="flex-wrap gap-2 p-px text-foreground">
+							<span className="text-base">{record.itemName}</span>
 							{record.adverseReactionObserved ? (
 								<NegativeBadge>
 									<TriangleAlert aria-hidden="true" />
@@ -84,6 +86,14 @@ export function PetVaccineHistoryMobileList() {
 						<ItemDescription className="leading-relaxed">
 							{record.targetDiseases}
 						</ItemDescription>
+						{record.dispensingNumber ? (
+							<div className="flex flex-wrap items-center gap-2">
+								<GhostBadge className="font-mono tabular-nums">
+									<PackageCheck aria-hidden="true" />
+									<span>{formatDispensedInventorySummary(record)}</span>
+								</GhostBadge>
+							</div>
+						) : null}
 					</ItemContent>
 
 					<div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">

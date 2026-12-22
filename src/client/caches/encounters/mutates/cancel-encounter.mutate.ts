@@ -15,8 +15,11 @@ export function useCancelEncounterMutation() {
 				return `ยกเลิกเคส ${result.encounter.encounterNumber} (${result.encounter.petName}) เรียบร้อยแล้ว`;
 			},
 		},
-		onSuccess: async () => {
-			await syncEncountersCache(queryClient);
+		onSuccess: async (result) => {
+			await syncEncountersCache(queryClient, {
+				encounterId: result.encounter.encounterId,
+				petId: result.encounter.petId,
+			});
 		},
 	});
 }

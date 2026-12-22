@@ -132,12 +132,12 @@ flowchart LR
 | **D00: ตั้งค่าคลินิก เวลาทำการ วันหยุด ราคาบริการ** | Read | Read | Read | **Full** |
 | **D00: ตรวจสอบประวัติระบบ (`core.audit_logs`)** | No | No | No | **Full (Read)** |
 | **D01: ค้นหา / ลงทะเบียน / แก้ไข เจ้าของ & สัตว์เลี้ยง / ความยินยอมและข้อมูลส่วนบุคคล** | **Create/Edit** | Read | Read | **Full (+Soft Delete)** |
-| **D01: บันทึกน้ำหนักเพิ่ม & อัปโหลดเอกสารสัตว์** | **Create/Edit** | **Create/Edit** *(น้ำหนัก)* | Read | **Full** |
+| **D01: บันทึกน้ำหนักเพิ่ม (`owner.pet_weights`) & อัปโหลดเอกสารสัตว์** | **Create/Edit** | **Create/Edit** *(น้ำหนักใน D01 และห้องตรวจ)* | **Create/Edit** *(ชั่งในห้องตรวจ)* | **Full** |
 | **D01: กรอกแพ้ยา/โรคประจำตัวเบื้องต้น (Create Pet — Write-Once Intake)** | **Create-only** | Read | Read | **Full** |
 | **D02: จอง / แก้ไข / เลื่อน / ยกเลิก / ยืนยันนัด / แจ้งเตือนตามความยินยอม** | **Create/Edit** | Read | Read *(ตารางตน)* | **Full** |
 | **D02: รับ Walk-in / เช็คอิน / จัดคิว / ตั้งธงด่วน-ฉุกเฉิน** | **Create/Edit** | **Execute** *(ส่งเข้าห้องตรวจ)* | **Execute** *(รับเคสเปิดตรวจ)* | **Full** |
 | **D02: บล็อกเวลาสัตวแพทย์ (`schedule_exceptions`)** | Read | Read | **Self** | **Full (ทุกคน)** |
-| **D03: ชั่งน้ำหนัก & วัดสัญญาณชีพ (`vital_signs`)** | No | **Create/Edit** | **Create/Edit** | **Full** |
+| **D03: วัดสัญญาณชีพ (`clinical.vital_signs`)** | No | **Create/Edit** | **Create/Edit** | **Full** |
 | **D03: เปิดเคส, SOAP, วินิจฉัย, ยืนยันแพ้ยา/โรคเรื้อรัง, ปิดเคส, Amendment** | Read *(สถานะเคส/พิมพ์ใบสรุป)* | Read *(ห้ามวินิจฉัย/ปิดเคส)* | **Create/Edit** | **Full** |
 | **D03: สมุดวัคซีน & วางแผนวัคซีน (`vaccination_*`)** | Read *(Passport)* | Read *(Passport)* | **Create/Edit** | **Full** |
 | **D03: ออกใบสั่งยา (`prescriptions` / `RX-...`)** | No | Read *(ห้ามแก้ขนาดยา)* | **Create/Edit** | **Full** |

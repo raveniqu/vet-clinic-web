@@ -53,7 +53,7 @@ export function AppShellContent({
 	return (
 		<article
 			className={cn(
-				"flex min-h-0 flex-1 flex-col overflow-x-clip pb-6",
+				"flex min-h-0 flex-1 flex-col overflow-x-clip p-4 lg:p-6",
 				className,
 			)}
 			{...props}

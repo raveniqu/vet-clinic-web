@@ -5,10 +5,17 @@ import {
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
+	EncounterClinicalNoteDto,
+	EncounterCloseReadinessDto,
+	EncounterDiagnosisItemDto,
 	EncounterListItemDto,
 	EncounterMedicalDocumentDto,
+	EncounterTabBadgeCountsDto,
 	EncounterVetSummaryDto,
+	EncounterVitalSignItemDto,
+	EncounterWeightSummaryDto,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
+import type { PetDemographicsDto } from "#/shared/schemas/pets/pet-responses.schema";
 
 export const SEED_ENCOUNTER_VETS: readonly EncounterVetSummaryDto[] = [
 	{
@@ -18,11 +25,127 @@ export const SEED_ENCOUNTER_VETS: readonly EncounterVetSummaryDto[] = [
 	},
 ];
 
+export interface EncounterDetailSeedExtension {
+	readonly initialAllergyHistory: string | null;
+	readonly initialMedicalHistory: string | null;
+	readonly safetyReviewedAt: string | null;
+	readonly safetyReviewedByName: string | null;
+	readonly dischargeInstructions: string | null;
+	readonly weightSummary: EncounterWeightSummaryDto;
+	readonly tabCounts: EncounterTabBadgeCountsDto;
+	readonly closeReadiness: EncounterCloseReadinessDto;
+}
+
 export interface EncountersMockSeedData {
 	readonly referenceTodayIso: string;
 	readonly encounters: readonly EncounterListItemDto[];
 	readonly medicalDocuments: readonly EncounterMedicalDocumentDto[];
+	readonly detailExtensionsByEncounterId: Readonly<
+		Record<number, EncounterDetailSeedExtension>
+	>;
+	readonly vitalSignsByEncounterId: Readonly<
+		Record<number, readonly EncounterVitalSignItemDto[]>
+	>;
+	readonly clinicalNotesByEncounterId: Readonly<
+		Record<number, EncounterClinicalNoteDto>
+	>;
+	readonly diagnosesByEncounterId: Readonly<
+		Record<number, readonly EncounterDiagnosisItemDto[]>
+	>;
 }
+
+export const SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID: Readonly<
+	Record<number, PetDemographicsDto>
+> = {
+	9141: {
+		sex: "MALE",
+		reproductiveStatus: "INTACT",
+		ageLabel: "4 ปี",
+		dateOfBirth: "2022-12-20",
+		birthDateIsEstimated: true,
+		color: "น้ำตาลเข้ม",
+		initialWeightKg: 4.4,
+		temperament: "NEEDS_MUZZLE",
+		microchipNumber: null,
+	},
+	9105: {
+		sex: "MALE",
+		reproductiveStatus: "INTACT",
+		ageLabel: "4 ปี 8 เดือน",
+		dateOfBirth: "2022-04-10",
+		birthDateIsEstimated: false,
+		color: "น้ำตาล",
+		initialWeightKg: 14.5,
+		temperament: "NERVOUS",
+		microchipNumber: null,
+	},
+	9106: {
+		sex: "MALE",
+		reproductiveStatus: "NEUTERED",
+		ageLabel: "4 ปี 2 เดือน",
+		dateOfBirth: "2022-10-01",
+		birthDateIsEstimated: false,
+		color: "ขาวลายสลิด",
+		initialWeightKg: 4.9,
+		temperament: "AGGRESSIVE",
+		microchipNumber: null,
+	},
+	9107: {
+		sex: "FEMALE",
+		reproductiveStatus: "UNKNOWN",
+		ageLabel: "1 ปี 1 เดือน",
+		dateOfBirth: "2025-11-20",
+		birthDateIsEstimated: false,
+		color: "ส้ม-เหลือง",
+		initialWeightKg: 0.12,
+		temperament: "DOCILE",
+		microchipNumber: null,
+	},
+	9150: {
+		sex: "FEMALE",
+		reproductiveStatus: "INTACT",
+		ageLabel: "1 ปี 6 เดือน",
+		dateOfBirth: "2025-06-15",
+		birthDateIsEstimated: false,
+		color: "ขาวครีม",
+		initialWeightKg: 3.4,
+		temperament: "DOCILE",
+		microchipNumber: null,
+	},
+	9151: {
+		sex: "MALE",
+		reproductiveStatus: "NEUTERED",
+		ageLabel: "7 ปี 3 เดือน",
+		dateOfBirth: "2019-09-12",
+		birthDateIsEstimated: false,
+		color: "ขาว-น้ำตาล",
+		initialWeightKg: 11.2,
+		temperament: "NERVOUS",
+		microchipNumber: "900118000554321",
+	},
+	9152: {
+		sex: "MALE",
+		reproductiveStatus: "NEUTERED",
+		ageLabel: "3 ปี",
+		dateOfBirth: "2023-12-01",
+		birthDateIsEstimated: false,
+		color: "ขาวล้วน",
+		initialWeightKg: 8.6,
+		temperament: "DOCILE",
+		microchipNumber: null,
+	},
+	9153: {
+		sex: "FEMALE",
+		reproductiveStatus: "NEUTERED",
+		ageLabel: "2 ปี 2 เดือน",
+		dateOfBirth: "2024-10-10",
+		birthDateIsEstimated: false,
+		color: "สามสี",
+		initialWeightKg: 3.9,
+		temperament: "DOCILE",
+		microchipNumber: null,
+	},
+};
 
 export function createInitialEncountersSeed(
 	todayIso = getTodayBangkokIsoDate(),
@@ -870,9 +993,459 @@ export function createInitialEncountersSeed(
 		},
 	];
 
+	const docCountByEncounterId = new Map<number, number>();
+	for (const doc of medicalDocuments) {
+		docCountByEncounterId.set(
+			doc.encounterId,
+			(docCountByEncounterId.get(doc.encounterId) ?? 0) + 1,
+		);
+	}
+
+	const detailExtensionsByEncounterId: Record<
+		number,
+		EncounterDetailSeedExtension
+	> = {};
+	for (const enc of encounters) {
+		const isClosed = enc.encounterStatus === "CLOSED";
+		const docCount = docCountByEncounterId.get(enc.encounterId) ?? 0;
+
+		if (enc.encounterId === 1) {
+			detailExtensionsByEncounterId[enc.encounterId] = {
+				initialAllergyHistory:
+					"เจ้าของแจ้งว่าเคยมีผื่นลมพิษหลังทานยาแก้ปวด/ยาแก้อักเสบคลินิกเดิม",
+				initialMedicalHistory: "ไม่มีประวัติโรคประจำตัว",
+				safetyReviewedAt: enc.startedAt,
+				safetyReviewedByName: enc.veterinarianName,
+				dischargeInstructions: null,
+				weightSummary: {
+					latestWeightKg: 4.4,
+					previousWeightKg: 4.5,
+					deltaKg: -0.1,
+					latestMeasuredAt: enc.startedAt,
+				},
+				tabCounts: {
+					safetyRiskCount: 2,
+					dueVaccineCount: 1,
+					activeMedicationCount: 2,
+					pendingDiagnosticCount: 1,
+					criticalDiagnosticCount: 0,
+					activeSurgeryCount: 0,
+					followUpCount: 0,
+					documentCount: docCount,
+					amendmentCount: 0,
+				},
+				closeReadiness: {
+					hasSafetyAssessment: true,
+					hasVitals: true,
+					hasSoapContent: true,
+					hasDiagnosis: true,
+					pendingLabCount: 1,
+					activeSurgeryCount: 0,
+				},
+			};
+			continue;
+		}
+
+		if (enc.encounterId === 2) {
+			detailExtensionsByEncounterId[enc.encounterId] = {
+				initialAllergyHistory: "ไม่เคยพบอาการแพ้ยาหรือวัคซีน",
+				initialMedicalHistory: "ไม่พบโรคประจำตัว",
+				safetyReviewedAt: enc.startedAt,
+				safetyReviewedByName: enc.veterinarianName,
+				dischargeInstructions: null,
+				weightSummary: {
+					latestWeightKg: 14.5,
+					previousWeightKg: 14.2,
+					deltaKg: 0.3,
+					latestMeasuredAt: enc.startedAt,
+				},
+				tabCounts: {
+					safetyRiskCount: 0,
+					dueVaccineCount: 0,
+					activeMedicationCount: 1,
+					pendingDiagnosticCount: 1,
+					criticalDiagnosticCount: 0,
+					activeSurgeryCount: 0,
+					followUpCount: 0,
+					documentCount: docCount,
+					amendmentCount: 0,
+				},
+				closeReadiness: {
+					hasSafetyAssessment: true,
+					hasVitals: true,
+					hasSoapContent: true,
+					hasDiagnosis: false,
+					pendingLabCount: 1,
+					activeSurgeryCount: 0,
+				},
+			};
+			continue;
+		}
+
+		if (enc.encounterId === 3) {
+			detailExtensionsByEncounterId[enc.encounterId] = {
+				initialAllergyHistory: "ไม่เคยแพ้ยา",
+				initialMedicalHistory: "โรคไตเรื้อรังระยะที่ 2",
+				safetyReviewedAt: enc.startedAt,
+				safetyReviewedByName: enc.veterinarianName,
+				dischargeInstructions: null,
+				weightSummary: {
+					latestWeightKg: 4.9,
+					previousWeightKg: 5.15,
+					deltaKg: -0.25,
+					latestMeasuredAt: enc.startedAt,
+				},
+				tabCounts: {
+					safetyRiskCount: 1,
+					dueVaccineCount: 0,
+					activeMedicationCount: 2,
+					pendingDiagnosticCount: 2,
+					criticalDiagnosticCount: 1,
+					activeSurgeryCount: 0,
+					followUpCount: 0,
+					documentCount: docCount,
+					amendmentCount: 0,
+				},
+				closeReadiness: {
+					hasSafetyAssessment: true,
+					hasVitals: true,
+					hasSoapContent: true,
+					hasDiagnosis: true,
+					pendingLabCount: 2,
+					activeSurgeryCount: 0,
+				},
+			};
+			continue;
+		}
+
+		const fallbackDemographics =
+			SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID[enc.petId];
+		const baseWeight = fallbackDemographics?.initialWeightKg ?? 6.5;
+		const isAssessed =
+			enc.allergyAssessmentStatus !== "UNASSESSED" &&
+			enc.conditionAssessmentStatus !== "UNASSESSED";
+
+		detailExtensionsByEncounterId[enc.encounterId] = {
+			initialAllergyHistory:
+				enc.encounterId === 6
+					? "เจ้าของแจ้งว่าเคยคันผิวหนังและเกาหูบ่อยหลังเปลี่ยนอาหารเม็ด (รอยืนยัน)"
+					: enc.allergyAssessmentStatus === "HAS_ALLERGIES"
+						? "เคยมีประวัติแพ้ยาปฏิชีวนะ"
+						: enc.allergyAssessmentStatus === "NO_KNOWN_ALLERGIES"
+							? "ไม่มีประวัติแพ้ยา"
+							: null,
+			initialMedicalHistory:
+				enc.encounterId === 6
+					? "มีอาการไอแห้งเป็นบางครั้งเวลาตื่นเต้น และเคยมีเสียงหัวใจรั่ว (แจ้งตอนลงทะเบียน)"
+					: enc.conditionAssessmentStatus === "HAS_CONDITIONS"
+						? "มีโรคประจำตัวที่ต้องเฝ้าระวัง"
+						: enc.conditionAssessmentStatus === "NO_KNOWN_CONDITIONS"
+							? "ไม่มีโรคประจำตัว"
+							: null,
+			safetyReviewedAt: isAssessed ? enc.startedAt : null,
+			safetyReviewedByName: isAssessed ? enc.veterinarianName : null,
+			dischargeInstructions: isClosed
+				? "รับประทานยาตามสั่งให้ครบคอร์ส และสังเกตอาการอย่างใกล้ชิดภายใน 48 ชั่วโมง"
+				: null,
+			weightSummary: {
+				latestWeightKg: baseWeight,
+				previousWeightKg: null,
+				deltaKg: null,
+				latestMeasuredAt: enc.startedAt,
+			},
+			tabCounts: {
+				safetyRiskCount:
+					(enc.allergyAssessmentStatus === "HAS_ALLERGIES" ? 1 : 0) +
+					(enc.conditionAssessmentStatus === "HAS_CONDITIONS" ? 1 : 0),
+				dueVaccineCount: enc.petId === 9150 ? 1 : 0,
+				activeMedicationCount: isClosed ? 1 : 0,
+				pendingDiagnosticCount:
+					enc.encounterStatus === "WAITING_RESULTS" ? 1 : 0,
+				criticalDiagnosticCount: 0,
+				activeSurgeryCount: 0,
+				followUpCount: isClosed ? 1 : 0,
+				documentCount: docCount,
+				amendmentCount: 0,
+			},
+			closeReadiness: {
+				hasSafetyAssessment: isAssessed,
+				hasVitals: enc.encounterId !== 6,
+				hasSoapContent: enc.encounterId !== 6,
+				hasDiagnosis: isClosed || enc.encounterStatus === "READY_FOR_DISCHARGE",
+				pendingLabCount: enc.encounterStatus === "WAITING_RESULTS" ? 1 : 0,
+				activeSurgeryCount: 0,
+			},
+		};
+	}
+
+	const vitalSignsByEncounterId: Record<
+		number,
+		readonly EncounterVitalSignItemDto[]
+	> = {};
+	const clinicalNotesByEncounterId: Record<number, EncounterClinicalNoteDto> =
+		{};
+	const diagnosesByEncounterId: Record<
+		number,
+		readonly EncounterDiagnosisItemDto[]
+	> = {};
+
+	let vitalSeq = 1;
+	let noteSeq = 1;
+	let diagSeq = 1;
+
+	for (const enc of encounters) {
+		const ext = detailExtensionsByEncounterId[enc.encounterId];
+		const isClosed = enc.encounterStatus === "CLOSED";
+		const isCancelled = enc.encounterStatus === "CANCELLED";
+
+		if (enc.encounterId === 1) {
+			vitalSignsByEncounterId[enc.encounterId] = [
+				{
+					vitalSignId: vitalSeq++,
+					encounterId: enc.encounterId,
+					petId: enc.petId,
+					temperatureC: 38.2,
+					heartRateBpm: 155,
+					respiratoryRateBpm: 36,
+					mucousMembrane: "PINK",
+					crtSeconds: 1.5,
+					dehydrationPercent: 0,
+					bcsScore: 5,
+					painScore: 2,
+					notes: "ตอบสนองดีขึ้นหลังได้รับยาลดบวมและพ่นออกซิเจน",
+					measuredAt: buildBangkokIsoDateTime(todayIso, 10 * 60 + 5),
+					recordedByName: enc.veterinarianName,
+				},
+				{
+					vitalSignId: vitalSeq++,
+					encounterId: enc.encounterId,
+					petId: enc.petId,
+					temperatureC: 38.4,
+					heartRateBpm: 178,
+					respiratoryRateBpm: 48,
+					mucousMembrane: "INJECTED",
+					crtSeconds: 2,
+					dehydrationPercent: 5,
+					bcsScore: 5,
+					painScore: 4,
+					notes: "แรกรับมีอาการหน้าบวม ลมพิษขึ้นตามลำตัว และหายใจหอบ",
+					measuredAt: enc.startedAt,
+					recordedByName: enc.veterinarianName,
+				},
+			];
+			clinicalNotesByEncounterId[enc.encounterId] = {
+				clinicalNoteId: noteSeq++,
+				encounterId: enc.encounterId,
+				subjective:
+					"เจ้าของแจ้งว่าโดนผึ้งต่อยบริเวณริมฝีปากและหน้าประมาณ 30 นาทีก่อนมาคลินิก จากนั้นเริ่มซึมและหายใจเร็ว",
+				objective:
+					"หน้าและริมฝีปากบวมแดง มีผื่นลมพิษกระจายบริเวณหน้าท้อง เยื่อเมือกสีชมพูเข้ม ฟังปอดไม่มีเสียงน้ำคั่ง",
+				assessment: "ภาวะแพ้เฉียบพลันจากการถูกแมลงต่อย (เฝ้าระวังภาวะทางเดินหายใจบวม)",
+				plan: "ฉีดยาต้านฮีสตามีนและลดการอักเสบ ให้ออกซิเจนและเฝ้าสังเกตสัญญาณชีพซ้ำทุก 20 นาที",
+				isSigned: false,
+				signedAt: null,
+				signedByName: null,
+				updatedAt: enc.updatedAt,
+			};
+			diagnosesByEncounterId[enc.encounterId] = [
+				{
+					diagnosisId: diagSeq++,
+					encounterId: enc.encounterId,
+					diagnosisName: "ภาวะแพ้เฉียบพลันจากการถูกแมลงต่อย",
+					diagnosisType: "SYMPTOMATIC",
+					isPrimary: true,
+					notes: "ตอบสนองต่อยาลดแพ้ได้ดี เฝ้าระวังซ้ำต่ออีก 30 นาที",
+					diagnosedByName: enc.veterinarianName,
+					createdAt: enc.startedAt,
+				},
+				{
+					diagnosisId: diagSeq++,
+					encounterId: enc.encounterId,
+					diagnosisName: "ลมพิษเฉียบพลันและหน้าบวม",
+					diagnosisType: "CONFIRMED",
+					isPrimary: false,
+					notes: null,
+					diagnosedByName: enc.veterinarianName,
+					createdAt: enc.startedAt,
+				},
+			];
+			continue;
+		}
+
+		if (enc.encounterId === 2) {
+			vitalSignsByEncounterId[enc.encounterId] = [
+				{
+					vitalSignId: vitalSeq++,
+					encounterId: enc.encounterId,
+					petId: enc.petId,
+					temperatureC: 38.6,
+					heartRateBpm: 132,
+					respiratoryRateBpm: 38,
+					mucousMembrane: "PINK",
+					crtSeconds: 1.5,
+					dehydrationPercent: 0,
+					bcsScore: 5,
+					painScore: 5,
+					notes: "วัดสัญญาณชีพแรกรับฉุกเฉินหลังทำแผลห้ามเลือด",
+					measuredAt: enc.startedAt,
+					recordedByName: enc.veterinarianName,
+				},
+			];
+			clinicalNotesByEncounterId[enc.encounterId] = {
+				clinicalNoteId: noteSeq++,
+				encounterId: enc.encounterId,
+				subjective: enc.chiefComplaint,
+				objective: "พบบาดแผลถลอกบริเวณขาหน้าขวา ขอบแผลสะอาด มีอาการเจ็บเมื่อกดคลำ",
+				assessment: null,
+				plan: null,
+				isSigned: false,
+				signedAt: null,
+				signedByName: null,
+				updatedAt: enc.updatedAt,
+			};
+			diagnosesByEncounterId[enc.encounterId] = [];
+			continue;
+		}
+
+		if (enc.encounterId === 3) {
+			vitalSignsByEncounterId[enc.encounterId] = [
+				{
+					vitalSignId: vitalSeq++,
+					encounterId: enc.encounterId,
+					petId: enc.petId,
+					temperatureC: 38.1,
+					heartRateBpm: 168,
+					respiratoryRateBpm: 30,
+					mucousMembrane: "PALE",
+					crtSeconds: 2,
+					dehydrationPercent: 7,
+					bcsScore: 4,
+					painScore: 2,
+					notes: "ขาดน้ำระดับปานกลาง เจาะเลือดส่งตรวจการทำงานของไตและตับ",
+					measuredAt: enc.startedAt,
+					recordedByName: enc.veterinarianName,
+				},
+			];
+			clinicalNotesByEncounterId[enc.encounterId] = {
+				clinicalNoteId: noteSeq++,
+				encounterId: enc.encounterId,
+				subjective:
+					"อาเจียน 3 ครั้งและซึมไม่ทานอาหารตั้งแต่เมื่อคืน เจ้าของแจ้งว่ามีประวัติโรคไตเรื้อรังเดิม",
+				objective: "เยื่อเมือกซีดเล็กน้อย ภาวะขาดน้ำประมาณ 7% คลำช่องท้องตึงเล็กน้อย",
+				assessment: "สงสัยกระเพาะอาหารอักเสบร่วมกับภาวะขาดน้ำในสัตว์ป่วยโรคไตเรื้อรัง",
+				plan: "รอผลตรวจเลือด ให้น้ำเกลือใต้ผิวหนังและฉีดยาแก้อาเจียน",
+				isSigned: false,
+				signedAt: null,
+				signedByName: null,
+				updatedAt: enc.updatedAt,
+			};
+			diagnosesByEncounterId[enc.encounterId] = [
+				{
+					diagnosisId: diagSeq++,
+					encounterId: enc.encounterId,
+					diagnosisName: "กระเพาะอาหารอักเสบเฉียบพลัน",
+					diagnosisType: "PRELIMINARY",
+					isPrimary: true,
+					notes: "รอผลตรวจเลือดยืนยันค่าไตและอิเล็กโทรไลต์",
+					diagnosedByName: enc.veterinarianName,
+					createdAt: enc.startedAt,
+				},
+				{
+					diagnosisId: diagSeq++,
+					encounterId: enc.encounterId,
+					diagnosisName: "โรคไตเรื้อรังระยะที่ 2",
+					diagnosisType: "CONFIRMED",
+					isPrimary: false,
+					notes: "โรคร่วมเดิมที่ต้องระวังในการเลือกใช้ยา",
+					diagnosedByName: enc.veterinarianName,
+					createdAt: enc.startedAt,
+				},
+			];
+			continue;
+		}
+
+		if (enc.encounterId === 6) {
+			vitalSignsByEncounterId[enc.encounterId] = [];
+			clinicalNotesByEncounterId[enc.encounterId] = {
+				clinicalNoteId: noteSeq++,
+				encounterId: enc.encounterId,
+				subjective: null,
+				objective: null,
+				assessment: null,
+				plan: null,
+				isSigned: false,
+				signedAt: null,
+				signedByName: null,
+				updatedAt: enc.updatedAt,
+			};
+			diagnosesByEncounterId[enc.encounterId] = [];
+			continue;
+		}
+
+		vitalSignsByEncounterId[enc.encounterId] = isCancelled
+			? []
+			: [
+					{
+						vitalSignId: vitalSeq++,
+						encounterId: enc.encounterId,
+						petId: enc.petId,
+						temperatureC: 38.5,
+						heartRateBpm: 120,
+						respiratoryRateBpm: 26,
+						mucousMembrane: "PINK",
+						crtSeconds: 1.5,
+						dehydrationPercent: 0,
+						bcsScore: 5,
+						painScore: 0,
+						notes: null,
+						measuredAt: enc.startedAt,
+						recordedByName: enc.veterinarianName,
+					},
+				];
+
+		clinicalNotesByEncounterId[enc.encounterId] = {
+			clinicalNoteId: noteSeq++,
+			encounterId: enc.encounterId,
+			subjective: enc.chiefComplaint,
+			objective: isClosed ? "ตรวจร่างกายทั่วไปปกติ อุณหภูมิปกติ เยื่อเมือกสีชมพูชุ่มชื้น" : null,
+			assessment: isClosed ? "อาการคงที่ เหมาะสมตามแผนการรักษา" : null,
+			plan: isClosed ? (ext?.dischargeInstructions ?? null) : null,
+			isSigned: isClosed,
+			signedAt: isClosed ? enc.closedAt : null,
+			signedByName: isClosed
+				? (enc.closedByName ?? enc.veterinarianName)
+				: null,
+			updatedAt: enc.updatedAt,
+		};
+
+		diagnosesByEncounterId[enc.encounterId] =
+			isClosed || enc.encounterStatus === "READY_FOR_DISCHARGE"
+				? [
+						{
+							diagnosisId: diagSeq++,
+							encounterId: enc.encounterId,
+							diagnosisName:
+								enc.encounterType === "VACCINATION" ||
+								enc.encounterType === "HEALTH_CHECK"
+									? "สุขภาพแข็งแรงปกติ"
+									: "ภาวะสุขภาพตามอาการแรกรับ",
+							diagnosisType: "CONFIRMED",
+							isPrimary: true,
+							notes: null,
+							diagnosedByName: enc.veterinarianName,
+							createdAt: enc.startedAt,
+						},
+					]
+				: [];
+	}
+
 	return {
 		referenceTodayIso: todayIso,
 		encounters,
 		medicalDocuments,
+		detailExtensionsByEncounterId,
+		vitalSignsByEncounterId,
+		clinicalNotesByEncounterId,
+		diagnosesByEncounterId,
 	};
 }

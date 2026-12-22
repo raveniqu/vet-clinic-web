@@ -5,6 +5,11 @@ import {
 	FileCheck2,
 	Hourglass,
 } from "lucide-react";
+import type {
+	EncounterKpiCardKey,
+	EncounterKpiCardTone,
+} from "#/client/features/encounters/hooks/use-encounters-summary";
+import { useEncountersSummary } from "#/client/features/encounters/hooks/use-encounters-summary";
 import {
 	Item,
 	ItemActions,
@@ -14,11 +19,6 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
-import type {
-	EncounterKpiCardKey,
-	EncounterKpiCardTone,
-} from "../../hooks/use-encounters-summary";
-import { useEncountersSummary } from "../../hooks/use-encounters-summary";
 
 const CARD_TONE_CLASS_MAP: Record<
 	EncounterKpiCardTone,

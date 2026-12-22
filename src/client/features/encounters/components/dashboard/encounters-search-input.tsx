@@ -1,5 +1,5 @@
+import { useEncountersSearchInput } from "#/client/features/encounters/hooks/use-encounters-search-input";
 import { AppSearchInput } from "#/client/shared/components/app-search-input";
-import { useEncountersSearchInput } from "../../hooks/use-encounters-search-input";
 
 export function EncountersSearchInput() {
 	const {

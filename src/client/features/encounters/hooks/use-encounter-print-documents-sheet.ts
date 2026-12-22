@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { useEncountersOverlayContext } from "../contexts/encounters-overlay.context";
+import { useEncounterSharedOverlayContext } from "../contexts/encounter-shared-overlay.context";
 import { formatEncounterStartedLabel } from "../helpers/encounter-time.helper";
 import { ENCOUNTER_DOCUMENT_TYPE_LABEL_MAP } from "../models/encounters-table.model";
 import { useEncounterDocuments } from "./use-encounters";
 
 export function useEncounterPrintDocumentsSheet() {
 	const { printDocsTarget, closePrintDocuments } =
-		useEncountersOverlayContext();
+		useEncounterSharedOverlayContext();
 
 	const documentsQuery = useEncounterDocuments(
 		printDocsTarget?.encounterId ?? null,

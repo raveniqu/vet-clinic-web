@@ -30,6 +30,7 @@ import {
 	petStatusSchema,
 	petTemperamentSchema,
 	petVaccinationSourceSchema,
+	petVaccineCategorySchema,
 	petVaccinePlanStatusSchema,
 	petVaccineVerificationStatusSchema,
 } from "./pet-enums.schema";
@@ -223,6 +224,9 @@ export const petVaccinePlanSchema = z.object({
 	planStatus: petVaccinePlanStatusSchema,
 	plannedByName: z.string().min(1),
 	skipOrCancelReason: z.string().nullable(),
+	fulfilledRecordId: z.int().positive().nullable().default(null),
+	productId: z.int().positive().nullable().default(null),
+	productNameSnapshot: z.string().nullable().default(null),
 	linkedAppointment: petLinkedAppointmentSchema.nullable(),
 });
 export type PetVaccinePlanDto = z.infer<typeof petVaccinePlanSchema>;
@@ -239,7 +243,7 @@ export const petVaccineHistorySchema = z.object({
 	recordId: z.int().positive(),
 	category: petPreventiveCategorySchema,
 	itemName: z.string().min(1),
-	vaccineCategory: z.enum(["CORE", "NON_CORE"]).nullable(),
+	vaccineCategory: petVaccineCategorySchema.nullable(),
 	targetDiseases: z.string().min(1),
 	administeredDate: z.iso.date(),
 	administeredAt: z.iso.datetime({ offset: true }).nullable(),
@@ -259,6 +263,15 @@ export const petVaccineHistorySchema = z.object({
 	externalClinicName: z.string().nullable(),
 	externalVetName: z.string().nullable(),
 	encounterCode: z.string().nullable(),
+	productId: z.int().positive().nullable().default(null),
+	lotId: z.int().positive().nullable().default(null),
+	dispensingItemId: z.int().positive().nullable().default(null),
+	dispensingNumber: z.string().nullable().default(null),
+	dispensedQty: z.number().positive().nullable().default(null),
+	dispensedUnit: z.string().nullable().default(null),
+	serviceCatalogId: z.int().positive().nullable().default(null),
+	serviceNameSnapshot: z.string().nullable().default(null),
+	unitPriceSnapshot: z.number().nonnegative().nullable().default(null),
 	notes: z.string().nullable(),
 	attachments: z.array(vaccineAttachmentSchema),
 });
@@ -288,6 +301,10 @@ export const petMedicalAlertSchema = z.object({
 	severity: petMedicalAlertSeveritySchema,
 	effectiveFrom: z.iso.date(),
 	encounterCode: z.string().nullable(),
+	isActive: z.boolean().default(true),
+	deactivatedAt: z.iso.date().nullable().default(null),
+	deactivatedByName: z.string().nullable().default(null),
+	deactivationReason: z.string().nullable().default(null),
 });
 export type PetMedicalAlertDto = z.infer<typeof petMedicalAlertSchema>;
 

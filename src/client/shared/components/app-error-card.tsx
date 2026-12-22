@@ -11,6 +11,7 @@ import {
 	PawPrint,
 	RefreshCw,
 	ShieldAlert,
+	Stethoscope,
 	WifiOff,
 } from "lucide-react";
 import type { AppErrorPresentation } from "../helpers/app-error";
@@ -44,7 +45,7 @@ import {
 } from "./app-card";
 import { AppButtonLink, BUTTON_TRANSLUCENT_HOVER } from "./app-link";
 
-export type AppErrorDestinationPath = "/" | "/pets" | "/owners";
+export type AppErrorDestinationPath = "/" | "/pets" | "/owners" | "/encounters";
 
 export interface AppErrorBackDestination {
 	readonly to: AppErrorDestinationPath;
@@ -90,6 +91,9 @@ function getStatusIcon(kind: AppErrorPresentation["kind"]) {
 function getDestinationIcon(to: AppErrorDestinationPath) {
 	if (to === "/pets") {
 		return PawPrint;
+	}
+	if (to === "/encounters") {
+		return Stethoscope;
 	}
 	return Home;
 }

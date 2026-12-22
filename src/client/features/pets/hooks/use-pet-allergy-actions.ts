@@ -1,24 +1,22 @@
 import { useCallback } from "react";
-import { toast } from "#/client/shared/shadcn/components/ui/toast";
+import { usePetAllergyRecordsContext } from "#/client/features/pets/contexts/pet-allergy-records.context";
+import { usePetEncounterNavigation } from "#/client/features/pets/hooks/use-pet-encounter-navigation";
 
 export function usePetAllergyActions() {
-	const onOpenMedicalRecord = useCallback(() => {
-		toast.add({
-			title: "รอเชื่อมต่อโมดูลเวชระเบียน",
-			description:
-				"การบันทึก ยืนยัน (CONFIRMED) หรือเปลี่ยนแปลงสถานะประวัติแพ้ยาและโรคเรื้อรังจะพาไปที่หน้าเวชระเบียน (Domain 03) เมื่อพร้อมใช้งาน",
-			type: "info",
-		});
-	}, []);
+	const { petId } = usePetAllergyRecordsContext();
+	const { openMedicalRecordTab, openEncounterRecordTab } =
+		usePetEncounterNavigation(Number(petId));
 
-	const onOpenEncounterRecord = useCallback((encounterCode: string) => {
-		toast.add({
-			title: `รอเปิดเวชระเบียน ${encounterCode}`,
-			description:
-				"ลิงก์เชื่อมต่อไปยังรายการตรวจรักษา (Clinical Encounter) กำลังอยู่ในระหว่างพัฒนา",
-			type: "info",
-		});
-	}, []);
+	const onOpenMedicalRecord = useCallback(() => {
+		void openMedicalRecordTab();
+	}, [openMedicalRecordTab]);
+
+	const onOpenEncounterRecord = useCallback(
+		(encounterCode: string) => {
+			void openEncounterRecordTab(encounterCode);
+		},
+		[openEncounterRecordTab],
+	);
 
 	return {
 		onOpenMedicalRecord,

@@ -1,8 +1,9 @@
+import type { z } from "zod";
 import { OWNER_ACTOR_DISPLAY_NAME } from "#/client/caches/employees/mocks/employees.mock-seed";
 import type { PetClinicalRecordStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 import type {
-	PetVaccineHistoryDto,
-	PetVaccinePlanDto,
+	petVaccineHistorySchema,
+	petVaccinePlanSchema,
 	VaccineSafetyAlertDto,
 } from "#/shared/schemas/pets/pet-responses.schema";
 
@@ -10,8 +11,8 @@ export interface PetVaccineBookSeedScenario {
 	readonly petStatus: PetClinicalRecordStatusDto;
 	readonly referenceDate: string;
 	readonly safetyAlerts: readonly VaccineSafetyAlertDto[];
-	readonly plans: readonly PetVaccinePlanDto[];
-	readonly history: readonly PetVaccineHistoryDto[];
+	readonly plans: readonly z.input<typeof petVaccinePlanSchema>[];
+	readonly history: readonly z.input<typeof petVaccineHistorySchema>[];
 }
 const REFERENCE_DATE_ISO = "2026-12-01";
 
@@ -28,85 +29,98 @@ const MOCK_VACCINE_SAFETY_ALERTS_FULL: readonly VaccineSafetyAlertDto[] = [
 	},
 ];
 
-const MOCK_VACCINE_PLANS_FULL: readonly PetVaccinePlanDto[] = [
-	{
-		planId: 101,
-		category: "VACCINE",
-		itemName: "วัคซีนป้องกันโรคพิษสุนัขบ้า (Rabies)",
-		doseSequence: "เข็มกระตุ้นประจำปี",
-		targetDiseases: "โรคพิษสุนัขบ้า",
-		plannedDueDate: "2026-11-19",
-		earliestValidDate: "2026-11-12",
-		latestValidDate: "2026-12-03",
-		planStatus: "OVERDUE",
-		plannedByName: OWNER_ACTOR_DISPLAY_NAME,
-		skipOrCancelReason: null,
-		linkedAppointment: null,
-	},
-	{
-		planId: 102,
-		category: "PARASITE_CONTROL",
-		itemName: "ป้องกันเห็บหมัด & พยาธิหนอนหัวใจ (รายเดือน)",
-		doseSequence: "รอบเดือน ธ.ค. 2569",
-		targetDiseases: "เห็บ หมัด ไรขี้เรื้อน พยาธิหนอนหัวใจ",
-		plannedDueDate: "2026-12-05",
-		earliestValidDate: null,
-		latestValidDate: null,
-		planStatus: "DUE",
-		plannedByName: OWNER_ACTOR_DISPLAY_NAME,
-		skipOrCancelReason: null,
-		linkedAppointment: {
-			appointmentId: 401,
-			appointmentCode: "APT-202612-GH0014",
-			scheduledAt: "2026-12-05T10:00:00+07:00",
+const MOCK_VACCINE_PLANS_FULL: readonly z.input<typeof petVaccinePlanSchema>[] =
+	[
+		{
+			planId: 101,
+			category: "VACCINE",
+			itemName: "วัคซีนป้องกันโรคพิษสุนัขบ้า (Rabies)",
+			doseSequence: "เข็มกระตุ้นประจำปี",
+			targetDiseases: "โรคพิษสุนัขบ้า",
+			plannedDueDate: "2026-11-19",
+			earliestValidDate: "2026-11-12",
+			latestValidDate: "2026-12-03",
+			planStatus: "OVERDUE",
+			plannedByName: OWNER_ACTOR_DISPLAY_NAME,
+			skipOrCancelReason: null,
+			productId: 1,
+			productNameSnapshot: "Nobivac Rabies (วัคซีนป้องกันโรคพิษสุนัขบ้า)",
+			linkedAppointment: null,
 		},
-	},
-	{
-		planId: 103,
-		category: "DEWORMING",
-		itemName: "โปรแกรมถ่ายพยาธิภายใน (ทุก 3 เดือน)",
-		doseSequence: "รอบไตรมาส 1/2570",
-		targetDiseases: "พยาธิตัวกลม พยาธิปากขอ พยาธิแส้ม้า พยาธิตัวตืด",
-		plannedDueDate: "2027-01-15",
-		earliestValidDate: null,
-		latestValidDate: null,
-		planStatus: "PLANNED",
-		plannedByName: OWNER_ACTOR_DISPLAY_NAME,
-		skipOrCancelReason: null,
-		linkedAppointment: null,
-	},
-	{
-		planId: 104,
-		category: "VACCINE",
-		itemName: "วัคซีนรวม 5 โรคสุนัข (DHPPiL)",
-		doseSequence: "เข็มกระตุ้นประจำปี",
-		targetDiseases: "ไข้หัดสุนัข ตับอักเสบ ลำไส้อักเสบ พาราอินฟลูเอนซา เลปโตสไปโรซิส",
-		plannedDueDate: "2027-02-18",
-		earliestValidDate: "2027-02-11",
-		latestValidDate: "2027-03-04",
-		planStatus: "PLANNED",
-		plannedByName: OWNER_ACTOR_DISPLAY_NAME,
-		skipOrCancelReason: null,
-		linkedAppointment: null,
-	},
-	{
-		planId: 105,
-		category: "VACCINE",
-		itemName: "วัคซีนหลอดลมอักเสบติดต่อ (Bordetella)",
-		doseSequence: "วัคซีนทางเลือก",
-		targetDiseases: "โรคหลอดลมอักเสบติดต่อในสุนัข (Kennel Cough)",
-		plannedDueDate: "2026-09-10",
-		earliestValidDate: null,
-		latestValidDate: null,
-		planStatus: "SKIPPED",
-		plannedByName: OWNER_ACTOR_DISPLAY_NAME,
-		skipOrCancelReason:
-			"เจ้าของแจ้งว่าเลี้ยงระบบปิดภายในบ้านและไม่ได้นำฝากโรงแรมสัตว์ สัตวแพทย์จึงเห็นควรข้ามรอบนี้",
-		linkedAppointment: null,
-	},
-];
+		{
+			planId: 102,
+			category: "PARASITE_CONTROL",
+			itemName: "ป้องกันเห็บหมัด & พยาธิหนอนหัวใจ (รายเดือน)",
+			doseSequence: "รอบเดือน ธ.ค. 2569",
+			targetDiseases: "เห็บ หมัด ไรขี้เรื้อน พยาธิหนอนหัวใจ",
+			plannedDueDate: "2026-12-05",
+			earliestValidDate: null,
+			latestValidDate: null,
+			planStatus: "DUE",
+			plannedByName: OWNER_ACTOR_DISPLAY_NAME,
+			skipOrCancelReason: null,
+			productId: 7,
+			productNameSnapshot: "NexGard Spectra (7.5–15 kg)",
+			linkedAppointment: {
+				appointmentId: 401,
+				appointmentCode: "APT-202612-GH0014",
+				scheduledAt: "2026-12-05T10:00:00+07:00",
+			},
+		},
+		{
+			planId: 103,
+			category: "DEWORMING",
+			itemName: "โปรแกรมถ่ายพยาธิภายใน (ทุก 3 เดือน)",
+			doseSequence: "รอบไตรมาส 1/2570",
+			targetDiseases: "พยาธิตัวกลม พยาธิปากขอ พยาธิแส้ม้า พยาธิตัวตืด",
+			plannedDueDate: "2027-01-15",
+			earliestValidDate: null,
+			latestValidDate: null,
+			planStatus: "PLANNED",
+			plannedByName: OWNER_ACTOR_DISPLAY_NAME,
+			skipOrCancelReason: null,
+			productId: 8,
+			productNameSnapshot: "Drontal Plus Flavour (ยาถ่ายพยาธิสุนัข)",
+			linkedAppointment: null,
+		},
+		{
+			planId: 104,
+			category: "VACCINE",
+			itemName: "วัคซีนรวม 5 โรคสุนัข (DHPPiL)",
+			doseSequence: "เข็มกระตุ้นประจำปี",
+			targetDiseases: "ไข้หัดสุนัข ตับอักเสบ ลำไส้อักเสบ พาราอินฟลูเอนซา เลปโตสไปโรซิส",
+			plannedDueDate: "2027-02-18",
+			earliestValidDate: "2027-02-11",
+			latestValidDate: "2027-03-04",
+			planStatus: "PLANNED",
+			plannedByName: OWNER_ACTOR_DISPLAY_NAME,
+			skipOrCancelReason: null,
+			productId: 2,
+			productNameSnapshot: "Nobivac DHPPi+L (วัคซีนรวม 5 โรคสุนัข)",
+			linkedAppointment: null,
+		},
+		{
+			planId: 105,
+			category: "VACCINE",
+			itemName: "วัคซีนหลอดลมอักเสบติดต่อ (Bordetella)",
+			doseSequence: "วัคซีนทางเลือก",
+			targetDiseases: "โรคหลอดลมอักเสบติดต่อในสุนัข (Kennel Cough)",
+			plannedDueDate: "2026-09-10",
+			earliestValidDate: null,
+			latestValidDate: null,
+			planStatus: "SKIPPED",
+			plannedByName: OWNER_ACTOR_DISPLAY_NAME,
+			skipOrCancelReason:
+				"เจ้าของแจ้งว่าเลี้ยงระบบปิดภายในบ้านและไม่ได้นำฝากโรงแรมสัตว์ สัตวแพทย์จึงเห็นควรข้ามรอบนี้",
+			productId: 4,
+			productNameSnapshot: "Nobivac KC (วัคซีนหลอดลมอักเสบติดต่อสุนัข)",
+			linkedAppointment: null,
+		},
+	];
 
-const MOCK_VACCINE_HISTORY_FULL: readonly PetVaccineHistoryDto[] = [
+const MOCK_VACCINE_HISTORY_FULL: readonly z.input<
+	typeof petVaccineHistorySchema
+>[] = [
 	{
 		recordId: 1001,
 		category: "PARASITE_CONTROL",
@@ -131,6 +145,12 @@ const MOCK_VACCINE_HISTORY_FULL: readonly PetVaccineHistoryDto[] = [
 		externalClinicName: null,
 		externalVetName: null,
 		encounterCode: "ENC-202611-UD0021",
+		productId: 7,
+		lotId: 702,
+		dispensingItemId: 9101,
+		dispensingNumber: "DSP-202611-VX1001",
+		dispensedQty: 1,
+		dispensedUnit: "เม็ด",
 		notes: "กินยาเม็ดเคี้ยวได้หมด ไม่พบอาการอาเจียนหลังรับยา",
 		attachments: [],
 	},
@@ -158,6 +178,12 @@ const MOCK_VACCINE_HISTORY_FULL: readonly PetVaccineHistoryDto[] = [
 		externalClinicName: null,
 		externalVetName: null,
 		encounterCode: "ENC-202610-TC0009",
+		productId: 8,
+		lotId: 801,
+		dispensingItemId: 9102,
+		dispensingNumber: "DSP-202610-VX1002",
+		dispensedQty: 1.25,
+		dispensedUnit: "เม็ด",
 		notes: "ป้อนพร้อมตรวจสุขภาพประจำไตรมาส",
 		attachments: [],
 	},
@@ -381,6 +407,12 @@ const MOCK_VACCINE_HISTORY_FULL: readonly PetVaccineHistoryDto[] = [
 		externalClinicName: null,
 		externalVetName: null,
 		encounterCode: "ENC-202602-MW0019",
+		productId: 3,
+		lotId: 301,
+		dispensingItemId: 9103,
+		dispensingNumber: "DSP-202602-VX1010",
+		dispensedQty: 1,
+		dispensedUnit: "โดส",
 		notes: "ตรวจร่างกายก่อนฉีดปกติ อุณหภูมิ 38.5 °C เฝ้าระวัง 30 นาทีไม่พบอาการแพ้",
 		attachments: [],
 	},
@@ -409,6 +441,12 @@ const MOCK_VACCINE_HISTORY_FULL: readonly PetVaccineHistoryDto[] = [
 		externalClinicName: null,
 		externalVetName: null,
 		encounterCode: "ENC-202511-KU0042",
+		productId: 1,
+		lotId: 101,
+		dispensingItemId: 9104,
+		dispensingNumber: "DSP-202511-VX1011",
+		dispensedQty: 1,
+		dispensedUnit: "โดส",
 		notes: "บันทึกเหตุการณ์ไม่พึงประสงค์ในเวชระเบียนแล้ว แนะนำนัดฉีดช่วงเช้าครั้งถัดไป",
 		attachments: [],
 	},
@@ -503,7 +541,9 @@ const MOCK_VACCINE_HISTORY_FULL: readonly PetVaccineHistoryDto[] = [
 	},
 ];
 
-const MOCK_VACCINE_PLANS_DECEASED: readonly PetVaccinePlanDto[] = [
+const MOCK_VACCINE_PLANS_DECEASED: readonly z.input<
+	typeof petVaccinePlanSchema
+>[] = [
 	{
 		planId: 301,
 		category: "VACCINE",
@@ -534,7 +574,9 @@ const MOCK_VACCINE_PLANS_DECEASED: readonly PetVaccinePlanDto[] = [
 	},
 ];
 
-const MOCK_VACCINE_HISTORY_DECEASED: readonly PetVaccineHistoryDto[] = [
+const MOCK_VACCINE_HISTORY_DECEASED: readonly z.input<
+	typeof petVaccineHistorySchema
+>[] = [
 	{
 		recordId: 3001,
 		category: "PARASITE_CONTROL",
@@ -645,6 +687,79 @@ const MOCK_VACCINE_HISTORY_DECEASED: readonly PetVaccineHistoryDto[] = [
 	},
 ];
 
+const MOCK_VACCINE_PLANS_CHAO_KUAY: readonly z.input<
+	typeof petVaccinePlanSchema
+>[] = [
+	{
+		planId: 914101,
+		category: "VACCINE",
+		itemName: "วัคซีนป้องกันโรคพิษสุนัขบ้า (Rabies)",
+		doseSequence: "เข็มกระตุ้นประจำปี",
+		targetDiseases: "โรคพิษสุนัขบ้า",
+		plannedDueDate: "2026-11-25",
+		earliestValidDate: null,
+		latestValidDate: null,
+		planStatus: "OVERDUE",
+		plannedByName: "น.สพ. สมศักดิ์ รักสัตว์",
+		skipOrCancelReason: null,
+		productId: 1,
+		productNameSnapshot: "Nobivac Rabies (วัคซีนป้องกันโรคพิษสุนัขบ้า)",
+		linkedAppointment: null,
+	},
+];
+
+const MOCK_VACCINE_PLANS_MOJI: readonly z.input<typeof petVaccinePlanSchema>[] =
+	[
+		{
+			planId: 915001,
+			category: "VACCINE",
+			itemName: "วัคซีนรวมแมว (FVRCP)",
+			doseSequence: "เข็มกระตุ้นประจำปี",
+			targetDiseases: "ไข้หัดแมว หวัดแมว",
+			plannedDueDate: "2026-12-28",
+			earliestValidDate: null,
+			latestValidDate: null,
+			planStatus: "DUE",
+			plannedByName: OWNER_ACTOR_DISPLAY_NAME,
+			skipOrCancelReason: null,
+			productId: 5,
+			productNameSnapshot: "Felocell 4 (วัคซีนรวม 4 โรคแมว)",
+			linkedAppointment: null,
+		},
+	];
+
+const MOCK_VACCINE_HISTORY_SUSHI: readonly z.input<
+	typeof petVaccineHistorySchema
+>[] = [
+	{
+		recordId: 915301,
+		category: "VACCINE",
+		itemName: "Purevax FVRCP + Rabies",
+		vaccineCategory: "CORE",
+		targetDiseases: "ไข้หัดแมว หวัดแมว โรคพิษสุนัขบ้า",
+		administeredDate: "2026-12-21",
+		administeredAt: "2026-12-21T09:15:00+07:00",
+		source: "IN_CLINIC",
+		verificationStatus: "VERIFIED_IN_CLINIC",
+		nextDueDate: "2027-12-21",
+		adverseReactionObserved: false,
+		adverseReactionSummary: null,
+		lotNumber: "PV-2611B",
+		expiryDate: "2028-03-31",
+		manufacturer: "Boehringer Ingelheim",
+		doseVolume: "1.0 mL",
+		route: "SUBCUTANEOUS",
+		injectionSite: "สะโพกขวา (Right Rear Limb SC)",
+		administeredByName: OWNER_ACTOR_DISPLAY_NAME,
+		responsibleVetName: OWNER_ACTOR_DISPLAY_NAME,
+		externalClinicName: null,
+		externalVetName: null,
+		encounterCode: "ENC-202612-AA0008",
+		notes: "ฉีดครบตามนัด ไม่มีอาการแพ้หลังฉีด",
+		attachments: [],
+	},
+];
+
 export const SEED_VACCINE_BOOK_SCENARIOS_BY_PET_ID: Readonly<
 	Record<number, PetVaccineBookSeedScenario>
 > = {
@@ -668,5 +783,26 @@ export const SEED_VACCINE_BOOK_SCENARIOS_BY_PET_ID: Readonly<
 		safetyAlerts: [],
 		plans: MOCK_VACCINE_PLANS_DECEASED,
 		history: MOCK_VACCINE_HISTORY_DECEASED,
+	},
+	9141: {
+		petStatus: "ACTIVE",
+		referenceDate: REFERENCE_DATE_ISO,
+		safetyAlerts: [],
+		plans: MOCK_VACCINE_PLANS_CHAO_KUAY,
+		history: [],
+	},
+	9150: {
+		petStatus: "ACTIVE",
+		referenceDate: REFERENCE_DATE_ISO,
+		safetyAlerts: [],
+		plans: MOCK_VACCINE_PLANS_MOJI,
+		history: [],
+	},
+	9153: {
+		petStatus: "ACTIVE",
+		referenceDate: REFERENCE_DATE_ISO,
+		safetyAlerts: [],
+		plans: [],
+		history: MOCK_VACCINE_HISTORY_SUSHI,
 	},
 };

@@ -5,7 +5,7 @@ import {
 	formatAllergyVerificationLabel,
 	formatDataSourceLabel,
 	formatSafetyLongDate,
-} from "#/client/features/pets/helpers/pet-allergy-records.helper";
+} from "#/client/shared/helpers/clinical-safety-display.helper";
 import {
 	Alert,
 	AlertDescription,

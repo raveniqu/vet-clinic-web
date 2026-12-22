@@ -1,4 +1,4 @@
-import { useEncountersScreen } from "../../hooks/use-encounters-screen";
+import { useEncountersScreen } from "#/client/features/encounters/hooks/use-encounters-screen";
 import { EncountersCardView } from "./encounters-card-view";
 import { EncountersTableView } from "./encounters-table-view";
 

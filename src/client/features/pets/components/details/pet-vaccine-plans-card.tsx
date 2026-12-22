@@ -11,12 +11,6 @@ import {
 	Syringe,
 } from "lucide-react";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
-import {
-	formatAppointmentSlotLabel,
-	formatCategoryLabel,
-	formatPlanUrgencyLabel,
-	formatShortThaiDate,
-} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
 import { usePetVaccineActions } from "#/client/features/pets/hooks/use-pet-vaccine-actions";
 import {
 	GhostBadge,
@@ -32,6 +26,12 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	formatAppointmentSlotLabel,
+	formatCategoryLabel,
+	formatPlanUrgencyLabel,
+	formatShortThaiDate,
+} from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Empty,
@@ -134,8 +134,8 @@ export function PetVaccinePlansCard() {
 										</ItemMedia>
 
 										<ItemContent className="min-w-0 gap-2">
-											<ItemTitle className="line-clamp-none flex flex-col items-start gap-2 lg:flex-row">
-												<span>{plan.itemName}</span>
+											<ItemTitle className="flex-wrap gap-2 p-px">
+												<span className="text-base">{plan.itemName}</span>
 												<span className="flex flex-wrap gap-2">
 													{plan.doseSequence ? (
 														<GhostBadge>{plan.doseSequence}</GhostBadge>
@@ -149,6 +149,14 @@ export function PetVaccinePlansCard() {
 											<ItemDescription className="leading-relaxed">
 												ป้องกัน: {plan.targetDiseases}
 											</ItemDescription>
+
+											{plan.productNameSnapshot ? (
+												<div className="flex flex-wrap items-center gap-2">
+													<InfoBadge>
+														สินค้าแนะนำ: {plan.productNameSnapshot}
+													</InfoBadge>
+												</div>
+											) : null}
 
 											<div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 												{plan.planStatus === "OVERDUE" ? (

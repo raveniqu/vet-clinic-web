@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+	encounterDetailTabSchema,
 	encounterStatusSchema,
 	encounterTypeSchema,
 } from "#/shared/schemas/encounters/encounter-enums.schema";
@@ -68,3 +69,18 @@ export function pickEncountersApiSearchParams(
 		closedTodayOnly: routeSearch.closedTodayOnly ? true : undefined,
 	};
 }
+
+export const encounterSafetySectionSchema = z.enum(["safety", "vaccines"]);
+export type EncounterSafetySectionDto = z.infer<
+	typeof encounterSafetySectionSchema
+>;
+
+export const encounterDetailRouteSearchSchema = z.object({
+	tab: encounterDetailTabSchema.catch("clinical").default("clinical"),
+	section: encounterSafetySectionSchema.optional().catch(undefined),
+	highlightId: z.coerce.number().int().positive().optional(),
+});
+
+export type EncounterDetailRouteSearch = z.infer<
+	typeof encounterDetailRouteSearchSchema
+>;

@@ -1,6 +1,6 @@
 import { Siren } from "lucide-react";
+import { useEncounterDirectEmergencyTrigger } from "#/client/features/encounters/hooks/use-encounter-direct-emergency-trigger";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { useEncounterDirectEmergencyTrigger } from "../../hooks/use-encounter-direct-emergency-trigger";
 
 export function EncounterDirectEmergencyTrigger() {
 	const { isVisible, isMobile, onTrigger } =

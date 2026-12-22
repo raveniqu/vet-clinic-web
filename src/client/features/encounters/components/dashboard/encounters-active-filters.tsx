@@ -1,7 +1,7 @@
 import { RotateCcw, X } from "lucide-react";
+import { useEncountersActiveFilters } from "#/client/features/encounters/hooks/use-encounters-active-filters";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { useEncountersActiveFilters } from "../../hooks/use-encounters-active-filters";
 
 export function EncountersActiveFilters() {
 	const { chips, hasActiveFilters, clearAllFilters } =

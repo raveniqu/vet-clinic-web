@@ -60,6 +60,9 @@ import type {
 	VaccinePlanMutationResponse,
 	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
+import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
+import type { PetVaccinePlanDto } from "#/shared/schemas/pets/pet-responses.schema";
 import {
 	APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	createInitialAppointmentBoardData,
@@ -1266,4 +1269,178 @@ export function syncAppointmentStatusFromQueueInStore(params: {
 	};
 
 	return structuredClone(updated);
+}
+
+export function syncAppointmentPetDeceasedInStore(params: {
+	petId: number;
+	reason?: string | null;
+}): void {
+	const nowIso = getBangkokNowIso();
+	const cancelReason =
+		params.reason?.trim() || "ยกเลิกอัตโนมัติเนื่องจากสัตว์เลี้ยงเสียชีวิต";
+
+	mockState.board = {
+		...mockState.board,
+		appointments: mockState.board.appointments.map((item) => {
+			if (
+				item.petId !== params.petId ||
+				item.bookingStatus === "COMPLETED" ||
+				item.bookingStatus === "CANCELLED" ||
+				item.bookingStatus === "NO_SHOW" ||
+				item.bookingStatus === "RESCHEDULED"
+			) {
+				return item;
+			}
+			return {
+				...item,
+				bookingStatus: "CANCELLED" as const,
+				cancellationType: "OTHER" as const,
+				cancellationReason: cancelReason,
+				cancelledAt: nowIso,
+				cancelledByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+				updatedAt: nowIso,
+			};
+		}),
+		followUps: mockState.board.followUps.map((item) => {
+			if (
+				item.petId !== params.petId ||
+				item.status === "COMPLETED" ||
+				item.status === "CANCELLED"
+			) {
+				return item;
+			}
+			return {
+				...item,
+				status: "CANCELLED" as const,
+				contactLogNotes: cancelReason,
+			};
+		}),
+		vaccinePlans: mockState.board.vaccinePlans.map((item) => {
+			if (
+				item.petId !== params.petId ||
+				item.planStatus === "COMPLETED" ||
+				item.planStatus === "SKIPPED" ||
+				item.planStatus === "CANCELLED"
+			) {
+				return item;
+			}
+			return {
+				...item,
+				planStatus: "CANCELLED" as const,
+				skipOrCancelReason: cancelReason,
+			};
+		}),
+	};
+
+	notifyAppointmentsChanged();
+}
+
+export function syncVaccinePlanStatusFromClinicalInAppointmentStore(params: {
+	petId: number;
+	vaccinationPlanId?: number;
+	itemName: string;
+	planStatus: "COMPLETED" | "SKIPPED" | "CANCELLED";
+	reason?: string | null;
+}): void {
+	let matched = false;
+	const nextVaccinePlans = mockState.board.vaccinePlans.map((item) => {
+		const isDirectIdMatch =
+			params.vaccinationPlanId !== undefined &&
+			item.vaccinationPlanId === params.vaccinationPlanId;
+		const isPetItemFallbackMatch =
+			!isDirectIdMatch &&
+			item.petId === params.petId &&
+			item.itemName === params.itemName &&
+			(item.planStatus === "OVERDUE" ||
+				item.planStatus === "DUE" ||
+				item.planStatus === "PLANNED");
+
+		if (!isDirectIdMatch && !isPetItemFallbackMatch) {
+			return item;
+		}
+		matched = true;
+		return {
+			...item,
+			planStatus: params.planStatus,
+			skipOrCancelReason:
+				params.planStatus === "SKIPPED" || params.planStatus === "CANCELLED"
+					? (params.reason ?? item.skipOrCancelReason)
+					: item.skipOrCancelReason,
+		};
+	});
+
+	if (!matched) {
+		return;
+	}
+
+	mockState.board = {
+		...mockState.board,
+		vaccinePlans: nextVaccinePlans,
+	};
+
+	notifyAppointmentsChanged();
+}
+
+export function upsertVaccinePlanFromClinicalInAppointmentStore(params: {
+	plan: PetVaccinePlanDto;
+	party: {
+		petId: number;
+		petCode: string;
+		petName: string;
+		speciesName: string;
+		speciesGroup: CoreSpeciesGroupDto;
+		breedName: string;
+		petStatus: PetStatusDto;
+		ownerId: number;
+		ownerName: string;
+		ownerPhone: string | null;
+	};
+}): void {
+	const existingIndex = mockState.board.vaccinePlans.findIndex(
+		(item) => item.vaccinationPlanId === params.plan.planId,
+	);
+	const normalizedPhone = params.party.ownerPhone?.trim() || "ไม่ระบุเบอร์โทร";
+
+	const mappedItem: RecallVaccinePlanItemDto = {
+		petId: params.party.petId,
+		petCode: params.party.petCode,
+		petName: params.party.petName,
+		speciesName: params.party.speciesName,
+		speciesGroup: params.party.speciesGroup,
+		breedName: params.party.breedName,
+		petStatus: params.party.petStatus,
+		ownerId: params.party.ownerId,
+		ownerName: params.party.ownerName,
+		ownerPhone: normalizedPhone,
+		ownerAppointmentConsent: true,
+		linkedAppointmentId: params.plan.linkedAppointment?.appointmentId ?? null,
+		linkedAppointmentNumber:
+			params.plan.linkedAppointment?.appointmentCode ?? null,
+		contactLogNotes: null,
+		vaccinationPlanId: params.plan.planId,
+		category: params.plan.category,
+		itemName: params.plan.itemName,
+		doseSequence: params.plan.doseSequence,
+		targetDiseases: params.plan.targetDiseases,
+		plannedDueDate: params.plan.plannedDueDate,
+		earliestValidDate: params.plan.earliestValidDate,
+		latestValidDate: params.plan.latestValidDate,
+		planStatus: params.plan.planStatus,
+		skipOrCancelReason: params.plan.skipOrCancelReason,
+		plannedByName: params.plan.plannedByName,
+	};
+
+	const nextPlans =
+		existingIndex >= 0
+			? mockState.board.vaccinePlans.map((item, idx) =>
+					idx === existingIndex ? mappedItem : item,
+				)
+			: [mappedItem, ...mockState.board.vaccinePlans];
+
+	mockState.board = {
+		...mockState.board,
+		vaccinePlans: nextPlans,
+	};
+
+	notifyAppointmentsChanged();
 }

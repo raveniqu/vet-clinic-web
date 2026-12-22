@@ -1,7 +1,7 @@
+import { EncounterRowProvider } from "#/client/features/encounters/contexts/encounter-row.context";
+import { useEncountersMobile } from "#/client/features/encounters/hooks/use-encounters-mobile";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
-import { EncounterRowProvider } from "../../contexts/encounter-row.context";
-import { useEncountersMobile } from "../../hooks/use-encounters-mobile";
 import { EncountersCardItem } from "./encounters-card-item";
 import { EncountersMobileEmptyState } from "./encounters-mobile-empty-state";
 

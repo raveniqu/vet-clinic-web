@@ -1,10 +1,5 @@
 import { ArrowUpRight, Stethoscope } from "lucide-react";
 import { usePetAllergyRecordsContext } from "#/client/features/pets/contexts/pet-allergy-records.context";
-import {
-	formatAlertCategoryLabel,
-	formatAlertSeverityLabel,
-	formatSafetyLongDate,
-} from "#/client/features/pets/helpers/pet-allergy-records.helper";
 import { usePetAllergyActions } from "#/client/features/pets/hooks/use-pet-allergy-actions";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
@@ -12,6 +7,11 @@ import {
 	NegativeBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
+import {
+	formatAlertCategoryLabel,
+	formatAlertSeverityLabel,
+	formatSafetyLongDate,
+} from "#/client/shared/helpers/clinical-safety-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { PetAllergyDetailSheet } from "./pet-allergy-detail-sheet";
 import { PetAllergyListCard } from "./pet-allergy-list-card";

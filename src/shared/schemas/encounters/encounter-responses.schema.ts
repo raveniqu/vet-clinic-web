@@ -12,9 +12,13 @@ import {
 	petConditionAssessmentStatusSchema,
 	petStatusSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
+import { petDemographicsSchema } from "#/shared/schemas/pets/pet-responses.schema";
 import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
+	encounterAmendmentTargetSectionSchema,
+	encounterDiagnosisTypeSchema,
 	encounterDocumentTypeSchema,
+	encounterMucousMembraneSchema,
 	encounterNumberSchema,
 	encounterStatusSchema,
 	encounterTypeSchema,
@@ -122,4 +126,155 @@ export const encounterMutationResponseSchema = z.object({
 });
 export type EncounterMutationResponse = z.infer<
 	typeof encounterMutationResponseSchema
+>;
+
+export const encounterWeightSummarySchema = z.object({
+	latestWeightKg: z.number().positive().nullable(),
+	previousWeightKg: z.number().positive().nullable(),
+	deltaKg: z.number().nullable(),
+	latestMeasuredAt: z.string().nullable(),
+});
+export type EncounterWeightSummaryDto = z.infer<
+	typeof encounterWeightSummarySchema
+>;
+
+export const encounterTabBadgeCountsSchema = z.object({
+	safetyRiskCount: z.int().nonnegative(),
+	dueVaccineCount: z.int().nonnegative(),
+	activeMedicationCount: z.int().nonnegative(),
+	pendingDiagnosticCount: z.int().nonnegative(),
+	criticalDiagnosticCount: z.int().nonnegative(),
+	activeSurgeryCount: z.int().nonnegative(),
+	followUpCount: z.int().nonnegative(),
+	documentCount: z.int().nonnegative(),
+	amendmentCount: z.int().nonnegative(),
+});
+export type EncounterTabBadgeCountsDto = z.infer<
+	typeof encounterTabBadgeCountsSchema
+>;
+
+export const encounterCloseReadinessSchema = z.object({
+	hasSafetyAssessment: z.boolean(),
+	hasVitals: z.boolean(),
+	hasSoapContent: z.boolean(),
+	hasDiagnosis: z.boolean(),
+	pendingLabCount: z.int().nonnegative(),
+	activeSurgeryCount: z.int().nonnegative(),
+});
+export type EncounterCloseReadinessDto = z.infer<
+	typeof encounterCloseReadinessSchema
+>;
+
+export const encounterVitalSignItemSchema = z.object({
+	vitalSignId: z.int().positive(),
+	encounterId: z.int().positive(),
+	petId: z.int().positive(),
+	temperatureC: z.number().positive().nullable(),
+	heartRateBpm: z.int().positive().nullable(),
+	respiratoryRateBpm: z.int().positive().nullable(),
+	mucousMembrane: encounterMucousMembraneSchema.nullable(),
+	crtSeconds: z.number().positive().nullable(),
+	dehydrationPercent: z.int().nonnegative().nullable(),
+	bcsScore: z.int().min(1).max(9).nullable(),
+	painScore: z.int().min(0).max(10).nullable(),
+	notes: z.string().nullable(),
+	measuredAt: z.string(),
+	recordedByName: z.string().trim().min(1).max(255),
+});
+export type EncounterVitalSignItemDto = z.infer<
+	typeof encounterVitalSignItemSchema
+>;
+
+export const encounterClinicalNoteSchema = z.object({
+	clinicalNoteId: z.int().positive(),
+	encounterId: z.int().positive(),
+	subjective: z.string().nullable(),
+	objective: z.string().nullable(),
+	assessment: z.string().nullable(),
+	plan: z.string().nullable(),
+	isSigned: z.boolean(),
+	signedAt: z.string().nullable(),
+	signedByName: z.string().trim().max(255).nullable(),
+	updatedAt: z.string(),
+});
+export type EncounterClinicalNoteDto = z.infer<
+	typeof encounterClinicalNoteSchema
+>;
+
+export const encounterDiagnosisItemSchema = z.object({
+	diagnosisId: z.int().positive(),
+	encounterId: z.int().positive(),
+	diagnosisName: z.string().trim().min(1).max(255),
+	diagnosisType: encounterDiagnosisTypeSchema,
+	isPrimary: z.boolean(),
+	notes: z.string().nullable(),
+	diagnosedByName: z.string().trim().min(1).max(255),
+	createdAt: z.string(),
+});
+export type EncounterDiagnosisItemDto = z.infer<
+	typeof encounterDiagnosisItemSchema
+>;
+
+export const encounterClinicalAmendmentItemSchema = z.object({
+	amendmentId: z.int().positive(),
+	encounterId: z.int().positive(),
+	targetSection: encounterAmendmentTargetSectionSchema,
+	amendmentReason: z.string().trim().min(1).max(500),
+	amendmentContent: z.string().trim().min(1).max(5000),
+	amendedByName: z.string().trim().min(1).max(255),
+	createdAt: z.string(),
+});
+export type EncounterClinicalAmendmentItemDto = z.infer<
+	typeof encounterClinicalAmendmentItemSchema
+>;
+
+export const encounterLinkedServiceChargeSchema = z.object({
+	serviceChargeId: z.int().positive(),
+	encounterId: z.int().positive(),
+	serviceCatalogId: z.int().positive(),
+	serviceNameSnapshot: z.string().trim().min(1).max(255),
+	unitPriceSnapshot: z.number().nonnegative(),
+	quantity: z.number().positive(),
+	lineTotal: z.number().nonnegative(),
+	linkedVaccineRecordId: z.int().positive().nullable(),
+	isBillable: z.boolean(),
+	recordedByName: z.string().trim().min(1).max(255),
+	createdAt: z.string(),
+});
+export type EncounterLinkedServiceChargeDto = z.infer<
+	typeof encounterLinkedServiceChargeSchema
+>;
+
+export const petEncounterNavigationTargetSchema = z.object({
+	encounterId: z.int().positive().nullable(),
+	encounterNumber: encounterNumberSchema.nullable(),
+	encounterStatus: encounterStatusSchema.nullable(),
+	matchType: z.enum(["CODED_ENCOUNTER", "ACTIVE_ENCOUNTER", "NONE"]),
+});
+export type PetEncounterNavigationTargetDto = z.infer<
+	typeof petEncounterNavigationTargetSchema
+>;
+
+export const encounterDetailResponseSchema = z.object({
+	encounter: encounterListItemSchema,
+	patientDemographics: petDemographicsSchema,
+	weightSummary: encounterWeightSummarySchema,
+	initialAllergyHistory: z.string().nullable(),
+	initialMedicalHistory: z.string().nullable(),
+	safetyReviewedAt: z.string().nullable(),
+	safetyReviewedByName: z.string().nullable(),
+	dischargeInstructions: z.string().nullable(),
+	tabCounts: encounterTabBadgeCountsSchema,
+	closeReadiness: encounterCloseReadinessSchema,
+	availableVets: z.array(encounterVetSummarySchema),
+	vitalSigns: z.array(encounterVitalSignItemSchema),
+	clinicalNote: encounterClinicalNoteSchema,
+	diagnoses: z.array(encounterDiagnosisItemSchema),
+	amendments: z.array(encounterClinicalAmendmentItemSchema).default([]),
+	vaccineServiceCharges: z
+		.array(encounterLinkedServiceChargeSchema)
+		.default([]),
+});
+export type EncounterDetailResponse = z.infer<
+	typeof encounterDetailResponseSchema
 >;

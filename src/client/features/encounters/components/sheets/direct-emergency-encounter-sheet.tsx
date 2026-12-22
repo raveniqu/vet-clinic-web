@@ -7,6 +7,7 @@ import {
 	UserRoundPlus,
 	X,
 } from "lucide-react";
+import { useDirectEmergencyEncounterSheet } from "#/client/features/encounters/hooks/use-direct-emergency-encounter-sheet";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
@@ -35,7 +36,6 @@ import {
 } from "#/client/shared/shadcn/components/ui/item";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
-import { useDirectEmergencyEncounterSheet } from "../../hooks/use-direct-emergency-encounter-sheet";
 
 export function DirectEmergencyEncounterSheet() {
 	const {

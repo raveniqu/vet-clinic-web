@@ -1,5 +1,5 @@
+import { useEncounterStatusHeaderFilter } from "#/client/features/encounters/hooks/use-encounter-status-header-filter";
 import { AppColumnHeaderFilter } from "#/client/shared/components/app-column-header-filter";
-import { useEncounterStatusHeaderFilter } from "../../hooks/use-encounter-status-header-filter";
 
 export function EncounterStatusHeaderFilter() {
 	const { title, options, selectedValues, onToggleValue, onClear } =

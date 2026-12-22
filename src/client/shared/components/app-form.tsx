@@ -5,17 +5,27 @@ import type {
 } from "@tanstack/react-form";
 import { createFormHook, createFormHookContexts } from "@tanstack/react-form";
 import { cn } from "cn";
-import { Loader2 } from "lucide-react";
+import { Calendar as CalendarIcon, Loader2, X } from "lucide-react";
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { useState } from "react";
+import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { Button } from "../shadcn/components/ui/button";
 import { Field } from "../shadcn/components/ui/field";
+import { Popover } from "../shadcn/components/ui/popover";
 import {
 	Select,
 	SelectItem,
 	SelectValue,
 } from "../shadcn/components/ui/select";
+import { AppCalendar } from "./app-calendar";
 import { AppFieldDescription, AppFieldError, AppFieldLabel } from "./app-field";
-import { AppInput, AppTextarea } from "./app-input-group";
+import {
+	AppInput,
+	AppTextarea,
+	INPUT_GROUP_CLASSNAME,
+} from "./app-input-group";
+import { BUTTON_TRANSLUCENT_HOVER } from "./app-link";
+import { AppPopoverContent, AppPopoverTrigger } from "./app-popover";
 import { AppSelectContent, AppSelectTrigger } from "./app-select";
 
 export const { fieldContext, formContext, useFieldContext, useFormContext } =
@@ -176,6 +186,7 @@ interface AppFormSelectFieldProps {
 	disabled?: boolean;
 	className?: string;
 	fieldClassName?: string;
+	selectContentClassName?: string;
 }
 
 export function AppFormSelectField({
@@ -186,6 +197,7 @@ export function AppFormSelectField({
 	disabled,
 	className,
 	fieldClassName,
+	selectContentClassName,
 }: AppFormSelectFieldProps) {
 	const field = useFieldContext<string>();
 	const firstError = extractFormErrorMessage(field.state.meta.errors[0]);
@@ -212,7 +224,10 @@ export function AppFormSelectField({
 				>
 					<SelectValue placeholder={placeholder} />
 				</AppSelectTrigger>
-				<AppSelectContent alignItemWithTrigger={false}>
+				<AppSelectContent
+					alignItemWithTrigger={false}
+					className={selectContentClassName}
+				>
 					{options.map((option) => (
 						<SelectItem
 							key={option.value}
@@ -224,6 +239,154 @@ export function AppFormSelectField({
 					))}
 				</AppSelectContent>
 			</Select>
+			{description ? (
+				<AppFieldDescription>{description}</AppFieldDescription>
+			) : null}
+			{firstError ? <AppFieldError>{firstError}</AppFieldError> : null}
+		</Field>
+	);
+}
+
+function parseIsoYmdDate(isoDate: string): Date | undefined {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+	if (!match) return undefined;
+	const year = Number(match[1]);
+	const month = Number(match[2]);
+	const day = Number(match[3]);
+	const parsed = new Date(year, month - 1, day);
+	return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
+
+function formatDateToIsoYmd(date: Date): string {
+	const year = String(date.getFullYear()).padStart(4, "0");
+	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const day = String(date.getDate()).padStart(2, "0");
+	return `${year}-${month}-${day}`;
+}
+
+interface AppFormDateFieldProps {
+	label: string;
+	required?: boolean;
+	placeholder?: string;
+	description?: string;
+	disabled?: boolean;
+	clearable?: boolean;
+	disableFuture?: boolean;
+	startMonth?: Date;
+	endMonth?: Date;
+	className?: string;
+	fieldClassName?: string;
+}
+
+export function AppFormDateField({
+	label,
+	required = false,
+	placeholder = "เลือกวันที่",
+	description,
+	disabled,
+	clearable = true,
+	disableFuture = false,
+	startMonth,
+	endMonth,
+	className,
+	fieldClassName,
+}: AppFormDateFieldProps) {
+	const field = useFieldContext<string>();
+	const [open, setOpen] = useState(false);
+
+	const firstError = extractFormErrorMessage(field.state.meta.errors[0]);
+	const isInvalid = Boolean(firstError);
+	const selectedDate = parseIsoYmdDate(field.state.value);
+	const today = new Date();
+	const currentYear = today.getFullYear();
+	const resolvedStartMonth = startMonth ?? new Date(currentYear - 20, 0, 1);
+	const resolvedEndMonth =
+		endMonth ?? (disableFuture ? today : new Date(currentYear + 10, 11, 31));
+	const defaultMonth = selectedDate ?? today;
+
+	return (
+		<Field data-invalid={isInvalid} className={fieldClassName}>
+			<AppFieldLabel htmlFor={field.name}>
+				<span>{label}</span>
+				{required ? (
+					<span className="font-bold text-destructive">*</span>
+				) : null}
+			</AppFieldLabel>
+
+			<div className="flex items-center gap-2">
+				<Popover open={open} onOpenChange={setOpen}>
+					<AppPopoverTrigger
+						id={field.name}
+						render={
+							<Button
+								type="button"
+								variant="ghost"
+								disabled={disabled}
+								aria-invalid={isInvalid}
+								className={cn(
+									INPUT_GROUP_CLASSNAME,
+									"min-w-0 flex-1 justify-start text-left font-normal",
+									!field.state.value && "text-muted-foreground",
+									className,
+								)}
+							/>
+						}
+					>
+						<div className="flex min-w-0 items-center gap-2">
+							<CalendarIcon
+								className="size-4 shrink-0 text-muted-foreground"
+								aria-hidden="true"
+							/>
+							<span
+								className={cn(
+									"truncate",
+									field.state.value && "text-foreground tabular-nums",
+								)}
+							>
+								{field.state.value
+									? formatThaiShortDate(field.state.value)
+									: placeholder}
+							</span>
+						</div>
+					</AppPopoverTrigger>
+					<AppPopoverContent className="w-auto p-0" align="start">
+						<AppCalendar
+							mode="single"
+							captionLayout="dropdown"
+							selected={selectedDate}
+							defaultMonth={defaultMonth}
+							startMonth={resolvedStartMonth}
+							endMonth={resolvedEndMonth}
+							disabled={disableFuture ? { after: today } : undefined}
+							onSelect={(nextDate) => {
+								if (!nextDate) return;
+								field.handleChange(formatDateToIsoYmd(nextDate));
+								field.handleBlur();
+								setOpen(false);
+							}}
+						/>
+					</AppPopoverContent>
+				</Popover>
+
+				{!required && clearable && field.state.value ? (
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						disabled={disabled}
+						aria-label={`ล้าง${label}`}
+						title={`ล้าง${label}`}
+						className={cn("shrink-0", BUTTON_TRANSLUCENT_HOVER)}
+						onClick={() => {
+							field.handleChange("");
+							field.handleBlur();
+						}}
+					>
+						<X className="size-4" aria-hidden="true" />
+					</Button>
+				) : null}
+			</div>
+
 			{description ? (
 				<AppFieldDescription>{description}</AppFieldDescription>
 			) : null}
@@ -279,6 +442,7 @@ const appFieldComponents = {
 	TextField: AppFormTextField,
 	TextareaField: AppFormTextareaField,
 	SelectField: AppFormSelectField,
+	DateField: AppFormDateField,
 };
 
 const appFormComponents = {

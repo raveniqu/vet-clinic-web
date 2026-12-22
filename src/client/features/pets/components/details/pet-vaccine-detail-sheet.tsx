@@ -6,10 +6,6 @@ import {
 	Stethoscope,
 } from "lucide-react";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
-import {
-	formatCategoryLabel,
-	formatVerificationLabel,
-} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
 import { usePetVaccineActions } from "#/client/features/pets/hooks/use-pet-vaccine-actions";
 import {
 	GhostBadge,
@@ -18,6 +14,10 @@ import {
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
 import { AppSheetContent } from "#/client/shared/components/app-sheet";
+import {
+	formatCategoryLabel,
+	formatVerificationLabel,
+} from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import {

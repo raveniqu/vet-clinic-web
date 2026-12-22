@@ -3,14 +3,11 @@ import {
 	ChevronRight,
 	FileCheck2,
 	HelpCircle,
+	PackageCheck,
 	Paperclip,
 	TriangleAlert,
 } from "lucide-react";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
-import {
-	formatCategoryLabel,
-	formatShortThaiDate,
-} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -18,6 +15,11 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
+import {
+	formatCategoryLabel,
+	formatDispensedInventorySummary,
+	formatShortThaiDate,
+} from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import {
 	Table,
 	TableBody,
@@ -108,6 +110,12 @@ export function PetVaccineHistoryTable() {
 									<span className="font-mono text-sm text-muted-foreground tabular-nums">
 										Lot: {record.lotNumber}
 									</span>
+								) : null}
+								{record.dispensingNumber ? (
+									<GhostBadge className="font-mono tabular-nums">
+										<PackageCheck aria-hidden="true" />
+										<span>{formatDispensedInventorySummary(record)}</span>
+									</GhostBadge>
 								) : null}
 							</div>
 						</TableCell>

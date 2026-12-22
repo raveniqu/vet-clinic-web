@@ -12,6 +12,7 @@ import {
 	Stethoscope,
 	User,
 } from "lucide-react";
+import { useReceiveFromQueueSheet } from "#/client/features/encounters/hooks/use-receive-from-queue-sheet";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
@@ -45,7 +46,6 @@ import {
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
-import { useReceiveFromQueueSheet } from "../../hooks/use-receive-from-queue-sheet";
 
 export function ReceiveFromQueueSheet() {
 	const {

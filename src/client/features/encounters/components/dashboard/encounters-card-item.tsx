@@ -8,6 +8,8 @@ import {
 	Stethoscope,
 	XCircle,
 } from "lucide-react";
+import { useEncounterCardItem } from "#/client/features/encounters/hooks/use-encounters-mobile";
+import type { EncounterStatusBadgeTone } from "#/client/features/encounters/models/encounters-table.model";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -26,8 +28,6 @@ import {
 import { Item } from "#/client/shared/shadcn/components/ui/item";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import type { EncounterStatusDto } from "#/shared/schemas/encounters/encounter-enums.schema";
-import { useEncounterCardItem } from "../../hooks/use-encounters-mobile";
-import type { EncounterStatusBadgeTone } from "../../models/encounters-table.model";
 import { EncounterRowActions } from "./encounter-row-actions";
 
 const CARD_STATUS_BADGE_MAP: Record<

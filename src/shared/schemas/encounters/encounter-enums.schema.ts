@@ -55,3 +55,45 @@ export const medicalDocumentNumberSchema = z
 export type MedicalDocumentNumberDto = z.infer<
 	typeof medicalDocumentNumberSchema
 >;
+
+export const encounterDetailTabSchema = z.enum([
+	"clinical",
+	"safety-vaccines",
+	"medications",
+	"diagnostics",
+	"surgery",
+	"documents-amendments",
+]);
+export type EncounterDetailTabDto = z.infer<typeof encounterDetailTabSchema>;
+
+export const encounterDiagnosisTypeSchema = z.enum([
+	"PRELIMINARY",
+	"DIFFERENTIAL",
+	"CONFIRMED",
+	"SYMPTOMATIC",
+]);
+export type EncounterDiagnosisTypeDto = z.infer<
+	typeof encounterDiagnosisTypeSchema
+>;
+
+export const encounterMucousMembraneSchema = z.enum([
+	"PINK",
+	"PALE",
+	"CYANOTIC",
+	"ICTERIC",
+	"INJECTED",
+]);
+export type EncounterMucousMembraneDto = z.infer<
+	typeof encounterMucousMembraneSchema
+>;
+
+export const encounterAmendmentTargetSectionSchema = z.enum([
+	"CLINICAL_NOTE",
+	"VITAL_SIGNS",
+	"DIAGNOSIS",
+	"PRESCRIPTION",
+	"OTHER",
+]);
+export type EncounterAmendmentTargetSectionDto = z.infer<
+	typeof encounterAmendmentTargetSectionSchema
+>;

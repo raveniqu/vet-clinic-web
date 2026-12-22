@@ -9,6 +9,9 @@ import {
 	Stethoscope,
 	XCircle,
 } from "lucide-react";
+import { EncounterRowProvider } from "#/client/features/encounters/contexts/encounter-row.context";
+import { useEncountersTable } from "#/client/features/encounters/hooks/use-encounters-table";
+import type { EncounterStatusBadgeTone } from "#/client/features/encounters/models/encounters-table.model";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
@@ -20,9 +23,6 @@ import {
 import { AppDataTable } from "#/client/shared/components/app-data-table";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import type { EncounterStatusDto } from "#/shared/schemas/encounters/encounter-enums.schema";
-import { EncounterRowProvider } from "../../contexts/encounter-row.context";
-import { useEncountersTable } from "../../hooks/use-encounters-table";
-import type { EncounterStatusBadgeTone } from "../../models/encounters-table.model";
 import { EncounterRowActions } from "./encounter-row-actions";
 import { EncountersTableEmpty } from "./encounters-table-empty";
 

@@ -8,18 +8,18 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { usePetVaccineBookQuery } from "#/client/features/pets/hooks/use-pets";
 import type {
 	CategoryFilterOption,
 	HistorySourceFilter,
 	PreventiveCategoryFilter,
-} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
+} from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import {
 	buildCategoryOptions,
 	filterAndSortVaccineHistory,
 	HISTORY_PAGE_SIZE,
 	partitionVaccinePlans,
-} from "#/client/features/pets/helpers/pet-vaccine-book.helper";
-import { usePetVaccineBookQuery } from "#/client/features/pets/hooks/use-pets";
+} from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import type { PetClinicalRecordStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 import type {
 	PetVaccineHistoryDto,

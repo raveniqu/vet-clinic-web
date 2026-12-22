@@ -1,22 +1,110 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AppUnderDevelopmentScreen } from "#/client/core/screens/app-under-development.screen";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-service-catalogs.query";
+import { listServicePricesQuery } from "#/client/caches/core/queries/list-service-prices.query";
+import { getEncounterByIdQuery } from "#/client/caches/encounters/queries/get-encounter-by-id.query";
+import { getOwnerByIdQuery } from "#/client/caches/owners/queries/get-owner-by-id.query";
+import { getPetAllergyRecordsQuery } from "#/client/caches/pets/queries/get-pet-allergy-records.query";
+import { getPetByIdQuery } from "#/client/caches/pets/queries/get-pet-by-id.query";
+import { getPetVaccineBookQuery } from "#/client/caches/pets/queries/get-pet-vaccine-book.query";
+import { getPetWeightsQuery } from "#/client/caches/pets/queries/get-pet-weights.query";
+import { listPharmacyProductLotsQuery } from "#/client/caches/pharmacy/queries/list-pharmacy-product-lots.query";
+import { listPharmacyProductsQuery } from "#/client/caches/pharmacy/queries/list-pharmacy-products.query";
+import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
+import { encounterDetailRouteSearchSchema } from "#/client/features/encounters/models/encounters-route-search.model";
+import { EncounterDetailsScreen } from "#/client/features/encounters/screens/details";
+import { EncounterDetailsErrorScreen } from "#/client/features/encounters/screens/details-error";
+import { EncounterDetailsScreenLoader } from "#/client/features/encounters/screens/details-loader";
+import { EncounterDetailsNotFoundScreen } from "#/client/features/encounters/screens/details-not-found";
+import {
+	isSyntheticMockOwner,
+	isSyntheticMockPet,
+} from "#/client/shared/helpers/mock-patient-guard.helper";
+import { parseRpcError } from "#/client/shared/helpers/rpc-error";
 
 export const Route = createFileRoute("/_private/encounters/$encounterId")({
-	head: () => ({
-		meta: [{ title: "ห้องตรวจ OPD (รายเคส) — Vet Care Clinic" }],
-	}),
-	staticData: {
-		underDevelopment: {
-			title: "หน้าตรวจรักษารายเคส (/encounters/$encounterId)",
-			description:
-				"เปิดเคสตรวจรักษา บันทึกสัญญาณชีพ S-O-A-P คำวินิจฉัย สั่งแล็บ สั่งจ่ายยา และลงนามปิดเคส (อยู่ระหว่างการพัฒนาในเฟสถัดไป)",
-			domainLabel: "Domain 03 · ตรวจรักษาและเวชระเบียน",
-			highlights: [
-				"บันทึกสัญญาณชีพ (Vital Signs) น้ำหนักตัว และการประเมินประวัติแพ้ยา/โรคเรื้อรัง",
-				"บันทึกเวชระเบียน S-O-A-P คำวินิจฉัยโรค (ICD-Vet) และสมุดวัคซีน/ป้องกันโรค",
-				"สั่งตรวจทางห้องปฏิบัติการ (Lab) สั่งจ่ายยา (Rx) ออกเอกสารแพทย์ และลงนามปิดเคส",
-			],
-		},
+	validateSearch: encounterDetailRouteSearchSchema,
+	loader: async ({ context, params }) => {
+		const encounterId = Number(params.encounterId);
+		if (!Number.isInteger(encounterId) || encounterId <= 0) {
+			throw notFound();
+		}
+
+		try {
+			const detail = await context.queryClient.query(
+				getEncounterByIdQuery(encounterId),
+			);
+
+			const isSyntheticPet = isSyntheticMockPet({
+				petId: detail.encounter.petId,
+				petCode: detail.encounter.petCode,
+			});
+			const isSyntheticOwner = isSyntheticMockOwner({
+				ownerId: detail.encounter.ownerId,
+				ownerCode: detail.encounter.ownerCode,
+			});
+
+			const preloadTasks: Promise<unknown>[] = [
+				context.queryClient
+					.query(getPetAllergyRecordsQuery(detail.encounter.petId))
+					.catch(() => undefined),
+				context.queryClient
+					.query(getPetVaccineBookQuery(detail.encounter.petId))
+					.catch(() => undefined),
+				context.queryClient.query(getQueueBoardQuery()).catch(() => undefined),
+				context.queryClient
+					.query(listServiceCatalogsQuery())
+					.catch(() => undefined),
+				context.queryClient
+					.query(listServicePricesQuery())
+					.catch(() => undefined),
+				context.queryClient
+					.query(listPharmacyProductsQuery({ status: "ACTIVE" }))
+					.catch(() => undefined),
+				context.queryClient
+					.query(listPharmacyProductLotsQuery({ includeUnavailable: true }))
+					.catch(() => undefined),
+			];
+
+			if (!isSyntheticPet) {
+				preloadTasks.push(
+					context.queryClient
+						.query({
+							...getPetByIdQuery(detail.encounter.petId),
+							staleTime: "static",
+						})
+						.catch(() => undefined),
+					context.queryClient
+						.query(getPetWeightsQuery(detail.encounter.petId))
+						.catch(() => undefined),
+				);
+			}
+
+			if (!isSyntheticOwner) {
+				preloadTasks.push(
+					context.queryClient
+						.query({
+							...getOwnerByIdQuery(detail.encounter.ownerId),
+							staleTime: "static",
+						})
+						.catch(() => undefined),
+				);
+			}
+
+			await Promise.all(preloadTasks);
+			return detail;
+		} catch (error) {
+			if (error instanceof Error && error.message === "ENCOUNTER_NOT_FOUND") {
+				throw notFound();
+			}
+			const parsed = parseRpcError(error);
+			if (parsed?.code === "NOT_FOUND") {
+				throw notFound();
+			}
+			throw error;
+		}
 	},
-	component: AppUnderDevelopmentScreen,
+	component: EncounterDetailsScreen,
+	pendingComponent: EncounterDetailsScreenLoader,
+	errorComponent: EncounterDetailsErrorScreen,
+	notFoundComponent: EncounterDetailsNotFoundScreen,
 });

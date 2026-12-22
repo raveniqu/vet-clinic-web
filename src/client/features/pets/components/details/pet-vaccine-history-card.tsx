@@ -1,7 +1,5 @@
 import { BookOpenText, Search, SearchX, X } from "lucide-react";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
-import type { HistorySourceFilter } from "#/client/features/pets/helpers/pet-vaccine-book.helper";
-import { HISTORY_SOURCE_OPTIONS } from "#/client/features/pets/helpers/pet-vaccine-book.helper";
 import { GhostBadge } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
@@ -21,6 +19,8 @@ import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
+import type { HistorySourceFilter } from "#/client/shared/helpers/clinical-vaccine-display.helper";
+import { HISTORY_SOURCE_OPTIONS } from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {

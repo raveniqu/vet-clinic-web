@@ -11,14 +11,6 @@ import {
 	TriangleAlert,
 } from "lucide-react";
 import { usePetAllergyRecordsContext } from "#/client/features/pets/contexts/pet-allergy-records.context";
-import {
-	formatAllergySeverityLabel,
-	formatAllergyTypeLabel,
-	formatAllergyVerificationLabel,
-	formatDataSourceLabel,
-	formatSafetyLongDate,
-	formatSafetyShortDate,
-} from "#/client/features/pets/helpers/pet-allergy-records.helper";
 import { usePetAllergyActions } from "#/client/features/pets/hooks/use-pet-allergy-actions";
 import {
 	GhostBadge,
@@ -35,6 +27,14 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	formatAllergySeverityLabel,
+	formatAllergyTypeLabel,
+	formatAllergyVerificationLabel,
+	formatDataSourceLabel,
+	formatSafetyLongDate,
+	formatSafetyShortDate,
+} from "#/client/shared/helpers/clinical-safety-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Empty,

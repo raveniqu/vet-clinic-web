@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Files, FileText, Printer } from "lucide-react";
+import { useEncounterPrintDocumentsSheet } from "#/client/features/encounters/hooks/use-encounter-print-documents-sheet";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { GhostBadge, InfoBadge } from "#/client/shared/components/app-badge";
 import {
@@ -25,7 +26,6 @@ import {
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
-import { useEncounterPrintDocumentsSheet } from "../../hooks/use-encounter-print-documents-sheet";
 
 export function EncounterPrintDocumentsSheet() {
 	const {
@@ -89,7 +89,7 @@ export function EncounterPrintDocumentsSheet() {
 							<AppFieldSet className="gap-4">
 								<AppFieldLegend>
 									<Files aria-hidden="true" />
-									<span>1. เลือกเอกสารที่ต้องการพิมพ์ ({documents.length} ฉบับ)</span>
+									<span>เลือกเอกสารที่ต้องการพิมพ์ ({documents.length} ฉบับ)</span>
 								</AppFieldLegend>
 
 								<ItemGroup className="flex max-h-56 flex-col gap-2 overflow-y-auto pr-1">
@@ -102,7 +102,7 @@ export function EncounterPrintDocumentsSheet() {
 												variant={isSelected ? "outline" : "muted"}
 												className={
 													isSelected
-														? "cursor-pointer bg-primary/10 text-left"
+														? "cursor-pointer border-primary/30 bg-primary/10 text-left"
 														: "cursor-pointer text-left hover:bg-muted"
 												}
 												render={
@@ -150,7 +150,7 @@ export function EncounterPrintDocumentsSheet() {
 								<AppFieldSet className="gap-4">
 									<AppFieldLegend>
 										<FileText aria-hidden="true" />
-										<span>2. ตัวอย่างเนื้อหาเอกสาร</span>
+										<span>ตัวอย่างเนื้อหาเอกสาร</span>
 										<GhostBadge className="font-mono tabular-nums">
 											{selectedDocument.documentNumber}
 										</GhostBadge>

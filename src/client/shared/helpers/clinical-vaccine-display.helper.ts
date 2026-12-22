@@ -33,8 +33,9 @@ const PLAN_STATUS_PRIORITY: Record<PetVaccinePlanDto["planStatus"], number> = {
 	OVERDUE: 0,
 	DUE: 1,
 	PLANNED: 2,
-	SKIPPED: 3,
-	CANCELLED: 4,
+	COMPLETED: 3,
+	SKIPPED: 4,
+	CANCELLED: 5,
 };
 
 export const HISTORY_SOURCE_OPTIONS: readonly SourceFilterOption[] = [
@@ -127,6 +128,7 @@ export function formatPlanUrgencyLabel(
 	plan: PetVaccinePlanDto,
 	referenceDate: string,
 ): string {
+	if (plan.planStatus === "COMPLETED") return "ฉีดครบตามแผนแล้ว";
 	if (plan.planStatus === "SKIPPED") return "ข้ามรอบนี้";
 	if (plan.planStatus === "CANCELLED") return "ยกเลิกแผน";
 
@@ -209,7 +211,9 @@ export function partitionVaccinePlans(
 	const archivedPlans = scopedPlans
 		.filter(
 			(plan) =>
-				plan.planStatus === "SKIPPED" || plan.planStatus === "CANCELLED",
+				plan.planStatus === "COMPLETED" ||
+				plan.planStatus === "SKIPPED" ||
+				plan.planStatus === "CANCELLED",
 		)
 		.sort((a, b) => b.plannedDueDate.localeCompare(a.plannedDueDate));
 
@@ -260,6 +264,8 @@ export function filterAndSortVaccineHistory(
 				record.responsibleVetName,
 				record.externalClinicName,
 				record.encounterCode,
+				record.serviceNameSnapshot,
+				record.dispensingNumber,
 			]
 				.filter(Boolean)
 				.join(" ")
@@ -268,4 +274,20 @@ export function filterAndSortVaccineHistory(
 			return haystack.includes(normalizedQuery);
 		})
 		.sort((a, b) => b.administeredDate.localeCompare(a.administeredDate));
+}
+
+export function formatDispensedInventorySummary(
+	record: Pick<
+		PetVaccineHistoryDto,
+		"dispensingNumber" | "dispensedQty" | "dispensedUnit"
+	>,
+): string | null {
+	if (!record.dispensingNumber) return null;
+	if (record.dispensedQty !== null && record.dispensedUnit) {
+		const qtyText = (
+			Math.round(record.dispensedQty * 1000) / 1000
+		).toLocaleString("th-TH", { maximumFractionDigits: 3 });
+		return `เบิกจากคลัง ${record.dispensingNumber} · ตัด ${qtyText} ${record.dispensedUnit}`;
+	}
+	return `เบิกจากคลัง ${record.dispensingNumber}`;
 }

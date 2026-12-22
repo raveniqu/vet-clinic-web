@@ -8,10 +8,24 @@ export type EncounterClinicalStaffRole =
 
 export interface EncounterRbacPermissions {
 	readonly canAccessEncounterWorkspace: boolean;
+	readonly canViewEncounterDetail: boolean;
 	readonly canCreateDirectEmergency: boolean;
 	readonly canReceiveFromQueue: boolean;
 	readonly canCancelEncounter: boolean;
 	readonly canPrintMedicalDocuments: boolean;
+	readonly canTransitionEncounterStatus: boolean;
+	readonly canPivotEncounterType: boolean;
+	readonly canConfirmSafety: boolean;
+	readonly canWriteSafetySuspectedItems: boolean;
+	readonly canVerifyOrResolveSafetyItem: boolean;
+	readonly canManageMedicalAlerts: boolean;
+	readonly canSkipVaccinePlan: boolean;
+	readonly canReportAdverseReaction: boolean;
+	readonly canRecordVaccination: boolean;
+	readonly mustAssignSupervisingVetForVaccine: boolean;
+	readonly canCloseEncounter: boolean;
+	readonly canMarkPetDeceased: boolean;
+	readonly canRecordVitalsAndIntake: boolean;
 	readonly isReadOnlyMode: boolean;
 }
 
@@ -21,10 +35,24 @@ export function getEncounterRbacPermissions(
 	if (role === "ADMIN" || role === "CLINIC_OWNER" || role === "VETERINARIAN") {
 		return {
 			canAccessEncounterWorkspace: true,
+			canViewEncounterDetail: true,
 			canCreateDirectEmergency: true,
 			canReceiveFromQueue: true,
 			canCancelEncounter: true,
 			canPrintMedicalDocuments: true,
+			canTransitionEncounterStatus: true,
+			canPivotEncounterType: true,
+			canConfirmSafety: true,
+			canWriteSafetySuspectedItems: true,
+			canVerifyOrResolveSafetyItem: true,
+			canManageMedicalAlerts: true,
+			canSkipVaccinePlan: true,
+			canReportAdverseReaction: true,
+			canRecordVaccination: true,
+			mustAssignSupervisingVetForVaccine: false,
+			canCloseEncounter: true,
+			canMarkPetDeceased: true,
+			canRecordVitalsAndIntake: true,
 			isReadOnlyMode: false,
 		};
 	}
@@ -32,20 +60,48 @@ export function getEncounterRbacPermissions(
 	if (role === "VET_ASSISTANT") {
 		return {
 			canAccessEncounterWorkspace: true,
+			canViewEncounterDetail: true,
 			canCreateDirectEmergency: false,
 			canReceiveFromQueue: true,
 			canCancelEncounter: false,
 			canPrintMedicalDocuments: true,
+			canTransitionEncounterStatus: false,
+			canPivotEncounterType: false,
+			canConfirmSafety: false,
+			canWriteSafetySuspectedItems: true,
+			canVerifyOrResolveSafetyItem: false,
+			canManageMedicalAlerts: false,
+			canSkipVaccinePlan: false,
+			canReportAdverseReaction: false,
+			canRecordVaccination: true,
+			mustAssignSupervisingVetForVaccine: true,
+			canCloseEncounter: false,
+			canMarkPetDeceased: false,
+			canRecordVitalsAndIntake: true,
 			isReadOnlyMode: false,
 		};
 	}
 
 	return {
 		canAccessEncounterWorkspace: false,
+		canViewEncounterDetail: false,
 		canCreateDirectEmergency: false,
 		canReceiveFromQueue: false,
 		canCancelEncounter: false,
 		canPrintMedicalDocuments: role === "RECEPTIONIST",
+		canTransitionEncounterStatus: false,
+		canPivotEncounterType: false,
+		canConfirmSafety: false,
+		canWriteSafetySuspectedItems: false,
+		canVerifyOrResolveSafetyItem: false,
+		canManageMedicalAlerts: false,
+		canSkipVaccinePlan: false,
+		canReportAdverseReaction: false,
+		canRecordVaccination: false,
+		mustAssignSupervisingVetForVaccine: false,
+		canCloseEncounter: false,
+		canMarkPetDeceased: false,
+		canRecordVitalsAndIntake: false,
 		isReadOnlyMode: true,
 	};
 }

@@ -49,7 +49,7 @@ export function OwnersScreen() {
 				<OwnerFormProvider>
 					<OwnerDeleteProvider>
 						<PetFormProvider>
-							<AppDashboardRoot className="mx-auto max-w-7xl lg:p-0">
+							<AppDashboardRoot className="lg:pt-0">
 								<AppDashboardHeader>
 									<AppDashboardTitle>ข้อมูลเจ้าของสัตว์เลี้ยง</AppDashboardTitle>
 									<AppDashboardDescription>

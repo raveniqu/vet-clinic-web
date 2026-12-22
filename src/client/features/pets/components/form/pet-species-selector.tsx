@@ -10,6 +10,7 @@ import {
 	Search,
 } from "lucide-react";
 import { usePetSpeciesSelector } from "#/client/features/pets/hooks/use-pet-species-selector";
+import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import {
 	AppFieldLabel,
@@ -173,7 +174,7 @@ export function PetSpeciesSelector() {
 								<Button
 									type="button"
 									variant="outline"
-									className="h-18 gap-4 rounded-xl bg-primary/5 px-4 py-6"
+									className="h-18 gap-4 rounded-xl border-primary/30 bg-primary/5 px-4 py-6"
 								/>
 							}
 						>
@@ -319,16 +320,16 @@ export function PetSpeciesSelector() {
 			)}
 
 			{hasSpeciesChanged ? (
-				<Alert className="gap-2">
-					<Info aria-hidden="true" />
-					<AlertTitle className="leading-relaxed">
-						เปลี่ยนชนิดสัตว์เลี้ยง
-						{initialSpeciesLabel ? ` (เดิม: ${initialSpeciesLabel})` : ""}
-					</AlertTitle>
-					<AlertDescription className="leading-relaxed">
-						การเปลี่ยนชนิดสัตว์จะล้างค่าสายพันธุ์เดิม และอาจส่งผลต่อเกณฑ์วัคซีนหรือเวชระเบียน
-					</AlertDescription>
-				</Alert>
+				<AppAlert
+					alertType="info"
+					title={
+						<span>
+							เปลี่ยนชนิดสัตว์เลี้ยง{" "}
+							{initialSpeciesLabel ? ` (เดิม: ${initialSpeciesLabel})` : ""}
+						</span>
+					}
+					description="การเปลี่ยนชนิดสัตว์จะล้างค่าสายพันธุ์เดิม และอาจส่งผลต่อเกณฑ์วัคซีนหรือเวชระเบียน"
+				/>
 			) : null}
 		</Field>
 	);
