@@ -1,6 +1,9 @@
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
-import { formatSafetyShortDate } from "#/client/shared/helpers/clinical-safety-display.helper";
+import {
+	formatSafetyShortDate,
+	sortVaccineSafetyAlerts,
+} from "#/client/shared/helpers/clinical-safety-display.helper";
 
 export function useEncounterMedicalAlertsCard() {
 	const { merged } = useEncounterDetailContext();
@@ -12,7 +15,9 @@ export function useEncounterMedicalAlertsCard() {
 		openDeactivateAlertDialog,
 	} = useEncounterTabSafetyContext();
 
-	const vaccineSafetyAlerts = merged.vaccineBook?.safetyAlerts ?? [];
+	const vaccineSafetyAlerts = sortVaccineSafetyAlerts(
+		merged.vaccineBook?.safetyAlerts ?? [],
+	);
 	const totalActiveAlertsCount =
 		activeAlerts.length + vaccineSafetyAlerts.length;
 

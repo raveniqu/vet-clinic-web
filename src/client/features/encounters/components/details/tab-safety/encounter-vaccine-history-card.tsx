@@ -3,7 +3,6 @@ import {
 	FileCheck2,
 	HelpCircle,
 	PackageCheck,
-	Plus,
 	Search,
 	SearchX,
 	Syringe,
@@ -22,7 +21,6 @@ import {
 } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
-	AppCardAction,
 	AppCardContent,
 	AppCardDescription,
 	AppCardFooter,
@@ -80,10 +78,8 @@ export function EncounterVaccineHistoryCard() {
 		filteredHistoryCount,
 		totalRawHistoryCount,
 		paginatedHistory,
-		canRecordVaccination,
 		canReportAdverseReactionNow,
 		isClosedCase,
-		openOffPlanVaccineSheet,
 		openAdverseReactionDialog,
 	} = useEncounterVaccineHistoryCard();
 
@@ -106,14 +102,6 @@ export function EncounterVaccineHistoryCard() {
 						? " · สามารถรายงานอาการไม่พึงประสงค์หลังปิดเคสได้จากประวัติแต่ละรายการ"
 						: ""}
 				</AppCardDescription>
-				{canRecordVaccination ? (
-					<AppCardAction>
-						<Button type="button" size="sm" onClick={openOffPlanVaccineSheet}>
-							<Plus data-icon="inline-start" aria-hidden="true" />
-							<span>บันทึกฉีดนอกแผน / คลินิกอื่น</span>
-						</Button>
-					</AppCardAction>
-				) : null}
 			</AppCardHeader>
 
 			<AppCardContent className="flex flex-col gap-4">

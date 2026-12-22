@@ -16,6 +16,7 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { AppCollapsibleArchivedFooter } from "#/client/shared/components/app-collapsible-archived-footer";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	formatAlertCategoryLabel,
 	formatAlertSeverityLabel,
@@ -50,12 +51,18 @@ export function EncounterMedicalAlertsCard() {
 					)}
 				</AppCardTitle>
 				<AppCardDescription className="text-sm leading-relaxed">
-					คำเตือนระดับคลินิกที่จะแสดงบนแถบความปลอดภัยทุกเคสของสัตว์เลี้ยง
-					และปิดใช้งานได้พร้อมระบุเหตุผลตรวจสอบย้อนหลัง
+					เรียงตามระดับความเสี่ยงจากวิกฤตไปหาข้อมูลทั่วไป
+					และซิงค์คำเตือนสำคัญขึ้นแถบความปลอดภัยทุกเคส
 				</AppCardDescription>
 				{canManageMedicalAlerts ? (
 					<AppCardAction>
-						<Button type="button" size="sm" onClick={openMedicalAlertSheet}>
+						<Button
+							type="button"
+							size="sm"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+							onClick={openMedicalAlertSheet}
+						>
 							<Plus data-icon="inline-start" aria-hidden="true" />
 							<span>เพิ่มข้อควรระวัง</span>
 						</Button>
@@ -65,107 +72,113 @@ export function EncounterMedicalAlertsCard() {
 
 			<AppCardContent className="flex flex-col gap-3">
 				{totalActiveAlertsCount === 0 ? (
-					<p className="text-sm leading-relaxed text-muted-foreground">
-						ยังไม่มีข้อควรระวังทางการแพทย์หรือคำเตือนปฏิกิริยาหลังฉีดวัคซีนที่เปิดใช้งานอยู่
-					</p>
-				) : null}
+					<div className="flex items-center gap-3 rounded-xl bg-muted p-3 text-sm leading-relaxed text-muted-foreground">
+						<span>
+							ยังไม่มีข้อควรระวังทางการแพทย์หรือคำเตือนปฏิกิริยาหลังฉีดวัคซีนที่เปิดใช้งานอยู่
+						</span>
+					</div>
+				) : (
+					<div className="flex flex-col items-start gap-4">
+						{activeAlerts.map((alert) => {
+							const alertType =
+								alert.severity === "CRITICAL" || alert.severity === "HIGH"
+									? "negative"
+									: alert.severity === "WARNING"
+										? "warning"
+										: "info";
 
-				{activeAlerts.map((alert) => {
-					const alertType =
-						alert.severity === "CRITICAL" || alert.severity === "HIGH"
-							? "negative"
-							: alert.severity === "WARNING"
-								? "warning"
-								: "info";
-
-					return (
-						<AppAlert
-							key={alert.alertId}
-							alertType={alertType}
-							title={
-								<span className="flex flex-wrap items-center gap-2">
-									<span>{alert.title}</span>
-									{alert.severity === "CRITICAL" ||
-									alert.severity === "HIGH" ? (
-										<NegativeBadge>
-											{formatAlertSeverityLabel(alert.severity)}
-										</NegativeBadge>
-									) : alert.severity === "WARNING" ? (
-										<WarningBadge>
-											{formatAlertSeverityLabel(alert.severity)}
-										</WarningBadge>
-									) : (
-										<InfoBadge>
-											{formatAlertSeverityLabel(alert.severity)}
-										</InfoBadge>
-									)}
-									<GhostBadge>
-										{formatAlertCategoryLabel(alert.category)}
-									</GhostBadge>
-								</span>
-							}
-							description={
-								<div className="flex flex-col gap-2">
-									<p className="text-sm leading-relaxed">{alert.description}</p>
-									<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
-										<span>
-											มีผลตั้งแต่ {formatSafetyShortDate(alert.effectiveFrom)}
-											{alert.encounterCode
-												? ` · อ้างอิง ${alert.encounterCode}`
-												: ""}
+							return (
+								<AppAlert
+									key={alert.alertId}
+									alertType={alertType}
+									title={
+										<span className="flex flex-wrap items-center gap-2">
+											<span>{alert.title}</span>
+											{alert.severity === "CRITICAL" ||
+											alert.severity === "HIGH" ? (
+												<NegativeBadge>
+													{formatAlertSeverityLabel(alert.severity)}
+												</NegativeBadge>
+											) : alert.severity === "WARNING" ? (
+												<WarningBadge>
+													{formatAlertSeverityLabel(alert.severity)}
+												</WarningBadge>
+											) : (
+												<InfoBadge>
+													{formatAlertSeverityLabel(alert.severity)}
+												</InfoBadge>
+											)}
+											<GhostBadge>
+												{formatAlertCategoryLabel(alert.category)}
+											</GhostBadge>
 										</span>
-										{canManageMedicalAlerts ? (
-											<Button
-												type="button"
-												size="xs"
-												variant="outline"
-												onClick={() => openDeactivateAlertDialog(alert)}
-											>
-												<ShieldOff
-													data-icon="inline-start"
-													aria-hidden="true"
-												/>
-												<span>ปิดใช้งานข้อควรระวัง</span>
-											</Button>
-										) : null}
-									</div>
-								</div>
-							}
-						/>
-					);
-				})}
+									}
+									description={
+										<div className="flex flex-col gap-2">
+											<p className="mb-0! text-sm leading-relaxed">
+												{alert.description}
+											</p>
+											<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+												<span>
+													มีผล {formatSafetyShortDate(alert.effectiveFrom)}
+													{alert.encounterCode
+														? ` · ${alert.encounterCode}`
+														: ""}
+												</span>
+												{canManageMedicalAlerts ? (
+													<Button
+														type="button"
+														size="xs"
+														variant="outline"
+														onClick={() => openDeactivateAlertDialog(alert)}
+													>
+														<ShieldOff
+															data-icon="inline-start"
+															aria-hidden="true"
+														/>
+														<span>ปิดใช้งาน</span>
+													</Button>
+												) : null}
+											</div>
+										</div>
+									}
+								/>
+							);
+						})}
 
-				{vaccineSafetyAlerts.map((item) => (
-					<AppAlert
-						key={`vaccine-alert-${item.alertId}`}
-						alertType={item.severity === "SEVERE" ? "negative" : "warning"}
-						title={
-							<span className="flex flex-wrap items-center gap-2">
-								<TriangleAlert className="size-4" aria-hidden="true" />
-								<span>เฝ้าระวังหลังฉีด: {item.vaccineName}</span>
-								{item.severity === "SEVERE" ? (
-									<NegativeBadge>
-										{formatAllergySeverityLabel(item.severity)}
-									</NegativeBadge>
-								) : (
-									<WarningBadge>
-										{formatAllergySeverityLabel(item.severity)}
-									</WarningBadge>
-								)}
-							</span>
-						}
-						description={
-							<div className="flex flex-col gap-1">
-								<p className="text-sm leading-relaxed">
-									{item.reactionSummary}
-								</p>
-								<p className="text-xs text-muted-foreground tabular-nums">
-									บันทึกเมื่อ {formatSafetyShortDate(item.recordedDate)}
-								</p>
-							</div>
-						}
-					/>
-				))}
+						{vaccineSafetyAlerts.map((item) => (
+							<AppAlert
+								key={`vaccine-alert-${item.alertId}`}
+								alertType={item.severity === "SEVERE" ? "negative" : "warning"}
+								title={
+									<span className="flex flex-wrap items-center gap-2">
+										<TriangleAlert className="size-4" aria-hidden="true" />
+										<span>เฝ้าระวังหลังฉีด: {item.vaccineName}</span>
+										{item.severity === "SEVERE" ? (
+											<NegativeBadge>
+												{formatAllergySeverityLabel(item.severity)}
+											</NegativeBadge>
+										) : (
+											<WarningBadge>
+												{formatAllergySeverityLabel(item.severity)}
+											</WarningBadge>
+										)}
+									</span>
+								}
+								description={
+									<div className="flex flex-col gap-1">
+										<p className="mb-0! text-sm leading-relaxed">
+											{item.reactionSummary}
+										</p>
+										<p className="mb-0! text-xs text-muted-foreground tabular-nums">
+											บันทึกเมื่อ {formatSafetyShortDate(item.recordedDate)}
+										</p>
+									</div>
+								}
+							/>
+						))}
+					</div>
+				)}
 			</AppCardContent>
 
 			<AppCollapsibleArchivedFooter

@@ -39,7 +39,7 @@ export function EncounterPatientContextCard() {
 			</ItemMedia>
 
 			<ItemContent className="min-w-0 gap-2">
-				<ItemTitle className="flex flex-wrap items-center gap-2 text-sm">
+				<ItemTitle className="flex flex-wrap items-center gap-2 p-px text-sm">
 					{canNavigatePetProfile ? (
 						<Link
 							to="/pets/$petId"

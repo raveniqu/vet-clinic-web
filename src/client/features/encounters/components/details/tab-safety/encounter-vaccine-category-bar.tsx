@@ -1,7 +1,16 @@
-import { LayoutGrid, Pill, ShieldCheck, Syringe } from "lucide-react";
+import {
+	CalendarClock,
+	LayoutGrid,
+	Pill,
+	Plus,
+	ShieldCheck,
+	Syringe,
+} from "lucide-react";
 import { useEncounterVaccineCategoryBar } from "#/client/features/encounters/hooks/use-encounter-vaccine-category-bar";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import type { PreventiveCategoryFilter } from "#/client/shared/helpers/clinical-vaccine-display.helper";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 function getCategoryIcon(category: PreventiveCategoryFilter) {
@@ -18,20 +27,18 @@ function getCategoryIcon(category: PreventiveCategoryFilter) {
 }
 
 export function EncounterVaccineCategoryBar() {
-	const { activeCategory, setActiveCategory, categoryOptions } =
-		useEncounterVaccineCategoryBar();
+	const {
+		activeCategory,
+		setActiveCategory,
+		categoryOptions,
+		canPrepareVaccinePlan,
+		canRecordVaccination,
+		openVaccinePlanSheet,
+		openOffPlanVaccineSheet,
+	} = useEncounterVaccineCategoryBar();
 
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-4">
-			<div className="flex flex-col gap-1">
-				<h3 className="text-base font-semibold tracking-tight md:text-lg">
-					สมุดวัคซีนและแผนการป้องกันโรค
-				</h3>
-				<p className="text-sm leading-relaxed text-muted-foreground">
-					กรองดูแผนวัคซีน ถ่ายพยาธิ และโปรแกรมป้องกันปรสิตพร้อมประวัติการฉีดทั้งหมดของสัตว์เลี้ยง
-				</p>
-			</div>
-
 			<ToggleGroup
 				value={[activeCategory]}
 				onValueChange={(nextValues) => {
@@ -43,7 +50,7 @@ export function EncounterVaccineCategoryBar() {
 					}
 				}}
 				variant="outline"
-				className="flex-wrap"
+				className="flex-wrap justify-start"
 			>
 				{categoryOptions.map((option) => (
 					<AppToggleGroupItem key={option.value} value={option.value}>
@@ -55,6 +62,28 @@ export function EncounterVaccineCategoryBar() {
 					</AppToggleGroupItem>
 				))}
 			</ToggleGroup>
+
+			{canPrepareVaccinePlan || canRecordVaccination ? (
+				<div className="flex flex-wrap items-center gap-2">
+					{canPrepareVaccinePlan ? (
+						<Button
+							type="button"
+							variant="outline"
+							className={BUTTON_TRANSLUCENT_HOVER}
+							onClick={openVaccinePlanSheet}
+						>
+							<CalendarClock data-icon="inline-start" aria-hidden="true" />
+							<span>วางแผนล่วงหน้า</span>
+						</Button>
+					) : null}
+					{canRecordVaccination ? (
+						<Button type="button" onClick={openOffPlanVaccineSheet}>
+							<Plus data-icon="inline-start" aria-hidden="true" />
+							<span>บันทึกการให้วัคซีน / ป้องกันโรค</span>
+						</Button>
+					) : null}
+				</div>
+			) : null}
 		</div>
 	);
 }

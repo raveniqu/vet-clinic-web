@@ -23,6 +23,7 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { AppCollapsibleArchivedFooter } from "#/client/shared/components/app-collapsible-archived-footer";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	formatAllergySeverityLabel,
 	formatAllergyTypeLabel,
@@ -76,7 +77,13 @@ export function EncounterAllergiesCard() {
 				</AppCardDescription>
 				{canAddAllergy ? (
 					<AppCardAction>
-						<Button type="button" size="sm" onClick={openAllergySheet}>
+						<Button
+							type="button"
+							size="xs"
+							variant="ghost"
+							className={BUTTON_TRANSLUCENT_HOVER}
+							onClick={openAllergySheet}
+						>
 							<Plus data-icon="inline-start" aria-hidden="true" />
 							<span>เพิ่มประวัติแพ้</span>
 						</Button>
@@ -86,7 +93,7 @@ export function EncounterAllergiesCard() {
 
 			<AppCardContent className="flex flex-1 flex-col gap-3">
 				{activeAllergies.length === 0 ? (
-					<div className="flex items-center gap-3 rounded-xl bg-muted p-4 text-sm leading-relaxed text-muted-foreground">
+					<div className="flex items-center gap-3 rounded-xl bg-muted p-3 text-sm leading-relaxed text-muted-foreground">
 						<ShieldCheck
 							className="size-5 shrink-0 text-primary"
 							aria-hidden="true"

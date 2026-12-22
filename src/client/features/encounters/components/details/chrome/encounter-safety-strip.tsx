@@ -22,15 +22,16 @@ export function EncounterSafetyStrip() {
 	const {
 		mode,
 		primaryWarning,
-		secondaryWarnings,
-		hasSecondaryWarnings,
-		isMobile,
-		mobileExpanded,
-		setMobileExpanded,
+		highlightedSecondary,
+		collapsedWarnings,
+		hasCollapsedWarnings,
+		expanded,
+		setExpanded,
 		canOneClickConfirmClear,
 		confirmClearSafety,
 		isConfirmingSafety,
 		goToSafetyTab,
+		shortcutButtonLabel,
 		hasIncompleteEmergencyProfile,
 		canNavigateOwnerProfile,
 		ownerId,
@@ -46,7 +47,7 @@ export function EncounterSafetyStrip() {
 				<ItemContent className="flex-row flex-wrap items-center gap-2">
 					<SuccessBadge>
 						<ShieldCheck className="size-3" aria-hidden="true" />
-						<span>NKDA · ไม่มีประวัติแพ้ยา/อาหาร</span>
+						<span>ไม่มีประวัติแพ้ยาและอาหาร</span>
 					</SuccessBadge>
 					<SuccessBadge>ไม่มีโรคประจำตัว</SuccessBadge>
 					{safetyReviewedByName ? (
@@ -62,7 +63,7 @@ export function EncounterSafetyStrip() {
 						variant="ghost"
 						onClick={goToSafetyTab}
 					>
-						<span>ดูประวัติความปลอดภัย</span>
+						<span>ดูโปรไฟล์ความปลอดภัย</span>
 					</Button>
 				</ItemActions>
 			</Item>
@@ -86,48 +87,47 @@ export function EncounterSafetyStrip() {
 							<span>{primaryWarning.detail}</span>
 						</p>
 
-						{hasSecondaryWarnings && isMobile ? (
-							<Collapsible
-								open={mobileExpanded}
-								onOpenChange={setMobileExpanded}
-							>
+						{highlightedSecondary ? (
+							<p className="mb-0! text-sm leading-relaxed">
+								<span className="font-medium">
+									{highlightedSecondary.label}:
+								</span>{" "}
+								<span>{highlightedSecondary.detail}</span>
+							</p>
+						) : null}
+
+						{hasCollapsedWarnings ? (
+							<Collapsible open={expanded} onOpenChange={setExpanded}>
 								<CollapsibleTrigger
 									render={
-										<Button type="button" size="xs" variant="ghost">
-											{mobileExpanded ? (
+										<Button
+											type="button"
+											size="xs"
+											variant="ghost"
+											className="px-0"
+										>
+											{expanded ? (
 												<ChevronUp aria-hidden="true" />
 											) : (
 												<ChevronDown aria-hidden="true" />
 											)}
-											<span>
-												{mobileExpanded
-													? "ซ่อนรายละเอียดเพิ่มเติม"
-													: `ดูอีก ${secondaryWarnings.length} รายการ`}
+											<span className="tabular-nums">
+												{expanded
+													? "ซ่อนคำเตือนเพิ่มเติม"
+													: `ดูคำเตือนเพิ่มเติมอีก ${collapsedWarnings.length} รายการ`}
 											</span>
 										</Button>
 									}
 								/>
 								<CollapsibleContent className="mt-2 flex flex-col gap-1">
-									{secondaryWarnings.map((item) => (
-										<p
-											key={item.id}
-											className="mb-0! text-base leading-relaxed"
-										>
+									{collapsedWarnings.map((item) => (
+										<p key={item.id} className="mb-0! text-sm leading-relaxed">
 											<span className="font-medium">{item.label}:</span>{" "}
 											<span>{item.detail}</span>
 										</p>
 									))}
 								</CollapsibleContent>
 							</Collapsible>
-						) : hasSecondaryWarnings ? (
-							<div className="flex flex-col gap-1">
-								{secondaryWarnings.map((item) => (
-									<p key={item.id} className="mb-0! text-base leading-relaxed">
-										<span className="font-medium">{item.label}:</span>{" "}
-										<span>{item.detail}</span>
-									</p>
-								))}
-							</div>
 						) : null}
 					</div>
 				}
@@ -153,7 +153,7 @@ export function EncounterSafetyStrip() {
 							className={BUTTON_TRANSLUCENT_HOVER}
 							onClick={goToSafetyTab}
 						>
-							<span>คัดแยก &amp; บันทึกใน Tab 2</span>
+							<span>{shortcutButtonLabel}</span>
 						</Button>
 
 						{hasIncompleteEmergencyProfile && canNavigateOwnerProfile ? (

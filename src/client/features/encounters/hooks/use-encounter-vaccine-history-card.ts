@@ -15,7 +15,6 @@ export function useEncounterVaccineHistoryCard() {
 		totalHistoryPages,
 		filteredHistoryCount,
 		paginatedHistory,
-		openOffPlanVaccineSheet,
 		openAdverseReactionDialog,
 	} = useEncounterTabSafetyContext();
 
@@ -31,10 +30,8 @@ export function useEncounterVaccineHistoryCard() {
 		filteredHistoryCount,
 		totalRawHistoryCount: merged.vaccineBook?.history.length ?? 0,
 		paginatedHistory,
-		canRecordVaccination: capabilities.canRecordVaccination,
 		canReportAdverseReactionNow: capabilities.canReportAdverseReactionNow,
 		isClosedCase: capabilities.isClosed,
-		openOffPlanVaccineSheet,
 		openAdverseReactionDialog,
 	};
 }

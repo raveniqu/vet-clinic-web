@@ -134,8 +134,8 @@ export function PetVaccinePlansCard() {
 										</ItemMedia>
 
 										<ItemContent className="min-w-0 gap-2">
-											<ItemTitle className="line-clamp-none flex flex-col items-start gap-2 lg:flex-row">
-												<span>{plan.itemName}</span>
+											<ItemTitle className="flex-wrap gap-2 p-px">
+												<span className="text-base">{plan.itemName}</span>
 												<span className="flex flex-wrap gap-2">
 													{plan.doseSequence ? (
 														<GhostBadge>{plan.doseSequence}</GhostBadge>

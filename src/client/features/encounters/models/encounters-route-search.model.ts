@@ -70,8 +70,14 @@ export function pickEncountersApiSearchParams(
 	};
 }
 
+export const encounterSafetySectionSchema = z.enum(["safety", "vaccines"]);
+export type EncounterSafetySectionDto = z.infer<
+	typeof encounterSafetySectionSchema
+>;
+
 export const encounterDetailRouteSearchSchema = z.object({
 	tab: encounterDetailTabSchema.catch("clinical").default("clinical"),
+	section: encounterSafetySectionSchema.optional().catch(undefined),
 	highlightId: z.coerce.number().int().positive().optional(),
 });
 

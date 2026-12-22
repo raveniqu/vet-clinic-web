@@ -35,6 +35,7 @@ import {
 import type { EncounterDetailTabDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import { EncounterTabClinical } from "../tab-clinical/encounter-tab-clinical";
 import { EncounterTabSafetyVaccines } from "../tab-safety/encounter-tab-safety-vaccines";
+import { EncounterSafetyStrip } from "./encounter-safety-strip";
 
 export function EncounterTabsWorkspace() {
 	const { merged, activeTab, setActiveTab, permissions } =
@@ -50,7 +51,7 @@ export function EncounterTabsWorkspace() {
 			onValueChange={(nextValue) =>
 				setActiveTab(nextValue as EncounterDetailTabDto)
 			}
-			className="col-span-full flex flex-col gap-4"
+			className="col-span-full flex flex-col gap-4 md:gap-12"
 		>
 			{isTerminal ? (
 				<AppAlert
@@ -137,7 +138,8 @@ export function EncounterTabsWorkspace() {
 				})}
 			</TabsList>
 
-			<TabsContent value="clinical">
+			<TabsContent value="clinical" className="flex flex-col gap-4">
+				<EncounterSafetyStrip />
 				<EncounterTabClinical />
 			</TabsContent>
 
@@ -145,7 +147,8 @@ export function EncounterTabsWorkspace() {
 				<EncounterTabSafetyVaccines />
 			</TabsContent>
 
-			<TabsContent value="medications">
+			<TabsContent value="medications" className="flex flex-col gap-4">
+				<EncounterSafetyStrip />
 				<AppCard>
 					<AppCardHeader>
 						<AppCardTitle className="flex items-center gap-2">
@@ -180,7 +183,8 @@ export function EncounterTabsWorkspace() {
 				</AppCard>
 			</TabsContent>
 
-			<TabsContent value="diagnostics">
+			<TabsContent value="diagnostics" className="flex flex-col gap-4">
+				<EncounterSafetyStrip />
 				<AppCard>
 					<AppCardHeader>
 						<AppCardTitle className="flex items-center gap-2">
@@ -208,7 +212,8 @@ export function EncounterTabsWorkspace() {
 				</AppCard>
 			</TabsContent>
 
-			<TabsContent value="surgery">
+			<TabsContent value="surgery" className="flex flex-col gap-4">
+				<EncounterSafetyStrip />
 				<AppCard>
 					<AppCardHeader>
 						<AppCardTitle className="flex items-center gap-2">
@@ -234,7 +239,8 @@ export function EncounterTabsWorkspace() {
 				</AppCard>
 			</TabsContent>
 
-			<TabsContent value="documents-amendments">
+			<TabsContent value="documents-amendments" className="flex flex-col gap-4">
+				<EncounterSafetyStrip />
 				<AppCard>
 					<AppCardHeader>
 						<AppCardTitle className="flex items-center gap-2">

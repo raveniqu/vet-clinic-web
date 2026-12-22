@@ -1,9 +1,8 @@
 import {
 	CalendarCheck,
 	CalendarClock,
+	ChevronDown,
 	Clock,
-	Plus,
-	ShieldCheck,
 	SkipForward,
 	Syringe,
 } from "lucide-react";
@@ -16,7 +15,6 @@ import {
 } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
-	AppCardAction,
 	AppCardContent,
 	AppCardDescription,
 	AppCardHeader,
@@ -30,6 +28,11 @@ import {
 	formatShortThaiDate,
 } from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "#/client/shared/shadcn/components/ui/collapsible";
 import {
 	Item,
 	ItemActions,
@@ -47,21 +50,85 @@ export function EncounterVaccinePlansCard() {
 		visibleOverdueCount,
 		visibleDueCount,
 		isPetDeceased,
-		canPrepareVaccinePlan,
 		canRecordVaccination,
 		canSkipVaccinePlan,
-		openVaccinePlanSheet,
 		openFulfillPlanSheet,
 		openSkipPlanDialog,
 		onViewLinkedAppointment,
 	} = useEncounterVaccinePlansCard();
+
+	if (activePlans.length === 0) {
+		return (
+			<Collapsible>
+				<Item
+					variant="muted"
+					className="flex-row flex-wrap items-center justify-between gap-3 px-4 py-3"
+				>
+					<ItemContent className="flex-row flex-wrap items-center gap-2">
+						<CalendarCheck
+							className="size-4 shrink-0 text-primary"
+							aria-hidden="true"
+						/>
+						<span className="text-sm text-muted-foreground">
+							ไม่มีแผนวัคซีนหรือโปรแกรมป้องกันโรคที่รอรับบริการในหมวดหมู่นี้
+						</span>
+					</ItemContent>
+					{archivedFooterItems.length > 0 ? (
+						<ItemActions>
+							<CollapsibleTrigger
+								render={
+									<Button type="button" size="xs" variant="ghost">
+										<span className="tabular-nums">
+											ดูแผนที่เสร็จสิ้นหรือข้ามแล้ว ({archivedFooterItems.length})
+										</span>
+										<ChevronDown
+											data-icon="inline-end"
+											aria-hidden="true"
+											className="transition-transform duration-200 in-data-open:rotate-180 motion-reduce:transition-none"
+										/>
+									</Button>
+								}
+							/>
+						</ItemActions>
+					) : null}
+				</Item>
+
+				{archivedFooterItems.length > 0 ? (
+					<CollapsibleContent className="pt-2">
+						<ItemGroup className="gap-2">
+							{archivedFooterItems.map((item) => (
+								<Item
+									key={item.key}
+									variant="outline"
+									size="xs"
+									className="px-4 py-2"
+								>
+									<ItemContent className="gap-1">
+										<ItemTitle className="flex-wrap gap-2 p-px">
+											<span className="text-base">{item.title}</span>
+											{item.badges?.map((badge) => (
+												<GhostBadge key={badge}>{badge}</GhostBadge>
+											))}
+										</ItemTitle>
+										<ItemDescription className="text-xs leading-relaxed">
+											{item.description}
+										</ItemDescription>
+									</ItemContent>
+								</Item>
+							))}
+						</ItemGroup>
+					</CollapsibleContent>
+				) : null}
+			</Collapsible>
+		);
+	}
 
 	return (
 		<AppCard>
 			<AppCardHeader>
 				<AppCardTitle className="flex flex-wrap items-center gap-2">
 					<CalendarClock className="size-4 text-primary" aria-hidden="true" />
-					<span>แผนวัคซีนและโปรแกรมป้องกันโรคที่วางไว้</span>
+					<span>แผนวัคซีนและโปรแกรมป้องกันโรคที่รอรับบริการ</span>
 					{!isPetDeceased && visibleOverdueCount > 0 ? (
 						<NegativeBadge className="tabular-nums">
 							เลยกำหนด {visibleOverdueCount}
@@ -75,35 +142,16 @@ export function EncounterVaccinePlansCard() {
 				</AppCardTitle>
 				<AppCardDescription className="text-sm leading-relaxed">
 					กด &ldquo;ฉีดตามแผนนี้&rdquo;
-					เพื่อบันทึกการฉีดวัคซีนในเคสนี้พร้อมเชื่อมตารางติดตามนัดหมายอัตโนมัติ
+					เพื่อบันทึกการให้วัคซีนในเคสนี้พร้อมเชื่อมตารางติดตามนัดหมายอัตโนมัติ
 				</AppCardDescription>
-				{canPrepareVaccinePlan ? (
-					<AppCardAction>
-						<Button
-							type="button"
-							size="sm"
-							variant="outline"
-							onClick={openVaccinePlanSheet}
-						>
-							<Plus data-icon="inline-start" aria-hidden="true" />
-							<span>วางแผนล่วงหน้า</span>
-						</Button>
-					</AppCardAction>
-				) : null}
 			</AppCardHeader>
 
 			<AppCardContent className="flex flex-col gap-3">
-				{activePlans.length === 0 ? (
-					<div className="flex items-center gap-3 rounded-xl bg-muted p-4 text-sm leading-relaxed text-muted-foreground">
-						<ShieldCheck
-							className="size-5 shrink-0 text-primary"
-							aria-hidden="true"
-						/>
-						<span>ไม่มีแผนวัคซีนหรือโปรแกรมป้องกันโรคที่รอรับบริการในหมวดหมู่นี้</span>
-					</div>
-				) : (
-					<ItemGroup className="gap-3">
-						{activePlans.map((plan) => (
+				<ItemGroup className="gap-3">
+					{activePlans.map((plan) => {
+						const isUrgentPlan =
+							plan.planStatus === "OVERDUE" || plan.planStatus === "DUE";
+						return (
 							<Item key={plan.planId} variant="muted" className="gap-4">
 								<ItemContent className="min-w-0 gap-2">
 									<ItemTitle className="flex-wrap gap-2 p-px">
@@ -199,6 +247,7 @@ export function EncounterVaccinePlansCard() {
 											<Button
 												type="button"
 												size="sm"
+												variant={isUrgentPlan ? "default" : "outline"}
 												onClick={() => openFulfillPlanSheet(plan)}
 											>
 												<Syringe data-icon="inline-start" aria-hidden="true" />
@@ -208,9 +257,9 @@ export function EncounterVaccinePlansCard() {
 									</ItemActions>
 								) : null}
 							</Item>
-						))}
-					</ItemGroup>
-				)}
+						);
+					})}
+				</ItemGroup>
 			</AppCardContent>
 
 			<AppCollapsibleArchivedFooter

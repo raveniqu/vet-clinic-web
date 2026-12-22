@@ -11,7 +11,6 @@ import { EncounterAccessRestrictedView } from "./encounter-access-restricted-vie
 import { EncounterDetailsHeader } from "./encounter-details-header";
 import { EncounterOwnerContextCard } from "./encounter-owner-context-card";
 import { EncounterPatientContextCard } from "./encounter-patient-context-card";
-import { EncounterSafetyStrip } from "./encounter-safety-strip";
 import { EncounterTabsWorkspace } from "./encounter-tabs-workspace";
 
 export function EncounterDetailsWorkspace() {
@@ -37,7 +36,6 @@ export function EncounterDetailsWorkspace() {
 					<EncounterOwnerContextCard />
 				</ItemGroup>
 
-				<EncounterSafetyStrip />
 				<EncounterTabsWorkspace />
 			</AppDashboardContent>
 

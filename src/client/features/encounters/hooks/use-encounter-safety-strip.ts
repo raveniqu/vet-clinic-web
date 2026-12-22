@@ -1,4 +1,10 @@
 import { useState } from "react";
+import {
+	partitionAllergies,
+	partitionChronicConditions,
+	partitionMedicalAlerts,
+	sortVaccineSafetyAlerts,
+} from "#/client/shared/helpers/clinical-safety-display.helper";
 import { useEncounterDetailContext } from "../contexts/encounter-detail.context";
 import { formatSafetyUnassessedReason } from "../helpers/encounter-detail-labels.helper";
 
@@ -7,14 +13,18 @@ export interface SafetyStripWarningItem {
 	readonly label: string;
 	readonly detail: string;
 	readonly tone: "negative" | "warning";
+	readonly priority: number;
 }
+
+const SAFETY_STRIP_VISIBLE_LIMIT = 2;
 
 export function useEncounterSafetyStrip() {
 	const {
 		merged,
 		permissions,
 		currentStaff,
-		isMobile,
+		activeTab,
+		activeSafetySection,
 		setActiveTab,
 		confirmSafety,
 		isConfirmingSafety,
@@ -23,18 +33,20 @@ export function useEncounterSafetyStrip() {
 		merged;
 	const { encounter } = detail;
 
-	const [mobileExpanded, setMobileExpanded] = useState(false);
+	const [expanded, setExpanded] = useState(false);
 
-	const activeAllergies = (allergyRecords?.allergies ?? []).filter(
-		(item) =>
-			item.verificationStatus === "CONFIRMED" ||
-			item.verificationStatus === "SUSPECTED",
+	const { activeAllergies } = partitionAllergies(
+		allergyRecords?.allergies ?? [],
 	);
-	const activeConditions = (allergyRecords?.chronicConditions ?? []).filter(
-		(item) => item.conditionStatus !== "RESOLVED",
+	const { activeConditions } = partitionChronicConditions(
+		allergyRecords?.chronicConditions ?? [],
 	);
-	const medicalAlerts = allergyRecords?.medicalAlerts ?? [];
-	const vaccineAlerts = vaccineBook?.safetyAlerts ?? [];
+	const { activeAlerts } = partitionMedicalAlerts(
+		allergyRecords?.medicalAlerts ?? [],
+	);
+	const vaccineAlerts = sortVaccineSafetyAlerts(
+		vaccineBook?.safetyAlerts ?? [],
+	);
 
 	const unassessedReason = formatSafetyUnassessedReason({
 		allergyStatus: encounter.allergyAssessmentStatus,
@@ -43,42 +55,57 @@ export function useEncounterSafetyStrip() {
 
 	const warningItems: SafetyStripWarningItem[] = [];
 
+	for (const alert of activeAlerts) {
+		if (alert.severity === "INFO") {
+			continue;
+		}
+		const priority =
+			alert.severity === "CRITICAL" ? 0 : alert.severity === "HIGH" ? 3 : 6;
+		warningItems.push({
+			id: `alert-${alert.alertId}`,
+			label: alert.title,
+			detail: alert.description,
+			tone: alert.severity === "WARNING" ? "warning" : "negative",
+			priority,
+		});
+	}
+
 	for (const allergy of activeAllergies) {
+		const isLifeThreateningOrSevere =
+			allergy.severity === "LIFE_THREATENING" || allergy.severity === "SEVERE";
+		const priority = isLifeThreateningOrSevere
+			? 1
+			: allergy.verificationStatus === "CONFIRMED"
+				? 4
+				: 5;
 		warningItems.push({
 			id: `allergy-${allergy.allergyId}`,
 			label: `แพ้: ${allergy.allergenName}`,
 			detail: allergy.reactionDescription,
 			tone: "negative",
-		});
-	}
-
-	for (const alert of medicalAlerts) {
-		warningItems.push({
-			id: `alert-${alert.alertId}`,
-			label: alert.title,
-			detail: alert.description,
-			tone:
-				alert.severity === "CRITICAL" || alert.severity === "HIGH"
-					? "negative"
-					: "warning",
+			priority,
 		});
 	}
 
 	for (const condition of activeConditions) {
+		const isSevere = condition.severity === "SEVERE";
 		warningItems.push({
 			id: `cond-${condition.conditionId}`,
 			label: `โรคประจำตัว: ${condition.conditionName}`,
 			detail: condition.managementNotes,
-			tone: condition.severity === "SEVERE" ? "negative" : "warning",
+			tone: isSevere ? "negative" : "warning",
+			priority: isSevere ? 2 : 8,
 		});
 	}
 
 	for (const vAlert of vaccineAlerts) {
+		const isSevere = vAlert.severity === "SEVERE";
 		warningItems.push({
 			id: `vax-alert-${vAlert.alertId}`,
 			label: `เฝ้าระวังวัคซีน: ${vAlert.vaccineName}`,
 			detail: vAlert.reactionSummary,
-			tone: vAlert.severity === "SEVERE" ? "negative" : "warning",
+			tone: isSevere ? "negative" : "warning",
+			priority: isSevere ? 2 : 7,
 		});
 	}
 
@@ -99,6 +126,7 @@ export function useEncounterSafetyStrip() {
 			label: unassessedReason,
 			detail: initialHints || "กรุณาซักประวัติหรือยืนยันว่าไม่มีประวัติแพ้และโรคประจำตัว",
 			tone: "warning",
+			priority: 9,
 		});
 	}
 
@@ -108,8 +136,11 @@ export function useEncounterSafetyStrip() {
 			label: "โปรไฟล์ฉุกเฉินยังไม่ครบถ้วน",
 			detail: "ข้อมูลเจ้าของหรือสัตว์เลี้ยงบางส่วนยังเป็นข้อมูลแรกรับชั่วคราว",
 			tone: "warning",
+			priority: 10,
 		});
 	}
+
+	warningItems.sort((left, right) => left.priority - right.priority);
 
 	const hasAnyNegative = warningItems.some((item) => item.tone === "negative");
 	const hasWarnings = warningItems.length > 0;
@@ -142,23 +173,32 @@ export function useEncounterSafetyStrip() {
 		});
 	};
 
+	const isOnVaccinesSection =
+		activeTab === "safety-vaccines" && activeSafetySection === "vaccines";
+
 	const goToSafetyTab = () => {
-		setActiveTab("safety-vaccines");
+		setActiveTab("safety-vaccines", "safety");
 	};
+
+	const primaryWarning = warningItems[0] ?? null;
+	const highlightedSecondary = warningItems[1] ?? null;
+	const collapsedWarnings = warningItems.slice(SAFETY_STRIP_VISIBLE_LIMIT);
 
 	return {
 		mode,
-		warningItems,
-		primaryWarning: warningItems[0] ?? null,
-		secondaryWarnings: warningItems.slice(1),
-		hasSecondaryWarnings: warningItems.length > 1,
-		isMobile,
-		mobileExpanded,
-		setMobileExpanded,
+		primaryWarning,
+		highlightedSecondary,
+		collapsedWarnings,
+		hasCollapsedWarnings: collapsedWarnings.length > 0,
+		expanded,
+		setExpanded,
 		canOneClickConfirmClear,
 		confirmClearSafety,
 		isConfirmingSafety,
 		goToSafetyTab,
+		shortcutButtonLabel: isOnVaccinesSection
+			? "ดูโปรไฟล์ความปลอดภัย"
+			: "คัดแยก & ดูในแท็บ 2",
 		hasIncompleteEmergencyProfile,
 		canNavigateOwnerProfile: merged.canNavigateOwnerProfile,
 		ownerId: encounter.ownerId,

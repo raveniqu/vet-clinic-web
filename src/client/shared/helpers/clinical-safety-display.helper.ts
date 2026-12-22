@@ -16,6 +16,7 @@ import type {
 	PetAllergyDto,
 	PetChronicConditionDto,
 	PetMedicalAlertDto,
+	VaccineSafetyAlertDto,
 } from "#/shared/schemas/pets/pet-responses.schema";
 
 export type SelectedSafetyDetailItem =
@@ -198,6 +199,17 @@ export function formatSafetyShortDate(isoDate: string | null): string {
 
 export function formatSafetyLongDate(isoDate: string | null): string {
 	return formatThaiLongDate(isoDate, "ไม่ระบุวันที่");
+}
+
+export function sortVaccineSafetyAlerts(
+	alerts: readonly VaccineSafetyAlertDto[],
+): readonly VaccineSafetyAlertDto[] {
+	return [...alerts].sort(
+		(a, b) =>
+			ALLERGY_SEVERITY_PRIORITY[a.severity] -
+				ALLERGY_SEVERITY_PRIORITY[b.severity] ||
+			b.recordedDate.localeCompare(a.recordedDate),
+	);
 }
 
 export function partitionMedicalAlerts(

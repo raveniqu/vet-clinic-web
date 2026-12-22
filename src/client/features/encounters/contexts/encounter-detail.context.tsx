@@ -28,6 +28,7 @@ import type { EncounterRbacPermissions } from "../helpers/encounter-rbac.helper"
 import { getEncounterRbacPermissions } from "../helpers/encounter-rbac.helper";
 import { useEncounterDetail } from "../hooks/use-encounter-detail";
 import { useEncounterDetailTabs } from "../hooks/use-encounter-detail-tabs";
+import type { EncounterSafetySectionDto } from "../models/encounters-route-search.model";
 
 export interface EncounterDetailContextValue {
 	readonly merged: MergedEncounterDetailView;
@@ -35,8 +36,13 @@ export interface EncounterDetailContextValue {
 	readonly currentStaff: AuthenticatedStaffDto | null;
 	readonly isMobile: boolean;
 	readonly activeTab: EncounterDetailTabDto;
+	readonly activeSafetySection: EncounterSafetySectionDto;
 	readonly highlightId: number | null;
-	readonly setActiveTab: (nextTab: EncounterDetailTabDto) => void;
+	readonly setActiveTab: (
+		nextTab: EncounterDetailTabDto,
+		nextSafetySection?: EncounterSafetySectionDto,
+	) => void;
+	readonly setSafetySection: (nextSection: EncounterSafetySectionDto) => void;
 	readonly transitionStatus: (
 		input: TransitionEncounterStatusInput,
 	) => Promise<EncounterMutationResponse>;
@@ -108,7 +114,53 @@ export function EncounterDetailProvider({
 	);
 
 	const detailState = useEncounterDetail(encounterId);
-	const { activeTab, highlightId, setActiveTab } = useEncounterDetailTabs();
+
+	const defaultSafetySection = useMemo<EncounterSafetySectionDto>(() => {
+		const { encounter, tabCounts } = detailState.merged.detail;
+		const isUnassessed =
+			encounter.allergyAssessmentStatus === "UNASSESSED" ||
+			encounter.conditionAssessmentStatus === "UNASSESSED" ||
+			detailState.merged.hasPendingInitialHealthReference;
+
+		if (encounter.encounterType === "VACCINATION") {
+			return "vaccines";
+		}
+		if (encounter.encounterType === "HEALTH_CHECK" && !isUnassessed) {
+			return "vaccines";
+		}
+
+		const activeHighAlerts = (
+			detailState.merged.allergyRecords?.medicalAlerts ?? []
+		).filter((item) => item.isActive && item.severity !== "INFO").length;
+		const activeAllergies = (
+			detailState.merged.allergyRecords?.allergies ?? []
+		).filter(
+			(item) =>
+				item.verificationStatus === "CONFIRMED" ||
+				item.verificationStatus === "SUSPECTED",
+		).length;
+		const activeConditions = (
+			detailState.merged.allergyRecords?.chronicConditions ?? []
+		).filter((item) => item.conditionStatus !== "RESOLVED").length;
+
+		if (
+			!isUnassessed &&
+			tabCounts.dueVaccineCount > 0 &&
+			activeHighAlerts + activeAllergies + activeConditions === 0
+		) {
+			return "vaccines";
+		}
+
+		return "safety";
+	}, [detailState.merged]);
+
+	const {
+		activeTab,
+		activeSafetySection,
+		highlightId,
+		setActiveTab,
+		setSafetySection,
+	} = useEncounterDetailTabs(defaultSafetySection);
 
 	const value = useMemo<EncounterDetailContextValue>(
 		() => ({
@@ -117,10 +169,13 @@ export function EncounterDetailProvider({
 			currentStaff,
 			isMobile,
 			activeTab,
+			activeSafetySection,
 			highlightId,
 			setActiveTab,
+			setSafetySection,
 		}),
 		[
+			activeSafetySection,
 			activeTab,
 			currentStaff,
 			detailState,
@@ -128,6 +183,7 @@ export function EncounterDetailProvider({
 			isMobile,
 			permissions,
 			setActiveTab,
+			setSafetySection,
 		],
 	);
 

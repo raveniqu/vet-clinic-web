@@ -108,7 +108,10 @@ export function PetPrimaryInfoField() {
 				</AppFieldLabel>
 
 				{selectedOwnerSummary ? (
-					<Item variant="outline" className="gap-4 bg-primary/5">
+					<Item
+						variant="outline"
+						className="gap-4 border-primary/30 bg-primary/5"
+					>
 						<ItemMedia
 							variant="icon"
 							className="size-8 rounded-full bg-primary/10 text-primary"

@@ -17,7 +17,6 @@ export function useEncounterVaccinePlansCard() {
 		referenceDate,
 		visibleOverdueCount,
 		visibleDueCount,
-		openVaccinePlanSheet,
 		openFulfillPlanSheet,
 		openSkipPlanDialog,
 	} = useEncounterTabSafetyContext();
@@ -55,10 +54,8 @@ export function useEncounterVaccinePlansCard() {
 		visibleOverdueCount,
 		visibleDueCount,
 		isPetDeceased: capabilities.isPetDeceased,
-		canPrepareVaccinePlan: capabilities.canPrepareVaccinePlan,
 		canRecordVaccination: capabilities.canRecordVaccination,
 		canSkipVaccinePlan: capabilities.canSkipVaccinePlan,
-		openVaccinePlanSheet,
 		openFulfillPlanSheet,
 		openSkipPlanDialog,
 		onViewLinkedAppointment,

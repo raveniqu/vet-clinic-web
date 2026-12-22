@@ -20,7 +20,7 @@ export function AppTabsTrigger({
 	return (
 		<TabsTrigger
 			className={cn(
-				"border-0 data-active:shadow-md/10 data-active:inset-shadow-xs/10",
+				"rounded-full border-0 data-active:shadow-md/10 data-active:inset-shadow-xs/10",
 				className,
 			)}
 			{...props}

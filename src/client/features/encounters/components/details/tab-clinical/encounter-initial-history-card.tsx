@@ -9,6 +9,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
@@ -54,7 +55,7 @@ export function EncounterInitialHistoryCard() {
 					{initialAllergyHistory ? (
 						<Item variant="muted" size="xs" className="gap-2 p-3">
 							<ItemContent className="gap-1">
-								<ItemTitle className="flex flex-wrap items-center gap-2 text-sm">
+								<ItemTitle className="flex flex-wrap items-center gap-2 p-px text-sm">
 									<span>ประวัติแพ้ยาและอาหารที่เจ้าของแจ้ง</span>
 									{needsAllergyReview ? (
 										<WarningBadge>ยังไม่ประเมินการแพ้</WarningBadge>
@@ -70,7 +71,7 @@ export function EncounterInitialHistoryCard() {
 					{initialMedicalHistory ? (
 						<Item variant="muted" size="xs" className="gap-2 p-3">
 							<ItemContent className="gap-1">
-								<ItemTitle className="flex flex-wrap items-center gap-2 text-sm">
+								<ItemTitle className="flex flex-wrap items-center gap-2 p-px text-sm">
 									<span>โรคประจำตัวและอาการเรื้อรังที่เจ้าของแจ้ง</span>
 									{needsConditionReview ? (
 										<WarningBadge>ยังไม่ประเมินโรคประจำตัว</WarningBadge>
@@ -87,8 +88,9 @@ export function EncounterInitialHistoryCard() {
 				<div className="flex justify-end">
 					<Button
 						type="button"
-						variant="outline"
+						variant="ghost"
 						size="sm"
+						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={goToSafetyTab}
 					>
 						<span>ตรวจสอบและยืนยันในแท็บความปลอดภัย</span>

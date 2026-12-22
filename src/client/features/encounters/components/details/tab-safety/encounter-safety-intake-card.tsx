@@ -1,8 +1,11 @@
 import {
 	ArrowRight,
 	CheckCircle2,
+	ChevronDown,
+	ChevronUp,
 	ClipboardCheck,
 	Loader2,
+	ShieldCheck,
 } from "lucide-react";
 import { useEncounterSafetyIntakeCard } from "#/client/features/encounters/hooks/use-encounter-safety-intake-card";
 import { AppAlert } from "#/client/shared/components/app-alert";
@@ -24,6 +27,11 @@ import {
 import { formatSafetyShortDate } from "#/client/shared/helpers/clinical-safety-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "#/client/shared/shadcn/components/ui/collapsible";
+import {
 	Item,
 	ItemActions,
 	ItemContent,
@@ -34,6 +42,9 @@ import {
 
 export function EncounterSafetyIntakeCard() {
 	const {
+		needsIntakeAttention,
+		showInitialNotesWhenDone,
+		setShowInitialNotesWhenDone,
 		allergyAssessmentStatus,
 		conditionAssessmentStatus,
 		initialAllergyHistory,
@@ -52,6 +63,93 @@ export function EncounterSafetyIntakeCard() {
 		promoteInitialCondition,
 		handleConfirmClear,
 	} = useEncounterSafetyIntakeCard();
+
+	if (!needsIntakeAttention) {
+		return (
+			<Collapsible
+				open={showInitialNotesWhenDone}
+				onOpenChange={setShowInitialNotesWhenDone}
+			>
+				<Item
+					variant="muted"
+					className="flex-row flex-wrap items-center justify-between gap-3 px-4 py-3"
+				>
+					<ItemContent className="flex-row flex-wrap items-center gap-2">
+						<ShieldCheck
+							className="size-4 shrink-0 text-primary"
+							aria-hidden="true"
+						/>
+						<span className="text-sm font-medium text-foreground">
+							คัดกรองความปลอดภัยแรกรับครบถ้วนแล้ว
+						</span>
+						{allergyAssessmentStatus === "HAS_ALLERGIES" ? (
+							<NegativeBadge>พบประวัติแพ้</NegativeBadge>
+						) : (
+							<SuccessBadge>ยืนยันไม่พบประวัติแพ้</SuccessBadge>
+						)}
+						{conditionAssessmentStatus === "HAS_CONDITIONS" ? (
+							<InfoBadge>มีโรคประจำตัว</InfoBadge>
+						) : (
+							<SuccessBadge>ยืนยันไม่มีโรคประจำตัว</SuccessBadge>
+						)}
+						{safetyReviewedByName ? (
+							<span className="text-xs text-muted-foreground tabular-nums">
+								· ทบทวนโดย {safetyReviewedByName} (
+								{formatSafetyShortDate(safetyReviewedAt)})
+							</span>
+						) : null}
+					</ItemContent>
+					{hasInitialAllergyText || hasInitialConditionText ? (
+						<ItemActions>
+							<CollapsibleTrigger
+								render={
+									<Button type="button" size="xs" variant="ghost">
+										{showInitialNotesWhenDone ? (
+											<ChevronUp data-icon="inline-start" aria-hidden="true" />
+										) : (
+											<ChevronDown
+												data-icon="inline-start"
+												aria-hidden="true"
+											/>
+										)}
+										<span>ดูบันทึกแรกรับเดิม</span>
+									</Button>
+								}
+							/>
+						</ItemActions>
+					) : null}
+				</Item>
+				{hasInitialAllergyText || hasInitialConditionText ? (
+					<CollapsibleContent className="pt-2">
+						<ItemGroup className="gap-2">
+							{hasInitialAllergyText ? (
+								<Item variant="outline" size="xs" className="gap-2 px-4 py-2">
+									<ItemContent>
+										<ItemDescription className="text-sm leading-relaxed text-foreground">
+											<span className="font-medium">คำบอกเล่าแรกรับ (แพ้ยา):</span>{" "}
+											{initialAllergyHistory}
+										</ItemDescription>
+									</ItemContent>
+								</Item>
+							) : null}
+							{hasInitialConditionText ? (
+								<Item variant="outline" size="xs" className="gap-2 px-4 py-2">
+									<ItemContent>
+										<ItemDescription className="text-sm leading-relaxed text-foreground">
+											<span className="font-medium">
+												คำบอกเล่าแรกรับ (โรคเดิม):
+											</span>{" "}
+											{initialMedicalHistory}
+										</ItemDescription>
+									</ItemContent>
+								</Item>
+							) : null}
+						</ItemGroup>
+					</CollapsibleContent>
+				) : null}
+			</Collapsible>
+		);
+	}
 
 	return (
 		<AppCard>
@@ -182,8 +280,10 @@ export function EncounterSafetyIntakeCard() {
 						{hasInitialAllergyText ? (
 							<Item variant="muted" className="gap-4">
 								<ItemContent className="gap-1">
-									<ItemTitle className="flex flex-wrap items-center gap-2">
-										<span>คำบอกเล่าแรกรับด้านการแพ้ยาหรืออาหาร</span>
+									<ItemTitle className="flex-wrap gap-2 p-px">
+										<span className="text-base">
+											คำบอกเล่าแรกรับด้านการแพ้ยาหรืออาหาร
+										</span>
 										<GhostBadge>ข้อมูลตอนลงทะเบียน</GhostBadge>
 									</ItemTitle>
 									<ItemDescription className="line-clamp-none text-sm leading-relaxed text-foreground">
@@ -209,8 +309,10 @@ export function EncounterSafetyIntakeCard() {
 						{hasInitialConditionText ? (
 							<Item variant="muted" className="gap-4">
 								<ItemContent className="gap-1">
-									<ItemTitle className="flex flex-wrap items-center gap-2">
-										<span>คำบอกเล่าแรกรับด้านโรคประจำตัวหรือการผ่าตัดเดิม</span>
+									<ItemTitle className="flex-wrap gap-2 p-px">
+										<span className="text-base">
+											คำบอกเล่าแรกรับด้านโรคประจำตัวหรือการผ่าตัดเดิม
+										</span>
 										<GhostBadge>ข้อมูลตอนลงทะเบียน</GhostBadge>
 									</ItemTitle>
 									<ItemDescription className="line-clamp-none text-sm leading-relaxed text-foreground">

@@ -74,8 +74,8 @@ export function PetVaccineHistoryMobileList() {
 					</div>
 
 					<ItemContent className="gap-2">
-						<ItemTitle className="line-clamp-none flex-wrap gap-2 text-foreground">
-							<span>{record.itemName}</span>
+						<ItemTitle className="flex-wrap gap-2 p-px text-foreground">
+							<span className="text-base">{record.itemName}</span>
 							{record.adverseReactionObserved ? (
 								<NegativeBadge>
 									<TriangleAlert aria-hidden="true" />

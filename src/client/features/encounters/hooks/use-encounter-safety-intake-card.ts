@@ -27,6 +27,12 @@ export function useEncounterSafetyIntakeCard() {
 
 	const hasInitialAllergyText = Boolean(detail.initialAllergyHistory?.trim());
 	const hasInitialConditionText = Boolean(detail.initialMedicalHistory?.trim());
+	const needsIntakeAttention =
+		encounter.allergyAssessmentStatus === "UNASSESSED" ||
+		encounter.conditionAssessmentStatus === "UNASSESSED";
+
+	const [showInitialNotesWhenDone, setShowInitialNotesWhenDone] =
+		useState(false);
 
 	const canConfirmNoKnownAllergies =
 		capabilities.canConfirmSafetyClear &&
@@ -91,6 +97,9 @@ export function useEncounterSafetyIntakeCard() {
 	);
 
 	return {
+		needsIntakeAttention,
+		showInitialNotesWhenDone,
+		setShowInitialNotesWhenDone,
 		allergyAssessmentStatus: encounter.allergyAssessmentStatus,
 		conditionAssessmentStatus: encounter.conditionAssessmentStatus,
 		initialAllergyHistory: detail.initialAllergyHistory,

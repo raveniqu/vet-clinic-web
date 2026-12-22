@@ -16,6 +16,6 @@ export function useEncounterInitialHistoryCard() {
 		initialMedicalHistory: initialMedicalHistory?.trim() || null,
 		needsAllergyReview,
 		needsConditionReview,
-		goToSafetyTab: () => setActiveTab("safety-vaccines"),
+		goToSafetyTab: () => setActiveTab("safety-vaccines", "safety"),
 	};
 }
