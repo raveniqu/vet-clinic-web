@@ -10,6 +10,7 @@ import {
 	AppSheetTitle,
 } from "#/client/shared/components/app-sheet";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
+import { AllergyRecordAdditionalFieldset } from "./allergy-record-additional-fieldset";
 import { AllergyRecordDetailsFieldset } from "./allergy-record-details-fieldset";
 import { AllergyRecordSheetFooter } from "./allergy-record-sheet-footer";
 import { AllergyRecordVerificationFieldset } from "./allergy-record-verification-fieldset";
@@ -83,6 +84,7 @@ export function AllergyRecordSheetShell() {
 						>
 							<AllergyRecordDetailsFieldset />
 							<AllergyRecordVerificationFieldset />
+							<AllergyRecordAdditionalFieldset />
 						</form>
 					</div>
 

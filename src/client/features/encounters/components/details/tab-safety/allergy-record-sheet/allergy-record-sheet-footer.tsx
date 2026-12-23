@@ -13,7 +13,7 @@ export function AllergyRecordSheetFooter() {
 		<AppSheetFooter className="flex flex-col-reverse gap-2 bg-card p-4 shadow-sm sm:flex-row sm:justify-between md:p-6">
 			<Button
 				type="button"
-				variant="ghost"
+				variant="outline"
 				size={isMobile ? "sm" : "default"}
 				className={BUTTON_TRANSLUCENT_HOVER}
 				disabled={isSubmitting}

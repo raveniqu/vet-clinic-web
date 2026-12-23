@@ -1,6 +1,9 @@
 import { cn } from "cn";
 import {
+	AlertTriangle,
 	FlaskConical,
+	HelpCircle,
+	Info,
 	Pill,
 	ShieldAlert,
 	Sparkles,
@@ -9,14 +12,19 @@ import {
 	Utensils,
 } from "lucide-react";
 import { useAllergyRecordFormContext } from "#/client/features/encounters/contexts/allergy-record-form.context";
+import { ALLERGY_SEVERITY_HINT_MAP } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import type { AppToggleTone } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { FieldContent } from "#/client/shared/shadcn/components/ui/field";
-import type { PetAllergyTypeDto } from "#/shared/schemas/pets/pet-enums.schema";
+import type {
+	PetAllergySeverityDto,
+	PetAllergyTypeDto,
+} from "#/shared/schemas/pets/pet-enums.schema";
 
 function getAllergyTypeIcon(type: PetAllergyTypeDto) {
 	if (type === "MEDICATION") return Pill;
@@ -27,10 +35,39 @@ function getAllergyTypeIcon(type: PetAllergyTypeDto) {
 	return Sparkles;
 }
 
+function getAllergySeverityVisual(severity: PetAllergySeverityDto): {
+	icon: typeof ShieldAlert;
+	tone: AppToggleTone;
+} {
+	if (severity === "LIFE_THREATENING" || severity === "SEVERE") {
+		return {
+			icon: severity === "LIFE_THREATENING" ? ShieldAlert : AlertTriangle,
+			tone: "destructive",
+		};
+	}
+	if (severity === "MODERATE") {
+		return {
+			icon: AlertTriangle,
+			tone: "warning",
+		};
+	}
+	if (severity === "MILD") {
+		return {
+			icon: Info,
+			tone: "primary",
+		};
+	}
+	return {
+		icon: HelpCircle,
+		tone: "info",
+	};
+}
+
 export function AllergyRecordDetailsFieldset() {
 	const {
 		form,
 		allergyTypeOptions,
+		severityOptions,
 		commonAllergenPresets,
 		commonReactionPresets,
 		clearSubmitError,
@@ -41,7 +78,7 @@ export function AllergyRecordDetailsFieldset() {
 		<AppFieldSet>
 			<AppFieldLegend>
 				<ShieldAlert aria-hidden="true" />
-				<span>ข้อมูลสารก่อภูมิแพ้และอาการที่พบ</span>
+				<span>ข้อมูลสารก่อภูมิแพ้และความรุนแรง</span>
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-5">
@@ -99,16 +136,6 @@ export function AllergyRecordDetailsFieldset() {
 					</form.Field>
 				</div>
 
-				<form.AppField name="relatedProductName">
-					{(field) => (
-						<field.TextField
-							label="ชื่อผลิตภัณฑ์หรือกลุ่มยาที่เกี่ยวข้อง (ถ้ามี)"
-							disabled={isSubmitting}
-							placeholder="เช่น ยากลุ่ม Penicillin หรือชื่อการค้าเฉพาะ"
-						/>
-					)}
-				</form.AppField>
-
 				<div className="flex flex-col gap-4">
 					<form.AppField name="reactionDescription">
 						{(field) => (
@@ -150,6 +177,21 @@ export function AllergyRecordDetailsFieldset() {
 						)}
 					</form.Field>
 				</div>
+
+				<form.AppField name="severity">
+					{(field) => (
+						<field.ToggleGroupField
+							label="ระดับความรุนแรงของอาการแพ้"
+							disabled={isSubmitting}
+							options={severityOptions.map((option) => ({
+								...option,
+								...getAllergySeverityVisual(option.value),
+							}))}
+							description={(value) => ALLERGY_SEVERITY_HINT_MAP[value]}
+							onValueChange={clearSubmitError}
+						/>
+					)}
+				</form.AppField>
 			</FieldContent>
 		</AppFieldSet>
 	);
