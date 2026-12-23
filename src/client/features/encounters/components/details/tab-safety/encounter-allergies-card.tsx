@@ -58,8 +58,6 @@ export function EncounterAllergiesCard() {
 				<AppCardTitle className="flex items-center gap-2">
 					<ShieldAlert className="size-4 text-primary" aria-hidden="true" />
 					<span>ประวัติการแพ้ยา อาหาร และวัคซีน</span>
-				</AppCardTitle>
-				<AppCardDescription className="flex flex-wrap items-center gap-2 text-sm leading-relaxed">
 					{allergyAssessmentStatus === "HAS_ALLERGIES" ? (
 						<NegativeBadge className="tabular-nums">
 							พบ {activeAllergies.length} รายการที่เฝ้าระวัง
@@ -69,12 +67,15 @@ export function EncounterAllergiesCard() {
 					) : (
 						<WarningBadge>ยังไม่ประเมินประวัติแพ้</WarningBadge>
 					)}
-					{isVetAssistantMode && canAddAllergy ? (
+				</AppCardTitle>
+
+				{isVetAssistantMode && canAddAllergy ? (
+					<AppCardDescription className="flex flex-wrap items-center gap-2 text-sm leading-relaxed">
 						<span className="text-xs text-muted-foreground">
 							ผู้ช่วยฯ เพิ่มได้เฉพาะสถานะรอยืนยัน
 						</span>
-					) : null}
-				</AppCardDescription>
+					</AppCardDescription>
+				) : null}
 				{canAddAllergy ? (
 					<AppCardAction>
 						<Button

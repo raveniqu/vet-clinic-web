@@ -1,9 +1,14 @@
-import { useEffect, useState } from "react";
+import { useStore } from "@tanstack/react-form";
+import { useCallback, useEffect, useState } from "react";
 import { useCreateEncounterPetAllergyMutation } from "#/client/caches/encounters/mutates/create-encounter-pet-allergy.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
+import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
 import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
+import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import {
+	ALLERGY_COMMON_NAME_PRESETS,
+	ALLERGY_COMMON_REACTION_PRESETS,
 	ALLERGY_SEVERITY_OPTIONS,
 	ALLERGY_TYPE_OPTIONS,
 	ALLERGY_VERIFICATION_CREATE_OPTIONS,
@@ -37,6 +42,9 @@ export function useAllergyRecordSheet() {
 		}),
 		validators: {
 			onSubmit: allergyRecordFormSchema,
+		},
+		onSubmitInvalid: () => {
+			focusFirstInvalidFormControl();
 		},
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canAddSafetyItem || mutation.isPending) return;
@@ -100,22 +108,41 @@ export function useAllergyRecordSheet() {
 		todayIso,
 	]);
 
-	const handleOpenChange = (open: boolean) => {
-		if (!open && mutation.isPending) return;
-		setAllergySheetOpen(open);
-	};
+	const isDirty = useStore(form.store, (state) => state.isDirty);
+
+	const handleClose = useCallback(() => {
+		setAllergySheetOpen(false);
+	}, [setAllergySheetOpen]);
+
+	const {
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		handleSheetOpenChange,
+		requestClose,
+		confirmDiscardAndClose,
+	} = useEncounterSheetDiscardGuard({
+		isDirty,
+		isSubmitting: mutation.isPending,
+		onClose: handleClose,
+	});
 
 	return {
 		formId: "allergy-record-form",
 		form,
 		open: allergySheetOpen,
-		onOpenChange: handleOpenChange,
+		onOpenChange: handleSheetOpenChange,
+		requestClose,
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		confirmDiscardAndClose,
 		petName: encounter.petName,
 		petCode: encounter.petCode,
 		canChooseConfirmed,
 		hasIntakePrefill: Boolean(allergySheetPrefill),
 		allergyTypeOptions: ALLERGY_TYPE_OPTIONS,
 		severityOptions: ALLERGY_SEVERITY_OPTIONS,
+		commonAllergenPresets: ALLERGY_COMMON_NAME_PRESETS,
+		commonReactionPresets: ALLERGY_COMMON_REACTION_PRESETS,
 		dataSourceOptions: canChooseConfirmed
 			? CLINICAL_DATA_SOURCE_OPTIONS
 			: VET_ASSISTANT_DATA_SOURCE_OPTIONS,

@@ -128,6 +128,23 @@ export const MUCOUS_MEMBRANE_LABEL_MAP: Record<
 	INJECTED: "แดงจัด (เลือดคั่ง)",
 };
 
+export const MUCOUS_MEMBRANE_TOGGLE_OPTIONS: readonly {
+	readonly value: EncounterMucousMembraneDto;
+	readonly label: string;
+}[] = [
+	{ value: "PINK", label: MUCOUS_MEMBRANE_LABEL_MAP.PINK },
+	{ value: "PALE", label: MUCOUS_MEMBRANE_LABEL_MAP.PALE },
+	{ value: "CYANOTIC", label: MUCOUS_MEMBRANE_LABEL_MAP.CYANOTIC },
+	{ value: "ICTERIC", label: MUCOUS_MEMBRANE_LABEL_MAP.ICTERIC },
+	{ value: "INJECTED", label: MUCOUS_MEMBRANE_LABEL_MAP.INJECTED },
+];
+
+export const VITAL_SIGN_NOTES_PRESETS: readonly string[] = [
+	"สัตว์เลี้ยงตื่นตัว ผลตรวจอาจสูงเล็กน้อยจากความเครียด",
+	"วัดซ้ำหลังพักสงบ 15 นาที",
+	"ตรวจขณะได้รับออกซิเจนประคองชีพ",
+];
+
 export const MUCOUS_MEMBRANE_SELECT_OPTIONS: readonly AppFormSelectOption[] = [
 	{
 		value: MUCOUS_MEMBRANE_UNSET_VALUE,

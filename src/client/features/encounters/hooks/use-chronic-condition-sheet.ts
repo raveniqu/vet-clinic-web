@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
+import { useStore } from "@tanstack/react-form";
+import { useCallback, useEffect, useState } from "react";
 import { useCreateEncounterChronicConditionMutation } from "#/client/caches/encounters/mutates/create-encounter-chronic-condition.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
+import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
 import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
+import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import {
 	buildInitialChronicConditionFormValues,
+	CHRONIC_CONDITION_NAME_PRESETS,
 	CLINICAL_DATA_SOURCE_OPTIONS,
 	CONDITION_CREATE_STATUS_OPTIONS,
 	CONDITION_SEVERITY_OPTIONS,
@@ -36,6 +40,9 @@ export function useChronicConditionSheet() {
 		}),
 		validators: {
 			onSubmit: chronicConditionFormSchema,
+		},
+		onSubmitInvalid: () => {
+			focusFirstInvalidFormControl();
 		},
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canAddSafetyItem || mutation.isPending) return;
@@ -98,20 +105,43 @@ export function useChronicConditionSheet() {
 		todayIso,
 	]);
 
-	const handleOpenChange = (open: boolean) => {
-		if (!open && mutation.isPending) return;
-		setConditionSheetOpen(open);
-	};
+	const isDirty = useStore(form.store, (state) => state.isDirty);
+	const activeDataSource = useStore(
+		form.store,
+		(state) => state.values.dataSource,
+	);
+
+	const handleClose = useCallback(() => {
+		setConditionSheetOpen(false);
+	}, [setConditionSheetOpen]);
+
+	const {
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		handleSheetOpenChange,
+		requestClose,
+		confirmDiscardAndClose,
+	} = useEncounterSheetDiscardGuard({
+		isDirty,
+		isSubmitting: mutation.isPending,
+		onClose: handleClose,
+	});
 
 	return {
 		formId: "chronic-condition-form",
 		form,
 		open: conditionSheetOpen,
-		onOpenChange: handleOpenChange,
+		onOpenChange: handleSheetOpenChange,
+		requestClose,
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		confirmDiscardAndClose,
 		petName: encounter.petName,
 		petCode: encounter.petCode,
 		canChooseConfirmedStatus,
 		hasIntakePrefill: Boolean(conditionSheetPrefill),
+		activeDataSource,
+		conditionNamePresets: CHRONIC_CONDITION_NAME_PRESETS,
 		severityOptions: CONDITION_SEVERITY_OPTIONS,
 		statusOptions: CONDITION_CREATE_STATUS_OPTIONS,
 		dataSourceOptions: canChooseConfirmedStatus
