@@ -1,4 +1,4 @@
-import { Calendar, Check, HandCoins, History, Loader2 } from "lucide-react";
+import { Check, HandCoins, History, Loader2 } from "lucide-react";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
@@ -6,7 +6,6 @@ import {
 	NegativeBadge,
 	SuccessBadge,
 } from "#/client/shared/components/app-badge";
-import { AppCalendar } from "#/client/shared/components/app-calendar";
 import {
 	AppCard,
 	AppCardAction,
@@ -14,6 +13,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldDescription,
 	AppFieldLabel,
@@ -26,10 +26,6 @@ import {
 	AppTextarea,
 } from "#/client/shared/components/app-input-group";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
 import {
@@ -49,7 +45,6 @@ import {
 	ItemGroup,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import type { ServicePriceStatusDto } from "#/shared/schemas/core/core-enums.schema";
 import { SERVICE_PRICE_REASON_MAX_LENGTH } from "#/shared/schemas/core/core-enums.schema";
 import { formatThbCurrency } from "../helpers/clinic-services.helper";
@@ -211,40 +206,17 @@ export function ClinicServicesServicePricingTab() {
 							<AppFieldLabel htmlFor="revision-effective-from">
 								วันที่เริ่มมีผล
 							</AppFieldLabel>
-							<Popover
+							<AppDatePicker
+								id="revision-effective-from"
 								open={isFromPopoverOpen}
 								onOpenChange={setIsFromPopoverOpen}
-							>
-								<AppPopoverTrigger
-									render={
-										<Button
-											id="revision-effective-from"
-											type="button"
-											variant="ghost"
-											disabled={isCreatePending}
-											className="w-full justify-start gap-2 font-normal tabular-nums"
-										/>
-									}
-								>
-									<Calendar
-										className="size-4 text-muted-foreground"
-										aria-hidden="true"
-									/>
-									{formattedFromDateLabel ? (
-										<span>{formattedFromDateLabel}</span>
-									) : (
-										<span className="text-muted-foreground">เลือกวันที่เริ่มมีผล</span>
-									)}
-								</AppPopoverTrigger>
-								<AppPopoverContent className="w-auto p-2" align="start">
-									<AppCalendar
-										mode="single"
-										selected={selectedFromDateObj}
-										defaultMonth={selectedFromDateObj}
-										onSelect={handleEffectiveFromSelect}
-									/>
-								</AppPopoverContent>
-							</Popover>
+								valueLabel={formattedFromDateLabel || undefined}
+								placeholder="เลือกวันที่เริ่มมีผล"
+								selected={selectedFromDateObj}
+								defaultMonth={selectedFromDateObj}
+								onSelect={handleEffectiveFromSelect}
+								disabled={isCreatePending}
+							/>
 						</Field>
 
 						<Field orientation="horizontal">
@@ -272,42 +244,17 @@ export function ClinicServicesServicePricingTab() {
 								<AppFieldLabel htmlFor="revision-effective-to">
 									วันที่สิ้นสุดราคา
 								</AppFieldLabel>
-								<Popover
+								<AppDatePicker
+									id="revision-effective-to"
 									open={isToPopoverOpen}
 									onOpenChange={setIsToPopoverOpen}
-								>
-									<AppPopoverTrigger
-										render={
-											<Button
-												id="revision-effective-to"
-												type="button"
-												variant="ghost"
-												disabled={isCreatePending}
-												className="w-full justify-start gap-2 font-normal tabular-nums"
-											/>
-										}
-									>
-										<Calendar
-											className="size-4 text-muted-foreground"
-											aria-hidden="true"
-										/>
-										{formattedToDateLabel ? (
-											<span>{formattedToDateLabel}</span>
-										) : (
-											<span className="text-muted-foreground">
-												เลือกวันที่สิ้นสุดราคา
-											</span>
-										)}
-									</AppPopoverTrigger>
-									<AppPopoverContent className="w-auto p-2" align="start">
-										<AppCalendar
-											mode="single"
-											selected={selectedToDateObj}
-											defaultMonth={selectedToDateObj ?? selectedFromDateObj}
-											onSelect={handleEffectiveToSelect}
-										/>
-									</AppPopoverContent>
-								</Popover>
+									valueLabel={formattedToDateLabel || undefined}
+									placeholder="เลือกวันที่สิ้นสุดราคา"
+									selected={selectedToDateObj}
+									defaultMonth={selectedToDateObj ?? selectedFromDateObj}
+									onSelect={handleEffectiveToSelect}
+									disabled={isCreatePending}
+								/>
 							</Field>
 						)}
 

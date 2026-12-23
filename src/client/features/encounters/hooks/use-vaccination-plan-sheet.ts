@@ -154,6 +154,7 @@ export function useVaccinationPlanSheet() {
 	const safetyWarnings = useMemo(
 		() =>
 			findMatchingVaccineSafetyWarnings({
+				productId: selectedProduct?.productId ?? null,
 				itemName: activeItemName,
 				productName: selectedProduct?.productName,
 				genericName: selectedProduct?.genericName,
@@ -166,6 +167,7 @@ export function useVaccinationPlanSheet() {
 			activeItemName,
 			allergyRecords?.allergies,
 			selectedProduct?.genericName,
+			selectedProduct?.productId,
 			selectedProduct?.productName,
 			vaccineBook?.safetyAlerts,
 		],

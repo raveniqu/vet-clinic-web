@@ -70,6 +70,7 @@ export function AllergyRecordDetailsFieldset() {
 		severityOptions,
 		commonAllergenPresets,
 		commonReactionPresets,
+		handleAllergyTypeChange,
 		clearSubmitError,
 		isSubmitting,
 	} = useAllergyRecordFormContext();
@@ -91,7 +92,10 @@ export function AllergyRecordDetailsFieldset() {
 								...option,
 								icon: getAllergyTypeIcon(option.value),
 							}))}
-							onValueChange={clearSubmitError}
+							onValueChange={(nextValue) => {
+								clearSubmitError();
+								handleAllergyTypeChange(nextValue);
+							}}
 						/>
 					)}
 				</form.AppField>

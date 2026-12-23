@@ -1,6 +1,5 @@
 import { cn } from "cn";
 import {
-	Calendar,
 	CalendarPlus,
 	Clock,
 	ClockAlert,
@@ -11,17 +10,13 @@ import {
 import { useAppointmentScheduleExceptionCreateForm } from "#/client/features/appointments/hooks/appointment/use-appointment-schedule-exception-create-form";
 import type { ScheduleExceptionIntent } from "#/client/features/appointments/models/appointment/appointment-schedule-exception.model";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { AppCalendar } from "#/client/shared/components/app-calendar";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldError,
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
 import {
 	AppRadioCard,
 	AppRadioGroup,
@@ -35,7 +30,6 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 
@@ -175,37 +169,21 @@ export function AppointmentScheduleExceptionCreateForm() {
 											? field.state.meta.errors[0]
 											: undefined;
 									return (
-										<Field className="gap-2">
+										<Field data-invalid={Boolean(firstError)} className="gap-2">
 											<AppFieldLabel htmlFor="exc-create-date-trigger">
 												วันที่
 											</AppFieldLabel>
-											<Popover
+											<AppDatePicker
+												id="exc-create-date-trigger"
 												open={isDatePopoverOpen}
 												onOpenChange={setIsDatePopoverOpen}
-											>
-												<AppPopoverTrigger
-													render={
-														<Button
-															id="exc-create-date-trigger"
-															type="button"
-															variant="outline"
-															disabled={isSubmitting}
-															className="w-full justify-start gap-2 font-normal tabular-nums"
-														/>
-													}
-												>
-													<Calendar aria-hidden="true" />
-													<span>{selectedDateLabel}</span>
-												</AppPopoverTrigger>
-												<AppPopoverContent className="w-auto p-2" align="start">
-													<AppCalendar
-														mode="single"
-														selected={selectedDateObj}
-														defaultMonth={selectedDateObj}
-														onSelect={handleDateSelect}
-													/>
-												</AppPopoverContent>
-											</Popover>
+												valueLabel={selectedDateLabel}
+												selected={selectedDateObj}
+												defaultMonth={selectedDateObj}
+												onSelect={handleDateSelect}
+												disabled={isSubmitting}
+												invalid={Boolean(firstError)}
+											/>
 											{firstError ? (
 												<AppFieldError>{firstError}</AppFieldError>
 											) : null}

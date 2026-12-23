@@ -290,6 +290,7 @@ export const ALLERGY_VERIFICATION_DESCRIPTION_MAP: Readonly<
 export const allergyRecordFormSchema = z.object({
 	allergyType: petAllergyTypeSchema,
 	allergenName: z.string().trim().min(1, "กรุณาระบุชื่อสารก่อภูมิแพ้หรือยา").max(200),
+	productId: z.string().trim(),
 	relatedProductName: z.string().trim().max(200),
 	reactionDescription: z
 		.string()
@@ -322,6 +323,7 @@ export const chronicConditionFormSchema = z.object({
 	]),
 	dataSource: petClinicalDataSourceSchema,
 	diagnosedDate: z.string().trim(),
+	diagnosedByStaffId: z.string().trim(),
 	diagnosedByName: z.string().trim().max(200),
 	externalClinicName: z.string().trim().max(200),
 	managementNotes: z
@@ -613,6 +615,7 @@ export function buildInitialAllergyRecordFormValues(params: {
 	return {
 		allergyType: "MEDICATION",
 		allergenName: params.allergenName ?? "",
+		productId: "",
 		relatedProductName: "",
 		reactionDescription: params.reactionDescription ?? "",
 		severity: "MODERATE",
@@ -628,6 +631,7 @@ export function buildInitialAllergyRecordFormValues(params: {
 export function buildInitialChronicConditionFormValues(params: {
 	todayIso: string;
 	canConfirmSafety: boolean;
+	defaultVetId?: string;
 	conditionName?: string;
 	managementNotes?: string;
 }): ChronicConditionFormValues {
@@ -639,6 +643,9 @@ export function buildInitialChronicConditionFormValues(params: {
 			? "CLINICIAN_OBSERVED"
 			: "OWNER_REPORTED",
 		diagnosedDate: params.todayIso,
+		diagnosedByStaffId: params.canConfirmSafety
+			? (params.defaultVetId ?? "")
+			: "",
 		diagnosedByName: "",
 		externalClinicName: "",
 		managementNotes: params.managementNotes ?? "",

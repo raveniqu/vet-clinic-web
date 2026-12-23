@@ -91,7 +91,7 @@ export function EncounterPrescriptionsCard() {
 						<AppButtonLink
 							to="/dispensing"
 							size="sm"
-							variant="ghost"
+							variant="outline"
 							className={BUTTON_TRANSLUCENT_HOVER}
 						>
 							<span>เปิดคิวห้องจ่ายยา</span>

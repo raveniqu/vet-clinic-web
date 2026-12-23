@@ -157,6 +157,7 @@ export const createPetAllergyInputSchema = z.object({
 	petId: z.int().positive(),
 	allergyType: petAllergyTypeSchema,
 	allergenName: z.string().trim().min(1, "กรุณาระบุชื่อสารก่อภูมิแพ้หรือยา").max(200),
+	productId: z.int().positive().nullable().optional().default(null),
 	relatedProductName: trimNullableString(200),
 	reactionDescription: z
 		.string()
@@ -215,6 +216,7 @@ export const createPetChronicConditionInputSchema = z.object({
 	]),
 	dataSource: petClinicalDataSourceSchema,
 	diagnosedDate: z.iso.date().nullable().default(null),
+	diagnosedByStaffId: z.int().positive().nullable().optional().default(null),
 	diagnosedByName: trimNullableString(200),
 	externalClinicName: trimNullableString(200),
 	managementNotes: z

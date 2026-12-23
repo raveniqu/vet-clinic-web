@@ -1,12 +1,12 @@
 import { cn } from "cn";
-import { AlertTriangle, CalendarIcon, ContactRound } from "lucide-react";
+import { AlertTriangle, ContactRound } from "lucide-react";
 import { useOwnerIdentityContactForm } from "#/client/features/owners/hooks/use-owner-identity-contact-form";
 import {
 	GENDER_SELECT_ITEMS,
 	INDIVIDUAL_PREFIX_SELECT_ITEMS,
 	JURISTIC_PREFIX_SELECT_ITEMS,
 } from "#/client/features/owners/models/owner-form.model";
-import { AppCalendar } from "#/client/shared/components/app-calendar";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldError,
 	AppFieldLabel,
@@ -14,10 +14,6 @@ import {
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 import { AppInput } from "#/client/shared/components/app-input-group";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
 import {
 	AppSelectContent,
 	AppSelectTrigger,
@@ -28,9 +24,7 @@ import {
 	AlertDescription,
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
-import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	Select,
 	SelectItem,
@@ -218,46 +212,25 @@ export function OwnerIdentityFieldset() {
 							<span>วันเกิด</span>
 							<span className="font-bold text-destructive">*</span>
 						</AppFieldLabel>
-						<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-							<AppPopoverTrigger
-								id="owner-dob"
-								render={
-									<Button
-										type="button"
-										variant="outline"
-										aria-invalid={Boolean(errors.dateOfBirth)}
-										aria-describedby={
-											errors.dateOfBirth ? "owner-dob-error" : undefined
-										}
-										className={cn(
-											"w-full justify-start gap-2 bg-input/30 px-3 text-left font-normal",
-											!values.dateOfBirth && "text-muted-foreground",
-										)}
-									/>
-								}
-							>
-								<CalendarIcon
-									className="size-4 shrink-0 text-muted-foreground"
-									aria-hidden="true"
-								/>
-								{formattedDobLabel || (
-									<span className="text-muted-foreground">เลือกวันเกิด</span>
-								)}
-							</AppPopoverTrigger>
-							<AppPopoverContent className="w-auto p-0" align="start">
-								<AppCalendar
-									mode="single"
-									captionLayout="dropdown"
-									selected={selectedDobDate}
-									onSelect={handleDobSelect}
-									startMonth={calendarStartMonth}
-									endMonth={calendarEndMonth}
-									disabled={calendarDisabledMatcher}
-									defaultMonth={defaultDobMonth}
-									className="p-4!"
-								/>
-							</AppPopoverContent>
-						</Popover>
+						<AppDatePicker
+							id="owner-dob"
+							open={isCalendarOpen}
+							onOpenChange={setIsCalendarOpen}
+							valueLabel={formattedDobLabel || undefined}
+							placeholder="เลือกวันเกิด"
+							captionLayout="dropdown"
+							selected={selectedDobDate}
+							onSelect={handleDobSelect}
+							startMonth={calendarStartMonth}
+							endMonth={calendarEndMonth}
+							disabledDates={calendarDisabledMatcher}
+							defaultMonth={defaultDobMonth}
+							calendarClassName="p-4!"
+							invalid={Boolean(errors.dateOfBirth)}
+							ariaDescribedBy={
+								errors.dateOfBirth ? "owner-dob-error" : undefined
+							}
+						/>
 						{errors.dateOfBirth ? (
 							<AppFieldError id="owner-dob-error">
 								{errors.dateOfBirth}

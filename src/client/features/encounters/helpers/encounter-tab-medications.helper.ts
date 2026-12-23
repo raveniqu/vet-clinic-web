@@ -299,14 +299,21 @@ export function evaluateMedicationSafetyWarnings(params: {
 	);
 
 	for (const allergy of activeAllergies) {
+		const isProductIdMatch =
+			allergy.productId !== null &&
+			allergy.productId === params.product.productId;
 		const haystack = `${allergy.allergenName} ${allergy.relatedProductName ?? ""} ${allergy.notes ?? ""}`;
-		if (!hasAnyTokenInText(productTokens, haystack)) continue;
+		if (!isProductIdMatch && !hasAnyTokenInText(productTokens, haystack)) {
+			continue;
+		}
 		const key = `allergy-${allergy.allergyId}`;
 		seenKeys.add(key);
 		clinicalAlerts.push({
 			key,
 			tone: "negative",
-			title: `พบประวัติแพ้ยาตรงกัน: ${allergy.allergenName}`,
+			title: isProductIdMatch
+				? `พบประวัติแพ้ตรงรหัสสินค้า: ${allergy.allergenName}`
+				: `พบประวัติแพ้ยาตรงกัน: ${allergy.allergenName}`,
 			detail: allergy.notes
 				? `${allergy.reactionDescription} (${allergy.notes})`
 				: allergy.reactionDescription,

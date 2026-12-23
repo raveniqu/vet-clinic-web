@@ -12,6 +12,7 @@ import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpe
 import {
 	buildCorePreventiveServiceOptions,
 	buildSuggestedTargetDiseasesFromProduct,
+	buildVetSelectOptionsAndDefault,
 	computeSuggestedNextVaccineDate,
 	evaluatePharmacyLotsForDate,
 	findMatchingVaccineSafetyWarnings,
@@ -85,22 +86,14 @@ export function useVaccinationRecordSheet() {
 		[coreServices],
 	);
 
-	const vetSelectOptions = useMemo(
+	const { vetSelectOptions, defaultVetId } = useMemo(
 		() =>
-			availableVets.map((vet) => ({
-				value: String(vet.veterinarianId),
-				label: vet.fullName,
-			})),
-		[availableVets],
+			buildVetSelectOptionsAndDefault({
+				availableVets,
+				fallbackVetId: encounterRow.veterinarianId,
+			}),
+		[availableVets, encounterRow.veterinarianId],
 	);
-
-	const defaultVetId = useMemo(() => {
-		const hasEncounterVet = availableVets.some(
-			(vet) => vet.veterinarianId === encounterRow.veterinarianId,
-		);
-		if (hasEncounterVet) return String(encounterRow.veterinarianId);
-		return availableVets[0] ? String(availableVets[0].veterinarianId) : "";
-	}, [availableVets, encounterRow.veterinarianId]);
 
 	const form = useAppForm({
 		defaultValues: buildInitialVaccinationRecordFormValues({
@@ -504,6 +497,7 @@ export function useVaccinationRecordSheet() {
 	const safetyWarnings = useMemo(
 		() =>
 			findMatchingVaccineSafetyWarnings({
+				productId: selectedProduct?.productId ?? null,
 				itemName: activeItemName,
 				productName: selectedProduct?.productName,
 				genericName: selectedProduct?.genericName,
@@ -516,6 +510,7 @@ export function useVaccinationRecordSheet() {
 			activeItemName,
 			allergyRecords?.allergies,
 			selectedProduct?.genericName,
+			selectedProduct?.productId,
 			selectedProduct?.productName,
 			vaccineBook?.safetyAlerts,
 		],

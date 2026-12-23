@@ -44,6 +44,9 @@ export function ChronicConditionDiagnosisFieldset() {
 		form,
 		canChooseConfirmedStatus,
 		activeDataSource,
+		isInClinicDataSource,
+		handleDataSourceChange,
+		vetSelectOptions,
 		statusOptions,
 		dataSourceOptions,
 		clearSubmitError,
@@ -89,7 +92,10 @@ export function ChronicConditionDiagnosisFieldset() {
 								...option,
 								icon: getDataSourceIcon(option.value),
 							}))}
-							onValueChange={clearSubmitError}
+							onValueChange={(nextValue) => {
+								clearSubmitError();
+								handleDataSourceChange(nextValue);
+							}}
 						/>
 					)}
 				</form.AppField>
@@ -105,30 +111,46 @@ export function ChronicConditionDiagnosisFieldset() {
 						)}
 					</form.AppField>
 
-					<form.AppField name="diagnosedByName">
+					{isInClinicDataSource ? (
+						<form.AppField name="diagnosedByStaffId">
+							{(field) => (
+								<field.SelectField
+									label="สัตวแพทย์ผู้วินิจฉัย (ในคลินิก)"
+									options={vetSelectOptions}
+									placeholder="เลือกสัตวแพทย์ผู้วินิจฉัย"
+									description="ตั้งค่าเริ่มต้นจากสัตวแพทย์ประจำเคสปัจจุบัน"
+									disabled={isSubmitting}
+								/>
+							)}
+						</form.AppField>
+					) : (
+						<form.AppField name="diagnosedByName">
+							{(field) => (
+								<field.TextField
+									label="ชื่อสัตวแพทย์ผู้วินิจฉัยจากคลินิกเดิม (ถ้ามี)"
+									disabled={isSubmitting}
+									placeholder="เช่น น.สพ. สมชาย ใจดี"
+								/>
+							)}
+						</form.AppField>
+					)}
+				</div>
+
+				{!isInClinicDataSource ? (
+					<form.AppField name="externalClinicName">
 						{(field) => (
 							<field.TextField
-								label="ชื่อสัตวแพทย์ผู้วินิจฉัย (ถ้ามี)"
+								label={
+									activeDataSource === "EXTERNAL_RECORD"
+										? "สถานพยาบาลสัตว์เดิมที่วินิจฉัย (แนะนำระบุ)"
+										: "สถานพยาบาลสัตว์เดิม (ถ้ามี)"
+								}
 								disabled={isSubmitting}
-								placeholder="เช่น น.สพ. สมชาย ใจดี"
+								placeholder="ระบุชื่อโรงพยาบาลสัตว์หรือคลินิกที่เคยรักษามาก่อน"
 							/>
 						)}
 					</form.AppField>
-				</div>
-
-				<form.AppField name="externalClinicName">
-					{(field) => (
-						<field.TextField
-							label={
-								activeDataSource === "EXTERNAL_RECORD"
-									? "สถานพยาบาลสัตว์เดิมที่วินิจฉัย (แนะนำระบุ)"
-									: "สถานพยาบาลสัตว์เดิม (ถ้ามี)"
-							}
-							disabled={isSubmitting}
-							placeholder="ระบุชื่อโรงพยาบาลสัตว์หรือคลินิกที่เคยรักษามาก่อน"
-						/>
-					)}
-				</form.AppField>
+				) : null}
 			</FieldContent>
 		</AppFieldSet>
 	);

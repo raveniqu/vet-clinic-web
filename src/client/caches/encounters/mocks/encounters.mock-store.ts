@@ -2052,10 +2052,21 @@ export async function createEncounterPetAllergyInStore(
 		isSafetyConfirmRole(parsed.actorRole) &&
 		parsed.payload.verificationStatus === "CONFIRMED";
 
+	const matchedProduct =
+		parsed.payload.productId != null
+			? (getPharmacyProductsSnapshotSync({ status: "ACTIVE" }).find(
+					(product) => product.productId === parsed.payload.productId,
+				) ?? null)
+			: null;
+
 	const { snapshot } = createPetAllergyInAllergyStore({
 		input: {
 			...parsed.payload,
 			petId: encounter.petId,
+			productId: matchedProduct ? matchedProduct.productId : null,
+			relatedProductName:
+				parsed.payload.relatedProductName ??
+				(matchedProduct ? matchedProduct.productName : null),
 			encounterCode: parsed.payload.encounterCode ?? encounter.encounterNumber,
 		},
 		recordedByName: actorName,
@@ -2127,11 +2138,30 @@ export async function createEncounterChronicConditionInStore(
 	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
 	const nowIso = getBangkokNowIso();
 	const isReviewedByVet = isSafetyConfirmRole(parsed.actorRole);
+	const isInClinicDataSource =
+		parsed.payload.dataSource === "CLINICIAN_OBSERVED" ||
+		parsed.payload.dataSource === "TEST_CONFIRMED";
+
+	const resolvedDiagnosedByStaffId = isInClinicDataSource
+		? (parsed.payload.diagnosedByStaffId ?? encounter.veterinarianId)
+		: null;
+	const resolvedDiagnosedByName = isInClinicDataSource
+		? resolveActorDisplayName(
+				resolvedDiagnosedByStaffId ?? encounter.veterinarianId,
+				board,
+			)
+		: parsed.payload.diagnosedByName;
+	const resolvedExternalClinicName = isInClinicDataSource
+		? null
+		: parsed.payload.externalClinicName;
 
 	const { snapshot } = createPetChronicConditionInAllergyStore({
 		input: {
 			...parsed.payload,
 			petId: encounter.petId,
+			diagnosedByStaffId: resolvedDiagnosedByStaffId,
+			diagnosedByName: resolvedDiagnosedByName,
+			externalClinicName: resolvedExternalClinicName,
 			encounterCode: parsed.payload.encounterCode ?? encounter.encounterNumber,
 		},
 		recordedByName: actorName,
@@ -2545,6 +2575,7 @@ export async function reportEncounterVaccineAdverseReactionInStore(
 				petId: encounter.petId,
 				allergyType: "VACCINE",
 				allergenName: updatedRecord.itemName,
+				productId: updatedRecord.productId ?? null,
 				relatedProductName: updatedRecord.lotNumber
 					? `${updatedRecord.itemName} (Lot ${updatedRecord.lotNumber})`
 					: null,

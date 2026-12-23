@@ -1,5 +1,8 @@
 import type { z } from "zod";
-import { OWNER_ACTOR_DISPLAY_NAME } from "#/client/caches/employees/mocks/employees.mock-seed";
+import {
+	OWNER_ACTOR_DISPLAY_NAME,
+	SEED_OWNER_EMPLOYEE,
+} from "#/client/caches/employees/mocks/employees.mock-seed";
 import type {
 	PetAllergyAssessmentStatusDto,
 	PetClinicalRecordStatusDto,
@@ -39,6 +42,7 @@ const MOCK_ALLERGIES_FULL: readonly PetAllergyDto[] = [
 		allergyId: 201,
 		allergyType: "MEDICATION",
 		allergenName: "Amoxicillin / Clavulanic Acid",
+		productId: 11,
 		relatedProductName: "ยากลุ่ม Beta-lactam / Penicillin",
 		reactionDescription:
 			"เกิดผื่นลมพิษนูนแดงทั่วลำตัวและใบหน้าบวมภายใน 2 ชั่วโมงหลังได้รับยาปฏิชีวนะชนิดกิน ต้องฉีดยาแก้แพ้และเปลี่ยนกลุ่มยา",
@@ -57,6 +61,7 @@ const MOCK_ALLERGIES_FULL: readonly PetAllergyDto[] = [
 		allergyId: 202,
 		allergyType: "FOOD",
 		allergenName: "โปรตีนจากเนื้อไก่ (Chicken Protein)",
+		productId: null,
 		relatedProductName: "อาหารเม็ดและขนมที่มีส่วนผสมของเนื้อไก่หรือผลพลอยได้จากไก่",
 		reactionDescription:
 			"เจ้าของสังเกตว่ามีอาการคันผิวหนัง เกาใบหู และช่องหูอักเสบซ้ำๆ ทุกครั้งหลังเปลี่ยนอาหารเป็นสูตรเนื้อไก่",
@@ -76,6 +81,7 @@ const MOCK_ALLERGIES_FULL: readonly PetAllergyDto[] = [
 		allergyId: 203,
 		allergyType: "VACCINE",
 		allergenName: "Nobivac Rabies (วัคซีนป้องกันโรคพิษสุนัขบ้า)",
+		productId: 1,
 		relatedProductName: "Nobivac Rabies 1.0 mL (Lot NB-RB-2508A)",
 		reactionDescription:
 			"พบบวมแดงเล็กน้อยบริเวณจุดฉีดและซึมประมาณ 1 วันหลังรับวัคซีน อาการดีขึ้นหลังได้รับยาแก้แพ้ Chlorpheniramine",
@@ -95,6 +101,7 @@ const MOCK_ALLERGIES_FULL: readonly PetAllergyDto[] = [
 		allergyId: 204,
 		allergyType: "MEDICATION",
 		allergenName: "Cephalexin",
+		productId: null,
 		relatedProductName: "ยากลุ่ม First-generation Cephalosporin",
 		reactionDescription: "เจ้าของเคยสงสัยว่าอาเจียนหลังกินยาจากคลินิกเดิม",
 		severity: "MILD",
@@ -119,6 +126,7 @@ const MOCK_CONDITIONS_FULL: readonly PetChronicConditionDto[] = [
 		conditionStatus: "ACTIVE",
 		dataSource: "TEST_CONFIRMED",
 		diagnosedDate: "2026-02-18",
+		diagnosedByStaffId: SEED_OWNER_EMPLOYEE.employeeId,
 		diagnosedByName: OWNER_ACTOR_DISPLAY_NAME,
 		externalClinicName: null,
 		managementNotes:
@@ -134,6 +142,7 @@ const MOCK_CONDITIONS_FULL: readonly PetChronicConditionDto[] = [
 		conditionStatus: "CONTROLLED",
 		dataSource: "CLINICIAN_OBSERVED",
 		diagnosedDate: "2024-08-15",
+		diagnosedByStaffId: SEED_OWNER_EMPLOYEE.employeeId,
 		diagnosedByName: OWNER_ACTOR_DISPLAY_NAME,
 		externalClinicName: null,
 		managementNotes:
@@ -149,6 +158,7 @@ const MOCK_CONDITIONS_FULL: readonly PetChronicConditionDto[] = [
 		conditionStatus: "RESOLVED",
 		dataSource: "CLINICIAN_OBSERVED",
 		diagnosedDate: "2024-11-03",
+		diagnosedByStaffId: SEED_OWNER_EMPLOYEE.employeeId,
 		diagnosedByName: OWNER_ACTOR_DISPLAY_NAME,
 		externalClinicName: null,
 		managementNotes:
@@ -177,6 +187,7 @@ const MOCK_ALLERGIES_DECEASED: readonly PetAllergyDto[] = [
 		allergyId: 311,
 		allergyType: "MEDICATION",
 		allergenName: "Meloxicam (ยากลุ่ม NSAIDs)",
+		productId: 12,
 		relatedProductName: "Metacam / Meloxicam Injectable & Oral",
 		reactionDescription:
 			"เกิดภาวะหายใจลำบาก ความดันตก และอาเจียนปนเลือดเฉียบพลันหลังได้รับยา ต้องให้การช่วยชีวิตฉุกเฉิน (Anaphylactoid & GI crisis)",
@@ -201,6 +212,7 @@ const MOCK_CONDITIONS_DECEASED: readonly PetChronicConditionDto[] = [
 		conditionStatus: "ACTIVE",
 		dataSource: "EXTERNAL_RECORD",
 		diagnosedDate: "2025-03-20",
+		diagnosedByStaffId: null,
 		diagnosedByName: null,
 		externalClinicName: "โรงพยาบาลสัตว์ทองหล่อ",
 		managementNotes:
@@ -216,6 +228,7 @@ const MOCK_CONDITIONS_DECEASED: readonly PetChronicConditionDto[] = [
 		conditionStatus: "CONTROLLED",
 		dataSource: "TEST_CONFIRMED",
 		diagnosedDate: "2025-09-14",
+		diagnosedByStaffId: SEED_OWNER_EMPLOYEE.employeeId,
 		diagnosedByName: OWNER_ACTOR_DISPLAY_NAME,
 		externalClinicName: null,
 		managementNotes:
@@ -245,6 +258,7 @@ const MOCK_ALLERGIES_CHAO_KUAY: readonly PetAllergyDto[] = [
 		allergyId: 914101,
 		allergyType: "MEDICATION",
 		allergenName: "Amoxicillin",
+		productId: 11,
 		relatedProductName: "Amoxicillin / Clavulanic Acid (Synulox)",
 		reactionDescription: "ลมพิษเฉียบพลันและบวมบริเวณใบหน้าภายใน 30 นาทีหลังรับประทานยา",
 		severity: "SEVERE",
@@ -268,6 +282,7 @@ const MOCK_CONDITIONS_LUCKY: readonly PetChronicConditionDto[] = [
 		conditionStatus: "CONTROLLED",
 		dataSource: "TEST_CONFIRMED",
 		diagnosedDate: "2026-04-12",
+		diagnosedByStaffId: SEED_OWNER_EMPLOYEE.employeeId,
 		diagnosedByName: OWNER_ACTOR_DISPLAY_NAME,
 		externalClinicName: null,
 		managementNotes: "หลีกเลี่ยงยา NSAIDs และจำกัดโปรตีน/ฟอสฟอรัสด้วยอาหารสูตรโรคไต",
@@ -298,6 +313,7 @@ const MOCK_CONDITIONS_SOMCHAI: readonly PetChronicConditionDto[] = [
 		conditionStatus: "ACTIVE",
 		dataSource: "TEST_CONFIRMED",
 		diagnosedDate: "2026-07-08",
+		diagnosedByStaffId: SEED_OWNER_EMPLOYEE.employeeId,
 		diagnosedByName: OWNER_ACTOR_DISPLAY_NAME,
 		externalClinicName: null,
 		managementNotes:
@@ -313,6 +329,7 @@ const MOCK_ALLERGIES_BIGBIKE: readonly PetAllergyDto[] = [
 		allergyId: 915401,
 		allergyType: "MEDICATION",
 		allergenName: "Cephalexin",
+		productId: null,
 		relatedProductName: "Rilexine 300 mg",
 		reactionDescription: "อาเจียนรุนแรงและผื่นแดงที่หน้าท้องหลังได้รับยา",
 		severity: "MODERATE",
@@ -336,6 +353,7 @@ const MOCK_CONDITIONS_THONGYOD: readonly PetChronicConditionDto[] = [
 		conditionStatus: "CONTROLLED",
 		dataSource: "CLINICIAN_OBSERVED",
 		diagnosedDate: "2026-08-21",
+		diagnosedByStaffId: null,
 		diagnosedByName: "สพ.ญ. พิมพ์ชนก ใจดี",
 		externalClinicName: null,
 		managementNotes: "ควบคุมด้วยอาหารสูตร Urinary SO และกระตุ้นการดื่มน้ำ",

@@ -6,27 +6,20 @@ import type {
 import { createFormHook, createFormHookContexts } from "@tanstack/react-form";
 import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
-import { Calendar as CalendarIcon, Loader2, X } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { useId, useState } from "react";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { Button } from "../shadcn/components/ui/button";
 import { Field } from "../shadcn/components/ui/field";
-import { Popover } from "../shadcn/components/ui/popover";
 import {
 	Select,
 	SelectItem,
 	SelectValue,
 } from "../shadcn/components/ui/select";
-import { AppCalendar } from "./app-calendar";
+import { AppDatePicker } from "./app-date-picker";
 import { AppFieldDescription, AppFieldError, AppFieldLabel } from "./app-field";
-import {
-	AppInput,
-	AppTextarea,
-	INPUT_GROUP_CLASSNAME,
-} from "./app-input-group";
-import { BUTTON_TRANSLUCENT_HOVER } from "./app-link";
-import { AppPopoverContent, AppPopoverTrigger } from "./app-popover";
+import { AppInput, AppTextarea } from "./app-input-group";
 import { AppRadioCard, AppRadioGroup } from "./app-radio-group";
 import { AppSelectContent, AppSelectTrigger } from "./app-select";
 import type { AppToggleTone } from "./app-toggle-group";
@@ -317,79 +310,36 @@ export function AppFormDateField({
 				) : null}
 			</AppFieldLabel>
 
-			<div className="flex items-center gap-2">
-				<Popover open={open} onOpenChange={setOpen}>
-					<AppPopoverTrigger
-						id={field.name}
-						render={
-							<Button
-								type="button"
-								variant="ghost"
-								disabled={disabled}
-								aria-invalid={isInvalid}
-								className={cn(
-									INPUT_GROUP_CLASSNAME,
-									"min-w-0 flex-1 justify-start text-left font-normal",
-									!field.state.value && "text-muted-foreground",
-									className,
-								)}
-							/>
-						}
-					>
-						<div className="flex min-w-0 items-center gap-2">
-							<CalendarIcon
-								className="size-4 shrink-0 text-muted-foreground"
-								aria-hidden="true"
-							/>
-							<span
-								className={cn(
-									"truncate",
-									field.state.value && "text-foreground tabular-nums",
-								)}
-							>
-								{field.state.value
-									? formatThaiShortDate(field.state.value)
-									: placeholder}
-							</span>
-						</div>
-					</AppPopoverTrigger>
-					<AppPopoverContent className="w-auto p-0" align="start">
-						<AppCalendar
-							mode="single"
-							captionLayout="dropdown"
-							selected={selectedDate}
-							defaultMonth={defaultMonth}
-							startMonth={resolvedStartMonth}
-							endMonth={resolvedEndMonth}
-							disabled={disableFuture ? { after: today } : undefined}
-							onSelect={(nextDate) => {
-								if (!nextDate) return;
-								field.handleChange(formatDateToIsoYmd(nextDate));
-								field.handleBlur();
-								setOpen(false);
-							}}
-						/>
-					</AppPopoverContent>
-				</Popover>
-
-				{!required && clearable && field.state.value ? (
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						disabled={disabled}
-						aria-label={`ล้าง${label}`}
-						title={`ล้าง${label}`}
-						className={cn("shrink-0", BUTTON_TRANSLUCENT_HOVER)}
-						onClick={() => {
-							field.handleChange("");
-							field.handleBlur();
-						}}
-					>
-						<X className="size-4" aria-hidden="true" />
-					</Button>
-				) : null}
-			</div>
+			<AppDatePicker
+				id={field.name}
+				open={open}
+				onOpenChange={setOpen}
+				valueLabel={
+					field.state.value ? formatThaiShortDate(field.state.value) : undefined
+				}
+				placeholder={placeholder}
+				captionLayout="dropdown"
+				selected={selectedDate}
+				defaultMonth={defaultMonth}
+				startMonth={resolvedStartMonth}
+				endMonth={resolvedEndMonth}
+				disabledDates={disableFuture ? { after: today } : undefined}
+				onSelect={(nextDate) => {
+					if (!nextDate) return;
+					field.handleChange(formatDateToIsoYmd(nextDate));
+					field.handleBlur();
+					setOpen(false);
+				}}
+				disabled={disabled}
+				invalid={isInvalid}
+				clearable={!required && clearable}
+				clearLabel={`ล้าง${label}`}
+				onClear={() => {
+					field.handleChange("");
+					field.handleBlur();
+				}}
+				triggerClassName={className}
+			/>
 
 			{description ? (
 				<AppFieldDescription>{description}</AppFieldDescription>

@@ -15,10 +15,7 @@ import {
 } from "#/client/shared/components/app-card";
 import { AppCollapsibleArchivedFooter } from "#/client/shared/components/app-collapsible-archived-footer";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import {
-	AppSelectContent,
-	AppSelectTrigger,
-} from "#/client/shared/components/app-select";
+import { AppSelectContent } from "#/client/shared/components/app-select";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -35,6 +32,7 @@ import {
 	Select,
 	SelectGroup,
 	SelectItem,
+	SelectTrigger,
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
@@ -174,13 +172,13 @@ export function AppointmentScheduleExceptionListTab() {
 							value={vetFilterValue}
 							onValueChange={handleVetFilterChange}
 						>
-							<AppSelectTrigger
+							<SelectTrigger
 								id="exc-list-vet-filter"
 								aria-label="กรองตามสัตวแพทย์"
-								className="w-full sm:w-48"
+								className={`w-full sm:w-48 ${BUTTON_TRANSLUCENT_HOVER}`}
 							>
 								<SelectValue />
-							</AppSelectTrigger>
+							</SelectTrigger>
 							<AppSelectContent>
 								<SelectGroup>
 									{vetFilterOptions.map((option) => (

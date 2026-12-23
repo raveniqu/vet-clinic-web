@@ -1,7 +1,7 @@
 import { cn } from "cn";
-import { Calendar as CalendarIcon, Scale, X } from "lucide-react";
+import { Scale } from "lucide-react";
 import { usePetWeightAgeForm } from "#/client/features/pets/hooks/use-pet-weight-age-form";
-import { AppCalendar } from "#/client/shared/components/app-calendar";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldDescription,
 	AppFieldError,
@@ -12,22 +12,14 @@ import {
 import {
 	AppInputGroup,
 	AppInputGroupInput,
-	INPUT_GROUP_CLASSNAME,
 } from "#/client/shared/components/app-input-group";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
-import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
 import {
 	InputGroupAddon,
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import { PetEstimatedAgePopover } from "./pet-estimated-age-popover";
 
 export function PetWeightAgeField() {
@@ -138,87 +130,44 @@ export function PetWeightAgeField() {
 					</AppFieldLabel>
 
 					<div className="flex items-center gap-2">
-						<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-							<AppPopoverTrigger
-								id="pet-dob-field"
-								render={
-									<Button
-										ref={dobTriggerRef}
-										type="button"
-										variant="ghost"
-										aria-invalid={Boolean(dateOfBirthError)}
-										aria-describedby={
-											dateOfBirthError
-												? "pet-dob-description pet-dob-error"
-												: "pet-dob-description"
-										}
-										className={cn(
-											INPUT_GROUP_CLASSNAME,
-											"min-w-0 flex-1 justify-start text-left font-normal",
-											!dateOfBirth && "text-muted-foreground",
-										)}
-									/>
-								}
-							>
-								{dateOfBirth ? (
-									<div className="flex w-full min-w-0 items-center justify-between gap-2">
-										<div className="flex min-w-0 items-center gap-2">
-											<CalendarIcon
-												className="size-4 shrink-0 text-muted-foreground"
-												aria-hidden="true"
-											/>
-											<span className="truncate text-foreground tabular-nums">
-												{formatThaiShortDate(dateOfBirth)}
-											</span>
-										</div>
-										{birthDateIsEstimated && estimatedAgeLabel ? (
-											<Badge
-												variant="secondary"
-												className="shrink-0 font-normal tabular-nums"
-											>
-												{estimatedAgeLabel}
-											</Badge>
-										) : null}
-									</div>
-								) : (
-									<div className="flex min-w-0 items-center gap-2">
-										<CalendarIcon
-											className="size-4 shrink-0 text-muted-foreground"
-											aria-hidden="true"
-										/>
-										<span className="truncate">เลือกวันเกิด</span>
-									</div>
-								)}
-							</AppPopoverTrigger>
-							<AppPopoverContent className="w-auto p-0" align="start">
-								<AppCalendar
-									mode="single"
-									captionLayout="dropdown"
-									selected={selectedDobDate}
-									onSelect={handleDateSelect}
-									startMonth={calendarStartMonth}
-									endMonth={calendarEndMonth}
-									defaultMonth={defaultDobMonth}
-									disabled={{ after: calendarEndMonth }}
-								/>
-							</AppPopoverContent>
-						</Popover>
-
-						{dateOfBirth ? (
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon"
-								onClick={handleClearDob}
-								aria-label="ล้างวันเกิด"
-								title="ล้างวันเกิด"
-								className={`shrink-0 ${BUTTON_TRANSLUCENT_HOVER}`}
-							>
-								<X className="size-4" aria-hidden="true" />
-							</Button>
-						) : (
-							<PetEstimatedAgePopover />
-						)}
+						<AppDatePicker
+							id="pet-dob-field"
+							triggerRef={dobTriggerRef}
+							open={isCalendarOpen}
+							onOpenChange={setIsCalendarOpen}
+							valueLabel={
+								dateOfBirth ? formatThaiShortDate(dateOfBirth) : undefined
+							}
+							placeholder="เลือกวันเกิด"
+							captionLayout="dropdown"
+							selected={selectedDobDate}
+							onSelect={handleDateSelect}
+							startMonth={calendarStartMonth}
+							endMonth={calendarEndMonth}
+							defaultMonth={defaultDobMonth}
+							disabledDates={{ after: calendarEndMonth }}
+							invalid={Boolean(dateOfBirthError)}
+							ariaDescribedBy={
+								dateOfBirthError
+									? "pet-dob-description pet-dob-error"
+									: "pet-dob-description"
+							}
+							clearable
+							clearLabel="ล้างวันเกิด"
+							onClear={handleClearDob}
+							trailingBadge={
+								dateOfBirth && birthDateIsEstimated && estimatedAgeLabel ? (
+									<Badge
+										variant="secondary"
+										className="shrink-0 font-normal tabular-nums"
+									>
+										{estimatedAgeLabel}
+									</Badge>
+								) : undefined
+							}
+							className="min-w-0 flex-1"
+						/>
+						{!dateOfBirth ? <PetEstimatedAgePopover /> : null}
 					</div>
 
 					<AppFieldDescription id="pet-dob-description">

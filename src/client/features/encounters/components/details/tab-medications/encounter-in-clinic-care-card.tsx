@@ -30,7 +30,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Empty,
@@ -82,9 +82,9 @@ export function EncounterInClinicCareCard() {
 					<AppCardAction className="flex flex-wrap items-center gap-2">
 						<Button
 							type="button"
-							size="xs"
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_IDLE}
+							size="sm"
+							variant="outline"
+							className={BUTTON_TRANSLUCENT_HOVER}
 							onClick={openServiceSheet}
 						>
 							<Plus data-icon="inline-start" aria-hidden="true" />
@@ -92,9 +92,9 @@ export function EncounterInClinicCareCard() {
 						</Button>
 						<Button
 							type="button"
-							size="xs"
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_IDLE}
+							size="sm"
+							variant="outline"
+							className={BUTTON_TRANSLUCENT_HOVER}
 							onClick={openInClinicMedSheet}
 						>
 							<Syringe data-icon="inline-start" aria-hidden="true" />
@@ -322,6 +322,7 @@ export function EncounterInClinicCareCard() {
 																type="button"
 																size="xs"
 																variant="outline"
+																className={BUTTON_TRANSLUCENT_HOVER}
 																disabled={isTogglingBillable}
 																onClick={() =>
 																	void handleToggleInClinicBillable(med)
