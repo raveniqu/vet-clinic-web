@@ -13,7 +13,10 @@ import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Calendar } from "#/client/shared/shadcn/components/ui/calendar";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
@@ -29,7 +32,6 @@ import {
 	SelectItem,
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import { useBusinessClosuresForm } from "../hooks/use-business-closures-form";
 
 export function BusinessClosuresFieldRange() {
@@ -237,9 +239,8 @@ export function BusinessClosuresFieldRange() {
 					รูปแบบวันหยุด
 				</AppFieldLabel>
 				<FieldContent className="min-w-0 flex-1 gap-2">
-					<ToggleGroup
-						multiple={false}
-						value={[values.frequencyMode]}
+					<AppToggleGroup
+						value={values.frequencyMode}
 						onValueChange={handleFrequencyChange}
 						disabled={isPending}
 					>
@@ -248,7 +249,7 @@ export function BusinessClosuresFieldRange() {
 								{option.label}
 							</AppToggleGroupItem>
 						))}
-					</ToggleGroup>
+					</AppToggleGroup>
 
 					{yearlyPreview && (
 						<AppAlert

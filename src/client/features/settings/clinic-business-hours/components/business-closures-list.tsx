@@ -46,7 +46,10 @@ import {
 	AppTabsList,
 	AppTabsTrigger,
 } from "#/client/shared/components/app-tabs";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Calendar } from "#/client/shared/shadcn/components/ui/calendar";
@@ -79,7 +82,6 @@ import {
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 import { Tabs, TabsContent } from "#/client/shared/shadcn/components/ui/tabs";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import type { ClinicClosureStatusDto } from "#/shared/schemas/core/core-enums.schema";
 import {
 	CLINIC_CLOSURE_NAME_MAX_LENGTH,
@@ -454,9 +456,8 @@ export function BusinessClosuresList() {
 
 													<Field className="gap-2">
 														<AppFieldLabel>รูปแบบวันหยุด</AppFieldLabel>
-														<ToggleGroup
-															multiple={false}
-															value={[editValues.frequencyMode]}
+														<AppToggleGroup
+															value={editValues.frequencyMode}
 															onValueChange={handleEditFrequencyChange}
 															disabled={isUpdatePending}
 														>
@@ -468,7 +469,7 @@ export function BusinessClosuresList() {
 																	{option.label}
 																</AppToggleGroupItem>
 															))}
-														</ToggleGroup>
+														</AppToggleGroup>
 														{editYearlyPreview && (
 															<AppAlert
 																alertType="info"

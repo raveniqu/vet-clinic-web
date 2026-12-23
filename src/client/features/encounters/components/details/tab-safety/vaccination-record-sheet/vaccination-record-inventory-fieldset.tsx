@@ -17,7 +17,6 @@ import {
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
-	AppFieldTitle,
 } from "#/client/shared/components/app-field";
 import { extractFormErrorMessage } from "#/client/shared/components/app-form";
 import {
@@ -52,10 +51,6 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
 import {
 	Select,
 	SelectGroup,
@@ -102,74 +97,22 @@ export function VaccinationRecordInventoryFieldset() {
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-5">
-				<form.Field name="entryMode">
+				<form.AppField name="entryMode">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>วิธีการระบุสินค้าและล็อตยา</AppFieldLabel>
-							<RadioGroup
-								value={field.state.value}
-								onValueChange={(nextValue) => {
-									const matched = entryModeOptions.find(
-										(option) => option.value === nextValue,
-									);
-									if (matched) {
-										switchEntryMode(matched.value);
-									}
-								}}
-								className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-							>
-								{entryModeOptions.map((option) => {
-									const optionId = `vaccine-entry-mode-${option.value}`;
-									const isSelected = field.state.value === option.value;
-									const Icon =
-										option.value === "inventory" ? PackageCheck : FilePenLine;
-
-									return (
-										<AppFieldLabel
-											key={option.value}
-											htmlFor={optionId}
-											className="h-full cursor-pointer"
-										>
-											<Field
-												orientation="horizontal"
-												data-disabled={isSubmitting}
-												className="w-full items-start justify-between gap-2"
-											>
-												<div className="flex min-w-0 items-start gap-3">
-													<div
-														className={cn(
-															"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
-															isSelected
-																? "bg-primary text-primary-foreground"
-																: "bg-muted text-muted-foreground",
-														)}
-													>
-														<Icon className="size-4" aria-hidden="true" />
-													</div>
-													<FieldContent className="gap-1">
-														<AppFieldTitle>{option.label}</AppFieldTitle>
-														<AppFieldDescription>
-															{
-																VACCINATION_ENTRY_MODE_DESCRIPTION_MAP[
-																	option.value
-																]
-															}
-														</AppFieldDescription>
-													</FieldContent>
-												</div>
-												<RadioGroupItem
-													value={option.value}
-													id={optionId}
-													disabled={isSubmitting}
-												/>
-											</Field>
-										</AppFieldLabel>
-									);
-								})}
-							</RadioGroup>
-						</Field>
+						<field.RadioGroupField
+							label="วิธีการระบุสินค้าและล็อตยา"
+							disabled={isSubmitting}
+							options={entryModeOptions.map((option) => ({
+								value: option.value,
+								label: option.label,
+								description:
+									VACCINATION_ENTRY_MODE_DESCRIPTION_MAP[option.value],
+								icon: option.value === "inventory" ? PackageCheck : FilePenLine,
+							}))}
+							onValueChange={switchEntryMode}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
 				{activeEntryMode === "inventory" ? (
 					<>

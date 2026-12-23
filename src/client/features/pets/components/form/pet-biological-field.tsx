@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import {
 	CircleHelp,
 	Mars,
@@ -12,13 +11,12 @@ import {
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
-	AppFieldTitle,
 } from "#/client/shared/components/app-field";
-import { Field } from "#/client/shared/shadcn/components/ui/field";
 import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
+	AppRadioCard,
+	AppRadioGroup,
+} from "#/client/shared/components/app-radio-group";
+import { Field } from "#/client/shared/shadcn/components/ui/field";
 
 const PET_SEX_OPTIONS = [
 	{
@@ -98,46 +96,23 @@ export function PetBiologicalField() {
 				<Field key={group.key} className="gap-2">
 					<AppFieldLabel>{group.label}</AppFieldLabel>
 
-					<RadioGroup
+					<AppRadioGroup
+						columns={1}
 						value={group.value}
 						onValueChange={group.onValueChange}
-						className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+						className="sm:grid-cols-3"
 					>
-						{group.options.map((option) => {
-							const isSelected = group.value === option.value;
-							const IconComponent = option.icon;
-
-							return (
-								<AppFieldLabel
-									key={option.value}
-									htmlFor={option.id}
-									className="min-h-16 cursor-pointer justify-center"
-								>
-									<Field
-										orientation="horizontal"
-										className="w-full items-center justify-between gap-2 px-4! py-2!"
-									>
-										<div className="flex min-w-0 items-center gap-2">
-											<div
-												className={cn(
-													"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
-													isSelected
-														? "bg-primary text-primary-foreground"
-														: "bg-muted text-muted-foreground",
-												)}
-											>
-												<IconComponent className="size-4" aria-hidden="true" />
-											</div>
-											<AppFieldTitle className="text-sm leading-relaxed font-medium text-foreground">
-												{option.label}
-											</AppFieldTitle>
-										</div>
-										<RadioGroupItem value={option.value} id={option.id} />
-									</Field>
-								</AppFieldLabel>
-							);
-						})}
-					</RadioGroup>
+						{group.options.map((option) => (
+							<AppRadioCard
+								key={option.value}
+								id={option.id}
+								value={option.value}
+								title={option.label}
+								icon={option.icon}
+								className="min-h-16"
+							/>
+						))}
+					</AppRadioGroup>
 				</Field>
 			))}
 		</AppFieldSet>

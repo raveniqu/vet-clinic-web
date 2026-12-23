@@ -1,5 +1,6 @@
 import { Ban } from "lucide-react";
 import { useCancelQueueDialog } from "#/client/features/appointments/hooks/queue/use-cancel-queue-dialog";
+import { BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -95,6 +96,7 @@ export function CancelQueueDialog() {
 									type="submit"
 									variant="destructive"
 									size="sm"
+									className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 									disabled={isPending || isSubmitting}
 								>
 									{isPending || isSubmitting ? "กำลังยกเลิกคิว..." : "ยืนยันยกเลิกคิว"}

@@ -5,8 +5,10 @@ import {
 	AppFieldDescription,
 	AppFieldLabel,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -17,7 +19,6 @@ import {
 	DialogTitle,
 } from "#/client/shared/shadcn/components/ui/dialog";
 import { Switch } from "#/client/shared/shadcn/components/ui/switch";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function AdverseReactionDialog() {
 	const {
@@ -80,32 +81,15 @@ export function AdverseReactionDialog() {
 						/>
 					) : null}
 
-					<form.Field name="severity">
+					<form.AppField name="severity">
 						{(field) => (
-							<div className="flex flex-col gap-2">
-								<AppFieldLabel>ระดับความรุนแรงของปฏิกิริยา</AppFieldLabel>
-								<ToggleGroup
-									value={[field.state.value]}
-									onValueChange={(nextValues) => {
-										const matched = severityOptions.find(
-											(option) => option.value === nextValues[0],
-										);
-										if (matched) {
-											field.handleChange(matched.value);
-										}
-									}}
-									variant="outline"
-									className="flex-wrap justify-start"
-								>
-									{severityOptions.map((option) => (
-										<AppToggleGroupItem key={option.value} value={option.value}>
-											{option.label}
-										</AppToggleGroupItem>
-									))}
-								</ToggleGroup>
-							</div>
+							<field.ToggleGroupField
+								label="ระดับความรุนแรงของปฏิกิริยา"
+								disabled={isPending}
+								options={severityOptions}
+							/>
 						)}
-					</form.Field>
+					</form.AppField>
 
 					<form.AppField name="reactionSummary">
 						{(field) => (
@@ -165,6 +149,7 @@ export function AdverseReactionDialog() {
 							type="submit"
 							size="sm"
 							variant="destructive"
+							className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 							disabled={isPending}
 						>
 							{isPending ? (

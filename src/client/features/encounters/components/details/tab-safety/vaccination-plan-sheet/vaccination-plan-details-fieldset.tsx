@@ -14,7 +14,6 @@ import {
 } from "#/client/shared/components/app-field";
 import { extractFormErrorMessage } from "#/client/shared/components/app-form";
 import { AppComboboxInput } from "#/client/shared/components/app-input-group";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import {
 	Combobox,
 	ComboboxCollection,
@@ -28,7 +27,6 @@ import {
 	FieldContent,
 } from "#/client/shared/shadcn/components/ui/field";
 import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-group";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import type { PetPreventiveCategoryDto } from "#/shared/schemas/pets/pet-enums.schema";
 import type { PharmacyProductWithStockDto } from "#/shared/schemas/pharmacy/pharmacy-responses.schema";
 
@@ -61,43 +59,19 @@ export function VaccinationPlanDetailsFieldset() {
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-5">
-				<form.Field name="category">
+				<form.AppField name="category">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>หมวดหมู่โปรแกรมป้องกันโรค</AppFieldLabel>
-							<ToggleGroup
-								multiple={false}
-								spacing={2}
-								value={[field.state.value]}
-								onValueChange={(nextValues) => {
-									const matched = categoryOptions.find(
-										(option) => option.value === nextValues[0],
-									);
-									if (matched) {
-										clearSubmitError();
-										field.handleChange(matched.value);
-									}
-								}}
-								variant="outline"
-								className="w-full flex-wrap justify-start"
-							>
-								{categoryOptions.map((option) => {
-									const Icon = getPlanCategoryIcon(option.value);
-									return (
-										<AppToggleGroupItem
-											key={option.value}
-											value={option.value}
-											disabled={isSubmitting}
-										>
-											<Icon aria-hidden="true" />
-											<span>{option.label}</span>
-										</AppToggleGroupItem>
-									);
-								})}
-							</ToggleGroup>
-						</Field>
+						<field.ToggleGroupField
+							label="หมวดหมู่โปรแกรมป้องกันโรค"
+							disabled={isSubmitting}
+							options={categoryOptions.map((option) => ({
+								...option,
+								icon: getPlanCategoryIcon(option.value),
+							}))}
+							onValueChange={clearSubmitError}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
 				<form.Field name="productId">
 					{(field) => {

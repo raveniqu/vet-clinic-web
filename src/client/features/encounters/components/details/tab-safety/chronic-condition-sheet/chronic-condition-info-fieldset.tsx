@@ -3,47 +3,40 @@ import { AlertTriangle, HeartPulse, HelpCircle, Info } from "lucide-react";
 import { useChronicConditionFormContext } from "#/client/features/encounters/contexts/chronic-condition-form.context";
 import { CONDITION_SEVERITY_HINT_MAP } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import {
-	AppFieldDescription,
-	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import type { AppToggleTone } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Field,
-	FieldContent,
-} from "#/client/shared/shadcn/components/ui/field";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
+import { FieldContent } from "#/client/shared/shadcn/components/ui/field";
 import type { PetChronicConditionSeverityDto } from "#/shared/schemas/pets/pet-enums.schema";
 
-function getConditionSeverityVisual(severity: PetChronicConditionSeverityDto) {
+function getConditionSeverityVisual(severity: PetChronicConditionSeverityDto): {
+	icon: typeof AlertTriangle;
+	tone: AppToggleTone;
+} {
 	if (severity === "SEVERE") {
 		return {
-			Icon: AlertTriangle,
-			activeClassName:
-				"aria-pressed:bg-destructive/15 aria-pressed:text-destructive aria-pressed:border-destructive/30",
+			icon: AlertTriangle,
+			tone: "destructive",
 		};
 	}
 	if (severity === "MODERATE") {
 		return {
-			Icon: AlertTriangle,
-			activeClassName:
-				"aria-pressed:bg-warning/15 aria-pressed:text-warning aria-pressed:border-warning/30",
+			icon: AlertTriangle,
+			tone: "warning",
 		};
 	}
 	if (severity === "MILD") {
 		return {
-			Icon: Info,
-			activeClassName:
-				"aria-pressed:bg-primary/15 aria-pressed:text-primary aria-pressed:border-primary/30",
+			icon: Info,
+			tone: "primary",
 		};
 	}
 	return {
-		Icon: HelpCircle,
-		activeClassName:
-			"aria-pressed:bg-info/15 aria-pressed:text-info aria-pressed:border-info/30",
+		icon: HelpCircle,
+		tone: "info",
 	};
 }
 
@@ -84,7 +77,7 @@ export function ChronicConditionInfoFieldset() {
 										key={preset}
 										type="button"
 										size="xs"
-										variant="ghost"
+										variant="outline"
 										disabled={isSubmitting}
 										aria-pressed={field.state.value === preset}
 										onClick={() => {
@@ -92,7 +85,7 @@ export function ChronicConditionInfoFieldset() {
 											field.handleChange(preset);
 										}}
 										className={cn(
-											BUTTON_TRANSLUCENT_IDLE,
+											BUTTON_TRANSLUCENT_HOVER,
 											"aria-pressed:bg-primary/15 aria-pressed:text-primary",
 										)}
 									>
@@ -104,49 +97,20 @@ export function ChronicConditionInfoFieldset() {
 					</form.Field>
 				</div>
 
-				<form.Field name="severity">
+				<form.AppField name="severity">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>ระดับความรุนแรงของภาวะโรค</AppFieldLabel>
-							<ToggleGroup
-								multiple={false}
-								spacing={2}
-								value={[field.state.value]}
-								onValueChange={(nextValues) => {
-									const matched = severityOptions.find(
-										(option) => option.value === nextValues[0],
-									);
-									if (matched) {
-										clearSubmitError();
-										field.handleChange(matched.value);
-									}
-								}}
-								variant="outline"
-								className="w-full flex-wrap justify-start"
-							>
-								{severityOptions.map((option) => {
-									const { Icon, activeClassName } = getConditionSeverityVisual(
-										option.value,
-									);
-									return (
-										<AppToggleGroupItem
-											key={option.value}
-											value={option.value}
-											disabled={isSubmitting}
-											className={activeClassName}
-										>
-											<Icon aria-hidden="true" />
-											<span>{option.label}</span>
-										</AppToggleGroupItem>
-									);
-								})}
-							</ToggleGroup>
-							<AppFieldDescription>
-								{CONDITION_SEVERITY_HINT_MAP[field.state.value]}
-							</AppFieldDescription>
-						</Field>
+						<field.ToggleGroupField
+							label="ระดับความรุนแรงของภาวะโรค"
+							disabled={isSubmitting}
+							options={severityOptions.map((option) => ({
+								...option,
+								...getConditionSeverityVisual(option.value),
+							}))}
+							description={(value) => CONDITION_SEVERITY_HINT_MAP[value]}
+							onValueChange={clearSubmitError}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
 				<form.AppField name="managementNotes">
 					{(field) => (

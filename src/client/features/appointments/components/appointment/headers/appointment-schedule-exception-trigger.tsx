@@ -31,7 +31,7 @@ export function AppointmentScheduleExceptionTrigger() {
 				render={
 					<Button
 						type="button"
-						variant="ghost"
+						variant="outline"
 						size={isMobile ? "icon-sm" : isSidebarOpen ? "icon" : "default"}
 						aria-label="จัดการช่วงเวลาพิเศษสัตวแพทย์"
 						onClick={handleOpen}

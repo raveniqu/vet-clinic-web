@@ -42,7 +42,7 @@ export function AppStepFormActions({
 					<Button
 						key={`${keyPrefix}-prev-step`}
 						type="button"
-						variant="ghost"
+						variant="outline"
 						size={buttonSize}
 						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={onPrevStep}
@@ -55,7 +55,7 @@ export function AppStepFormActions({
 					<Button
 						key={`${keyPrefix}-cancel`}
 						type="button"
-						variant="ghost"
+						variant="outline"
 						size={buttonSize}
 						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={onCancel}
@@ -112,7 +112,7 @@ export function AppStepFormActions({
 							<Button
 								key={`${keyPrefix}-create-quick-submit`}
 								type="button"
-								variant="ghost"
+								variant="outline"
 								size={buttonSize}
 								className={BUTTON_TRANSLUCENT_HOVER}
 								onClick={onQuickSubmit}

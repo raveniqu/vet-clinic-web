@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import {
 	AlertTriangle,
 	HeartPulse,
@@ -10,22 +9,11 @@ import {
 import { useMedicalAlertFormContext } from "#/client/features/encounters/contexts/medical-alert-form.context";
 import { MEDICAL_ALERT_SEVERITY_HINT_MAP } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import {
-	AppFieldDescription,
-	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
-	AppFieldTitle,
 } from "#/client/shared/components/app-field";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
-import {
-	Field,
-	FieldContent,
-} from "#/client/shared/shadcn/components/ui/field";
-import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
+import type { AppToggleTone } from "#/client/shared/components/app-toggle-group";
+import { FieldContent } from "#/client/shared/shadcn/components/ui/field";
 import type {
 	PetMedicalAlertCategoryDto,
 	PetMedicalAlertSeverityDto,
@@ -47,25 +35,25 @@ function getAlertCategoryIcon(category: PetMedicalAlertCategoryDto) {
 	return HeartPulse;
 }
 
-function getAlertSeverityVisual(severity: PetMedicalAlertSeverityDto) {
+function getAlertSeverityVisual(severity: PetMedicalAlertSeverityDto): {
+	icon: typeof ShieldAlert;
+	tone: AppToggleTone;
+} {
 	if (severity === "CRITICAL" || severity === "HIGH") {
 		return {
-			Icon: ShieldAlert,
-			activeClassName:
-				"aria-pressed:bg-destructive/15 aria-pressed:text-destructive aria-pressed:border-destructive/30",
+			icon: ShieldAlert,
+			tone: "destructive",
 		};
 	}
 	if (severity === "WARNING") {
 		return {
-			Icon: AlertTriangle,
-			activeClassName:
-				"aria-pressed:bg-warning/15 aria-pressed:text-warning aria-pressed:border-warning/30",
+			icon: AlertTriangle,
+			tone: "warning",
 		};
 	}
 	return {
-		Icon: Info,
-		activeClassName:
-			"aria-pressed:bg-primary/15 aria-pressed:text-primary aria-pressed:border-primary/30",
+		icon: Info,
+		tone: "info",
 	};
 }
 
@@ -86,114 +74,36 @@ export function MedicalAlertClassificationFieldset() {
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-5">
-				<form.Field name="category">
+				<form.AppField name="category">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>หมวดหมู่ข้อควรระวังทางการแพทย์</AppFieldLabel>
-							<RadioGroup
-								value={field.state.value}
-								onValueChange={(nextValue) => {
-									const matched = categoryOptions.find(
-										(option) => option.value === nextValue,
-									);
-									if (matched) {
-										clearSubmitError();
-										field.handleChange(matched.value);
-									}
-								}}
-								className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-							>
-								{categoryOptions.map((option) => {
-									const optionId = `medical-alert-category-${option.value}`;
-									const isSelected = field.state.value === option.value;
-									const Icon = getAlertCategoryIcon(option.value);
-
-									return (
-										<AppFieldLabel
-											key={option.value}
-											htmlFor={optionId}
-											className="h-full cursor-pointer"
-										>
-											<Field
-												orientation="horizontal"
-												data-disabled={isSubmitting}
-												className="w-full items-start justify-between gap-2"
-											>
-												<div className="flex min-w-0 items-start gap-3">
-													<div
-														className={cn(
-															"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
-															isSelected
-																? "bg-primary text-primary-foreground"
-																: "bg-muted text-muted-foreground",
-														)}
-													>
-														<Icon className="size-4" aria-hidden="true" />
-													</div>
-													<FieldContent className="gap-1">
-														<AppFieldTitle>{option.label}</AppFieldTitle>
-														<AppFieldDescription>
-															{ALERT_CATEGORY_DESCRIPTION_MAP[option.value]}
-														</AppFieldDescription>
-													</FieldContent>
-												</div>
-												<RadioGroupItem
-													value={option.value}
-													id={optionId}
-													disabled={isSubmitting}
-												/>
-											</Field>
-										</AppFieldLabel>
-									);
-								})}
-							</RadioGroup>
-						</Field>
+						<field.RadioGroupField
+							label="หมวดหมู่ข้อควรระวังทางการแพทย์"
+							disabled={isSubmitting}
+							options={categoryOptions.map((option) => ({
+								value: option.value,
+								label: option.label,
+								description: ALERT_CATEGORY_DESCRIPTION_MAP[option.value],
+								icon: getAlertCategoryIcon(option.value),
+							}))}
+							onValueChange={clearSubmitError}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
-				<form.Field name="severity">
+				<form.AppField name="severity">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>ระดับความเร่งด่วนของคำเตือน</AppFieldLabel>
-							<ToggleGroup
-								multiple={false}
-								spacing={2}
-								value={[field.state.value]}
-								onValueChange={(nextValues) => {
-									const matched = severityOptions.find(
-										(option) => option.value === nextValues[0],
-									);
-									if (matched) {
-										clearSubmitError();
-										field.handleChange(matched.value);
-									}
-								}}
-								variant="outline"
-								className="w-full flex-wrap justify-start"
-							>
-								{severityOptions.map((option) => {
-									const { Icon, activeClassName } = getAlertSeverityVisual(
-										option.value,
-									);
-									return (
-										<AppToggleGroupItem
-											key={option.value}
-											value={option.value}
-											disabled={isSubmitting}
-											className={activeClassName}
-										>
-											<Icon aria-hidden="true" />
-											<span>{option.label}</span>
-										</AppToggleGroupItem>
-									);
-								})}
-							</ToggleGroup>
-							<AppFieldDescription>
-								{MEDICAL_ALERT_SEVERITY_HINT_MAP[field.state.value]}
-							</AppFieldDescription>
-						</Field>
+						<field.ToggleGroupField
+							label="ระดับความเร่งด่วนของคำเตือน"
+							disabled={isSubmitting}
+							options={severityOptions.map((option) => ({
+								...option,
+								...getAlertSeverityVisual(option.value),
+							}))}
+							description={(value) => MEDICAL_ALERT_SEVERITY_HINT_MAP[value]}
+							onValueChange={clearSubmitError}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 			</FieldContent>
 		</AppFieldSet>
 	);

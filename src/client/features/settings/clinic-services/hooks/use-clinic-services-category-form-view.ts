@@ -240,8 +240,7 @@ export function useClinicServicesCategoryFormView() {
 		[],
 	);
 
-	const handleStatusChange = useCallback((nextValues: readonly string[]) => {
-		const selected = nextValues[0];
+	const handleStatusChange = useCallback((selected: string) => {
 		if (selected === "ACTIVE" || selected === "INACTIVE") {
 			setFormState((prev) => ({ ...prev, status: selected }));
 			setErrorMessage(null);

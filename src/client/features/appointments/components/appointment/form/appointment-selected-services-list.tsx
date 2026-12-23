@@ -19,7 +19,10 @@ import {
 } from "#/client/shared/components/app-input-group";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -40,7 +43,6 @@ import {
 	PopoverTitle,
 	PopoverTrigger,
 } from "#/client/shared/shadcn/components/ui/popover";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function AppointmentSelectedServicesList() {
 	const {
@@ -173,12 +175,12 @@ export function AppointmentSelectedServicesList() {
 													ระยะเวลาบริการ (นาที) *
 												</AppFieldLabel>
 
-												<ToggleGroup
-													multiple={false}
+												<AppToggleGroup
+													allowDeselect
 													size="sm"
-													value={activePresetValue ? [activePresetValue] : []}
+													value={activePresetValue ?? null}
 													onValueChange={handlePresetChange}
-													className="flex flex-wrap gap-1"
+													className="gap-1"
 												>
 													{presetOptions.map((preset) => (
 														<AppToggleGroupItem
@@ -189,7 +191,7 @@ export function AppointmentSelectedServicesList() {
 															<span>{preset.label}</span>
 														</AppToggleGroupItem>
 													))}
-												</ToggleGroup>
+												</AppToggleGroup>
 
 												<AppInputGroup>
 													<AppInputGroupInput

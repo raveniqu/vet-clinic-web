@@ -14,6 +14,7 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { AppCollapsibleArchivedFooter } from "#/client/shared/components/app-collapsible-archived-footer";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import {
 	AppSelectContent,
 	AppSelectTrigger,
@@ -215,8 +216,9 @@ export function AppointmentScheduleExceptionListTab() {
 								{hasActiveFilters && totalActiveCount > 0 ? (
 									<Button
 										type="button"
-										variant="outline"
+										variant="ghost"
 										size="sm"
+										className={BUTTON_TRANSLUCENT_HOVER}
 										onClick={resetFilters}
 									>
 										<RotateCcw data-icon="inline-start" aria-hidden="true" />

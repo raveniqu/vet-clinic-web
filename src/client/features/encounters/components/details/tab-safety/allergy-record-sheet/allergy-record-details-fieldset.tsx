@@ -10,18 +10,12 @@ import {
 } from "lucide-react";
 import { useAllergyRecordFormContext } from "#/client/features/encounters/contexts/allergy-record-form.context";
 import {
-	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Field,
-	FieldContent,
-} from "#/client/shared/shadcn/components/ui/field";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
+import { FieldContent } from "#/client/shared/shadcn/components/ui/field";
 import type { PetAllergyTypeDto } from "#/shared/schemas/pets/pet-enums.schema";
 
 function getAllergyTypeIcon(type: PetAllergyTypeDto) {
@@ -51,44 +45,19 @@ export function AllergyRecordDetailsFieldset() {
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-5">
-				<form.Field name="allergyType">
+				<form.AppField name="allergyType">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>ประเภทการแพ้</AppFieldLabel>
-							<ToggleGroup
-								multiple={false}
-								spacing={2}
-								value={[field.state.value]}
-								onValueChange={(nextValues) => {
-									const matched = allergyTypeOptions.find(
-										(option) => option.value === nextValues[0],
-									);
-									if (matched) {
-										clearSubmitError();
-										field.handleChange(matched.value);
-									}
-								}}
-								variant="outline"
-								className="w-full flex-wrap justify-start"
-							>
-								{allergyTypeOptions.map((option) => {
-									const Icon = getAllergyTypeIcon(option.value);
-									return (
-										<AppToggleGroupItem
-											key={option.value}
-											value={option.value}
-											disabled={isSubmitting}
-											className="aria-pressed:border-primary/30 aria-pressed:bg-primary/15 aria-pressed:text-primary"
-										>
-											<Icon aria-hidden="true" />
-											<span>{option.label}</span>
-										</AppToggleGroupItem>
-									);
-								})}
-							</ToggleGroup>
-						</Field>
+						<field.ToggleGroupField
+							label="ประเภทการแพ้"
+							disabled={isSubmitting}
+							options={allergyTypeOptions.map((option) => ({
+								...option,
+								icon: getAllergyTypeIcon(option.value),
+							}))}
+							onValueChange={clearSubmitError}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
 				<div className="flex flex-col gap-4">
 					<form.AppField name="allergenName">
@@ -110,7 +79,7 @@ export function AllergyRecordDetailsFieldset() {
 										key={preset}
 										type="button"
 										size="xs"
-										variant="ghost"
+										variant="outline"
 										disabled={isSubmitting}
 										aria-pressed={field.state.value === preset}
 										onClick={() => {
@@ -118,7 +87,7 @@ export function AllergyRecordDetailsFieldset() {
 											field.handleChange(preset);
 										}}
 										className={cn(
-											BUTTON_TRANSLUCENT_IDLE,
+											BUTTON_TRANSLUCENT_HOVER,
 											"aria-pressed:bg-primary/15 aria-pressed:text-primary",
 										)}
 									>
@@ -162,7 +131,7 @@ export function AllergyRecordDetailsFieldset() {
 										key={preset}
 										type="button"
 										size="xs"
-										variant="ghost"
+										variant="outline"
 										disabled={isSubmitting}
 										aria-pressed={field.state.value === preset}
 										onClick={() => {
@@ -170,7 +139,7 @@ export function AllergyRecordDetailsFieldset() {
 											field.handleChange(preset);
 										}}
 										className={cn(
-											BUTTON_TRANSLUCENT_IDLE,
+											BUTTON_TRANSLUCENT_HOVER,
 											"aria-pressed:bg-primary/15 aria-pressed:text-primary",
 										)}
 									>

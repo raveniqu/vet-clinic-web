@@ -8,10 +8,12 @@ import {
 } from "lucide-react";
 import { useEncounterVaccineCategoryBar } from "#/client/features/encounters/hooks/use-encounter-vaccine-category-bar";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import type { PreventiveCategoryFilter } from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 function getCategoryIcon(category: PreventiveCategoryFilter) {
 	switch (category) {
@@ -39,18 +41,12 @@ export function EncounterVaccineCategoryBar() {
 
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-4">
-			<ToggleGroup
-				value={[activeCategory]}
-				onValueChange={(nextValues) => {
-					const matched = categoryOptions.find(
-						(option) => option.value === nextValues[0],
-					);
-					if (matched) {
-						setActiveCategory(matched.value);
-					}
-				}}
-				variant="outline"
-				className="flex-wrap justify-start"
+			<AppToggleGroup
+				value={activeCategory}
+				onValueChange={(next) =>
+					setActiveCategory(next as PreventiveCategoryFilter)
+				}
+				className="w-fit"
 			>
 				{categoryOptions.map((option) => (
 					<AppToggleGroupItem key={option.value} value={option.value}>
@@ -61,7 +57,7 @@ export function EncounterVaccineCategoryBar() {
 						</span>
 					</AppToggleGroupItem>
 				))}
-			</ToggleGroup>
+			</AppToggleGroup>
 
 			{canPrepareVaccinePlan || canRecordVaccination ? (
 				<div className="flex flex-wrap items-center gap-2">

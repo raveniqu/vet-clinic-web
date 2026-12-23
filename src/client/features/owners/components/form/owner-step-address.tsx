@@ -6,19 +6,15 @@ import {
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
-	AppFieldTitle,
 } from "#/client/shared/components/app-field";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	AppRadioCard,
+	AppRadioGroup,
+} from "#/client/shared/components/app-radio-group";
 import { AppThaiAddressFields } from "#/client/shared/components/app-thai-address-fields";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Field,
-	FieldContent,
-} from "#/client/shared/shadcn/components/ui/field";
-import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
+import { Field } from "#/client/shared/shadcn/components/ui/field";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import { Switch } from "#/client/shared/shadcn/components/ui/switch";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
@@ -100,53 +96,22 @@ export function OwnerStepAddress() {
 								<MapPinIcon className="size-4" aria-hidden="true" />
 								<span>กำหนดที่อยู่หลักในการติดต่อ</span>
 							</AppFieldLabel>
-							<RadioGroup
+							<AppRadioGroup
 								value={defaultAddressType}
 								onValueChange={handleDefaultAddressTypeChange}
-								className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+								className="gap-4"
 							>
-								<AppFieldLabel
-									htmlFor="default-address-residential"
-									className="cursor-pointer"
-								>
-									<Field
-										orientation="horizontal"
-										className="w-full items-center justify-between gap-4"
-									>
-										<FieldContent className="gap-1">
-											<AppFieldTitle>ที่อยู่ปัจจุบัน</AppFieldTitle>
-											<AppFieldDescription>
-												ใช้เป็นค่าเริ่มต้นในการติดต่อ
-											</AppFieldDescription>
-										</FieldContent>
-										<RadioGroupItem
-											value="residential"
-											id="default-address-residential"
-										/>
-									</Field>
-								</AppFieldLabel>
-
-								<AppFieldLabel
-									htmlFor="default-address-billing"
-									className="cursor-pointer"
-								>
-									<Field
-										orientation="horizontal"
-										className="w-full items-center justify-between gap-4"
-									>
-										<FieldContent className="gap-1">
-											<AppFieldTitle>ที่อยู่ออกใบเสร็จ</AppFieldTitle>
-											<AppFieldDescription>
-												ใช้เป็นค่าเริ่มต้นแทนที่อยู่ปัจจุบัน
-											</AppFieldDescription>
-										</FieldContent>
-										<RadioGroupItem
-											value="billing"
-											id="default-address-billing"
-										/>
-									</Field>
-								</AppFieldLabel>
-							</RadioGroup>
+								<AppRadioCard
+									value="residential"
+									title="ที่อยู่ปัจจุบัน"
+									description="ใช้เป็นค่าเริ่มต้นในการติดต่อ"
+								/>
+								<AppRadioCard
+									value="billing"
+									title="ที่อยู่ออกใบเสร็จ"
+									description="ใช้เป็นค่าเริ่มต้นแทนที่อยู่ปัจจุบัน"
+								/>
+							</AppRadioGroup>
 						</Field>
 					</div>
 				) : (

@@ -94,7 +94,7 @@ export function AppointmentDetailSheetFooter() {
 							render={
 								<Button
 									type="button"
-									variant="ghost"
+									variant="outline"
 									size="icon"
 									disabled={isMutating}
 									aria-label="การดำเนินการเพิ่มเติม"
@@ -168,7 +168,7 @@ export function AppointmentDetailSheetFooter() {
 				{canEditDetails ? (
 					<Button
 						type="button"
-						variant="ghost"
+						variant="outline"
 						disabled={isMutating}
 						onClick={handleEnterEdit}
 						className={BUTTON_TRANSLUCENT_HOVER}

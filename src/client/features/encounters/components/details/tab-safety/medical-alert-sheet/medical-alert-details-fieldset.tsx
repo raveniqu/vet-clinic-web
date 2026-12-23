@@ -5,7 +5,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { FieldContent } from "#/client/shared/shadcn/components/ui/field";
 
@@ -21,7 +21,7 @@ export function MedicalAlertDetailsFieldset() {
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-5">
-				<div className="flex flex-col gap-2">
+				<div className="flex flex-col gap-4">
 					<form.AppField name="title">
 						{(field) => (
 							<field.TextField
@@ -41,7 +41,7 @@ export function MedicalAlertDetailsFieldset() {
 										key={preset}
 										type="button"
 										size="xs"
-										variant="ghost"
+										variant="outline"
 										disabled={isSubmitting}
 										aria-pressed={field.state.value === preset}
 										onClick={() => {
@@ -49,7 +49,7 @@ export function MedicalAlertDetailsFieldset() {
 											field.handleChange(preset);
 										}}
 										className={cn(
-											BUTTON_TRANSLUCENT_IDLE,
+											BUTTON_TRANSLUCENT_HOVER,
 											"aria-pressed:bg-primary/15 aria-pressed:text-primary",
 										)}
 									>

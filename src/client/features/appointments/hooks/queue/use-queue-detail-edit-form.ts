@@ -1,12 +1,11 @@
 import { useStore } from "@tanstack/react-form";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useQueueDetailContext } from "#/client/features/appointments/contexts/queue/queue-detail.context";
 import { mapDetailEditFormToInput } from "#/client/features/appointments/helpers/queue/queue-form-mapper.helper";
 import { getPriorityImpactDescription } from "#/client/features/appointments/helpers/queue/queue-status.helper";
 import type { QueueDetailEditFormValues } from "#/client/features/appointments/models/queue/queue-forms.model";
 import { queueDetailEditFormSchema } from "#/client/features/appointments/models/queue/queue-forms.model";
 import { useAppForm } from "#/client/shared/components/app-form";
-import type { QueuePriorityLevelDto } from "#/shared/schemas/queues/queue-enums.schema";
 import { useQueueActions, useQueueBoardData } from "./use-queues";
 
 export const QUEUE_DETAIL_EDIT_FORM_ID = "queue-detail-edit-form";
@@ -84,20 +83,11 @@ export function useQueueDetailEditForm() {
 		[vetWorkloads],
 	);
 
-	const handlePriorityChange = useCallback(
-		(nextPriority: QueuePriorityLevelDto) => {
-			form.setFieldValue("priorityLevel", nextPriority);
-		},
-		[form],
-	);
-
 	return {
 		formId: QUEUE_DETAIL_EDIT_FORM_ID,
 		form,
 		isPending: isUpdatingEntry,
-		selectedPriority,
 		priorityImpactText,
 		vetOptions,
-		handlePriorityChange,
 	};
 }

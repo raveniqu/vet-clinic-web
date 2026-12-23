@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import {
 	AlertTriangle,
 	Building2,
@@ -18,60 +17,41 @@ import {
 } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
-	AppFieldDescription,
-	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
-	AppFieldTitle,
 } from "#/client/shared/components/app-field";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
-import {
-	Field,
-	FieldContent,
-} from "#/client/shared/shadcn/components/ui/field";
-import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
+import type { AppToggleTone } from "#/client/shared/components/app-toggle-group";
+import { FieldContent } from "#/client/shared/shadcn/components/ui/field";
 import type {
 	PetAllergySeverityDto,
 	PetClinicalDataSourceDto,
 } from "#/shared/schemas/pets/pet-enums.schema";
 
-function getAllergySeverityVisual(severity: PetAllergySeverityDto) {
-	if (severity === "LIFE_THREATENING") {
+function getAllergySeverityVisual(severity: PetAllergySeverityDto): {
+	icon: typeof ShieldAlert;
+	tone: AppToggleTone;
+} {
+	if (severity === "LIFE_THREATENING" || severity === "SEVERE") {
 		return {
-			Icon: ShieldAlert,
-			activeClassName:
-				"aria-pressed:bg-destructive/15 aria-pressed:text-destructive aria-pressed:border-destructive/30",
-		};
-	}
-	if (severity === "SEVERE") {
-		return {
-			Icon: AlertTriangle,
-			activeClassName:
-				"aria-pressed:bg-destructive/15 aria-pressed:text-destructive aria-pressed:border-destructive/30",
+			icon: severity === "LIFE_THREATENING" ? ShieldAlert : AlertTriangle,
+			tone: "destructive",
 		};
 	}
 	if (severity === "MODERATE") {
 		return {
-			Icon: AlertTriangle,
-			activeClassName:
-				"aria-pressed:bg-warning/15 aria-pressed:text-warning aria-pressed:border-warning/30",
+			icon: AlertTriangle,
+			tone: "warning",
 		};
 	}
 	if (severity === "MILD") {
 		return {
-			Icon: Info,
-			activeClassName:
-				"aria-pressed:bg-primary/15 aria-pressed:text-primary aria-pressed:border-primary/30",
+			icon: Info,
+			tone: "primary",
 		};
 	}
 	return {
-		Icon: HelpCircle,
-		activeClassName:
-			"aria-pressed:bg-info/15 aria-pressed:text-info aria-pressed:text-info",
+		icon: HelpCircle,
+		tone: "info",
 	};
 }
 
@@ -101,120 +81,39 @@ export function AllergyRecordVerificationFieldset() {
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-5">
-				<form.Field name="severity">
+				<form.AppField name="severity">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>ระดับความรุนแรงของอาการแพ้</AppFieldLabel>
-							<ToggleGroup
-								multiple={false}
-								spacing={2}
-								value={[field.state.value]}
-								onValueChange={(nextValues) => {
-									const matched = severityOptions.find(
-										(option) => option.value === nextValues[0],
-									);
-									if (matched) {
-										clearSubmitError();
-										field.handleChange(matched.value);
-									}
-								}}
-								variant="outline"
-								className="w-full flex-wrap justify-start"
-							>
-								{severityOptions.map((option) => {
-									const { Icon, activeClassName } = getAllergySeverityVisual(
-										option.value,
-									);
-									return (
-										<AppToggleGroupItem
-											key={option.value}
-											value={option.value}
-											disabled={isSubmitting}
-											className={activeClassName}
-										>
-											<Icon aria-hidden="true" />
-											<span>{option.label}</span>
-										</AppToggleGroupItem>
-									);
-								})}
-							</ToggleGroup>
-							<AppFieldDescription>
-								{ALLERGY_SEVERITY_HINT_MAP[field.state.value]}
-							</AppFieldDescription>
-						</Field>
+						<field.ToggleGroupField
+							label="ระดับความรุนแรงของอาการแพ้"
+							disabled={isSubmitting}
+							options={severityOptions.map((option) => ({
+								...option,
+								...getAllergySeverityVisual(option.value),
+							}))}
+							description={(value) => ALLERGY_SEVERITY_HINT_MAP[value]}
+							onValueChange={clearSubmitError}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
 				{canChooseConfirmed ? (
-					<form.Field name="verificationStatus">
+					<form.AppField name="verificationStatus">
 						{(field) => (
-							<Field className="gap-2">
-								<AppFieldLabel>สถานะการยืนยันทางคลินิก</AppFieldLabel>
-								<RadioGroup
-									value={field.state.value}
-									onValueChange={(nextValue) => {
-										const matched = verificationOptions.find(
-											(option) => option.value === nextValue,
-										);
-										if (matched) {
-											clearSubmitError();
-											field.handleChange(matched.value);
-										}
-									}}
-									className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-								>
-									{verificationOptions.map((option) => {
-										const optionId = `allergy-verification-${option.value}`;
-										const isSelected = field.state.value === option.value;
-										const Icon =
-											option.value === "CONFIRMED" ? CheckCircle2 : HelpCircle;
-
-										return (
-											<AppFieldLabel
-												key={option.value}
-												htmlFor={optionId}
-												className="h-full cursor-pointer"
-											>
-												<Field
-													orientation="horizontal"
-													data-disabled={isSubmitting}
-													className="w-full items-center justify-between gap-2"
-												>
-													<div className="flex min-w-0 items-center gap-3">
-														<div
-															className={cn(
-																"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
-																isSelected
-																	? "bg-primary text-primary-foreground"
-																	: "bg-muted text-muted-foreground",
-															)}
-														>
-															<Icon className="size-4" aria-hidden="true" />
-														</div>
-														<FieldContent className="gap-0">
-															<AppFieldTitle>{option.label}</AppFieldTitle>
-															<AppFieldDescription>
-																{
-																	ALLERGY_VERIFICATION_DESCRIPTION_MAP[
-																		option.value
-																	]
-																}
-															</AppFieldDescription>
-														</FieldContent>
-													</div>
-													<RadioGroupItem
-														value={option.value}
-														id={optionId}
-														disabled={isSubmitting}
-													/>
-												</Field>
-											</AppFieldLabel>
-										);
-									})}
-								</RadioGroup>
-							</Field>
+							<field.RadioGroupField
+								label="สถานะการยืนยันทางคลินิก"
+								disabled={isSubmitting}
+								options={verificationOptions.map((option) => ({
+									value: option.value,
+									label: option.label,
+									description:
+										ALLERGY_VERIFICATION_DESCRIPTION_MAP[option.value],
+									icon:
+										option.value === "CONFIRMED" ? CheckCircle2 : HelpCircle,
+								}))}
+								onValueChange={clearSubmitError}
+							/>
 						)}
-					</form.Field>
+					</form.AppField>
 				) : (
 					<AppAlert
 						alertType="info"
@@ -223,44 +122,19 @@ export function AllergyRecordVerificationFieldset() {
 					/>
 				)}
 
-				<form.Field name="dataSource">
+				<form.AppField name="dataSource">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>แหล่งที่มาของข้อมูล</AppFieldLabel>
-							<ToggleGroup
-								multiple={false}
-								spacing={2}
-								value={[field.state.value]}
-								onValueChange={(nextValues) => {
-									const matched = dataSourceOptions.find(
-										(option) => option.value === nextValues[0],
-									);
-									if (matched) {
-										clearSubmitError();
-										field.handleChange(matched.value);
-									}
-								}}
-								variant="outline"
-								className="w-full flex-wrap justify-start"
-							>
-								{dataSourceOptions.map((option) => {
-									const Icon = getDataSourceIcon(option.value);
-									return (
-										<AppToggleGroupItem
-											key={option.value}
-											value={option.value}
-											disabled={isSubmitting}
-											className="aria-pressed:border-primary/30 aria-pressed:bg-primary/15 aria-pressed:text-primary"
-										>
-											<Icon aria-hidden="true" />
-											<span>{option.label}</span>
-										</AppToggleGroupItem>
-									);
-								})}
-							</ToggleGroup>
-						</Field>
+						<field.ToggleGroupField
+							label="แหล่งที่มาของข้อมูล"
+							disabled={isSubmitting}
+							options={dataSourceOptions.map((option) => ({
+								...option,
+								icon: getDataSourceIcon(option.value),
+							}))}
+							onValueChange={clearSubmitError}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					<form.AppField name="identifiedDate">

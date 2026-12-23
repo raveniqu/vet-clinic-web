@@ -37,7 +37,10 @@ import {
 	AppSheetHeader,
 	AppSheetTitle,
 } from "#/client/shared/components/app-sheet";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Combobox,
@@ -56,7 +59,6 @@ import {
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function PrescriptionOrderSheet() {
 	const {
@@ -458,32 +460,28 @@ export function PrescriptionOrderSheet() {
 																	<InputGroupText>วัน</InputGroupText>
 																</InputGroupAddon>
 															</AppInputGroup>
-															<ToggleGroup
-																value={
-																	field.state.value ? [field.state.value] : []
-																}
-																onValueChange={(nextValues) => {
-																	const selected = nextValues[0];
+															<AppToggleGroup
+																allowDeselect
+																size="sm"
+																value={field.state.value || null}
+																onValueChange={(selected) => {
 																	if (selected) {
 																		applyDurationPreset(index, selected);
 																	}
 																}}
-																variant="outline"
-																className="flex-wrap justify-start"
 															>
 																{durationPresets.map((days) => (
 																	<AppToggleGroupItem
 																		key={days}
 																		value={days}
 																		disabled={isSubmitting}
-																		size="sm"
 																	>
 																		<span className="tabular-nums">
 																			{days} วัน
 																		</span>
 																	</AppToggleGroupItem>
 																))}
-															</ToggleGroup>
+															</AppToggleGroup>
 															{firstError ? (
 																<AppFieldError id={errorId}>
 																	{firstError}
@@ -560,30 +558,26 @@ export function PrescriptionOrderSheet() {
 																field.handleChange(event.target.value)
 															}
 														/>
-														<ToggleGroup
-															value={
-																field.state.value ? [field.state.value] : []
-															}
-															onValueChange={(nextValues) => {
-																const selected = nextValues[0];
+														<AppToggleGroup
+															allowDeselect
+															size="sm"
+															value={field.state.value || null}
+															onValueChange={(selected) => {
 																if (selected) {
 																	applyFrequencyPreset(index, selected);
 																}
 															}}
-															variant="outline"
-															className="flex-wrap justify-start"
 														>
 															{frequencyPresets.map((preset) => (
 																<AppToggleGroupItem
 																	key={preset}
 																	value={preset}
 																	disabled={isSubmitting}
-																	size="sm"
 																>
 																	{preset}
 																</AppToggleGroupItem>
 															))}
-														</ToggleGroup>
+														</AppToggleGroup>
 														{firstError ? (
 															<AppFieldError id={errorId}>
 																{firstError}

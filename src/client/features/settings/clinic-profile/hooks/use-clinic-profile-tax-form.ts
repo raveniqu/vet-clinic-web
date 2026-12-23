@@ -25,8 +25,7 @@ export function useClinicProfileTaxForm() {
 	);
 
 	const handleVatStatusChange = useCallback(
-		(nextValues: readonly string[]) => {
-			const selected = nextValues[0];
+		(selected: string) => {
 			if (selected === "registered") {
 				setFieldValue("isVatRegistered", true);
 			} else if (selected === "unregistered") {

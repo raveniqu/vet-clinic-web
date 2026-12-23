@@ -11,16 +11,10 @@ import {
 import { useChronicConditionFormContext } from "#/client/features/encounters/contexts/chronic-condition-form.context";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
-	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
-import {
-	Field,
-	FieldContent,
-} from "#/client/shared/shadcn/components/ui/field";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
+import { FieldContent } from "#/client/shared/shadcn/components/ui/field";
 import type {
 	PetChronicConditionStatusDto,
 	PetClinicalDataSourceDto,
@@ -65,44 +59,19 @@ export function ChronicConditionDiagnosisFieldset() {
 
 			<FieldContent className="flex flex-col gap-5">
 				{canChooseConfirmedStatus ? (
-					<form.Field name="conditionStatus">
+					<form.AppField name="conditionStatus">
 						{(field) => (
-							<Field className="gap-2">
-								<AppFieldLabel>สถานะโรคประจำตัว</AppFieldLabel>
-								<ToggleGroup
-									multiple={false}
-									spacing={2}
-									value={[field.state.value]}
-									onValueChange={(nextValues) => {
-										const matched = statusOptions.find(
-											(option) => option.value === nextValues[0],
-										);
-										if (matched) {
-											clearSubmitError();
-											field.handleChange(matched.value);
-										}
-									}}
-									variant="outline"
-									className="w-full flex-wrap justify-start"
-								>
-									{statusOptions.map((option) => {
-										const Icon = getConditionStatusIcon(option.value);
-										return (
-											<AppToggleGroupItem
-												key={option.value}
-												value={option.value}
-												disabled={isSubmitting}
-												className="aria-pressed:border-primary/30 aria-pressed:bg-primary/15 aria-pressed:text-primary"
-											>
-												<Icon aria-hidden="true" />
-												<span>{option.label}</span>
-											</AppToggleGroupItem>
-										);
-									})}
-								</ToggleGroup>
-							</Field>
+							<field.ToggleGroupField
+								label="สถานะโรคประจำตัว"
+								disabled={isSubmitting}
+								options={statusOptions.map((option) => ({
+									...option,
+									icon: getConditionStatusIcon(option.value),
+								}))}
+								onValueChange={clearSubmitError}
+							/>
 						)}
-					</form.Field>
+					</form.AppField>
 				) : (
 					<AppAlert
 						alertType="info"
@@ -111,44 +80,19 @@ export function ChronicConditionDiagnosisFieldset() {
 					/>
 				)}
 
-				<form.Field name="dataSource">
+				<form.AppField name="dataSource">
 					{(field) => (
-						<Field className="gap-2">
-							<AppFieldLabel>แหล่งที่มาของข้อมูล</AppFieldLabel>
-							<ToggleGroup
-								multiple={false}
-								spacing={2}
-								value={[field.state.value]}
-								onValueChange={(nextValues) => {
-									const matched = dataSourceOptions.find(
-										(option) => option.value === nextValues[0],
-									);
-									if (matched) {
-										clearSubmitError();
-										field.handleChange(matched.value);
-									}
-								}}
-								variant="outline"
-								className="w-full flex-wrap justify-start"
-							>
-								{dataSourceOptions.map((option) => {
-									const Icon = getDataSourceIcon(option.value);
-									return (
-										<AppToggleGroupItem
-											key={option.value}
-											value={option.value}
-											disabled={isSubmitting}
-											className="aria-pressed:border-primary/30 aria-pressed:bg-primary/15 aria-pressed:text-primary"
-										>
-											<Icon aria-hidden="true" />
-											<span>{option.label}</span>
-										</AppToggleGroupItem>
-									);
-								})}
-							</ToggleGroup>
-						</Field>
+						<field.ToggleGroupField
+							label="แหล่งที่มาของข้อมูล"
+							disabled={isSubmitting}
+							options={dataSourceOptions.map((option) => ({
+								...option,
+								icon: getDataSourceIcon(option.value),
+							}))}
+							onValueChange={clearSubmitError}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					<form.AppField name="diagnosedDate">

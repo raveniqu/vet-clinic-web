@@ -1,8 +1,6 @@
 import { useAppointmentRangeSelector } from "#/client/features/appointments/hooks/appointment/use-appointment-range-selector";
-import {
-	AppSelectContent,
-	AppSelectTrigger,
-} from "#/client/shared/components/app-select";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import { AppSelectContent } from "#/client/shared/components/app-select";
 import {
 	Field,
 	FieldGroup,
@@ -12,6 +10,7 @@ import {
 	Select,
 	SelectItem,
 	SelectSeparator,
+	SelectTrigger,
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 import { Switch } from "#/client/shared/shadcn/components/ui/switch";
@@ -36,9 +35,11 @@ export function AppointmentRangeSelector() {
 			value={selectedRange}
 			onValueChange={(value) => setSelectedRange(value as AppointmentsRange)}
 		>
-			<AppSelectTrigger className="h-8! min-w-20! text-xs font-semibold md:h-9! md:min-w-24 md:text-sm">
+			<SelectTrigger
+				className={`h-8! min-w-20! bg-transparent text-xs font-semibold md:h-9! md:min-w-24 md:text-sm ${BUTTON_TRANSLUCENT_HOVER}`}
+			>
 				<SelectValue />
-			</AppSelectTrigger>
+			</SelectTrigger>
 			<AppSelectContent className="min-w-64">
 				{selectItems.map((item) => (
 					<SelectItem

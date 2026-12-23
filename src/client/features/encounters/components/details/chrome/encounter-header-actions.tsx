@@ -60,7 +60,7 @@ export function EncounterHeaderActions() {
 				<Button
 					type="button"
 					size={secondaryActionSize}
-					variant="ghost"
+					variant="outline"
 					className={BUTTON_TRANSLUCENT_HOVER}
 					disabled={isTransitioningStatus}
 					onClick={() => void handleHoldResults()}
@@ -74,7 +74,7 @@ export function EncounterHeaderActions() {
 				<Button
 					type="button"
 					size={secondaryActionSize}
-					variant="ghost"
+					variant="outline"
 					className={BUTTON_TRANSLUCENT_HOVER}
 					disabled={isTransitioningStatus}
 					onClick={() => void handleSendReadyDischarge()}
@@ -88,7 +88,7 @@ export function EncounterHeaderActions() {
 				<Button
 					type="button"
 					size={secondaryActionSize}
-					variant="ghost"
+					variant="outline"
 					className={BUTTON_TRANSLUCENT_HOVER}
 					onClick={handleOpenPrintDocuments}
 				>

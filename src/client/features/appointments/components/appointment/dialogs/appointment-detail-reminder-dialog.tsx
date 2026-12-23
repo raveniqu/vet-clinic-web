@@ -6,12 +6,12 @@ import {
 	AppFieldError,
 	AppFieldLabel,
 } from "#/client/shared/components/app-field";
+import type { AppFormToggleGroupOption } from "#/client/shared/components/app-form";
 import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
 import {
 	AppPopoverContent,
 	AppPopoverTrigger,
 } from "#/client/shared/components/app-popover";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -23,7 +23,13 @@ import {
 } from "#/client/shared/shadcn/components/ui/dialog";
 import { Field, FieldGroup } from "#/client/shared/shadcn/components/ui/field";
 import { Popover } from "#/client/shared/shadcn/components/ui/popover";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
+
+const SCHEDULE_MODE_OPTIONS: readonly AppFormToggleGroupOption<
+	"IMMEDIATE" | "SCHEDULED"
+>[] = [
+	{ value: "IMMEDIATE", label: "ส่งทันที", icon: Send },
+	{ value: "SCHEDULED", label: "ตั้งเวลาส่งล่วงหน้า", icon: Clock },
+];
 
 export function AppointmentDetailReminderDialog() {
 	const {
@@ -35,7 +41,6 @@ export function AppointmentDetailReminderDialog() {
 		selectedChannel,
 		canScheduleReminder,
 		isScheduledMode,
-		selectedScheduleMode,
 		isDatePopoverOpen,
 		setIsDatePopoverOpen,
 		selectedDateObject,
@@ -120,31 +125,18 @@ export function AppointmentDetailReminderDialog() {
 
 								{canScheduleReminder ? (
 									<div className="flex flex-col gap-3">
-										<Field className="gap-2">
-											<AppFieldLabel>กำหนดเวลาการส่ง</AppFieldLabel>
-											<ToggleGroup
-												multiple={false}
-												size="sm"
-												value={[selectedScheduleMode]}
-												onValueChange={handleScheduleModeChange}
-												className="flex w-full flex-wrap gap-1"
-											>
-												<AppToggleGroupItem
-													value="IMMEDIATE"
+										<form.AppField name="scheduleMode">
+											{(field) => (
+												<field.ToggleGroupField
+													label="กำหนดเวลาการส่ง"
+													size="sm"
 													disabled={isPending}
-												>
-													<Send aria-hidden="true" />
-													<span>ส่งทันที</span>
-												</AppToggleGroupItem>
-												<AppToggleGroupItem
-													value="SCHEDULED"
-													disabled={isPending}
-												>
-													<Clock aria-hidden="true" />
-													<span>ตั้งเวลาส่งล่วงหน้า</span>
-												</AppToggleGroupItem>
-											</ToggleGroup>
-										</Field>
+													options={SCHEDULE_MODE_OPTIONS}
+													className="gap-1"
+													onValueChange={handleScheduleModeChange}
+												/>
+											)}
+										</form.AppField>
 
 										{isScheduledMode ? (
 											<div className="flex flex-col gap-4 rounded-xl bg-muted/40 p-4">

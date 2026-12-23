@@ -1,8 +1,14 @@
 import { Loader2, XCircle } from "lucide-react";
 import { useCancelPrescriptionDialog } from "#/client/features/encounters/hooks/use-cancel-prescription-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -12,7 +18,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/client/shared/shadcn/components/ui/dialog";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function CancelPrescriptionDialog() {
 	const {
@@ -74,28 +79,26 @@ export function CancelPrescriptionDialog() {
 						<p className="text-xs font-medium text-muted-foreground">
 							เลือกเหตุผลด่วน
 						</p>
-						<ToggleGroup
-							value={cancellationReasonValue ? [cancellationReasonValue] : []}
-							onValueChange={(nextValues) => {
-								const selected = nextValues[0];
+						<AppToggleGroup
+							allowDeselect
+							size="sm"
+							value={cancellationReasonValue || null}
+							onValueChange={(selected) => {
 								if (selected) {
 									applyPresetReason(selected);
 								}
 							}}
-							variant="outline"
-							className="flex-wrap justify-start"
 						>
 							{presets.map((preset) => (
 								<AppToggleGroupItem
 									key={preset}
 									value={preset}
 									disabled={isPending}
-									size="sm"
 								>
 									{preset}
 								</AppToggleGroupItem>
 							))}
-						</ToggleGroup>
+						</AppToggleGroup>
 					</div>
 
 					<form.AppField name="cancellationReason">
@@ -124,6 +127,7 @@ export function CancelPrescriptionDialog() {
 							type="submit"
 							size="sm"
 							variant="destructive"
+							className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 							disabled={isPending}
 						>
 							{isPending ? (

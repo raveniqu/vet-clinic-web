@@ -186,7 +186,7 @@ export function OwnerIdentityFieldset() {
 						placeholder={isJuristic ? "0-XXXX-XXXXX-XX-X" : "X-XXXX-XXXXX-XX-X"}
 						aria-invalid={Boolean(errors.taxId)}
 						aria-describedby={errors.taxId ? "owner-tax-id-error" : undefined}
-						className="tracking-wide sm:max-w-md"
+						className="tracking-wide"
 					/>
 					{errors.taxId ? (
 						<AppFieldError id="owner-tax-id-error">

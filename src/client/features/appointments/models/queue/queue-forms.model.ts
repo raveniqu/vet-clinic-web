@@ -1,9 +1,34 @@
+import { AlertTriangle, Clock, Siren } from "lucide-react";
 import { z } from "zod";
+import type { AppFormToggleGroupOption } from "#/client/shared/components/app-form";
+import type { QueuePriorityLevelDto } from "#/shared/schemas/queues/queue-enums.schema";
 import { queuePriorityLevelSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
 	queueCancellationReasonSchema,
 	queueVisitReasonSchema,
 } from "#/shared/schemas/queues/queue-inputs.schema";
+
+export const QUEUE_PRIORITY_OPTIONS: readonly AppFormToggleGroupOption<QueuePriorityLevelDto>[] =
+	[
+		{
+			value: "NORMAL",
+			label: "ปกติ",
+			icon: Clock,
+			tone: "primary",
+		},
+		{
+			value: "URGENT",
+			label: "เร่งด่วน",
+			icon: AlertTriangle,
+			tone: "warning",
+		},
+		{
+			value: "EMERGENCY",
+			label: "ฉุกเฉิน",
+			icon: Siren,
+			tone: "destructive",
+		},
+	];
 
 const queueFormNotesSchema = z
 	.string()

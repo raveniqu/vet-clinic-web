@@ -36,7 +36,10 @@ import {
 	AppButtonLink,
 	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Empty,
@@ -55,7 +58,6 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function EncounterPrescriptionsCard() {
 	const {
@@ -108,25 +110,19 @@ export function EncounterPrescriptionsCard() {
 			<AppCardContent className="flex flex-col gap-4">
 				{prescriptionsCount > 0 ? (
 					<div className="flex flex-wrap items-center justify-between gap-3">
-						<ToggleGroup
-							value={[prescriptionFilter]}
-							onValueChange={(nextValues) => {
-								const next = nextValues[0] as
-									| PrescriptionStatusFilter
-									| undefined;
-								if (next) {
-									setPrescriptionFilter(next);
-								}
-							}}
-							variant="outline"
-							className="flex-wrap justify-start"
+						<AppToggleGroup
+							value={prescriptionFilter}
+							onValueChange={(next) =>
+								setPrescriptionFilter(next as PrescriptionStatusFilter)
+							}
+							className="w-fit"
 						>
 							{filterOptions.map((option) => (
 								<AppToggleGroupItem key={option.value} value={option.value}>
 									{option.label}
 								</AppToggleGroupItem>
 							))}
-						</ToggleGroup>
+						</AppToggleGroup>
 					</div>
 				) : null}
 

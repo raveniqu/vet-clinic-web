@@ -1,17 +1,14 @@
-import { AlertTriangle, Clock, Siren, Stethoscope } from "lucide-react";
+import { Stethoscope } from "lucide-react";
 import { useWalkInIntakeForm } from "#/client/features/appointments/hooks/queue/use-walk-in-intake-form";
+import { QUEUE_PRIORITY_OPTIONS } from "#/client/features/appointments/models/queue/queue-forms.model";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
-	AppFieldDescription,
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { Field } from "#/client/shared/shadcn/components/ui/field";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function WalkInIntakeForm() {
 	const {
@@ -24,7 +21,6 @@ export function WalkInIntakeForm() {
 		vetOptions,
 		visitReasonPresets,
 		applyVisitReasonPreset,
-		handlePriorityChange,
 	} = useWalkInIntakeForm();
 
 	const positionAlertType =
@@ -50,46 +46,16 @@ export function WalkInIntakeForm() {
 					<span>คัดกรองความเร่งด่วนและอาการเบื้องต้น</span>
 				</AppFieldLegend>
 
-				<Field className="gap-2">
-					<AppFieldLabel>ระดับความเร่งด่วน</AppFieldLabel>
-					<ToggleGroup
-						multiple={false}
-						value={[selectedPriority]}
-						onValueChange={(nextValues) => {
-							const first = nextValues[0];
-							if (
-								first === "NORMAL" ||
-								first === "URGENT" ||
-								first === "EMERGENCY"
-							) {
-								handlePriorityChange(first);
-							}
-						}}
-						className="flex w-full flex-wrap"
-					>
-						<AppToggleGroupItem value="NORMAL" disabled={isDisabled}>
-							<Clock className="size-4" aria-hidden="true" />
-							<span>ปกติ</span>
-						</AppToggleGroupItem>
-						<AppToggleGroupItem
-							value="URGENT"
+				<form.AppField name="priorityLevel">
+					{(field) => (
+						<field.ToggleGroupField
+							label="ระดับความเร่งด่วน"
 							disabled={isDisabled}
-							className="aria-pressed:bg-warning/15 aria-pressed:text-warning"
-						>
-							<AlertTriangle className="size-4" aria-hidden="true" />
-							<span>เร่งด่วน</span>
-						</AppToggleGroupItem>
-						<AppToggleGroupItem
-							value="EMERGENCY"
-							disabled={isDisabled}
-							className="aria-pressed:bg-destructive/15 aria-pressed:text-destructive"
-						>
-							<Siren className="size-4" aria-hidden="true" />
-							<span>ฉุกเฉิน</span>
-						</AppToggleGroupItem>
-					</ToggleGroup>
-					<AppFieldDescription>{priorityImpactText}</AppFieldDescription>
-				</Field>
+							options={QUEUE_PRIORITY_OPTIONS}
+							description={priorityImpactText}
+						/>
+					)}
+				</form.AppField>
 
 				<AppAlert
 					alertType={positionAlertType}

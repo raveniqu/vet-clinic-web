@@ -183,8 +183,7 @@ export function useBusinessClosuresList() {
 	);
 
 	const handleEditFrequencyChange = useCallback(
-		(nextValues: readonly string[]) => {
-			const selected = nextValues[0];
+		(selected: string) => {
 			if (selected === "ONCE" || selected === "YEARLY") {
 				setEditValues((prev) =>
 					prev

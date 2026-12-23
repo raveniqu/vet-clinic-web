@@ -18,7 +18,7 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import type { AppToggleTone } from "#/client/shared/components/app-toggle-group";
 import {
 	Field,
 	FieldContent,
@@ -27,32 +27,33 @@ import {
 	InputGroupAddon,
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import type { EncounterMucousMembraneDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 
-function getMucousMembraneVisual(value: EncounterMucousMembraneDto) {
+function getMucousMembraneVisual(value: EncounterMucousMembraneDto): {
+	icon: typeof HeartPulse;
+	tone: AppToggleTone;
+} {
 	if (value === "PINK") {
 		return {
-			Icon: HeartPulse,
-			activeClassName: "aria-pressed:bg-primary/15 aria-pressed:text-primary",
+			icon: HeartPulse,
+			tone: "primary",
 		};
 	}
 	if (value === "CYANOTIC" || value === "INJECTED") {
 		return {
-			Icon: Flame,
-			activeClassName:
-				"aria-pressed:bg-destructive/15 aria-pressed:text-destructive",
+			icon: Flame,
+			tone: "destructive",
 		};
 	}
 	if (value === "ICTERIC") {
 		return {
-			Icon: AlertTriangle,
-			activeClassName: "aria-pressed:bg-warning/15 aria-pressed:text-warning",
+			icon: AlertTriangle,
+			tone: "warning",
 		};
 	}
 	return {
-		Icon: AlertCircle,
-		activeClassName: "aria-pressed:bg-warning/15 aria-pressed:text-warning",
+		icon: AlertCircle,
+		tone: "warning",
 	};
 }
 
@@ -73,53 +74,22 @@ export function VitalSignAssessmentFieldset() {
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-5">
-				<form.Field name="mucousMembrane">
-					{(field) => {
-						const activeValues =
-							field.state.value &&
-							field.state.value !== mucousMembraneUnsetValue
-								? [field.state.value]
-								: [];
-
-						return (
-							<Field className="gap-2">
-								<AppFieldLabel>สีเยื่อเมือก</AppFieldLabel>
-								<ToggleGroup
-									multiple={false}
-									spacing={2}
-									value={activeValues}
-									onValueChange={(nextValues) => {
-										clearSubmitError();
-										const picked = nextValues[0];
-										field.handleChange(picked || mucousMembraneUnsetValue);
-									}}
-									variant="outline"
-									className="w-full flex-wrap justify-start"
-								>
-									{mucousMembraneOptions.map((option) => {
-										const { Icon, activeClassName } = getMucousMembraneVisual(
-											option.value,
-										);
-										return (
-											<AppToggleGroupItem
-												key={option.value}
-												value={option.value}
-												disabled={isSubmitting}
-												className={activeClassName}
-											>
-												<Icon aria-hidden="true" />
-												<span>{option.label}</span>
-											</AppToggleGroupItem>
-										);
-									})}
-								</ToggleGroup>
-								<AppFieldDescription>
-									กดเลือกสีเยื่อเมือกที่ตรวจพบ หรือกดซ้ำเพื่อล้างค่า
-								</AppFieldDescription>
-							</Field>
-						);
-					}}
-				</form.Field>
+				<form.AppField name="mucousMembrane">
+					{(field) => (
+						<field.ToggleGroupField
+							label="สีเยื่อเมือก"
+							allowDeselect
+							unsetValue={mucousMembraneUnsetValue}
+							disabled={isSubmitting}
+							options={mucousMembraneOptions.map((option) => ({
+								...option,
+								...getMucousMembraneVisual(option.value),
+							}))}
+							description="กดเลือกสีเยื่อเมือกที่ตรวจพบ หรือกดซ้ำเพื่อล้างค่า"
+							onValueChange={clearSubmitError}
+						/>
+					)}
+				</form.AppField>
 
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					<form.Field name="crtSecondsInput">

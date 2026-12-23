@@ -13,23 +13,21 @@ import type { ScheduleExceptionIntent } from "#/client/features/appointments/mod
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppCalendar } from "#/client/shared/components/app-calendar";
 import {
-	AppFieldDescription,
 	AppFieldError,
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
-	AppFieldTitle,
 } from "#/client/shared/components/app-field";
 import {
 	AppPopoverContent,
 	AppPopoverTrigger,
 } from "#/client/shared/components/app-popover";
-import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
-	Field,
-	FieldContent,
-	FieldGroup,
-} from "#/client/shared/shadcn/components/ui/field";
+	AppRadioCard,
+	AppRadioGroup,
+} from "#/client/shared/components/app-radio-group";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
+import { Field, FieldGroup } from "#/client/shared/shadcn/components/ui/field";
 import {
 	Item,
 	ItemContent,
@@ -38,10 +36,6 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import { Popover } from "#/client/shared/shadcn/components/ui/popover";
-import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 import type { ScheduleExceptionTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 
@@ -99,97 +93,50 @@ export function AppointmentScheduleExceptionCreateForm() {
 					<FieldGroup className="gap-4">
 						<Field className="gap-2">
 							<AppFieldLabel>เจตนาของการตั้งค่า</AppFieldLabel>
-							<RadioGroup
+							<AppRadioGroup
 								value={intent}
 								onValueChange={(nextValue) =>
 									handleIntentSelect(nextValue as ScheduleExceptionIntent)
 								}
-								className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+								className="gap-2"
 							>
-								{intentOptions.map((option) => {
-									const isSelected = intent === option.intent;
-									const IconComponent =
-										option.intent === "EXTRA_OPEN" ? CalendarPlus : ClockAlert;
-									const inputId = `exc-intent-${option.intent}`;
-									return (
-										<AppFieldLabel
-											key={option.intent}
-											htmlFor={inputId}
-											className="cursor-pointer"
-										>
-											<Field
-												orientation="horizontal"
-												className="w-full items-start justify-between gap-3 p-3"
-											>
-												<div className="flex min-w-0 flex-1 items-start gap-3">
-													<div
-														className={cn(
-															"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
-															isSelected
-																? "bg-primary text-primary-foreground"
-																: "bg-muted text-muted-foreground",
-														)}
-													>
-														<IconComponent
-															className="size-4"
-															aria-hidden="true"
-														/>
-													</div>
-													<FieldContent className="gap-1">
-														<AppFieldTitle className="text-sm font-semibold">
-															{option.label}
-														</AppFieldTitle>
-														<AppFieldDescription>
-															{option.description}
-														</AppFieldDescription>
-													</FieldContent>
-												</div>
-												<RadioGroupItem id={inputId} value={option.intent} />
-											</Field>
-										</AppFieldLabel>
-									);
-								})}
-							</RadioGroup>
+								{intentOptions.map((option) => (
+									<AppRadioCard
+										key={option.intent}
+										value={option.intent}
+										title={option.label}
+										description={option.description}
+										icon={
+											option.intent === "EXTRA_OPEN" ? CalendarPlus : ClockAlert
+										}
+										titleClassName="font-semibold"
+									/>
+								))}
+							</AppRadioGroup>
 						</Field>
 
 						{intent === "BLOCK" ? (
 							<Field className="gap-2">
 								<AppFieldLabel>ประเภทการกันเวลา</AppFieldLabel>
-								<RadioGroup
+								<AppRadioGroup
 									value={exceptionType}
 									onValueChange={(nextValue) =>
 										handleSelectExceptionType(
 											nextValue as ScheduleExceptionTypeDto,
 										)
 									}
-									className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+									className="gap-2"
 								>
-									{blockTypeOptions.map((option) => {
-										const inputId = `exc-block-type-${option.type}`;
-										return (
-											<AppFieldLabel
-												key={option.type}
-												htmlFor={inputId}
-												className="cursor-pointer"
-											>
-												<Field
-													orientation="horizontal"
-													className="w-full items-start justify-between gap-3 p-3"
-												>
-													<FieldContent className="gap-1">
-														<AppFieldTitle className="text-sm font-semibold">
-															{option.label}
-														</AppFieldTitle>
-														<AppFieldDescription>
-															{option.shortSummary}
-														</AppFieldDescription>
-													</FieldContent>
-													<RadioGroupItem id={inputId} value={option.type} />
-												</Field>
-											</AppFieldLabel>
-										);
-									})}
-								</RadioGroup>
+									{blockTypeOptions.map((option) => (
+										<AppRadioCard
+											key={option.type}
+											value={option.type}
+											title={option.label}
+											description={option.shortSummary}
+											titleClassName="font-semibold"
+										/>
+									))}
+								</AppRadioGroup>
 							</Field>
 						) : (
 							<AppAlert

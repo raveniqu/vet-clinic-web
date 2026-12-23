@@ -1,5 +1,8 @@
 import { FileEdit, Loader2 } from "lucide-react";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -55,6 +58,7 @@ export function ClinicServicesCreateDiscardDialog() {
 					<Button
 						type="button"
 						variant="destructive"
+						className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 						disabled={isPending}
 						onClick={onConfirmDiscard}
 					>

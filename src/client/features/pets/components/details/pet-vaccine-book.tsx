@@ -13,7 +13,10 @@ import { usePetVaccineActions } from "#/client/features/pets/hooks/use-pet-vacci
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppCard, AppCardContent } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import type { PreventiveCategoryFilter } from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import { formatLongThaiDate } from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import {
@@ -30,7 +33,6 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import { PetVaccineDetailSheet } from "./pet-vaccine-detail-sheet";
 import { PetVaccineHistoryCard } from "./pet-vaccine-history-card";
 import { PetVaccinePlansCard } from "./pet-vaccine-plans-card";
@@ -129,19 +131,14 @@ export function PetVaccineBook() {
 			) : (
 				<>
 					<div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-						<ToggleGroup
-							variant="outline"
+						<AppToggleGroup
 							size="sm"
-							spacing={2}
-							value={[activeCategory]}
-							onValueChange={(values) => {
-								const next = values[0];
-								if (next) {
-									setActiveCategory(next as PreventiveCategoryFilter);
-								}
-							}}
+							value={activeCategory}
+							onValueChange={(next) =>
+								setActiveCategory(next as PreventiveCategoryFilter)
+							}
 							aria-label="กรองสมุดวัคซีนตามหมวดหมู่"
-							className="flex w-full flex-wrap gap-2 md:w-fit"
+							className="md:w-fit"
 						>
 							{categoryOptions.map((option) => {
 								const Icon = CATEGORY_ICONS[option.value];
@@ -155,7 +152,7 @@ export function PetVaccineBook() {
 									</AppToggleGroupItem>
 								);
 							})}
-						</ToggleGroup>
+						</AppToggleGroup>
 
 						<Button
 							type="button"
