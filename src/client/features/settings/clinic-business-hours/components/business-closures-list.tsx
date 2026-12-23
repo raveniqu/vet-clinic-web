@@ -1,12 +1,4 @@
-import {
-	CalendarCheck,
-	Calendar as CalendarIcon,
-	Loader2,
-	Pencil,
-	Save,
-	Trash2,
-	X,
-} from "lucide-react";
+import { CalendarCheck, Loader2, Pencil, Save, Trash2, X } from "lucide-react";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
@@ -22,6 +14,7 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldError,
 	AppFieldLabel,
@@ -35,10 +28,6 @@ import {
 	BUTTON_TRANSLUCENT_HOVER,
 } from "#/client/shared/components/app-link";
 import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
-import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
@@ -46,10 +35,12 @@ import {
 	AppTabsList,
 	AppTabsTrigger,
 } from "#/client/shared/components/app-tabs";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { Calendar } from "#/client/shared/shadcn/components/ui/calendar";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
 import {
 	Empty,
@@ -71,7 +62,6 @@ import {
 	ItemGroup,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	Select,
 	SelectGroup,
@@ -79,7 +69,6 @@ import {
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
 import { Tabs, TabsContent } from "#/client/shared/shadcn/components/ui/tabs";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import type { ClinicClosureStatusDto } from "#/shared/schemas/core/core-enums.schema";
 import {
 	CLINIC_CLOSURE_NAME_MAX_LENGTH,
@@ -283,39 +272,23 @@ export function BusinessClosuresList() {
 													</div>
 
 													<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-														<Field className="gap-1">
+														<Field
+															data-invalid={Boolean(editErrors.startDate)}
+															className="gap-1"
+														>
 															<AppFieldLabel>วันที่เริ่ม</AppFieldLabel>
-															<Popover
+															<AppDatePicker
 																open={isEditStartOpen}
 																onOpenChange={setIsEditStartOpen}
-															>
-																<AppPopoverTrigger
-																	render={
-																		<Button
-																			type="button"
-																			variant="ghost"
-																			disabled={isUpdatePending}
-																			className="w-full justify-start font-normal tabular-nums"
-																		/>
-																	}
-																>
-																	<CalendarIcon data-icon="inline-start" />
-																	<span>
-																		{formatThaiShortDate(editValues.startDate)}
-																	</span>
-																</AppPopoverTrigger>
-																<AppPopoverContent
-																	align="start"
-																	className="w-auto p-0"
-																>
-																	<Calendar
-																		mode="single"
-																		selected={editStartDateObj}
-																		defaultMonth={editStartDateObj}
-																		onSelect={handleEditStartDateSelect}
-																	/>
-																</AppPopoverContent>
-															</Popover>
+																valueLabel={formatThaiShortDate(
+																	editValues.startDate,
+																)}
+																selected={editStartDateObj}
+																defaultMonth={editStartDateObj}
+																onSelect={handleEditStartDateSelect}
+																disabled={isUpdatePending}
+																invalid={Boolean(editErrors.startDate)}
+															/>
 															{editErrors.startDate && (
 																<AppFieldError>
 																	{editErrors.startDate}
@@ -323,41 +296,25 @@ export function BusinessClosuresList() {
 															)}
 														</Field>
 
-														<Field className="gap-1">
+														<Field
+															data-invalid={Boolean(editErrors.endDate)}
+															className="gap-1"
+														>
 															<AppFieldLabel>ถึงวันที่</AppFieldLabel>
-															<Popover
+															<AppDatePicker
 																open={isEditEndOpen}
 																onOpenChange={setIsEditEndOpen}
-															>
-																<AppPopoverTrigger
-																	render={
-																		<Button
-																			type="button"
-																			variant="ghost"
-																			disabled={isUpdatePending}
-																			className="w-full justify-start font-normal tabular-nums"
-																		/>
-																	}
-																>
-																	<CalendarIcon data-icon="inline-start" />
-																	<span>
-																		{formatThaiShortDate(editValues.endDate)}
-																	</span>
-																</AppPopoverTrigger>
-																<AppPopoverContent
-																	align="start"
-																	className="w-auto p-0"
-																>
-																	<Calendar
-																		mode="single"
-																		selected={editEndDateObj}
-																		defaultMonth={
-																			editEndDateObj ?? editStartDateObj
-																		}
-																		onSelect={handleEditEndDateSelect}
-																	/>
-																</AppPopoverContent>
-															</Popover>
+																valueLabel={formatThaiShortDate(
+																	editValues.endDate,
+																)}
+																selected={editEndDateObj}
+																defaultMonth={
+																	editEndDateObj ?? editStartDateObj
+																}
+																onSelect={handleEditEndDateSelect}
+																disabled={isUpdatePending}
+																invalid={Boolean(editErrors.endDate)}
+															/>
 															{editErrors.endDate && (
 																<AppFieldError>
 																	{editErrors.endDate}
@@ -454,9 +411,8 @@ export function BusinessClosuresList() {
 
 													<Field className="gap-2">
 														<AppFieldLabel>รูปแบบวันหยุด</AppFieldLabel>
-														<ToggleGroup
-															multiple={false}
-															value={[editValues.frequencyMode]}
+														<AppToggleGroup
+															value={editValues.frequencyMode}
 															onValueChange={handleEditFrequencyChange}
 															disabled={isUpdatePending}
 														>
@@ -468,7 +424,7 @@ export function BusinessClosuresList() {
 																	{option.label}
 																</AppToggleGroupItem>
 															))}
-														</ToggleGroup>
+														</AppToggleGroup>
 														{editYearlyPreview && (
 															<AppAlert
 																alertType="info"

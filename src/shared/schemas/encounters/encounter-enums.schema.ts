@@ -97,3 +97,50 @@ export const encounterAmendmentTargetSectionSchema = z.enum([
 export type EncounterAmendmentTargetSectionDto = z.infer<
 	typeof encounterAmendmentTargetSectionSchema
 >;
+
+export const PRESCRIPTION_NUMBER_MAX_LENGTH = 30;
+export const PRESCRIPTION_NUMBER_PATTERN = /^RX-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
+
+export const prescriptionNumberSchema = z
+	.string()
+	.trim()
+	.max(PRESCRIPTION_NUMBER_MAX_LENGTH)
+	.regex(PRESCRIPTION_NUMBER_PATTERN);
+export type PrescriptionNumberDto = z.infer<typeof prescriptionNumberSchema>;
+
+export const encounterPrescriptionStatusSchema = z.enum([
+	"PENDING_DISPENSE",
+	"PARTIALLY_DISPENSED",
+	"DISPENSED",
+	"CANCELLED",
+]);
+export type EncounterPrescriptionStatusDto = z.infer<
+	typeof encounterPrescriptionStatusSchema
+>;
+
+export const encounterPrescriptionItemStatusSchema = z.enum([
+	"PENDING",
+	"PARTIALLY_DISPENSED",
+	"DISPENSED",
+	"CANCELLED",
+]);
+export type EncounterPrescriptionItemStatusDto = z.infer<
+	typeof encounterPrescriptionItemStatusSchema
+>;
+
+export const encounterInClinicMedicationStatusSchema = z.enum([
+	"PENDING_PHARMACY_SYNC",
+	"STOCK_DEDUCTED",
+	"CANCELLED",
+]);
+export type EncounterInClinicMedicationStatusDto = z.infer<
+	typeof encounterInClinicMedicationStatusSchema
+>;
+
+export const encounterServiceChargeSourceSchema = z.enum([
+	"VACCINATION",
+	"CLINIC_SERVICE",
+]);
+export type EncounterServiceChargeSourceDto = z.infer<
+	typeof encounterServiceChargeSourceSchema
+>;

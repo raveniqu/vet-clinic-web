@@ -1,16 +1,11 @@
-import { cn } from "cn";
-import { CalendarIcon, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { usePetWeightRecord } from "#/client/features/pets/hooks/use-pet-weight-record";
-import { AppCalendar } from "#/client/shared/components/app-calendar";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import { AppFieldError } from "#/client/shared/components/app-field";
 import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Field,
@@ -21,14 +16,12 @@ import {
 	InputGroupAddon,
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import { PET_MAX_WEIGHT_KG } from "#/shared/schemas/pets/pet-enums.schema";
 
 export function PetWeightRecordForm() {
 	const {
 		weight,
 		weightError,
-		recordedAt,
 		recordedAtError,
 		selectedDate,
 		formattedDateLabel,
@@ -74,43 +67,21 @@ export function PetWeightRecordForm() {
 					<FieldLabel htmlFor="pet-weight-recorded-at" className="sr-only">
 						วันที่บันทึก
 					</FieldLabel>
-					<Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-						<AppPopoverTrigger
-							id="pet-weight-recorded-at"
-							render={
-								<Button
-									type="button"
-									variant="ghost"
-									aria-invalid={Boolean(recordedAtError)}
-									className={cn(
-										"w-full justify-start px-3 text-left font-normal",
-										!recordedAt && "text-muted-foreground",
-									)}
-								/>
-							}
-						>
-							<CalendarIcon
-								data-icon="inline-start"
-								className="text-muted-foreground"
-								aria-hidden="true"
-							/>
-							{formattedDateLabel || (
-								<span className="text-muted-foreground">เลือกวันที่บันทึก</span>
-							)}
-						</AppPopoverTrigger>
-						<AppPopoverContent className="w-auto p-0" align="start">
-							<AppCalendar
-								mode="single"
-								captionLayout="dropdown"
-								selected={selectedDate}
-								onSelect={handleDateSelect}
-								startMonth={calendarStartMonth}
-								endMonth={calendarEndMonth}
-								defaultMonth={defaultMonth}
-								disabled={disabledFutureDays}
-							/>
-						</AppPopoverContent>
-					</Popover>
+					<AppDatePicker
+						id="pet-weight-recorded-at"
+						open={isCalendarOpen}
+						onOpenChange={setIsCalendarOpen}
+						valueLabel={formattedDateLabel || undefined}
+						placeholder="เลือกวันที่บันทึก"
+						captionLayout="dropdown"
+						selected={selectedDate}
+						onSelect={handleDateSelect}
+						startMonth={calendarStartMonth}
+						endMonth={calendarEndMonth}
+						defaultMonth={defaultMonth}
+						disabledDates={disabledFutureDays}
+						invalid={Boolean(recordedAtError)}
+					/>
 					{recordedAtError ? (
 						<AppFieldError>{recordedAtError}</AppFieldError>
 					) : null}

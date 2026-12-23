@@ -12,7 +12,10 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import {
 	Field,
 	FieldContent,
@@ -22,7 +25,6 @@ import {
 	InputGroupAddon,
 	InputGroupText,
 } from "#/client/shared/shadcn/components/ui/input-group";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import { CLINIC_PROFILE_VIEW_INPUT_CLASSNAME } from "../helpers/clinic-profile-form.helper";
 import { useClinicProfileTaxForm } from "../hooks/use-clinic-profile-tax-form";
 
@@ -96,38 +98,28 @@ export function ProfileClinicTax() {
 						<span>การจดทะเบียน VAT</span>
 					</AppFieldLabel>
 					<FieldContent className="min-w-0 flex-1 gap-2">
-						<ToggleGroup
+						<AppToggleGroup
 							id="clinic-vat-status-group"
-							multiple={false}
-							value={[vatStatusValue]}
+							value={vatStatusValue}
 							disabled={isInputDisabled}
+							readOnly={isViewLocked}
 							aria-labelledby="clinic-vat-status-label"
 							onValueChange={handleVatStatusChange}
-							className="flex w-full flex-wrap sm:w-fit"
+							className="sm:w-fit"
 						>
 							<AppToggleGroupItem
 								value="unregistered"
-								disabled={isInputDisabled}
-								className={cn(
-									"h-9 flex-1 sm:flex-none",
-									isViewLocked &&
-										"disabled:cursor-default disabled:opacity-85 aria-pressed:bg-primary/15",
-								)}
+								className="flex-1 sm:flex-none"
 							>
 								<span>ไม่ได้จดทะเบียน VAT</span>
 							</AppToggleGroupItem>
 							<AppToggleGroupItem
 								value="registered"
-								disabled={isInputDisabled}
-								className={cn(
-									"h-9 flex-1 sm:flex-none",
-									isViewLocked &&
-										"disabled:cursor-default disabled:opacity-85 aria-pressed:bg-primary/15",
-								)}
+								className="flex-1 sm:flex-none"
 							>
 								<span>จดทะเบียน VAT</span>
 							</AppToggleGroupItem>
-						</ToggleGroup>
+						</AppToggleGroup>
 						<AppFieldDescription>
 							ใช้กำหนดรูปแบบการคำนวณภาษีและการออกใบเสร็จรับเงิน / ใบกำกับภาษี
 						</AppFieldDescription>

@@ -13,7 +13,6 @@ import {
 	walkInIntakeFormSchema,
 } from "#/client/features/appointments/models/queue/queue-forms.model";
 import { useAppForm } from "#/client/shared/components/app-form";
-import type { QueuePriorityLevelDto } from "#/shared/schemas/queues/queue-enums.schema";
 import { useQueueActions, useQueueBoardData } from "./use-queues";
 
 export const WALK_IN_INTAKE_FORM_ID = "walk-in-intake-form";
@@ -99,13 +98,6 @@ export function useWalkInIntakeForm() {
 		[form],
 	);
 
-	const handlePriorityChange = useCallback(
-		(nextPriority: QueuePriorityLevelDto) => {
-			form.setFieldValue("priorityLevel", nextPriority);
-		},
-		[form],
-	);
-
 	return {
 		formId: WALK_IN_INTAKE_FORM_ID,
 		form,
@@ -116,6 +108,5 @@ export function useWalkInIntakeForm() {
 		vetOptions,
 		visitReasonPresets: VISIT_REASON_PRESETS,
 		applyVisitReasonPreset,
-		handlePriorityChange,
 	};
 }

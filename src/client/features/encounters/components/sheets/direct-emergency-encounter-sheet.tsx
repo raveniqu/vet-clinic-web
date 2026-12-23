@@ -18,7 +18,10 @@ import {
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 import { extractFormErrorMessage } from "#/client/shared/components/app-form";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import { AppPetOwnerCombobox } from "#/client/shared/components/app-pet-owner-combobox";
 import {
 	AppSheetContent,
@@ -103,7 +106,7 @@ export function DirectEmergencyEncounterSheet() {
 												<Item
 													variant="outline"
 													size="sm"
-													className="bg-destructive/5"
+													className="border-destructive/30 bg-destructive/5"
 												>
 													<ItemContent className="gap-2">
 														<ItemTitle className="flex flex-wrap items-center gap-2 text-sm">
@@ -271,6 +274,7 @@ export function DirectEmergencyEncounterSheet() {
 								form={formId}
 								variant="destructive"
 								disabled={isSubmitting || formIsSubmitting || isLoadingNewPet}
+								className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 							>
 								{isSubmitting || formIsSubmitting ? (
 									<>

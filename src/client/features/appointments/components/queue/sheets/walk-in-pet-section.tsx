@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import {
 	AlertTriangle,
 	CalendarCheck,
@@ -19,7 +20,10 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_IDLE,
+} from "#/client/shared/components/app-link";
 import { AppPetOwnerCombobox } from "#/client/shared/components/app-pet-owner-combobox";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
@@ -71,7 +75,7 @@ export function WalkInPetSection() {
 					variant="destructive"
 					size="xs"
 					onClick={handleOpenEmergencyModal}
-					className="mr-auto"
+					className={cn("mr-auto", BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER)}
 				>
 					<Siren aria-hidden="true" className="stroke-destructive" />
 					<span>เปิดคิวฉุกเฉินด่วน</span>

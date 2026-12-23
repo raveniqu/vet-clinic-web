@@ -1,6 +1,9 @@
 import { Loader2, XCircle } from "lucide-react";
 import { useCancelEncounterDialog } from "#/client/features/encounters/hooks/use-cancel-encounter-dialog";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -101,6 +104,7 @@ export function CancelEncounterDialog() {
 								<Button
 									type="submit"
 									variant="destructive"
+									className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 									disabled={isPending || formIsSubmitting}
 								>
 									{isPending || formIsSubmitting ? (

@@ -4,12 +4,12 @@ import {
 	usePetStatusDialog,
 } from "#/client/features/pets/hooks/use-pet-status-dialog";
 import { GhostBadge } from "#/client/shared/components/app-badge";
-import {
-	AppFieldDescription,
-	AppFieldError,
-	AppFieldLabel,
-} from "#/client/shared/components/app-field";
+import { AppFieldError } from "#/client/shared/components/app-field";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	AppRadioCard,
+	AppRadioGroup,
+} from "#/client/shared/components/app-radio-group";
 import {
 	Alert,
 	AlertDescription,
@@ -25,16 +25,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/client/shared/shadcn/components/ui/dialog";
-import {
-	Field,
-	FieldContent,
-	FieldGroup,
-	FieldTitle,
-} from "#/client/shared/shadcn/components/ui/field";
-import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
+import { Field, FieldGroup } from "#/client/shared/shadcn/components/ui/field";
 
 export function PetStatusDialog() {
 	const {
@@ -71,42 +62,30 @@ export function PetStatusDialog() {
 
 					<FieldGroup className="gap-4">
 						<Field data-invalid={Boolean(validationError)} className="gap-2">
-							<RadioGroup
+							<AppRadioGroup
+								columns={1}
 								value={selectedStatus}
 								onValueChange={(value) => handleSelectStatus(String(value))}
 								className="gap-2"
 							>
 								{PET_STATUS_OPTIONS.map((option) => {
-									const inputId = `pet-status-${option.value}`;
 									const isCurrent = option.value === currentStatus;
 
 									return (
-										<AppFieldLabel
+										<AppRadioCard
 											key={option.value}
-											htmlFor={inputId}
-											className="cursor-pointer"
-										>
-											<Field
-												orientation="horizontal"
-												className="items-start justify-between gap-4"
-											>
-												<FieldContent className="gap-2">
-													<FieldTitle className="flex flex-wrap items-center gap-2 leading-relaxed text-foreground">
-														<span>{option.label}</span>
-														{isCurrent ? (
-															<GhostBadge>สถานะปัจจุบัน</GhostBadge>
-														) : null}
-													</FieldTitle>
-													<AppFieldDescription className="leading-relaxed">
-														{option.description}
-													</AppFieldDescription>
-												</FieldContent>
-												<RadioGroupItem value={option.value} id={inputId} />
-											</Field>
-										</AppFieldLabel>
+											value={option.value}
+											title={option.label}
+											badge={
+												isCurrent ? (
+													<GhostBadge>สถานะปัจจุบัน</GhostBadge>
+												) : undefined
+											}
+											description={option.description}
+										/>
 									);
 								})}
-							</RadioGroup>
+							</AppRadioGroup>
 
 							{validationError ? (
 								<AppFieldError>{validationError}</AppFieldError>

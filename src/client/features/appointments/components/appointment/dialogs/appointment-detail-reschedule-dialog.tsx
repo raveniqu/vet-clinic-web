@@ -1,19 +1,9 @@
-import {
-	ArrowRight,
-	CalendarClock,
-	CalendarIcon,
-	Loader2,
-	Sparkles,
-} from "lucide-react";
+import { ArrowRight, CalendarClock, Loader2, Sparkles } from "lucide-react";
 import { useAppointmentDetailRescheduleDialog } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-reschedule-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { AppCalendar } from "#/client/shared/components/app-calendar";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import { AppFieldLabel } from "#/client/shared/components/app-field";
 import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
@@ -32,7 +22,6 @@ import {
 	ItemDescription,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 
 export function AppointmentDetailRescheduleDialog() {
 	const {
@@ -115,35 +104,15 @@ export function AppointmentDetailRescheduleDialog() {
 										วันที่นัดหมายใหม่
 										<span className="text-destructive">*</span>
 									</AppFieldLabel>
-									<Popover
+									<AppDatePicker
+										id="detail-reschedule-date"
 										open={isDatePopoverOpen}
 										onOpenChange={setIsDatePopoverOpen}
-									>
-										<AppPopoverTrigger
-											render={
-												<Button
-													id="detail-reschedule-date"
-													type="button"
-													variant="outline"
-													disabled={isPending}
-													className="justify-start gap-2 font-normal"
-												/>
-											}
-										>
-											<CalendarIcon
-												className="size-4 text-muted-foreground"
-												aria-hidden="true"
-											/>
-											<span>{selectedDateLabel}</span>
-										</AppPopoverTrigger>
-										<AppPopoverContent className="w-auto p-0" align="start">
-											<AppCalendar
-												mode="single"
-												selected={selectedDateObject}
-												onSelect={handleSelectCalendarDate}
-											/>
-										</AppPopoverContent>
-									</Popover>
+										valueLabel={selectedDateLabel}
+										selected={selectedDateObject}
+										onSelect={handleSelectCalendarDate}
+										disabled={isPending}
+									/>
 								</Field>
 
 								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

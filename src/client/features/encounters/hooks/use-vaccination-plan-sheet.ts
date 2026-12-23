@@ -1,19 +1,19 @@
 import { useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCreateEncounterVaccinePlanMutation } from "#/client/caches/encounters/mutates/create-encounter-vaccine-plan.mutate";
 import { listPharmacyProductsQuery } from "#/client/caches/pharmacy/queries/list-pharmacy-products.query";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
+import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
 import {
 	buildSuggestedTargetDiseasesFromProduct,
 	computeSuggestedNextVaccineDate,
 	findMatchingVaccineSafetyWarnings,
-	formatPharmacyQuantity,
-	formatPharmacyStorageConditionLabel,
 	inferPreventiveCategoryFromProduct,
 	resolveEncounterSafetyActor,
 } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
+import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import {
 	buildInitialVaccinePlanFormValues,
 	PREVENTIVE_CATEGORY_OPTIONS,
@@ -21,6 +21,7 @@ import {
 } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import { useAppForm } from "#/client/shared/components/app-form";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
+import type { PharmacyProductWithStockDto } from "#/shared/schemas/pharmacy/pharmacy-responses.schema";
 
 export function useVaccinationPlanSheet() {
 	const { merged, permissions, currentStaff } = useEncounterDetailContext();
@@ -28,6 +29,8 @@ export function useVaccinationPlanSheet() {
 		useEncounterTabSafetyContext();
 	const mutation = useCreateEncounterVaccinePlanMutation();
 	const [submitError, setSubmitError] = useState<string | null>(null);
+	const [productSearchQuery, setProductSearchQuery] = useState("");
+	const [productInputDisplay, setProductInputDisplay] = useState("");
 
 	const { data: activeProducts = [] } = useQuery(
 		listPharmacyProductsQuery({ status: "ACTIVE" }),
@@ -56,6 +59,9 @@ export function useVaccinationPlanSheet() {
 		defaultValues: buildInitialVaccinePlanFormValues(defaultDueDate),
 		validators: {
 			onSubmit: vaccinePlanFormSchema,
+		},
+		onSubmitInvalid: () => {
+			focusFirstInvalidFormControl();
 		},
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canPrepareVaccinePlan || mutation.isPending) return;
@@ -99,9 +105,12 @@ export function useVaccinationPlanSheet() {
 	useEffect(() => {
 		if (!vaccinePlanSheetOpen) return;
 		setSubmitError(null);
+		setProductSearchQuery("");
+		setProductInputDisplay("");
 		form.reset(buildInitialVaccinePlanFormValues(defaultDueDate));
 	}, [defaultDueDate, form, vaccinePlanSheetOpen]);
 
+	const isDirty = useStore(form.store, (state) => state.isDirty);
 	const activeCategory = useStore(form.store, (state) => state.values.category);
 	const selectedProductId = useStore(
 		form.store,
@@ -117,32 +126,35 @@ export function useVaccinationPlanSheet() {
 		[preventiveProducts, selectedProductId],
 	);
 
-	const productSelectOptions = useMemo(() => {
-		const sorted = [...preventiveProducts].sort((left, right) => {
-			const leftScore =
-				inferPreventiveCategoryFromProduct(left) === activeCategory ? 0 : 1;
-			const rightScore =
-				inferPreventiveCategoryFromProduct(right) === activeCategory ? 0 : 1;
-			if (leftScore !== rightScore) {
-				return leftScore - rightScore;
-			}
-			return left.productName.localeCompare(right.productName, "th");
+	const preventiveProductOptions = useMemo(
+		() =>
+			[...preventiveProducts].sort((left, right) => {
+				const leftScore =
+					inferPreventiveCategoryFromProduct(left) === activeCategory ? 0 : 1;
+				const rightScore =
+					inferPreventiveCategoryFromProduct(right) === activeCategory ? 0 : 1;
+				if (leftScore !== rightScore) {
+					return leftScore - rightScore;
+				}
+				return left.productName.localeCompare(right.productName, "th");
+			}),
+		[activeCategory, preventiveProducts],
+	);
+
+	const filteredProductOptions = useMemo(() => {
+		const keyword = productSearchQuery.trim().toLowerCase();
+		if (!keyword) return preventiveProductOptions;
+		return preventiveProductOptions.filter((product) => {
+			const haystack =
+				`${product.productName} ${product.genericName ?? ""} ${product.productCode} ${product.manufacturerName ?? ""}`.toLowerCase();
+			return haystack.includes(keyword);
 		});
-		return [
-			{
-				value: "NONE",
-				label: "ไม่ระบุสินค้าล่วงหน้า (เลือกตอนฉีดจริง)",
-			},
-			...sorted.map((product) => ({
-				value: String(product.productId),
-				label: `${product.productName} · คงเหลือ ${formatPharmacyQuantity(product.usableQtyOnHand)} ${product.baseUnit} · ${formatPharmacyStorageConditionLabel(product.storageCondition)}`,
-			})),
-		];
-	}, [activeCategory, preventiveProducts]);
+	}, [preventiveProductOptions, productSearchQuery]);
 
 	const safetyWarnings = useMemo(
 		() =>
 			findMatchingVaccineSafetyWarnings({
+				productId: selectedProduct?.productId ?? null,
 				itemName: activeItemName,
 				productName: selectedProduct?.productName,
 				genericName: selectedProduct?.genericName,
@@ -155,55 +167,95 @@ export function useVaccinationPlanSheet() {
 			activeItemName,
 			allergyRecords?.allergies,
 			selectedProduct?.genericName,
+			selectedProduct?.productId,
 			selectedProduct?.productName,
 			vaccineBook?.safetyAlerts,
 		],
 	);
 
-	const handleProductSelect = (nextProductId: string) => {
-		form.setFieldValue("productId", nextProductId);
-		if (nextProductId === "NONE") return;
-		const matched = preventiveProducts.find(
-			(product) => String(product.productId) === nextProductId,
-		);
-		if (!matched) return;
-
-		form.setFieldValue("category", inferPreventiveCategoryFromProduct(matched));
-		const currentItemName = form.getFieldValue("itemName").trim();
-		const isPreviousProductName =
-			selectedProduct && currentItemName === selectedProduct.productName;
-		if (!currentItemName || isPreviousProductName) {
-			form.setFieldValue("itemName", matched.productName);
-		}
-		const currentTargetDiseases = form.getFieldValue("targetDiseases").trim();
-		const previousSuggestedDiseases = selectedProduct
-			? buildSuggestedTargetDiseasesFromProduct(selectedProduct)
-			: "";
-		if (
-			!currentTargetDiseases ||
-			currentTargetDiseases === previousSuggestedDiseases
-		) {
-			form.setFieldValue(
-				"targetDiseases",
-				buildSuggestedTargetDiseasesFromProduct(matched),
+	const handleProductSelect = useCallback(
+		(nextProductId: string) => {
+			form.setFieldValue("productId", nextProductId);
+			if (nextProductId === "NONE") {
+				setProductInputDisplay("");
+				setProductSearchQuery("");
+				return;
+			}
+			const matched = preventiveProducts.find(
+				(product) => String(product.productId) === nextProductId,
 			);
-		}
-	};
+			if (!matched) return;
+			setProductInputDisplay(matched.productName);
+			setProductSearchQuery("");
 
-	const handleOpenChange = (open: boolean) => {
-		if (!open && mutation.isPending) return;
-		setVaccinePlanSheetOpen(open);
-	};
+			form.setFieldValue(
+				"category",
+				inferPreventiveCategoryFromProduct(matched),
+			);
+			const currentItemName = form.getFieldValue("itemName").trim();
+			const isPreviousProductName =
+				selectedProduct && currentItemName === selectedProduct.productName;
+			if (!currentItemName || isPreviousProductName) {
+				form.setFieldValue("itemName", matched.productName);
+			}
+			const currentTargetDiseases = form.getFieldValue("targetDiseases").trim();
+			const previousSuggestedDiseases = selectedProduct
+				? buildSuggestedTargetDiseasesFromProduct(selectedProduct)
+				: "";
+			if (
+				!currentTargetDiseases ||
+				currentTargetDiseases === previousSuggestedDiseases
+			) {
+				form.setFieldValue(
+					"targetDiseases",
+					buildSuggestedTargetDiseasesFromProduct(matched),
+				);
+			}
+		},
+		[form, preventiveProducts, selectedProduct],
+	);
+
+	const selectProductOption = useCallback(
+		(product: PharmacyProductWithStockDto | null) => {
+			handleProductSelect(product ? String(product.productId) : "NONE");
+		},
+		[handleProductSelect],
+	);
+
+	const handleClose = useCallback(() => {
+		setVaccinePlanSheetOpen(false);
+	}, [setVaccinePlanSheetOpen]);
+
+	const {
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		handleSheetOpenChange,
+		requestClose,
+		confirmDiscardAndClose,
+	} = useEncounterSheetDiscardGuard({
+		isDirty,
+		isSubmitting: mutation.isPending,
+		onClose: handleClose,
+	});
 
 	return {
 		formId: "vaccination-plan-form",
 		form,
 		open: vaccinePlanSheetOpen,
-		onOpenChange: handleOpenChange,
+		onOpenChange: handleSheetOpenChange,
+		requestClose,
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		confirmDiscardAndClose,
 		petName: encounterRow.petName,
 		petCode: encounterRow.petCode,
 		categoryOptions: PREVENTIVE_CATEGORY_OPTIONS,
-		productSelectOptions,
+		preventiveProductOptions,
+		filteredProductOptions,
+		productInputDisplay,
+		setProductInputDisplay,
+		setProductSearchQuery,
+		selectProductOption,
 		selectedProduct,
 		safetyWarnings,
 		handleProductSelect,

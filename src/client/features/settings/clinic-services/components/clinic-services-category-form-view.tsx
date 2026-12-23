@@ -14,7 +14,10 @@ import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
 import {
 	Select,
@@ -22,7 +25,6 @@ import {
 	SelectItem,
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import {
 	SERVICE_CATEGORY_NAME_MAX_LENGTH,
 	SERVICE_DESCRIPTION_MAX_LENGTH,
@@ -141,9 +143,8 @@ export function ClinicServicesCategoryFormView() {
 				{isEdit && !isStandardRoot && (
 					<Field className="gap-2">
 						<AppFieldLabel>สถานะหมวดหมู่</AppFieldLabel>
-						<ToggleGroup
-							multiple={false}
-							value={[formState.status]}
+						<AppToggleGroup
+							value={formState.status}
 							onValueChange={handleStatusChange}
 							disabled={isFormDisabled}
 						>
@@ -152,7 +153,7 @@ export function ClinicServicesCategoryFormView() {
 									{opt.label}
 								</AppToggleGroupItem>
 							))}
-						</ToggleGroup>
+						</AppToggleGroup>
 					</Field>
 				)}
 			</AppFieldSet>

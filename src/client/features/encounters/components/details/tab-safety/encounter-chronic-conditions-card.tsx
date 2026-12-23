@@ -50,8 +50,6 @@ export function EncounterChronicConditionsCard() {
 				<AppCardTitle className="flex items-center gap-2">
 					<HeartPulse className="size-4 text-primary" aria-hidden="true" />
 					<span>โรคประจำตัวและโรคเรื้อรัง</span>
-				</AppCardTitle>
-				<AppCardDescription className="flex flex-wrap items-center gap-2 text-sm leading-relaxed">
 					{conditionAssessmentStatus === "HAS_CONDITIONS" ? (
 						<InfoBadge className="tabular-nums">
 							กำลังติดตาม {activeConditions.length} รายการ
@@ -61,12 +59,14 @@ export function EncounterChronicConditionsCard() {
 					) : (
 						<WarningBadge>ยังไม่ประเมินโรคประจำตัว</WarningBadge>
 					)}
-					{isVetAssistantMode && canAddCondition ? (
+				</AppCardTitle>
+				{isVetAssistantMode && canAddCondition ? (
+					<AppCardDescription className="flex flex-wrap items-center gap-2 text-sm leading-relaxed">
 						<span className="text-xs text-muted-foreground">
 							ผู้ช่วยฯ เพิ่มได้เฉพาะสถานะรอยืนยัน
 						</span>
-					) : null}
-				</AppCardDescription>
+					</AppCardDescription>
+				) : null}
 				{canAddCondition ? (
 					<AppCardAction>
 						<Button

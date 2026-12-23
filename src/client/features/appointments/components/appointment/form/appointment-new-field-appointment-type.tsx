@@ -1,18 +1,22 @@
 import { cn } from "cn";
-import { Check, ChevronDown, ChevronUp, Stethoscope } from "lucide-react";
+import { ChevronDown, ChevronUp, Stethoscope } from "lucide-react";
 import { useAppointmentNewAppointmentType } from "#/client/features/appointments/hooks/appointment/use-appointment-new-appointment-type";
 import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function AppointmentNewAppointmentType() {
 	const {
 		hasDraft,
-		frequentTypeOptions,
-		otherTypeOptions,
+		currentType,
+		visibleTypeOptions,
+		otherTypesCount,
 		showOtherTypes,
 		toggleOtherTypes,
 		handleSelectType,
@@ -22,89 +26,50 @@ export function AppointmentNewAppointmentType() {
 
 	return (
 		<AppFieldSet className="gap-4">
-			<AppFieldLegend>
-				<Stethoscope />
+			<AppFieldLegend id="appointment-new-type-legend">
+				<Stethoscope aria-hidden="true" />
 				<span>ประเภทการนัดหมาย</span>
 			</AppFieldLegend>
 
 			<div className="flex flex-col gap-3">
-				<div className="flex flex-wrap gap-2">
-					{frequentTypeOptions.map((opt) => (
-						<Button
-							key={opt.type}
-							type="button"
-							variant="ghost"
-							size="sm"
-							onClick={() => handleSelectType(opt.type)}
-							className={`gap-2 ${opt.isSelected && BUTTON_TRANSLUCENT_IDLE}`}
-						>
-							{opt.isSelected ? (
-								<Check className="size-3 stroke-primary" />
-							) : (
-								<span
-									className={cn(
-										"size-2 shrink-0 rounded-full",
-										opt.badgeDotClass,
-									)}
-									aria-hidden="true"
-								/>
-							)}
-
+				<AppToggleGroup
+					aria-labelledby="appointment-new-type-legend"
+					value={currentType}
+					onValueChange={handleSelectType}
+				>
+					{visibleTypeOptions.map((opt) => (
+						<AppToggleGroupItem key={opt.type} value={opt.type}>
+							<span
+								className={cn(
+									"size-2 shrink-0 rounded-full",
+									opt.badgeDotClass,
+								)}
+								aria-hidden="true"
+							/>
 							<span>{opt.label}</span>
-						</Button>
+						</AppToggleGroupItem>
 					))}
-				</div>
+				</AppToggleGroup>
 
-				<div className="flex flex-col gap-2">
-					<Button
-						type="button"
-						variant="ghost"
-						size="xs"
-						className="w-fit text-muted-foreground"
-						onClick={toggleOtherTypes}
-					>
-						{showOtherTypes ? (
-							<>
-								<ChevronUp aria-hidden="true" />
-								<span>ซ่อนประเภทอื่น</span>
-							</>
-						) : (
-							<>
-								<ChevronDown aria-hidden="true" />
-								<span>ดูประเภทอื่น ({otherTypeOptions.length})</span>
-							</>
-						)}
-					</Button>
-
+				<Button
+					type="button"
+					variant="ghost"
+					size="xs"
+					className="w-fit text-muted-foreground"
+					onClick={toggleOtherTypes}
+				>
 					{showOtherTypes ? (
-						<div className="flex flex-wrap gap-2">
-							{otherTypeOptions.map((opt) => (
-								<Button
-									key={opt.type}
-									type="button"
-									variant="ghost"
-									size="sm"
-									onClick={() => handleSelectType(opt.type)}
-									className={`gap-2 ${opt.isSelected && BUTTON_TRANSLUCENT_IDLE}`}
-								>
-									{opt.isSelected ? (
-										<Check className="size-3 stroke-primary" />
-									) : (
-										<span
-											className={cn(
-												"size-2 shrink-0 rounded-full",
-												opt.badgeDotClass,
-											)}
-											aria-hidden="true"
-										/>
-									)}
-
-									<span>{opt.label}</span>
-								</Button>
-							))}
-						</div>
-					) : null}
-				</div>
+						<>
+							<ChevronUp aria-hidden="true" />
+							<span>ซ่อนประเภทอื่น</span>
+						</>
+					) : (
+						<>
+							<ChevronDown aria-hidden="true" />
+							<span>ดูประเภทอื่น ({otherTypesCount})</span>
+						</>
+					)}
+				</Button>
 			</div>
 		</AppFieldSet>
 	);

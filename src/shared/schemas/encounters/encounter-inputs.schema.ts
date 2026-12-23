@@ -413,3 +413,151 @@ export const encounterReportVaccineAdverseReactionInputSchema = z.object({
 export type EncounterReportVaccineAdverseReactionInput = z.infer<
 	typeof encounterReportVaccineAdverseReactionInputSchema
 >;
+
+export const ENCOUNTER_SERVICE_CHARGE_NOTES_MAX_LENGTH = 500;
+export const ENCOUNTER_IN_CLINIC_MED_NOTES_MAX_LENGTH = 500;
+export const ENCOUNTER_DOSAGE_INSTRUCTION_MAX_LENGTH = 500;
+export const ENCOUNTER_FREQUENCY_MAX_LENGTH = 100;
+export const ENCOUNTER_PRESCRIPTION_NOTES_MAX_LENGTH = 1000;
+export const ENCOUNTER_PRESCRIPTION_CANCEL_REASON_MAX_LENGTH = 500;
+
+export const addEncounterClinicServiceInputSchema = z.object({
+	...encounterSafetyActorFields,
+	serviceCatalogId: z.int().positive(),
+	quantity: z
+		.number()
+		.positive("จำนวนบริการต้องมากกว่า 0")
+		.max(99, "จำนวนบริการต่อครั้งต้องไม่เกิน 99"),
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SERVICE_CHARGE_NOTES_MAX_LENGTH)
+		.nullable()
+		.optional(),
+});
+export type AddEncounterClinicServiceInput = z.infer<
+	typeof addEncounterClinicServiceInputSchema
+>;
+
+export const removeEncounterClinicServiceInputSchema = z.object({
+	...encounterSafetyActorFields,
+	serviceChargeId: z.int().positive(),
+});
+export type RemoveEncounterClinicServiceInput = z.infer<
+	typeof removeEncounterClinicServiceInputSchema
+>;
+
+export const recordEncounterInClinicMedicationInputSchema = z.object({
+	...encounterSafetyActorFields,
+	productId: z.int().positive(),
+	qtyUsed: z
+		.number()
+		.positive("จำนวนที่ใช้ต้องมากกว่า 0")
+		.max(10_000, "จำนวนที่ใช้เกินขอบเขตที่กำหนด"),
+	isBillable: z.boolean(),
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_IN_CLINIC_MED_NOTES_MAX_LENGTH)
+		.nullable()
+		.optional(),
+});
+export type RecordEncounterInClinicMedicationInput = z.infer<
+	typeof recordEncounterInClinicMedicationInputSchema
+>;
+
+export const toggleEncounterInClinicMedicationBillableInputSchema = z.object({
+	...encounterSafetyActorFields,
+	inClinicMedicationId: z.int().positive(),
+	isBillable: z.boolean(),
+});
+export type ToggleEncounterInClinicMedicationBillableInput = z.infer<
+	typeof toggleEncounterInClinicMedicationBillableInputSchema
+>;
+
+export const removeEncounterInClinicMedicationInputSchema = z.object({
+	...encounterSafetyActorFields,
+	inClinicMedicationId: z.int().positive(),
+});
+export type RemoveEncounterInClinicMedicationInput = z.infer<
+	typeof removeEncounterInClinicMedicationInputSchema
+>;
+
+export const createEncounterPrescriptionItemInputSchema = z.object({
+	productId: z.int().positive("กรุณาเลือกยาจากทะเบียนคลังยา"),
+	orderedQty: z
+		.number()
+		.positive("จำนวนสั่งจ่ายต้องมากกว่า 0")
+		.max(10_000, "จำนวนสั่งจ่ายเกินขอบเขตที่กำหนด"),
+	dosageInstruction: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุขนาดและวิธีใช้ยาสำหรับจัดทำฉลากยา")
+		.max(ENCOUNTER_DOSAGE_INSTRUCTION_MAX_LENGTH),
+	frequency: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_FREQUENCY_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	durationDays: z
+		.number()
+		.int("จำนวนวันต้องเป็นจำนวนเต็ม")
+		.positive("จำนวนวันต้องมากกว่า 0")
+		.max(365, "จำนวนวันต่อเนื่องต้องไม่เกิน 365 วัน")
+		.nullable()
+		.optional(),
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_IN_CLINIC_MED_NOTES_MAX_LENGTH)
+		.nullable()
+		.optional(),
+});
+export type CreateEncounterPrescriptionItemInput = z.infer<
+	typeof createEncounterPrescriptionItemInputSchema
+>;
+
+export const createEncounterPrescriptionInputSchema = z.object({
+	...encounterSafetyActorFields,
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_PRESCRIPTION_NOTES_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	items: z
+		.array(createEncounterPrescriptionItemInputSchema)
+		.min(1, "กรุณาระบุรายการยาอย่างน้อย 1 รายการในใบสั่งยา")
+		.max(20, "หนึ่งใบสั่งยารองรับสูงสุด 20 รายการ"),
+});
+export type CreateEncounterPrescriptionInput = z.infer<
+	typeof createEncounterPrescriptionInputSchema
+>;
+
+export const cancelEncounterPrescriptionInputSchema = z.object({
+	...encounterSafetyActorFields,
+	prescriptionId: z.int().positive(),
+	cancellationReason: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุเหตุผลในการยกเลิกใบสั่งยา")
+		.max(ENCOUNTER_PRESCRIPTION_CANCEL_REASON_MAX_LENGTH),
+});
+export type CancelEncounterPrescriptionInput = z.infer<
+	typeof cancelEncounterPrescriptionInputSchema
+>;
+
+export const cancelEncounterPrescriptionItemInputSchema = z.object({
+	...encounterSafetyActorFields,
+	prescriptionId: z.int().positive(),
+	prescriptionItemId: z.int().positive(),
+	cancellationReason: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุเหตุผลในการยกเลิกรายการยา")
+		.max(ENCOUNTER_PRESCRIPTION_CANCEL_REASON_MAX_LENGTH),
+});
+export type CancelEncounterPrescriptionItemInput = z.infer<
+	typeof cancelEncounterPrescriptionItemInputSchema
+>;

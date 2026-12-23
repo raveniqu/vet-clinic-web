@@ -26,6 +26,7 @@ export interface EncounterRbacPermissions {
 	readonly canCloseEncounter: boolean;
 	readonly canMarkPetDeceased: boolean;
 	readonly canRecordVitalsAndIntake: boolean;
+	readonly canManageTab3Orders: boolean;
 	readonly isReadOnlyMode: boolean;
 }
 
@@ -53,6 +54,7 @@ export function getEncounterRbacPermissions(
 			canCloseEncounter: true,
 			canMarkPetDeceased: true,
 			canRecordVitalsAndIntake: true,
+			canManageTab3Orders: true,
 			isReadOnlyMode: false,
 		};
 	}
@@ -78,6 +80,7 @@ export function getEncounterRbacPermissions(
 			canCloseEncounter: false,
 			canMarkPetDeceased: false,
 			canRecordVitalsAndIntake: true,
+			canManageTab3Orders: false,
 			isReadOnlyMode: false,
 		};
 	}
@@ -102,6 +105,7 @@ export function getEncounterRbacPermissions(
 		canCloseEncounter: false,
 		canMarkPetDeceased: false,
 		canRecordVitalsAndIntake: false,
+		canManageTab3Orders: false,
 		isReadOnlyMode: true,
 	};
 }

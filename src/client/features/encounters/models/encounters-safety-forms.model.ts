@@ -181,9 +181,116 @@ export const DEACTIVATE_ALERT_REASON_PRESETS: readonly string[] = [
 	"บันทึกซ้ำซ้อนและรวมเข้าข้อควรระวังหลักแล้ว",
 ];
 
+export const ALLERGY_COMMON_NAME_PRESETS: readonly string[] = [
+	"Amoxicillin",
+	"Penicillin",
+	"Meloxicam",
+	"วัคซีนรวม",
+	"เนื้อไก่",
+	"อาหารทะเล",
+];
+
+export const ALLERGY_COMMON_REACTION_PRESETS: readonly string[] = [
+	"ลมพิษและผื่นแดง",
+	"หน้าบวม / ตาบวมเฉียบพลัน",
+	"อาเจียนหลังได้รับยา",
+	"หายใจลำบาก / หอบเหนื่อย",
+];
+
+export const CHRONIC_CONDITION_NAME_PRESETS: readonly string[] = [
+	"โรคไตเรื้อรัง",
+	"โรคลิ้นหัวใจรั่ว / โรคหัวใจ",
+	"โรคเบาหวาน",
+	"ภูมิแพ้ผิวหนังเรื้อรัง",
+	"ข้อเสื่อมเรื้อรัง",
+];
+
+export const MEDICAL_ALERT_TITLE_PRESETS: readonly string[] = [
+	"ดุ / กัด ต้องใส่ตะกร้อครอบปาก",
+	"หลีกเลี่ยงยาต้านอักเสบกลุ่ม NSAIDs",
+	"มีความเสี่ยงขณะวางยาสลบ",
+	"สงสัยโรคติดต่อ — แยกห้องตรวจ",
+];
+
+export const DOSE_VOLUME_PRESETS: readonly string[] = [
+	"0.5 mL",
+	"1.0 mL",
+	"1 เม็ด",
+	"1 หลอด",
+];
+
+export const INJECTION_SITE_PRESETS: readonly string[] = [
+	"หลังคอ",
+	"ไหล่ขวา",
+	"ไหล่ซ้าย",
+	"สะโพกขวา",
+	"กล้ามเนื้อต้นขาหลัง",
+];
+
+export const ALLERGY_SEVERITY_HINT_MAP: Readonly<
+	Record<PetAllergySeverityDto, string>
+> = {
+	MILD: "อาการเล็กน้อย ไม่รบกวนระบบทางเดินหายใจหรือระบบไหลเวียนโลหิต",
+	MODERATE: "อาการชัดเจนและควรหลีกเลี่ยงการใช้ซ้ำ พร้อมเตรียมยาแก้แพ้สำรอง",
+	SEVERE: "ปฏิกิริยารุนแรง ห้ามใช้ซ้ำโดยเด็ดขาด และต้องเฝ้าระวังใกล้ชิด",
+	LIFE_THREATENING: "เสี่ยงช็อกรุนแรงถึงชีวิต แจ้งเตือนวิกฤตทุกเคสและห้ามใช้ยากลุ่มนี้ทุกกรณี",
+	UNKNOWN: "ยังไม่ทราบความรุนแรงแน่ชัด ใช้ข้อมูลเฝ้าระวังระหว่างซักประวัติเพิ่มเติม",
+};
+
+export const CONDITION_SEVERITY_HINT_MAP: Readonly<
+	Record<PetChronicConditionSeverityDto, string>
+> = {
+	MILD: "อาการระดับน้อย ไม่กระทบการให้ยาและการรักษาทั่วไปมากนัก",
+	MODERATE: "ต้องปรับขนาดยาหรือเฝ้าระวังผลข้างเคียงต่ออวัยวะเป้าหมายอย่างเหมาะสม",
+	SEVERE: "ภาวะรุนแรง มีข้อจำกัดสูงต่อการวางยาสลบ สารน้ำ และกลุ่มยาหลายชนิด",
+	UNKNOWN: "อยู่ระหว่างติดตามผลตรวจเพื่อประเมินระดับความรุนแรงของโรค",
+};
+
+export const MEDICAL_ALERT_SEVERITY_HINT_MAP: Readonly<
+	Record<PetMedicalAlertSeverityDto, string>
+> = {
+	CRITICAL: "เตือนสีแดงระดับวิกฤต — ขึ้นหัวแถบความปลอดภัยทุกเคสและหน้าสั่งยา",
+	HIGH: "เตือนระดับสูง — ต้องตรวจสอบข้อห้ามก่อนวางยาสลบหรือสั่งหัตถการ",
+	WARNING: "เตือนเฝ้าระวัง — ช่วยให้ทีมแพทย์และผู้ช่วยเตรียมรับมือก่อนเข้าตรวจ",
+	INFO: "ข้อมูลประกอบการดูแล — บันทึกเพิ่มเติมเพื่อความต่อเนื่องของการสื่อสารในทีม",
+};
+
+export const VACCINATION_SOURCE_DESCRIPTION_MAP: Readonly<
+	Record<PetVaccinationSourceDto, string>
+> = {
+	IN_CLINIC: "เบิกตัดสต็อก เชื่อมค่าบริการและระบุสัตวแพทย์ผู้ฉีดในเคสนี้",
+	EXTERNAL_CLINIC: "ลงประวัติจากสมุดวัคซีนหรือเอกสารของสถานพยาบาลสัตว์อื่น",
+	OWNER_REPORTED: "บันทึกคำบอกเล่าเจ้าของโดยติดป้ายรอตรวจสอบยืนยัน",
+};
+
+export const VACCINE_CATEGORY_DESCRIPTION_MAP: Readonly<
+	Record<PetVaccineCategoryDto, string>
+> = {
+	CORE: "วัคซีนพื้นฐานสำคัญตามช่วงวัยและการป้องกันโรคหลัก",
+	NON_CORE: "วัคซีนทางเลือกเสริมตามความเสี่ยงและสภาพแวดล้อม",
+};
+
+export const VACCINATION_ENTRY_MODE_DESCRIPTION_MAP: Readonly<
+	Record<"inventory" | "manual", string>
+> = {
+	inventory: "ค้นหาวัคซีนจากคลัง เลือกล็อตหมดอายุก่อน-หลัง (FEFO) อัตโนมัติ",
+	manual: "ระบุเลขล็อตและวันหมดอายุเองกรณีวัคซีนยังไม่เข้าทะเบียนคลัง",
+};
+
+export const ALLERGY_VERIFICATION_DESCRIPTION_MAP: Readonly<
+	Record<
+		Extract<PetAllergyVerificationStatusDto, "CONFIRMED" | "SUSPECTED">,
+		string
+	>
+> = {
+	CONFIRMED: "ยืนยันประวัติแพ้แล้ว — แจ้งเตือนทันทีเมื่อสั่งจ่ายยาที่เกี่ยวข้อง",
+	SUSPECTED: "อยู่ระหว่างรอตรวจสอบ — แสดงข้อสงสัยเพื่อเฝ้าระวังในเคสนี้",
+};
+
 export const allergyRecordFormSchema = z.object({
 	allergyType: petAllergyTypeSchema,
 	allergenName: z.string().trim().min(1, "กรุณาระบุชื่อสารก่อภูมิแพ้หรือยา").max(200),
+	productId: z.string().trim(),
 	relatedProductName: z.string().trim().max(200),
 	reactionDescription: z
 		.string()
@@ -216,6 +323,7 @@ export const chronicConditionFormSchema = z.object({
 	]),
 	dataSource: petClinicalDataSourceSchema,
 	diagnosedDate: z.string().trim(),
+	diagnosedByStaffId: z.string().trim(),
 	diagnosedByName: z.string().trim().max(200),
 	externalClinicName: z.string().trim().max(200),
 	managementNotes: z
@@ -507,6 +615,7 @@ export function buildInitialAllergyRecordFormValues(params: {
 	return {
 		allergyType: "MEDICATION",
 		allergenName: params.allergenName ?? "",
+		productId: "",
 		relatedProductName: "",
 		reactionDescription: params.reactionDescription ?? "",
 		severity: "MODERATE",
@@ -522,6 +631,7 @@ export function buildInitialAllergyRecordFormValues(params: {
 export function buildInitialChronicConditionFormValues(params: {
 	todayIso: string;
 	canConfirmSafety: boolean;
+	defaultVetId?: string;
 	conditionName?: string;
 	managementNotes?: string;
 }): ChronicConditionFormValues {
@@ -533,6 +643,9 @@ export function buildInitialChronicConditionFormValues(params: {
 			? "CLINICIAN_OBSERVED"
 			: "OWNER_REPORTED",
 		diagnosedDate: params.todayIso,
+		diagnosedByStaffId: params.canConfirmSafety
+			? (params.defaultVetId ?? "")
+			: "",
 		diagnosedByName: "",
 		externalClinicName: "",
 		managementNotes: params.managementNotes ?? "",

@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { CalendarCheck } from "lucide-react";
 import { useQueueTodayTrigger } from "#/client/features/appointments/hooks/queue/use-queue-today-trigger";
-import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useSidebar } from "#/client/shared/shadcn/components/ui/sidebar";
@@ -15,9 +15,9 @@ export function QueueTodayAppointmentTrigger() {
 	return (
 		<Button
 			type="button"
-			variant="ghost"
+			variant="outline"
 			size={isMobile ? "icon-sm" : isSidebarOpen ? "default" : "default"}
-			className={BUTTON_TRANSLUCENT_IDLE}
+			className={BUTTON_TRANSLUCENT_HOVER}
 			aria-label={
 				pendingCheckInCount > 0
 					? `นัดหมายวันนี้ (${pendingCheckInCount} รอเช็คอิน)`

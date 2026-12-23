@@ -1,17 +1,13 @@
-import { CalendarIcon, Clock, Loader2, Send, Sparkles } from "lucide-react";
+import { Clock, Loader2, Send, Sparkles } from "lucide-react";
 import { useAppointmentDetailReminderDialog } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-reminder-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { AppCalendar } from "#/client/shared/components/app-calendar";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldError,
 	AppFieldLabel,
 } from "#/client/shared/components/app-field";
+import type { AppFormToggleGroupOption } from "#/client/shared/components/app-form";
 import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -22,8 +18,13 @@ import {
 	DialogTitle,
 } from "#/client/shared/shadcn/components/ui/dialog";
 import { Field, FieldGroup } from "#/client/shared/shadcn/components/ui/field";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
+
+const SCHEDULE_MODE_OPTIONS: readonly AppFormToggleGroupOption<
+	"IMMEDIATE" | "SCHEDULED"
+>[] = [
+	{ value: "IMMEDIATE", label: "ส่งทันที", icon: Send },
+	{ value: "SCHEDULED", label: "ตั้งเวลาส่งล่วงหน้า", icon: Clock },
+];
 
 export function AppointmentDetailReminderDialog() {
 	const {
@@ -35,7 +36,6 @@ export function AppointmentDetailReminderDialog() {
 		selectedChannel,
 		canScheduleReminder,
 		isScheduledMode,
-		selectedScheduleMode,
 		isDatePopoverOpen,
 		setIsDatePopoverOpen,
 		selectedDateObject,
@@ -120,31 +120,18 @@ export function AppointmentDetailReminderDialog() {
 
 								{canScheduleReminder ? (
 									<div className="flex flex-col gap-3">
-										<Field className="gap-2">
-											<AppFieldLabel>กำหนดเวลาการส่ง</AppFieldLabel>
-											<ToggleGroup
-												multiple={false}
-												size="sm"
-												value={[selectedScheduleMode]}
-												onValueChange={handleScheduleModeChange}
-												className="flex w-full flex-wrap gap-1"
-											>
-												<AppToggleGroupItem
-													value="IMMEDIATE"
+										<form.AppField name="scheduleMode">
+											{(field) => (
+												<field.ToggleGroupField
+													label="กำหนดเวลาการส่ง"
+													size="sm"
 													disabled={isPending}
-												>
-													<Send aria-hidden="true" />
-													<span>ส่งทันที</span>
-												</AppToggleGroupItem>
-												<AppToggleGroupItem
-													value="SCHEDULED"
-													disabled={isPending}
-												>
-													<Clock aria-hidden="true" />
-													<span>ตั้งเวลาส่งล่วงหน้า</span>
-												</AppToggleGroupItem>
-											</ToggleGroup>
-										</Field>
+													options={SCHEDULE_MODE_OPTIONS}
+													className="gap-1"
+													onValueChange={handleScheduleModeChange}
+												/>
+											)}
+										</form.AppField>
 
 										{isScheduledMode ? (
 											<div className="flex flex-col gap-4 rounded-xl bg-muted/40 p-4">
@@ -188,38 +175,16 @@ export function AppointmentDetailReminderDialog() {
 																	วันที่ส่ง
 																	<span className="text-destructive">*</span>
 																</AppFieldLabel>
-																<Popover
+																<AppDatePicker
+																	id="reminder-scheduled-date"
 																	open={isDatePopoverOpen}
 																	onOpenChange={setIsDatePopoverOpen}
-																>
-																	<AppPopoverTrigger
-																		render={
-																			<Button
-																				id="reminder-scheduled-date"
-																				type="button"
-																				variant="outline"
-																				disabled={isPending}
-																				className="justify-start gap-2 font-normal"
-																			/>
-																		}
-																	>
-																		<CalendarIcon
-																			className="size-4 text-muted-foreground"
-																			aria-hidden="true"
-																		/>
-																		<span>{selectedDateLabel}</span>
-																	</AppPopoverTrigger>
-																	<AppPopoverContent
-																		className="w-auto p-0"
-																		align="start"
-																	>
-																		<AppCalendar
-																			mode="single"
-																			selected={selectedDateObject}
-																			onSelect={handleSelectScheduledDate}
-																		/>
-																	</AppPopoverContent>
-																</Popover>
+																	valueLabel={selectedDateLabel}
+																	selected={selectedDateObject}
+																	onSelect={handleSelectScheduledDate}
+																	disabled={isPending}
+																	invalid={field.state.meta.errors.length > 0}
+																/>
 																<AppFieldError
 																	errors={field.state.meta.errors}
 																/>

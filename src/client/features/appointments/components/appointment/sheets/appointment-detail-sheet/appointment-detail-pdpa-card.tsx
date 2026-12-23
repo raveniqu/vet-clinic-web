@@ -23,7 +23,10 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -37,7 +40,6 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function AppointmentDetailPdpaCard() {
 	const {
@@ -105,23 +107,22 @@ export function AppointmentDetailPdpaCard() {
 						) : null}
 					</div>
 
-					<ToggleGroup
-						multiple={false}
-						value={[confirmationStatus]}
+					<AppToggleGroup
+						size="sm"
+						value={confirmationStatus}
 						onValueChange={handleConfirmationToggle}
-						className="flex w-full flex-wrap gap-1"
+						className="gap-1"
 					>
 						{confirmationOptions.map((option) => (
 							<AppToggleGroupItem
 								key={option.value}
 								value={option.value}
-								size="sm"
 								disabled={!canUpdateConfirmation || isUpdatingConfirmation}
 							>
 								<span>{option.shortLabel}</span>
 							</AppToggleGroupItem>
 						))}
-					</ToggleGroup>
+					</AppToggleGroup>
 				</div>
 
 				<Separator />

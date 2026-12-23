@@ -8,22 +8,26 @@ import { listPharmacyProductLotsQuery } from "#/client/caches/pharmacy/queries/l
 import { listPharmacyProductsQuery } from "#/client/caches/pharmacy/queries/list-pharmacy-products.query";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
+import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
 import {
 	buildCorePreventiveServiceOptions,
 	buildSuggestedTargetDiseasesFromProduct,
+	buildVetSelectOptionsAndDefault,
 	computeSuggestedNextVaccineDate,
 	evaluatePharmacyLotsForDate,
 	findMatchingVaccineSafetyWarnings,
 	formatBahtAmount,
 	formatPharmacyQuantity,
-	formatPharmacyStorageConditionLabel,
 	inferPreventiveCategoryFromProduct,
 	resolveEncounterSafetyActor,
 	suggestCoreServiceCatalogIdForVaccine,
 } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
+import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import {
 	ADMINISTRATION_ROUTE_OPTIONS,
 	buildInitialVaccinationRecordFormValues,
+	DOSE_VOLUME_PRESETS,
+	INJECTION_SITE_PRESETS,
 	PREVENTIVE_CATEGORY_OPTIONS,
 	VACCINATION_ENTRY_MODE_OPTIONS,
 	VACCINATION_SOURCE_OPTIONS,
@@ -34,6 +38,7 @@ import { useAppForm } from "#/client/shared/components/app-form";
 import { formatShortThaiDate } from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type { PetVaccinationSourceDto } from "#/shared/schemas/pets/pet-enums.schema";
+import type { PharmacyProductWithStockDto } from "#/shared/schemas/pharmacy/pharmacy-responses.schema";
 
 export function useVaccinationRecordSheet() {
 	const { merged, permissions, currentStaff } = useEncounterDetailContext();
@@ -41,6 +46,8 @@ export function useVaccinationRecordSheet() {
 		useEncounterTabSafetyContext();
 	const mutation = useAdministerEncounterVaccineMutation();
 	const [submitError, setSubmitError] = useState<string | null>(null);
+	const [productSearchQuery, setProductSearchQuery] = useState("");
+	const [productInputDisplay, setProductInputDisplay] = useState("");
 
 	const { data: catalogs = [] } = useQuery(listServiceCatalogsQuery());
 	const { data: prices = [] } = useQuery(listServicePricesQuery());
@@ -79,22 +86,14 @@ export function useVaccinationRecordSheet() {
 		[coreServices],
 	);
 
-	const vetSelectOptions = useMemo(
+	const { vetSelectOptions, defaultVetId } = useMemo(
 		() =>
-			availableVets.map((vet) => ({
-				value: String(vet.veterinarianId),
-				label: vet.fullName,
-			})),
-		[availableVets],
+			buildVetSelectOptionsAndDefault({
+				availableVets,
+				fallbackVetId: encounterRow.veterinarianId,
+			}),
+		[availableVets, encounterRow.veterinarianId],
 	);
-
-	const defaultVetId = useMemo(() => {
-		const hasEncounterVet = availableVets.some(
-			(vet) => vet.veterinarianId === encounterRow.veterinarianId,
-		);
-		if (hasEncounterVet) return String(encounterRow.veterinarianId);
-		return availableVets[0] ? String(availableVets[0].veterinarianId) : "";
-	}, [availableVets, encounterRow.veterinarianId]);
 
 	const form = useAppForm({
 		defaultValues: buildInitialVaccinationRecordFormValues({
@@ -103,6 +102,9 @@ export function useVaccinationRecordSheet() {
 		}),
 		validators: {
 			onSubmit: vaccinationRecordFormSchema,
+		},
+		onSubmitInvalid: () => {
+			focusFirstInvalidFormControl();
 		},
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canRecordVaccination || mutation.isPending) return;
@@ -124,6 +126,7 @@ export function useVaccinationRecordSheet() {
 					setSubmitError(
 						"กรุณาเลือกสินค้าและล็อตจากคลังยา หรือสลับไปกรอกข้อมูลเองกรณีไม่มีในรายการ",
 					);
+					focusFirstInvalidFormControl();
 					return;
 				}
 				const targetLots = evaluatePharmacyLotsForDate({
@@ -134,6 +137,7 @@ export function useVaccinationRecordSheet() {
 				const matchedLot = targetLots.find((lot) => lot.lotId === parsedLotId);
 				if (!matchedLot?.isUsable) {
 					setSubmitError("ล็อตสินค้าที่เลือกไม่พร้อมใช้งาน ณ วันที่ฉีด กรุณาเลือกล็อตใหม่");
+					focusFirstInvalidFormControl();
 					return;
 				}
 				if (
@@ -145,6 +149,7 @@ export function useVaccinationRecordSheet() {
 					setSubmitError(
 						`จำนวนที่เบิกใช้ต้องมากกว่า 0 และไม่เกินยอดคงเหลือในล็อต (${formatPharmacyQuantity(matchedLot.qtyOnHand)} ${matchedLot.baseUnit})`,
 					);
+					focusFirstInvalidFormControl();
 					return;
 				}
 			}
@@ -244,6 +249,7 @@ export function useVaccinationRecordSheet() {
 	useEffect(() => {
 		if (!vaccinationSheetState.open) return;
 		setSubmitError(null);
+		setProductSearchQuery("");
 		const target = vaccinationSheetState.planTarget;
 
 		if (vaccinationSheetState.mode === "FULFILL_PLAN" && target) {
@@ -275,6 +281,9 @@ export function useVaccinationRecordSheet() {
 
 			const canPreselectInventory =
 				prelinkedProduct !== null && recommendedLot !== null;
+			setProductInputDisplay(
+				canPreselectInventory ? prelinkedProduct.productName : "",
+			);
 
 			form.reset(
 				buildInitialVaccinationRecordFormValues({
@@ -316,6 +325,7 @@ export function useVaccinationRecordSheet() {
 			category: "VACCINE",
 			itemName: "",
 		});
+		setProductInputDisplay("");
 		form.reset(
 			buildInitialVaccinationRecordFormValues({
 				entryMode: "inventory",
@@ -373,6 +383,8 @@ export function useVaccinationRecordSheet() {
 		[coreServices, selectedServiceId],
 	);
 
+	const isDirty = useStore(form.store, (state) => state.isDirty);
+
 	const selectedProduct = useMemo(
 		() =>
 			preventiveProducts.find(
@@ -381,26 +393,30 @@ export function useVaccinationRecordSheet() {
 		[activeProductId, preventiveProducts],
 	);
 
-	const productSelectOptions = useMemo(() => {
-		const sorted = [...preventiveProducts].sort((left, right) => {
-			const leftScore =
-				inferPreventiveCategoryFromProduct(left) === activeCategory ? 0 : 1;
-			const rightScore =
-				inferPreventiveCategoryFromProduct(right) === activeCategory ? 0 : 1;
-			if (leftScore !== rightScore) {
-				return leftScore - rightScore;
-			}
-			return left.productName.localeCompare(right.productName, "th");
+	const preventiveProductOptions = useMemo(
+		() =>
+			[...preventiveProducts].sort((left, right) => {
+				const leftScore =
+					inferPreventiveCategoryFromProduct(left) === activeCategory ? 0 : 1;
+				const rightScore =
+					inferPreventiveCategoryFromProduct(right) === activeCategory ? 0 : 1;
+				if (leftScore !== rightScore) {
+					return leftScore - rightScore;
+				}
+				return left.productName.localeCompare(right.productName, "th");
+			}),
+		[activeCategory, preventiveProducts],
+	);
+
+	const filteredProductOptions = useMemo(() => {
+		const keyword = productSearchQuery.trim().toLowerCase();
+		if (!keyword) return preventiveProductOptions;
+		return preventiveProductOptions.filter((product) => {
+			const haystack =
+				`${product.productName} ${product.genericName ?? ""} ${product.productCode} ${product.manufacturerName ?? ""}`.toLowerCase();
+			return haystack.includes(keyword);
 		});
-		return sorted.map((product) => ({
-			value: String(product.productId),
-			label:
-				product.usableQtyOnHand > 0
-					? `${product.productName} · คงเหลือ ${formatPharmacyQuantity(product.usableQtyOnHand)} ${product.baseUnit} · ${formatPharmacyStorageConditionLabel(product.storageCondition)}`
-					: `${product.productName} · หมดสต็อก`,
-			disabled: product.usableQtyOnHand <= 0,
-		}));
-	}, [activeCategory, preventiveProducts]);
+	}, [preventiveProductOptions, productSearchQuery]);
 
 	const evaluatedLots = useMemo(() => {
 		if (!selectedProduct) return [];
@@ -410,6 +426,11 @@ export function useVaccinationRecordSheet() {
 			asOfDate: activeAdministeredDate || todayIso,
 		});
 	}, [activeAdministeredDate, allLots, selectedProduct, todayIso]);
+
+	const hasUsableLotForSelectedProduct = useMemo(
+		() => evaluatedLots.some((lot) => lot.isUsable),
+		[evaluatedLots],
+	);
 
 	const lotSelectOptions = useMemo(
 		() =>
@@ -476,6 +497,7 @@ export function useVaccinationRecordSheet() {
 	const safetyWarnings = useMemo(
 		() =>
 			findMatchingVaccineSafetyWarnings({
+				productId: selectedProduct?.productId ?? null,
 				itemName: activeItemName,
 				productName: selectedProduct?.productName,
 				genericName: selectedProduct?.genericName,
@@ -488,6 +510,7 @@ export function useVaccinationRecordSheet() {
 			activeItemName,
 			allergyRecords?.allergies,
 			selectedProduct?.genericName,
+			selectedProduct?.productId,
 			selectedProduct?.productName,
 			vaccineBook?.safetyAlerts,
 		],
@@ -500,7 +523,15 @@ export function useVaccinationRecordSheet() {
 			const matched = preventiveProducts.find(
 				(product) => String(product.productId) === nextProductId,
 			);
-			if (!matched) return;
+			if (!matched) {
+				setProductInputDisplay("");
+				form.setFieldValue("lotId", "");
+				form.setFieldValue("lotNumber", "");
+				form.setFieldValue("expiryDate", "");
+				return;
+			}
+			setProductInputDisplay(matched.productName);
+			setProductSearchQuery("");
 
 			const asOfDate = form.getFieldValue("administeredDate") || todayIso;
 			const nextLots = evaluatePharmacyLotsForDate({
@@ -594,6 +625,8 @@ export function useVaccinationRecordSheet() {
 			setSubmitError(null);
 			form.setFieldValue("entryMode", nextMode);
 			if (nextMode === "manual") {
+				setProductInputDisplay("");
+				setProductSearchQuery("");
 				form.setFieldValue("productId", "");
 				form.setFieldValue("lotId", "");
 				form.setFieldValue("qtyDispensed", "");
@@ -620,11 +653,25 @@ export function useVaccinationRecordSheet() {
 		],
 	);
 
+	const selectProductOption = useCallback(
+		(product: PharmacyProductWithStockDto | null) => {
+			if (!product) {
+				handleProductChange("");
+				return;
+			}
+			if (product.usableQtyOnHand <= 0) return;
+			handleProductChange(String(product.productId));
+		},
+		[handleProductChange],
+	);
+
 	const handleSourceChange = useCallback(
 		(nextSource: PetVaccinationSourceDto) => {
 			setSubmitError(null);
 			form.setFieldValue("source", nextSource);
 			if (nextSource !== "IN_CLINIC") {
+				setProductInputDisplay("");
+				setProductSearchQuery("");
 				form.setFieldValue("productId", "");
 				form.setFieldValue("lotId", "");
 				form.setFieldValue("qtyDispensed", "");
@@ -633,16 +680,31 @@ export function useVaccinationRecordSheet() {
 		[form],
 	);
 
-	const handleOpenChange = (open: boolean) => {
-		if (!open && mutation.isPending) return;
-		setVaccinationSheetOpen(open);
-	};
+	const handleClose = useCallback(() => {
+		setVaccinationSheetOpen(false);
+	}, [setVaccinationSheetOpen]);
+
+	const {
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		handleSheetOpenChange,
+		requestClose,
+		confirmDiscardAndClose,
+	} = useEncounterSheetDiscardGuard({
+		isDirty,
+		isSubmitting: mutation.isPending,
+		onClose: handleClose,
+	});
 
 	return {
 		formId: "vaccination-record-form",
 		form,
 		open: vaccinationSheetState.open,
-		onOpenChange: handleOpenChange,
+		onOpenChange: handleSheetOpenChange,
+		requestClose,
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		confirmDiscardAndClose,
 		isFulfillPlanMode: vaccinationSheetState.mode === "FULFILL_PLAN",
 		planTarget: vaccinationSheetState.planTarget,
 		petName: encounterRow.petName,
@@ -654,6 +716,7 @@ export function useVaccinationRecordSheet() {
 		selectedCoreService,
 		selectedProduct,
 		selectedLot,
+		hasUsableLotForSelectedProduct,
 		parsedQtyDispensed,
 		qtyExceedsStock,
 		projectedRemainingQty,
@@ -664,9 +727,16 @@ export function useVaccinationRecordSheet() {
 		sourceOptions: VACCINATION_SOURCE_OPTIONS,
 		vaccineCategoryOptions: VACCINE_CATEGORY_OPTIONS,
 		routeOptions: ADMINISTRATION_ROUTE_OPTIONS,
+		doseVolumePresets: DOSE_VOLUME_PRESETS,
+		injectionSitePresets: INJECTION_SITE_PRESETS,
+		preventiveProductOptions,
+		filteredProductOptions,
+		productInputDisplay,
+		setProductInputDisplay,
+		setProductSearchQuery,
+		selectProductOption,
 		serviceSelectOptions,
 		vetSelectOptions,
-		productSelectOptions,
 		lotSelectOptions,
 		handleProductChange,
 		handleLotChange,

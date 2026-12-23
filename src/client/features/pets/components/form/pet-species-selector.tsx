@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import {
 	ArrowLeft,
 	Cat,
@@ -20,6 +19,10 @@ import {
 	AppInputGroup,
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
+import {
+	AppRadioCard,
+	AppRadioGroup,
+} from "#/client/shared/components/app-radio-group";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -36,10 +39,6 @@ import {
 	FieldContent,
 } from "#/client/shared/shadcn/components/ui/field";
 import { InputGroupAddon } from "#/client/shared/shadcn/components/ui/input-group";
-import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function PetSpeciesSelector() {
@@ -52,8 +51,6 @@ export function PetSpeciesSelector() {
 		catSpeciesId,
 		selectedSpecies,
 		selectedSpeciesLabel,
-		isDog,
-		isCat,
 		isLoadingSpecies,
 		isCreatingSpecies,
 		isExoticMode,
@@ -84,65 +81,29 @@ export function PetSpeciesSelector() {
 
 			{!isExoticMode ? (
 				<FieldContent className="flex flex-col gap-2">
-					<RadioGroup
+					<AppRadioGroup
+						columns={1}
 						value={String(speciesId)}
 						onValueChange={(value) => handleSelectSpecies(Number(value))}
-						className="grid grid-cols-1 gap-3 md:grid-cols-2"
+						className="md:grid-cols-2"
 					>
-						<AppFieldLabel
-							htmlFor="species-dog"
-							className="min-h-18 cursor-pointer justify-center"
-						>
-							<Field
-								orientation="horizontal"
-								className="w-full items-center justify-between gap-2"
-							>
-								<div className="flex items-center gap-4">
-									<div
-										className={cn(
-											"flex size-9 items-center justify-center rounded-full transition-colors",
-											isDog
-												? "bg-primary text-primary-foreground"
-												: "bg-muted text-muted-foreground",
-										)}
-									>
-										<Dog className="size-4" aria-hidden="true" />
-									</div>
-									<FieldContent className="gap-2">
-										<AppFieldTitle className="md:text-base">สุนัข</AppFieldTitle>
-									</FieldContent>
-								</div>
-								<RadioGroupItem value={String(dogSpeciesId)} id="species-dog" />
-							</Field>
-						</AppFieldLabel>
-
-						<AppFieldLabel
-							htmlFor="species-cat"
-							className="min-h-18 cursor-pointer justify-center"
-						>
-							<Field
-								orientation="horizontal"
-								className="w-full items-center justify-between gap-2"
-							>
-								<div className="flex items-center gap-4">
-									<div
-										className={cn(
-											"flex size-9 items-center justify-center rounded-full transition-colors",
-											isCat
-												? "bg-primary text-primary-foreground"
-												: "bg-muted text-muted-foreground",
-										)}
-									>
-										<Cat className="size-4" aria-hidden="true" />
-									</div>
-									<FieldContent className="gap-2">
-										<AppFieldTitle className="md:text-base">แมว</AppFieldTitle>
-									</FieldContent>
-								</div>
-								<RadioGroupItem value={String(catSpeciesId)} id="species-cat" />
-							</Field>
-						</AppFieldLabel>
-					</RadioGroup>
+						<AppRadioCard
+							id="species-dog"
+							value={String(dogSpeciesId)}
+							title="สุนัข"
+							icon={Dog}
+							className="h-18"
+							titleClassName="md:text-base"
+						/>
+						<AppRadioCard
+							id="species-cat"
+							value={String(catSpeciesId)}
+							title="แมว"
+							icon={Cat}
+							className="h-18"
+							titleClassName="md:text-base"
+						/>
+					</AppRadioGroup>
 
 					<div className="flex justify-end">
 						<Button
@@ -168,11 +129,11 @@ export function PetSpeciesSelector() {
 								<Button
 									type="button"
 									variant="outline"
-									className="h-18 gap-4 rounded-xl border-primary/30 bg-primary/5 px-4 py-6"
+									className="h-18 gap-3 rounded-xl border-primary/30 bg-primary/5 px-4 py-6"
 								/>
 							}
 						>
-							<span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
+							<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
 								<AppSpeciesIcon code={selectedSpecies?.speciesCode} />
 							</span>
 							<span className="flex flex-col items-start gap-0">

@@ -196,7 +196,10 @@ export function EmergencyRegistrationDialog() {
 							<Button
 								type="button"
 								size="sm"
-								variant={speciesQuickPick === "DOG" ? "default" : "ghost"}
+								variant={speciesQuickPick === "DOG" ? "default" : "outline"}
+								className={
+									speciesQuickPick === "DOG" ? "" : BUTTON_TRANSLUCENT_HOVER
+								}
 								disabled={isPending || isLoadingSpecies || !dogSpeciesAvailable}
 								onClick={() => selectSpeciesQuickPick("DOG")}
 							>
@@ -206,7 +209,10 @@ export function EmergencyRegistrationDialog() {
 							<Button
 								type="button"
 								size="sm"
-								variant={speciesQuickPick === "CAT" ? "default" : "ghost"}
+								variant={speciesQuickPick === "CAT" ? "default" : "outline"}
+								className={
+									speciesQuickPick === "CAT" ? "" : BUTTON_TRANSLUCENT_HOVER
+								}
 								disabled={isPending || isLoadingSpecies || !catSpeciesAvailable}
 								onClick={() => selectSpeciesQuickPick("CAT")}
 							>
@@ -216,7 +222,10 @@ export function EmergencyRegistrationDialog() {
 							<Button
 								type="button"
 								size="sm"
-								variant={speciesQuickPick === "OTHER" ? "default" : "ghost"}
+								variant={speciesQuickPick === "OTHER" ? "default" : "outline"}
+								className={
+									speciesQuickPick === "OTHER" ? "" : BUTTON_TRANSLUCENT_HOVER
+								}
 								disabled={isPending || isLoadingSpecies}
 								onClick={() => selectSpeciesQuickPick("OTHER")}
 							>
@@ -289,7 +298,7 @@ export function EmergencyRegistrationDialog() {
 					<DialogFooter>
 						<Button
 							type="button"
-							variant="ghost"
+							variant="outline"
 							className={BUTTON_TRANSLUCENT_HOVER}
 							size="sm"
 							disabled={isPending}

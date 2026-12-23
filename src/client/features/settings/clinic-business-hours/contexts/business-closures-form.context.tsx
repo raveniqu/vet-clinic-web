@@ -49,7 +49,7 @@ interface BusinessClosuresFormContextValue {
 	handleClosureReasonChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;
 	handleStartDateSelect: (date: Date | undefined) => void;
 	handleEndDateSelect: (date: Date | undefined) => void;
-	handleFrequencyChange: (nextValues: readonly string[]) => void;
+	handleFrequencyChange: (selected: string) => void;
 	handleIsAllDayChange: (checked: boolean) => void;
 	handleStartTimeChange: (value: string | null) => void;
 	handleEndTimeChange: (value: string | null) => void;
@@ -140,8 +140,7 @@ export function BusinessClosuresFormProvider({
 	);
 
 	const handleFrequencyChange = useCallback(
-		(nextValues: readonly string[]) => {
-			const selected = nextValues[0];
+		(selected: string) => {
 			if (selected === "ONCE" || selected === "YEARLY") {
 				setValues((prev) => ({
 					...prev,

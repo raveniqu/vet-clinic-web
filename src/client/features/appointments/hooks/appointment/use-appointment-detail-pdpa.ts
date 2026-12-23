@@ -73,19 +73,15 @@ export function useAppointmentDetailPdpa() {
 	);
 
 	const handleConfirmationToggle = useCallback(
-		(nextValues: readonly unknown[]) => {
-			const nextStatus = nextValues[0];
+		(nextStatus: AppointmentConfirmationStatusDto) => {
 			if (
-				typeof nextStatus !== "string" ||
 				!(nextStatus in CONFIRMATION_STATUS_META_MAP) ||
 				!appointment ||
 				nextStatus === appointment.confirmationStatus
 			) {
 				return;
 			}
-			void handleUpdateConfirmationStatus(
-				nextStatus as AppointmentConfirmationStatusDto,
-			);
+			void handleUpdateConfirmationStatus(nextStatus);
 		},
 		[appointment, handleUpdateConfirmationStatus],
 	);

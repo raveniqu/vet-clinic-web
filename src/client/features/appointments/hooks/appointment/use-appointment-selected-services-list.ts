@@ -77,8 +77,7 @@ export function useAppointmentSelectedServicesList() {
 		setDurationError(null);
 	}, []);
 
-	const handlePresetChange = useCallback((nextValues: readonly unknown[]) => {
-		const selected = nextValues[0];
+	const handlePresetChange = useCallback((selected: string | null) => {
 		if (typeof selected === "string" && selected.trim().length > 0) {
 			setDraftDurationText(selected);
 			setDurationError(null);

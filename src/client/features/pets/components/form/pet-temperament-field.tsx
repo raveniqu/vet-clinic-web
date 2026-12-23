@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import {
 	OctagonAlert,
 	ShieldAlert,
@@ -9,20 +8,15 @@ import {
 import { usePetCautionForm } from "#/client/features/pets/hooks/use-pet-caution-form";
 import type { TemperamentAlert } from "#/client/features/pets/models/pet-form.model";
 import {
-	AppFieldDescription,
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
-	AppFieldTitle,
 } from "#/client/shared/components/app-field";
 import {
-	Field,
-	FieldContent,
-} from "#/client/shared/shadcn/components/ui/field";
-import {
-	RadioGroup,
-	RadioGroupItem,
-} from "#/client/shared/shadcn/components/ui/radio-group";
+	AppRadioCard,
+	AppRadioGroup,
+} from "#/client/shared/components/app-radio-group";
+import { Field } from "#/client/shared/shadcn/components/ui/field";
 
 const TEMPERAMENT_OPTIONS: readonly {
 	value: TemperamentAlert;
@@ -72,50 +66,20 @@ export function PetTemperamentField() {
 					<span className="font-bold text-destructive">*</span>
 				</AppFieldLabel>
 
-				<RadioGroup
+				<AppRadioGroup
 					value={temperament}
 					onValueChange={handleTemperamentChange}
-					className="grid grid-cols-1 gap-3 sm:grid-cols-2"
 				>
-					{TEMPERAMENT_OPTIONS.map((option) => {
-						const isSelected = temperament === option.value;
-						const IconComponent = option.icon;
-						const id = `temp-${option.value.toLowerCase().replace(/\s+/g, "-")}`;
-
-						return (
-							<AppFieldLabel
-								key={option.value}
-								htmlFor={id}
-								className="cursor-pointer"
-							>
-								<Field
-									orientation="horizontal"
-									className="w-full items-center justify-between gap-2"
-								>
-									<div className="flex items-center gap-4">
-										<div
-											className={cn(
-												"flex size-9 items-center justify-center rounded-full transition-colors",
-												isSelected
-													? "bg-primary text-primary-foreground"
-													: "bg-muted text-muted-foreground",
-											)}
-										>
-											<IconComponent className="size-4" aria-hidden="true" />
-										</div>
-										<FieldContent className="gap-1">
-											<AppFieldTitle>{option.title}</AppFieldTitle>
-											<AppFieldDescription>
-												{option.description}
-											</AppFieldDescription>
-										</FieldContent>
-									</div>
-									<RadioGroupItem value={option.value} id={id} />
-								</Field>
-							</AppFieldLabel>
-						);
-					})}
-				</RadioGroup>
+					{TEMPERAMENT_OPTIONS.map((option) => (
+						<AppRadioCard
+							key={option.value}
+							value={option.value}
+							title={option.title}
+							description={option.description}
+							icon={option.icon}
+						/>
+					))}
+				</AppRadioGroup>
 			</Field>
 		</AppFieldSet>
 	);

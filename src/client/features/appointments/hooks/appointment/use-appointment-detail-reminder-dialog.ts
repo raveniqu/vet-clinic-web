@@ -332,10 +332,7 @@ export function useAppointmentDetailReminderDialog() {
 	}, [form]);
 
 	const handleScheduleModeChange = useCallback(
-		(nextValues: readonly unknown[]) => {
-			const nextMode = nextValues[0];
-			if (nextMode !== "IMMEDIATE" && nextMode !== "SCHEDULED") return;
-			form.setFieldValue("scheduleMode", nextMode);
+		(nextMode: "IMMEDIATE" | "SCHEDULED") => {
 			if (nextMode === "SCHEDULED") {
 				const currentDate = form.state.values.scheduledDate;
 				const currentMin = Number(form.state.values.scheduledMinuteOfDay);
@@ -404,7 +401,6 @@ export function useAppointmentDetailReminderDialog() {
 		selectedChannel,
 		canScheduleReminder,
 		isScheduledMode,
-		selectedScheduleMode,
 		isDatePopoverOpen,
 		setIsDatePopoverOpen,
 		selectedDateObject,

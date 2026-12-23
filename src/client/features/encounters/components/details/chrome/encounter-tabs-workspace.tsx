@@ -3,7 +3,6 @@ import {
 	ExternalLink,
 	FlaskConical,
 	Lock,
-	Pill,
 	Scissors,
 } from "lucide-react";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
@@ -34,6 +33,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/tabs";
 import type { EncounterDetailTabDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import { EncounterTabClinical } from "../tab-clinical/encounter-tab-clinical";
+import { EncounterTabMedications } from "../tab-medications/encounter-tab-medications";
 import { EncounterTabSafetyVaccines } from "../tab-safety/encounter-tab-safety-vaccines";
 import { EncounterSafetyStrip } from "./encounter-safety-strip";
 
@@ -149,38 +149,7 @@ export function EncounterTabsWorkspace() {
 
 			<TabsContent value="medications" className="flex flex-col gap-4">
 				<EncounterSafetyStrip />
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle className="flex items-center gap-2">
-							<Pill className="size-4 text-primary" aria-hidden="true" />
-							<span>สั่งยา &amp; เวชภัณฑ์ (CPOE)</span>
-						</AppCardTitle>
-						<AppCardDescription className="text-sm leading-relaxed">
-							แพทย์เป็นผู้สั่งรายการยาและคำนวณขนาดยาตามน้ำหนักตัวล่าสุด การจัดยาตาม Lot/FEFO
-							จะแยกไปทำงานที่ห้องจ่ายยาเพื่อความปลอดภัยของบทบาทหน้าที่
-						</AppCardDescription>
-					</AppCardHeader>
-					<AppCardContent className="flex flex-wrap items-center gap-3">
-						<AppButtonLink
-							to="/dispensing"
-							size="sm"
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_HOVER}
-						>
-							<span>ไปยังคิวจ่ายยา (Dispensing)</span>
-							<ExternalLink aria-hidden="true" />
-						</AppButtonLink>
-						<AppButtonLink
-							to="/estimates"
-							size="sm"
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_HOVER}
-						>
-							<span>ไปยังใบประเมินค่าใช้จ่าย</span>
-							<ExternalLink aria-hidden="true" />
-						</AppButtonLink>
-					</AppCardContent>
-				</AppCard>
+				<EncounterTabMedications />
 			</TabsContent>
 
 			<TabsContent value="diagnostics" className="flex flex-col gap-4">

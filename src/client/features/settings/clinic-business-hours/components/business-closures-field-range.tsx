@@ -1,35 +1,30 @@
-import { Calendar as CalendarIcon } from "lucide-react";
 import { AppAlert } from "#/client/shared/components/app-alert";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldDescription,
 	AppFieldError,
 	AppFieldLabel,
 } from "#/client/shared/components/app-field";
 import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
-import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
-import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { Calendar } from "#/client/shared/shadcn/components/ui/calendar";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
 import {
 	Field,
 	FieldContent,
 	FieldLabel,
 } from "#/client/shared/shadcn/components/ui/field";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 import {
 	Select,
 	SelectGroup,
 	SelectItem,
 	SelectValue,
 } from "#/client/shared/shadcn/components/ui/select";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import { useBusinessClosuresForm } from "../hooks/use-business-closures-form";
 
 export function BusinessClosuresFieldRange() {
@@ -64,73 +59,47 @@ export function BusinessClosuresFieldRange() {
 				</AppFieldLabel>
 				<FieldContent className="min-w-0 flex-1 gap-2">
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-						<Field className="gap-1">
+						<Field data-invalid={Boolean(errors.startDate)} className="gap-1">
 							<AppFieldLabel
 								htmlFor="closure-start-date"
 								className="text-xs text-muted-foreground"
 							>
 								วันที่เริ่ม
 							</AppFieldLabel>
-							<Popover open={isStartDateOpen} onOpenChange={setIsStartDateOpen}>
-								<AppPopoverTrigger
-									id="closure-start-date"
-									render={
-										<Button
-											type="button"
-											variant="ghost"
-											disabled={isPending}
-											className="w-full justify-start font-normal tabular-nums"
-										/>
-									}
-								>
-									<CalendarIcon data-icon="inline-start" />
-									<span>{startDateLabel}</span>
-								</AppPopoverTrigger>
-								<AppPopoverContent align="start" className="w-auto p-0">
-									<Calendar
-										mode="single"
-										selected={startCalendarDate}
-										defaultMonth={startCalendarDate}
-										onSelect={handleStartDateSelect}
-									/>
-								</AppPopoverContent>
-							</Popover>
+							<AppDatePicker
+								id="closure-start-date"
+								open={isStartDateOpen}
+								onOpenChange={setIsStartDateOpen}
+								valueLabel={startDateLabel}
+								selected={startCalendarDate}
+								defaultMonth={startCalendarDate}
+								onSelect={handleStartDateSelect}
+								disabled={isPending}
+								invalid={Boolean(errors.startDate)}
+							/>
 							{errors.startDate && (
 								<AppFieldError>{errors.startDate}</AppFieldError>
 							)}
 						</Field>
 
-						<Field className="gap-1">
+						<Field data-invalid={Boolean(errors.endDate)} className="gap-1">
 							<AppFieldLabel
 								htmlFor="closure-end-date"
 								className="text-xs text-muted-foreground"
 							>
 								ถึงวันที่
 							</AppFieldLabel>
-							<Popover open={isEndDateOpen} onOpenChange={setIsEndDateOpen}>
-								<AppPopoverTrigger
-									id="closure-end-date"
-									render={
-										<Button
-											type="button"
-											variant="ghost"
-											disabled={isPending}
-											className="w-full justify-start font-normal tabular-nums"
-										/>
-									}
-								>
-									<CalendarIcon data-icon="inline-start" />
-									<span>{endDateLabel}</span>
-								</AppPopoverTrigger>
-								<AppPopoverContent align="start" className="w-auto p-0">
-									<Calendar
-										mode="single"
-										selected={endCalendarDate}
-										defaultMonth={endCalendarDate ?? startCalendarDate}
-										onSelect={handleEndDateSelect}
-									/>
-								</AppPopoverContent>
-							</Popover>
+							<AppDatePicker
+								id="closure-end-date"
+								open={isEndDateOpen}
+								onOpenChange={setIsEndDateOpen}
+								valueLabel={endDateLabel}
+								selected={endCalendarDate}
+								defaultMonth={endCalendarDate ?? startCalendarDate}
+								onSelect={handleEndDateSelect}
+								disabled={isPending}
+								invalid={Boolean(errors.endDate)}
+							/>
 							{errors.endDate && (
 								<AppFieldError>{errors.endDate}</AppFieldError>
 							)}
@@ -237,9 +206,8 @@ export function BusinessClosuresFieldRange() {
 					รูปแบบวันหยุด
 				</AppFieldLabel>
 				<FieldContent className="min-w-0 flex-1 gap-2">
-					<ToggleGroup
-						multiple={false}
-						value={[values.frequencyMode]}
+					<AppToggleGroup
+						value={values.frequencyMode}
 						onValueChange={handleFrequencyChange}
 						disabled={isPending}
 					>
@@ -248,7 +216,7 @@ export function BusinessClosuresFieldRange() {
 								{option.label}
 							</AppToggleGroupItem>
 						))}
-					</ToggleGroup>
+					</AppToggleGroup>
 
 					{yearlyPreview && (
 						<AppAlert

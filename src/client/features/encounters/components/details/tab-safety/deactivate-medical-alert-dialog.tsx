@@ -1,7 +1,10 @@
 import { Loader2, ShieldOff } from "lucide-react";
 import { useDeactivateMedicalAlertDialog } from "#/client/features/encounters/hooks/use-deactivate-medical-alert-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -111,6 +114,7 @@ export function DeactivateMedicalAlertDialog() {
 							type="submit"
 							size="sm"
 							variant="destructive"
+							className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 							disabled={isPending}
 						>
 							{isPending ? (

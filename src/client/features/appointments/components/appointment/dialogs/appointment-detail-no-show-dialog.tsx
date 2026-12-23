@@ -1,6 +1,8 @@
+import { cn } from "cn";
 import { Loader2, Sparkles, UserX } from "lucide-react";
 import { useAppointmentDetailNoShowDialog } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-no-show-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
+import { BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER } from "#/client/shared/components/app-link";
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -112,7 +114,7 @@ export function AppointmentDetailNoShowDialog() {
 						variant="destructive"
 						size="sm"
 						disabled={isPending}
-						className="gap-2"
+						className={cn("gap-2", BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER)}
 					>
 						{isPending ? (
 							<>

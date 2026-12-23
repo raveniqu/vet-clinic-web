@@ -7,7 +7,7 @@ import {
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_IDLE } from "#/client/shared/components/app-link";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { AppointmentNewServiceCatalogPicker } from "./appointment-new-service-catalog-picker";
@@ -46,12 +46,12 @@ export function AppointmentNewAppointmentService() {
 							<Button
 								key={option.service.serviceCatalogId}
 								type="button"
-								variant="ghost"
+								variant="outline"
 								size="sm"
 								onClick={() =>
 									handleToggleService(option.service.serviceCatalogId)
 								}
-								className={`w-fit max-w-full ${BUTTON_TRANSLUCENT_IDLE}`}
+								className={`w-fit max-w-full ${BUTTON_TRANSLUCENT_HOVER}`}
 							>
 								<Plus aria-hidden="true" />
 								<span className="truncate">{option.service.serviceName}</span>

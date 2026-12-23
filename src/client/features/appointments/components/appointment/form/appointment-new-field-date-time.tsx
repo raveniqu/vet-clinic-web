@@ -1,21 +1,16 @@
-import { Calendar as CalendarIcon, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { useAppointmentNewFieldDateTime } from "#/client/features/appointments/hooks/appointment/use-appointment-new-field-date-time";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { AppCalendar } from "#/client/shared/components/app-calendar";
+import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldError,
 	AppFieldLabel,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
-import {
-	AppPopoverContent,
-	AppPopoverTrigger,
-} from "#/client/shared/components/app-popover";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Field, FieldGroup } from "#/client/shared/shadcn/components/ui/field";
-import { Popover } from "#/client/shared/shadcn/components/ui/popover";
 
 export function AppointmentNewFieldDateTime() {
 	const {
@@ -52,33 +47,16 @@ export function AppointmentNewFieldDateTime() {
 					<AppFieldLabel htmlFor="appointment-new-date-trigger">
 						วันที่นัดหมาย
 					</AppFieldLabel>
-					<Popover open={isDatePopoverOpen} onOpenChange={setIsDatePopoverOpen}>
-						<AppPopoverTrigger
-							render={
-								<Button
-									id="appointment-new-date-trigger"
-									type="button"
-									variant="ghost"
-									className="w-full justify-start gap-2 font-normal tabular-nums"
-								/>
-							}
-						>
-							<CalendarIcon aria-hidden="true" />
-							{formattedDateLabel ? (
-								<span>{formattedDateLabel}</span>
-							) : (
-								<span className="text-muted-foreground">เลือกวันที่นัดหมาย</span>
-							)}
-						</AppPopoverTrigger>
-						<AppPopoverContent className="w-auto p-2" align="start">
-							<AppCalendar
-								mode="single"
-								selected={selectedDateObj}
-								defaultMonth={selectedDateObj}
-								onSelect={handleDateSelect}
-							/>
-						</AppPopoverContent>
-					</Popover>
+					<AppDatePicker
+						id="appointment-new-date-trigger"
+						open={isDatePopoverOpen}
+						onOpenChange={setIsDatePopoverOpen}
+						valueLabel={formattedDateLabel || undefined}
+						placeholder="เลือกวันที่นัดหมาย"
+						selected={selectedDateObj}
+						defaultMonth={selectedDateObj}
+						onSelect={handleDateSelect}
+					/>
 				</Field>
 
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

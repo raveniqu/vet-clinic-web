@@ -2,7 +2,10 @@ import { HeartCrack } from "lucide-react";
 import { useMarkPetDeceasedDialog } from "#/client/features/encounters/hooks/use-mark-pet-deceased-dialog";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { AppFieldLabel } from "#/client/shared/components/app-field";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -98,6 +101,7 @@ export function MarkPetDeceasedDialog() {
 					</AlertDialogCancel>
 					<AlertDialogAction
 						variant="destructive"
+						className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 						disabled={isPending}
 						onClick={(event) => {
 							event.preventDefault();

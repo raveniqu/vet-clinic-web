@@ -33,7 +33,10 @@ import {
 	AppInputGroupInput,
 } from "#/client/shared/components/app-input-group";
 import { AppPagination } from "#/client/shared/components/app-pagination";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
+import {
+	AppToggleGroup,
+	AppToggleGroupItem,
+} from "#/client/shared/components/app-toggle-group";
 import {
 	formatCategoryLabel,
 	formatDispensedInventorySummary,
@@ -63,7 +66,6 @@ import {
 	ItemGroup,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 export function EncounterVaccineHistoryCard() {
 	const {
@@ -131,25 +133,24 @@ export function EncounterVaccineHistoryCard() {
 						</AppInputGroup>
 					</div>
 
-					<ToggleGroup
-						value={[sourceFilter]}
-						onValueChange={(nextValues) => {
+					<AppToggleGroup
+						value={sourceFilter}
+						onValueChange={(next) => {
 							const matched = sourceOptions.find(
-								(option) => option.value === nextValues[0],
+								(option) => option.value === next,
 							);
 							if (matched) {
 								setSourceFilter(matched.value);
 							}
 						}}
-						variant="outline"
-						className="flex-wrap justify-start"
+						className="lg:w-fit"
 					>
 						{sourceOptions.map((option) => (
 							<AppToggleGroupItem key={option.value} value={option.value}>
 								{option.label}
 							</AppToggleGroupItem>
 						))}
-					</ToggleGroup>
+					</AppToggleGroup>
 				</div>
 
 				{paginatedHistory.length === 0 ? (

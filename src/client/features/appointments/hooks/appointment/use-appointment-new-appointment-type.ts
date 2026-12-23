@@ -28,9 +28,8 @@ export function useAppointmentNewAppointmentType() {
 			FREQUENT_APPOINTMENT_TYPES.map((type) => ({
 				type,
 				...getAppointmentTypeVisualMeta(type),
-				isSelected: currentType === type,
 			})),
-		[currentType],
+		[],
 	);
 
 	const otherTypeOptions = useMemo(
@@ -38,12 +37,20 @@ export function useAppointmentNewAppointmentType() {
 			OTHER_APPOINTMENT_TYPES.map((type) => ({
 				type,
 				...getAppointmentTypeVisualMeta(type),
-				isSelected: currentType === type,
 			})),
-		[currentType],
+		[],
 	);
 
 	const isOtherTypeSelected = OTHER_APPOINTMENT_TYPES.includes(currentType);
+	const isExpanded = showOtherTypes || isOtherTypeSelected;
+
+	const visibleTypeOptions = useMemo(
+		() =>
+			isExpanded
+				? [...frequentTypeOptions, ...otherTypeOptions]
+				: frequentTypeOptions,
+		[frequentTypeOptions, isExpanded, otherTypeOptions],
+	);
 
 	const handleSelectType = useCallback(
 		(nextType: AppointmentTypeDto) => {
@@ -64,9 +71,10 @@ export function useAppointmentNewAppointmentType() {
 
 	return {
 		hasDraft: open,
-		frequentTypeOptions,
-		otherTypeOptions,
-		showOtherTypes: showOtherTypes || isOtherTypeSelected,
+		currentType,
+		visibleTypeOptions,
+		otherTypesCount: otherTypeOptions.length,
+		showOtherTypes: isExpanded,
 		toggleOtherTypes,
 		handleSelectType,
 	};

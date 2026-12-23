@@ -9,6 +9,10 @@ import {
 	AlertDialogTitle,
 } from "../shadcn/components/ui/alert-dialog";
 import { Button } from "../shadcn/components/ui/button";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "./app-link";
 
 export interface AppConfirmDialogProps {
 	open: boolean;
@@ -47,13 +51,21 @@ export function AppConfirmDialog({
 					<AlertDialogDescription>{description}</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={isPending} className="bg-transparent">
+					<AlertDialogCancel
+						disabled={isPending}
+						className={BUTTON_TRANSLUCENT_HOVER}
+					>
 						{cancelLabel}
 					</AlertDialogCancel>
 					<Button
 						type="button"
 						variant={variant}
 						disabled={isPending}
+						className={
+							variant === "destructive"
+								? BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER
+								: undefined
+						}
 						onClick={() => void onConfirm()}
 					>
 						{isPending ? (

@@ -1,10 +1,16 @@
-import { useState } from "react";
+import { useStore } from "@tanstack/react-form";
+import { useCallback, useEffect, useState } from "react";
+import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
+import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import { useAppForm } from "#/client/shared/components/app-form";
 import { useEncounterDetailContext } from "../contexts/encounter-detail.context";
 import { useEncounterDetailOverlayContext } from "../contexts/encounter-detail-overlay.context";
 import {
 	buildRecordVitalSignPayloadFromForm,
 	INITIAL_VITAL_SIGN_FORM_VALUES,
+	MUCOUS_MEMBRANE_TOGGLE_OPTIONS,
+	MUCOUS_MEMBRANE_UNSET_VALUE,
+	VITAL_SIGN_NOTES_PRESETS,
 	vitalSignFormSchema,
 } from "../models/encounters-forms.model";
 
@@ -41,9 +47,17 @@ export function useRecordVitalSignSheet() {
 				encounterId: encounter.encounterId,
 				recordedByStaffId,
 			});
-			await recordVitalSign(payload);
-			form.reset(INITIAL_VITAL_SIGN_FORM_VALUES);
-			setRecordVitalSignOpen(false);
+			try {
+				await recordVitalSign(payload);
+				form.reset(INITIAL_VITAL_SIGN_FORM_VALUES);
+				setRecordVitalSignOpen(false);
+			} catch (error) {
+				setSubmitError(
+					error instanceof Error
+						? error.message
+						: "ไม่สามารถบันทึกสัญญาณชีพได้ กรุณาลองใหม่อีกครั้ง",
+				);
+			}
 		},
 		onSubmitInvalid: ({ value }) => {
 			const result = vitalSignFormSchema.safeParse(value);
@@ -53,30 +67,54 @@ export function useRecordVitalSignSheet() {
 				);
 				if (rootIssue) {
 					setSubmitError(rootIssue.message);
+					focusFirstInvalidFormControl();
 					return;
 				}
 			}
 			setSubmitError(null);
+			focusFirstInvalidFormControl();
 		},
 	});
 
-	const handleOpenChange = (open: boolean) => {
-		if (!open && isRecordingVitalSign) return;
-		if (open) {
-			setSubmitError(null);
-			form.reset(INITIAL_VITAL_SIGN_FORM_VALUES);
-		}
-		setRecordVitalSignOpen(open);
-	};
+	useEffect(() => {
+		if (!recordVitalSignOpen) return;
+		setSubmitError(null);
+		form.reset(INITIAL_VITAL_SIGN_FORM_VALUES);
+	}, [form, recordVitalSignOpen]);
+
+	const isDirty = useStore(form.store, (state) => state.isDirty);
+
+	const handleClose = useCallback(() => {
+		setRecordVitalSignOpen(false);
+	}, [setRecordVitalSignOpen]);
+
+	const {
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		handleSheetOpenChange,
+		requestClose,
+		confirmDiscardAndClose,
+	} = useEncounterSheetDiscardGuard({
+		isDirty,
+		isSubmitting: isRecordingVitalSign,
+		onClose: handleClose,
+	});
 
 	return {
 		formId: "record-vital-sign-form",
 		form,
 		open: recordVitalSignOpen,
-		onOpenChange: handleOpenChange,
+		onOpenChange: handleSheetOpenChange,
+		requestClose,
+		isDiscardDialogOpen,
+		setIsDiscardDialogOpen,
+		confirmDiscardAndClose,
 		petName: encounter.petName,
 		petCode: encounter.petCode,
 		canRecordVitalSign,
+		mucousMembraneOptions: MUCOUS_MEMBRANE_TOGGLE_OPTIONS,
+		mucousMembraneUnsetValue: MUCOUS_MEMBRANE_UNSET_VALUE,
+		vitalSignNotesPresets: VITAL_SIGN_NOTES_PRESETS,
 		isSubmitting: isRecordingVitalSign,
 		submitError,
 		clearSubmitError: () => setSubmitError(null),

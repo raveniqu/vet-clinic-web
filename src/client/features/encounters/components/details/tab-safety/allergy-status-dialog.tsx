@@ -2,9 +2,7 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { useAllergyStatusDialog } from "#/client/features/encounters/hooks/use-allergy-status-dialog";
 import type { AllergyStatusDialogFormValues } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { AppFieldLabel } from "#/client/shared/components/app-field";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Dialog,
@@ -14,7 +12,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/client/shared/shadcn/components/ui/dialog";
-import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 
 const STATUS_OPTIONS: readonly {
 	readonly value: AllergyStatusDialogFormValues["nextStatus"];
@@ -30,7 +27,6 @@ export function AllergyStatusDialog() {
 		open,
 		target,
 		form,
-		nextStatusValue,
 		requiresReason,
 		isPending,
 		submitError,
@@ -76,29 +72,16 @@ export function AllergyStatusDialog() {
 						/>
 					) : null}
 
-					<div className="flex flex-col gap-2">
-						<AppFieldLabel>สถานะใหม่หลังการประเมิน</AppFieldLabel>
-						<ToggleGroup
-							value={[nextStatusValue]}
-							onValueChange={(nextValues) => {
-								clearSubmitError();
-								const matched = STATUS_OPTIONS.find(
-									(item) => item.value === nextValues[0],
-								);
-								if (matched) {
-									form.setFieldValue("nextStatus", matched.value);
-								}
-							}}
-							variant="outline"
-							className="flex-wrap justify-start"
-						>
-							{STATUS_OPTIONS.map((option) => (
-								<AppToggleGroupItem key={option.value} value={option.value}>
-									{option.label}
-								</AppToggleGroupItem>
-							))}
-						</ToggleGroup>
-					</div>
+					<form.AppField name="nextStatus">
+						{(field) => (
+							<field.ToggleGroupField
+								label="สถานะใหม่หลังการประเมิน"
+								disabled={isPending}
+								options={STATUS_OPTIONS}
+								onValueChange={clearSubmitError}
+							/>
+						)}
+					</form.AppField>
 
 					<form.AppField name="reason">
 						{(field) => (
