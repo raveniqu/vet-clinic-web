@@ -13,20 +13,32 @@ import {
 	petStatusSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
 import { petDemographicsSchema } from "#/shared/schemas/pets/pet-responses.schema";
+import { pharmacyProductCategorySchema } from "#/shared/schemas/pharmacy/pharmacy-enums.schema";
 import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
 	encounterAmendmentTargetSectionSchema,
 	encounterDiagnosisTypeSchema,
 	encounterDocumentTypeSchema,
+	encounterInClinicMedicationStatusSchema,
 	encounterMucousMembraneSchema,
 	encounterNumberSchema,
+	encounterPrescriptionItemStatusSchema,
+	encounterPrescriptionStatusSchema,
+	encounterServiceChargeSourceSchema,
 	encounterStatusSchema,
 	encounterTypeSchema,
 	medicalDocumentNumberSchema,
+	prescriptionNumberSchema,
 } from "./encounter-enums.schema";
 import {
 	ENCOUNTER_CANCELLATION_REASON_MAX_LENGTH,
 	ENCOUNTER_CHIEF_COMPLAINT_MAX_LENGTH,
+	ENCOUNTER_DOSAGE_INSTRUCTION_MAX_LENGTH,
+	ENCOUNTER_FREQUENCY_MAX_LENGTH,
+	ENCOUNTER_IN_CLINIC_MED_NOTES_MAX_LENGTH,
+	ENCOUNTER_PRESCRIPTION_CANCEL_REASON_MAX_LENGTH,
+	ENCOUNTER_PRESCRIPTION_NOTES_MAX_LENGTH,
+	ENCOUNTER_SERVICE_CHARGE_NOTES_MAX_LENGTH,
 } from "./encounter-inputs.schema";
 
 export const encounterVetSummarySchema = z.object({
@@ -237,12 +249,116 @@ export const encounterLinkedServiceChargeSchema = z.object({
 	quantity: z.number().positive(),
 	lineTotal: z.number().nonnegative(),
 	linkedVaccineRecordId: z.int().positive().nullable(),
+	sourceKind: encounterServiceChargeSourceSchema.default("CLINIC_SERVICE"),
 	isBillable: z.boolean(),
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SERVICE_CHARGE_NOTES_MAX_LENGTH)
+		.nullable()
+		.default(null),
 	recordedByName: z.string().trim().min(1).max(255),
 	createdAt: z.string(),
 });
 export type EncounterLinkedServiceChargeDto = z.infer<
 	typeof encounterLinkedServiceChargeSchema
+>;
+
+export const encounterInClinicMedicationSchema = z.object({
+	inClinicMedicationId: z.int().positive(),
+	encounterId: z.int().positive(),
+	petId: z.int().positive(),
+	productId: z.int().positive(),
+	productNameSnapshot: z.string().trim().min(1).max(255),
+	genericNameSnapshot: z.string().trim().max(255).nullable().default(null),
+	productCategory: pharmacyProductCategorySchema,
+	qtyUsed: z.number().positive(),
+	unitNameSnapshot: z.string().trim().min(1).max(50),
+	unitPriceSnapshot: z.number().nonnegative(),
+	lineTotal: z.number().nonnegative(),
+	isBillable: z.boolean(),
+	syncStatus: encounterInClinicMedicationStatusSchema.default(
+		"PENDING_PHARMACY_SYNC",
+	),
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_IN_CLINIC_MED_NOTES_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	recordedByName: z.string().trim().min(1).max(255),
+	createdAt: z.string(),
+});
+export type EncounterInClinicMedicationDto = z.infer<
+	typeof encounterInClinicMedicationSchema
+>;
+
+export const encounterPrescriptionItemSchema = z.object({
+	prescriptionItemId: z.int().positive(),
+	prescriptionId: z.int().positive(),
+	productId: z.int().positive(),
+	productNameSnapshot: z.string().trim().min(1).max(255),
+	genericNameSnapshot: z.string().trim().max(255).nullable().default(null),
+	orderedQty: z.number().positive(),
+	unitNameSnapshot: z.string().trim().min(1).max(50),
+	unitPriceSnapshot: z.number().nonnegative(),
+	dosageInstruction: z
+		.string()
+		.trim()
+		.min(1)
+		.max(ENCOUNTER_DOSAGE_INSTRUCTION_MAX_LENGTH),
+	frequency: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_FREQUENCY_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	durationDays: z.int().positive().nullable().default(null),
+	itemStatus: encounterPrescriptionItemStatusSchema.default("PENDING"),
+	cancellationReason: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_PRESCRIPTION_CANCEL_REASON_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_IN_CLINIC_MED_NOTES_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	createdAt: z.string(),
+});
+export type EncounterPrescriptionItemDto = z.infer<
+	typeof encounterPrescriptionItemSchema
+>;
+
+export const encounterPrescriptionSchema = z.object({
+	prescriptionId: z.int().positive(),
+	prescriptionNumber: prescriptionNumberSchema,
+	encounterId: z.int().positive(),
+	petId: z.int().positive(),
+	prescribedById: z.int().positive(),
+	prescribedByName: z.string().trim().min(1).max(255),
+	prescribedAt: z.string(),
+	prescriptionStatus:
+		encounterPrescriptionStatusSchema.default("PENDING_DISPENSE"),
+	cancellationReason: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_PRESCRIPTION_CANCEL_REASON_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_PRESCRIPTION_NOTES_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	items: z.array(encounterPrescriptionItemSchema).min(1),
+});
+export type EncounterPrescriptionDto = z.infer<
+	typeof encounterPrescriptionSchema
 >;
 
 export const petEncounterNavigationTargetSchema = z.object({
@@ -274,6 +390,9 @@ export const encounterDetailResponseSchema = z.object({
 	vaccineServiceCharges: z
 		.array(encounterLinkedServiceChargeSchema)
 		.default([]),
+	clinicServiceCharges: z.array(encounterLinkedServiceChargeSchema).default([]),
+	inClinicMedications: z.array(encounterInClinicMedicationSchema).default([]),
+	prescriptions: z.array(encounterPrescriptionSchema).default([]),
 });
 export type EncounterDetailResponse = z.infer<
 	typeof encounterDetailResponseSchema

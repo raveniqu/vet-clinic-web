@@ -31,6 +31,7 @@ import {
 } from "#/client/caches/pets/mocks/pet-vaccine-book.mock-store";
 import {
 	dispenseInClinicVaccineInPharmacyStore,
+	getPharmacyProductsSnapshotSync,
 	validateInClinicVaccineDispenseInPharmacyStore,
 } from "#/client/caches/pharmacy/mocks/pharmacy.mock-store";
 import {
@@ -47,11 +48,15 @@ import { resolveDefaultEncounterTypeFromQueue } from "#/shared/helpers/encounter
 import type { EncounterTypeDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import { ENCOUNTER_NUMBER_MAX_LENGTH } from "#/shared/schemas/encounters/encounter-enums.schema";
 import type {
+	AddEncounterClinicServiceInput,
 	AddEncounterDiagnosisInput,
 	CancelEncounterInput,
+	CancelEncounterPrescriptionInput,
+	CancelEncounterPrescriptionItemInput,
 	CloseEncounterInput,
 	ConfirmEncounterSafetyInput,
 	CreateDirectEmergencyEncounterInput,
+	CreateEncounterPrescriptionInput,
 	EncounterActorRoleDto,
 	EncounterAdministerPetVaccineInput,
 	EncounterCreatePetAllergyInput,
@@ -69,18 +74,26 @@ import type {
 	MarkPetDeceasedFromEncounterInput,
 	PivotEncounterTypeInput,
 	ReceiveEncounterFromQueueInput,
+	RecordEncounterInClinicMedicationInput,
 	RecordVitalSignInput,
+	RemoveEncounterClinicServiceInput,
 	RemoveEncounterDiagnosisInput,
+	RemoveEncounterInClinicMedicationInput,
 	SaveClinicalNoteInput,
 	SetPrimaryEncounterDiagnosisInput,
+	ToggleEncounterInClinicMedicationBillableInput,
 	TransitionEncounterStatusInput,
 } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import {
+	addEncounterClinicServiceInputSchema,
 	addEncounterDiagnosisInputSchema,
 	cancelEncounterInputSchema,
+	cancelEncounterPrescriptionInputSchema,
+	cancelEncounterPrescriptionItemInputSchema,
 	closeEncounterInputSchema,
 	confirmEncounterSafetyInputSchema,
 	createDirectEmergencyEncounterInputSchema,
+	createEncounterPrescriptionInputSchema,
 	encounterAdministerPetVaccineInputSchema,
 	encounterCreatePetAllergyInputSchema,
 	encounterCreatePetChronicConditionInputSchema,
@@ -98,10 +111,14 @@ import {
 	markPetDeceasedFromEncounterInputSchema,
 	pivotEncounterTypeInputSchema,
 	receiveEncounterFromQueueInputSchema,
+	recordEncounterInClinicMedicationInputSchema,
 	recordVitalSignInputSchema,
+	removeEncounterClinicServiceInputSchema,
 	removeEncounterDiagnosisInputSchema,
+	removeEncounterInClinicMedicationInputSchema,
 	saveClinicalNoteInputSchema,
 	setPrimaryEncounterDiagnosisInputSchema,
+	toggleEncounterInClinicMedicationBillableInputSchema,
 	transitionEncounterStatusInputSchema,
 } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type {
@@ -110,11 +127,14 @@ import type {
 	EncounterDetailResponse,
 	EncounterDiagnosisItemDto,
 	EncounterDocumentsResponse,
+	EncounterInClinicMedicationDto,
 	EncounterLinkedServiceChargeDto,
 	EncounterListItemDto,
 	EncounterListResponse,
 	EncounterMedicalDocumentDto,
 	EncounterMutationResponse,
+	EncounterPrescriptionDto,
+	EncounterPrescriptionItemDto,
 	EncounterSummaryResponse,
 	EncounterVetSummaryDto,
 	EncounterVitalSignItemDto,
@@ -124,10 +144,13 @@ import {
 	encounterClinicalAmendmentItemSchema,
 	encounterDetailResponseSchema,
 	encounterDocumentsResponseSchema,
+	encounterInClinicMedicationSchema,
 	encounterLinkedServiceChargeSchema,
 	encounterListItemSchema,
 	encounterListResponseSchema,
 	encounterMutationResponseSchema,
+	encounterPrescriptionItemSchema,
+	encounterPrescriptionSchema,
 	encounterSummarySchema,
 	petEncounterNavigationTargetSchema,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
@@ -159,6 +182,15 @@ interface EncountersMockState {
 		number,
 		EncounterLinkedServiceChargeDto[]
 	>;
+	clinicServiceChargesByEncounterId: Map<
+		number,
+		EncounterLinkedServiceChargeDto[]
+	>;
+	inClinicMedicationsByEncounterId: Map<
+		number,
+		EncounterInClinicMedicationDto[]
+	>;
+	prescriptionsByEncounterId: Map<number, EncounterPrescriptionDto[]>;
 	nextEncounterId: number;
 	nextDocumentId: number;
 	nextVitalSignId: number;
@@ -166,6 +198,10 @@ interface EncountersMockState {
 	nextDiagnosisId: number;
 	nextAmendmentId: number;
 	nextServiceChargeId: number;
+	nextInClinicMedicationId: number;
+	nextPrescriptionId: number;
+	nextPrescriptionItemId: number;
+	nextPrescriptionSequenceNumber: number;
 	isSyncingWithQueue: boolean;
 }
 
@@ -217,6 +253,35 @@ function createInitialMockState(): EncountersMockState {
 		}
 	}
 
+	let maxServiceChargeId = 200;
+	for (const list of Object.values(seed.clinicServiceChargesByEncounterId)) {
+		for (const item of list) {
+			maxServiceChargeId = Math.max(maxServiceChargeId, item.serviceChargeId);
+		}
+	}
+	let maxInClinicMedicationId = 300;
+	for (const list of Object.values(seed.inClinicMedicationsByEncounterId)) {
+		for (const item of list) {
+			maxInClinicMedicationId = Math.max(
+				maxInClinicMedicationId,
+				item.inClinicMedicationId,
+			);
+		}
+	}
+	let maxPrescriptionId = 500;
+	let maxPrescriptionItemId = 5000;
+	for (const list of Object.values(seed.prescriptionsByEncounterId)) {
+		for (const rx of list) {
+			maxPrescriptionId = Math.max(maxPrescriptionId, rx.prescriptionId);
+			for (const item of rx.items) {
+				maxPrescriptionItemId = Math.max(
+					maxPrescriptionItemId,
+					item.prescriptionItemId,
+				);
+			}
+		}
+	}
+
 	return {
 		referenceTodayIso: seed.referenceTodayIso,
 		encounters: seed.encounters.map((row) => structuredClone(row)),
@@ -247,13 +312,41 @@ function createInitialMockState(): EncountersMockState {
 		),
 		amendmentsByEncounterId: new Map(),
 		vaccineServiceChargesByEncounterId: new Map(),
+		clinicServiceChargesByEncounterId: new Map(
+			Object.entries(seed.clinicServiceChargesByEncounterId).map(
+				([encounterId, list]) => [
+					Number(encounterId),
+					list.map((item) => structuredClone(item)),
+				],
+			),
+		),
+		inClinicMedicationsByEncounterId: new Map(
+			Object.entries(seed.inClinicMedicationsByEncounterId).map(
+				([encounterId, list]) => [
+					Number(encounterId),
+					list.map((item) => structuredClone(item)),
+				],
+			),
+		),
+		prescriptionsByEncounterId: new Map(
+			Object.entries(seed.prescriptionsByEncounterId).map(
+				([encounterId, list]) => [
+					Number(encounterId),
+					list.map((item) => structuredClone(item)),
+				],
+			),
+		),
 		nextEncounterId: maxEncounterId + 1,
 		nextDocumentId: maxDocumentId + 1,
 		nextVitalSignId: maxVitalSignId + 1,
 		nextClinicalNoteId: maxClinicalNoteId + 1,
 		nextDiagnosisId: maxDiagnosisId + 1,
 		nextAmendmentId: 1,
-		nextServiceChargeId: 1,
+		nextServiceChargeId: maxServiceChargeId + 1,
+		nextInClinicMedicationId: maxInClinicMedicationId + 1,
+		nextPrescriptionId: maxPrescriptionId + 1,
+		nextPrescriptionItemId: maxPrescriptionItemId + 1,
+		nextPrescriptionSequenceNumber: 20,
 		isSyncingWithQueue: false,
 	};
 }
@@ -1025,6 +1118,32 @@ export async function getEncounterByIdInStore(
 		mockState.vaccineServiceChargesByEncounterId.get(
 			reconciledEncounter.encounterId,
 		) ?? [];
+	const clinicServiceCharges =
+		mockState.clinicServiceChargesByEncounterId.get(
+			reconciledEncounter.encounterId,
+		) ?? [];
+	const inClinicMedications =
+		mockState.inClinicMedicationsByEncounterId.get(
+			reconciledEncounter.encounterId,
+		) ?? [];
+	const prescriptions =
+		mockState.prescriptionsByEncounterId.get(reconciledEncounter.encounterId) ??
+		[];
+
+	const activeInClinicMedicationCount = inClinicMedications.filter(
+		(item) => item.syncStatus !== "CANCELLED",
+	).length;
+	const activePrescriptionItemCount = prescriptions.reduce((total, rx) => {
+		if (rx.prescriptionStatus === "CANCELLED") return total;
+		return (
+			total + rx.items.filter((line) => line.itemStatus !== "CANCELLED").length
+		);
+	}, 0);
+	const computedActiveMedicationCount =
+		vaccineServiceCharges.length +
+		clinicServiceCharges.length +
+		activeInClinicMedicationCount +
+		activePrescriptionItemCount;
 
 	const hasSoapContent = Boolean(
 		clinicalNote.subjective?.trim() ||
@@ -1050,6 +1169,7 @@ export async function getEncounterByIdInStore(
 			...ext.tabCounts,
 			safetyRiskCount,
 			dueVaccineCount: vaccineBook.urgentPlanCount,
+			activeMedicationCount: computedActiveMedicationCount,
 			documentCount: docCount,
 			amendmentCount: amendments.length,
 		},
@@ -1068,6 +1188,9 @@ export async function getEncounterByIdInStore(
 		diagnoses: structuredClone(diagnoses),
 		amendments: structuredClone(amendments),
 		vaccineServiceCharges: structuredClone(vaccineServiceCharges),
+		clinicServiceCharges: structuredClone(clinicServiceCharges),
+		inClinicMedications: structuredClone(inClinicMedications),
+		prescriptions: structuredClone(prescriptions),
 	});
 }
 
@@ -2337,7 +2460,9 @@ export async function administerEncounterVaccineInStore(
 			quantity: 1,
 			lineTotal: unitPrice,
 			linkedVaccineRecordId: result.createdRecord.recordId,
+			sourceKind: "VACCINATION",
 			isBillable: true,
+			notes: null,
 			recordedByName: actorName,
 			createdAt: nowIso,
 		});
@@ -2471,4 +2596,439 @@ export async function reportEncounterVaccineAdverseReactionInStore(
 		reviewedByName: actorName,
 		nowIso,
 	});
+}
+
+function roundBahtAmount(value: number): number {
+	return Math.round(value * 100) / 100;
+}
+
+function assertCanManageMedicationOrderRole(role: EncounterActorRoleDto): void {
+	if (!isSafetyConfirmRole(role)) {
+		throw new Error(
+			"เฉพาะสัตวแพทย์หรือเจ้าของคลินิกเท่านั้นที่สามารถบันทึกบริการ ยาใช้ในห้องตรวจ หรือออกใบสั่งยาได้",
+		);
+	}
+}
+
+function commitEncounterMedicationMutation(
+	encounter: EncounterListItemDto,
+	nowIso: string,
+): EncounterMutationResponse {
+	const updatedEncounter: EncounterListItemDto = encounterListItemSchema.parse({
+		...encounter,
+		updatedAt: nowIso,
+	});
+	mockState.encounters = mockState.encounters.map((row) =>
+		row.encounterId === encounter.encounterId ? updatedEncounter : row,
+	);
+	return encounterMutationResponseSchema.parse({
+		encounter: structuredClone(updatedEncounter),
+		summary: computeEncountersSummary(),
+	});
+}
+
+function buildPrescriptionNumber(
+	todayIso: string,
+	sequenceNumber: number,
+): string {
+	const yearMonth = todayIso.slice(0, 7).replace("-", "");
+	const seq = String(sequenceNumber).padStart(4, "0");
+	return `RX-${yearMonth}-OP${seq}`;
+}
+
+export async function addEncounterClinicServiceInStore(
+	rawInput: AddEncounterClinicServiceInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = addEncounterClinicServiceInputSchema.parse(rawInput);
+	assertCanManageMedicationOrderRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const nowIso = getBangkokNowIso();
+
+	const serviceCatalog = getCoreCatalogsSnapshot().find(
+		(svc) =>
+			svc.serviceCatalogId === parsed.serviceCatalogId &&
+			svc.status === "ACTIVE",
+	);
+	if (!serviceCatalog) {
+		throw new Error("ไม่พบรายการบริการที่เลือกในทะเบียนบริการหลักของคลินิก");
+	}
+
+	const activePrice = getCorePricesSnapshot().find(
+		(price) =>
+			price.serviceCatalogId === serviceCatalog.serviceCatalogId &&
+			price.status === "ACTIVE",
+	);
+	const unitPrice = activePrice?.unitPrice ?? 0;
+
+	const charge = encounterLinkedServiceChargeSchema.parse({
+		serviceChargeId: mockState.nextServiceChargeId,
+		encounterId: encounter.encounterId,
+		serviceCatalogId: serviceCatalog.serviceCatalogId,
+		serviceNameSnapshot: serviceCatalog.serviceName,
+		unitPriceSnapshot: unitPrice,
+		quantity: parsed.quantity,
+		lineTotal: roundBahtAmount(unitPrice * parsed.quantity),
+		linkedVaccineRecordId: null,
+		sourceKind: "CLINIC_SERVICE",
+		isBillable: true,
+		notes: parsed.notes?.trim() || null,
+		recordedByName: actorName,
+		createdAt: nowIso,
+	});
+	mockState.nextServiceChargeId += 1;
+
+	const existingCharges =
+		mockState.clinicServiceChargesByEncounterId.get(encounter.encounterId) ??
+		[];
+	mockState.clinicServiceChargesByEncounterId.set(encounter.encounterId, [
+		...existingCharges,
+		charge,
+	]);
+
+	return commitEncounterMedicationMutation(encounter, nowIso);
+}
+
+export async function removeEncounterClinicServiceInStore(
+	rawInput: RemoveEncounterClinicServiceInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = removeEncounterClinicServiceInputSchema.parse(rawInput);
+	assertCanManageMedicationOrderRole(parsed.actorRole);
+	const { encounter } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+	const nowIso = getBangkokNowIso();
+
+	const existingCharges =
+		mockState.clinicServiceChargesByEncounterId.get(encounter.encounterId) ??
+		[];
+	const exists = existingCharges.some(
+		(item) => item.serviceChargeId === parsed.serviceChargeId,
+	);
+	if (!exists) {
+		throw new Error("ไม่พบรายการค่าบริการในห้องตรวจที่ต้องการลบ");
+	}
+
+	mockState.clinicServiceChargesByEncounterId.set(
+		encounter.encounterId,
+		existingCharges.filter(
+			(item) => item.serviceChargeId !== parsed.serviceChargeId,
+		),
+	);
+
+	return commitEncounterMedicationMutation(encounter, nowIso);
+}
+
+export async function recordEncounterInClinicMedicationInStore(
+	rawInput: RecordEncounterInClinicMedicationInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = recordEncounterInClinicMedicationInputSchema.parse(rawInput);
+	assertCanManageMedicationOrderRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const nowIso = getBangkokNowIso();
+
+	const product = getPharmacyProductsSnapshotSync({ status: "ACTIVE" }).find(
+		(item) => item.productId === parsed.productId,
+	);
+	if (!product) {
+		throw new Error("ไม่พบยาหรือเวชภัณฑ์ที่เลือกในทะเบียนสินค้าคลังยา");
+	}
+
+	const entry = encounterInClinicMedicationSchema.parse({
+		inClinicMedicationId: mockState.nextInClinicMedicationId,
+		encounterId: encounter.encounterId,
+		petId: encounter.petId,
+		productId: product.productId,
+		productNameSnapshot: product.productName,
+		genericNameSnapshot: product.genericName,
+		productCategory: product.productCategory,
+		qtyUsed: parsed.qtyUsed,
+		unitNameSnapshot: product.baseUnit,
+		unitPriceSnapshot: product.sellingPrice,
+		lineTotal: parsed.isBillable
+			? roundBahtAmount(parsed.qtyUsed * product.sellingPrice)
+			: 0,
+		isBillable: parsed.isBillable,
+		syncStatus: "PENDING_PHARMACY_SYNC",
+		notes: parsed.notes?.trim() || null,
+		recordedByName: actorName,
+		createdAt: nowIso,
+	});
+	mockState.nextInClinicMedicationId += 1;
+
+	const existingMeds =
+		mockState.inClinicMedicationsByEncounterId.get(encounter.encounterId) ?? [];
+	mockState.inClinicMedicationsByEncounterId.set(encounter.encounterId, [
+		...existingMeds,
+		entry,
+	]);
+
+	return commitEncounterMedicationMutation(encounter, nowIso);
+}
+
+export async function toggleEncounterInClinicMedicationBillableInStore(
+	rawInput: ToggleEncounterInClinicMedicationBillableInput,
+): Promise<EncounterMutationResponse> {
+	const parsed =
+		toggleEncounterInClinicMedicationBillableInputSchema.parse(rawInput);
+	assertCanManageMedicationOrderRole(parsed.actorRole);
+	const { encounter } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+	const nowIso = getBangkokNowIso();
+
+	const existingMeds =
+		mockState.inClinicMedicationsByEncounterId.get(encounter.encounterId) ?? [];
+	let found = false;
+	const updatedMeds = existingMeds.map((item) => {
+		if (item.inClinicMedicationId !== parsed.inClinicMedicationId) {
+			return item;
+		}
+		if (item.syncStatus === "CANCELLED") {
+			throw new Error("รายการนี้ถูกยกเลิกแล้ว ไม่สามารถเปลี่ยนสถานะคิดเงินได้");
+		}
+		found = true;
+		return encounterInClinicMedicationSchema.parse({
+			...item,
+			isBillable: parsed.isBillable,
+			lineTotal: parsed.isBillable
+				? roundBahtAmount(item.qtyUsed * item.unitPriceSnapshot)
+				: 0,
+		});
+	});
+
+	if (!found) {
+		throw new Error("ไม่พบรายการยาหรือเวชภัณฑ์ในห้องตรวจที่ต้องการปรับสถานะ");
+	}
+
+	mockState.inClinicMedicationsByEncounterId.set(
+		encounter.encounterId,
+		updatedMeds,
+	);
+	return commitEncounterMedicationMutation(encounter, nowIso);
+}
+
+export async function removeEncounterInClinicMedicationInStore(
+	rawInput: RemoveEncounterInClinicMedicationInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = removeEncounterInClinicMedicationInputSchema.parse(rawInput);
+	assertCanManageMedicationOrderRole(parsed.actorRole);
+	const { encounter } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+	const nowIso = getBangkokNowIso();
+
+	const existingMeds =
+		mockState.inClinicMedicationsByEncounterId.get(encounter.encounterId) ?? [];
+	const target = existingMeds.find(
+		(item) => item.inClinicMedicationId === parsed.inClinicMedicationId,
+	);
+	if (!target) {
+		throw new Error("ไม่พบรายการยาหรือเวชภัณฑ์ในห้องตรวจที่ต้องการลบ");
+	}
+	if (target.syncStatus === "STOCK_DEDUCTED") {
+		throw new Error("รายการนี้ถูกตัดสต็อกที่คลังยาแล้ว ไม่สามารถลบออกได้");
+	}
+
+	mockState.inClinicMedicationsByEncounterId.set(
+		encounter.encounterId,
+		existingMeds.filter(
+			(item) => item.inClinicMedicationId !== parsed.inClinicMedicationId,
+		),
+	);
+
+	return commitEncounterMedicationMutation(encounter, nowIso);
+}
+
+export async function createEncounterPrescriptionInStore(
+	rawInput: CreateEncounterPrescriptionInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = createEncounterPrescriptionInputSchema.parse(rawInput);
+	assertCanManageMedicationOrderRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const nowIso = getBangkokNowIso();
+	const activeProducts = getPharmacyProductsSnapshotSync({ status: "ACTIVE" });
+
+	const prescriptionId = mockState.nextPrescriptionId;
+	mockState.nextPrescriptionId += 1;
+	const prescriptionNumber = buildPrescriptionNumber(
+		mockState.referenceTodayIso,
+		mockState.nextPrescriptionSequenceNumber,
+	);
+	mockState.nextPrescriptionSequenceNumber += 1;
+
+	const items: EncounterPrescriptionItemDto[] = parsed.items.map((line) => {
+		const product = activeProducts.find(
+			(candidate) => candidate.productId === line.productId,
+		);
+		if (!product) {
+			throw new Error("ไม่พบรายการยาบางตัวในทะเบียนคลังยาที่เปิดใช้งานอยู่");
+		}
+		const prescriptionItemId = mockState.nextPrescriptionItemId;
+		mockState.nextPrescriptionItemId += 1;
+		return encounterPrescriptionItemSchema.parse({
+			prescriptionItemId,
+			prescriptionId,
+			productId: product.productId,
+			productNameSnapshot: product.productName,
+			genericNameSnapshot: product.genericName,
+			orderedQty: line.orderedQty,
+			unitNameSnapshot: product.baseUnit,
+			unitPriceSnapshot: product.sellingPrice,
+			dosageInstruction: line.dosageInstruction,
+			frequency: line.frequency?.trim() || null,
+			durationDays: line.durationDays ?? null,
+			itemStatus: "PENDING",
+			cancellationReason: null,
+			notes: line.notes?.trim() || null,
+			createdAt: nowIso,
+		});
+	});
+
+	const prescription = encounterPrescriptionSchema.parse({
+		prescriptionId,
+		prescriptionNumber,
+		encounterId: encounter.encounterId,
+		petId: encounter.petId,
+		prescribedById: parsed.actorStaffId,
+		prescribedByName: actorName,
+		prescribedAt: nowIso,
+		prescriptionStatus: "PENDING_DISPENSE",
+		cancellationReason: null,
+		notes: parsed.notes?.trim() || null,
+		items,
+	});
+
+	const existingPrescriptions =
+		mockState.prescriptionsByEncounterId.get(encounter.encounterId) ?? [];
+	mockState.prescriptionsByEncounterId.set(encounter.encounterId, [
+		prescription,
+		...existingPrescriptions,
+	]);
+
+	return commitEncounterMedicationMutation(encounter, nowIso);
+}
+
+export async function cancelEncounterPrescriptionInStore(
+	rawInput: CancelEncounterPrescriptionInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = cancelEncounterPrescriptionInputSchema.parse(rawInput);
+	assertCanManageMedicationOrderRole(parsed.actorRole);
+	const { encounter } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+	const nowIso = getBangkokNowIso();
+
+	const existingPrescriptions =
+		mockState.prescriptionsByEncounterId.get(encounter.encounterId) ?? [];
+	let found = false;
+
+	const updatedPrescriptions = existingPrescriptions.map((rx) => {
+		if (rx.prescriptionId !== parsed.prescriptionId) {
+			return rx;
+		}
+		found = true;
+		if (rx.prescriptionStatus !== "PENDING_DISPENSE") {
+			throw new Error("สามารถยกเลิกได้เฉพาะใบสั่งยาที่อยู่ในสถานะรอจัดจ่ายยาเท่านั้น");
+		}
+		return encounterPrescriptionSchema.parse({
+			...rx,
+			prescriptionStatus: "CANCELLED",
+			cancellationReason: parsed.cancellationReason,
+			items: rx.items.map((item) =>
+				item.itemStatus === "PENDING"
+					? {
+							...item,
+							itemStatus: "CANCELLED",
+							cancellationReason: parsed.cancellationReason,
+						}
+					: item,
+			),
+		});
+	});
+
+	if (!found) {
+		throw new Error("ไม่พบใบสั่งยาที่ต้องการยกเลิกในเคสนี้");
+	}
+
+	mockState.prescriptionsByEncounterId.set(
+		encounter.encounterId,
+		updatedPrescriptions,
+	);
+	return commitEncounterMedicationMutation(encounter, nowIso);
+}
+
+export async function cancelEncounterPrescriptionItemInStore(
+	rawInput: CancelEncounterPrescriptionItemInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = cancelEncounterPrescriptionItemInputSchema.parse(rawInput);
+	assertCanManageMedicationOrderRole(parsed.actorRole);
+	const { encounter } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+	const nowIso = getBangkokNowIso();
+
+	const existingPrescriptions =
+		mockState.prescriptionsByEncounterId.get(encounter.encounterId) ?? [];
+	let foundItem = false;
+
+	const updatedPrescriptions = existingPrescriptions.map((rx) => {
+		if (rx.prescriptionId !== parsed.prescriptionId) {
+			return rx;
+		}
+		if (
+			rx.prescriptionStatus === "DISPENSED" ||
+			rx.prescriptionStatus === "CANCELLED"
+		) {
+			throw new Error("ใบสั่งยานี้ดำเนินการเสร็จสิ้นหรือถูกยกเลิกไปแล้ว");
+		}
+
+		const nextItems = rx.items.map((item) => {
+			if (item.prescriptionItemId !== parsed.prescriptionItemId) {
+				return item;
+			}
+			foundItem = true;
+			if (item.itemStatus !== "PENDING") {
+				throw new Error("สามารถยกเลิกได้เฉพาะรายการยาที่ยังรอจัดจ่ายเท่านั้น");
+			}
+			return {
+				...item,
+				itemStatus: "CANCELLED" as const,
+				cancellationReason: parsed.cancellationReason,
+			};
+		});
+
+		const hasRemainingActiveItem = nextItems.some(
+			(item) => item.itemStatus !== "CANCELLED",
+		);
+
+		return encounterPrescriptionSchema.parse({
+			...rx,
+			prescriptionStatus: hasRemainingActiveItem
+				? rx.prescriptionStatus
+				: "CANCELLED",
+			cancellationReason: hasRemainingActiveItem
+				? rx.cancellationReason
+				: parsed.cancellationReason,
+			items: nextItems,
+		});
+	});
+
+	if (!foundItem) {
+		throw new Error("ไม่พบรายการยาที่ต้องการยกเลิกในใบสั่งยานี้");
+	}
+
+	mockState.prescriptionsByEncounterId.set(
+		encounter.encounterId,
+		updatedPrescriptions,
+	);
+	return commitEncounterMedicationMutation(encounter, nowIso);
 }
