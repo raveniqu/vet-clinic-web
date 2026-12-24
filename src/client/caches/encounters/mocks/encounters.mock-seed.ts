@@ -4,7 +4,17 @@ import {
 	buildBangkokIsoDateTime,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
+import {
+	buildSampleDiagnosticPdfDataUrl,
+	buildSampleDiagnosticPngDataUrl,
+} from "#/shared/helpers/sample-diagnostic-media.helper";
 import type {
+	DiagnosticCatalogStatusDto,
+	DiagnosticExecutionModeDto,
+	DiagnosticTypeDto,
+} from "#/shared/schemas/encounters/encounter-enums.schema";
+import type {
+	DiagnosticOrderItemDto,
 	EncounterClinicalNoteDto,
 	EncounterCloseReadinessDto,
 	EncounterDiagnosisItemDto,
@@ -19,6 +29,131 @@ import type {
 	EncounterWeightSummaryDto,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
 import type { PetDemographicsDto } from "#/shared/schemas/pets/pet-responses.schema";
+
+export interface SeedDiagnosticCatalogDefinition {
+	readonly diagnosticCatalogId: number;
+	readonly diagnosticCode: string;
+	readonly diagnosticName: string;
+	readonly diagnosticType: DiagnosticTypeDto;
+	readonly executionMode: DiagnosticExecutionModeDto;
+	readonly serviceCatalogId: number;
+	readonly referenceRangeNote: string | null;
+	readonly status: DiagnosticCatalogStatusDto;
+}
+
+export const SEED_DIAGNOSTIC_CATALOG_DEFINITIONS: readonly SeedDiagnosticCatalogDefinition[] =
+	[
+		{
+			diagnosticCatalogId: 1,
+			diagnosticCode: "DIA-CBC-01",
+			diagnosticName: "ตรวจความสมบูรณ์ของเม็ดเลือด (CBC)",
+			diagnosticType: "HEMATOLOGY",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 25,
+			referenceRangeNote: "ประเมินเม็ดเลือดแดง เม็ดเลือดขาว และเกล็ดเลือด",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 2,
+			diagnosticCode: "DIA-CHEM-01",
+			diagnosticName: "ตรวจค่าเคมีตับ ไต และอิเล็กโทรไลต์",
+			diagnosticType: "BLOOD_CHEMISTRY",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 26,
+			referenceRangeNote: "ประเมินค่าไต BUN/Creatinine, ตับ ALT/ALP และเกลือแร่",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 3,
+			diagnosticCode: "DIA-PREAN-01",
+			diagnosticName: "ตรวจเลือดก่อนวางยาสลบ",
+			diagnosticType: "BLOOD_CHEMISTRY",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 20,
+			referenceRangeNote: "ชุดตรวจคัดกรองค่าตับ ไต และเม็ดเลือดเบื้องต้นก่อนทำหัตถการ",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 4,
+			diagnosticCode: "DIA-UA-01",
+			diagnosticName: "ตรวจวิเคราะห์ปัสสาวะและตะกอน",
+			diagnosticType: "URINALYSIS",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 27,
+			referenceRangeNote: "ตรวจความถ่วงจำเพาะ ค่ากรด-ด่าง โปรตีน และผลึกตะกอน",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 5,
+			diagnosticCode: "DIA-FEC-01",
+			diagnosticName: "ตรวจอุจจาระและปรสิตทางเดินอาหาร",
+			diagnosticType: "FECAL",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 28,
+			referenceRangeNote: "ตรวจหาไข่พยาธิ โปรโตซัว และเชื้อแบคทีเรียในทางเดินอาหาร",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 6,
+			diagnosticCode: "DIA-CYT-01",
+			diagnosticName: "ตรวจเซลล์วิทยาผิวหนังและขูดตรวจไร",
+			diagnosticType: "CYTOLOGY_SKIN",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 32,
+			referenceRangeNote: "ประเมินยีสต์ แบคทีเรีย และปรสิตผิวหนังภายใต้กล้องจุลทรรศน์",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 7,
+			diagnosticCode: "DIA-KIT-01",
+			diagnosticName: "ชุดตรวจคัดกรองโรคติดเชื้อ (ชุดตรวจเร็ว)",
+			diagnosticType: "TEST_KIT",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 29,
+			referenceRangeNote: "คัดกรองแอนติเจนหรือแอนติบอดีโรคติดเชื้อที่สำคัญ",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 8,
+			diagnosticCode: "DIA-XR-01",
+			diagnosticName: "ถ่ายภาพรังสีเอกซเรย์ (X-Ray)",
+			diagnosticType: "XRAY",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 21,
+			referenceRangeNote: "ถ่ายภาพรังสีช่องอก ช่องท้อง หรือกระดูกและข้อ",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 9,
+			diagnosticCode: "DIA-US-01",
+			diagnosticName: "ตรวจอัลตราซาวนด์ช่องท้อง",
+			diagnosticType: "ULTRASOUND",
+			executionMode: "IN_HOUSE",
+			serviceCatalogId: 30,
+			referenceRangeNote: "ประเมินอวัยวะภายในช่องท้อง ไต ตับ และกระเพาะปัสสาวะ",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 10,
+			diagnosticCode: "DIA-EXT-CUL",
+			diagnosticName: "ส่งตรวจเพาะเชื้อแบคทีเรียและความไวต่อยา",
+			diagnosticType: "OTHER",
+			executionMode: "OUTSOURCED",
+			serviceCatalogId: 31,
+			referenceRangeNote: "รอผลเพาะเชื้อจากห้องปฏิบัติการภายนอกประมาณ 3–5 วันทำการ",
+			status: "ACTIVE",
+		},
+		{
+			diagnosticCatalogId: 11,
+			diagnosticCode: "DIA-EXT-T4",
+			diagnosticName: "ส่งตรวจฮอร์โมนและค่าเฉพาะทาง (นอกคลินิก)",
+			diagnosticType: "BLOOD_CHEMISTRY",
+			executionMode: "OUTSOURCED",
+			serviceCatalogId: 33,
+			referenceRangeNote: "ส่งตรวจวิเคราะห์ระดับฮอร์โมนที่ห้องปฏิบัติการอ้างอิงภายนอก",
+			status: "ACTIVE",
+		},
+	];
 
 export const SEED_ENCOUNTER_VETS: readonly EncounterVetSummaryDto[] = [
 	{
@@ -63,6 +198,9 @@ export interface EncountersMockSeedData {
 	>;
 	readonly prescriptionsByEncounterId: Readonly<
 		Record<number, readonly EncounterPrescriptionDto[]>
+	>;
+	readonly diagnosticOrdersByEncounterId: Readonly<
+		Record<number, readonly DiagnosticOrderItemDto[]>
 	>;
 }
 
@@ -1052,6 +1190,8 @@ export function createInitialEncountersSeed(
 					hasSoapContent: true,
 					hasDiagnosis: true,
 					pendingLabCount: 1,
+					pendingInHouseLabCount: 1,
+					pendingOutsourcedLabCount: 0,
 					activeSurgeryCount: 0,
 				},
 			};
@@ -1088,6 +1228,8 @@ export function createInitialEncountersSeed(
 					hasSoapContent: true,
 					hasDiagnosis: false,
 					pendingLabCount: 1,
+					pendingInHouseLabCount: 1,
+					pendingOutsourcedLabCount: 0,
 					activeSurgeryCount: 0,
 				},
 			};
@@ -1124,6 +1266,8 @@ export function createInitialEncountersSeed(
 					hasSoapContent: true,
 					hasDiagnosis: true,
 					pendingLabCount: 2,
+					pendingInHouseLabCount: 2,
+					pendingOutsourcedLabCount: 0,
 					activeSurgeryCount: 0,
 				},
 			};
@@ -1172,7 +1316,11 @@ export function createInitialEncountersSeed(
 				dueVaccineCount: enc.petId === 9150 ? 1 : 0,
 				activeMedicationCount: isClosed ? 1 : 0,
 				pendingDiagnosticCount:
-					enc.encounterStatus === "WAITING_RESULTS" ? 1 : 0,
+					enc.encounterId === 9
+						? 1
+						: enc.encounterStatus === "WAITING_RESULTS"
+							? 1
+							: 0,
 				criticalDiagnosticCount: 0,
 				activeSurgeryCount: 0,
 				followUpCount: isClosed ? 1 : 0,
@@ -1184,7 +1332,15 @@ export function createInitialEncountersSeed(
 				hasVitals: enc.encounterId !== 6,
 				hasSoapContent: enc.encounterId !== 6,
 				hasDiagnosis: isClosed || enc.encounterStatus === "READY_FOR_DISCHARGE",
-				pendingLabCount: enc.encounterStatus === "WAITING_RESULTS" ? 1 : 0,
+				pendingLabCount:
+					enc.encounterId === 9
+						? 1
+						: enc.encounterStatus === "WAITING_RESULTS"
+							? 1
+							: 0,
+				pendingInHouseLabCount:
+					enc.encounterStatus === "WAITING_RESULTS" ? 1 : 0,
+				pendingOutsourcedLabCount: enc.encounterId === 9 ? 1 : 0,
 				activeSurgeryCount: 0,
 			},
 		};
@@ -1779,6 +1935,310 @@ export function createInitialEncountersSeed(
 							createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 30),
 						},
 					],
+				},
+			],
+		},
+		diagnosticOrdersByEncounterId: {
+			1: [
+				{
+					diagnosticOrderId: 701,
+					orderNumber: "LAB-202612-TK0001",
+					encounterId: 1,
+					petId: 9141,
+					diagnosticCatalogId: 7,
+					diagnosticCode: "DIA-KIT-01",
+					diagnosticName: "ชุดตรวจคัดกรองโรคติดเชื้อ (ชุดตรวจเร็ว)",
+					diagnosticType: "TEST_KIT",
+					executionMode: "IN_HOUSE",
+					serviceCatalogId: 29,
+					unitPrice: 650,
+					orderedById: vetId,
+					orderedByName: vetName,
+					orderedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 50),
+					externalLabName: null,
+					orderStatus: "SPECIMEN_COLLECTED",
+					clinicalIndication: "หอบหายใจเร็ว ซึมเฉับพลัน คัดกรองพยาธิหนอนหัวใจเบื้องต้น",
+					summaryNotes: null,
+					reviewedById: null,
+					reviewedByName: null,
+					reviewedAt: null,
+					cancellationReason: null,
+					results: [],
+					attachments: [],
+				},
+			],
+			2: [
+				{
+					diagnosticOrderId: 702,
+					orderNumber: "LAB-202612-XR0002",
+					encounterId: 2,
+					petId: 9105,
+					diagnosticCatalogId: 8,
+					diagnosticCode: "DIA-XR-01",
+					diagnosticName: "ถ่ายภาพรังสีเอกซเรย์ (X-Ray)",
+					diagnosticType: "XRAY",
+					executionMode: "IN_HOUSE",
+					serviceCatalogId: 21,
+					unitPrice: 800,
+					orderedById: vetId,
+					orderedByName: vetName,
+					orderedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 36),
+					externalLabName: null,
+					orderStatus: "RESULT_READY",
+					clinicalIndication:
+						"อุบัติเหตุถูกรถเฉี่ยว หายใจเร็ว ตรวจประเมินช่องอกและกระดูกซี่โครง",
+					summaryNotes:
+						"ภาพถ่ายช่องอกด้านข้างและท่านอนหงายไม่พบลมรั่วในช่องเยื่อหุ้มปอด กระดูกซี่โครงต่อเนื่องปกติ",
+					reviewedById: null,
+					reviewedByName: null,
+					reviewedAt: null,
+					cancellationReason: null,
+					results: [],
+					attachments: [
+						{
+							attachmentId: 801,
+							diagnosticOrderId: 702,
+							fileName: "xray_thorax_choke_01.png",
+							mimeType: "image/png",
+							fileSizeBytes: 58012,
+							fileUrl: buildSampleDiagnosticPngDataUrl("XRAY"),
+							uploadedByName: "พว. กชกร สมใจ",
+							uploadedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 44),
+						},
+					],
+				},
+			],
+			3: [
+				{
+					diagnosticOrderId: 703,
+					orderNumber: "LAB-202612-CH0003",
+					encounterId: 3,
+					petId: 9106,
+					diagnosticCatalogId: 2,
+					diagnosticCode: "DIA-CHEM-01",
+					diagnosticName: "ตรวจค่าเคมีตับ ไต และอิเล็กโทรไลต์",
+					diagnosticType: "BLOOD_CHEMISTRY",
+					executionMode: "IN_HOUSE",
+					serviceCatalogId: 26,
+					unitPrice: 950,
+					orderedById: vetId,
+					orderedByName: vetName,
+					orderedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 8),
+					externalLabName: null,
+					orderStatus: "RESULT_READY",
+					clinicalIndication:
+						"แมวป่วยโรคไตเรื้อรัง อาเจียน 3 ครั้ง ประเมินค่าไตและระดับโพแทสเซียมเร่งด่วน",
+					summaryNotes:
+						"ค่า BUN และ Creatinine สูงกว่าระดับอ้างอิง ร่วมกับภาวะโพแทสเซียมสูงระดับวิกฤต",
+					reviewedById: null,
+					reviewedByName: null,
+					reviewedAt: null,
+					cancellationReason: null,
+					results: [
+						{
+							diagnosticResultId: 901,
+							diagnosticOrderId: 703,
+							parameterName: "BUN",
+							resultValue: "42.0",
+							numericValue: 42,
+							unit: "mg/dL",
+							referenceRange: "16 - 36",
+							abnormalFlag: "HIGH",
+							interpretationNotes: "ค่าของเสียในเลือดสูงกว่าช่วงอ้างอิง",
+							isCustomParameter: false,
+							recordedByName: "พว. กชกร สมใจ",
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 18),
+						},
+						{
+							diagnosticResultId: 902,
+							diagnosticOrderId: 703,
+							parameterName: "Creatinine",
+							resultValue: "2.80",
+							numericValue: 2.8,
+							unit: "mg/dL",
+							referenceRange: "0.8 - 2.4",
+							abnormalFlag: "HIGH",
+							interpretationNotes: "เฝ้าระวังภาวะไตวายเฉียบพลันซ้อนโรคไตเดิม",
+							isCustomParameter: false,
+							recordedByName: "พว. กชกร สมใจ",
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 18),
+						},
+						{
+							diagnosticResultId: 903,
+							diagnosticOrderId: 703,
+							parameterName: "Potassium (K+)",
+							resultValue: "6.4",
+							numericValue: 6.4,
+							unit: "mmol/L",
+							referenceRange: "3.5 - 5.3",
+							abnormalFlag: "CRITICAL",
+							interpretationNotes:
+								"โพแทสเซียมสูงระดับวิกฤต แจ้งสัตวแพทย์พิจารณาให้สารน้ำปรับสมดุล",
+							isCustomParameter: false,
+							recordedByName: "พว. กชกร สมใจ",
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 18),
+						},
+						{
+							diagnosticResultId: 904,
+							diagnosticOrderId: 703,
+							parameterName: "SDMA",
+							resultValue: "18.0",
+							numericValue: 18,
+							unit: "ug/dL",
+							referenceRange: "0 - 14",
+							abnormalFlag: "HIGH",
+							interpretationNotes: "เพิ่มตรวจประเมินการกรองของไตเฉพาะเคส",
+							isCustomParameter: true,
+							recordedByName: "พว. กชกร สมใจ",
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 19),
+						},
+					],
+					attachments: [
+						{
+							attachmentId: 802,
+							diagnosticOrderId: 703,
+							fileName: "chemistry_report_lucky.pdf",
+							mimeType: "application/pdf",
+							fileSizeBytes: 1842,
+							fileUrl: buildSampleDiagnosticPdfDataUrl({
+								title: "LAB-202612-CH0003 Chemistry Panel - Lucky",
+								lines: [
+									"Patient: Lucky (Feline / Scottish Fold)",
+									"BUN: 42.0 mg/dL (Ref 16 - 36) [HIGH]",
+									"Creatinine: 2.80 mg/dL (Ref 0.8 - 2.4) [HIGH]",
+									"Potassium (K+): 6.4 mmol/L (Ref 3.5 - 5.3) [CRITICAL]",
+									"SDMA (Custom): 18.0 ug/dL (Ref 0 - 14) [HIGH]",
+								],
+							}),
+							uploadedByName: "พว. กชกร สมใจ",
+							uploadedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 19),
+						},
+					],
+				},
+				{
+					diagnosticOrderId: 704,
+					orderNumber: "LAB-202612-US0004",
+					encounterId: 3,
+					petId: 9106,
+					diagnosticCatalogId: 9,
+					diagnosticCode: "DIA-US-01",
+					diagnosticName: "ตรวจอัลตราซาวนด์ช่องท้อง",
+					diagnosticType: "ULTRASOUND",
+					executionMode: "IN_HOUSE",
+					serviceCatalogId: 30,
+					unitPrice: 1200,
+					orderedById: vetId,
+					orderedByName: vetName,
+					orderedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 10),
+					externalLabName: null,
+					orderStatus: "RESULT_READY",
+					clinicalIndication: "ตรวจดูโครงสร้างเนื้อไตและตะกอนในกระเพาะปัสสาวะ",
+					summaryNotes:
+						"เนื้อไตทั้งสองข้างความเข้มเสียงเพิ่มขึ้นเล็กน้อย พบก้อนนิ่วขนาดเล็กในกระเพาะปัสสาวะ รอสัตวแพทย์แปลผลและรับรอง",
+					reviewedById: null,
+					reviewedByName: null,
+					reviewedAt: null,
+					cancellationReason: null,
+					results: [],
+					attachments: [
+						{
+							attachmentId: 803,
+							diagnosticOrderId: 704,
+							fileName: "us_kidney_bladder_lucky.png",
+							mimeType: "image/png",
+							fileSizeBytes: 58012,
+							fileUrl: buildSampleDiagnosticPngDataUrl("ULTRASOUND"),
+							uploadedByName: "พว. กชกร สมใจ",
+							uploadedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 22),
+						},
+					],
+				},
+			],
+			5: [
+				{
+					diagnosticOrderId: 705,
+					orderNumber: "LAB-202612-CH0005",
+					encounterId: 5,
+					petId: 9150,
+					diagnosticCatalogId: 3,
+					diagnosticCode: "DIA-PREAN-01",
+					diagnosticName: "ตรวจเลือดก่อนวางยาสลบ",
+					diagnosticType: "BLOOD_CHEMISTRY",
+					executionMode: "IN_HOUSE",
+					serviceCatalogId: 20,
+					unitPrice: 900,
+					orderedById: vetId,
+					orderedByName: vetName,
+					orderedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 41),
+					externalLabName: null,
+					orderStatus: "REVIEWED",
+					clinicalIndication: "ประเมินความพร้อมของตับและไตก่อนทำหมันเพศเมีย",
+					summaryNotes:
+						"ค่าเลือดตับและไตอยู่ในเกณฑ์ปกติทั้งหมด สามารถวางแผนวางยาสลบเพื่อทำหมันได้",
+					reviewedById: vetId,
+					reviewedByName: vetName,
+					reviewedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 48),
+					cancellationReason: null,
+					results: [
+						{
+							diagnosticResultId: 905,
+							diagnosticOrderId: 705,
+							parameterName: "ALT",
+							resultValue: "44",
+							numericValue: 44,
+							unit: "U/L",
+							referenceRange: "12 - 115",
+							abnormalFlag: "NORMAL",
+							interpretationNotes: null,
+							isCustomParameter: false,
+							recordedByName: vetName,
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 46),
+						},
+						{
+							diagnosticResultId: 906,
+							diagnosticOrderId: 705,
+							parameterName: "Creatinine",
+							resultValue: "1.1",
+							numericValue: 1.1,
+							unit: "mg/dL",
+							referenceRange: "0.8 - 2.4",
+							abnormalFlag: "NORMAL",
+							interpretationNotes: null,
+							isCustomParameter: false,
+							recordedByName: vetName,
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 46),
+						},
+					],
+					attachments: [],
+				},
+			],
+			9: [
+				{
+					diagnosticOrderId: 706,
+					orderNumber: "LAB-202612-OT0006",
+					encounterId: 9,
+					petId: 9154,
+					diagnosticCatalogId: 10,
+					diagnosticCode: "DIA-EXT-CUL",
+					diagnosticName: "ส่งตรวจเพาะเชื้อแบคทีเรียและความไวต่อยา",
+					diagnosticType: "OTHER",
+					executionMode: "OUTSOURCED",
+					serviceCatalogId: 31,
+					unitPrice: 1400,
+					orderedById: vetId,
+					orderedByName: vetName,
+					orderedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 28),
+					externalLabName: "ห้องปฏิบัติการตรวจวินิจฉัยสัตวแพทย์ IDEXX",
+					orderStatus: "ORDERED",
+					clinicalIndication:
+						"ผิวหนังอักเสบเรื้อรังไม่ตอบสนองต่อยาปฏิชีวนะเดิม รอผลเพาะเชื้อ 3–5 วัน",
+					summaryNotes: null,
+					reviewedById: null,
+					reviewedByName: null,
+					reviewedAt: null,
+					cancellationReason: null,
+					results: [],
+					attachments: [],
 				},
 			],
 		},

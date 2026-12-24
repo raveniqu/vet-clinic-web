@@ -29,6 +29,8 @@ import {
 	updatePetChronicConditionStatusInputSchema,
 } from "#/shared/schemas/pets/pet-inputs.schema";
 import {
+	diagnosticAbnormalFlagSchema,
+	diagnosticAttachmentMimeTypeSchema,
 	encounterDiagnosisTypeSchema,
 	encounterMucousMembraneSchema,
 	encounterNumberSchema,
@@ -560,4 +562,185 @@ export const cancelEncounterPrescriptionItemInputSchema = z.object({
 });
 export type CancelEncounterPrescriptionItemInput = z.infer<
 	typeof cancelEncounterPrescriptionItemInputSchema
+>;
+
+export const ENCOUNTER_DIAGNOSTIC_INDICATION_MAX_LENGTH = 500;
+export const ENCOUNTER_DIAGNOSTIC_EXTERNAL_LAB_MAX_LENGTH = 200;
+export const ENCOUNTER_DIAGNOSTIC_PARAMETER_NAME_MAX_LENGTH = 150;
+export const ENCOUNTER_DIAGNOSTIC_RESULT_VALUE_MAX_LENGTH = 200;
+export const ENCOUNTER_DIAGNOSTIC_UNIT_MAX_LENGTH = 50;
+export const ENCOUNTER_DIAGNOSTIC_REF_RANGE_MAX_LENGTH = 100;
+export const ENCOUNTER_DIAGNOSTIC_NOTES_MAX_LENGTH = 2000;
+export const ENCOUNTER_DIAGNOSTIC_CANCEL_REASON_MAX_LENGTH = 500;
+export const ENCOUNTER_DIAGNOSTIC_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+
+export const createDiagnosticOrderItemInputSchema = z.object({
+	diagnosticCatalogId: z.int().positive("กรุณาเลือกรายการตรวจวินิจฉัย"),
+	clinicalIndication: z
+		.string()
+		.trim()
+		.max(
+			ENCOUNTER_DIAGNOSTIC_INDICATION_MAX_LENGTH,
+			"ข้อบ่งชี้ทางคลินิกต้องไม่เกิน 500 ตัวอักษร",
+		)
+		.nullable()
+		.optional(),
+	externalLabName: z
+		.string()
+		.trim()
+		.max(
+			ENCOUNTER_DIAGNOSTIC_EXTERNAL_LAB_MAX_LENGTH,
+			"ชื่อห้องปฏิบัติการภายนอกต้องไม่เกิน 200 ตัวอักษร",
+		)
+		.nullable()
+		.optional(),
+});
+export type CreateDiagnosticOrderItemInput = z.infer<
+	typeof createDiagnosticOrderItemInputSchema
+>;
+
+export const createDiagnosticOrdersInputSchema = z.object({
+	...encounterSafetyActorFields,
+	items: z
+		.array(createDiagnosticOrderItemInputSchema)
+		.min(1, "กรุณาเลือกรายการตรวจวินิจฉัยอย่างน้อย 1 รายการ")
+		.max(20, "สั่งตรวจวินิจฉัยได้สูงสุด 20 รายการต่อครั้ง"),
+});
+export type CreateDiagnosticOrdersInput = z.infer<
+	typeof createDiagnosticOrdersInputSchema
+>;
+
+export const advanceDiagnosticOrderStatusInputSchema = z.object({
+	...encounterSafetyActorFields,
+	diagnosticOrderId: z.int().positive(),
+	targetStatus: z.enum(["SPECIMEN_COLLECTED", "IN_PROGRESS"]),
+});
+export type AdvanceDiagnosticOrderStatusInput = z.infer<
+	typeof advanceDiagnosticOrderStatusInputSchema
+>;
+
+export const saveDiagnosticResultRowInputSchema = z.object({
+	parameterName: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุชื่อพารามิเตอร์")
+		.max(ENCOUNTER_DIAGNOSTIC_PARAMETER_NAME_MAX_LENGTH),
+	resultValue: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุค่าผลตรวจ")
+		.max(ENCOUNTER_DIAGNOSTIC_RESULT_VALUE_MAX_LENGTH),
+	numericValue: z.number().finite().nullable().optional(),
+	unit: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_UNIT_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	referenceRange: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_REF_RANGE_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	abnormalFlag: diagnosticAbnormalFlagSchema,
+	interpretationNotes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_NOTES_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	isCustomParameter: z.boolean().default(false),
+});
+export type SaveDiagnosticResultRowInput = z.infer<
+	typeof saveDiagnosticResultRowInputSchema
+>;
+
+export const saveDiagnosticAttachmentInputSchema = z.object({
+	attachmentId: z.int().positive().nullable().optional(),
+	fileName: z
+		.string()
+		.trim()
+		.min(1, "กรุณาระบุชื่อไฟล์")
+		.max(255, "ชื่อไฟล์ต้องไม่เกิน 255 ตัวอักษร"),
+	mimeType: diagnosticAttachmentMimeTypeSchema,
+	fileSizeBytes: z
+		.int()
+		.positive("ขนาดไฟล์ต้องมากกว่า 0 ไบต์")
+		.max(
+			ENCOUNTER_DIAGNOSTIC_ATTACHMENT_MAX_BYTES,
+			"ขนาดไฟล์แนบแต่ละไฟล์ต้องไม่เกิน 10 เมกะไบต์",
+		),
+	fileUrl: z.string().trim().min(1, "ไม่พบที่อยู่สำหรับเปิดดูไฟล์แนบ"),
+});
+export type SaveDiagnosticAttachmentInput = z.infer<
+	typeof saveDiagnosticAttachmentInputSchema
+>;
+
+export const saveDiagnosticOrderResultsInputSchema = z
+	.object({
+		...encounterSafetyActorFields,
+		diagnosticOrderId: z.int().positive(),
+		results: z
+			.array(saveDiagnosticResultRowInputSchema)
+			.max(50, "บันทึกพารามิเตอร์ได้สูงสุด 50 รายการต่อคำสั่งตรวจ"),
+		attachments: z
+			.array(saveDiagnosticAttachmentInputSchema)
+			.max(20, "แนบไฟล์ได้สูงสุด 20 ไฟล์ต่อคำสั่งตรวจ"),
+		summaryNotes: z
+			.string()
+			.trim()
+			.max(
+				ENCOUNTER_DIAGNOSTIC_NOTES_MAX_LENGTH,
+				"สรุปผลการตรวจและคำอ่านต้องไม่เกิน 2,000 ตัวอักษร",
+			)
+			.nullable()
+			.optional(),
+		finalizeReview: z.boolean().default(false),
+	})
+	.superRefine((data, ctx) => {
+		const hasResults = data.results.length > 0;
+		const hasAttachments = data.attachments.length > 0;
+		const hasSummary = Boolean(data.summaryNotes?.trim());
+		if (!hasResults && !hasAttachments && !hasSummary) {
+			ctx.addIssue({
+				code: "custom",
+				message:
+					"กรุณากรอกค่าผลตรวจอย่างน้อย 1 พารามิเตอร์ แนบไฟล์ หรือระบุคำอ่านสรุปผลตรวจ",
+				path: ["summaryNotes"],
+			});
+		}
+	});
+export type SaveDiagnosticOrderResultsInput = z.infer<
+	typeof saveDiagnosticOrderResultsInputSchema
+>;
+
+export const reviewDiagnosticOrderInputSchema = z.object({
+	...encounterSafetyActorFields,
+	diagnosticOrderId: z.int().positive(),
+	reviewSummaryNotes: z
+		.string()
+		.trim()
+		.max(
+			ENCOUNTER_DIAGNOSTIC_NOTES_MAX_LENGTH,
+			"คำอ่านและสรุปผลตรวจต้องไม่เกิน 2,000 ตัวอักษร",
+		)
+		.nullable()
+		.optional(),
+});
+export type ReviewDiagnosticOrderInput = z.infer<
+	typeof reviewDiagnosticOrderInputSchema
+>;
+
+export const cancelDiagnosticOrderInputSchema = z.object({
+	...encounterSafetyActorFields,
+	diagnosticOrderId: z.int().positive(),
+	cancellationReason: z
+		.string()
+		.trim()
+		.min(3, "กรุณาระบุเหตุผลในการยกเลิกอย่างน้อย 3 ตัวอักษร")
+		.max(ENCOUNTER_DIAGNOSTIC_CANCEL_REASON_MAX_LENGTH),
+});
+export type CancelDiagnosticOrderInput = z.infer<
+	typeof cancelDiagnosticOrderInputSchema
 >;

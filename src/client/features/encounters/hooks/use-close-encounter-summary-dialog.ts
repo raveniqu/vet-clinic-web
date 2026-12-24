@@ -101,9 +101,22 @@ export function useCloseEncounterSummaryDialog() {
 		},
 	];
 
-	const pendingDiagnosticsWarning =
-		closeReadiness.pendingLabCount > 0
-			? `ยังมีรายการแล็บ/ภาพวินิจฉัยค้างส่งผล ${closeReadiness.pendingLabCount} รายการ`
+	const pendingInHouseCount =
+		closeReadiness.pendingInHouseLabCount > 0
+			? closeReadiness.pendingInHouseLabCount
+			: closeReadiness.pendingOutsourcedLabCount === 0
+				? closeReadiness.pendingLabCount
+				: 0;
+	const pendingOutsourcedCount = closeReadiness.pendingOutsourcedLabCount;
+
+	const pendingInHouseLabWarning =
+		pendingInHouseCount > 0
+			? `ยังมีรายการตรวจในคลินิกที่รอผลหรือรอสัตวแพทย์รับรองผลจำนวน ${pendingInHouseCount} รายการ กรุณาตรวจสอบก่อนปิดเคส`
+			: null;
+
+	const pendingOutsourcedLabNotice =
+		pendingOutsourcedCount > 0
+			? `มีรายการส่งแล็บภายนอกที่รอผลจำนวน ${pendingOutsourcedCount} รายการ สามารถลงนามปิดเคสและชำระเงินในวันตรวจได้ และกลับมารับรองผลในภายหลังได้โดยไม่ปลดล็อกเวชระเบียนเดิม`
 			: null;
 
 	return {
@@ -112,7 +125,8 @@ export function useCloseEncounterSummaryDialog() {
 		encounter,
 		form,
 		checklistItems,
-		pendingDiagnosticsWarning,
+		pendingInHouseLabWarning,
+		pendingOutsourcedLabNotice,
 		isPending: isClosingEncounter,
 		submitCloseOnly,
 		submitCloseAndGoPos,

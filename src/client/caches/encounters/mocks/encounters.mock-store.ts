@@ -45,16 +45,25 @@ import {
 	syncQueueEntrySafetyFromEncounterInStore,
 } from "#/client/caches/queues/mocks/queues.mock-store";
 import { resolveDefaultEncounterTypeFromQueue } from "#/shared/helpers/encounter-queue-type.helper";
-import type { EncounterTypeDto } from "#/shared/schemas/encounters/encounter-enums.schema";
-import { ENCOUNTER_NUMBER_MAX_LENGTH } from "#/shared/schemas/encounters/encounter-enums.schema";
+import type {
+	DiagnosticTypeDto,
+	EncounterTypeDto,
+} from "#/shared/schemas/encounters/encounter-enums.schema";
+import {
+	DIAGNOSTIC_ORDER_NUMBER_MAX_LENGTH,
+	ENCOUNTER_NUMBER_MAX_LENGTH,
+} from "#/shared/schemas/encounters/encounter-enums.schema";
 import type {
 	AddEncounterClinicServiceInput,
 	AddEncounterDiagnosisInput,
+	AdvanceDiagnosticOrderStatusInput,
+	CancelDiagnosticOrderInput,
 	CancelEncounterInput,
 	CancelEncounterPrescriptionInput,
 	CancelEncounterPrescriptionItemInput,
 	CloseEncounterInput,
 	ConfirmEncounterSafetyInput,
+	CreateDiagnosticOrdersInput,
 	CreateDirectEmergencyEncounterInput,
 	CreateEncounterPrescriptionInput,
 	EncounterActorRoleDto,
@@ -79,7 +88,9 @@ import type {
 	RemoveEncounterClinicServiceInput,
 	RemoveEncounterDiagnosisInput,
 	RemoveEncounterInClinicMedicationInput,
+	ReviewDiagnosticOrderInput,
 	SaveClinicalNoteInput,
+	SaveDiagnosticOrderResultsInput,
 	SetPrimaryEncounterDiagnosisInput,
 	ToggleEncounterInClinicMedicationBillableInput,
 	TransitionEncounterStatusInput,
@@ -87,11 +98,14 @@ import type {
 import {
 	addEncounterClinicServiceInputSchema,
 	addEncounterDiagnosisInputSchema,
+	advanceDiagnosticOrderStatusInputSchema,
+	cancelDiagnosticOrderInputSchema,
 	cancelEncounterInputSchema,
 	cancelEncounterPrescriptionInputSchema,
 	cancelEncounterPrescriptionItemInputSchema,
 	closeEncounterInputSchema,
 	confirmEncounterSafetyInputSchema,
+	createDiagnosticOrdersInputSchema,
 	createDirectEmergencyEncounterInputSchema,
 	createEncounterPrescriptionInputSchema,
 	encounterAdministerPetVaccineInputSchema,
@@ -116,12 +130,16 @@ import {
 	removeEncounterClinicServiceInputSchema,
 	removeEncounterDiagnosisInputSchema,
 	removeEncounterInClinicMedicationInputSchema,
+	reviewDiagnosticOrderInputSchema,
 	saveClinicalNoteInputSchema,
+	saveDiagnosticOrderResultsInputSchema,
 	setPrimaryEncounterDiagnosisInputSchema,
 	toggleEncounterInClinicMedicationBillableInputSchema,
 	transitionEncounterStatusInputSchema,
 } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type {
+	DiagnosticCatalogListResponse,
+	DiagnosticOrderItemDto,
 	EncounterClinicalAmendmentItemDto,
 	EncounterClinicalNoteDto,
 	EncounterDetailResponse,
@@ -141,6 +159,8 @@ import type {
 	PetEncounterNavigationTargetDto,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
 import {
+	diagnosticCatalogListResponseSchema,
+	diagnosticOrderItemSchema,
 	encounterClinicalAmendmentItemSchema,
 	encounterDetailResponseSchema,
 	encounterDocumentsResponseSchema,
@@ -165,6 +185,7 @@ import type {
 import type { EncounterDetailSeedExtension } from "./encounters.mock-seed";
 import {
 	createInitialEncountersSeed,
+	SEED_DIAGNOSTIC_CATALOG_DEFINITIONS,
 	SEED_ENCOUNTER_VETS,
 	SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID,
 } from "./encounters.mock-seed";
@@ -191,6 +212,7 @@ interface EncountersMockState {
 		EncounterInClinicMedicationDto[]
 	>;
 	prescriptionsByEncounterId: Map<number, EncounterPrescriptionDto[]>;
+	diagnosticOrdersByEncounterId: Map<number, DiagnosticOrderItemDto[]>;
 	nextEncounterId: number;
 	nextDocumentId: number;
 	nextVitalSignId: number;
@@ -202,6 +224,10 @@ interface EncountersMockState {
 	nextPrescriptionId: number;
 	nextPrescriptionItemId: number;
 	nextPrescriptionSequenceNumber: number;
+	nextDiagnosticOrderId: number;
+	nextDiagnosticResultId: number;
+	nextDiagnosticAttachmentId: number;
+	nextDiagnosticSequenceNumber: number;
 	isSyncingWithQueue: boolean;
 }
 
@@ -281,6 +307,29 @@ function createInitialMockState(): EncountersMockState {
 			}
 		}
 	}
+	let maxDiagnosticOrderId = 700;
+	let maxDiagnosticAttachmentId = 800;
+	let maxDiagnosticResultId = 900;
+	for (const list of Object.values(seed.diagnosticOrdersByEncounterId)) {
+		for (const order of list) {
+			maxDiagnosticOrderId = Math.max(
+				maxDiagnosticOrderId,
+				order.diagnosticOrderId,
+			);
+			for (const att of order.attachments) {
+				maxDiagnosticAttachmentId = Math.max(
+					maxDiagnosticAttachmentId,
+					att.attachmentId,
+				);
+			}
+			for (const res of order.results) {
+				maxDiagnosticResultId = Math.max(
+					maxDiagnosticResultId,
+					res.diagnosticResultId,
+				);
+			}
+		}
+	}
 
 	return {
 		referenceTodayIso: seed.referenceTodayIso,
@@ -336,6 +385,14 @@ function createInitialMockState(): EncountersMockState {
 				],
 			),
 		),
+		diagnosticOrdersByEncounterId: new Map(
+			Object.entries(seed.diagnosticOrdersByEncounterId).map(
+				([encounterId, list]) => [
+					Number(encounterId),
+					list.map((item) => structuredClone(item)),
+				],
+			),
+		),
 		nextEncounterId: maxEncounterId + 1,
 		nextDocumentId: maxDocumentId + 1,
 		nextVitalSignId: maxVitalSignId + 1,
@@ -347,6 +404,10 @@ function createInitialMockState(): EncountersMockState {
 		nextPrescriptionId: maxPrescriptionId + 1,
 		nextPrescriptionItemId: maxPrescriptionItemId + 1,
 		nextPrescriptionSequenceNumber: 20,
+		nextDiagnosticOrderId: maxDiagnosticOrderId + 1,
+		nextDiagnosticResultId: maxDiagnosticResultId + 1,
+		nextDiagnosticAttachmentId: maxDiagnosticAttachmentId + 1,
+		nextDiagnosticSequenceNumber: 10,
 		isSyncingWithQueue: false,
 	};
 }
@@ -1021,6 +1082,8 @@ function getOrInitializeDetailExtension(
 			hasSoapContent: false,
 			hasDiagnosis: false,
 			pendingLabCount: 0,
+			pendingInHouseLabCount: 0,
+			pendingOutsourcedLabCount: 0,
 			activeSurgeryCount: 0,
 		},
 	};
@@ -1129,6 +1192,28 @@ export async function getEncounterByIdInStore(
 	const prescriptions =
 		mockState.prescriptionsByEncounterId.get(reconciledEncounter.encounterId) ??
 		[];
+	const diagnosticOrders =
+		mockState.diagnosticOrdersByEncounterId.get(
+			reconciledEncounter.encounterId,
+		) ?? [];
+
+	const activeDiagnosticOrders = diagnosticOrders.filter(
+		(order) => order.orderStatus !== "CANCELLED",
+	);
+	const unreviewedDiagnosticOrders = activeDiagnosticOrders.filter(
+		(order) => order.orderStatus !== "REVIEWED",
+	);
+	const pendingInHouseLabCount = unreviewedDiagnosticOrders.filter(
+		(order) => order.executionMode === "IN_HOUSE",
+	).length;
+	const pendingOutsourcedLabCount = unreviewedDiagnosticOrders.filter(
+		(order) => order.executionMode === "OUTSOURCED",
+	).length;
+	const computedPendingDiagnosticCount = unreviewedDiagnosticOrders.length;
+	const computedCriticalDiagnosticCount = unreviewedDiagnosticOrders.filter(
+		(order) =>
+			order.results.some((result) => result.abnormalFlag === "CRITICAL"),
+	).length;
 
 	const activeInClinicMedicationCount = inClinicMedications.filter(
 		(item) => item.syncStatus !== "CANCELLED",
@@ -1170,6 +1255,8 @@ export async function getEncounterByIdInStore(
 			safetyRiskCount,
 			dueVaccineCount: vaccineBook.urgentPlanCount,
 			activeMedicationCount: computedActiveMedicationCount,
+			pendingDiagnosticCount: computedPendingDiagnosticCount,
+			criticalDiagnosticCount: computedCriticalDiagnosticCount,
 			documentCount: docCount,
 			amendmentCount: amendments.length,
 		},
@@ -1181,6 +1268,9 @@ export async function getEncounterByIdInStore(
 			hasVitals: vitalSigns.length > 0,
 			hasSoapContent,
 			hasDiagnosis: diagnoses.length > 0,
+			pendingLabCount: computedPendingDiagnosticCount,
+			pendingInHouseLabCount,
+			pendingOutsourcedLabCount,
 		},
 		availableVets: resolveAvailableVets(board),
 		vitalSigns: structuredClone(vitalSigns),
@@ -1191,6 +1281,7 @@ export async function getEncounterByIdInStore(
 		clinicServiceCharges: structuredClone(clinicServiceCharges),
 		inClinicMedications: structuredClone(inClinicMedications),
 		prescriptions: structuredClone(prescriptions),
+		diagnosticOrders: structuredClone(diagnosticOrders),
 	});
 }
 
@@ -3062,4 +3153,428 @@ export async function cancelEncounterPrescriptionItemInStore(
 		updatedPrescriptions,
 	);
 	return commitEncounterMedicationMutation(encounter, nowIso);
+}
+
+const DIAGNOSTIC_TYPE_NUMBER_CODE_MAP: Readonly<
+	Record<DiagnosticTypeDto, string>
+> = {
+	HEMATOLOGY: "HM",
+	BLOOD_CHEMISTRY: "CH",
+	URINALYSIS: "UA",
+	FECAL: "FC",
+	CYTOLOGY_SKIN: "CY",
+	TEST_KIT: "TK",
+	XRAY: "XR",
+	ULTRASOUND: "US",
+	OTHER: "OT",
+};
+
+function buildDiagnosticOrderNumber(params: {
+	todayIso: string;
+	diagnosticType: DiagnosticTypeDto;
+	sequenceNumber: number;
+}): string {
+	const yearMonth = params.todayIso.slice(0, 7).replace("-", "");
+	const code = DIAGNOSTIC_TYPE_NUMBER_CODE_MAP[params.diagnosticType] ?? "OT";
+	const seq = String(params.sequenceNumber).padStart(4, "0");
+	return `LAB-${yearMonth}-${code}${seq}`.slice(
+		0,
+		DIAGNOSTIC_ORDER_NUMBER_MAX_LENGTH,
+	);
+}
+
+function resolveCoreUnitPriceSnapshot(serviceCatalogId: number): number {
+	const activePrice = getCorePricesSnapshot().find(
+		(price) =>
+			price.serviceCatalogId === serviceCatalogId && price.status === "ACTIVE",
+	);
+	return activePrice?.unitPrice ?? 0;
+}
+
+export function getDiagnosticCatalogsSnapshotSync(): DiagnosticCatalogListResponse {
+	const catalogs = SEED_DIAGNOSTIC_CATALOG_DEFINITIONS.filter(
+		(catalog) => catalog.status === "ACTIVE",
+	).map((catalog) => ({
+		...catalog,
+		unitPrice: resolveCoreUnitPriceSnapshot(catalog.serviceCatalogId),
+	}));
+
+	return diagnosticCatalogListResponseSchema.parse({ catalogs });
+}
+
+export async function getDiagnosticCatalogsInStore(): Promise<DiagnosticCatalogListResponse> {
+	return getDiagnosticCatalogsSnapshotSync();
+}
+
+function assertCanManageDiagnosticOrderRole(role: EncounterActorRoleDto): void {
+	if (!isSafetyConfirmRole(role)) {
+		throw new Error(
+			"เฉพาะสัตวแพทย์หรือเจ้าของคลินิกเท่านั้นที่สามารถสั่งตรวจหรือยกเลิกคำสั่งตรวจวินิจฉัยได้",
+		);
+	}
+}
+
+function requireDiagnosticOrderEncounter(params: {
+	encounterId: number;
+	diagnosticOrderId: number;
+}): {
+	readonly encounter: EncounterListItemDto;
+	readonly board: QueueBoardResponse;
+	readonly orders: DiagnosticOrderItemDto[];
+	readonly targetOrder: DiagnosticOrderItemDto;
+} {
+	const board = getQueueBoardSnapshotSync();
+	syncEncountersFromQueueBoardInStore(board);
+
+	const encounter = mockState.encounters.find(
+		(row) => row.encounterId === params.encounterId,
+	);
+	if (!encounter) {
+		throw new Error("ENCOUNTER_NOT_FOUND");
+	}
+	if (encounter.encounterStatus === "CANCELLED") {
+		throw new Error("ไม่สามารถดำเนินการกับคำสั่งตรวจในเคสที่ยกเลิกไปแล้วได้");
+	}
+
+	const orders =
+		mockState.diagnosticOrdersByEncounterId.get(encounter.encounterId) ?? [];
+	const targetOrder = orders.find(
+		(item) => item.diagnosticOrderId === params.diagnosticOrderId,
+	);
+	if (!targetOrder) {
+		throw new Error("ไม่พบคำสั่งตรวจวินิจฉัยที่ระบุในเคสนี้");
+	}
+
+	return { encounter, board, orders, targetOrder };
+}
+
+function commitDiagnosticMutation(params: {
+	encounter: EncounterListItemDto;
+	orders: DiagnosticOrderItemDto[];
+	nowIso: string;
+}): EncounterMutationResponse {
+	mockState.diagnosticOrdersByEncounterId.set(
+		params.encounter.encounterId,
+		params.orders,
+	);
+	return commitEncounterMedicationMutation(params.encounter, params.nowIso);
+}
+
+export async function createDiagnosticOrdersInStore(
+	rawInput: CreateDiagnosticOrdersInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = createDiagnosticOrdersInputSchema.parse(rawInput);
+	assertCanManageDiagnosticOrderRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const nowIso = getBangkokNowIso();
+	const catalogs = getDiagnosticCatalogsSnapshotSync().catalogs;
+	const createdOrders: DiagnosticOrderItemDto[] = [];
+
+	for (const requested of parsed.items) {
+		const catalog = catalogs.find(
+			(item) => item.diagnosticCatalogId === requested.diagnosticCatalogId,
+		);
+		if (!catalog) {
+			throw new Error("ไม่พบรายการตรวจวินิจฉัยที่เลือกในคลังข้อมูลคลินิก");
+		}
+		const trimmedExternalLab = requested.externalLabName?.trim() || null;
+		if (catalog.executionMode === "OUTSOURCED" && !trimmedExternalLab) {
+			throw new Error(
+				`กรุณาระบุชื่อห้องปฏิบัติการภายนอกสำหรับรายการ "${catalog.diagnosticName}"`,
+			);
+		}
+
+		const unitPrice = resolveCoreUnitPriceSnapshot(catalog.serviceCatalogId);
+		const created = diagnosticOrderItemSchema.parse({
+			diagnosticOrderId: mockState.nextDiagnosticOrderId,
+			orderNumber: buildDiagnosticOrderNumber({
+				todayIso: mockState.referenceTodayIso,
+				diagnosticType: catalog.diagnosticType,
+				sequenceNumber: mockState.nextDiagnosticSequenceNumber,
+			}),
+			encounterId: encounter.encounterId,
+			petId: encounter.petId,
+			diagnosticCatalogId: catalog.diagnosticCatalogId,
+			diagnosticCode: catalog.diagnosticCode,
+			diagnosticName: catalog.diagnosticName,
+			diagnosticType: catalog.diagnosticType,
+			executionMode: catalog.executionMode,
+			serviceCatalogId: catalog.serviceCatalogId,
+			unitPrice,
+			orderedById: parsed.actorStaffId,
+			orderedByName: actorName,
+			orderedAt: nowIso,
+			externalLabName:
+				catalog.executionMode === "OUTSOURCED" ? trimmedExternalLab : null,
+			orderStatus: "ORDERED",
+			clinicalIndication: requested.clinicalIndication?.trim() || null,
+			summaryNotes: null,
+			reviewedById: null,
+			reviewedByName: null,
+			reviewedAt: null,
+			cancellationReason: null,
+			results: [],
+			attachments: [],
+		});
+
+		mockState.nextDiagnosticOrderId += 1;
+		mockState.nextDiagnosticSequenceNumber += 1;
+		createdOrders.push(created);
+	}
+
+	const existingOrders =
+		mockState.diagnosticOrdersByEncounterId.get(encounter.encounterId) ?? [];
+
+	return commitDiagnosticMutation({
+		encounter,
+		orders: [...createdOrders.reverse(), ...existingOrders],
+		nowIso,
+	});
+}
+
+export async function advanceDiagnosticOrderStatusInStore(
+	rawInput: AdvanceDiagnosticOrderStatusInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = advanceDiagnosticOrderStatusInputSchema.parse(rawInput);
+	assertCanWriteSafetyRole(parsed.actorRole);
+	const { encounter, orders, targetOrder } = requireDiagnosticOrderEncounter({
+		encounterId: parsed.encounterId,
+		diagnosticOrderId: parsed.diagnosticOrderId,
+	});
+
+	if (
+		targetOrder.orderStatus === "REVIEWED" ||
+		targetOrder.orderStatus === "CANCELLED"
+	) {
+		throw new Error("คำสั่งตรวจนี้รับรองผลหรือถูกยกเลิกไปแล้ว ไม่สามารถเปลี่ยนขั้นได้");
+	}
+	if (
+		parsed.targetStatus === "SPECIMEN_COLLECTED" &&
+		targetOrder.orderStatus !== "ORDERED"
+	) {
+		throw new Error("สามารถบันทึกเก็บตัวอย่างได้เฉพาะรายการที่อยู่ในสถานะสั่งตรวจแล้วเท่านั้น");
+	}
+	if (
+		parsed.targetStatus === "IN_PROGRESS" &&
+		targetOrder.orderStatus !== "ORDERED" &&
+		targetOrder.orderStatus !== "SPECIMEN_COLLECTED"
+	) {
+		throw new Error("รายการนี้ผ่านขั้นตอนกำลังตรวจวิเคราะห์ไปแล้ว");
+	}
+
+	const nowIso = getBangkokNowIso();
+	const updatedOrders = orders.map((order) =>
+		order.diagnosticOrderId === parsed.diagnosticOrderId
+			? diagnosticOrderItemSchema.parse({
+					...order,
+					orderStatus: parsed.targetStatus,
+				})
+			: order,
+	);
+
+	return commitDiagnosticMutation({
+		encounter,
+		orders: updatedOrders,
+		nowIso,
+	});
+}
+
+export async function saveDiagnosticOrderResultsInStore(
+	rawInput: SaveDiagnosticOrderResultsInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = saveDiagnosticOrderResultsInputSchema.parse(rawInput);
+	assertCanWriteSafetyRole(parsed.actorRole);
+	if (parsed.finalizeReview && !isSafetyConfirmRole(parsed.actorRole)) {
+		throw new Error(
+			"เฉพาะสัตวแพทย์หรือเจ้าของคลินิกเท่านั้นที่สามารถบันทึกและรับรองผลตรวจทันทีได้",
+		);
+	}
+
+	const { encounter, board, orders, targetOrder } =
+		requireDiagnosticOrderEncounter({
+			encounterId: parsed.encounterId,
+			diagnosticOrderId: parsed.diagnosticOrderId,
+		});
+
+	if (
+		targetOrder.orderStatus === "REVIEWED" ||
+		targetOrder.orderStatus === "CANCELLED"
+	) {
+		throw new Error("คำสั่งตรวจนี้รับรองผลหรือถูกยกเลิกไปแล้ว ไม่สามารถแก้ไขผลได้");
+	}
+
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const nowIso = getBangkokNowIso();
+	const existingAttachmentMap = new Map(
+		targetOrder.attachments.map((att) => [att.attachmentId, att]),
+	);
+
+	const nextResults = parsed.results.map((row) => {
+		const id = mockState.nextDiagnosticResultId;
+		mockState.nextDiagnosticResultId += 1;
+		return {
+			diagnosticResultId: id,
+			diagnosticOrderId: targetOrder.diagnosticOrderId,
+			parameterName: row.parameterName.trim(),
+			resultValue: row.resultValue.trim(),
+			numericValue: row.numericValue ?? null,
+			unit: row.unit?.trim() || null,
+			referenceRange: row.referenceRange?.trim() || null,
+			abnormalFlag: row.abnormalFlag,
+			interpretationNotes: row.interpretationNotes?.trim() || null,
+			isCustomParameter: row.isCustomParameter,
+			recordedByName: actorName,
+			recordedAt: nowIso,
+		};
+	});
+
+	const nextAttachments = parsed.attachments.map((att) => {
+		const preserved =
+			att.attachmentId != null
+				? existingAttachmentMap.get(att.attachmentId)
+				: undefined;
+		if (preserved) {
+			return preserved;
+		}
+		const id = mockState.nextDiagnosticAttachmentId;
+		mockState.nextDiagnosticAttachmentId += 1;
+		return {
+			attachmentId: id,
+			diagnosticOrderId: targetOrder.diagnosticOrderId,
+			fileName: att.fileName.trim(),
+			mimeType: att.mimeType,
+			fileSizeBytes: att.fileSizeBytes,
+			fileUrl: att.fileUrl,
+			uploadedByName: actorName,
+			uploadedAt: nowIso,
+		};
+	});
+
+	const updatedOrder = diagnosticOrderItemSchema.parse({
+		...targetOrder,
+		orderStatus: parsed.finalizeReview ? "REVIEWED" : "RESULT_READY",
+		summaryNotes:
+			parsed.summaryNotes !== undefined
+				? parsed.summaryNotes?.trim() || null
+				: targetOrder.summaryNotes,
+		reviewedById: parsed.finalizeReview ? parsed.actorStaffId : null,
+		reviewedByName: parsed.finalizeReview ? actorName : null,
+		reviewedAt: parsed.finalizeReview ? nowIso : null,
+		results: nextResults,
+		attachments: nextAttachments,
+	});
+
+	return commitDiagnosticMutation({
+		encounter,
+		orders: orders.map((order) =>
+			order.diagnosticOrderId === parsed.diagnosticOrderId
+				? updatedOrder
+				: order,
+		),
+		nowIso,
+	});
+}
+
+export async function reviewDiagnosticOrderInStore(
+	rawInput: ReviewDiagnosticOrderInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = reviewDiagnosticOrderInputSchema.parse(rawInput);
+	if (!isSafetyConfirmRole(parsed.actorRole)) {
+		throw new Error("เฉพาะสัตวแพทย์หรือเจ้าของคลินิกเท่านั้นที่สามารถรับรองผลตรวจวินิจฉัยได้");
+	}
+
+	const { encounter, board, orders, targetOrder } =
+		requireDiagnosticOrderEncounter({
+			encounterId: parsed.encounterId,
+			diagnosticOrderId: parsed.diagnosticOrderId,
+		});
+
+	if (targetOrder.orderStatus === "REVIEWED") {
+		throw new Error("คำสั่งตรวจนี้ได้รับการรับรองผลไปแล้ว");
+	}
+	if (targetOrder.orderStatus === "CANCELLED") {
+		throw new Error("ไม่สามารถรับรองผลคำสั่งตรวจที่ถูกยกเลิกไปแล้วได้");
+	}
+
+	const nextSummaryNotes =
+		parsed.reviewSummaryNotes !== undefined
+			? parsed.reviewSummaryNotes?.trim() || null
+			: targetOrder.summaryNotes;
+
+	const hasAnyEvidence =
+		targetOrder.results.length > 0 ||
+		targetOrder.attachments.length > 0 ||
+		Boolean(nextSummaryNotes?.trim());
+
+	if (!hasAnyEvidence) {
+		throw new Error("กรุณาบันทึกค่าผลตรวจ แนบไฟล์ หรือระบุคำอ่านสรุปผลก่อนกดรับรองผลตรวจ");
+	}
+
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const nowIso = getBangkokNowIso();
+
+	const updatedOrder = diagnosticOrderItemSchema.parse({
+		...targetOrder,
+		orderStatus: "REVIEWED",
+		summaryNotes: nextSummaryNotes,
+		reviewedById: parsed.actorStaffId,
+		reviewedByName: actorName,
+		reviewedAt: nowIso,
+	});
+
+	return commitDiagnosticMutation({
+		encounter,
+		orders: orders.map((order) =>
+			order.diagnosticOrderId === parsed.diagnosticOrderId
+				? updatedOrder
+				: order,
+		),
+		nowIso,
+	});
+}
+
+export async function cancelDiagnosticOrderInStore(
+	rawInput: CancelDiagnosticOrderInput,
+): Promise<EncounterMutationResponse> {
+	const parsed = cancelDiagnosticOrderInputSchema.parse(rawInput);
+	assertCanManageDiagnosticOrderRole(parsed.actorRole);
+	const { encounter } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	const orders =
+		mockState.diagnosticOrdersByEncounterId.get(encounter.encounterId) ?? [];
+	const targetOrder = orders.find(
+		(order) => order.diagnosticOrderId === parsed.diagnosticOrderId,
+	);
+	if (!targetOrder) {
+		throw new Error("ไม่พบคำสั่งตรวจวินิจฉัยที่ต้องการยกเลิก");
+	}
+	if (
+		targetOrder.orderStatus === "REVIEWED" ||
+		targetOrder.orderStatus === "CANCELLED"
+	) {
+		throw new Error("ไม่สามารถยกเลิกคำสั่งตรวจที่รับรองผลหรือยกเลิกไปแล้วได้");
+	}
+
+	const nowIso = getBangkokNowIso();
+	const updatedOrder = diagnosticOrderItemSchema.parse({
+		...targetOrder,
+		orderStatus: "CANCELLED",
+		cancellationReason: parsed.cancellationReason,
+	});
+
+	return commitDiagnosticMutation({
+		encounter,
+		orders: orders.map((order) =>
+			order.diagnosticOrderId === parsed.diagnosticOrderId
+				? updatedOrder
+				: order,
+		),
+		nowIso,
+	});
 }

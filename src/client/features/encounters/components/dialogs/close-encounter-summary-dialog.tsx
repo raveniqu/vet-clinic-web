@@ -20,7 +20,8 @@ export function CloseEncounterSummaryDialog() {
 		encounter,
 		form,
 		checklistItems,
-		pendingDiagnosticsWarning,
+		pendingInHouseLabWarning,
+		pendingOutsourcedLabNotice,
 		isPending,
 		submitCloseOnly,
 		submitCloseAndGoPos,
@@ -97,11 +98,19 @@ export function CloseEncounterSummaryDialog() {
 						</ItemContent>
 					</Item>
 
-					{pendingDiagnosticsWarning ? (
+					{pendingInHouseLabWarning ? (
 						<AppAlert
 							alertType="warning"
-							title="ยังมีคำสั่งตรวจที่รอผล"
-							description={pendingDiagnosticsWarning}
+							title="ยังมีรายการตรวจในคลินิกที่รอผล"
+							description={pendingInHouseLabWarning}
+						/>
+					) : null}
+
+					{pendingOutsourcedLabNotice ? (
+						<AppAlert
+							alertType="info"
+							title="มีรายการส่งแล็บภายนอกที่รอผล"
+							description={pendingOutsourcedLabNotice}
 						/>
 					) : null}
 

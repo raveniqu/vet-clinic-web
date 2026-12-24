@@ -16,7 +16,10 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { AppCollapsibleArchivedFooter } from "#/client/shared/components/app-collapsible-archived-footer";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import {
 	formatAlertCategoryLabel,
 	formatAlertSeverityLabel,
@@ -118,29 +121,38 @@ export function EncounterMedicalAlertsCard() {
 											<p className="mb-0! text-sm leading-relaxed">
 												{alert.description}
 											</p>
-											<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
-												<span>
-													มีผล {formatSafetyShortDate(alert.effectiveFrom)}
-													{alert.encounterCode
-														? ` · ${alert.encounterCode}`
-														: ""}
-												</span>
-												{canManageMedicalAlerts ? (
-													<Button
-														type="button"
-														size="xs"
-														variant="outline"
-														onClick={() => openDeactivateAlertDialog(alert)}
-													>
-														<ShieldOff
-															data-icon="inline-start"
-															aria-hidden="true"
-														/>
-														<span>ปิดใช้งาน</span>
-													</Button>
-												) : null}
-											</div>
+											<p className="text-xs text-muted-foreground">
+												มีผล {formatSafetyShortDate(alert.effectiveFrom)}
+												{alert.encounterCode ? ` · ${alert.encounterCode}` : ""}
+											</p>
 										</div>
+									}
+									actions={
+										canManageMedicalAlerts ? (
+											<Button
+												type="button"
+												size="xs"
+												variant={
+													alert.severity === "CRITICAL" ||
+													alert.severity === "HIGH"
+														? "destructive"
+														: "outline"
+												}
+												className={
+													alert.severity === "CRITICAL" ||
+													alert.severity === "HIGH"
+														? BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER
+														: BUTTON_TRANSLUCENT_HOVER
+												}
+												onClick={() => openDeactivateAlertDialog(alert)}
+											>
+												<ShieldOff
+													data-icon="inline-start"
+													aria-hidden="true"
+												/>
+												<span>ปิดใช้งาน</span>
+											</Button>
+										) : null
 									}
 								/>
 							);

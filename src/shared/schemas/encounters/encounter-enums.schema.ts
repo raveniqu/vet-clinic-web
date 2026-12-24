@@ -144,3 +144,71 @@ export const encounterServiceChargeSourceSchema = z.enum([
 export type EncounterServiceChargeSourceDto = z.infer<
 	typeof encounterServiceChargeSourceSchema
 >;
+
+export const DIAGNOSTIC_ORDER_NUMBER_MAX_LENGTH = 30;
+export const DIAGNOSTIC_ORDER_NUMBER_PATTERN =
+	/^LAB-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
+
+export const diagnosticOrderNumberSchema = z
+	.string()
+	.trim()
+	.max(DIAGNOSTIC_ORDER_NUMBER_MAX_LENGTH)
+	.regex(DIAGNOSTIC_ORDER_NUMBER_PATTERN);
+export type DiagnosticOrderNumberDto = z.infer<
+	typeof diagnosticOrderNumberSchema
+>;
+
+export const diagnosticTypeSchema = z.enum([
+	"HEMATOLOGY",
+	"BLOOD_CHEMISTRY",
+	"URINALYSIS",
+	"FECAL",
+	"CYTOLOGY_SKIN",
+	"TEST_KIT",
+	"XRAY",
+	"ULTRASOUND",
+	"OTHER",
+]);
+export type DiagnosticTypeDto = z.infer<typeof diagnosticTypeSchema>;
+
+export const diagnosticExecutionModeSchema = z.enum(["IN_HOUSE", "OUTSOURCED"]);
+export type DiagnosticExecutionModeDto = z.infer<
+	typeof diagnosticExecutionModeSchema
+>;
+
+export const diagnosticCatalogStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
+export type DiagnosticCatalogStatusDto = z.infer<
+	typeof diagnosticCatalogStatusSchema
+>;
+
+export const diagnosticOrderStatusSchema = z.enum([
+	"ORDERED",
+	"SPECIMEN_COLLECTED",
+	"IN_PROGRESS",
+	"RESULT_READY",
+	"REVIEWED",
+	"CANCELLED",
+]);
+export type DiagnosticOrderStatusDto = z.infer<
+	typeof diagnosticOrderStatusSchema
+>;
+
+export const diagnosticAbnormalFlagSchema = z.enum([
+	"NORMAL",
+	"LOW",
+	"HIGH",
+	"CRITICAL",
+	"ABNORMAL",
+]);
+export type DiagnosticAbnormalFlagDto = z.infer<
+	typeof diagnosticAbnormalFlagSchema
+>;
+
+export const diagnosticAttachmentMimeTypeSchema = z.enum([
+	"application/pdf",
+	"image/jpeg",
+	"image/png",
+]);
+export type DiagnosticAttachmentMimeTypeDto = z.infer<
+	typeof diagnosticAttachmentMimeTypeSchema
+>;

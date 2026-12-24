@@ -16,6 +16,13 @@ import { petDemographicsSchema } from "#/shared/schemas/pets/pet-responses.schem
 import { pharmacyProductCategorySchema } from "#/shared/schemas/pharmacy/pharmacy-enums.schema";
 import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
+	diagnosticAbnormalFlagSchema,
+	diagnosticAttachmentMimeTypeSchema,
+	diagnosticCatalogStatusSchema,
+	diagnosticExecutionModeSchema,
+	diagnosticOrderNumberSchema,
+	diagnosticOrderStatusSchema,
+	diagnosticTypeSchema,
 	encounterAmendmentTargetSectionSchema,
 	encounterDiagnosisTypeSchema,
 	encounterDocumentTypeSchema,
@@ -33,6 +40,14 @@ import {
 import {
 	ENCOUNTER_CANCELLATION_REASON_MAX_LENGTH,
 	ENCOUNTER_CHIEF_COMPLAINT_MAX_LENGTH,
+	ENCOUNTER_DIAGNOSTIC_CANCEL_REASON_MAX_LENGTH,
+	ENCOUNTER_DIAGNOSTIC_EXTERNAL_LAB_MAX_LENGTH,
+	ENCOUNTER_DIAGNOSTIC_INDICATION_MAX_LENGTH,
+	ENCOUNTER_DIAGNOSTIC_NOTES_MAX_LENGTH,
+	ENCOUNTER_DIAGNOSTIC_PARAMETER_NAME_MAX_LENGTH,
+	ENCOUNTER_DIAGNOSTIC_REF_RANGE_MAX_LENGTH,
+	ENCOUNTER_DIAGNOSTIC_RESULT_VALUE_MAX_LENGTH,
+	ENCOUNTER_DIAGNOSTIC_UNIT_MAX_LENGTH,
 	ENCOUNTER_DOSAGE_INSTRUCTION_MAX_LENGTH,
 	ENCOUNTER_FREQUENCY_MAX_LENGTH,
 	ENCOUNTER_IN_CLINIC_MED_NOTES_MAX_LENGTH,
@@ -171,6 +186,8 @@ export const encounterCloseReadinessSchema = z.object({
 	hasSoapContent: z.boolean(),
 	hasDiagnosis: z.boolean(),
 	pendingLabCount: z.int().nonnegative(),
+	pendingInHouseLabCount: z.int().nonnegative().default(0),
+	pendingOutsourcedLabCount: z.int().nonnegative().default(0),
 	activeSurgeryCount: z.int().nonnegative(),
 });
 export type EncounterCloseReadinessDto = z.infer<
@@ -371,6 +388,124 @@ export type PetEncounterNavigationTargetDto = z.infer<
 	typeof petEncounterNavigationTargetSchema
 >;
 
+export const diagnosticCatalogItemSchema = z.object({
+	diagnosticCatalogId: z.int().positive(),
+	diagnosticCode: z.string().trim().min(1).max(30),
+	diagnosticName: z.string().trim().min(1).max(255),
+	diagnosticType: diagnosticTypeSchema,
+	executionMode: diagnosticExecutionModeSchema,
+	serviceCatalogId: z.int().positive(),
+	unitPrice: z.number().nonnegative(),
+	referenceRangeNote: z.string().nullable(),
+	status: diagnosticCatalogStatusSchema,
+});
+export type DiagnosticCatalogItemDto = z.infer<
+	typeof diagnosticCatalogItemSchema
+>;
+
+export const diagnosticCatalogListResponseSchema = z.object({
+	catalogs: z.array(diagnosticCatalogItemSchema),
+});
+export type DiagnosticCatalogListResponse = z.infer<
+	typeof diagnosticCatalogListResponseSchema
+>;
+
+export const diagnosticResultItemSchema = z.object({
+	diagnosticResultId: z.int().positive(),
+	diagnosticOrderId: z.int().positive(),
+	parameterName: z
+		.string()
+		.trim()
+		.min(1)
+		.max(ENCOUNTER_DIAGNOSTIC_PARAMETER_NAME_MAX_LENGTH),
+	resultValue: z
+		.string()
+		.trim()
+		.min(1)
+		.max(ENCOUNTER_DIAGNOSTIC_RESULT_VALUE_MAX_LENGTH),
+	numericValue: z.number().finite().nullable(),
+	unit: z.string().trim().max(ENCOUNTER_DIAGNOSTIC_UNIT_MAX_LENGTH).nullable(),
+	referenceRange: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_REF_RANGE_MAX_LENGTH)
+		.nullable(),
+	abnormalFlag: diagnosticAbnormalFlagSchema,
+	interpretationNotes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_NOTES_MAX_LENGTH)
+		.nullable(),
+	isCustomParameter: z.boolean().default(false),
+	recordedByName: z.string().trim().min(1).max(255),
+	recordedAt: z.string(),
+});
+export type DiagnosticResultItemDto = z.infer<
+	typeof diagnosticResultItemSchema
+>;
+
+export const diagnosticAttachmentItemSchema = z.object({
+	attachmentId: z.int().positive(),
+	diagnosticOrderId: z.int().positive(),
+	fileName: z.string().trim().min(1).max(255),
+	mimeType: diagnosticAttachmentMimeTypeSchema,
+	fileSizeBytes: z.int().positive(),
+	fileUrl: z.string().trim().min(1),
+	uploadedByName: z.string().trim().min(1).max(255),
+	uploadedAt: z.string(),
+});
+export type DiagnosticAttachmentItemDto = z.infer<
+	typeof diagnosticAttachmentItemSchema
+>;
+
+export const diagnosticOrderItemSchema = z.object({
+	diagnosticOrderId: z.int().positive(),
+	orderNumber: diagnosticOrderNumberSchema,
+	encounterId: z.int().positive(),
+	petId: z.int().positive(),
+	diagnosticCatalogId: z.int().positive(),
+	diagnosticCode: z.string().trim().min(1).max(30),
+	diagnosticName: z.string().trim().min(1).max(255),
+	diagnosticType: diagnosticTypeSchema,
+	executionMode: diagnosticExecutionModeSchema,
+	serviceCatalogId: z.int().positive(),
+	unitPrice: z.number().nonnegative(),
+	orderedById: z.int().positive(),
+	orderedByName: z.string().trim().min(1).max(255),
+	orderedAt: z.string(),
+	externalLabName: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_EXTERNAL_LAB_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	orderStatus: diagnosticOrderStatusSchema,
+	clinicalIndication: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_INDICATION_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	summaryNotes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_NOTES_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	reviewedById: z.int().positive().nullable().default(null),
+	reviewedByName: z.string().trim().max(255).nullable().default(null),
+	reviewedAt: z.string().nullable().default(null),
+	cancellationReason: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_DIAGNOSTIC_CANCEL_REASON_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	results: z.array(diagnosticResultItemSchema).default([]),
+	attachments: z.array(diagnosticAttachmentItemSchema).default([]),
+});
+export type DiagnosticOrderItemDto = z.infer<typeof diagnosticOrderItemSchema>;
+
 export const encounterDetailResponseSchema = z.object({
 	encounter: encounterListItemSchema,
 	patientDemographics: petDemographicsSchema,
@@ -393,6 +528,7 @@ export const encounterDetailResponseSchema = z.object({
 	clinicServiceCharges: z.array(encounterLinkedServiceChargeSchema).default([]),
 	inClinicMedications: z.array(encounterInClinicMedicationSchema).default([]),
 	prescriptions: z.array(encounterPrescriptionSchema).default([]),
+	diagnosticOrders: z.array(diagnosticOrderItemSchema).default([]),
 });
 export type EncounterDetailResponse = z.infer<
 	typeof encounterDetailResponseSchema

@@ -47,8 +47,11 @@ export function EncounterChronicConditionsCard() {
 	return (
 		<AppCard className="h-full">
 			<AppCardHeader>
-				<AppCardTitle className="flex items-center gap-2">
-					<HeartPulse className="size-4 text-primary" aria-hidden="true" />
+				<AppCardTitle className="flex flex-wrap items-center gap-2">
+					<HeartPulse
+						className="size-4 shrink-0 text-primary"
+						aria-hidden="true"
+					/>
 					<span>โรคประจำตัวและโรคเรื้อรัง</span>
 					{conditionAssessmentStatus === "HAS_CONDITIONS" ? (
 						<InfoBadge className="tabular-nums">
