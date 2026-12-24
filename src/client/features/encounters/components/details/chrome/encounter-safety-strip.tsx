@@ -104,7 +104,7 @@ export function EncounterSafetyStrip() {
 											type="button"
 											size="xs"
 											variant="ghost"
-											className="px-0"
+											className={BUTTON_TRANSLUCENT_HOVER}
 										>
 											{expanded ? (
 												<ChevronUp aria-hidden="true" />

@@ -55,8 +55,11 @@ export function EncounterAllergiesCard() {
 	return (
 		<AppCard className="h-full">
 			<AppCardHeader>
-				<AppCardTitle className="flex items-center gap-2">
-					<ShieldAlert className="size-4 text-primary" aria-hidden="true" />
+				<AppCardTitle className="flex flex-wrap items-center gap-2">
+					<ShieldAlert
+						className="size-4 shrink-0 text-primary"
+						aria-hidden="true"
+					/>
 					<span>ประวัติการแพ้ยา อาหาร และวัคซีน</span>
 					{allergyAssessmentStatus === "HAS_ALLERGIES" ? (
 						<NegativeBadge className="tabular-nums">
