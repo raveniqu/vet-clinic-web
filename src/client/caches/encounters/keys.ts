@@ -18,4 +18,6 @@ export const encounterKeys = {
 	petTargets: () => [...encounterKeys.all, "pet-target"] as const,
 	petTarget: (petId: number, encounterCode?: string | null) =>
 		[...encounterKeys.petTargets(), petId, encounterCode ?? null] as const,
+	diagnosticCatalogs: () =>
+		[...encounterKeys.all, "diagnostic-catalogs"] as const,
 };

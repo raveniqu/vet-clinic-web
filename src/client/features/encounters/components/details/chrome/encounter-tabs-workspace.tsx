@@ -1,10 +1,4 @@
-import {
-	CalendarClock,
-	ExternalLink,
-	FlaskConical,
-	Lock,
-	Scissors,
-} from "lucide-react";
+import { CalendarClock, ExternalLink, Lock, Scissors } from "lucide-react";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { ENCOUNTER_DETAIL_TAB_DEFINITIONS } from "#/client/features/encounters/helpers/encounter-detail-labels.helper";
 import { AppAlert } from "#/client/shared/components/app-alert";
@@ -33,6 +27,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/tabs";
 import type { EncounterDetailTabDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import { EncounterTabClinical } from "../tab-clinical/encounter-tab-clinical";
+import { EncounterTabDiagnostics } from "../tab-diagnostics/encounter-tab-diagnostics";
 import { EncounterTabMedications } from "../tab-medications/encounter-tab-medications";
 import { EncounterTabSafetyVaccines } from "../tab-safety/encounter-tab-safety-vaccines";
 import { EncounterSafetyStrip } from "./encounter-safety-strip";
@@ -154,31 +149,7 @@ export function EncounterTabsWorkspace() {
 
 			<TabsContent value="diagnostics" className="flex flex-col gap-4">
 				<EncounterSafetyStrip />
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle className="flex items-center gap-2">
-							<FlaskConical
-								className="size-4 text-primary"
-								aria-hidden="true"
-							/>
-							<span>คำสั่งตรวจทางห้องปฏิบัติการ &amp; ภาพวินิจฉัย</span>
-						</AppCardTitle>
-						<AppCardDescription className="text-sm leading-relaxed">
-							ติดตามผลแล็บและผลภาพเอกซเรย์/อัลตราซาวด์ที่แนบมากับเคสนี้ พร้อมแจ้งเตือนค่าวิกฤต
-						</AppCardDescription>
-					</AppCardHeader>
-					<AppCardContent className="flex flex-wrap items-center gap-3">
-						<AppButtonLink
-							to="/diagnostics"
-							size="sm"
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_HOVER}
-						>
-							<span>เปิดคิวตรวจแล็บ &amp; รังสีวินิจฉัย</span>
-							<ExternalLink aria-hidden="true" />
-						</AppButtonLink>
-					</AppCardContent>
-				</AppCard>
+				<EncounterTabDiagnostics />
 			</TabsContent>
 
 			<TabsContent value="surgery" className="flex flex-col gap-4">

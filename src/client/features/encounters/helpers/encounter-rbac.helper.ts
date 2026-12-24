@@ -27,6 +27,10 @@ export interface EncounterRbacPermissions {
 	readonly canMarkPetDeceased: boolean;
 	readonly canRecordVitalsAndIntake: boolean;
 	readonly canManageTab3Orders: boolean;
+	readonly canOrderDiagnostics: boolean;
+	readonly canEnterDiagnosticResults: boolean;
+	readonly canReviewDiagnosticResults: boolean;
+	readonly canCancelDiagnosticOrders: boolean;
 	readonly isReadOnlyMode: boolean;
 }
 
@@ -55,6 +59,10 @@ export function getEncounterRbacPermissions(
 			canMarkPetDeceased: true,
 			canRecordVitalsAndIntake: true,
 			canManageTab3Orders: true,
+			canOrderDiagnostics: true,
+			canEnterDiagnosticResults: true,
+			canReviewDiagnosticResults: true,
+			canCancelDiagnosticOrders: true,
 			isReadOnlyMode: false,
 		};
 	}
@@ -81,6 +89,10 @@ export function getEncounterRbacPermissions(
 			canMarkPetDeceased: false,
 			canRecordVitalsAndIntake: true,
 			canManageTab3Orders: false,
+			canOrderDiagnostics: false,
+			canEnterDiagnosticResults: true,
+			canReviewDiagnosticResults: false,
+			canCancelDiagnosticOrders: false,
 			isReadOnlyMode: false,
 		};
 	}
@@ -106,6 +118,10 @@ export function getEncounterRbacPermissions(
 		canMarkPetDeceased: false,
 		canRecordVitalsAndIntake: false,
 		canManageTab3Orders: false,
+		canOrderDiagnostics: false,
+		canEnterDiagnosticResults: false,
+		canReviewDiagnosticResults: false,
+		canCancelDiagnosticOrders: false,
 		isReadOnlyMode: true,
 	};
 }

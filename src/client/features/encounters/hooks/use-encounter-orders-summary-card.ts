@@ -11,12 +11,15 @@ export interface EncounterOrderSummaryRow {
 
 export function useEncounterOrdersSummaryCard() {
 	const { merged, setActiveTab } = useEncounterDetailContext();
-	const { tabCounts } = merged.detail;
+	const { tabCounts, diagnosticOrders } = merged.detail;
 
 	const summaryRows = useMemo<readonly EncounterOrderSummaryRow[]>(() => {
 		const safetyCount = tabCounts.safetyRiskCount + tabCounts.dueVaccineCount;
 		const diagnosticsCritical = tabCounts.criticalDiagnosticCount;
 		const diagnosticsTotal = tabCounts.pendingDiagnosticCount;
+		const activeDiagnosticOrdersCount = diagnosticOrders.filter(
+			(order) => order.orderStatus !== "CANCELLED",
+		).length;
 		const documentsTotal = tabCounts.documentCount + tabCounts.amendmentCount;
 
 		return [
@@ -45,10 +48,12 @@ export function useEncounterOrdersSummaryCard() {
 				label: "ตรวจแล็บและภาพวินิจฉัย",
 				badgeText:
 					diagnosticsCritical > 0
-						? `ค่าวิกฤต ${diagnosticsCritical} / รอผล ${diagnosticsTotal}`
+						? `ค่าวิกฤต ${diagnosticsCritical} · รอผล ${diagnosticsTotal}`
 						: diagnosticsTotal > 0
-							? `รอผล ${diagnosticsTotal} รายการ`
-							: "ไม่มีค้างตรวจ",
+							? `รอผล ${diagnosticsTotal} / ${activeDiagnosticOrdersCount} รายการ`
+							: activeDiagnosticOrdersCount > 0
+								? `รับรองครบ ${activeDiagnosticOrdersCount} รายการ`
+								: "ไม่มีคำสั่งตรวจ",
 				tone:
 					diagnosticsCritical > 0
 						? "negative"
@@ -73,6 +78,7 @@ export function useEncounterOrdersSummaryCard() {
 			},
 		];
 	}, [
+		diagnosticOrders,
 		tabCounts.activeMedicationCount,
 		tabCounts.activeSurgeryCount,
 		tabCounts.amendmentCount,
