@@ -85,6 +85,44 @@ function concatUint8Arrays(chunks: readonly Uint8Array[]): Uint8Array {
 	return combined;
 }
 
+function encodeRgbPixelsToPngDataUrl(params: {
+	readonly width: number;
+	readonly height: number;
+	readonly raw: Uint8Array;
+}): string {
+	const { width, height, raw } = params;
+	const ihdr = new Uint8Array(13);
+	writeUint32BE(ihdr, 0, width);
+	writeUint32BE(ihdr, 4, height);
+	ihdr[8] = 8;
+	ihdr[9] = 2;
+	ihdr[10] = 0;
+	ihdr[11] = 0;
+	ihdr[12] = 0;
+
+	const blockLen = raw.length;
+	const zlibData = new Uint8Array(2 + 5 + blockLen + 4);
+	zlibData[0] = 0x78;
+	zlibData[1] = 0x01;
+	zlibData[2] = 0x01;
+	zlibData[3] = blockLen & 0xff;
+	zlibData[4] = (blockLen >>> 8) & 0xff;
+	const nlen = ~blockLen & 0xffff;
+	zlibData[5] = nlen & 0xff;
+	zlibData[6] = (nlen >>> 8) & 0xff;
+	zlibData.set(raw, 7);
+	writeUint32BE(zlibData, 7 + blockLen, computeAdler32(raw));
+
+	const pngBytes = concatUint8Arrays([
+		new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+		buildPngChunk("IHDR", ihdr),
+		buildPngChunk("IDAT", zlibData),
+		buildPngChunk("IEND", new Uint8Array(0)),
+	]);
+
+	return `data:image/png;base64,${encodeBytesToBase64(pngBytes)}`;
+}
+
 export type SampleDiagnosticImageVariant = "XRAY" | "ULTRASOUND" | "CYTOLOGY";
 
 export function buildSampleDiagnosticPngDataUrl(
@@ -178,36 +216,46 @@ export function buildSampleDiagnosticPngDataUrl(
 		}
 	}
 
-	const ihdr = new Uint8Array(13);
-	writeUint32BE(ihdr, 0, width);
-	writeUint32BE(ihdr, 4, height);
-	ihdr[8] = 8;
-	ihdr[9] = 2;
-	ihdr[10] = 0;
-	ihdr[11] = 0;
-	ihdr[12] = 0;
+	return encodeRgbPixelsToPngDataUrl({ width, height, raw });
+}
 
-	const blockLen = raw.length;
-	const zlibData = new Uint8Array(2 + 5 + blockLen + 4);
-	zlibData[0] = 0x78;
-	zlibData[1] = 0x01;
-	zlibData[2] = 0x01;
-	zlibData[3] = blockLen & 0xff;
-	zlibData[4] = (blockLen >>> 8) & 0xff;
-	const nlen = ~blockLen & 0xffff;
-	zlibData[5] = nlen & 0xff;
-	zlibData[6] = (nlen >>> 8) & 0xff;
-	zlibData.set(raw, 7);
-	writeUint32BE(zlibData, 7 + blockLen, computeAdler32(raw));
+export function buildSampleConsentSignaturePngDataUrl(): string {
+	const width = 220;
+	const height = 96;
+	const rowBytes = 1 + width * 3;
+	const raw = new Uint8Array(rowBytes * height);
 
-	const pngBytes = concatUint8Arrays([
-		new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
-		buildPngChunk("IHDR", ihdr),
-		buildPngChunk("IDAT", zlibData),
-		buildPngChunk("IEND", new Uint8Array(0)),
-	]);
+	for (let y = 0; y < height; y += 1) {
+		const rowOffset = y * rowBytes;
+		raw[rowOffset] = 0;
 
-	return `data:image/png;base64,${encodeBytesToBase64(pngBytes)}`;
+		for (let x = 0; x < width; x += 1) {
+			const pxOffset = rowOffset + 1 + x * 3;
+			const isBaseline = y === 72 && x >= 18 && x <= 202;
+			const waveA =
+				46 - Math.sin((x - 24) * 0.08) * 16 - Math.cos((x - 20) * 0.19) * 8;
+			const waveB = 54 + Math.sin((x - 75) * 0.12) * 11;
+			const inSignatureSpan = x >= 28 && x <= 185;
+			const distInk = Math.min(Math.abs(y - waveA), Math.abs(y - waveB));
+			const isInk = inSignatureSpan && distInk < 1.85;
+
+			if (isInk) {
+				raw[pxOffset] = 24;
+				raw[pxOffset + 1] = 44;
+				raw[pxOffset + 2] = 92;
+			} else if (isBaseline) {
+				raw[pxOffset] = 196;
+				raw[pxOffset + 1] = 204;
+				raw[pxOffset + 2] = 214;
+			} else {
+				raw[pxOffset] = 250;
+				raw[pxOffset + 1] = 251;
+				raw[pxOffset + 2] = 252;
+			}
+		}
+	}
+
+	return encodeRgbPixelsToPngDataUrl({ width, height, raw });
 }
 
 function escapePdfLiteralText(value: string): string {

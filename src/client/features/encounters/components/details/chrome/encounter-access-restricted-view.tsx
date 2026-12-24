@@ -27,7 +27,7 @@ export function EncounterAccessRestrictedView() {
 							<EmptyDescription className="text-sm leading-relaxed">
 								หน้าจอตรวจรักษาทางคลินิกสงวนสิทธิ์เฉพาะสัตวแพทย์ ผู้ช่วยสัตวแพทย์
 								และเจ้าของคลินิก
-								บทบาทพนักงานต้อนรับสามารถดูรายการและพิมพ์เอกสารสรุปได้ที่หน้ารายการห้องตรวจ
+								บทบาทพนักงานต้อนรับสามารถตรวจสอบรายการและสถานะเคสได้ที่หน้ารายการห้องตรวจ
 								OPD
 							</EmptyDescription>
 						</EmptyHeader>

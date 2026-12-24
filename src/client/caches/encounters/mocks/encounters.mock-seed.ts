@@ -1,10 +1,14 @@
-import { SEED_OWNER_EMPLOYEE } from "#/client/caches/employees/mocks/employees.mock-seed";
+import {
+	SEED_ASSISTANT_MINT_EMPLOYEE,
+	SEED_OWNER_EMPLOYEE,
+} from "#/client/caches/employees/mocks/employees.mock-seed";
 import {
 	addDaysToIsoDate,
 	buildBangkokIsoDateTime,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import {
+	buildSampleConsentSignaturePngDataUrl,
 	buildSampleDiagnosticPdfDataUrl,
 	buildSampleDiagnosticPngDataUrl,
 } from "#/shared/helpers/sample-diagnostic-media.helper";
@@ -15,6 +19,7 @@ import type {
 } from "#/shared/schemas/encounters/encounter-enums.schema";
 import type {
 	DiagnosticOrderItemDto,
+	EncounterClinicalAmendmentItemDto,
 	EncounterClinicalNoteDto,
 	EncounterCloseReadinessDto,
 	EncounterDiagnosisItemDto,
@@ -23,7 +28,9 @@ import type {
 	EncounterListItemDto,
 	EncounterMedicalDocumentDto,
 	EncounterPrescriptionDto,
+	EncounterSurgeryRecordDto,
 	EncounterTabBadgeCountsDto,
+	EncounterTreatmentConsentDto,
 	EncounterVetSummaryDto,
 	EncounterVitalSignItemDto,
 	EncounterWeightSummaryDto,
@@ -190,6 +197,9 @@ export interface EncountersMockSeedData {
 	readonly diagnosesByEncounterId: Readonly<
 		Record<number, readonly EncounterDiagnosisItemDto[]>
 	>;
+	readonly amendmentsByEncounterId: Readonly<
+		Record<number, readonly EncounterClinicalAmendmentItemDto[]>
+	>;
 	readonly clinicServiceChargesByEncounterId: Readonly<
 		Record<number, readonly EncounterLinkedServiceChargeDto[]>
 	>;
@@ -201,6 +211,12 @@ export interface EncountersMockSeedData {
 	>;
 	readonly diagnosticOrdersByEncounterId: Readonly<
 		Record<number, readonly DiagnosticOrderItemDto[]>
+	>;
+	readonly treatmentConsentsByEncounterId: Readonly<
+		Record<number, readonly EncounterTreatmentConsentDto[]>
+	>;
+	readonly surgeryRecordsByEncounterId: Readonly<
+		Record<number, readonly EncounterSurgeryRecordDto[]>
 	>;
 }
 
@@ -303,6 +319,8 @@ export function createInitialEncountersSeed(
 	const yesterdayIso = addDaysToIsoDate(todayIso, -1);
 	const vetId = SEED_OWNER_EMPLOYEE.employeeId;
 	const vetName = SEED_OWNER_EMPLOYEE.fullName;
+	const assistantId = SEED_ASSISTANT_MINT_EMPLOYEE.employeeId;
+	const assistantName = SEED_ASSISTANT_MINT_EMPLOYEE.fullName;
 
 	const q2StartedAt = buildBangkokIsoDateTime(todayIso, 9 * 60 + 32);
 	const q3StartedAt = buildBangkokIsoDateTime(todayIso, 9 * 60 + 5);
@@ -1078,7 +1096,11 @@ export function createInitialEncountersSeed(
 			title: "ใบรับรองสุขภาพสัตว์เลี้ยง — กีวี่ (ซันคอนัวร์)",
 			contentSummary:
 				"ผลการตรวจร่างกายทั่วไปปกติ ไม่พบอาการทางเดินหายใจผิดปกติ น้ำหนักตัว 120 กรัม เหมาะสมสำหรับการดูแลตามปกติ",
+			referredHospitalName: null,
+			issuedById: vetId,
 			issuedByVetName: vetName,
+			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
+			fileUrl: null,
 			issuedAt: q4CompletedAt,
 		},
 		{
@@ -1090,7 +1112,11 @@ export function createInitialEncountersSeed(
 			title: "สรุปการรักษาและคำแนะนำกลับบ้าน — คอปเตอร์",
 			contentSummary:
 				"ผ่าตัดเปิดฝีและล้างแผลบริเวณสะโพกซ้ายเรียบร้อย ให้ยาปฏิชีวนะ Amoxicillin-Clavulanate 7 วัน และใส่ปลอกคอกันเลียตลอด 24 ชม.",
+			referredHospitalName: null,
+			issuedById: vetId,
 			issuedByVetName: vetName,
+			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
+			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 50),
 		},
 		{
@@ -1102,7 +1128,11 @@ export function createInitialEncountersSeed(
 			title: "รายงานบันทึกอาการแรกรับฉุกเฉิน — เจ้าโชค",
 			contentSummary:
 				"ประเมินสัญญาณชีพแรกรับและตรวจอัลตราซาวด์ช่องท้อง (FAST) ไม่พบภาวะเลือดออกในช่องอก ทำความสะอาดบาดแผลถลอกและเฝ้าระวังต่อเนื่อง",
+			referredHospitalName: null,
+			issuedById: vetId,
 			issuedByVetName: vetName,
+			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
+			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 45),
 		},
 		{
@@ -1114,7 +1144,11 @@ export function createInitialEncountersSeed(
 			title: "ใบรับรองการฉีดวัคซีน — ซูชิ (มันช์กิ้น)",
 			contentSummary:
 				"ได้รับวัคซีนรวมแมว (FVRCP) และวัคซีนพิษสุนัขบ้าประจำปีครบถ้วน นัดกระตุ้นซ้ำในอีก 12 เดือน",
+			referredHospitalName: null,
+			issuedById: vetId,
 			issuedByVetName: vetName,
+			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
+			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 50),
 		},
 		{
@@ -1126,7 +1160,11 @@ export function createInitialEncountersSeed(
 			title: "ใบส่งตัวตรวจเพิ่มเติมเฉพาะทางผิวหนัง — บิ๊กไบค์",
 			contentSummary:
 				"สรุปผลการรักษาผิวหนังอักเสบเรื้อรังและการทดสอบภูมิแพ้เบื้องต้น เพื่อส่งปรึกษาสัตวแพทย์เฉพาะทางโรคผิวหนัง",
+			referredHospitalName: "โรงพยาบาลสัตว์เฉพาะทางโรคผิวหนัง",
+			issuedById: vetId,
 			issuedByVetName: vetName,
+			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
+			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 35),
 		},
 		{
@@ -1138,7 +1176,11 @@ export function createInitialEncountersSeed(
 			title: "คำแนะนำการดูแลหลังทำหมัน — สิงโต",
 			contentSummary:
 				"งดกระโดดและทำกิจกรรมหนัก 7 วัน ดูแลแผลผ่าตัดให้แห้งสะอาด และกลับมาตรวจแผลในวันที่ 7",
+			referredHospitalName: null,
+			issuedById: vetId,
 			issuedByVetName: vetName,
+			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
+			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(yesterdayIso, 16 * 60 + 15),
 		},
 	];
@@ -1615,6 +1657,21 @@ export function createInitialEncountersSeed(
 		vitalSignsByEncounterId,
 		clinicalNotesByEncounterId,
 		diagnosesByEncounterId,
+		amendmentsByEncounterId: {
+			20: [
+				{
+					amendmentId: 1,
+					encounterId: 20,
+					targetSection: "SURGERY_RECORD",
+					amendmentReason:
+						"เจ้าของโทรศัพท์สอบถามเพิ่มเติมหลังกลับบ้านเกี่ยวกับระยะเวลาสวมปลอกคอกันเลีย",
+					amendmentContent:
+						"แนะนำเพิ่มเติมให้สวมปลอกคอกันเลียต่อเนื่องจนครบวันนัดตัดไหม และงดอาบน้ำจนกว่าแผลผ่าตัดจะปิดสนิท",
+					amendedByName: vetName,
+					createdAt: buildBangkokIsoDateTime(yesterdayIso, 18 * 60 + 20),
+				},
+			],
+		},
 		clinicServiceChargesByEncounterId: {
 			1: [
 				{
@@ -1626,6 +1683,7 @@ export function createInitialEncountersSeed(
 					quantity: 1,
 					lineTotal: 350,
 					linkedVaccineRecordId: null,
+					linkedSurgeryId: null,
 					sourceKind: "CLINIC_SERVICE",
 					isBillable: true,
 					notes: "ฉีดยาต้านฮีสตามีนและเฝ้าระวังอาการแพ้เฉียบพลัน",
@@ -1643,6 +1701,7 @@ export function createInitialEncountersSeed(
 					quantity: 1,
 					lineTotal: 300,
 					linkedVaccineRecordId: null,
+					linkedSurgeryId: null,
 					sourceKind: "CLINIC_SERVICE",
 					isBillable: true,
 					notes: null,
@@ -1658,6 +1717,7 @@ export function createInitialEncountersSeed(
 					quantity: 1,
 					lineTotal: 350,
 					linkedVaccineRecordId: null,
+					linkedSurgeryId: null,
 					sourceKind: "CLINIC_SERVICE",
 					isBillable: true,
 					notes: "ให้น้ำเกลือใต้ผิวหนังและฉีดยาแก้อาเจียนระหว่างรอผลเลือด",
@@ -1675,11 +1735,28 @@ export function createInitialEncountersSeed(
 					quantity: 1,
 					lineTotal: 200,
 					linkedVaccineRecordId: null,
+					linkedSurgeryId: null,
 					sourceKind: "CLINIC_SERVICE",
 					isBillable: true,
 					notes: "ล้างแผลหลังเปิดระบายหนองและทายาฆ่าเชื้อ",
 					recordedByName: vetName,
 					createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 30),
+				},
+				{
+					serviceChargeId: 206,
+					encounterId: 7,
+					serviceCatalogId: 17,
+					serviceNameSnapshot: "ผ่าตัดเล็ก เย็บแผล / เปิดระบายฝี",
+					unitPriceSnapshot: 2500,
+					quantity: 1,
+					lineTotal: 2500,
+					linkedVaccineRecordId: null,
+					linkedSurgeryId: 1,
+					sourceKind: "SURGERY_RECORD",
+					isBillable: true,
+					notes: "ค่าผ่าตัดเปิดระบายฝีและเย็บตกแต่งแผล (SUR-202612-OP0001)",
+					recordedByName: vetName,
+					createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 5),
 				},
 			],
 			9: [
@@ -1692,11 +1769,30 @@ export function createInitialEncountersSeed(
 					quantity: 1,
 					lineTotal: 250,
 					linkedVaccineRecordId: null,
+					linkedSurgeryId: null,
 					sourceKind: "CLINIC_SERVICE",
 					isBillable: true,
 					notes: null,
 					recordedByName: vetName,
 					createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 25),
+				},
+			],
+			20: [
+				{
+					serviceChargeId: 207,
+					encounterId: 20,
+					serviceCatalogId: 9,
+					serviceNameSnapshot: "ผ่าตัดทำหมันสุนัข",
+					unitPriceSnapshot: 2800,
+					quantity: 1,
+					lineTotal: 2800,
+					linkedVaccineRecordId: null,
+					linkedSurgeryId: 2,
+					sourceKind: "SURGERY_RECORD",
+					isBillable: true,
+					notes: "ค่าผ่าตัดทำหมันสุนัข (SUR-202612-OP0002)",
+					recordedByName: vetName,
+					createdAt: buildBangkokIsoDateTime(yesterdayIso, 14 * 60 + 10),
 				},
 			],
 		},
@@ -2239,6 +2335,224 @@ export function createInitialEncountersSeed(
 					cancellationReason: null,
 					results: [],
 					attachments: [],
+				},
+			],
+		},
+		treatmentConsentsByEncounterId: {
+			7: [
+				{
+					treatmentConsentId: 1,
+					consentNumber: "TCN-202612-OP0001",
+					encounterId: 7,
+					petId: 9152,
+					ownerId: 9052,
+					costEstimateId: 3,
+					costEstimateNumber: "EST-202612-SR0007",
+					procedureSummary:
+						"เปิดระบายฝี ล้างโพรงหนอง และเย็บตกแต่งแผลบริเวณสะโพกซ้าย (ผ่าตัดไป-กลับ)",
+					risksExplained:
+						"อธิบายความเสี่ยงการฉีดยาชาและยาซึม ภาวะแผลติดเชื้อซ้ำ เลือดซึมหลังทำหัตถการ และความจำเป็นในการใส่ปลอกคอกันเลีย",
+					isGranted: true,
+					signedByName: "นางรุ่งนภา เจริญสุข",
+					relationshipToPet: "OWNER",
+					signatureFileName: "consent-signature-copter.png",
+					signatureMimeType: "image/png",
+					signatureFileUrl: buildSampleConsentSignaturePngDataUrl(),
+					explainedById: vetId,
+					explainedByName: vetName,
+					signedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 2),
+					createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 2),
+				},
+			],
+			20: [
+				{
+					treatmentConsentId: 2,
+					consentNumber: "TCN-202612-OP0002",
+					encounterId: 20,
+					petId: 9165,
+					ownerId: 9065,
+					costEstimateId: 4,
+					costEstimateNumber: "EST-202612-SR0020",
+					procedureSummary:
+						"ผ่าตัดทำหมันสุนัขเพศผู้ภายใต้การวางยาสลบทั่วไปและเฝ้าระวังพักฟื้นระหว่างวัน",
+					risksExplained:
+						"อธิบายความเสี่ยงการดมยาสลบ ภาวะบวมหลังผ่าตัด การดูแลแผลไม่ให้เปียกน้ำ และนัดตรวจแผลในวันที่ 7",
+					isGranted: true,
+					signedByName: "นายชัยวัฒน์ ประเสริฐ",
+					relationshipToPet: "OWNER",
+					signatureFileName: "consent-signed-singto.pdf",
+					signatureMimeType: "application/pdf",
+					signatureFileUrl: buildSampleDiagnosticPdfDataUrl({
+						title: "Treatment and Anesthesia Consent - TCN-202612-OP0002",
+						lines: [
+							"Pet: Singto (Golden Retriever, Male)",
+							"Owner: Chaiwat Prasert (Signed & Granted)",
+							"Estimate Reference: EST-202612-SR0020 (2,800 - 3,200 THB)",
+							"Witnessed By: Dr. Somsak Jaidee",
+						],
+					}),
+					explainedById: vetId,
+					explainedByName: vetName,
+					signedAt: buildBangkokIsoDateTime(yesterdayIso, 13 * 60 + 58),
+					createdAt: buildBangkokIsoDateTime(yesterdayIso, 13 * 60 + 58),
+				},
+			],
+		},
+		surgeryRecordsByEncounterId: {
+			7: [
+				{
+					surgeryRecordId: 1,
+					surgeryNumber: "SUR-202612-OP0001",
+					encounterId: 7,
+					petId: 9152,
+					serviceCatalogId: 17,
+					serviceNameSnapshot: "ผ่าตัดเล็ก เย็บแผล / เปิดระบายฝี",
+					servicePriceSnapshot: 2500,
+					treatmentConsentId: 1,
+					treatmentConsentNumber: "TCN-202612-OP0001",
+					procedureCategory: "MINOR_PROCEDURE",
+					procedureName: "เปิดระบายฝี ล้างโพรงหนอง และเย็บแผลสะโพกซ้าย",
+					leadVeterinarianId: vetId,
+					leadVeterinarianName: vetName,
+					assistantStaffId: assistantId,
+					assistantStaffName: assistantName,
+					anesthesiaType: "LOCAL",
+					anestheticAgentsUsed:
+						"ยาชาเฉพาะที่ Lidocaine 2% 1.5 มล. ร่วมกับยาแก้ปวด Meloxicam ฉีดเข้าใต้ผิวหนัง",
+					startedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 5),
+					endedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 28),
+					operativeFindings:
+						"พบโพรงฝีขนาด 3 ซม. บริเวณสะโพกซ้าย มีหนองข้นปนเลือด ระบายหนองออกหมดและล้างด้วยน้ำเกลือปราศจากเชื้อ",
+					complications: null,
+					recoverySummary:
+						"รู้สึกตัวดี ยืนและเดินได้ปกติ ไม่มีเลือดซึมจากปากแผล พร้อมให้เจ้าของรับกลับบ้านภายในวันเดียว",
+					homeCareInstructions:
+						"ใส่ปลอกคอกันเลียตลอด 24 ชม. ห้ามแผลโดนน้ำ 5–7 วัน และป้อนยาปฏิชีวนะต่อเนื่องจนครบคอร์ส",
+					surgeryStatus: "DISCHARGED_HOME",
+					cancellationReason: null,
+					referredHospitalName: null,
+					linkedServiceChargeId: 206,
+					monitoringLogs: [
+						{
+							monitoringLogId: 1,
+							surgeryRecordId: 1,
+							phase: "PRE_OP",
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 4),
+							heartRateBpm: 124,
+							respiratoryRateBpm: 28,
+							spo2Percent: 99,
+							temperatureC: 38.6,
+							notes: "สัตว์ตื่นตัว หายใจสะดวก ก่อนฉีดยาชาเฉพาะที่",
+							recordedById: assistantId,
+							recordedByName: assistantName,
+						},
+						{
+							monitoringLogId: 2,
+							surgeryRecordId: 1,
+							phase: "INTRA_OP",
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 18),
+							heartRateBpm: 118,
+							respiratoryRateBpm: 24,
+							spo2Percent: 98,
+							temperatureC: 38.5,
+							notes: "ให้ความร่วมมือดี ไม่มีอาการเจ็บปวดระหว่างล้างโพรงฝี",
+							recordedById: assistantId,
+							recordedByName: assistantName,
+						},
+						{
+							monitoringLogId: 3,
+							surgeryRecordId: 1,
+							phase: "RECOVERY",
+							recordedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 40),
+							heartRateBpm: 116,
+							respiratoryRateBpm: 24,
+							spo2Percent: 99,
+							temperatureC: 38.5,
+							notes: "แผลแห้งเรียบร้อย สัญญาณชีพปกติทุกรายการ",
+							recordedById: assistantId,
+							recordedByName: assistantName,
+						},
+					],
+					createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 5),
+					updatedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 48),
+				},
+			],
+			20: [
+				{
+					surgeryRecordId: 2,
+					surgeryNumber: "SUR-202612-OP0002",
+					encounterId: 20,
+					petId: 9165,
+					serviceCatalogId: 9,
+					serviceNameSnapshot: "ผ่าตัดทำหมันสุนัข",
+					servicePriceSnapshot: 2800,
+					treatmentConsentId: 2,
+					treatmentConsentNumber: "TCN-202612-OP0002",
+					procedureCategory: "SURGERY",
+					procedureName: "ผ่าตัดทำหมันสุนัขเพศผู้ (Orchiectomy)",
+					leadVeterinarianId: vetId,
+					leadVeterinarianName: vetName,
+					assistantStaffId: assistantId,
+					assistantStaffName: assistantName,
+					anesthesiaType: "GENERAL",
+					anestheticAgentsUsed:
+						"นำสลบ Propofol ทางหลอดเลือดดำ และคงสลบด้วยก๊าซ Isoflurane 1.8%",
+					startedAt: buildBangkokIsoDateTime(yesterdayIso, 14 * 60 + 10),
+					endedAt: buildBangkokIsoDateTime(yesterdayIso, 14 * 60 + 45),
+					operativeFindings:
+						"ผูกมัดหลอดเลือดและท่อนำอสุจิเรียบร้อย ไม่มีเลือดออกหลังเย็บปิดแผลชั้นใต้ผิวหนังและผิวหนัง",
+					complications: null,
+					recoverySummary:
+						"ฟื้นจากยาสลบดี ถอดท่อช่วยหายใจหลังกลืนน้ำลายได้ เดินทรงตัวปกติและกลับบ้านได้ภายในวันเดียว",
+					homeCareInstructions:
+						"ใส่ปลอกคอกันเลีย งดกระโดดหรือวิ่งแรง 7 วัน และพามาตรวจแผลพร้อมตัดไหมครบกำหนด",
+					surgeryStatus: "DISCHARGED_HOME",
+					cancellationReason: null,
+					referredHospitalName: null,
+					linkedServiceChargeId: 207,
+					monitoringLogs: [
+						{
+							monitoringLogId: 4,
+							surgeryRecordId: 2,
+							phase: "PRE_OP",
+							recordedAt: buildBangkokIsoDateTime(yesterdayIso, 14 * 60 + 5),
+							heartRateBpm: 112,
+							respiratoryRateBpm: 26,
+							spo2Percent: 99,
+							temperatureC: 38.4,
+							notes: "ชั่งน้ำหนักและเปิดเส้นให้น้ำเกลือก่อนนำสลบ",
+							recordedById: assistantId,
+							recordedByName: assistantName,
+						},
+						{
+							monitoringLogId: 5,
+							surgeryRecordId: 2,
+							phase: "INTRA_OP",
+							recordedAt: buildBangkokIsoDateTime(yesterdayIso, 14 * 60 + 25),
+							heartRateBpm: 94,
+							respiratoryRateBpm: 16,
+							spo2Percent: 98,
+							temperatureC: 37.8,
+							notes: "เปิดแผ่นให้ความอบอุ่น สัญญาณชีพคงที่ระหว่างดมยาสลบ",
+							recordedById: assistantId,
+							recordedByName: assistantName,
+						},
+						{
+							monitoringLogId: 6,
+							surgeryRecordId: 2,
+							phase: "RECOVERY",
+							recordedAt: buildBangkokIsoDateTime(yesterdayIso, 15 * 60 + 30),
+							heartRateBpm: 102,
+							respiratoryRateBpm: 22,
+							spo2Percent: 99,
+							temperatureC: 38.2,
+							notes: "ตื่นตัวเต็มที่ ยืนเดินมั่นคง พร้อมจำหน่ายกลับบ้าน",
+							recordedById: assistantId,
+							recordedByName: assistantName,
+						},
+					],
+					createdAt: buildBangkokIsoDateTime(yesterdayIso, 14 * 60 + 10),
+					updatedAt: buildBangkokIsoDateTime(yesterdayIso, 16 * 60 + 10),
 				},
 			],
 		},

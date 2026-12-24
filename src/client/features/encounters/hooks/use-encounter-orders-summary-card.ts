@@ -6,12 +6,13 @@ export interface EncounterOrderSummaryRow {
 	readonly tabId: EncounterDetailTabDto;
 	readonly label: string;
 	readonly badgeText: string;
-	readonly tone: "negative" | "warning" | "info" | "ghost";
+	readonly tone: "success" | "negative" | "warning" | "info" | "ghost";
 }
 
 export function useEncounterOrdersSummaryCard() {
 	const { merged, setActiveTab } = useEncounterDetailContext();
-	const { tabCounts, diagnosticOrders } = merged.detail;
+	const { tabCounts, diagnosticOrders, surgeryRecords, treatmentConsents } =
+		merged.detail;
 
 	const summaryRows = useMemo<readonly EncounterOrderSummaryRow[]>(() => {
 		const safetyCount = tabCounts.safetyRiskCount + tabCounts.dueVaccineCount;
@@ -20,7 +21,20 @@ export function useEncounterOrdersSummaryCard() {
 		const activeDiagnosticOrdersCount = diagnosticOrders.filter(
 			(order) => order.orderStatus !== "CANCELLED",
 		).length;
-		const documentsTotal = tabCounts.documentCount + tabCounts.amendmentCount;
+		const documentsTotal =
+			tabCounts.followUpCount +
+			tabCounts.documentCount +
+			tabCounts.amendmentCount;
+
+		const activeSurgeryCount = tabCounts.activeSurgeryCount;
+		const completedSurgeryCount = surgeryRecords.filter(
+			(item) =>
+				item.surgeryStatus === "DISCHARGED_HOME" ||
+				item.surgeryStatus === "REFERRED",
+		).length;
+		const grantedConsentCount = treatmentConsents.filter(
+			(item) => item.isGranted,
+		).length;
 
 		return [
 			{
@@ -63,12 +77,23 @@ export function useEncounterOrdersSummaryCard() {
 			},
 			{
 				tabId: "surgery",
-				label: "ผ่าตัดและหัตถการ",
+				label: "ผ่าตัดและใบยินยอม",
 				badgeText:
-					tabCounts.activeSurgeryCount > 0
-						? `${tabCounts.activeSurgeryCount} รายการ`
-						: "ยังไม่มี",
-				tone: tabCounts.activeSurgeryCount > 0 ? "warning" : "ghost",
+					activeSurgeryCount > 0
+						? `ดำเนินการอยู่ ${activeSurgeryCount} รายการ`
+						: completedSurgeryCount > 0
+							? `เสร็จสิ้น ${completedSurgeryCount} รายการ`
+							: grantedConsentCount > 0
+								? `ใบยินยอม ${grantedConsentCount} ฉบับ`
+								: "ยังไม่มี",
+				tone:
+					activeSurgeryCount > 0
+						? "warning"
+						: completedSurgeryCount > 0
+							? "success"
+							: grantedConsentCount > 0
+								? "info"
+								: "ghost",
 			},
 			{
 				tabId: "documents-amendments",
@@ -79,10 +104,13 @@ export function useEncounterOrdersSummaryCard() {
 		];
 	}, [
 		diagnosticOrders,
+		surgeryRecords,
+		treatmentConsents,
 		tabCounts.activeMedicationCount,
 		tabCounts.activeSurgeryCount,
 		tabCounts.amendmentCount,
 		tabCounts.criticalDiagnosticCount,
+		tabCounts.followUpCount,
 		tabCounts.documentCount,
 		tabCounts.dueVaccineCount,
 		tabCounts.pendingDiagnosticCount,

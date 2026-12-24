@@ -11,6 +11,7 @@ import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.help
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	AppointmentBookingStatusDto,
+	AppointmentFollowUpTypeDto,
 	AppointmentReminderChannelDto,
 	AppointmentReminderTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
@@ -74,6 +75,7 @@ interface AppointmentsMockState {
 	nextAppointmentSeq: number;
 	nextReminderId: number;
 	nextExceptionId: number;
+	nextFollowUpId: number;
 }
 
 function getBangkokNowIso(): string {
@@ -114,6 +116,10 @@ function createInitialMockState(): AppointmentsMockState {
 		(max, item) => Math.max(max, item.scheduleExceptionId),
 		0,
 	);
+	const maxFollowUpId = board.followUps.reduce(
+		(max, item) => Math.max(max, item.followUpId),
+		0,
+	);
 
 	return {
 		board,
@@ -121,6 +127,7 @@ function createInitialMockState(): AppointmentsMockState {
 		nextAppointmentSeq: 200,
 		nextReminderId: maxReminderId + 1,
 		nextExceptionId: maxExceptionId + 1,
+		nextFollowUpId: maxFollowUpId + 1,
 	};
 }
 
@@ -1443,4 +1450,139 @@ export function upsertVaccinePlanFromClinicalInAppointmentStore(params: {
 	};
 
 	notifyAppointmentsChanged();
+}
+
+export function upsertFollowUpFromClinicalInAppointmentStore(params: {
+	encounterId: number;
+	encounterNumber: string;
+	veterinarianId: number | null;
+	followUpType: AppointmentFollowUpTypeDto;
+	recommendedDate: string;
+	reason: string;
+	createdByName: string;
+	party: {
+		petId: number;
+		petCode: string;
+		petName: string;
+		speciesName: string;
+		speciesGroup: CoreSpeciesGroupDto;
+		breedName: string;
+		petStatus: PetStatusDto;
+		ownerId: number;
+		ownerName: string;
+		ownerPhone: string | null;
+	};
+}): RecallFollowUpItemDto {
+	const existingIndex = mockState.board.followUps.findIndex(
+		(item) =>
+			item.encounterId === params.encounterId &&
+			item.followUpType === params.followUpType &&
+			item.status !== "CANCELLED",
+	);
+
+	const followUpId =
+		existingIndex >= 0
+			? (mockState.board.followUps[existingIndex]?.followUpId ??
+				mockState.nextFollowUpId)
+			: mockState.nextFollowUpId;
+	if (existingIndex < 0) {
+		mockState.nextFollowUpId += 1;
+	}
+
+	const normalizedPhone = params.party.ownerPhone?.trim() || "ไม่ระบุเบอร์โทร";
+	const followUp: RecallFollowUpItemDto = {
+		followUpId,
+		encounterId: params.encounterId,
+		encounterNumber: params.encounterNumber,
+		veterinarianId: params.veterinarianId,
+		followUpType: params.followUpType,
+		recommendedDate: params.recommendedDate,
+		reason: params.reason,
+		status:
+			existingIndex >= 0
+				? (mockState.board.followUps[existingIndex]?.status ?? "PENDING")
+				: "PENDING",
+		createdByName: params.createdByName,
+		createdAt:
+			existingIndex >= 0
+				? (mockState.board.followUps[existingIndex]?.createdAt ??
+					getBangkokNowIso())
+				: getBangkokNowIso(),
+		petId: params.party.petId,
+		petCode: params.party.petCode,
+		petName: params.party.petName,
+		speciesName: params.party.speciesName,
+		speciesGroup: params.party.speciesGroup,
+		breedName: params.party.breedName,
+		petStatus: params.party.petStatus,
+		ownerId: params.party.ownerId,
+		ownerName: params.party.ownerName,
+		ownerPhone: normalizedPhone,
+		ownerAppointmentConsent: true,
+		linkedAppointmentId:
+			existingIndex >= 0
+				? (mockState.board.followUps[existingIndex]?.linkedAppointmentId ??
+					null)
+				: null,
+		linkedAppointmentNumber:
+			existingIndex >= 0
+				? (mockState.board.followUps[existingIndex]?.linkedAppointmentNumber ??
+					null)
+				: null,
+		contactLogNotes:
+			existingIndex >= 0
+				? (mockState.board.followUps[existingIndex]?.contactLogNotes ?? null)
+				: null,
+	};
+
+	const nextFollowUps =
+		existingIndex >= 0
+			? mockState.board.followUps.map((item, idx) =>
+					idx === existingIndex ? followUp : item,
+				)
+			: [followUp, ...mockState.board.followUps];
+
+	mockState.board = {
+		...mockState.board,
+		followUps: nextFollowUps,
+	};
+
+	notifyAppointmentsChanged();
+	return structuredClone(followUp);
+}
+
+export function completeFollowUpFromClinicalInAppointmentStore(params: {
+	followUpId: number;
+	completionNotes?: string | null;
+}): RecallFollowUpItemDto {
+	const existing = mockState.board.followUps.find(
+		(item) => item.followUpId === params.followUpId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการติดตามผลที่ต้องการบันทึกเสร็จสิ้น");
+	}
+	if (existing.status === "CANCELLED") {
+		throw new Error("ไม่สามารถปิดงานรายการติดตามผลที่ถูกยกเลิกไปแล้วได้");
+	}
+	if (existing.status === "COMPLETED") {
+		throw new Error("รายการติดตามผลนี้บันทึกเสร็จสิ้นแล้ว");
+	}
+
+	const trimmedNote = params.completionNotes?.trim() || null;
+	const updated: RecallFollowUpItemDto = {
+		...existing,
+		status: "COMPLETED",
+		contactLogNotes:
+			trimmedNote ?? existing.contactLogNotes ?? "บันทึกติดตามผลเสร็จสิ้นจากห้องตรวจ",
+	};
+
+	mockState.board = {
+		...mockState.board,
+		followUps: mockState.board.followUps.map((item) =>
+			item.followUpId === params.followUpId ? updated : item,
+		),
+	};
+
+	notifyAppointmentsChanged();
+	return structuredClone(updated);
 }

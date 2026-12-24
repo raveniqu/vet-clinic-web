@@ -15,7 +15,6 @@ import { EncountersToolbar } from "../components/dashboard/encounters-toolbar";
 import { EncountersWorklistView } from "../components/dashboard/encounters-worklist-view";
 import { CancelEncounterDialog } from "../components/dialogs/cancel-encounter-dialog";
 import { DirectEmergencyEncounterSheet } from "../components/sheets/direct-emergency-encounter-sheet";
-import { EncounterPrintDocumentsSheet } from "../components/sheets/encounter-print-documents-sheet";
 import { ReceiveFromQueueSheet } from "../components/sheets/receive-from-queue-sheet";
 import { EncounterSharedOverlayProvider } from "../contexts/encounter-shared-overlay.context";
 import { EncountersDashboardProvider } from "../contexts/encounters-dashboard.context";
@@ -48,7 +47,6 @@ export function EncountersScreen() {
 					</AppDashboardRoot>
 					<ReceiveFromQueueSheet />
 					<DirectEmergencyEncounterSheet />
-					<EncounterPrintDocumentsSheet />
 					<CancelEncounterDialog />
 					<EmergencyRegistrationDialog />
 				</EncountersOverlayProvider>

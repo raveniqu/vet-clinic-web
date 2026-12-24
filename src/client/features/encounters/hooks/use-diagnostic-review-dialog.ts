@@ -81,7 +81,7 @@ export function useDiagnosticReviewDialog() {
 
 	const jumpToAmendmentsAfterClose = () => {
 		closeReviewDialog();
-		setActiveTab("documents-amendments");
+		setActiveTab("documents-amendments", undefined, "documents");
 	};
 
 	const criticalParameters = (reviewTargetOrder?.results ?? [])

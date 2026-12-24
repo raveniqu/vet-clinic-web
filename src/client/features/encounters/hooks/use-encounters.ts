@@ -9,7 +9,6 @@ import { useMemo } from "react";
 import { useCancelEncounterMutation } from "#/client/caches/encounters/mutates/cancel-encounter.mutate";
 import { useCreateDirectEmergencyEncounterMutation } from "#/client/caches/encounters/mutates/create-direct-emergency-encounter.mutate";
 import { useReceiveEncounterFromQueueMutation } from "#/client/caches/encounters/mutates/receive-encounter-from-queue.mutate";
-import { getEncounterDocumentsQuery } from "#/client/caches/encounters/queries/get-encounter-documents.query";
 import {
 	getEncountersInfiniteQuery,
 	getEncountersQuery,
@@ -164,13 +163,6 @@ export function useEncountersInfinite(
 		...query,
 		items: overlaidItems,
 	};
-}
-
-export function useEncounterDocuments(encounterId: number | null) {
-	return useQuery({
-		...getEncounterDocumentsQuery(encounterId ?? 0),
-		enabled: encounterId !== null && encounterId > 0,
-	});
 }
 
 export function useEncounterActions() {

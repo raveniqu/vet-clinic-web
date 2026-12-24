@@ -504,7 +504,7 @@ export function PrescriptionOrderSheet() {
 												return (
 													<Field data-invalid={isInvalid}>
 														<AppFieldLabel htmlFor={dosageId}>
-															<span>ขนาดและวิธีใช้ยา (สำหรับพิมพ์ฉลากยา)</span>
+															<span>ขนาดและวิธีใช้ยา</span>
 															<span className="font-bold text-destructive">
 																*
 															</span>

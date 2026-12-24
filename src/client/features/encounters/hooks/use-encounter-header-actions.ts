@@ -10,13 +10,13 @@ export function useEncounterHeaderActions() {
 		merged,
 		permissions,
 		isMobile,
+		setActiveTab,
 		transitionStatus,
 		isTransitioningStatus,
 	} = useEncounterDetailContext();
 	const { openCloseSummary, openAdaptivePivot, openMarkDeceased } =
 		useEncounterDetailOverlayContext();
-	const { requestCancelEncounter, openPrintDocuments } =
-		useEncounterSharedOverlayContext();
+	const { requestCancelEncounter } = useEncounterSharedOverlayContext();
 
 	const { encounter } = merged.detail;
 	const status = encounter.encounterStatus;
@@ -73,11 +73,6 @@ export function useEncounterHeaderActions() {
 		});
 	};
 
-	const handleOpenPrintDocuments = () => {
-		if (!permissions.canPrintMedicalDocuments) return;
-		openPrintDocuments(encounter);
-	};
-
 	const handleOpenAdaptivePivot = () => {
 		if (!permissions.canPivotEncounterType || isTerminal) return;
 		openAdaptivePivot();
@@ -86,6 +81,14 @@ export function useEncounterHeaderActions() {
 	const handleRequestCancel = () => {
 		if (!permissions.canCancelEncounter || isTerminal) return;
 		requestCancelEncounter(encounter);
+	};
+
+	const showAddAmendmentShortcut =
+		status === "CLOSED" && permissions.canCreateClinicalAmendments;
+
+	const handleJumpToAmendments = () => {
+		if (!showAddAmendmentShortcut) return;
+		setActiveTab("documents-amendments", undefined, "documents");
 	};
 
 	const handleOpenMarkDeceased = () => {
@@ -131,8 +134,8 @@ export function useEncounterHeaderActions() {
 		handleHoldResults,
 		showReadyDischarge,
 		handleSendReadyDischarge,
-		canPrint: permissions.canPrintMedicalDocuments,
-		handleOpenPrintDocuments,
+		showAddAmendmentShortcut,
+		handleJumpToAmendments,
 		canPivotType: permissions.canPivotEncounterType && !isTerminal,
 		handleOpenAdaptivePivot,
 		canCancelEncounter: permissions.canCancelEncounter && !isTerminal,

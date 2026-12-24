@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { appointmentKeys } from "#/client/caches/appointments/keys";
+import { estimateKeys } from "#/client/caches/estimates/keys";
 import { ownersKeys } from "#/client/caches/owners/keys";
 import { petsKeys } from "#/client/caches/pets/keys";
 import { pharmacyKeys } from "#/client/caches/pharmacy/keys";
@@ -11,6 +12,7 @@ export interface SyncEncountersCacheOptions {
 	readonly petId?: number;
 	readonly ownerId?: number;
 	readonly syncPetRecordStatus?: boolean;
+	readonly syncEstimates?: boolean;
 }
 
 export async function syncEncountersCache(
@@ -62,6 +64,12 @@ export async function syncEncountersCache(
 				queryKey: ownersKeys.detail(options.ownerId),
 				exact: true,
 			}),
+		);
+	}
+
+	if (options?.syncEstimates) {
+		invalidations.push(
+			queryClient.invalidateQueries({ queryKey: estimateKeys.all }),
 		);
 	}
 

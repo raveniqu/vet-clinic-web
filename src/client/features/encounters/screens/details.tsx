@@ -3,7 +3,6 @@ import { AdaptivePivotTypeDialog } from "../components/dialogs/adaptive-pivot-ty
 import { CancelEncounterDialog } from "../components/dialogs/cancel-encounter-dialog";
 import { CloseEncounterSummaryDialog } from "../components/dialogs/close-encounter-summary-dialog";
 import { MarkPetDeceasedDialog } from "../components/dialogs/mark-pet-deceased-dialog";
-import { EncounterPrintDocumentsSheet } from "../components/sheets/encounter-print-documents-sheet";
 import { EncounterDetailProvider } from "../contexts/encounter-detail.context";
 import { EncounterDetailOverlayProvider } from "../contexts/encounter-detail-overlay.context";
 import { EncounterSharedOverlayProvider } from "../contexts/encounter-shared-overlay.context";
@@ -17,7 +16,6 @@ export function EncounterDetailsScreen() {
 					<CloseEncounterSummaryDialog />
 					<AdaptivePivotTypeDialog />
 					<MarkPetDeceasedDialog />
-					<EncounterPrintDocumentsSheet />
 					<CancelEncounterDialog />
 				</EncounterDetailOverlayProvider>
 			</EncounterDetailProvider>

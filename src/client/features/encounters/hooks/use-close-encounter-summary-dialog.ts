@@ -119,6 +119,11 @@ export function useCloseEncounterSummaryDialog() {
 			? `มีรายการส่งแล็บภายนอกที่รอผลจำนวน ${pendingOutsourcedCount} รายการ สามารถลงนามปิดเคสและชำระเงินในวันตรวจได้ และกลับมารับรองผลในภายหลังได้โดยไม่ปลดล็อกเวชระเบียนเดิม`
 			: null;
 
+	const activeSurgeryBlockerWarning =
+		closeReadiness.activeSurgeryCount > 0
+			? `ยังมีรายการผ่าตัดหรือการพักฟื้นค้างอยู่จำนวน ${closeReadiness.activeSurgeryCount} รายการ ตามนโยบายไม่รับสัตว์ค้างคืน กรุณาดำเนินการจำหน่ายกลับบ้าน ส่งต่อโรงพยาบาลสัตว์ หรือยกเลิกในแท็บผ่าตัดและใบยินยอมก่อนลงนามปิดเคส`
+			: null;
+
 	return {
 		open: closeSummaryOpen,
 		onOpenChange: handleOpenChange,
@@ -127,6 +132,7 @@ export function useCloseEncounterSummaryDialog() {
 		checklistItems,
 		pendingInHouseLabWarning,
 		pendingOutsourcedLabNotice,
+		activeSurgeryBlockerWarning,
 		isPending: isClosingEncounter,
 		submitCloseOnly,
 		submitCloseAndGoPos,

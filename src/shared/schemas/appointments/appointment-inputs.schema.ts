@@ -24,6 +24,7 @@ export const appointmentsSearchSchema = z.object({
 		.regex(/^\d{4}-\d{2}-\d{2}$/)
 		.optional()
 		.catch(undefined),
+	followUpId: z.coerce.number().int().positive().optional().catch(undefined),
 });
 export type AppointmentsSearchParams = z.infer<typeof appointmentsSearchSchema>;
 

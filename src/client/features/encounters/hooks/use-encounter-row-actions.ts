@@ -9,15 +9,13 @@ export function useEncounterRowActions() {
 	const navigate = useNavigate();
 	const { encounter } = useEncounterRowContext();
 	const { permissions } = useEncountersScreen();
-	const { requestCancelEncounter, openPrintDocuments } =
-		useEncountersOverlayContext();
+	const { requestCancelEncounter } = useEncountersOverlayContext();
 
 	const isTerminalStatus =
 		encounter.encounterStatus === "CLOSED" ||
 		encounter.encounterStatus === "CANCELLED";
 	const canOpenWorkspace = permissions.canAccessEncounterWorkspace;
 	const canCancel = permissions.canCancelEncounter && !isTerminalStatus;
-	const canPrint = permissions.canPrintMedicalDocuments;
 	const isSyntheticPet = isSyntheticMockPet({
 		petId: encounter.petId,
 		petCode: encounter.petCode,
@@ -31,11 +29,6 @@ export function useEncounterRowActions() {
 			params: { encounterId: String(encounter.encounterId) },
 		});
 	}, [canOpenWorkspace, encounter.encounterId, navigate]);
-
-	const openPrintSheet = useCallback(() => {
-		if (!canPrint) return;
-		openPrintDocuments(encounter);
-	}, [canPrint, encounter, openPrintDocuments]);
 
 	const requestCancel = useCallback(() => {
 		if (!canCancel) return;
@@ -54,11 +47,8 @@ export function useEncounterRowActions() {
 		encounter,
 		canOpenWorkspace,
 		canCancel,
-		canPrint,
 		canViewPetProfile,
-		isReadOnlyMode: permissions.isReadOnlyMode,
 		openWorkspace,
-		openPrintSheet,
 		requestCancel,
 		openPetProfile,
 	};

@@ -4,6 +4,7 @@ import {
 	GhostBadge,
 	InfoBadge,
 	NegativeBadge,
+	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
 import {
@@ -51,7 +52,11 @@ export function EncounterOrdersSummaryCard() {
 								<ItemTitle className="text-sm">{row.label}</ItemTitle>
 							</ItemContent>
 							<ItemActions className="gap-2">
-								{row.tone === "negative" ? (
+								{row.tone === "success" ? (
+									<SuccessBadge className="tabular-nums">
+										{row.badgeText}
+									</SuccessBadge>
+								) : row.tone === "negative" ? (
 									<NegativeBadge className="tabular-nums">
 										{row.badgeText}
 									</NegativeBadge>

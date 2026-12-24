@@ -22,6 +22,7 @@ export function CloseEncounterSummaryDialog() {
 		checklistItems,
 		pendingInHouseLabWarning,
 		pendingOutsourcedLabNotice,
+		activeSurgeryBlockerWarning,
 		isPending,
 		submitCloseOnly,
 		submitCloseAndGoPos,
@@ -98,6 +99,14 @@ export function CloseEncounterSummaryDialog() {
 						</ItemContent>
 					</Item>
 
+					{activeSurgeryBlockerWarning ? (
+						<AppAlert
+							alertType="negative"
+							title="ยังไม่สามารถปิดเคสได้ — มีหัตถการหรือการพักฟื้นค้างอยู่"
+							description={activeSurgeryBlockerWarning}
+						/>
+					) : null}
+
 					{pendingInHouseLabWarning ? (
 						<AppAlert
 							alertType="warning"
@@ -142,7 +151,7 @@ export function CloseEncounterSummaryDialog() {
 								size="sm"
 								variant="ghost"
 								className={BUTTON_TRANSLUCENT_HOVER}
-								disabled={isPending}
+								disabled={isPending || Boolean(activeSurgeryBlockerWarning)}
 							>
 								<span>{isPending ? "กำลังปิดเคส..." : "ลงนามปิดเคส"}</span>
 							</Button>
@@ -151,7 +160,7 @@ export function CloseEncounterSummaryDialog() {
 								type="button"
 								size="sm"
 								variant="default"
-								disabled={isPending}
+								disabled={isPending || Boolean(activeSurgeryBlockerWarning)}
 								onClick={submitCloseAndGoPos}
 							>
 								<Receipt aria-hidden="true" />

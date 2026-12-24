@@ -88,10 +88,11 @@ export function EncounterSafetyStrip() {
 						</p>
 
 						{highlightedSecondary ? (
-							<p className="mb-0! text-sm leading-relaxed">
+							<p className="mb-0! flex items-center gap-1 text-sm leading-relaxed">
 								<span className="font-medium">
-									{highlightedSecondary.label}:
-								</span>{" "}
+									{highlightedSecondary.label}
+								</span>
+								<span> — </span>
 								<span>{highlightedSecondary.detail}</span>
 							</p>
 						) : null}

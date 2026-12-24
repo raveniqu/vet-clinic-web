@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
+import { useAppointmentFollowUpDeepLink } from "#/client/features/appointments/hooks/appointment/use-appointment-follow-up-deep-link";
 import { AppDashboardContent } from "#/client/shared/components/app-dashboard";
 import { AppointmentContent } from "../appointment/content/appointment-content";
 import { AppointmentSidebar } from "../appointment/sidebar/appointment-sidebar";
@@ -8,6 +9,7 @@ import { QueueWorkspace } from "../queue/content/queue-workspace";
 
 export function DashboardWorkSpace() {
 	const { selectedMode, selectedRange } = useAppointmentsHeaderContext();
+	useAppointmentFollowUpDeepLink();
 	const isMonthView =
 		selectedMode === "appointment" && selectedRange === "month";
 

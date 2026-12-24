@@ -1,7 +1,7 @@
 import {
 	ArrowLeftRight,
 	CheckCircle2,
-	FileText,
+	FilePenLine,
 	HeartCrack,
 	Hourglass,
 	MoreHorizontal,
@@ -35,8 +35,8 @@ export function EncounterHeaderActions() {
 		handleHoldResults,
 		showReadyDischarge,
 		handleSendReadyDischarge,
-		canPrint,
-		handleOpenPrintDocuments,
+		showAddAmendmentShortcut,
+		handleJumpToAmendments,
 		canPivotType,
 		handleOpenAdaptivePivot,
 		canCancelEncounter,
@@ -84,16 +84,16 @@ export function EncounterHeaderActions() {
 				</Button>
 			) : null}
 
-			{canPrint ? (
+			{showAddAmendmentShortcut ? (
 				<Button
 					type="button"
 					size={secondaryActionSize}
 					variant="outline"
 					className={BUTTON_TRANSLUCENT_HOVER}
-					onClick={handleOpenPrintDocuments}
+					onClick={handleJumpToAmendments}
 				>
-					<FileText aria-hidden="true" />
-					<span className="sr-only md:not-sr-only">พิมพ์เอกสาร</span>
+					<FilePenLine aria-hidden="true" />
+					<span className="sr-only md:not-sr-only">บันทึกแก้ไขเพิ่มเติม</span>
 				</Button>
 			) : null}
 
