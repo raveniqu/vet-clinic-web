@@ -28,7 +28,10 @@ import type { EncounterRbacPermissions } from "../helpers/encounter-rbac.helper"
 import { getEncounterRbacPermissions } from "../helpers/encounter-rbac.helper";
 import { useEncounterDetail } from "../hooks/use-encounter-detail";
 import { useEncounterDetailTabs } from "../hooks/use-encounter-detail-tabs";
-import type { EncounterSafetySectionDto } from "../models/encounters-route-search.model";
+import type {
+	EncounterDocumentsSectionDto,
+	EncounterSafetySectionDto,
+} from "../models/encounters-route-search.model";
 
 export interface EncounterDetailContextValue {
 	readonly merged: MergedEncounterDetailView;
@@ -37,12 +40,17 @@ export interface EncounterDetailContextValue {
 	readonly isMobile: boolean;
 	readonly activeTab: EncounterDetailTabDto;
 	readonly activeSafetySection: EncounterSafetySectionDto;
+	readonly activeDocumentsSection: EncounterDocumentsSectionDto;
 	readonly highlightId: number | null;
 	readonly setActiveTab: (
 		nextTab: EncounterDetailTabDto,
 		nextSafetySection?: EncounterSafetySectionDto,
+		nextDocumentsSection?: EncounterDocumentsSectionDto,
 	) => void;
 	readonly setSafetySection: (nextSection: EncounterSafetySectionDto) => void;
+	readonly setDocumentsSection: (
+		nextDocSection: EncounterDocumentsSectionDto,
+	) => void;
 	readonly transitionStatus: (
 		input: TransitionEncounterStatusInput,
 	) => Promise<EncounterMutationResponse>;
@@ -154,13 +162,30 @@ export function EncounterDetailProvider({
 		return "safety";
 	}, [detailState.merged]);
 
+	const defaultDocumentsSection = useMemo<EncounterDocumentsSectionDto>(() => {
+		const { encounter } = detailState.merged.detail;
+		if (
+			encounter.encounterStatus === "CLOSED" ||
+			encounter.encounterStatus === "CANCELLED" ||
+			encounter.isEmergency
+		) {
+			return "documents";
+		}
+		return "follow-ups";
+	}, [detailState.merged.detail]);
+
 	const {
 		activeTab,
 		activeSafetySection,
+		activeDocumentsSection,
 		highlightId,
 		setActiveTab,
 		setSafetySection,
-	} = useEncounterDetailTabs(defaultSafetySection);
+		setDocumentsSection,
+	} = useEncounterDetailTabs({
+		defaultSafetySection,
+		defaultDocumentsSection,
+	});
 
 	const value = useMemo<EncounterDetailContextValue>(
 		() => ({
@@ -170,11 +195,14 @@ export function EncounterDetailProvider({
 			isMobile,
 			activeTab,
 			activeSafetySection,
+			activeDocumentsSection,
 			highlightId,
 			setActiveTab,
 			setSafetySection,
+			setDocumentsSection,
 		}),
 		[
+			activeDocumentsSection,
 			activeSafetySection,
 			activeTab,
 			currentStaff,
@@ -183,6 +211,7 @@ export function EncounterDetailProvider({
 			isMobile,
 			permissions,
 			setActiveTab,
+			setDocumentsSection,
 			setSafetySection,
 		],
 	);

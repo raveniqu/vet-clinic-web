@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { recallFollowUpItemSchema } from "#/shared/schemas/appointments/appointment-responses.schema";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
+import { costEstimateNumberSchema } from "#/shared/schemas/estimates/estimate-enums.schema";
 import {
 	OWNER_CODE_MAX_LENGTH,
 	ownerRegistrationCompletenessSchema,
@@ -16,6 +18,9 @@ import { petDemographicsSchema } from "#/shared/schemas/pets/pet-responses.schem
 import { pharmacyProductCategorySchema } from "#/shared/schemas/pharmacy/pharmacy-enums.schema";
 import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
+	anesthesiaMonitoringPhaseSchema,
+	consentRelationshipToPetSchema,
+	consentSignatureMimeTypeSchema,
 	diagnosticAbnormalFlagSchema,
 	diagnosticAttachmentMimeTypeSchema,
 	diagnosticCatalogStatusSchema,
@@ -36,10 +41,19 @@ import {
 	encounterTypeSchema,
 	medicalDocumentNumberSchema,
 	prescriptionNumberSchema,
+	surgeryAnesthesiaTypeSchema,
+	surgeryNumberSchema,
+	surgeryProcedureCategorySchema,
+	surgeryStatusSchema,
+	treatmentConsentNumberSchema,
 } from "./encounter-enums.schema";
 import {
+	ENCOUNTER_ANESTHESIA_NOTES_MAX_LENGTH,
 	ENCOUNTER_CANCELLATION_REASON_MAX_LENGTH,
 	ENCOUNTER_CHIEF_COMPLAINT_MAX_LENGTH,
+	ENCOUNTER_CONSENT_PROCEDURE_MAX_LENGTH,
+	ENCOUNTER_CONSENT_RISKS_MAX_LENGTH,
+	ENCOUNTER_CONSENT_SIGNER_MAX_LENGTH,
 	ENCOUNTER_DIAGNOSTIC_CANCEL_REASON_MAX_LENGTH,
 	ENCOUNTER_DIAGNOSTIC_EXTERNAL_LAB_MAX_LENGTH,
 	ENCOUNTER_DIAGNOSTIC_INDICATION_MAX_LENGTH,
@@ -53,7 +67,11 @@ import {
 	ENCOUNTER_IN_CLINIC_MED_NOTES_MAX_LENGTH,
 	ENCOUNTER_PRESCRIPTION_CANCEL_REASON_MAX_LENGTH,
 	ENCOUNTER_PRESCRIPTION_NOTES_MAX_LENGTH,
+	ENCOUNTER_REFERRAL_HOSPITAL_MAX_LENGTH,
 	ENCOUNTER_SERVICE_CHARGE_NOTES_MAX_LENGTH,
+	ENCOUNTER_SURGERY_CANCEL_REASON_MAX_LENGTH,
+	ENCOUNTER_SURGERY_NAME_MAX_LENGTH,
+	ENCOUNTER_SURGERY_TEXT_MAX_LENGTH,
 } from "./encounter-inputs.schema";
 
 export const encounterVetSummarySchema = z.object({
@@ -132,7 +150,16 @@ export const encounterMedicalDocumentSchema = z.object({
 	documentType: encounterDocumentTypeSchema,
 	title: z.string().trim().min(1).max(200),
 	contentSummary: z.string().trim().min(1),
+	referredHospitalName: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_REFERRAL_HOSPITAL_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	issuedById: z.int().positive().nullable().default(null),
 	issuedByVetName: z.string().trim().min(1).max(255),
+	vetLicenseNumberSnapshot: z.string().trim().max(100).nullable().default(null),
+	fileUrl: z.string().trim().nullable().default(null),
 	issuedAt: z.string(),
 });
 export type EncounterMedicalDocumentDto = z.infer<
@@ -266,6 +293,7 @@ export const encounterLinkedServiceChargeSchema = z.object({
 	quantity: z.number().positive(),
 	lineTotal: z.number().nonnegative(),
 	linkedVaccineRecordId: z.int().positive().nullable(),
+	linkedSurgeryId: z.int().positive().nullable().default(null),
 	sourceKind: encounterServiceChargeSourceSchema.default("CLINIC_SERVICE"),
 	isBillable: z.boolean(),
 	notes: z
@@ -506,6 +534,182 @@ export const diagnosticOrderItemSchema = z.object({
 });
 export type DiagnosticOrderItemDto = z.infer<typeof diagnosticOrderItemSchema>;
 
+export const encounterTreatmentConsentSchema = z.object({
+	treatmentConsentId: z.int().positive(),
+	consentNumber: treatmentConsentNumberSchema,
+	encounterId: z.int().positive(),
+	petId: z.int().positive(),
+	ownerId: z.int().positive(),
+	costEstimateId: z.int().positive().nullable().default(null),
+	costEstimateNumber: costEstimateNumberSchema.nullable().default(null),
+	procedureSummary: z
+		.string()
+		.trim()
+		.min(1)
+		.max(ENCOUNTER_CONSENT_PROCEDURE_MAX_LENGTH),
+	risksExplained: z
+		.string()
+		.trim()
+		.min(1)
+		.max(ENCOUNTER_CONSENT_RISKS_MAX_LENGTH),
+	isGranted: z.boolean(),
+	signedByName: z
+		.string()
+		.trim()
+		.min(1)
+		.max(ENCOUNTER_CONSENT_SIGNER_MAX_LENGTH),
+	relationshipToPet: consentRelationshipToPetSchema.default("OWNER"),
+	signatureFileName: z.string().trim().max(255).nullable().default(null),
+	signatureMimeType: consentSignatureMimeTypeSchema.nullable().default(null),
+	signatureFileUrl: z.string().trim().nullable().default(null),
+	explainedById: z.int().positive(),
+	explainedByName: z.string().trim().min(1).max(200),
+	signedAt: z.string(),
+	createdAt: z.string(),
+});
+export type EncounterTreatmentConsentDto = z.infer<
+	typeof encounterTreatmentConsentSchema
+>;
+
+export const encounterAnesthesiaMonitoringLogSchema = z.object({
+	monitoringLogId: z.int().positive(),
+	surgeryRecordId: z.int().positive(),
+	phase: anesthesiaMonitoringPhaseSchema,
+	recordedAt: z.string(),
+	heartRateBpm: z.int().positive().nullable().default(null),
+	respiratoryRateBpm: z.int().positive().nullable().default(null),
+	spo2Percent: z.int().min(0).max(100).nullable().default(null),
+	temperatureC: z.number().min(25).max(45).nullable().default(null),
+	notes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_ANESTHESIA_NOTES_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	recordedById: z.int().positive(),
+	recordedByName: z.string().trim().min(1).max(200),
+});
+export type EncounterAnesthesiaMonitoringLogDto = z.infer<
+	typeof encounterAnesthesiaMonitoringLogSchema
+>;
+
+export const encounterSurgeryRecordSchema = z.object({
+	surgeryRecordId: z.int().positive(),
+	surgeryNumber: surgeryNumberSchema,
+	encounterId: z.int().positive(),
+	petId: z.int().positive(),
+	serviceCatalogId: z.int().positive(),
+	serviceNameSnapshot: z.string().trim().min(1).max(200),
+	servicePriceSnapshot: z.number().nonnegative().default(0),
+	treatmentConsentId: z.int().positive().nullable().default(null),
+	treatmentConsentNumber: treatmentConsentNumberSchema.nullable().default(null),
+	procedureCategory: surgeryProcedureCategorySchema,
+	procedureName: z
+		.string()
+		.trim()
+		.min(1)
+		.max(ENCOUNTER_SURGERY_NAME_MAX_LENGTH),
+	leadVeterinarianId: z.int().positive(),
+	leadVeterinarianName: z.string().trim().min(1).max(200),
+	assistantStaffId: z.int().positive().nullable().default(null),
+	assistantStaffName: z.string().trim().max(200).nullable().default(null),
+	anesthesiaType: surgeryAnesthesiaTypeSchema,
+	anestheticAgentsUsed: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	startedAt: z.string(),
+	endedAt: z.string().nullable().default(null),
+	operativeFindings: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	complications: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	recoverySummary: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	homeCareInstructions: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	surgeryStatus: surgeryStatusSchema,
+	cancellationReason: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_CANCEL_REASON_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	referredHospitalName: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_REFERRAL_HOSPITAL_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	linkedServiceChargeId: z.int().positive().nullable().default(null),
+	monitoringLogs: z.array(encounterAnesthesiaMonitoringLogSchema).default([]),
+	createdAt: z.string(),
+	updatedAt: z.string(),
+});
+export type EncounterSurgeryRecordDto = z.infer<
+	typeof encounterSurgeryRecordSchema
+>;
+
+export const treatmentConsentMutationResponseSchema =
+	encounterMutationResponseSchema.extend({
+		consent: encounterTreatmentConsentSchema,
+	});
+export type TreatmentConsentMutationResponse = z.infer<
+	typeof treatmentConsentMutationResponseSchema
+>;
+
+export const surgeryRecordMutationResponseSchema =
+	encounterMutationResponseSchema.extend({
+		surgeryRecord: encounterSurgeryRecordSchema,
+		generatedDocument: encounterMedicalDocumentSchema.nullable().default(null),
+		createdFollowUp: recallFollowUpItemSchema.nullable().default(null),
+	});
+export type SurgeryRecordMutationResponse = z.infer<
+	typeof surgeryRecordMutationResponseSchema
+>;
+
+export const encounterFollowUpMutationResponseSchema =
+	encounterMutationResponseSchema.extend({
+		followUp: recallFollowUpItemSchema,
+	});
+export type EncounterFollowUpMutationResponse = z.infer<
+	typeof encounterFollowUpMutationResponseSchema
+>;
+
+export const medicalDocumentMutationResponseSchema =
+	encounterMutationResponseSchema.extend({
+		document: encounterMedicalDocumentSchema,
+	});
+export type MedicalDocumentMutationResponse = z.infer<
+	typeof medicalDocumentMutationResponseSchema
+>;
+
+export const clinicalAmendmentMutationResponseSchema =
+	encounterMutationResponseSchema.extend({
+		amendment: encounterClinicalAmendmentItemSchema,
+	});
+export type ClinicalAmendmentMutationResponse = z.infer<
+	typeof clinicalAmendmentMutationResponseSchema
+>;
+
 export const encounterDetailResponseSchema = z.object({
 	encounter: encounterListItemSchema,
 	patientDemographics: petDemographicsSchema,
@@ -522,6 +726,8 @@ export const encounterDetailResponseSchema = z.object({
 	clinicalNote: encounterClinicalNoteSchema,
 	diagnoses: z.array(encounterDiagnosisItemSchema),
 	amendments: z.array(encounterClinicalAmendmentItemSchema).default([]),
+	followUps: z.array(recallFollowUpItemSchema).default([]),
+	medicalDocuments: z.array(encounterMedicalDocumentSchema).default([]),
 	vaccineServiceCharges: z
 		.array(encounterLinkedServiceChargeSchema)
 		.default([]),
@@ -529,6 +735,8 @@ export const encounterDetailResponseSchema = z.object({
 	inClinicMedications: z.array(encounterInClinicMedicationSchema).default([]),
 	prescriptions: z.array(encounterPrescriptionSchema).default([]),
 	diagnosticOrders: z.array(diagnosticOrderItemSchema).default([]),
+	treatmentConsents: z.array(encounterTreatmentConsentSchema).default([]),
+	surgeryRecords: z.array(encounterSurgeryRecordSchema).default([]),
 });
 export type EncounterDetailResponse = z.infer<
 	typeof encounterDetailResponseSchema

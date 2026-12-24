@@ -31,6 +31,17 @@ export interface EncounterRbacPermissions {
 	readonly canEnterDiagnosticResults: boolean;
 	readonly canReviewDiagnosticResults: boolean;
 	readonly canCancelDiagnosticOrders: boolean;
+	readonly canManageEstimates: boolean;
+	readonly canDecideEstimateOutcome: boolean;
+	readonly canManageTreatmentConsents: boolean;
+	readonly canAttachConsentEvidence: boolean;
+	readonly canManageSurgeryRecords: boolean;
+	readonly canRecordAnesthesiaMonitoring: boolean;
+	readonly canDeleteAnesthesiaMonitoring: boolean;
+	readonly canManageFollowUps: boolean;
+	readonly canCompletePhoneFollowUps: boolean;
+	readonly canIssueMedicalDocuments: boolean;
+	readonly canCreateClinicalAmendments: boolean;
 	readonly isReadOnlyMode: boolean;
 }
 
@@ -63,6 +74,17 @@ export function getEncounterRbacPermissions(
 			canEnterDiagnosticResults: true,
 			canReviewDiagnosticResults: true,
 			canCancelDiagnosticOrders: true,
+			canManageEstimates: true,
+			canDecideEstimateOutcome: true,
+			canManageTreatmentConsents: true,
+			canAttachConsentEvidence: true,
+			canManageSurgeryRecords: true,
+			canRecordAnesthesiaMonitoring: true,
+			canDeleteAnesthesiaMonitoring: true,
+			canManageFollowUps: true,
+			canCompletePhoneFollowUps: true,
+			canIssueMedicalDocuments: true,
+			canCreateClinicalAmendments: true,
 			isReadOnlyMode: false,
 		};
 	}
@@ -93,6 +115,17 @@ export function getEncounterRbacPermissions(
 			canEnterDiagnosticResults: true,
 			canReviewDiagnosticResults: false,
 			canCancelDiagnosticOrders: false,
+			canManageEstimates: true,
+			canDecideEstimateOutcome: false,
+			canManageTreatmentConsents: false,
+			canAttachConsentEvidence: true,
+			canManageSurgeryRecords: false,
+			canRecordAnesthesiaMonitoring: true,
+			canDeleteAnesthesiaMonitoring: false,
+			canManageFollowUps: false,
+			canCompletePhoneFollowUps: true,
+			canIssueMedicalDocuments: false,
+			canCreateClinicalAmendments: false,
 			isReadOnlyMode: false,
 		};
 	}
@@ -122,6 +155,17 @@ export function getEncounterRbacPermissions(
 		canEnterDiagnosticResults: false,
 		canReviewDiagnosticResults: false,
 		canCancelDiagnosticOrders: false,
+		canManageEstimates: false,
+		canDecideEstimateOutcome: false,
+		canManageTreatmentConsents: false,
+		canAttachConsentEvidence: false,
+		canManageSurgeryRecords: false,
+		canRecordAnesthesiaMonitoring: false,
+		canDeleteAnesthesiaMonitoring: false,
+		canManageFollowUps: false,
+		canCompletePhoneFollowUps: false,
+		canIssueMedicalDocuments: false,
+		canCreateClinicalAmendments: false,
 		isReadOnlyMode: true,
 	};
 }

@@ -1,6 +1,10 @@
 import {
+	cancelFollowUpInStore,
+	completeFollowUpFromClinicalInAppointmentStore,
+	getAppointmentsBoardSnapshotSync,
 	syncAppointmentPetDeceasedInStore,
 	syncVaccinePlanStatusFromClinicalInAppointmentStore,
+	upsertFollowUpFromClinicalInAppointmentStore,
 	upsertVaccinePlanFromClinicalInAppointmentStore,
 } from "#/client/caches/appointments/mocks/appointments.mock-store";
 import {
@@ -8,6 +12,7 @@ import {
 	getCorePricesSnapshot,
 } from "#/client/caches/core/mocks/core.mock-store";
 import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
+import { getCostEstimateByIdSync } from "#/client/caches/estimates/mocks/estimates.mock-store";
 import {
 	confirmSafetyAssessmentInAllergyStore,
 	createPetAllergyInAllergyStore,
@@ -44,9 +49,13 @@ import {
 	syncQueueEntryPetDeceasedInStore,
 	syncQueueEntrySafetyFromEncounterInStore,
 } from "#/client/caches/queues/mocks/queues.mock-store";
+import { addDaysToIsoDate } from "#/client/shared/helpers/bangkok-time.helper";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import { resolveDefaultEncounterTypeFromQueue } from "#/shared/helpers/encounter-queue-type.helper";
+import type { RecallFollowUpItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	DiagnosticTypeDto,
+	EncounterDocumentTypeDto,
 	EncounterTypeDto,
 } from "#/shared/schemas/encounters/encounter-enums.schema";
 import {
@@ -58,14 +67,20 @@ import type {
 	AddEncounterDiagnosisInput,
 	AdvanceDiagnosticOrderStatusInput,
 	CancelDiagnosticOrderInput,
+	CancelEncounterFollowUpInput,
 	CancelEncounterInput,
 	CancelEncounterPrescriptionInput,
 	CancelEncounterPrescriptionItemInput,
 	CloseEncounterInput,
+	CompleteEncounterFollowUpInput,
 	ConfirmEncounterSafetyInput,
+	CreateClinicalAmendmentInput,
 	CreateDiagnosticOrdersInput,
 	CreateDirectEmergencyEncounterInput,
+	CreateEncounterFollowUpInput,
 	CreateEncounterPrescriptionInput,
+	CreateMedicalDocumentInput,
+	CreateTreatmentConsentInput,
 	EncounterActorRoleDto,
 	EncounterAdministerPetVaccineInput,
 	EncounterCreatePetAllergyInput,
@@ -83,8 +98,10 @@ import type {
 	MarkPetDeceasedFromEncounterInput,
 	PivotEncounterTypeInput,
 	ReceiveEncounterFromQueueInput,
+	RecordAnesthesiaMonitoringLogInput,
 	RecordEncounterInClinicMedicationInput,
 	RecordVitalSignInput,
+	RemoveAnesthesiaMonitoringLogInput,
 	RemoveEncounterClinicServiceInput,
 	RemoveEncounterDiagnosisInput,
 	RemoveEncounterInClinicMedicationInput,
@@ -92,22 +109,32 @@ import type {
 	SaveClinicalNoteInput,
 	SaveDiagnosticOrderResultsInput,
 	SetPrimaryEncounterDiagnosisInput,
+	StartSurgeryRecordInput,
 	ToggleEncounterInClinicMedicationBillableInput,
 	TransitionEncounterStatusInput,
+	TransitionSurgeryStatusInput,
+	UpdateSurgeryRecordNotesInput,
+	UpdateTreatmentConsentInput,
 } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import {
 	addEncounterClinicServiceInputSchema,
 	addEncounterDiagnosisInputSchema,
 	advanceDiagnosticOrderStatusInputSchema,
 	cancelDiagnosticOrderInputSchema,
+	cancelEncounterFollowUpInputSchema,
 	cancelEncounterInputSchema,
 	cancelEncounterPrescriptionInputSchema,
 	cancelEncounterPrescriptionItemInputSchema,
 	closeEncounterInputSchema,
+	completeEncounterFollowUpInputSchema,
 	confirmEncounterSafetyInputSchema,
+	createClinicalAmendmentInputSchema,
 	createDiagnosticOrdersInputSchema,
 	createDirectEmergencyEncounterInputSchema,
+	createEncounterFollowUpInputSchema,
 	createEncounterPrescriptionInputSchema,
+	createMedicalDocumentInputSchema,
+	createTreatmentConsentInputSchema,
 	encounterAdministerPetVaccineInputSchema,
 	encounterCreatePetAllergyInputSchema,
 	encounterCreatePetChronicConditionInputSchema,
@@ -125,8 +152,10 @@ import {
 	markPetDeceasedFromEncounterInputSchema,
 	pivotEncounterTypeInputSchema,
 	receiveEncounterFromQueueInputSchema,
+	recordAnesthesiaMonitoringLogInputSchema,
 	recordEncounterInClinicMedicationInputSchema,
 	recordVitalSignInputSchema,
+	removeAnesthesiaMonitoringLogInputSchema,
 	removeEncounterClinicServiceInputSchema,
 	removeEncounterDiagnosisInputSchema,
 	removeEncounterInClinicMedicationInputSchema,
@@ -134,17 +163,24 @@ import {
 	saveClinicalNoteInputSchema,
 	saveDiagnosticOrderResultsInputSchema,
 	setPrimaryEncounterDiagnosisInputSchema,
+	startSurgeryRecordInputSchema,
 	toggleEncounterInClinicMedicationBillableInputSchema,
 	transitionEncounterStatusInputSchema,
+	transitionSurgeryStatusInputSchema,
+	updateSurgeryRecordNotesInputSchema,
+	updateTreatmentConsentInputSchema,
 } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type {
+	ClinicalAmendmentMutationResponse,
 	DiagnosticCatalogListResponse,
 	DiagnosticOrderItemDto,
+	EncounterAnesthesiaMonitoringLogDto,
 	EncounterClinicalAmendmentItemDto,
 	EncounterClinicalNoteDto,
 	EncounterDetailResponse,
 	EncounterDiagnosisItemDto,
 	EncounterDocumentsResponse,
+	EncounterFollowUpMutationResponse,
 	EncounterInClinicMedicationDto,
 	EncounterLinkedServiceChargeDto,
 	EncounterListItemDto,
@@ -154,26 +190,41 @@ import type {
 	EncounterPrescriptionDto,
 	EncounterPrescriptionItemDto,
 	EncounterSummaryResponse,
+	EncounterSurgeryRecordDto,
+	EncounterTreatmentConsentDto,
 	EncounterVetSummaryDto,
 	EncounterVitalSignItemDto,
+	MedicalDocumentMutationResponse,
 	PetEncounterNavigationTargetDto,
+	SurgeryRecordMutationResponse,
+	TreatmentConsentMutationResponse,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
 import {
+	clinicalAmendmentMutationResponseSchema,
 	diagnosticCatalogListResponseSchema,
 	diagnosticOrderItemSchema,
+	encounterAnesthesiaMonitoringLogSchema,
 	encounterClinicalAmendmentItemSchema,
 	encounterDetailResponseSchema,
 	encounterDocumentsResponseSchema,
+	encounterFollowUpMutationResponseSchema,
 	encounterInClinicMedicationSchema,
 	encounterLinkedServiceChargeSchema,
 	encounterListItemSchema,
 	encounterListResponseSchema,
+	encounterMedicalDocumentSchema,
 	encounterMutationResponseSchema,
 	encounterPrescriptionItemSchema,
 	encounterPrescriptionSchema,
 	encounterSummarySchema,
+	encounterSurgeryRecordSchema,
+	encounterTreatmentConsentSchema,
+	medicalDocumentMutationResponseSchema,
 	petEncounterNavigationTargetSchema,
+	surgeryRecordMutationResponseSchema,
+	treatmentConsentMutationResponseSchema,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
+import type { PetReproductiveStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 import type {
 	PetAllergyRecordsResponse,
 	PetDemographicsDto,
@@ -213,8 +264,12 @@ interface EncountersMockState {
 	>;
 	prescriptionsByEncounterId: Map<number, EncounterPrescriptionDto[]>;
 	diagnosticOrdersByEncounterId: Map<number, DiagnosticOrderItemDto[]>;
+	treatmentConsentsByEncounterId: Map<number, EncounterTreatmentConsentDto[]>;
+	surgeryRecordsByEncounterId: Map<number, EncounterSurgeryRecordDto[]>;
+	syntheticReproductiveStatusByPetId: Map<number, PetReproductiveStatusDto>;
 	nextEncounterId: number;
 	nextDocumentId: number;
+	nextDocumentSequenceNumber: number;
 	nextVitalSignId: number;
 	nextClinicalNoteId: number;
 	nextDiagnosisId: number;
@@ -228,6 +283,11 @@ interface EncountersMockState {
 	nextDiagnosticResultId: number;
 	nextDiagnosticAttachmentId: number;
 	nextDiagnosticSequenceNumber: number;
+	nextTreatmentConsentId: number;
+	nextTreatmentConsentSequenceNumber: number;
+	nextSurgeryRecordId: number;
+	nextSurgerySequenceNumber: number;
+	nextMonitoringLogId: number;
 	isSyncingWithQueue: boolean;
 }
 
@@ -276,6 +336,12 @@ function createInitialMockState(): EncountersMockState {
 	for (const list of Object.values(seed.diagnosesByEncounterId)) {
 		for (const item of list) {
 			maxDiagnosisId = Math.max(maxDiagnosisId, item.diagnosisId);
+		}
+	}
+	let maxAmendmentId = 0;
+	for (const list of Object.values(seed.amendmentsByEncounterId)) {
+		for (const item of list) {
+			maxAmendmentId = Math.max(maxAmendmentId, item.amendmentId);
 		}
 	}
 
@@ -330,6 +396,28 @@ function createInitialMockState(): EncountersMockState {
 			}
 		}
 	}
+	let maxTreatmentConsentId = 0;
+	for (const list of Object.values(seed.treatmentConsentsByEncounterId)) {
+		for (const consent of list) {
+			maxTreatmentConsentId = Math.max(
+				maxTreatmentConsentId,
+				consent.treatmentConsentId,
+			);
+		}
+	}
+	let maxSurgeryRecordId = 0;
+	let maxMonitoringLogId = 0;
+	for (const list of Object.values(seed.surgeryRecordsByEncounterId)) {
+		for (const surgery of list) {
+			maxSurgeryRecordId = Math.max(
+				maxSurgeryRecordId,
+				surgery.surgeryRecordId,
+			);
+			for (const log of surgery.monitoringLogs) {
+				maxMonitoringLogId = Math.max(maxMonitoringLogId, log.monitoringLogId);
+			}
+		}
+	}
 
 	return {
 		referenceTodayIso: seed.referenceTodayIso,
@@ -359,7 +447,14 @@ function createInitialMockState(): EncountersMockState {
 				list.map((item) => structuredClone(item)),
 			]),
 		),
-		amendmentsByEncounterId: new Map(),
+		amendmentsByEncounterId: new Map(
+			Object.entries(seed.amendmentsByEncounterId).map(
+				([encounterId, list]) => [
+					Number(encounterId),
+					list.map((item) => structuredClone(item)),
+				],
+			),
+		),
 		vaccineServiceChargesByEncounterId: new Map(),
 		clinicServiceChargesByEncounterId: new Map(
 			Object.entries(seed.clinicServiceChargesByEncounterId).map(
@@ -393,12 +488,30 @@ function createInitialMockState(): EncountersMockState {
 				],
 			),
 		),
+		treatmentConsentsByEncounterId: new Map(
+			Object.entries(seed.treatmentConsentsByEncounterId).map(
+				([encounterId, list]) => [
+					Number(encounterId),
+					list.map((item) => structuredClone(item)),
+				],
+			),
+		),
+		surgeryRecordsByEncounterId: new Map(
+			Object.entries(seed.surgeryRecordsByEncounterId).map(
+				([encounterId, list]) => [
+					Number(encounterId),
+					list.map((item) => structuredClone(item)),
+				],
+			),
+		),
+		syntheticReproductiveStatusByPetId: new Map(),
 		nextEncounterId: maxEncounterId + 1,
 		nextDocumentId: maxDocumentId + 1,
+		nextDocumentSequenceNumber: 20,
 		nextVitalSignId: maxVitalSignId + 1,
 		nextClinicalNoteId: maxClinicalNoteId + 1,
 		nextDiagnosisId: maxDiagnosisId + 1,
-		nextAmendmentId: 1,
+		nextAmendmentId: maxAmendmentId + 1,
 		nextServiceChargeId: maxServiceChargeId + 1,
 		nextInClinicMedicationId: maxInClinicMedicationId + 1,
 		nextPrescriptionId: maxPrescriptionId + 1,
@@ -408,6 +521,11 @@ function createInitialMockState(): EncountersMockState {
 		nextDiagnosticResultId: maxDiagnosticResultId + 1,
 		nextDiagnosticAttachmentId: maxDiagnosticAttachmentId + 1,
 		nextDiagnosticSequenceNumber: 10,
+		nextTreatmentConsentId: maxTreatmentConsentId + 1,
+		nextTreatmentConsentSequenceNumber: 10,
+		nextSurgeryRecordId: maxSurgeryRecordId + 1,
+		nextSurgerySequenceNumber: 10,
+		nextMonitoringLogId: maxMonitoringLogId + 1,
 		isSyncingWithQueue: false,
 	};
 }
@@ -1015,14 +1133,44 @@ export async function getEncounterDocumentsInStore(
 		throw new Error("ไม่พบข้อมูลเคสตรวจรักษาสำหรับพิมพ์เอกสาร");
 	}
 
-	const documents = mockState.medicalDocuments
+	const documents = [...mockState.medicalDocuments]
 		.filter((doc) => doc.encounterId === parsed.encounterId)
+		.sort(
+			(a, b) =>
+				b.issuedAt.localeCompare(a.issuedAt) || b.documentId - a.documentId,
+		)
 		.map((doc) => structuredClone(doc));
 
 	return encounterDocumentsResponseSchema.parse({
 		encounter: structuredClone(encounter),
 		documents,
 	});
+}
+
+function getEncounterFollowUpsFromAppointmentStore(
+	encounterId: number,
+): RecallFollowUpItemDto[] {
+	return getAppointmentsBoardSnapshotSync()
+		.followUps.filter((item) => item.encounterId === encounterId)
+		.sort(
+			(a, b) =>
+				b.createdAt.localeCompare(a.createdAt) || b.followUpId - a.followUpId,
+		);
+}
+
+function resolveVetLicenseSnapshot(staffId: number): string | null {
+	const roster = getEmployeeRosterSnapshotSync();
+	const activeForStaff = roster.vetLicenses.find(
+		(license) =>
+			license.employeeId === staffId && license.licenseStatus === "ACTIVE",
+	);
+	if (activeForStaff) {
+		return activeForStaff.licenseNumber;
+	}
+	const ownerFallback = roster.vetLicenses.find(
+		(license) => license.licenseStatus === "ACTIVE",
+	);
+	return ownerFallback?.licenseNumber ?? null;
 }
 
 function getOrInitializeDetailExtension(
@@ -1045,6 +1193,9 @@ function getOrInitializeDetailExtension(
 	const docCount = mockState.medicalDocuments.filter(
 		(doc) => doc.encounterId === encounter.encounterId,
 	).length;
+	const followUpCount = getEncounterFollowUpsFromAppointmentStore(
+		encounter.encounterId,
+	).filter((item) => item.status !== "CANCELLED").length;
 	const isAssessed =
 		encounter.allergyAssessmentStatus !== "UNASSESSED" &&
 		encounter.conditionAssessmentStatus !== "UNASSESSED";
@@ -1072,7 +1223,7 @@ function getOrInitializeDetailExtension(
 			pendingDiagnosticCount: 0,
 			criticalDiagnosticCount: 0,
 			activeSurgeryCount: 0,
-			followUpCount: 0,
+			followUpCount,
 			documentCount: docCount,
 			amendmentCount: 0,
 		},
@@ -1091,10 +1242,19 @@ function getOrInitializeDetailExtension(
 	return created;
 }
 
+export function setSyntheticPetReproductiveStatusInStore(
+	petId: number,
+	reproductiveStatus: PetReproductiveStatusDto,
+): void {
+	mockState.syntheticReproductiveStatusByPetId.set(petId, reproductiveStatus);
+}
+
 function resolveFallbackPetDemographics(
 	encounter: EncounterListItemDto,
 	board: QueueBoardResponse,
 ): PetDemographicsDto {
+	const overrideReproductiveStatus =
+		mockState.syntheticReproductiveStatusByPetId.get(encounter.petId);
 	const queueEntry =
 		encounter.queueEntryId !== null
 			? board.queueEntries.find(
@@ -1102,18 +1262,27 @@ function resolveFallbackPetDemographics(
 				)
 			: undefined;
 	if (queueEntry?.petDemographics) {
-		return structuredClone(queueEntry.petDemographics);
+		return {
+			...structuredClone(queueEntry.petDemographics),
+			reproductiveStatus:
+				overrideReproductiveStatus ??
+				queueEntry.petDemographics.reproductiveStatus,
+		};
 	}
 
 	const syntheticDemo =
 		SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID[encounter.petId];
 	if (syntheticDemo) {
-		return structuredClone(syntheticDemo);
+		return {
+			...structuredClone(syntheticDemo),
+			reproductiveStatus:
+				overrideReproductiveStatus ?? syntheticDemo.reproductiveStatus,
+		};
 	}
 
 	return {
 		sex: "UNKNOWN",
-		reproductiveStatus: "UNKNOWN",
+		reproductiveStatus: overrideReproductiveStatus ?? "UNKNOWN",
 		ageLabel: "ไม่ระบุอายุ",
 		dateOfBirth: null,
 		birthDateIsEstimated: false,
@@ -1143,9 +1312,13 @@ export async function getEncounterByIdInStore(
 	const ext = getOrInitializeDetailExtension(encounter, board);
 	const allergyRecords = getPetAllergyRecordsSnapshotSync(encounter.petId);
 	const vaccineBook = getPetVaccineBookSnapshotSync(encounter.petId);
-	const docCount = mockState.medicalDocuments.filter(
-		(doc) => doc.encounterId === encounter.encounterId,
-	).length;
+	const encounterDocuments = [...mockState.medicalDocuments]
+		.filter((doc) => doc.encounterId === encounter.encounterId)
+		.sort(
+			(a, b) =>
+				b.issuedAt.localeCompare(a.issuedAt) || b.documentId - a.documentId,
+		);
+	const docCount = encounterDocuments.length;
 
 	const reconciledEncounter: EncounterListItemDto = {
 		...encounter,
@@ -1196,6 +1369,25 @@ export async function getEncounterByIdInStore(
 		mockState.diagnosticOrdersByEncounterId.get(
 			reconciledEncounter.encounterId,
 		) ?? [];
+	const treatmentConsents =
+		mockState.treatmentConsentsByEncounterId.get(
+			reconciledEncounter.encounterId,
+		) ?? [];
+	const surgeryRecords =
+		mockState.surgeryRecordsByEncounterId.get(
+			reconciledEncounter.encounterId,
+		) ?? [];
+	const activeSurgeryCount = surgeryRecords.filter(
+		(item) =>
+			item.surgeryStatus === "IN_PROGRESS" ||
+			item.surgeryStatus === "IN_RECOVERY",
+	).length;
+	const followUps = getEncounterFollowUpsFromAppointmentStore(
+		reconciledEncounter.encounterId,
+	);
+	const followUpCount = followUps.filter(
+		(item) => item.status !== "CANCELLED",
+	).length;
 
 	const activeDiagnosticOrders = diagnosticOrders.filter(
 		(order) => order.orderStatus !== "CANCELLED",
@@ -1257,6 +1449,8 @@ export async function getEncounterByIdInStore(
 			activeMedicationCount: computedActiveMedicationCount,
 			pendingDiagnosticCount: computedPendingDiagnosticCount,
 			criticalDiagnosticCount: computedCriticalDiagnosticCount,
+			activeSurgeryCount,
+			followUpCount,
 			documentCount: docCount,
 			amendmentCount: amendments.length,
 		},
@@ -1271,17 +1465,22 @@ export async function getEncounterByIdInStore(
 			pendingLabCount: computedPendingDiagnosticCount,
 			pendingInHouseLabCount,
 			pendingOutsourcedLabCount,
+			activeSurgeryCount,
 		},
 		availableVets: resolveAvailableVets(board),
 		vitalSigns: structuredClone(vitalSigns),
 		clinicalNote: structuredClone(clinicalNote),
 		diagnoses: structuredClone(diagnoses),
 		amendments: structuredClone(amendments),
+		followUps: structuredClone(followUps),
+		medicalDocuments: structuredClone(encounterDocuments),
 		vaccineServiceCharges: structuredClone(vaccineServiceCharges),
 		clinicServiceCharges: structuredClone(clinicServiceCharges),
 		inClinicMedications: structuredClone(inClinicMedications),
 		prescriptions: structuredClone(prescriptions),
 		diagnosticOrders: structuredClone(diagnosticOrders),
+		treatmentConsents: structuredClone(treatmentConsents),
+		surgeryRecords: structuredClone(surgeryRecords),
 	});
 }
 
@@ -1499,6 +1698,19 @@ export async function closeEncounterInStore(
 		existing.encounterStatus === "CANCELLED"
 	) {
 		throw new Error("เคสนี้ถูกปิดหรือยกเลิกไปแล้ว");
+	}
+
+	const currentSurgeries =
+		mockState.surgeryRecordsByEncounterId.get(existing.encounterId) ?? [];
+	const hasUnclosedSurgery = currentSurgeries.some(
+		(item) =>
+			item.surgeryStatus === "IN_PROGRESS" ||
+			item.surgeryStatus === "IN_RECOVERY",
+	);
+	if (hasUnclosedSurgery) {
+		throw new Error(
+			"ไม่สามารถปิดเคสได้ เนื่องจากยังมีรายการผ่าตัดหรือการพักฟื้นค้างอยู่ (ตามนโยบายไม่รับสัตว์ค้างคืน กรุณาจำหน่ายกลับบ้าน ส่งต่อ หรือยกเลิกก่อน)",
+		);
 	}
 
 	const board = getQueueBoardSnapshotSync();
@@ -3576,5 +3788,1225 @@ export async function cancelDiagnosticOrderInStore(
 				: order,
 		),
 		nowIso,
+	});
+}
+
+function buildTreatmentConsentNumber(
+	nowIso: string,
+	sequenceNumber: number,
+): string {
+	const yearMonth = nowIso.slice(0, 7).replace("-", "");
+	return `TCN-${yearMonth}-OP${String(sequenceNumber).padStart(4, "0")}`;
+}
+
+function buildSurgeryNumber(nowIso: string, sequenceNumber: number): string {
+	const yearMonth = nowIso.slice(0, 7).replace("-", "");
+	return `SUR-${yearMonth}-OP${String(sequenceNumber).padStart(4, "0")}`;
+}
+
+const DOCUMENT_TYPE_CODE_MAP: Record<
+	EncounterDocumentTypeDto,
+	"HC" | "VC" | "RL" | "DS" | "MR"
+> = {
+	HEALTH_CERTIFICATE: "HC",
+	VACCINATION_CERTIFICATE: "VC",
+	REFERRAL_LETTER: "RL",
+	DISCHARGE_SUMMARY: "DS",
+	MEDICAL_REPORT: "MR",
+};
+
+function buildMedicalDocumentNumber(params: {
+	readonly nowIso: string;
+	readonly documentType: EncounterDocumentTypeDto;
+	readonly sequenceNumber: number;
+}): string {
+	const yearMonth = params.nowIso.slice(0, 7).replace("-", "");
+	const typeCode = DOCUMENT_TYPE_CODE_MAP[params.documentType];
+	return `MED-${yearMonth}-${typeCode}${String(params.sequenceNumber).padStart(4, "0")}`;
+}
+
+function formatAnesthesiaPhaseLabelThai(
+	phase: EncounterAnesthesiaMonitoringLogDto["phase"],
+): string {
+	if (phase === "PRE_OP") return "ก่อนผ่าตัด";
+	if (phase === "INTRA_OP") return "ระหว่างผ่าตัด";
+	return "พักฟื้นหลังผ่าตัด";
+}
+
+function formatClockFromIso(iso: string): string {
+	return iso.slice(11, 16) || "00:00";
+}
+
+function syncEncounterSurgerySummaryExtensions(params: {
+	encounter: EncounterListItemDto;
+	board: QueueBoardResponse;
+}): void {
+	const ext = getOrInitializeDetailExtension(params.encounter, params.board);
+	const surgeries =
+		mockState.surgeryRecordsByEncounterId.get(params.encounter.encounterId) ??
+		[];
+	const activeSurgeryCount = surgeries.filter(
+		(item) =>
+			item.surgeryStatus === "IN_PROGRESS" ||
+			item.surgeryStatus === "IN_RECOVERY",
+	).length;
+	const docCount = mockState.medicalDocuments.filter(
+		(doc) => doc.encounterId === params.encounter.encounterId,
+	).length;
+	const followUpCount = getEncounterFollowUpsFromAppointmentStore(
+		params.encounter.encounterId,
+	).filter((item) => item.status !== "CANCELLED").length;
+
+	mockState.detailExtensionsByEncounterId.set(params.encounter.encounterId, {
+		...ext,
+		tabCounts: {
+			...ext.tabCounts,
+			activeSurgeryCount,
+			followUpCount,
+			documentCount: docCount,
+		},
+		closeReadiness: {
+			...ext.closeReadiness,
+			activeSurgeryCount,
+		},
+	});
+}
+
+function commitSurgeryRecordState(params: {
+	encounter: EncounterListItemDto;
+	board: QueueBoardResponse;
+	nowIso: string;
+}): EncounterMutationResponse {
+	syncEncounterSurgerySummaryExtensions({
+		encounter: params.encounter,
+		board: params.board,
+	});
+	return commitEncounterMedicationMutation(params.encounter, params.nowIso);
+}
+
+export async function createTreatmentConsentInStore(
+	rawInput: CreateTreatmentConsentInput,
+): Promise<TreatmentConsentMutationResponse> {
+	const parsed = createTreatmentConsentInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	let resolvedEstimateNumber: string | null = null;
+	if (parsed.costEstimateId !== null) {
+		const estimate = getCostEstimateByIdSync(parsed.costEstimateId);
+		if (!estimate) {
+			throw new Error("ไม่พบใบประเมินค่ารักษาที่เลือกเชื่อมโยง");
+		}
+		if (
+			estimate.encounterId !== null &&
+			estimate.encounterId !== encounter.encounterId
+		) {
+			throw new Error("ใบประเมินค่ารักษาที่เลือกไม่ได้สังกัดเคสตรวจรักษานี้");
+		}
+		if (
+			estimate.estimateStatus === "DECLINED" ||
+			estimate.estimateStatus === "EXPIRED"
+		) {
+			throw new Error("ไม่สามารถผูกใบประเมินค่ารักษาที่เจ้าของปฏิเสธหรือหมดอายุแล้วได้");
+		}
+		resolvedEstimateNumber = estimate.estimateNumber;
+	}
+
+	const nowIso = getBangkokNowIso();
+	const treatmentConsentId = mockState.nextTreatmentConsentId;
+	mockState.nextTreatmentConsentId += 1;
+
+	const consentNumber = buildTreatmentConsentNumber(
+		nowIso,
+		mockState.nextTreatmentConsentSequenceNumber,
+	);
+	mockState.nextTreatmentConsentSequenceNumber += 1;
+
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+
+	const created = encounterTreatmentConsentSchema.parse({
+		treatmentConsentId,
+		consentNumber,
+		encounterId: encounter.encounterId,
+		petId: encounter.petId,
+		ownerId: encounter.ownerId,
+		costEstimateId: parsed.costEstimateId,
+		costEstimateNumber: resolvedEstimateNumber,
+		procedureSummary: parsed.procedureSummary,
+		risksExplained: parsed.risksExplained,
+		isGranted: parsed.isGranted,
+		signedByName: parsed.signedByName,
+		relationshipToPet: parsed.relationshipToPet,
+		signatureFileName: parsed.signatureFileName,
+		signatureMimeType: parsed.signatureMimeType,
+		signatureFileUrl: parsed.signatureFileUrl,
+		explainedById: parsed.actorStaffId,
+		explainedByName: actorName,
+		signedAt: nowIso,
+		createdAt: nowIso,
+	});
+
+	const existingList =
+		mockState.treatmentConsentsByEncounterId.get(encounter.encounterId) ?? [];
+	mockState.treatmentConsentsByEncounterId.set(encounter.encounterId, [
+		created,
+		...existingList,
+	]);
+
+	const mutationMeta = commitSurgeryRecordState({
+		encounter,
+		board,
+		nowIso,
+	});
+
+	return treatmentConsentMutationResponseSchema.parse({
+		...mutationMeta,
+		consent: structuredClone(created),
+	});
+}
+
+export async function updateTreatmentConsentInStore(
+	rawInput: UpdateTreatmentConsentInput,
+): Promise<TreatmentConsentMutationResponse> {
+	const parsed = updateTreatmentConsentInputSchema.parse(rawInput);
+	assertCanWriteSafetyRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	const existingList =
+		mockState.treatmentConsentsByEncounterId.get(encounter.encounterId) ?? [];
+	const target = existingList.find(
+		(item) => item.treatmentConsentId === parsed.treatmentConsentId,
+	);
+	if (!target) {
+		throw new Error("ไม่พบใบยินยอมการรักษาที่ต้องการแก้ไข");
+	}
+
+	const isVetUp = isSafetyConfirmRole(parsed.actorRole);
+	const triesToEditClinicalFields =
+		parsed.costEstimateId !== undefined ||
+		parsed.procedureSummary !== undefined ||
+		parsed.risksExplained !== undefined ||
+		parsed.isGranted !== undefined ||
+		parsed.signedByName !== undefined ||
+		parsed.relationshipToPet !== undefined;
+	if (!isVetUp && triesToEditClinicalFields) {
+		throw new Error("ผู้ช่วยสัตวแพทย์สามารถแนบหรือปรับปรุงไฟล์หลักฐานลายเซ็นได้เท่านั้น");
+	}
+
+	let nextCostEstimateId = target.costEstimateId;
+	let nextCostEstimateNumber = target.costEstimateNumber;
+	if (parsed.costEstimateId !== undefined) {
+		if (parsed.costEstimateId === null) {
+			nextCostEstimateId = null;
+			nextCostEstimateNumber = null;
+		} else {
+			const estimate = getCostEstimateByIdSync(parsed.costEstimateId);
+			if (!estimate) {
+				throw new Error("ไม่พบใบประเมินค่ารักษาที่เลือกเชื่อมโยง");
+			}
+			if (
+				estimate.estimateStatus === "DECLINED" ||
+				estimate.estimateStatus === "EXPIRED"
+			) {
+				throw new Error("ไม่สามารถผูกใบประเมินค่ารักษาที่เจ้าของปฏิเสธหรือหมดอายุแล้วได้");
+			}
+			nextCostEstimateId = estimate.costEstimateId;
+			nextCostEstimateNumber = estimate.estimateNumber;
+		}
+	}
+
+	const nowIso = getBangkokNowIso();
+	const updated = encounterTreatmentConsentSchema.parse({
+		...target,
+		costEstimateId: nextCostEstimateId,
+		costEstimateNumber: nextCostEstimateNumber,
+		procedureSummary: parsed.procedureSummary ?? target.procedureSummary,
+		risksExplained: parsed.risksExplained ?? target.risksExplained,
+		isGranted: parsed.isGranted ?? target.isGranted,
+		signedByName: parsed.signedByName ?? target.signedByName,
+		relationshipToPet: parsed.relationshipToPet ?? target.relationshipToPet,
+		signatureFileName:
+			parsed.signatureFileName !== undefined
+				? parsed.signatureFileName
+				: target.signatureFileName,
+		signatureMimeType:
+			parsed.signatureMimeType !== undefined
+				? parsed.signatureMimeType
+				: target.signatureMimeType,
+		signatureFileUrl:
+			parsed.signatureFileUrl !== undefined
+				? parsed.signatureFileUrl
+				: target.signatureFileUrl,
+	});
+
+	mockState.treatmentConsentsByEncounterId.set(
+		encounter.encounterId,
+		existingList.map((item) =>
+			item.treatmentConsentId === parsed.treatmentConsentId ? updated : item,
+		),
+	);
+
+	const mutationMeta = commitSurgeryRecordState({
+		encounter,
+		board,
+		nowIso,
+	});
+
+	return treatmentConsentMutationResponseSchema.parse({
+		...mutationMeta,
+		consent: structuredClone(updated),
+	});
+}
+
+export async function startSurgeryRecordInStore(
+	rawInput: StartSurgeryRecordInput,
+): Promise<SurgeryRecordMutationResponse> {
+	const parsed = startSurgeryRecordInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	const safetySnapshot = getPetAllergyRecordsSnapshotSync(encounter.petId);
+	const hasSafetyRisk =
+		safetySnapshot.allergyAssessmentStatus === "HAS_ALLERGIES" ||
+		safetySnapshot.conditionAssessmentStatus === "HAS_CONDITIONS" ||
+		safetySnapshot.allergies.some(
+			(item) =>
+				item.verificationStatus === "CONFIRMED" ||
+				item.verificationStatus === "SUSPECTED",
+		) ||
+		safetySnapshot.chronicConditions.some(
+			(item) => item.conditionStatus !== "RESOLVED",
+		) ||
+		safetySnapshot.medicalAlerts.some(
+			(item) =>
+				item.isActive &&
+				(item.severity === "CRITICAL" ||
+					item.severity === "HIGH" ||
+					item.category === "ANESTHESIA_RISK" ||
+					item.category === "HIGH_RISK_PATIENT"),
+		);
+
+	const requiresConsent =
+		!encounter.isEmergency &&
+		(parsed.procedureCategory === "SURGERY" ||
+			parsed.procedureCategory === "DENTAL" ||
+			parsed.anesthesiaType === "GENERAL" ||
+			parsed.anesthesiaType === "SEDATION" ||
+			hasSafetyRisk);
+
+	const consents =
+		mockState.treatmentConsentsByEncounterId.get(encounter.encounterId) ?? [];
+	let linkedConsent: EncounterTreatmentConsentDto | null = null;
+	if (parsed.treatmentConsentId !== null) {
+		linkedConsent =
+			consents.find(
+				(item) => item.treatmentConsentId === parsed.treatmentConsentId,
+			) ?? null;
+		if (!linkedConsent) {
+			throw new Error("ไม่พบใบยินยอมที่เลือกผูกในเคสตรวจรักษานี้");
+		}
+		if (!linkedConsent.isGranted) {
+			throw new Error(
+				"ไม่สามารถใช้ใบยินยอมที่เจ้าของปฏิเสธการรักษาได้ กรุณาบันทึกใบยินยอมฉบับที่ลงนามยินยอมแล้ว",
+			);
+		}
+	}
+
+	if (requiresConsent && !linkedConsent) {
+		throw new Error(
+			"หัตถการนี้เข้าเกณฑ์บังคับต้องมีใบยินยอมที่เจ้าของลงนามยินยอมแล้วก่อนเริ่มบันทึกการผ่าตัด",
+		);
+	}
+
+	const serviceCatalog = getCoreCatalogsSnapshot().find(
+		(svc) => svc.serviceCatalogId === parsed.serviceCatalogId,
+	);
+	if (!serviceCatalog) {
+		throw new Error("ไม่พบบริการผ่าตัดหรือหัตถการที่เลือกในทะเบียนบริการหลัก");
+	}
+	const activePrice = getCorePricesSnapshot().find(
+		(price) =>
+			price.serviceCatalogId === serviceCatalog.serviceCatalogId &&
+			price.status === "ACTIVE",
+	);
+	const unitPrice = roundBahtAmount(activePrice?.unitPrice ?? 0);
+
+	const nowIso = getBangkokNowIso();
+	const surgeryRecordId = mockState.nextSurgeryRecordId;
+	mockState.nextSurgeryRecordId += 1;
+
+	const surgeryNumber = buildSurgeryNumber(
+		nowIso,
+		mockState.nextSurgerySequenceNumber,
+	);
+	mockState.nextSurgerySequenceNumber += 1;
+
+	const leadVetName = resolveActorDisplayName(parsed.leadVeterinarianId, board);
+	const assistantStaffName =
+		parsed.assistantStaffId !== null
+			? resolveActorDisplayName(parsed.assistantStaffId, board)
+			: null;
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+
+	const serviceChargeId = mockState.nextServiceChargeId;
+	mockState.nextServiceChargeId += 1;
+
+	const surgeryCharge = encounterLinkedServiceChargeSchema.parse({
+		serviceChargeId,
+		encounterId: encounter.encounterId,
+		serviceCatalogId: serviceCatalog.serviceCatalogId,
+		serviceNameSnapshot: serviceCatalog.serviceName,
+		unitPriceSnapshot: unitPrice,
+		quantity: 1,
+		lineTotal: unitPrice,
+		linkedVaccineRecordId: null,
+		linkedSurgeryId: surgeryRecordId,
+		sourceKind: "SURGERY_RECORD",
+		isBillable: true,
+		notes: `ค่าบริการ${parsed.procedureName} (${surgeryNumber})`,
+		recordedByName: actorName,
+		createdAt: nowIso,
+	});
+
+	const existingCharges =
+		mockState.clinicServiceChargesByEncounterId.get(encounter.encounterId) ??
+		[];
+	mockState.clinicServiceChargesByEncounterId.set(encounter.encounterId, [
+		...existingCharges,
+		surgeryCharge,
+	]);
+
+	const created = encounterSurgeryRecordSchema.parse({
+		surgeryRecordId,
+		surgeryNumber,
+		encounterId: encounter.encounterId,
+		petId: encounter.petId,
+		serviceCatalogId: serviceCatalog.serviceCatalogId,
+		serviceNameSnapshot: serviceCatalog.serviceName,
+		servicePriceSnapshot: unitPrice,
+		treatmentConsentId: linkedConsent?.treatmentConsentId ?? null,
+		treatmentConsentNumber: linkedConsent?.consentNumber ?? null,
+		procedureCategory: parsed.procedureCategory,
+		procedureName: parsed.procedureName,
+		leadVeterinarianId: parsed.leadVeterinarianId,
+		leadVeterinarianName: leadVetName,
+		assistantStaffId: parsed.assistantStaffId,
+		assistantStaffName,
+		anesthesiaType: parsed.anesthesiaType,
+		anestheticAgentsUsed: parsed.anestheticAgentsUsed,
+		startedAt: nowIso,
+		endedAt: null,
+		operativeFindings: parsed.operativeFindings,
+		complications: parsed.complications,
+		recoverySummary: parsed.recoverySummary,
+		homeCareInstructions: parsed.homeCareInstructions,
+		surgeryStatus: "IN_PROGRESS",
+		cancellationReason: null,
+		referredHospitalName: null,
+		linkedServiceChargeId: serviceChargeId,
+		monitoringLogs: [],
+		createdAt: nowIso,
+		updatedAt: nowIso,
+	});
+
+	const existingSurgeries =
+		mockState.surgeryRecordsByEncounterId.get(encounter.encounterId) ?? [];
+	mockState.surgeryRecordsByEncounterId.set(encounter.encounterId, [
+		created,
+		...existingSurgeries,
+	]);
+
+	const mutationMeta = commitSurgeryRecordState({
+		encounter,
+		board,
+		nowIso,
+	});
+
+	return surgeryRecordMutationResponseSchema.parse({
+		...mutationMeta,
+		surgeryRecord: structuredClone(created),
+		generatedDocument: null,
+		createdFollowUp: null,
+	});
+}
+
+export async function updateSurgeryRecordNotesInStore(
+	rawInput: UpdateSurgeryRecordNotesInput,
+): Promise<SurgeryRecordMutationResponse> {
+	const parsed = updateSurgeryRecordNotesInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	const surgeries =
+		mockState.surgeryRecordsByEncounterId.get(encounter.encounterId) ?? [];
+	const target = surgeries.find(
+		(item) => item.surgeryRecordId === parsed.surgeryRecordId,
+	);
+	if (!target) {
+		throw new Error("ไม่พบบันทึกการผ่าตัดที่ต้องการแก้ไข");
+	}
+	if (target.surgeryStatus === "CANCELLED") {
+		throw new Error("ไม่สามารถแก้ไขบันทึกการผ่าตัดที่ถูกยกเลิกไปแล้วได้");
+	}
+
+	const nextAssistantId =
+		parsed.assistantStaffId !== undefined
+			? parsed.assistantStaffId
+			: target.assistantStaffId;
+	const nextAssistantName =
+		nextAssistantId !== null
+			? resolveActorDisplayName(nextAssistantId, board)
+			: null;
+
+	const nowIso = getBangkokNowIso();
+	const updated = encounterSurgeryRecordSchema.parse({
+		...target,
+		assistantStaffId: nextAssistantId,
+		assistantStaffName: nextAssistantName,
+		anestheticAgentsUsed:
+			parsed.anestheticAgentsUsed !== undefined
+				? parsed.anestheticAgentsUsed?.trim() || null
+				: target.anestheticAgentsUsed,
+		operativeFindings:
+			parsed.operativeFindings !== undefined
+				? parsed.operativeFindings?.trim() || null
+				: target.operativeFindings,
+		complications:
+			parsed.complications !== undefined
+				? parsed.complications?.trim() || null
+				: target.complications,
+		recoverySummary:
+			parsed.recoverySummary !== undefined
+				? parsed.recoverySummary?.trim() || null
+				: target.recoverySummary,
+		homeCareInstructions:
+			parsed.homeCareInstructions !== undefined
+				? parsed.homeCareInstructions?.trim() || null
+				: target.homeCareInstructions,
+		updatedAt: nowIso,
+	});
+
+	mockState.surgeryRecordsByEncounterId.set(
+		encounter.encounterId,
+		surgeries.map((item) =>
+			item.surgeryRecordId === parsed.surgeryRecordId ? updated : item,
+		),
+	);
+
+	const mutationMeta = commitSurgeryRecordState({
+		encounter,
+		board,
+		nowIso,
+	});
+
+	return surgeryRecordMutationResponseSchema.parse({
+		...mutationMeta,
+		surgeryRecord: structuredClone(updated),
+		generatedDocument: null,
+		createdFollowUp: null,
+	});
+}
+
+export async function transitionSurgeryStatusInStore(
+	rawInput: TransitionSurgeryStatusInput,
+): Promise<SurgeryRecordMutationResponse> {
+	const parsed = transitionSurgeryStatusInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	const surgeries =
+		mockState.surgeryRecordsByEncounterId.get(encounter.encounterId) ?? [];
+	const target = surgeries.find(
+		(item) => item.surgeryRecordId === parsed.surgeryRecordId,
+	);
+	if (!target) {
+		throw new Error("ไม่พบบันทึกการผ่าตัดที่ต้องการปรับสถานะ");
+	}
+	if (
+		target.surgeryStatus === "DISCHARGED_HOME" ||
+		target.surgeryStatus === "REFERRED" ||
+		target.surgeryStatus === "CANCELLED"
+	) {
+		throw new Error("รายการผ่าตัดนี้ดำเนินการเสร็จสิ้นหรือยกเลิกไปแล้ว");
+	}
+
+	const nowIso = getBangkokNowIso();
+	const todayIso = nowIso.slice(0, 10) || getTodayBangkokIsoDate();
+	const nextEndedAt = target.endedAt ?? nowIso;
+	const nextRecoverySummary =
+		parsed.recoverySummary !== undefined
+			? parsed.recoverySummary?.trim() || null
+			: target.recoverySummary;
+	const nextHomeCare =
+		parsed.homeCareInstructions !== undefined
+			? parsed.homeCareInstructions?.trim() || null
+			: target.homeCareInstructions;
+
+	let generatedDocument: EncounterMedicalDocumentDto | null = null;
+	let createdFollowUp: RecallFollowUpItemDto | null = null;
+
+	if (parsed.targetStatus === "DISCHARGED_HOME") {
+		if (nextHomeCare) {
+			const ext = getOrInitializeDetailExtension(encounter, board);
+			mockState.detailExtensionsByEncounterId.set(encounter.encounterId, {
+				...ext,
+				dischargeInstructions:
+					ext.dischargeInstructions?.trim() || nextHomeCare,
+			});
+		}
+
+		if (parsed.shouldUpdatePetNeutered) {
+			setSyntheticPetReproductiveStatusInStore(encounter.petId, "NEUTERED");
+		}
+
+		if (parsed.shouldCreateSutureRemovalFollowUp) {
+			const recommendedDate =
+				parsed.sutureRemovalDate ?? addDaysToIsoDate(todayIso, 7);
+			const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+			createdFollowUp = upsertFollowUpFromClinicalInAppointmentStore({
+				encounterId: encounter.encounterId,
+				encounterNumber: encounter.encounterNumber,
+				veterinarianId: encounter.veterinarianId,
+				followUpType: "SUTURE_REMOVAL",
+				recommendedDate,
+				reason: `นัดตัดไหมและตรวจแผลหลัง${target.procedureName} (${target.surgeryNumber})`,
+				createdByName: actorName,
+				party: {
+					petId: encounter.petId,
+					petCode: encounter.petCode,
+					petName: encounter.petName,
+					speciesName: encounter.speciesName,
+					speciesGroup: encounter.speciesGroup,
+					breedName: encounter.breedName,
+					petStatus: encounter.petStatus,
+					ownerId: encounter.ownerId,
+					ownerName: encounter.ownerName,
+					ownerPhone: encounter.ownerPhone,
+				},
+			});
+		}
+
+		const docSummaryParts = [
+			`หัตถการ: ${target.procedureName} (${target.surgeryNumber})`,
+			nextRecoverySummary ? `การพักฟื้น: ${nextRecoverySummary}` : null,
+			nextHomeCare ? `การดูแลที่บ้าน: ${nextHomeCare}` : null,
+			createdFollowUp
+				? `นัดตัดไหมและตรวจแผลวันที่: ${createdFollowUp.recommendedDate}`
+				: null,
+		].filter(Boolean);
+
+		const docId = mockState.nextDocumentId;
+		mockState.nextDocumentId += 1;
+		const docNum = buildMedicalDocumentNumber({
+			nowIso,
+			documentType: "DISCHARGE_SUMMARY",
+			sequenceNumber: mockState.nextDocumentSequenceNumber,
+		});
+		mockState.nextDocumentSequenceNumber += 1;
+
+		generatedDocument = encounterMedicalDocumentSchema.parse({
+			documentId: docId,
+			documentNumber: docNum,
+			encounterId: encounter.encounterId,
+			petId: encounter.petId,
+			documentType: "DISCHARGE_SUMMARY",
+			title: `สรุปการผ่าตัดและคำแนะนำกลับบ้าน — ${encounter.petName}`,
+			contentSummary: docSummaryParts.join(" · "),
+			referredHospitalName: null,
+			issuedById: target.leadVeterinarianId,
+			issuedByVetName: target.leadVeterinarianName,
+			vetLicenseNumberSnapshot: resolveVetLicenseSnapshot(
+				target.leadVeterinarianId,
+			),
+			fileUrl: null,
+			issuedAt: nowIso,
+		});
+		mockState.medicalDocuments = [
+			generatedDocument,
+			...mockState.medicalDocuments,
+		];
+	}
+
+	if (parsed.targetStatus === "REFERRED") {
+		const latestLog = target.monitoringLogs[0] ?? null;
+		const latestVitals = (mockState.vitalSignsByEncounterId.get(
+			encounter.encounterId,
+		) ?? [])[0];
+		const inClinicMeds = (
+			mockState.inClinicMedicationsByEncounterId.get(encounter.encounterId) ??
+			[]
+		).filter((item) => item.syncStatus !== "CANCELLED");
+
+		const latestMonitorText = latestLog
+			? `เฝ้าระวังล่าสุด (${formatClockFromIso(latestLog.recordedAt)} น., ${formatAnesthesiaPhaseLabelThai(latestLog.phase)}): ${[
+					latestLog.heartRateBpm !== null
+						? `ชีพจร ${latestLog.heartRateBpm} ครั้ง/นาที`
+						: null,
+					latestLog.respiratoryRateBpm !== null
+						? `หายใจ ${latestLog.respiratoryRateBpm} ครั้ง/นาที`
+						: null,
+					latestLog.spo2Percent !== null
+						? `ออกซิเจน ${latestLog.spo2Percent}%`
+						: null,
+					latestLog.temperatureC !== null
+						? `อุณหภูมิ ${latestLog.temperatureC}°C`
+						: null,
+				]
+					.filter(Boolean)
+					.join(", ")}`
+			: null;
+
+		const medSummary =
+			inClinicMeds.length > 0
+				? `ยาและสารน้ำที่ให้แล้ว: ${inClinicMeds
+						.map(
+							(m) =>
+								`${m.productNameSnapshot} ${m.qtyUsed} ${m.unitNameSnapshot}`,
+						)
+						.join(", ")}`
+				: null;
+
+		const vitalSummary = latestVitals
+			? `สัญญาณชีพล่าสุด: ${[
+					latestVitals.temperatureC !== null
+						? `อุณหภูมิ ${latestVitals.temperatureC}°C`
+						: null,
+					latestVitals.heartRateBpm !== null
+						? `ชีพจร ${latestVitals.heartRateBpm} ครั้ง/นาที`
+						: null,
+					latestVitals.respiratoryRateBpm !== null
+						? `หายใจ ${latestVitals.respiratoryRateBpm} ครั้ง/นาที`
+						: null,
+				]
+					.filter(Boolean)
+					.join(", ")}`
+			: null;
+
+		const compiledSummary = [
+			`ส่งต่อ: ${parsed.referralHospitalName}`,
+			`เหตุผลส่งต่อ: ${parsed.referralReason}`,
+			`หัตถการ: ${target.procedureName} (${target.surgeryNumber})`,
+			target.anestheticAgentsUsed
+				? `ยาสลบที่ใช้: ${target.anestheticAgentsUsed}`
+				: null,
+			target.operativeFindings
+				? `สิ่งที่ตรวจพบระหว่างผ่าตัด: ${target.operativeFindings}`
+				: null,
+			target.complications ? `ภาวะแทรกซ้อนที่พบ: ${target.complications}` : null,
+			latestMonitorText,
+			medSummary,
+			vitalSummary,
+			parsed.referralClinicalSummary?.trim() || null,
+		]
+			.filter(Boolean)
+			.join(" · ");
+
+		const docId = mockState.nextDocumentId;
+		mockState.nextDocumentId += 1;
+		const docNum = buildMedicalDocumentNumber({
+			nowIso,
+			documentType: "REFERRAL_LETTER",
+			sequenceNumber: mockState.nextDocumentSequenceNumber,
+		});
+		mockState.nextDocumentSequenceNumber += 1;
+
+		generatedDocument = encounterMedicalDocumentSchema.parse({
+			documentId: docId,
+			documentNumber: docNum,
+			encounterId: encounter.encounterId,
+			petId: encounter.petId,
+			documentType: "REFERRAL_LETTER",
+			title: `ใบส่งตัวรักษาต่อ (${parsed.referralHospitalName}) — ${encounter.petName}`,
+			contentSummary: compiledSummary,
+			referredHospitalName: parsed.referralHospitalName?.trim() || null,
+			issuedById: target.leadVeterinarianId,
+			issuedByVetName: target.leadVeterinarianName,
+			vetLicenseNumberSnapshot: resolveVetLicenseSnapshot(
+				target.leadVeterinarianId,
+			),
+			fileUrl: null,
+			issuedAt: nowIso,
+		});
+		mockState.medicalDocuments = [
+			generatedDocument,
+			...mockState.medicalDocuments,
+		];
+	}
+
+	if (parsed.targetStatus === "CANCELLED") {
+		const existingCharges =
+			mockState.clinicServiceChargesByEncounterId.get(encounter.encounterId) ??
+			[];
+		mockState.clinicServiceChargesByEncounterId.set(
+			encounter.encounterId,
+			existingCharges.filter(
+				(charge) =>
+					!(
+						charge.sourceKind === "SURGERY_RECORD" &&
+						charge.linkedSurgeryId === target.surgeryRecordId
+					),
+			),
+		);
+	}
+
+	const updated = encounterSurgeryRecordSchema.parse({
+		...target,
+		surgeryStatus: parsed.targetStatus,
+		endedAt: parsed.targetStatus === "CANCELLED" ? target.endedAt : nextEndedAt,
+		recoverySummary: nextRecoverySummary,
+		homeCareInstructions: nextHomeCare,
+		referredHospitalName:
+			parsed.targetStatus === "REFERRED"
+				? (parsed.referralHospitalName?.trim() ?? null)
+				: target.referredHospitalName,
+		cancellationReason:
+			parsed.targetStatus === "CANCELLED"
+				? (parsed.cancellationReason?.trim() ?? null)
+				: target.cancellationReason,
+		linkedServiceChargeId:
+			parsed.targetStatus === "CANCELLED" ? null : target.linkedServiceChargeId,
+		updatedAt: nowIso,
+	});
+
+	mockState.surgeryRecordsByEncounterId.set(
+		encounter.encounterId,
+		surgeries.map((item) =>
+			item.surgeryRecordId === parsed.surgeryRecordId ? updated : item,
+		),
+	);
+
+	const mutationMeta = commitSurgeryRecordState({
+		encounter,
+		board,
+		nowIso,
+	});
+
+	return surgeryRecordMutationResponseSchema.parse({
+		...mutationMeta,
+		surgeryRecord: structuredClone(updated),
+		generatedDocument: generatedDocument
+			? structuredClone(generatedDocument)
+			: null,
+		createdFollowUp: createdFollowUp ? structuredClone(createdFollowUp) : null,
+	});
+}
+
+export async function recordAnesthesiaMonitoringLogInStore(
+	rawInput: RecordAnesthesiaMonitoringLogInput,
+): Promise<SurgeryRecordMutationResponse> {
+	const parsed = recordAnesthesiaMonitoringLogInputSchema.parse(rawInput);
+	assertCanWriteSafetyRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	const surgeries =
+		mockState.surgeryRecordsByEncounterId.get(encounter.encounterId) ?? [];
+	const target = surgeries.find(
+		(item) => item.surgeryRecordId === parsed.surgeryRecordId,
+	);
+	if (!target) {
+		throw new Error("ไม่พบบันทึกการผ่าตัดสำหรับบันทึกสัญญาณชีพเฝ้าระวัง");
+	}
+	if (
+		target.surgeryStatus !== "IN_PROGRESS" &&
+		target.surgeryStatus !== "IN_RECOVERY"
+	) {
+		throw new Error(
+			"สามารถบันทึกค่าเฝ้าระวังยาสลบได้เฉพาะรายการที่กำลังผ่าตัดหรือกำลังพักฟื้นเท่านั้น",
+		);
+	}
+
+	const nowIso = getBangkokNowIso();
+	const monitoringLogId = mockState.nextMonitoringLogId;
+	mockState.nextMonitoringLogId += 1;
+
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const newLog = encounterAnesthesiaMonitoringLogSchema.parse({
+		monitoringLogId,
+		surgeryRecordId: target.surgeryRecordId,
+		phase: parsed.phase,
+		recordedAt: parsed.recordedAt?.trim() || nowIso,
+		heartRateBpm: parsed.heartRateBpm,
+		respiratoryRateBpm: parsed.respiratoryRateBpm,
+		spo2Percent: parsed.spo2Percent,
+		temperatureC: parsed.temperatureC,
+		notes: parsed.notes?.trim() || null,
+		recordedById: parsed.actorStaffId,
+		recordedByName: actorName,
+	});
+
+	const nextLogs = [newLog, ...target.monitoringLogs].sort((a, b) =>
+		b.recordedAt.localeCompare(a.recordedAt),
+	);
+
+	const updated = encounterSurgeryRecordSchema.parse({
+		...target,
+		monitoringLogs: nextLogs,
+		updatedAt: nowIso,
+	});
+
+	mockState.surgeryRecordsByEncounterId.set(
+		encounter.encounterId,
+		surgeries.map((item) =>
+			item.surgeryRecordId === parsed.surgeryRecordId ? updated : item,
+		),
+	);
+
+	const mutationMeta = commitSurgeryRecordState({
+		encounter,
+		board,
+		nowIso,
+	});
+
+	return surgeryRecordMutationResponseSchema.parse({
+		...mutationMeta,
+		surgeryRecord: structuredClone(updated),
+		generatedDocument: null,
+		createdFollowUp: null,
+	});
+}
+
+export async function removeAnesthesiaMonitoringLogInStore(
+	rawInput: RemoveAnesthesiaMonitoringLogInput,
+): Promise<SurgeryRecordMutationResponse> {
+	const parsed = removeAnesthesiaMonitoringLogInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+	});
+
+	const surgeries =
+		mockState.surgeryRecordsByEncounterId.get(encounter.encounterId) ?? [];
+	const target = surgeries.find(
+		(item) => item.surgeryRecordId === parsed.surgeryRecordId,
+	);
+	if (!target) {
+		throw new Error("ไม่พบบันทึกการผ่าตัดที่ต้องการลบข้อมูลเฝ้าระวัง");
+	}
+	if (
+		target.surgeryStatus === "DISCHARGED_HOME" ||
+		target.surgeryStatus === "REFERRED" ||
+		target.surgeryStatus === "CANCELLED"
+	) {
+		throw new Error("ไม่สามารถลบข้อมูลเฝ้าระวังหลังจำหน่าย ส่งต่อ หรือยกเลิกแล้วได้");
+	}
+
+	const hasLog = target.monitoringLogs.some(
+		(log) => log.monitoringLogId === parsed.monitoringLogId,
+	);
+	if (!hasLog) {
+		throw new Error("ไม่พบรายการเฝ้าระวังสัญญาณชีพที่ต้องการลบ");
+	}
+
+	const nowIso = getBangkokNowIso();
+	const updated = encounterSurgeryRecordSchema.parse({
+		...target,
+		monitoringLogs: target.monitoringLogs.filter(
+			(log) => log.monitoringLogId !== parsed.monitoringLogId,
+		),
+		updatedAt: nowIso,
+	});
+
+	mockState.surgeryRecordsByEncounterId.set(
+		encounter.encounterId,
+		surgeries.map((item) =>
+			item.surgeryRecordId === parsed.surgeryRecordId ? updated : item,
+		),
+	);
+
+	const mutationMeta = commitSurgeryRecordState({
+		encounter,
+		board,
+		nowIso,
+	});
+
+	return surgeryRecordMutationResponseSchema.parse({
+		...mutationMeta,
+		surgeryRecord: structuredClone(updated),
+		generatedDocument: null,
+		createdFollowUp: null,
+	});
+}
+
+function syncEncounterDocumentsSummaryExtensions(params: {
+	encounter: EncounterListItemDto;
+	board: QueueBoardResponse;
+}): void {
+	const ext = getOrInitializeDetailExtension(params.encounter, params.board);
+	const docCount = mockState.medicalDocuments.filter(
+		(doc) => doc.encounterId === params.encounter.encounterId,
+	).length;
+	const followUpCount = getEncounterFollowUpsFromAppointmentStore(
+		params.encounter.encounterId,
+	).filter((item) => item.status !== "CANCELLED").length;
+	const amendmentCount = (
+		mockState.amendmentsByEncounterId.get(params.encounter.encounterId) ?? []
+	).length;
+
+	mockState.detailExtensionsByEncounterId.set(params.encounter.encounterId, {
+		...ext,
+		tabCounts: {
+			...ext.tabCounts,
+			followUpCount,
+			documentCount: docCount,
+			amendmentCount,
+		},
+	});
+}
+
+export async function createEncounterFollowUpInStore(
+	rawInput: CreateEncounterFollowUpInput,
+): Promise<EncounterFollowUpMutationResponse> {
+	const parsed = createEncounterFollowUpInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const { encounter, board } = requireEditableTab2Encounter({
+		encounterId: parsed.encounterId,
+		allowClosed: true,
+	});
+
+	const nowIso = getBangkokNowIso();
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const party = parsed.partySnapshot ?? {
+		petId: encounter.petId,
+		petCode: encounter.petCode,
+		petName: encounter.petName,
+		speciesName: encounter.speciesName,
+		speciesGroup: encounter.speciesGroup,
+		breedName: encounter.breedName,
+		petStatus: encounter.petStatus,
+		ownerId: encounter.ownerId,
+		ownerName: encounter.ownerName,
+		ownerPhone: encounter.ownerPhone,
+	};
+
+	const created = upsertFollowUpFromClinicalInAppointmentStore({
+		encounterId: encounter.encounterId,
+		encounterNumber: encounter.encounterNumber,
+		veterinarianId: encounter.veterinarianId,
+		followUpType: parsed.followUpType,
+		recommendedDate: parsed.recommendedDate,
+		reason: parsed.reason,
+		createdByName: actorName,
+		party,
+	});
+
+	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
+
+	return encounterFollowUpMutationResponseSchema.parse({
+		...mutationMeta,
+		followUp: structuredClone(created),
+	});
+}
+
+export async function completeEncounterFollowUpInStore(
+	rawInput: CompleteEncounterFollowUpInput,
+): Promise<EncounterFollowUpMutationResponse> {
+	const parsed = completeEncounterFollowUpInputSchema.parse(rawInput);
+	const board = getQueueBoardSnapshotSync();
+	syncEncountersFromQueueBoardInStore(board);
+
+	const encounter = mockState.encounters.find(
+		(row) => row.encounterId === parsed.encounterId,
+	);
+	if (!encounter) {
+		throw new Error("ENCOUNTER_NOT_FOUND");
+	}
+	if (encounter.encounterStatus === "CANCELLED") {
+		throw new Error("ไม่สามารถอัปเดตรายการติดตามผลในเคสที่ยกเลิกแล้วได้");
+	}
+
+	const existingFollowUp = getEncounterFollowUpsFromAppointmentStore(
+		encounter.encounterId,
+	).find((item) => item.followUpId === parsed.followUpId);
+	if (!existingFollowUp) {
+		throw new Error("ไม่พบรายการติดตามผลในเคสนี้");
+	}
+
+	const isVetOrAdmin = isSafetyConfirmRole(parsed.actorRole);
+	const isAssistantPhoneCheck =
+		parsed.actorRole === "VET_ASSISTANT" &&
+		existingFollowUp.followUpType === "PHONE_CHECK";
+	if (!isVetOrAdmin && !isAssistantPhoneCheck) {
+		throw new Error(
+			"เฉพาะสัตวแพทย์หรือผู้มีสิทธิ์ดูแลระบบเท่านั้นที่สามารถบันทึกปิดงานรายการติดตามผลนี้ได้",
+		);
+	}
+
+	const updated = completeFollowUpFromClinicalInAppointmentStore({
+		followUpId: parsed.followUpId,
+		completionNotes: parsed.completionNotes,
+	});
+
+	const nowIso = getBangkokNowIso();
+	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
+
+	return encounterFollowUpMutationResponseSchema.parse({
+		...mutationMeta,
+		followUp: structuredClone(updated),
+	});
+}
+
+export async function cancelEncounterFollowUpInStore(
+	rawInput: CancelEncounterFollowUpInput,
+): Promise<EncounterFollowUpMutationResponse> {
+	const parsed = cancelEncounterFollowUpInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const board = getQueueBoardSnapshotSync();
+	syncEncountersFromQueueBoardInStore(board);
+
+	const encounter = mockState.encounters.find(
+		(row) => row.encounterId === parsed.encounterId,
+	);
+	if (!encounter) {
+		throw new Error("ENCOUNTER_NOT_FOUND");
+	}
+	if (encounter.encounterStatus === "CANCELLED") {
+		throw new Error("ไม่สามารถยกเลิกรายการติดตามผลในเคสที่ยกเลิกแล้วได้");
+	}
+
+	const existingFollowUp = getEncounterFollowUpsFromAppointmentStore(
+		encounter.encounterId,
+	).find((item) => item.followUpId === parsed.followUpId);
+	if (!existingFollowUp) {
+		throw new Error("ไม่พบรายการติดตามผลในเคสนี้");
+	}
+
+	const cancelled = await cancelFollowUpInStore({
+		followUpId: parsed.followUpId,
+		reason: parsed.cancellationReason,
+	});
+
+	const nowIso = getBangkokNowIso();
+	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
+
+	return encounterFollowUpMutationResponseSchema.parse({
+		...mutationMeta,
+		followUp: structuredClone(cancelled.followUp),
+	});
+}
+
+export async function createMedicalDocumentInStore(
+	rawInput: CreateMedicalDocumentInput,
+): Promise<MedicalDocumentMutationResponse> {
+	const parsed = createMedicalDocumentInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const board = getQueueBoardSnapshotSync();
+	syncEncountersFromQueueBoardInStore(board);
+
+	const encounter = mockState.encounters.find(
+		(row) => row.encounterId === parsed.encounterId,
+	);
+	if (!encounter) {
+		throw new Error("ENCOUNTER_NOT_FOUND");
+	}
+	if (encounter.encounterStatus === "CANCELLED") {
+		throw new Error("ไม่สามารถออกเอกสารทางการแพทย์ในเคสที่ยกเลิกแล้วได้");
+	}
+
+	const nowIso = getBangkokNowIso();
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const licenseSnapshot = resolveVetLicenseSnapshot(parsed.actorStaffId);
+
+	const documentId = mockState.nextDocumentId;
+	mockState.nextDocumentId += 1;
+	const documentNumber = buildMedicalDocumentNumber({
+		nowIso,
+		documentType: parsed.documentType,
+		sequenceNumber: mockState.nextDocumentSequenceNumber,
+	});
+	mockState.nextDocumentSequenceNumber += 1;
+
+	const created = encounterMedicalDocumentSchema.parse({
+		documentId,
+		documentNumber,
+		encounterId: encounter.encounterId,
+		petId: encounter.petId,
+		documentType: parsed.documentType,
+		title: parsed.title,
+		contentSummary: parsed.contentSummary,
+		referredHospitalName:
+			parsed.documentType === "REFERRAL_LETTER"
+				? parsed.referredHospitalName?.trim() || null
+				: null,
+		issuedById: parsed.actorStaffId,
+		issuedByVetName: actorName,
+		vetLicenseNumberSnapshot: licenseSnapshot,
+		fileUrl: null,
+		issuedAt: nowIso,
+	});
+
+	mockState.medicalDocuments = [created, ...mockState.medicalDocuments];
+	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
+
+	return medicalDocumentMutationResponseSchema.parse({
+		...mutationMeta,
+		document: structuredClone(created),
+	});
+}
+
+export async function createClinicalAmendmentInStore(
+	rawInput: CreateClinicalAmendmentInput,
+): Promise<ClinicalAmendmentMutationResponse> {
+	const parsed = createClinicalAmendmentInputSchema.parse(rawInput);
+	assertCanConfirmSafetyRole(parsed.actorRole);
+	const board = getQueueBoardSnapshotSync();
+	syncEncountersFromQueueBoardInStore(board);
+
+	const encounter = mockState.encounters.find(
+		(row) => row.encounterId === parsed.encounterId,
+	);
+	if (!encounter) {
+		throw new Error("ENCOUNTER_NOT_FOUND");
+	}
+	if (encounter.encounterStatus === "CANCELLED") {
+		throw new Error("ไม่สามารถบันทึกแก้ไขเพิ่มเติมในเคสที่ยกเลิกแล้วได้");
+	}
+	if (encounter.encounterStatus !== "CLOSED") {
+		throw new Error("บันทึกแก้ไขเพิ่มเติมย้อนหลังเปิดใช้งานได้เฉพาะเมื่อลงนามปิดเคสแล้วเท่านั้น");
+	}
+
+	const nowIso = getBangkokNowIso();
+	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const amendmentId = mockState.nextAmendmentId;
+	mockState.nextAmendmentId += 1;
+
+	const created = encounterClinicalAmendmentItemSchema.parse({
+		amendmentId,
+		encounterId: encounter.encounterId,
+		targetSection: parsed.targetSection,
+		amendmentReason: parsed.amendmentReason,
+		amendmentContent: parsed.amendmentContent,
+		amendedByName: actorName,
+		createdAt: nowIso,
+	});
+
+	const existing =
+		mockState.amendmentsByEncounterId.get(encounter.encounterId) ?? [];
+	mockState.amendmentsByEncounterId.set(encounter.encounterId, [
+		created,
+		...existing,
+	]);
+
+	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
+
+	return clinicalAmendmentMutationResponseSchema.parse({
+		...mutationMeta,
+		amendment: structuredClone(created),
 	});
 }

@@ -13,7 +13,11 @@ export interface EncounterSharedOverlayContextValue {
 	readonly requestCancelEncounter: (encounter: EncounterListItemDto) => void;
 	readonly closeCancelEncounter: () => void;
 	readonly printDocsTarget: EncounterListItemDto | null;
-	readonly openPrintDocuments: (encounter: EncounterListItemDto) => void;
+	readonly initialDocumentId: number | null;
+	readonly openPrintDocuments: (
+		encounter: EncounterListItemDto,
+		initialDocumentId?: number | null,
+	) => void;
 	readonly closePrintDocuments: () => void;
 }
 
@@ -32,6 +36,9 @@ export function EncounterSharedOverlayProvider({
 	);
 	const [printDocsTarget, setPrintDocsTarget] =
 		useState<EncounterListItemDto | null>(null);
+	const [initialDocumentId, setInitialDocumentId] = useState<number | null>(
+		null,
+	);
 
 	const requestCancelEncounter = useCallback(
 		(encounter: EncounterListItemDto) => {
@@ -44,12 +51,20 @@ export function EncounterSharedOverlayProvider({
 		setCancelTarget(null);
 	}, []);
 
-	const openPrintDocuments = useCallback((encounter: EncounterListItemDto) => {
-		setPrintDocsTarget(encounter);
-	}, []);
+	const openPrintDocuments = useCallback(
+		(
+			encounter: EncounterListItemDto,
+			nextInitialDocumentId?: number | null,
+		) => {
+			setPrintDocsTarget(encounter);
+			setInitialDocumentId(nextInitialDocumentId ?? null);
+		},
+		[],
+	);
 
 	const closePrintDocuments = useCallback(() => {
 		setPrintDocsTarget(null);
+		setInitialDocumentId(null);
 	}, []);
 
 	const value = useMemo<EncounterSharedOverlayContextValue>(
@@ -58,6 +73,7 @@ export function EncounterSharedOverlayProvider({
 			requestCancelEncounter,
 			closeCancelEncounter,
 			printDocsTarget,
+			initialDocumentId,
 			openPrintDocuments,
 			closePrintDocuments,
 		}),
@@ -65,6 +81,7 @@ export function EncounterSharedOverlayProvider({
 			cancelTarget,
 			closeCancelEncounter,
 			closePrintDocuments,
+			initialDocumentId,
 			openPrintDocuments,
 			printDocsTarget,
 			requestCancelEncounter,

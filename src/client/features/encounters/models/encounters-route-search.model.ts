@@ -75,9 +75,18 @@ export type EncounterSafetySectionDto = z.infer<
 	typeof encounterSafetySectionSchema
 >;
 
+export const encounterDocumentsSectionSchema = z.enum([
+	"follow-ups",
+	"documents",
+]);
+export type EncounterDocumentsSectionDto = z.infer<
+	typeof encounterDocumentsSectionSchema
+>;
+
 export const encounterDetailRouteSearchSchema = z.object({
 	tab: encounterDetailTabSchema.catch("clinical").default("clinical"),
 	section: encounterSafetySectionSchema.optional().catch(undefined),
+	docSection: encounterDocumentsSectionSchema.optional().catch(undefined),
 	highlightId: z.coerce.number().int().positive().optional(),
 });
 

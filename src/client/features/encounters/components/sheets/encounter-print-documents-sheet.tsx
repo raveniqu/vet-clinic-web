@@ -124,7 +124,11 @@ export function EncounterPrintDocumentsSheet() {
 														{doc.title}
 													</ItemDescription>
 													<span className="text-xs text-muted-foreground tabular-nums">
-														ออกโดย {doc.issuedByVetName} · {doc.issuedAtLabel}
+														ออกโดย {doc.issuedByVetName}
+														{doc.vetLicenseNumberSnapshot
+															? ` (${doc.vetLicenseNumberSnapshot})`
+															: ""}{" "}
+														· {doc.issuedAtLabel}
 													</span>
 												</ItemContent>
 												<ItemActions>
@@ -161,14 +165,27 @@ export function EncounterPrintDocumentsSheet() {
 											{selectedDocument.title}
 										</h3>
 										<p className="text-xs text-muted-foreground tabular-nums">
-											ออกโดย {selectedDocument.issuedByVetName} ·{" "}
-											{selectedDocument.issuedAtLabel}
+											ออกโดย {selectedDocument.issuedByVetName}
+											{selectedDocument.vetLicenseNumberSnapshot
+												? ` · เลขที่ใบอนุญาตประกอบวิชาชีพ ${selectedDocument.vetLicenseNumberSnapshot}`
+												: ""}{" "}
+											· {selectedDocument.issuedAtLabel}
 										</p>
+										{selectedDocument.referredHospitalName ? (
+											<p className="text-sm text-foreground">
+												<span className="text-muted-foreground">
+													โรงพยาบาลสัตว์ปลายทาง:{" "}
+												</span>
+												<span className="font-medium">
+													{selectedDocument.referredHospitalName}
+												</span>
+											</p>
+										) : null}
 									</div>
 
 									<Separator />
 
-									<p className="text-sm leading-relaxed text-foreground">
+									<p className="text-sm leading-relaxed whitespace-pre-line text-foreground">
 										{selectedDocument.contentSummary}
 									</p>
 								</AppFieldSet>

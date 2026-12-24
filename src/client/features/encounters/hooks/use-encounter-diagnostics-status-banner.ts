@@ -8,7 +8,7 @@ export function useEncounterDiagnosticsStatusBanner() {
 	const { encounter } = merged.detail;
 
 	const openDocumentsAmendmentsTab = () => {
-		setActiveTab("documents-amendments");
+		setActiveTab("documents-amendments", undefined, "documents");
 	};
 
 	const resumeFromHold = async () => {

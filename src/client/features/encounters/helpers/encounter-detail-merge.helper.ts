@@ -41,6 +41,7 @@ export interface MergeEncounterDetailParams {
 
 export interface MergedEncounterDetailView {
 	readonly detail: EncounterDetailResponse;
+	readonly petDetail: PetDetailResponse | null;
 	readonly allergyRecords: PetAllergyRecordsResponse | null;
 	readonly vaccineBook: PetVaccineBookResponse | null;
 	readonly recentWeights: readonly PetWeightItemDto[];
@@ -224,6 +225,18 @@ export function mergeEncounterDetailData(
 		(mergedAllergyStatus === "UNASSESSED" ||
 			mergedConditionStatus === "UNASSESSED");
 
+	const mergedFollowUps = baseDetail.followUps.map((item) => ({
+		...item,
+		petName: nextEncounter.petName,
+		petCode: nextEncounter.petCode,
+		speciesName: nextEncounter.speciesName,
+		speciesGroup: nextEncounter.speciesGroup,
+		breedName: nextEncounter.breedName,
+		petStatus: nextEncounter.petStatus,
+		ownerName: nextEncounter.ownerName,
+		ownerPhone: nextEncounter.ownerPhone?.trim() || item.ownerPhone,
+	}));
+
 	const detail: EncounterDetailResponse = {
 		...baseDetail,
 		encounter: nextEncounter,
@@ -241,6 +254,7 @@ export function mergeEncounterDetailData(
 			baseDetail.safetyReviewedByName ??
 			allergyRecords?.lastReviewedByName ??
 			null,
+		followUps: mergedFollowUps,
 		tabCounts: {
 			...baseDetail.tabCounts,
 			safetyRiskCount: nextSafetyRiskCount,
@@ -260,6 +274,7 @@ export function mergeEncounterDetailData(
 
 	return {
 		detail,
+		petDetail: petDetail ?? null,
 		allergyRecords,
 		vaccineBook,
 		recentWeights,

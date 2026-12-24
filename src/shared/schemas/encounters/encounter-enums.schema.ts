@@ -92,6 +92,7 @@ export const encounterAmendmentTargetSectionSchema = z.enum([
 	"VITAL_SIGNS",
 	"DIAGNOSIS",
 	"PRESCRIPTION",
+	"SURGERY_RECORD",
 	"OTHER",
 ]);
 export type EncounterAmendmentTargetSectionDto = z.infer<
@@ -140,6 +141,7 @@ export type EncounterInClinicMedicationStatusDto = z.infer<
 export const encounterServiceChargeSourceSchema = z.enum([
 	"VACCINATION",
 	"CLINIC_SERVICE",
+	"SURGERY_RECORD",
 ]);
 export type EncounterServiceChargeSourceDto = z.infer<
 	typeof encounterServiceChargeSourceSchema
@@ -211,4 +213,76 @@ export const diagnosticAttachmentMimeTypeSchema = z.enum([
 ]);
 export type DiagnosticAttachmentMimeTypeDto = z.infer<
 	typeof diagnosticAttachmentMimeTypeSchema
+>;
+
+export const TREATMENT_CONSENT_NUMBER_MAX_LENGTH = 30;
+export const TREATMENT_CONSENT_NUMBER_PATTERN =
+	/^TCN-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
+
+export const treatmentConsentNumberSchema = z
+	.string()
+	.trim()
+	.max(TREATMENT_CONSENT_NUMBER_MAX_LENGTH)
+	.regex(TREATMENT_CONSENT_NUMBER_PATTERN);
+export type TreatmentConsentNumberDto = z.infer<
+	typeof treatmentConsentNumberSchema
+>;
+
+export const consentRelationshipToPetSchema = z.enum([
+	"OWNER",
+	"AUTHORIZED_PROXY",
+]);
+export type ConsentRelationshipToPetDto = z.infer<
+	typeof consentRelationshipToPetSchema
+>;
+
+export const consentSignatureMimeTypeSchema =
+	diagnosticAttachmentMimeTypeSchema;
+export type ConsentSignatureMimeTypeDto = DiagnosticAttachmentMimeTypeDto;
+
+export const SURGERY_NUMBER_MAX_LENGTH = 30;
+export const SURGERY_NUMBER_PATTERN = /^SUR-[0-9]{6}-[A-Z]{2}[0-9]{4,}$/;
+
+export const surgeryNumberSchema = z
+	.string()
+	.trim()
+	.max(SURGERY_NUMBER_MAX_LENGTH)
+	.regex(SURGERY_NUMBER_PATTERN);
+export type SurgeryNumberDto = z.infer<typeof surgeryNumberSchema>;
+
+export const surgeryProcedureCategorySchema = z.enum([
+	"SURGERY",
+	"DENTAL",
+	"MINOR_PROCEDURE",
+]);
+export type SurgeryProcedureCategoryDto = z.infer<
+	typeof surgeryProcedureCategorySchema
+>;
+
+export const surgeryAnesthesiaTypeSchema = z.enum([
+	"GENERAL",
+	"LOCAL",
+	"SEDATION",
+	"NONE",
+]);
+export type SurgeryAnesthesiaTypeDto = z.infer<
+	typeof surgeryAnesthesiaTypeSchema
+>;
+
+export const surgeryStatusSchema = z.enum([
+	"IN_PROGRESS",
+	"IN_RECOVERY",
+	"DISCHARGED_HOME",
+	"REFERRED",
+	"CANCELLED",
+]);
+export type SurgeryStatusDto = z.infer<typeof surgeryStatusSchema>;
+
+export const anesthesiaMonitoringPhaseSchema = z.enum([
+	"PRE_OP",
+	"INTRA_OP",
+	"RECOVERY",
+]);
+export type AnesthesiaMonitoringPhaseDto = z.infer<
+	typeof anesthesiaMonitoringPhaseSchema
 >;

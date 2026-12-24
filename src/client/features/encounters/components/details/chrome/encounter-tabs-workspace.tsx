@@ -1,4 +1,3 @@
-import { CalendarClock, ExternalLink, Lock, Scissors } from "lucide-react";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { ENCOUNTER_DETAIL_TAB_DEFINITIONS } from "#/client/features/encounters/helpers/encounter-detail-labels.helper";
 import { AppAlert } from "#/client/shared/components/app-alert";
@@ -9,17 +8,6 @@ import {
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
 import {
-	AppCard,
-	AppCardContent,
-	AppCardDescription,
-	AppCardHeader,
-	AppCardTitle,
-} from "#/client/shared/components/app-card";
-import {
-	AppButtonLink,
-	BUTTON_TRANSLUCENT_HOVER,
-} from "#/client/shared/components/app-link";
-import {
 	Tabs,
 	TabsContent,
 	TabsList,
@@ -28,8 +16,10 @@ import {
 import type { EncounterDetailTabDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import { EncounterTabClinical } from "../tab-clinical/encounter-tab-clinical";
 import { EncounterTabDiagnostics } from "../tab-diagnostics/encounter-tab-diagnostics";
+import { EncounterTabDocuments } from "../tab-documents/encounter-tab-documents";
 import { EncounterTabMedications } from "../tab-medications/encounter-tab-medications";
 import { EncounterTabSafetyVaccines } from "../tab-safety/encounter-tab-safety-vaccines";
+import { EncounterTabSurgery } from "../tab-surgery/encounter-tab-surgery";
 import { EncounterSafetyStrip } from "./encounter-safety-strip";
 
 export function EncounterTabsWorkspace() {
@@ -123,9 +113,14 @@ export function EncounterTabsWorkspace() {
 								</WarningBadge>
 							) : null}
 							{tab.id === "documents-amendments" &&
-							tabCounts.documentCount + tabCounts.amendmentCount > 0 ? (
+							tabCounts.followUpCount +
+								tabCounts.documentCount +
+								tabCounts.amendmentCount >
+								0 ? (
 								<GhostBadge className="pr-0.5 pl-1.5 tabular-nums">
-									{tabCounts.documentCount + tabCounts.amendmentCount}
+									{tabCounts.followUpCount +
+										tabCounts.documentCount +
+										tabCounts.amendmentCount}
 								</GhostBadge>
 							) : null}
 						</TabsTrigger>
@@ -154,68 +149,12 @@ export function EncounterTabsWorkspace() {
 
 			<TabsContent value="surgery" className="flex flex-col gap-4">
 				<EncounterSafetyStrip />
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle className="flex items-center gap-2">
-							<Scissors className="size-4 text-primary" aria-hidden="true" />
-							<span>ผ่าตัด วิสัญญี &amp; หัตถการ</span>
-						</AppCardTitle>
-						<AppCardDescription className="text-sm leading-relaxed">
-							เชื่อมโยงบันทึกการผ่าตัด สัญญาณชีพระหว่างวางยาสลบ
-							และการประเมินก่อนผ่าตัดสำหรับเคสนี้
-						</AppCardDescription>
-					</AppCardHeader>
-					<AppCardContent className="flex flex-wrap items-center gap-3">
-						<AppButtonLink
-							to="/surgeries"
-							size="sm"
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_HOVER}
-						>
-							<span>เปิดตารางห้องผ่าตัด</span>
-							<ExternalLink aria-hidden="true" />
-						</AppButtonLink>
-					</AppCardContent>
-				</AppCard>
+				<EncounterTabSurgery />
 			</TabsContent>
 
 			<TabsContent value="documents-amendments" className="flex flex-col gap-4">
 				<EncounterSafetyStrip />
-				<AppCard>
-					<AppCardHeader>
-						<AppCardTitle className="flex items-center gap-2">
-							{isTerminal ? (
-								<Lock className="size-4 text-primary" aria-hidden="true" />
-							) : (
-								<CalendarClock
-									className="size-4 text-primary"
-									aria-hidden="true"
-								/>
-							)}
-							<span>
-								เอกสารทางการแพทย์ นัดติดตามอาการ &amp; บันทึกแก้ไข (Amendments)
-							</span>
-						</AppCardTitle>
-						<AppCardDescription className="text-sm leading-relaxed">
-							จัดการใบรับรองแพทย์ คำแนะนำกลับบ้าน แผนติดตามอาการ
-							และการแก้ไขเวชระเบียนแบบโปร่งใสหลังปิดเคส
-						</AppCardDescription>
-					</AppCardHeader>
-					<AppCardContent className="flex flex-wrap items-center gap-3">
-						<GhostBadge className="tabular-nums">
-							เอกสารทั้งหมดในเคสนี้: {tabCounts.documentCount} ฉบับ
-						</GhostBadge>
-						<AppButtonLink
-							to="/appointments"
-							size="sm"
-							variant="ghost"
-							className={BUTTON_TRANSLUCENT_HOVER}
-						>
-							<span>เปิดตารางนัดหมาย &amp; คิว</span>
-							<ExternalLink aria-hidden="true" />
-						</AppButtonLink>
-					</AppCardContent>
-				</AppCard>
+				<EncounterTabDocuments />
 			</TabsContent>
 		</Tabs>
 	);

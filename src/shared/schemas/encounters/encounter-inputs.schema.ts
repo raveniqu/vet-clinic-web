@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appointmentFollowUpTypeSchema } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
 import { employeeRoleSchema } from "#/shared/schemas/employees/employee-enums.schema";
 import {
@@ -29,13 +30,21 @@ import {
 	updatePetChronicConditionStatusInputSchema,
 } from "#/shared/schemas/pets/pet-inputs.schema";
 import {
+	anesthesiaMonitoringPhaseSchema,
+	consentRelationshipToPetSchema,
+	consentSignatureMimeTypeSchema,
 	diagnosticAbnormalFlagSchema,
 	diagnosticAttachmentMimeTypeSchema,
+	encounterAmendmentTargetSectionSchema,
 	encounterDiagnosisTypeSchema,
+	encounterDocumentTypeSchema,
 	encounterMucousMembraneSchema,
 	encounterNumberSchema,
 	encounterStatusSchema,
 	encounterTypeSchema,
+	surgeryAnesthesiaTypeSchema,
+	surgeryProcedureCategorySchema,
+	surgeryStatusSchema,
 } from "./encounter-enums.schema";
 
 export const ENCOUNTER_CHIEF_COMPLAINT_MAX_LENGTH = 1000;
@@ -743,4 +752,427 @@ export const cancelDiagnosticOrderInputSchema = z.object({
 });
 export type CancelDiagnosticOrderInput = z.infer<
 	typeof cancelDiagnosticOrderInputSchema
+>;
+
+export const ENCOUNTER_CONSENT_PROCEDURE_MAX_LENGTH = 500;
+export const ENCOUNTER_CONSENT_RISKS_MAX_LENGTH = 2000;
+export const ENCOUNTER_CONSENT_SIGNER_MAX_LENGTH = 200;
+export const ENCOUNTER_SURGERY_NAME_MAX_LENGTH = 255;
+export const ENCOUNTER_SURGERY_TEXT_MAX_LENGTH = 3000;
+export const ENCOUNTER_ANESTHESIA_NOTES_MAX_LENGTH = 1000;
+export const ENCOUNTER_SURGERY_CANCEL_REASON_MAX_LENGTH = 500;
+export const ENCOUNTER_REFERRAL_HOSPITAL_MAX_LENGTH = 200;
+
+export const createTreatmentConsentInputSchema = z.object({
+	...encounterSafetyActorFields,
+	costEstimateId: z.int().positive().nullable().default(null),
+	procedureSummary: z
+		.string()
+		.trim()
+		.min(3, "กรุณาระบุสรุปหัตถการหรือแผนการรักษา")
+		.max(ENCOUNTER_CONSENT_PROCEDURE_MAX_LENGTH),
+	risksExplained: z
+		.string()
+		.trim()
+		.min(3, "กรุณาระบุรายละเอียดความเสี่ยงและทางเลือกที่อธิบายให้เจ้าของทราบ")
+		.max(ENCOUNTER_CONSENT_RISKS_MAX_LENGTH),
+	isGranted: z.boolean(),
+	signedByName: z
+		.string()
+		.trim()
+		.min(2, "กรุณาระบุชื่อผู้ลงนามในใบยินยอม")
+		.max(ENCOUNTER_CONSENT_SIGNER_MAX_LENGTH),
+	relationshipToPet: consentRelationshipToPetSchema.default("OWNER"),
+	signatureFileName: z.string().trim().max(255).nullable().default(null),
+	signatureMimeType: consentSignatureMimeTypeSchema.nullable().default(null),
+	signatureFileUrl: z.string().trim().nullable().default(null),
+});
+export type CreateTreatmentConsentInput = z.infer<
+	typeof createTreatmentConsentInputSchema
+>;
+
+export const updateTreatmentConsentInputSchema = z.object({
+	...encounterSafetyActorFields,
+	treatmentConsentId: z.int().positive(),
+	costEstimateId: z.int().positive().nullable().optional(),
+	procedureSummary: z
+		.string()
+		.trim()
+		.min(3, "กรุณาระบุสรุปหัตถการหรือแผนการรักษา")
+		.max(ENCOUNTER_CONSENT_PROCEDURE_MAX_LENGTH)
+		.optional(),
+	risksExplained: z
+		.string()
+		.trim()
+		.min(3, "กรุณาระบุรายละเอียดความเสี่ยงและทางเลือกที่อธิบายให้เจ้าของทราบ")
+		.max(ENCOUNTER_CONSENT_RISKS_MAX_LENGTH)
+		.optional(),
+	isGranted: z.boolean().optional(),
+	signedByName: z
+		.string()
+		.trim()
+		.min(2, "กรุณาระบุชื่อผู้ลงนามในใบยินยอม")
+		.max(ENCOUNTER_CONSENT_SIGNER_MAX_LENGTH)
+		.optional(),
+	relationshipToPet: consentRelationshipToPetSchema.optional(),
+	signatureFileName: z.string().trim().max(255).nullable().optional(),
+	signatureMimeType: consentSignatureMimeTypeSchema.nullable().optional(),
+	signatureFileUrl: z.string().trim().nullable().optional(),
+});
+export type UpdateTreatmentConsentInput = z.infer<
+	typeof updateTreatmentConsentInputSchema
+>;
+
+export const startSurgeryRecordInputSchema = z.object({
+	...encounterSafetyActorFields,
+	serviceCatalogId: z
+		.int({ error: "กรุณาเลือกรายการบริการผ่าตัดหรือหัตถการ" })
+		.positive(),
+	treatmentConsentId: z.int().positive().nullable().default(null),
+	procedureCategory: surgeryProcedureCategorySchema,
+	procedureName: z
+		.string()
+		.trim()
+		.min(2, "กรุณาระบุชื่อการผ่าตัดหรือหัตถการ")
+		.max(ENCOUNTER_SURGERY_NAME_MAX_LENGTH),
+	leadVeterinarianId: z.int().positive(),
+	assistantStaffId: z.int().positive().nullable().default(null),
+	anesthesiaType: surgeryAnesthesiaTypeSchema,
+	anestheticAgentsUsed: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	operativeFindings: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	complications: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	recoverySummary: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+	homeCareInstructions: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.default(null),
+});
+export type StartSurgeryRecordInput = z.infer<
+	typeof startSurgeryRecordInputSchema
+>;
+
+export const updateSurgeryRecordNotesInputSchema = z.object({
+	...encounterSafetyActorFields,
+	surgeryRecordId: z.int().positive(),
+	assistantStaffId: z.int().positive().nullable().optional(),
+	anestheticAgentsUsed: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	operativeFindings: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	complications: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	recoverySummary: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.optional(),
+	homeCareInstructions: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+		.nullable()
+		.optional(),
+});
+export type UpdateSurgeryRecordNotesInput = z.infer<
+	typeof updateSurgeryRecordNotesInputSchema
+>;
+
+export const transitionSurgeryStatusInputSchema = z
+	.object({
+		...encounterSafetyActorFields,
+		surgeryRecordId: z.int().positive(),
+		targetStatus: surgeryStatusSchema.exclude(["IN_PROGRESS"]),
+		recoverySummary: z
+			.string()
+			.trim()
+			.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+			.nullable()
+			.optional(),
+		homeCareInstructions: z
+			.string()
+			.trim()
+			.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+			.nullable()
+			.optional(),
+		shouldUpdatePetNeutered: z.boolean().default(false),
+		shouldCreateSutureRemovalFollowUp: z.boolean().default(false),
+		sutureRemovalDate: z.iso.date().nullable().optional(),
+		referralHospitalName: z
+			.string()
+			.trim()
+			.max(ENCOUNTER_REFERRAL_HOSPITAL_MAX_LENGTH)
+			.nullable()
+			.optional(),
+		referralReason: z
+			.string()
+			.trim()
+			.max(ENCOUNTER_SURGERY_CANCEL_REASON_MAX_LENGTH)
+			.nullable()
+			.optional(),
+		referralClinicalSummary: z
+			.string()
+			.trim()
+			.max(ENCOUNTER_SURGERY_TEXT_MAX_LENGTH)
+			.nullable()
+			.optional(),
+		cancellationReason: z
+			.string()
+			.trim()
+			.max(ENCOUNTER_SURGERY_CANCEL_REASON_MAX_LENGTH)
+			.nullable()
+			.optional(),
+	})
+	.superRefine((data, ctx) => {
+		if (
+			data.targetStatus === "REFERRED" &&
+			(!data.referralHospitalName ||
+				data.referralHospitalName.trim().length < 2)
+		) {
+			ctx.addIssue({
+				code: "custom",
+				message: "กรุณาระบุชื่อโรงพยาบาลสัตว์ปลายทางที่ส่งต่อ",
+				path: ["referralHospitalName"],
+			});
+		}
+		if (
+			data.targetStatus === "REFERRED" &&
+			(!data.referralReason || data.referralReason.trim().length < 3)
+		) {
+			ctx.addIssue({
+				code: "custom",
+				message: "กรุณาระบุเหตุผลในการส่งต่อโรงพยาบาลสัตว์",
+				path: ["referralReason"],
+			});
+		}
+		if (
+			data.targetStatus === "CANCELLED" &&
+			(!data.cancellationReason || data.cancellationReason.trim().length < 3)
+		) {
+			ctx.addIssue({
+				code: "custom",
+				message: "กรุณาระบุเหตุผลในการยกเลิกอย่างน้อย 3 ตัวอักษร",
+				path: ["cancellationReason"],
+			});
+		}
+	});
+export type TransitionSurgeryStatusInput = z.infer<
+	typeof transitionSurgeryStatusInputSchema
+>;
+
+export const recordAnesthesiaMonitoringLogInputSchema = z
+	.object({
+		...encounterSafetyActorFields,
+		surgeryRecordId: z.int().positive(),
+		phase: anesthesiaMonitoringPhaseSchema,
+		recordedAt: z.string().trim().min(1).optional(),
+		heartRateBpm: z
+			.int()
+			.min(10, "ชีพจรต้องอยู่ระหว่าง 10–400 ครั้ง/นาที")
+			.max(400, "ชีพจรต้องอยู่ระหว่าง 10–400 ครั้ง/นาที")
+			.nullable()
+			.default(null),
+		respiratoryRateBpm: z
+			.int()
+			.min(2, "อัตราหายใจต้องอยู่ระหว่าง 2–200 ครั้ง/นาที")
+			.max(200, "อัตราหายใจต้องอยู่ระหว่าง 2–200 ครั้ง/นาที")
+			.nullable()
+			.default(null),
+		spo2Percent: z
+			.int()
+			.min(0, "ค่าออกซิเจนต้องอยู่ระหว่าง 0–100%")
+			.max(100, "ค่าออกซิเจนต้องอยู่ระหว่าง 0–100%")
+			.nullable()
+			.default(null),
+		temperatureC: z
+			.number()
+			.min(25, "อุณหภูมิต้องอยู่ระหว่าง 25.0–45.0 °C")
+			.max(45, "อุณหภูมิต้องอยู่ระหว่าง 25.0–45.0 °C")
+			.nullable()
+			.default(null),
+		notes: z
+			.string()
+			.trim()
+			.max(ENCOUNTER_ANESTHESIA_NOTES_MAX_LENGTH)
+			.nullable()
+			.default(null),
+	})
+	.superRefine((data, ctx) => {
+		const hasMetric =
+			data.heartRateBpm !== null ||
+			data.respiratoryRateBpm !== null ||
+			data.spo2Percent !== null ||
+			data.temperatureC !== null ||
+			Boolean(data.notes?.trim());
+		if (!hasMetric) {
+			ctx.addIssue({
+				code: "custom",
+				message: "กรุณากรอกค่าสัญญาณชีพอย่างน้อย 1 รายการหรือระบุหมายเหตุ",
+				path: ["heartRateBpm"],
+			});
+		}
+	});
+export type RecordAnesthesiaMonitoringLogInput = z.infer<
+	typeof recordAnesthesiaMonitoringLogInputSchema
+>;
+
+export const removeAnesthesiaMonitoringLogInputSchema = z.object({
+	...encounterSafetyActorFields,
+	surgeryRecordId: z.int().positive(),
+	monitoringLogId: z.int().positive(),
+});
+export type RemoveAnesthesiaMonitoringLogInput = z.infer<
+	typeof removeAnesthesiaMonitoringLogInputSchema
+>;
+
+export const ENCOUNTER_FOLLOW_UP_REASON_MAX_LENGTH = 500;
+export const ENCOUNTER_FOLLOW_UP_NOTES_MAX_LENGTH = 500;
+export const ENCOUNTER_MEDICAL_DOCUMENT_TITLE_MAX_LENGTH = 200;
+export const ENCOUNTER_MEDICAL_DOCUMENT_SUMMARY_MAX_LENGTH = 5000;
+export const ENCOUNTER_AMENDMENT_REASON_MAX_LENGTH = 500;
+export const ENCOUNTER_AMENDMENT_CONTENT_MAX_LENGTH = 5000;
+
+export const createEncounterFollowUpInputSchema = z.object({
+	...encounterSafetyActorFields,
+	followUpType: appointmentFollowUpTypeSchema,
+	recommendedDate: z.iso.date("กรุณาระบุวันที่แนะนำสำหรับติดตามผล"),
+	reason: z
+		.string()
+		.trim()
+		.min(3, "กรุณาระบุเหตุผลหรือรายละเอียดการติดตามผลอย่างน้อย 3 ตัวอักษร")
+		.max(ENCOUNTER_FOLLOW_UP_REASON_MAX_LENGTH),
+	partySnapshot: z
+		.object({
+			petId: z.int().positive(),
+			petCode: z.string().trim().min(1).max(PET_CODE_MAX_LENGTH),
+			petName: z.string().trim().min(1).max(PET_NAME_MAX_LENGTH),
+			speciesName: z.string().trim().min(1).max(100),
+			speciesGroup: coreSpeciesGroupSchema,
+			breedName: z.string().trim().min(1).max(150),
+			petStatus: petStatusSchema,
+			ownerId: z.int().positive(),
+			ownerName: z.string().trim().min(1).max(255),
+			ownerPhone: z.string().trim().max(30).nullable(),
+		})
+		.optional(),
+});
+export type CreateEncounterFollowUpInput = z.infer<
+	typeof createEncounterFollowUpInputSchema
+>;
+
+export const completeEncounterFollowUpInputSchema = z.object({
+	...encounterSafetyActorFields,
+	followUpId: z.int().positive(),
+	completionNotes: z
+		.string()
+		.trim()
+		.max(ENCOUNTER_FOLLOW_UP_NOTES_MAX_LENGTH)
+		.nullable()
+		.optional(),
+});
+export type CompleteEncounterFollowUpInput = z.infer<
+	typeof completeEncounterFollowUpInputSchema
+>;
+
+export const cancelEncounterFollowUpInputSchema = z.object({
+	...encounterSafetyActorFields,
+	followUpId: z.int().positive(),
+	cancellationReason: z
+		.string()
+		.trim()
+		.min(3, "กรุณาระบุเหตุผลในการยกเลิกการติดตามผลอย่างน้อย 3 ตัวอักษร")
+		.max(ENCOUNTER_FOLLOW_UP_NOTES_MAX_LENGTH),
+});
+export type CancelEncounterFollowUpInput = z.infer<
+	typeof cancelEncounterFollowUpInputSchema
+>;
+
+export const createMedicalDocumentInputSchema = z
+	.object({
+		...encounterSafetyActorFields,
+		documentType: encounterDocumentTypeSchema,
+		title: z
+			.string()
+			.trim()
+			.min(3, "กรุณาระบุหัวเรื่องเอกสารทางการแพทย์")
+			.max(ENCOUNTER_MEDICAL_DOCUMENT_TITLE_MAX_LENGTH),
+		contentSummary: z
+			.string()
+			.trim()
+			.min(10, "กรุณาระบุเนื้อหาสรุปของเอกสารอย่างน้อย 10 ตัวอักษร")
+			.max(ENCOUNTER_MEDICAL_DOCUMENT_SUMMARY_MAX_LENGTH),
+		referredHospitalName: z
+			.string()
+			.trim()
+			.max(ENCOUNTER_REFERRAL_HOSPITAL_MAX_LENGTH)
+			.nullable()
+			.optional(),
+	})
+	.superRefine((data, ctx) => {
+		if (
+			data.documentType === "REFERRAL_LETTER" &&
+			(!data.referredHospitalName ||
+				data.referredHospitalName.trim().length < 2)
+		) {
+			ctx.addIssue({
+				code: "custom",
+				message: "กรุณาระบุชื่อโรงพยาบาลสัตว์ปลายทางสำหรับใบส่งตัวรักษาต่อ",
+				path: ["referredHospitalName"],
+			});
+		}
+	});
+export type CreateMedicalDocumentInput = z.infer<
+	typeof createMedicalDocumentInputSchema
+>;
+
+export const createClinicalAmendmentInputSchema = z.object({
+	...encounterSafetyActorFields,
+	targetSection: encounterAmendmentTargetSectionSchema,
+	amendmentReason: z
+		.string()
+		.trim()
+		.min(5, "กรุณาระบุเหตุผลในการบันทึกแก้ไขเพิ่มเติมอย่างน้อย 5 ตัวอักษร")
+		.max(ENCOUNTER_AMENDMENT_REASON_MAX_LENGTH),
+	amendmentContent: z
+		.string()
+		.trim()
+		.min(5, "กรุณาระบุเนื้อหาที่แก้ไขเพิ่มเติมอย่างน้อย 5 ตัวอักษร")
+		.max(ENCOUNTER_AMENDMENT_CONTENT_MAX_LENGTH),
+});
+export type CreateClinicalAmendmentInput = z.infer<
+	typeof createClinicalAmendmentInputSchema
 >;

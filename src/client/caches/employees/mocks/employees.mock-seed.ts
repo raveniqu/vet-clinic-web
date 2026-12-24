@@ -39,8 +39,46 @@ export const SEED_OWNER_EMPLOYEE: EmployeeRecordDto = {
 	deletedAt: null,
 };
 
+export const SEED_ASSISTANT_MINT_EMPLOYEE: EmployeeRecordDto = {
+	employeeId: 2,
+	prefix: "น.ส.",
+	firstName: "สุชาดา",
+	lastName: "ใจดี",
+	nickname: "น้องมิ้นต์",
+	fullName: "น.ส. สุชาดา ใจดี (น้องมิ้นต์)",
+	shortName: "น้องมิ้นต์",
+	role: "VET_ASSISTANT",
+	roleLabel: "ผู้ช่วยสัตวแพทย์",
+	phoneNumber: "0824455667",
+	username: "suchada.mint",
+	status: "ACTIVE",
+	createdAt: "2026-02-01T08:00:00+07:00",
+	updatedAt: "2026-12-01T08:00:00+07:00",
+	deletedAt: null,
+};
+
+export const SEED_ASSISTANT_BEAM_EMPLOYEE: EmployeeRecordDto = {
+	employeeId: 3,
+	prefix: "นาย",
+	firstName: "ธนกฤต",
+	lastName: "รักสัตว์",
+	nickname: "พี่บีม",
+	fullName: "นายธนกฤต รักสัตว์ (พี่บีม)",
+	shortName: "พี่บีม",
+	role: "VET_ASSISTANT",
+	roleLabel: "ผู้ช่วยสัตวแพทย์",
+	phoneNumber: "0867788990",
+	username: "thanakrit.beam",
+	status: "ACTIVE",
+	createdAt: "2026-03-10T08:00:00+07:00",
+	updatedAt: "2026-12-01T08:00:00+07:00",
+	deletedAt: null,
+};
+
 export const SEED_EMPLOYEES: readonly EmployeeRecordDto[] = [
 	SEED_OWNER_EMPLOYEE,
+	SEED_ASSISTANT_MINT_EMPLOYEE,
+	SEED_ASSISTANT_BEAM_EMPLOYEE,
 ];
 
 export const SEED_VET_LICENSES: readonly VetLicenseDto[] = [
@@ -60,7 +98,7 @@ export const SEED_VET_LICENSES: readonly VetLicenseDto[] = [
 export function buildSeedEmployeeWorkSchedules(
 	_todayIso = getTodayBangkokIsoDate(),
 ): readonly VetWorkScheduleDto[] {
-	return [1, 2, 3, 4, 5, 6, 7].map((dow) => ({
+	const ownerSchedules = [1, 2, 3, 4, 5, 6, 7].map((dow) => ({
 		scheduleId: dow,
 		employeeId: SEED_OWNER_EMPLOYEE.employeeId,
 		scheduleType: "RECURRING_WEEKLY" as const,
@@ -73,6 +111,40 @@ export function buildSeedEmployeeWorkSchedules(
 		status: "ACTIVE" as const,
 		notes: "เวรตรวจรักษาประจำสัปดาห์ (เจ้าของคลินิก)",
 	}));
+
+	const assistantMintSchedules = [1, 2, 3, 4, 5, 6].map((dow) => ({
+		scheduleId: 100 + dow,
+		employeeId: SEED_ASSISTANT_MINT_EMPLOYEE.employeeId,
+		scheduleType: "RECURRING_WEEKLY" as const,
+		dayOfWeek: dow,
+		workDate: null,
+		startTime: "09:00",
+		endTime: "18:00",
+		effectiveFrom: "2026-02-01",
+		effectiveTo: null,
+		status: "ACTIVE" as const,
+		notes: "เวรผู้ช่วยสัตวแพทย์และห้องผ่าตัด",
+	}));
+
+	const assistantBeamSchedules = [2, 3, 4, 5, 6, 7].map((dow) => ({
+		scheduleId: 200 + dow,
+		employeeId: SEED_ASSISTANT_BEAM_EMPLOYEE.employeeId,
+		scheduleType: "RECURRING_WEEKLY" as const,
+		dayOfWeek: dow,
+		workDate: null,
+		startTime: "10:00",
+		endTime: dow === 7 ? "18:00" : "20:00",
+		effectiveFrom: "2026-03-10",
+		effectiveTo: null,
+		status: "ACTIVE" as const,
+		notes: "เวรผู้ช่วยสัตวแพทย์และเตรียมสัตว์",
+	}));
+
+	return [
+		...ownerSchedules,
+		...assistantMintSchedules,
+		...assistantBeamSchedules,
+	];
 }
 
 export function buildSeedEmployeeStaffLeaves(

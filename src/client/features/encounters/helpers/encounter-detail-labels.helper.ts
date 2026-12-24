@@ -67,13 +67,13 @@ export const ENCOUNTER_DETAIL_TAB_DEFINITIONS: readonly EncounterTabDefinition[]
 		},
 		{
 			id: "surgery",
-			label: "ผ่าตัด & หัตถการ",
+			label: "ผ่าตัดและใบยินยอม",
 			shortLabel: "ผ่าตัด",
 		},
 		{
 			id: "documents-amendments",
-			label: "เอกสาร & แก้ไข",
-			shortLabel: "เอกสาร",
+			label: "ติดตามผล เอกสาร และแก้ไข",
+			shortLabel: "ติดตามผลและเอกสาร",
 		},
 	];
 
@@ -106,7 +106,7 @@ export function getEncounterPrimaryCtaMeta(
 		case "CLOSED":
 			return {
 				kind: "pos",
-				label: "ไปหน้าคิดเงิน (POS)",
+				label: "ไปหน้าคิดเงิน",
 			};
 		case "CANCELLED":
 			return null;

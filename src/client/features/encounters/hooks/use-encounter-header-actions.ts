@@ -10,6 +10,7 @@ export function useEncounterHeaderActions() {
 		merged,
 		permissions,
 		isMobile,
+		setActiveTab,
 		transitionStatus,
 		isTransitioningStatus,
 	} = useEncounterDetailContext();
@@ -88,6 +89,14 @@ export function useEncounterHeaderActions() {
 		requestCancelEncounter(encounter);
 	};
 
+	const showAddAmendmentShortcut =
+		status === "CLOSED" && permissions.canCreateClinicalAmendments;
+
+	const handleJumpToAmendments = () => {
+		if (!showAddAmendmentShortcut) return;
+		setActiveTab("documents-amendments", undefined, "documents");
+	};
+
 	const handleOpenMarkDeceased = () => {
 		if (
 			!permissions.canMarkPetDeceased ||
@@ -133,6 +142,8 @@ export function useEncounterHeaderActions() {
 		handleSendReadyDischarge,
 		canPrint: permissions.canPrintMedicalDocuments,
 		handleOpenPrintDocuments,
+		showAddAmendmentShortcut,
+		handleJumpToAmendments,
 		canPivotType: permissions.canPivotEncounterType && !isTerminal,
 		handleOpenAdaptivePivot,
 		canCancelEncounter: permissions.canCancelEncounter && !isTerminal,
