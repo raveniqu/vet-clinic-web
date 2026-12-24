@@ -69,7 +69,7 @@ export function EncounterMedicalDocumentsSection() {
 							<EmptyDescription className="leading-relaxed">
 								{capabilities.canIssueMedicalDocument
 									? "สามารถออกใบส่งตัวอัตโนมัติ สรุปการรักษา ใบรับรองสุขภาพ ใบรับรองวัคซีน หรือรายงานประวัติการรักษาได้ทันที"
-									: "เมื่อสัตวแพทย์ออกเอกสารทางการแพทย์ในเคสนี้ รายการเอกสารสำหรับตรวจสอบและสั่งพิมพ์จะปรากฏที่นี่"}
+									: "เมื่อสัตวแพทย์ออกเอกสารทางการแพทย์ในเคสนี้ รายการเอกสารจะปรากฏที่นี่"}
 							</EmptyDescription>
 						</EmptyHeader>
 						{capabilities.canIssueMedicalDocument ? (

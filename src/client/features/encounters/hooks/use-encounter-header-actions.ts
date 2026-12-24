@@ -16,8 +16,7 @@ export function useEncounterHeaderActions() {
 	} = useEncounterDetailContext();
 	const { openCloseSummary, openAdaptivePivot, openMarkDeceased } =
 		useEncounterDetailOverlayContext();
-	const { requestCancelEncounter, openPrintDocuments } =
-		useEncounterSharedOverlayContext();
+	const { requestCancelEncounter } = useEncounterSharedOverlayContext();
 
 	const { encounter } = merged.detail;
 	const status = encounter.encounterStatus;
@@ -72,11 +71,6 @@ export function useEncounterHeaderActions() {
 			encounterId: encounter.encounterId,
 			targetStatus: "READY_FOR_DISCHARGE",
 		});
-	};
-
-	const handleOpenPrintDocuments = () => {
-		if (!permissions.canPrintMedicalDocuments) return;
-		openPrintDocuments(encounter);
 	};
 
 	const handleOpenAdaptivePivot = () => {
@@ -140,8 +134,6 @@ export function useEncounterHeaderActions() {
 		handleHoldResults,
 		showReadyDischarge,
 		handleSendReadyDischarge,
-		canPrint: permissions.canPrintMedicalDocuments,
-		handleOpenPrintDocuments,
 		showAddAmendmentShortcut,
 		handleJumpToAmendments,
 		canPivotType: permissions.canPivotEncounterType && !isTerminal,

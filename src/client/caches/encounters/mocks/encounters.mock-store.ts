@@ -94,7 +94,6 @@ import type {
 	EncounterSkipPetVaccinePlanInput,
 	EncounterUpdatePetAllergyStatusInput,
 	EncounterUpdatePetChronicConditionStatusInput,
-	GetEncounterDocumentsInput,
 	MarkPetDeceasedFromEncounterInput,
 	PivotEncounterTypeInput,
 	ReceiveEncounterFromQueueInput,
@@ -148,7 +147,6 @@ import {
 	encounterSkipPetVaccinePlanInputSchema,
 	encounterUpdatePetAllergyStatusInputSchema,
 	encounterUpdatePetChronicConditionStatusInputSchema,
-	getEncounterDocumentsInputSchema,
 	markPetDeceasedFromEncounterInputSchema,
 	pivotEncounterTypeInputSchema,
 	receiveEncounterFromQueueInputSchema,
@@ -179,7 +177,6 @@ import type {
 	EncounterClinicalNoteDto,
 	EncounterDetailResponse,
 	EncounterDiagnosisItemDto,
-	EncounterDocumentsResponse,
 	EncounterFollowUpMutationResponse,
 	EncounterInClinicMedicationDto,
 	EncounterLinkedServiceChargeDto,
@@ -206,7 +203,6 @@ import {
 	encounterAnesthesiaMonitoringLogSchema,
 	encounterClinicalAmendmentItemSchema,
 	encounterDetailResponseSchema,
-	encounterDocumentsResponseSchema,
 	encounterFollowUpMutationResponseSchema,
 	encounterInClinicMedicationSchema,
 	encounterLinkedServiceChargeSchema,
@@ -1119,31 +1115,6 @@ export async function cancelEncounterInStore(
 	return encounterMutationResponseSchema.parse({
 		encounter: structuredClone(updatedEncounter),
 		summary: computeEncountersSummary(),
-	});
-}
-
-export async function getEncounterDocumentsInStore(
-	rawInput: GetEncounterDocumentsInput,
-): Promise<EncounterDocumentsResponse> {
-	const parsed = getEncounterDocumentsInputSchema.parse(rawInput);
-	const encounter = mockState.encounters.find(
-		(row) => row.encounterId === parsed.encounterId,
-	);
-	if (!encounter) {
-		throw new Error("ไม่พบข้อมูลเคสตรวจรักษาสำหรับพิมพ์เอกสาร");
-	}
-
-	const documents = [...mockState.medicalDocuments]
-		.filter((doc) => doc.encounterId === parsed.encounterId)
-		.sort(
-			(a, b) =>
-				b.issuedAt.localeCompare(a.issuedAt) || b.documentId - a.documentId,
-		)
-		.map((doc) => structuredClone(doc));
-
-	return encounterDocumentsResponseSchema.parse({
-		encounter: structuredClone(encounter),
-		documents,
 	});
 }
 

@@ -69,7 +69,7 @@ export function EncounterFollowUpCard() {
 						<AppButtonLink
 							to="/appointments"
 							search={appointmentBookSearch}
-							size="sm"
+							size="xs"
 							variant="default"
 						>
 							<CalendarPlus data-icon="inline-start" aria-hidden="true" />
@@ -81,7 +81,7 @@ export function EncounterFollowUpCard() {
 						<AppButtonLink
 							to="/appointments"
 							search={appointmentViewSearch}
-							size="sm"
+							size="xs"
 							variant="outline"
 							className={BUTTON_TRANSLUCENT_HOVER}
 						>
@@ -93,7 +93,7 @@ export function EncounterFollowUpCard() {
 					{canComplete ? (
 						<Button
 							type="button"
-							size="sm"
+							size="xs"
 							variant="outline"
 							className={BUTTON_TRANSLUCENT_HOVER}
 							onClick={openCompleteDialog}
@@ -106,8 +106,8 @@ export function EncounterFollowUpCard() {
 					{canCancel ? (
 						<Button
 							type="button"
-							size="sm"
-							variant="ghost"
+							size="xs"
+							variant="destructive"
 							className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 							onClick={openCancelDialog}
 						>

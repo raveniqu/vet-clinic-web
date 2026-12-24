@@ -3,7 +3,6 @@ import { updatePetFn } from "#/server-functions/pets/update-pet.fn";
 import type { TransitionSurgeryStatusInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { SurgeryRecordMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import type { UpdatePetInput } from "#/shared/schemas/pets/pet-inputs.schema";
-import { encounterKeys } from "../keys";
 import { transitionSurgeryStatusInStore } from "../mocks/encounters.mock-store";
 import { syncEncountersCache } from "./sync-encounters-cache";
 
@@ -55,19 +54,12 @@ export function useTransitionSurgeryStatusMutation() {
 			},
 		},
 		onSuccess: async (result, variables) => {
-			await Promise.all([
-				syncEncountersCache(queryClient, {
-					encounterId: result.encounter.encounterId,
-					petId: result.encounter.petId,
-					ownerId: result.encounter.ownerId,
-					syncPetRecordStatus: Boolean(
-						variables.payload.shouldUpdatePetNeutered,
-					),
-				}),
-				queryClient.invalidateQueries({
-					queryKey: encounterKeys.documents(result.encounter.encounterId),
-				}),
-			]);
+			await syncEncountersCache(queryClient, {
+				encounterId: result.encounter.encounterId,
+				petId: result.encounter.petId,
+				ownerId: result.encounter.ownerId,
+				syncPetRecordStatus: Boolean(variables.payload.shouldUpdatePetNeutered),
+			});
 		},
 	});
 }

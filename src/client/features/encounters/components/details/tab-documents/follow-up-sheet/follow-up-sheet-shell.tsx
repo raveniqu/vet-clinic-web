@@ -1,5 +1,6 @@
 import { CalendarClock } from "lucide-react";
-import { FollowUpDetailsFieldset } from "#/client/features/encounters/components/details/tab-documents/follow-up-sheet/follow-up-details-fieldset";
+import { FollowUpReasonFieldset } from "#/client/features/encounters/components/details/tab-documents/follow-up-sheet/follow-up-reason-fieldset";
+import { FollowUpScheduleFieldset } from "#/client/features/encounters/components/details/tab-documents/follow-up-sheet/follow-up-schedule-fieldset";
 import { FollowUpSheetFooter } from "#/client/features/encounters/components/details/tab-documents/follow-up-sheet/follow-up-sheet-footer";
 import { useFollowUpFormContext } from "#/client/features/encounters/contexts/follow-up-form.context";
 import { AppAlert } from "#/client/shared/components/app-alert";
@@ -20,6 +21,7 @@ export function FollowUpSheetShell() {
 		form,
 		encounter,
 		submitError,
+		clearSubmitError,
 		isSubmitting,
 		handleSheetOpenChange,
 		isDiscardDialogOpen,
@@ -39,13 +41,13 @@ export function FollowUpSheetShell() {
 							<AppSheetTitle icon={CalendarClock}>
 								เพิ่มรายการติดตามผลหลังรักษา
 							</AppSheetTitle>
-							<GhostBadge className="tabular-nums">
+							<GhostBadge className="text-xs tabular-nums">
 								{encounter.petCode}
 							</GhostBadge>
 						</div>
 						<AppSheetDescription className="leading-relaxed">
 							กำหนดประเภทการติดตาม วันที่แนะนำ และเหตุผลสำหรับ {encounter.petName}{" "}
-							(เจ้าของ: {encounter.ownerName}) โดยจะแสดงให้ลงนัดหมายจริงต่อได้ทันที
+							(เจ้าของ: {encounter.ownerName}) โดยจะซิงค์เข้าหน้าตารางนัดหมายทันที
 						</AppSheetDescription>
 					</AppSheetHeader>
 
@@ -61,6 +63,7 @@ export function FollowUpSheetShell() {
 						<form
 							id={formId}
 							noValidate
+							onChange={() => clearSubmitError()}
 							onSubmit={(event) => {
 								event.preventDefault();
 								event.stopPropagation();
@@ -68,7 +71,8 @@ export function FollowUpSheetShell() {
 							}}
 							className="flex flex-col gap-6 p-px"
 						>
-							<FollowUpDetailsFieldset />
+							<FollowUpScheduleFieldset />
+							<FollowUpReasonFieldset />
 						</form>
 					</div>
 

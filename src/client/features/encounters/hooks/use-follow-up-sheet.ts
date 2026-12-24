@@ -10,11 +10,11 @@ import type { FollowUpSheetFormValues } from "#/client/features/encounters/model
 import {
 	FOLLOW_UP_DATE_OFFSET_PRESETS,
 	FOLLOW_UP_REASON_PRESETS,
+	FOLLOW_UP_TYPE_DESCRIPTIONS,
 	FOLLOW_UP_TYPE_LABELS,
 	FOLLOW_UP_TYPE_ORDER,
 	followUpSheetFormSchema,
 } from "#/client/features/encounters/models/encounters-documents-forms.model";
-import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import { useAppForm } from "#/client/shared/components/app-form";
 import { addDaysToIsoDate } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
@@ -39,13 +39,23 @@ export function useFollowUpSheet() {
 	const todayIso = getTodayBangkokIsoDate();
 	const defaultRecommendedDate = addDaysToIsoDate(todayIso, 7);
 
-	const typeOptions = useMemo<readonly AppFormSelectOption[]>(
+	const typeOptions = useMemo(
 		() =>
 			FOLLOW_UP_TYPE_ORDER.map((typeValue) => ({
 				value: typeValue,
 				label: FOLLOW_UP_TYPE_LABELS[typeValue],
+				description: FOLLOW_UP_TYPE_DESCRIPTIONS[typeValue],
 			})),
 		[],
+	);
+
+	const dateOffsetPresets = useMemo(
+		() =>
+			FOLLOW_UP_DATE_OFFSET_PRESETS.map((preset) => ({
+				...preset,
+				isoDate: addDaysToIsoDate(todayIso, preset.offsetDays),
+			})),
+		[todayIso],
 	);
 
 	const form = useAppForm({
@@ -114,15 +124,18 @@ export function useFollowUpSheet() {
 		onClose: closeFollowUpSheet,
 	});
 
+	const clearSubmitError = () => {
+		if (submitError) {
+			setSubmitError(null);
+		}
+	};
+
 	const applyDateOffsetPreset = (offsetDays: number) => {
+		clearSubmitError();
 		form.setFieldValue(
 			"recommendedDate",
 			addDaysToIsoDate(getTodayBangkokIsoDate(), offsetDays),
 		);
-	};
-
-	const applyReasonPreset = (presetText: string) => {
-		form.setFieldValue("reason", presetText);
 	};
 
 	return {
@@ -131,10 +144,10 @@ export function useFollowUpSheet() {
 		form,
 		encounter,
 		typeOptions,
-		dateOffsetPresets: FOLLOW_UP_DATE_OFFSET_PRESETS,
+		dateOffsetPresets,
 		reasonPresets: FOLLOW_UP_REASON_PRESETS,
 		applyDateOffsetPreset,
-		applyReasonPreset,
+		clearSubmitError,
 		isSubmitting,
 		submitError,
 		...discardGuard,

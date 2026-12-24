@@ -8,12 +8,12 @@ import { resolveEncounterSafetyActor } from "#/client/features/encounters/helper
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import type { ClinicalAmendmentSheetFormValues } from "#/client/features/encounters/models/encounters-documents-forms.model";
 import {
+	AMENDMENT_TARGET_SECTION_DESCRIPTIONS,
 	AMENDMENT_TARGET_SECTION_LABELS,
 	AMENDMENT_TARGET_SECTION_ORDER,
 	CLINICAL_AMENDMENT_REASON_PRESETS,
 	clinicalAmendmentSheetFormSchema,
 } from "#/client/features/encounters/models/encounters-documents-forms.model";
-import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import { useAppForm } from "#/client/shared/components/app-form";
 
 export function useClinicalAmendmentSheet() {
@@ -33,11 +33,12 @@ export function useClinicalAmendmentSheet() {
 		fallbackVetId: encounter.veterinarianId,
 	});
 
-	const targetSectionOptions = useMemo<readonly AppFormSelectOption[]>(
+	const targetSectionOptions = useMemo(
 		() =>
 			AMENDMENT_TARGET_SECTION_ORDER.map((sectionValue) => ({
 				value: sectionValue,
 				label: AMENDMENT_TARGET_SECTION_LABELS[sectionValue],
+				description: AMENDMENT_TARGET_SECTION_DESCRIPTIONS[sectionValue],
 			})),
 		[],
 	);
@@ -96,8 +97,10 @@ export function useClinicalAmendmentSheet() {
 		onClose: closeAmendmentSheet,
 	});
 
-	const applyReasonPreset = (preset: string) => {
-		form.setFieldValue("amendmentReason", preset);
+	const clearSubmitError = () => {
+		if (submitError) {
+			setSubmitError(null);
+		}
 	};
 
 	return {
@@ -107,7 +110,7 @@ export function useClinicalAmendmentSheet() {
 		encounter,
 		targetSectionOptions,
 		reasonPresets: CLINICAL_AMENDMENT_REASON_PRESETS,
-		applyReasonPreset,
+		clearSubmitError,
 		isSubmitting,
 		submitError,
 		...discardGuard,

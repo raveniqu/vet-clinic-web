@@ -1,6 +1,7 @@
 import { FilePenLine } from "lucide-react";
 import { ClinicalAmendmentDetailsFieldset } from "#/client/features/encounters/components/details/tab-documents/clinical-amendment-sheet/clinical-amendment-details-fieldset";
 import { ClinicalAmendmentSheetFooter } from "#/client/features/encounters/components/details/tab-documents/clinical-amendment-sheet/clinical-amendment-sheet-footer";
+import { ClinicalAmendmentTargetFieldset } from "#/client/features/encounters/components/details/tab-documents/clinical-amendment-sheet/clinical-amendment-target-fieldset";
 import { useClinicalAmendmentFormContext } from "#/client/features/encounters/contexts/clinical-amendment-form.context";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { GhostBadge } from "#/client/shared/components/app-badge";
@@ -20,6 +21,7 @@ export function ClinicalAmendmentSheetShell() {
 		form,
 		encounter,
 		submitError,
+		clearSubmitError,
 		isSubmitting,
 		handleSheetOpenChange,
 		isDiscardDialogOpen,
@@ -39,7 +41,7 @@ export function ClinicalAmendmentSheetShell() {
 							<AppSheetTitle icon={FilePenLine}>
 								บันทึกแก้ไขเพิ่มเติมเวชระเบียน
 							</AppSheetTitle>
-							<GhostBadge className="tabular-nums">
+							<GhostBadge className="text-xs tabular-nums">
 								{encounter.encounterNumber}
 							</GhostBadge>
 						</div>
@@ -50,6 +52,12 @@ export function ClinicalAmendmentSheetShell() {
 					</AppSheetHeader>
 
 					<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 md:px-6">
+						<AppAlert
+							alertType="warning"
+							title="บันทึกต่อท้ายถาวร — ไม่สามารถแก้ไขหรือลบย้อนหลังได้"
+							description="โปรดตรวจสอบส่วนของเวชระเบียนที่อ้างอิง เหตุผล และเนื้อหาที่ต้องการเพิ่มเติมให้ถูกต้องครบถ้วนก่อนกดบันทึก"
+						/>
+
 						{submitError ? (
 							<AppAlert
 								alertType="negative"
@@ -61,6 +69,7 @@ export function ClinicalAmendmentSheetShell() {
 						<form
 							id={formId}
 							noValidate
+							onChange={() => clearSubmitError()}
 							onSubmit={(event) => {
 								event.preventDefault();
 								event.stopPropagation();
@@ -68,6 +77,7 @@ export function ClinicalAmendmentSheetShell() {
 							}}
 							className="flex flex-col gap-6 p-px"
 						>
+							<ClinicalAmendmentTargetFieldset />
 							<ClinicalAmendmentDetailsFieldset />
 						</form>
 					</div>

@@ -12,7 +12,6 @@ export interface EncounterRbacPermissions {
 	readonly canCreateDirectEmergency: boolean;
 	readonly canReceiveFromQueue: boolean;
 	readonly canCancelEncounter: boolean;
-	readonly canPrintMedicalDocuments: boolean;
 	readonly canTransitionEncounterStatus: boolean;
 	readonly canPivotEncounterType: boolean;
 	readonly canConfirmSafety: boolean;
@@ -55,7 +54,6 @@ export function getEncounterRbacPermissions(
 			canCreateDirectEmergency: true,
 			canReceiveFromQueue: true,
 			canCancelEncounter: true,
-			canPrintMedicalDocuments: true,
 			canTransitionEncounterStatus: true,
 			canPivotEncounterType: true,
 			canConfirmSafety: true,
@@ -96,7 +94,6 @@ export function getEncounterRbacPermissions(
 			canCreateDirectEmergency: false,
 			canReceiveFromQueue: true,
 			canCancelEncounter: false,
-			canPrintMedicalDocuments: true,
 			canTransitionEncounterStatus: false,
 			canPivotEncounterType: false,
 			canConfirmSafety: false,
@@ -136,7 +133,6 @@ export function getEncounterRbacPermissions(
 		canCreateDirectEmergency: false,
 		canReceiveFromQueue: false,
 		canCancelEncounter: false,
-		canPrintMedicalDocuments: role === "RECEPTIONIST",
 		canTransitionEncounterStatus: false,
 		canPivotEncounterType: false,
 		canConfirmSafety: false,

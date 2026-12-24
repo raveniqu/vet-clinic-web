@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CreateMedicalDocumentInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { MedicalDocumentMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
-import { encounterKeys } from "../keys";
 import { createMedicalDocumentInStore } from "../mocks/encounters.mock-store";
 import { syncEncountersCache } from "./sync-encounters-cache";
 
@@ -18,15 +17,10 @@ export function useCreateMedicalDocumentMutation() {
 			},
 		},
 		onSuccess: async (result) => {
-			await Promise.all([
-				syncEncountersCache(queryClient, {
-					encounterId: result.encounter.encounterId,
-					petId: result.encounter.petId,
-				}),
-				queryClient.invalidateQueries({
-					queryKey: encounterKeys.documents(result.encounter.encounterId),
-				}),
-			]);
+			await syncEncountersCache(queryClient, {
+				encounterId: result.encounter.encounterId,
+				petId: result.encounter.petId,
+			});
 		},
 	});
 }

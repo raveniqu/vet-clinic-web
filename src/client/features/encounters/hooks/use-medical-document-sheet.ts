@@ -1,10 +1,9 @@
 import { useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
 import { useCreateMedicalDocumentMutation } from "#/client/caches/encounters/mutates/create-medical-document.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
-import { useEncounterSharedOverlayContext } from "#/client/features/encounters/contexts/encounter-shared-overlay.context";
 import { useEncounterTabDocumentsContext } from "#/client/features/encounters/contexts/encounter-tab-documents.context";
 import { buildMedicalDocumentDraft } from "#/client/features/encounters/helpers/encounter-tab-documents.helper";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
@@ -15,10 +14,9 @@ import {
 	COMMON_REFERRAL_HOSPITALS,
 	DOCUMENT_TYPE_DESCRIPTIONS,
 	DOCUMENT_TYPE_ORDER,
+	DOCUMENT_TYPE_TOGGLE_LABELS,
 	medicalDocumentSheetFormSchema,
 } from "#/client/features/encounters/models/encounters-documents-forms.model";
-import { ENCOUNTER_DOCUMENT_TYPE_LABEL_MAP } from "#/client/features/encounters/models/encounters-table.model";
-import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import { useAppForm } from "#/client/shared/components/app-form";
 import type { EncounterDocumentTypeDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 
@@ -27,14 +25,12 @@ export function useMedicalDocumentSheet() {
 	const { merged, permissions, currentStaff } = useEncounterDetailContext();
 	const { medicalDocumentSheetTarget, closeMedicalDocumentSheet } =
 		useEncounterTabDocumentsContext();
-	const { openPrintDocuments } = useEncounterSharedOverlayContext();
 	const rosterQuery = useQuery(getEmployeeRosterQuery());
 
 	const createMutation = useCreateMedicalDocumentMutation();
 	const isSubmitting = createMutation.isPending;
 
 	const [submitError, setSubmitError] = useState<string | null>(null);
-	const submitAndPrintRef = useRef(false);
 
 	const { encounter } = merged.detail;
 	const actor = resolveEncounterSafetyActor({
@@ -55,11 +51,12 @@ export function useMedicalDocumentSheet() {
 		return fallback?.licenseNumber ?? null;
 	}, [actor.actorStaffId, rosterQuery.data?.vetLicenses]);
 
-	const documentTypeOptions = useMemo<readonly AppFormSelectOption[]>(
+	const documentTypeOptions = useMemo(
 		() =>
 			DOCUMENT_TYPE_ORDER.map((typeValue) => ({
 				value: typeValue,
-				label: ENCOUNTER_DOCUMENT_TYPE_LABEL_MAP[typeValue],
+				label: DOCUMENT_TYPE_TOGGLE_LABELS[typeValue],
+				description: DOCUMENT_TYPE_DESCRIPTIONS[typeValue],
 			})),
 		[],
 	);
@@ -75,17 +72,14 @@ export function useMedicalDocumentSheet() {
 			onSubmit: medicalDocumentSheetFormSchema,
 		},
 		onSubmitInvalid: () => {
-			submitAndPrintRef.current = false;
 			focusFirstInvalidFormControl();
 		},
 		onSubmit: async ({ value }) => {
 			if (isSubmitting || !medicalDocumentSheetTarget) return;
 			setSubmitError(null);
-			const shouldPrintAfterSave = submitAndPrintRef.current;
-			submitAndPrintRef.current = false;
 
 			try {
-				const result = await createMutation.mutateAsync({
+				await createMutation.mutateAsync({
 					encounterId: encounter.encounterId,
 					actorStaffId: actor.actorStaffId,
 					actorRole: actor.actorRole,
@@ -98,9 +92,6 @@ export function useMedicalDocumentSheet() {
 							: null,
 				});
 				closeMedicalDocumentSheet();
-				if (shouldPrintAfterSave) {
-					openPrintDocuments(result.encounter, result.document.documentId);
-				}
 			} catch (err) {
 				setSubmitError(
 					err instanceof Error
@@ -120,20 +111,13 @@ export function useMedicalDocumentSheet() {
 		(state) => state.values.referredHospitalName,
 	);
 	const isDirty = useStore(form.store, (state) => state.isDirty);
-
 	const isSummaryDirty = useStore(form.store, (state) =>
 		Boolean(state.fieldMeta.contentSummary?.isDirty),
 	);
-	const lastDocumentTypeRef = useRef<EncounterDocumentTypeDto | null>(null);
 
 	useEffect(() => {
-		if (!medicalDocumentSheetTarget) {
-			lastDocumentTypeRef.current = null;
-			return;
-		}
+		if (!medicalDocumentSheetTarget) return;
 		setSubmitError(null);
-		submitAndPrintRef.current = false;
-		lastDocumentTypeRef.current = medicalDocumentSheetTarget.presetDocumentType;
 		const draft = buildMedicalDocumentDraft({
 			merged,
 			documentType: medicalDocumentSheetTarget.presetDocumentType,
@@ -146,53 +130,33 @@ export function useMedicalDocumentSheet() {
 		});
 	}, [form, medicalDocumentSheetTarget, merged]);
 
-	useEffect(() => {
-		if (!medicalDocumentSheetTarget) return;
-		if (lastDocumentTypeRef.current === selectedDocumentType) return;
-		lastDocumentTypeRef.current = selectedDocumentType;
-
-		if (isSummaryDirty) return;
-		const draft = buildMedicalDocumentDraft({
-			merged,
-			documentType: selectedDocumentType,
-			referredHospitalName:
-				selectedDocumentType === "REFERRAL_LETTER" ? currentHospitalName : "",
-		});
-		form.setFieldValue("title", draft.title);
-		form.setFieldValue("contentSummary", draft.contentSummary);
-	}, [
-		currentHospitalName,
-		form,
-		isSummaryDirty,
-		medicalDocumentSheetTarget,
-		merged,
-		selectedDocumentType,
-	]);
-
 	const discardGuard = useEncounterSheetDiscardGuard({
 		isDirty,
 		isSubmitting,
 		onClose: closeMedicalDocumentSheet,
 	});
 
-	const applyDocumentTypeDraft = (
-		nextType: EncounterDocumentTypeDto,
-		hospitalNameOverride?: string,
-	) => {
-		const hospitalText =
-			hospitalNameOverride ??
-			(nextType === "REFERRAL_LETTER" ? currentHospitalName : "");
+	const clearSubmitError = () => {
+		if (submitError) {
+			setSubmitError(null);
+		}
+	};
+
+	const handleDocumentTypeChange = (nextType: EncounterDocumentTypeDto) => {
+		clearSubmitError();
+		if (isSummaryDirty) return;
 		const draft = buildMedicalDocumentDraft({
 			merged,
 			documentType: nextType,
-			referredHospitalName: hospitalText,
+			referredHospitalName:
+				nextType === "REFERRAL_LETTER" ? currentHospitalName : "",
 		});
-		form.setFieldValue("documentType", nextType);
 		form.setFieldValue("title", draft.title);
 		form.setFieldValue("contentSummary", draft.contentSummary);
 	};
 
 	const selectReferralHospitalPreset = (hospitalName: string) => {
+		clearSubmitError();
 		form.setFieldValue("referredHospitalName", hospitalName);
 		const draft = buildMedicalDocumentDraft({
 			merged,
@@ -204,6 +168,7 @@ export function useMedicalDocumentSheet() {
 	};
 
 	const recomposeFromEncounterData = () => {
+		clearSubmitError();
 		const draft = buildMedicalDocumentDraft({
 			merged,
 			documentType: selectedDocumentType,
@@ -213,27 +178,21 @@ export function useMedicalDocumentSheet() {
 		form.setFieldValue("contentSummary", draft.contentSummary);
 	};
 
-	const triggerSaveAndPrint = () => {
-		submitAndPrintRef.current = true;
-		void form.handleSubmit();
-	};
-
 	return {
 		open: medicalDocumentSheetTarget !== null,
 		formId,
 		form,
 		encounter,
 		selectedDocumentType,
-		selectedTypeDescription: DOCUMENT_TYPE_DESCRIPTIONS[selectedDocumentType],
 		documentTypeOptions,
 		commonReferralHospitals: COMMON_REFERRAL_HOSPITALS,
 		vetLicenseSnapshot,
 		isSubmitting,
 		submitError,
-		applyDocumentTypeDraft,
+		clearSubmitError,
+		handleDocumentTypeChange,
 		selectReferralHospitalPreset,
 		recomposeFromEncounterData,
-		triggerSaveAndPrint,
 		...discardGuard,
 	};
 }

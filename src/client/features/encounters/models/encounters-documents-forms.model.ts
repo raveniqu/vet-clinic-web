@@ -46,7 +46,27 @@ export const FOLLOW_UP_TYPE_LABELS: Readonly<
 	PHONE_CHECK: "โทรติดตามอาการ",
 };
 
+export const FOLLOW_UP_TYPE_DESCRIPTIONS: Readonly<
+	Record<(typeof FOLLOW_UP_TYPE_ORDER)[number], string>
+> = {
+	RECHECK: "นัดพบสัตวแพทย์เพื่อตรวจประเมินอาการและแผลซ้ำตามกำหนด",
+	SUTURE_REMOVAL: "นัดตรวจความเรียบร้อยของแผลผ่าตัดและตัดไหม",
+	LAB_RECHECK: "นัดฟังผลตรวจทางห้องปฏิบัติการหรือตรวจค่าเลือดติดตามอาการ",
+	VACCINE_NEXT: "นัดหมายเข้ารับวัคซีนเข็มกระตุ้นหรือโปรแกรมป้องกันโรค",
+	PHONE_CHECK: "นัดหมายให้ทีมคลินิกโทรสอบถามอาการหลังรับยาโดยไม่ต้องพาสัตว์มา",
+};
+
 export const DOCUMENT_TYPE_ORDER = encounterDocumentTypeSchema.options;
+
+export const DOCUMENT_TYPE_TOGGLE_LABELS: Readonly<
+	Record<(typeof DOCUMENT_TYPE_ORDER)[number], string>
+> = {
+	DISCHARGE_SUMMARY: "สรุปการรักษา",
+	REFERRAL_LETTER: "ใบส่งตัวรักษาต่อ",
+	HEALTH_CERTIFICATE: "ใบรับรองสุขภาพ",
+	VACCINATION_CERTIFICATE: "ใบรับรองวัคซีน",
+	MEDICAL_REPORT: "รายงานประวัติรักษา",
+};
 
 export const DOCUMENT_TYPE_DESCRIPTIONS: Readonly<
 	Record<(typeof DOCUMENT_TYPE_ORDER)[number], string>
@@ -70,6 +90,17 @@ export const AMENDMENT_TARGET_SECTION_LABELS: Readonly<
 	PRESCRIPTION: "ใบสั่งยา",
 	SURGERY_RECORD: "บันทึกการผ่าตัดและหัตถการ",
 	OTHER: "ข้อมูลเวชระเบียนอื่น ๆ",
+};
+
+export const AMENDMENT_TARGET_SECTION_DESCRIPTIONS: Readonly<
+	Record<(typeof AMENDMENT_TARGET_SECTION_ORDER)[number], string>
+> = {
+	CLINICAL_NOTE: "เพิ่มเติมประวัติการซักถาม ผลการตรวจร่างกาย หรือแผนการดูแลหลังปิดเคส",
+	VITAL_SIGNS: "ชี้แจงหรือเพิ่มเติมค่าสัญญาณชีพและการประเมินแรกรับ",
+	DIAGNOSIS: "ปรับปรุงหรือเพิ่มเติมคำวินิจฉัยหลังได้ผลยืนยันเพิ่มเติม",
+	PRESCRIPTION: "บันทึกเหตุผลการปรับคำแนะนำหรือขนาดยาที่แจ้งเจ้าของเพิ่มเติม",
+	SURGERY_RECORD: "เพิ่มเติมรายละเอียดหลังผ่าตัด การพักฟื้น หรือการดูแลแผล",
+	OTHER: "บันทึกแก้ไขเพิ่มเติมในหัวข้ออื่น ๆ เช่น อาการไม่พึงประสงค์หลังจำหน่าย",
 };
 
 export const FOLLOW_UP_DATE_OFFSET_PRESETS: readonly {

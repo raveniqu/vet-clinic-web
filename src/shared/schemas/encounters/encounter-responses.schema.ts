@@ -166,14 +166,6 @@ export type EncounterMedicalDocumentDto = z.infer<
 	typeof encounterMedicalDocumentSchema
 >;
 
-export const encounterDocumentsResponseSchema = z.object({
-	encounter: encounterListItemSchema,
-	documents: z.array(encounterMedicalDocumentSchema),
-});
-export type EncounterDocumentsResponse = z.infer<
-	typeof encounterDocumentsResponseSchema
->;
-
 export const encounterMutationResponseSchema = z.object({
 	encounter: encounterListItemSchema,
 	summary: encounterSummarySchema,

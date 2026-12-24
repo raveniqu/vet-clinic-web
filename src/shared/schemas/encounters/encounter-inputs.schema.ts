@@ -131,13 +131,6 @@ export const cancelEncounterInputSchema = z.object({
 });
 export type CancelEncounterInput = z.infer<typeof cancelEncounterInputSchema>;
 
-export const getEncounterDocumentsInputSchema = z.object({
-	encounterId: z.int().positive(),
-});
-export type GetEncounterDocumentsInput = z.infer<
-	typeof getEncounterDocumentsInputSchema
->;
-
 export const ENCOUNTER_DISCHARGE_INSTRUCTIONS_MAX_LENGTH = 2000;
 export const ENCOUNTER_DECEASED_REASON_MAX_LENGTH = 500;
 

@@ -24,9 +24,6 @@ interface EncountersOverlayContextValue {
 	readonly cancelTarget: EncounterListItemDto | null;
 	readonly requestCancelEncounter: (encounter: EncounterListItemDto) => void;
 	readonly closeCancelEncounter: () => void;
-	readonly printDocsTarget: EncounterListItemDto | null;
-	readonly openPrintDocuments: (encounter: EncounterListItemDto) => void;
-	readonly closePrintDocuments: () => void;
 }
 
 const EncountersOverlayContext =
@@ -44,14 +41,8 @@ export function EncountersOverlayProvider({
 	const [emergencyRegOpen, setEmergencyRegOpen] = useState(false);
 	const [pendingRegisteredEmergency, setPendingRegisteredEmergency] =
 		useState<EmergencyRegistrationResponse | null>(null);
-	const {
-		cancelTarget,
-		requestCancelEncounter,
-		closeCancelEncounter,
-		printDocsTarget,
-		openPrintDocuments,
-		closePrintDocuments,
-	} = useEncounterSharedOverlayContext();
+	const { cancelTarget, requestCancelEncounter, closeCancelEncounter } =
+		useEncounterSharedOverlayContext();
 
 	const openReceiveFromQueue = useCallback(() => {
 		setDirectEmergencyOpen(false);
@@ -95,21 +86,15 @@ export function EncountersOverlayProvider({
 			cancelTarget,
 			requestCancelEncounter,
 			closeCancelEncounter,
-			printDocsTarget,
-			openPrintDocuments,
-			closePrintDocuments,
 		}),
 		[
 			cancelTarget,
 			closeCancelEncounter,
-			closePrintDocuments,
 			consumePendingRegisteredEmergency,
 			directEmergencyOpen,
 			openDirectEmergency,
-			openPrintDocuments,
 			openReceiveFromQueue,
 			pendingRegisteredEmergency,
-			printDocsTarget,
 			receiveFromQueueOpen,
 			requestCancelEncounter,
 			switchDirectEmergencyToQuickReg,

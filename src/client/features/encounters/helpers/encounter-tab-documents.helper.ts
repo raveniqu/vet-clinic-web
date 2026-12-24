@@ -88,7 +88,6 @@ export interface EncounterTabDocumentsCapabilities {
 	readonly canManageFollowUps: boolean;
 	readonly canCompletePhoneFollowUps: boolean;
 	readonly canIssueMedicalDocument: boolean;
-	readonly canPrintMedicalDocument: boolean;
 	readonly canCreateAmendment: boolean;
 }
 
@@ -116,7 +115,6 @@ export function resolveEncounterTabDocumentsCapabilities(params: {
 			params.permissions.canCompletePhoneFollowUps && !isCancelled,
 		canIssueMedicalDocument:
 			params.permissions.canIssueMedicalDocuments && !isCancelled,
-		canPrintMedicalDocument: params.permissions.canPrintMedicalDocuments,
 		canCreateAmendment:
 			params.permissions.canCreateClinicalAmendments &&
 			isClosed &&

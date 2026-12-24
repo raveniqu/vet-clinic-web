@@ -1,6 +1,7 @@
 import { FileText } from "lucide-react";
-import { MedicalDocumentDetailsFieldset } from "#/client/features/encounters/components/details/tab-documents/medical-document-sheet/medical-document-details-fieldset";
+import { MedicalDocumentContentFieldset } from "#/client/features/encounters/components/details/tab-documents/medical-document-sheet/medical-document-content-fieldset";
 import { MedicalDocumentSheetFooter } from "#/client/features/encounters/components/details/tab-documents/medical-document-sheet/medical-document-sheet-footer";
+import { MedicalDocumentTypeFieldset } from "#/client/features/encounters/components/details/tab-documents/medical-document-sheet/medical-document-type-fieldset";
 import { useMedicalDocumentFormContext } from "#/client/features/encounters/contexts/medical-document-form.context";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import { GhostBadge } from "#/client/shared/components/app-badge";
@@ -19,7 +20,9 @@ export function MedicalDocumentSheetShell() {
 		formId,
 		form,
 		encounter,
+		vetLicenseSnapshot,
 		submitError,
+		clearSubmitError,
 		isSubmitting,
 		handleSheetOpenChange,
 		isDiscardDialogOpen,
@@ -37,7 +40,7 @@ export function MedicalDocumentSheetShell() {
 					<AppSheetHeader className="gap-2 p-4 md:p-6">
 						<div className="flex flex-wrap items-center gap-2 pr-8">
 							<AppSheetTitle icon={FileText}>ออกเอกสารทางการแพทย์</AppSheetTitle>
-							<GhostBadge className="tabular-nums">
+							<GhostBadge className="text-xs tabular-nums">
 								{encounter.encounterNumber}
 							</GhostBadge>
 						</div>
@@ -48,6 +51,16 @@ export function MedicalDocumentSheetShell() {
 					</AppSheetHeader>
 
 					<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 md:px-6">
+						<AppAlert
+							alertType="info"
+							title={
+								vetLicenseSnapshot
+									? `เลขที่ใบอนุญาตที่จะประทับบนเอกสาร: ${vetLicenseSnapshot}`
+									: "ยังไม่มีเลขที่ใบอนุญาตประกอบวิชาชีพที่ใช้งานอยู่ในทะเบียนพนักงาน"
+							}
+							description="ระบบจะบันทึกเลขที่ใบอนุญาตประกอบวิชาชีพการสัตวแพทย์ ณ วันที่ออกเอกสารควบคู่กับชื่อผู้ออกเอกสารไว้เป็นหลักฐานถาวร"
+						/>
+
 						{submitError ? (
 							<AppAlert
 								alertType="negative"
@@ -59,6 +72,7 @@ export function MedicalDocumentSheetShell() {
 						<form
 							id={formId}
 							noValidate
+							onChange={() => clearSubmitError()}
 							onSubmit={(event) => {
 								event.preventDefault();
 								event.stopPropagation();
@@ -66,7 +80,8 @@ export function MedicalDocumentSheetShell() {
 							}}
 							className="flex flex-col gap-6 p-px"
 						>
-							<MedicalDocumentDetailsFieldset />
+							<MedicalDocumentTypeFieldset />
+							<MedicalDocumentContentFieldset />
 						</form>
 					</div>
 
