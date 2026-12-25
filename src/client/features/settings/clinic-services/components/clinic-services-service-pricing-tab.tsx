@@ -1,4 +1,4 @@
-import { Check, HandCoins, History, Loader2 } from "lucide-react";
+import { Check, HandCoins, History, Loader2, Pencil } from "lucide-react";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	GhostBadge,
@@ -96,6 +96,7 @@ export function ClinicServicesServicePricingTab() {
 		handleEffectiveToSelect,
 		handlePriceReasonChange,
 		handleSubmitNewPrice,
+		handleOpenEditPrice,
 		handleUpdatePriceStatus,
 	} = useClinicServicesServicePricingTab();
 
@@ -369,33 +370,51 @@ export function ClinicServicesServicePricingTab() {
 										{(row.status === "DRAFT" || row.status === "ACTIVE") && (
 											<ItemActions className="flex flex-wrap gap-2">
 												{row.status === "DRAFT" && (
-													<Button
-														type="button"
-														size="xs"
-														variant="ghost"
-														className={BUTTON_TRANSLUCENT_HOVER}
-														disabled={isStatusPending}
-														onClick={() =>
-															void handleUpdatePriceStatus(
-																row.servicePriceId,
-																"ACTIVE",
-															)
-														}
-													>
-														{isRowUpdating ? (
-															<Loader2
-																className="animate-spin"
+													<>
+														<Button
+															type="button"
+															size="xs"
+															variant="ghost"
+															className={BUTTON_TRANSLUCENT_HOVER}
+															disabled={isStatusPending}
+															onClick={() =>
+																handleOpenEditPrice(row.servicePriceId)
+															}
+														>
+															<Pencil
 																data-icon="inline-start"
 																aria-hidden="true"
 															/>
-														) : (
-															<Check
-																data-icon="inline-start"
-																aria-hidden="true"
-															/>
-														)}
-														<span>เปิดใช้งาน</span>
-													</Button>
+															<span>แก้ไข</span>
+														</Button>
+														<Button
+															type="button"
+															size="xs"
+															variant="ghost"
+															className={BUTTON_TRANSLUCENT_HOVER}
+															disabled={isStatusPending}
+															onClick={() =>
+																void handleUpdatePriceStatus(
+																	row.servicePriceId,
+																	"ACTIVE",
+																)
+															}
+														>
+															{isRowUpdating ? (
+																<Loader2
+																	className="animate-spin"
+																	data-icon="inline-start"
+																	aria-hidden="true"
+																/>
+															) : (
+																<Check
+																	data-icon="inline-start"
+																	aria-hidden="true"
+																/>
+															)}
+															<span>เปิดใช้งาน</span>
+														</Button>
+													</>
 												)}
 
 												{row.status === "ACTIVE" && (

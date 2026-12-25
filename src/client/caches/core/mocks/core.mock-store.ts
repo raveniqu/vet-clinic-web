@@ -17,6 +17,7 @@ import type {
 	UpdateClinicProfileInput,
 	UpdateServiceCatalogInput,
 	UpdateServiceCategoryInput,
+	UpdateServicePriceInput,
 	UpdateServicePriceStatusInput,
 } from "#/shared/schemas/core/core-inputs.schema";
 import {
@@ -30,6 +31,7 @@ import {
 	updateClinicProfileInputSchema,
 	updateServiceCatalogInputSchema,
 	updateServiceCategoryInputSchema,
+	updateServicePriceInputSchema,
 	updateServicePriceStatusInputSchema,
 } from "#/shared/schemas/core/core-inputs.schema";
 import type {
@@ -766,6 +768,55 @@ export async function createCoreServicePrice(
 	};
 
 	return created;
+}
+
+export async function updateCoreServicePrice(
+	rawInput: UpdateServicePriceInput,
+): Promise<ServicePriceDto> {
+	const parsed = updateServicePriceInputSchema.parse(rawInput);
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const existing = coreMockState.prices.find(
+		(price) => price.servicePriceId === parsed.servicePriceId,
+	);
+	if (!existing) {
+		throw new Error("ไม่พบรายการราคาที่ต้องการแก้ไข");
+	}
+	if (existing.status !== "DRAFT") {
+		throw new Error("สามารถแก้ไขได้เฉพาะรายการราคาฉบับร่างเท่านั้น");
+	}
+
+	const workingPrices =
+		parsed.status === "ACTIVE"
+			? applyActivePriceScheduleRules({
+					prices: coreMockState.prices,
+					serviceCatalogId: existing.serviceCatalogId,
+					newEffectiveFrom: parsed.effectiveFrom,
+					newEffectiveTo: parsed.effectiveTo,
+					autoCloseActiveOverlap: parsed.autoCloseActiveOverlap,
+					excludePriceId: existing.servicePriceId,
+				})
+			: [...coreMockState.prices];
+
+	const updated = servicePriceSchema.parse({
+		...existing,
+		unitPrice: Number(parsed.unitPrice.toFixed(2)),
+		effectiveFrom: parsed.effectiveFrom,
+		effectiveTo: parsed.effectiveTo,
+		status: parsed.status,
+		priceReason: normalizeNullableString(parsed.priceReason),
+	});
+
+	coreMockState = {
+		...coreMockState,
+		prices: workingPrices.map((price) =>
+			price.servicePriceId === updated.servicePriceId ? updated : price,
+		),
+	};
+
+	return updated;
 }
 
 export async function updateCoreServicePriceStatus(

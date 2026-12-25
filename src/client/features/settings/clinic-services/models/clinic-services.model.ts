@@ -33,6 +33,8 @@ export const CLINIC_SERVICE_INLINE_CATEGORY_FORM_ID =
 export const CLINIC_SERVICE_CATEGORY_FORM_ID = "clinic-service-category-form";
 export const CLINIC_SERVICE_EDIT_FORM_ID = "clinic-service-edit-form";
 export const CLINIC_SERVICE_PRICE_FORM_ID = "clinic-service-price-form";
+export const CLINIC_SERVICE_PRICE_EDIT_FORM_ID =
+	"clinic-service-price-edit-form";
 
 export const SERVICE_STATUS_FILTER_OPTIONS: readonly {
 	readonly value: ClinicServiceStatusFilter;

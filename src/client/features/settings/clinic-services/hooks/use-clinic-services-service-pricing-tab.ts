@@ -39,6 +39,7 @@ export function useClinicServicesServicePricingTab() {
 		setIsDetailFormDirty,
 		setIsDetailFormPending,
 		openActivatePrompt,
+		openEditPriceDialog,
 	} = useClinicServicesBrowserContext();
 	const createPriceMutation = useCreateServicePriceMutation();
 	const updatePriceStatusMutation = useUpdateServicePriceStatusMutation();
@@ -340,6 +341,13 @@ export function useClinicServicesServicePricingTab() {
 		],
 	);
 
+	const handleOpenEditPrice = useCallback(
+		(servicePriceId: number) => {
+			openEditPriceDialog(servicePriceId);
+		},
+		[openEditPriceDialog],
+	);
+
 	const handleUpdatePriceStatus = useCallback(
 		async (servicePriceId: number, status: ServicePriceLifecycleStatusDto) => {
 			setUpdatingPriceId(servicePriceId);
@@ -405,6 +413,7 @@ export function useClinicServicesServicePricingTab() {
 		handleEffectiveToSelect,
 		handlePriceReasonChange,
 		handleSubmitNewPrice,
+		handleOpenEditPrice,
 		handleUpdatePriceStatus,
 	};
 }
