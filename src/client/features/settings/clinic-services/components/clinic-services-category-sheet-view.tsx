@@ -1,6 +1,5 @@
 import {
 	ChevronRight,
-	FolderOpenDot,
 	FolderPlus,
 	FolderTree,
 	Stethoscope,
@@ -28,7 +27,6 @@ import {
 	ItemContent,
 	ItemDescription,
 	ItemGroup,
-	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.schema";
@@ -139,9 +137,6 @@ export function ClinicServicesCategorySheetView() {
 										variant="muted"
 										className="gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
 									>
-										<ItemMedia variant="icon">
-											<FolderOpenDot className="size-4" aria-hidden="true" />
-										</ItemMedia>
 										<ItemContent className="min-w-0 gap-1">
 											<ItemTitle className="text-sm font-medium text-foreground">
 												{sub.category.categoryName}

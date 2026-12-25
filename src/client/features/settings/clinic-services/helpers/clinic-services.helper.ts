@@ -1,3 +1,19 @@
+import type { LucideIcon } from "lucide-react";
+import {
+	Activity,
+	Bandage,
+	ClipboardList,
+	FlaskConical,
+	FolderOpenDot,
+	HeartPulse,
+	ScanHeart,
+	Scissors,
+	ShieldCheck,
+	Stethoscope,
+	Syringe,
+	ToothbrushSparkles,
+} from "lucide-react";
+import type { StandardServiceCategoryCodeDto } from "#/shared/schemas/core/core-enums.schema";
 import {
 	SERVICE_DISPLAY_ORDER_STEP,
 	standardServiceCategoryCodeSchema,
@@ -65,6 +81,29 @@ export function sanitizeDecimalInput(rawValue: string): string {
 
 export function sanitizeIntegerInput(rawValue: string): string {
 	return rawValue.replace(/\D/g, "");
+}
+
+const STANDARD_SERVICE_CATEGORY_ICONS: Readonly<
+	Record<StandardServiceCategoryCodeDto, LucideIcon>
+> = {
+	CONSULTATION: Stethoscope,
+	VACCINATION: Syringe,
+	HEALTH_CHECK: HeartPulse,
+	WOUND_CARE: Bandage,
+	MEDICAL_TREATMENT: Activity,
+	SURGERY: Scissors,
+	DENTAL: ToothbrushSparkles,
+	LABORATORY: FlaskConical,
+	DIAGNOSTIC_IMAGING: ScanHeart,
+	PREVENTIVE_CARE: ShieldCheck,
+	OTHER_SERVICES: ClipboardList,
+};
+
+export function resolveServiceCategoryIcon(categoryCode: string): LucideIcon {
+	const parsed = standardServiceCategoryCodeSchema.safeParse(categoryCode);
+	return parsed.success
+		? STANDARD_SERVICE_CATEGORY_ICONS[parsed.data]
+		: FolderOpenDot;
 }
 
 export function isStandardSystemCategory(
