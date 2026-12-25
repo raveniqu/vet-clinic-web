@@ -57,6 +57,9 @@ interface ClinicServicesBrowserContextValue {
 	activatePromptServiceId: number | null;
 	openActivatePrompt: (serviceCatalogId: number) => void;
 	closeActivatePrompt: () => void;
+	editingPriceId: number | null;
+	openEditPriceDialog: (servicePriceId: number) => void;
+	closeEditPriceDialog: () => void;
 	isDiscardDialogOpen: boolean;
 	openCategorySheet: (categoryId: number) => void;
 	openServiceDirect: (
@@ -108,6 +111,7 @@ export function ClinicServicesBrowserProvider({
 	const [activatePromptServiceId, setActivatePromptServiceId] = useState<
 		number | null
 	>(null);
+	const [editingPriceId, setEditingPriceId] = useState<number | null>(null);
 	const [pendingGuardAction, setPendingGuardAction] =
 		useState<PendingGuardAction | null>(null);
 
@@ -119,11 +123,20 @@ export function ClinicServicesBrowserProvider({
 		setActivatePromptServiceId(null);
 	}, []);
 
+	const openEditPriceDialog = useCallback((servicePriceId: number) => {
+		setEditingPriceId(servicePriceId);
+	}, []);
+
+	const closeEditPriceDialog = useCallback(() => {
+		setEditingPriceId(null);
+	}, []);
+
 	const setActiveServiceTab = useCallback((tab: ClinicServiceDetailTab) => {
 		setIsDetailFormDirty(false);
 		setIsDetailFormPending(false);
 		setIsDetailFormEditing(false);
 		setIsPricingRevisionOpen(false);
+		setEditingPriceId(null);
 		setActiveServiceTabState(tab);
 	}, []);
 
@@ -153,6 +166,7 @@ export function ClinicServicesBrowserProvider({
 		setIsDetailFormEditing(false);
 		setIsPricingRevisionOpen(false);
 		setActivatePromptServiceId(null);
+		setEditingPriceId(null);
 		setPendingGuardAction(null);
 		setViewStack([{ kind: "category-services", categoryId }]);
 		setSheetOpen(true);
@@ -168,6 +182,7 @@ export function ClinicServicesBrowserProvider({
 			setIsDetailFormEditing(false);
 			setIsPricingRevisionOpen(false);
 			setActivatePromptServiceId(null);
+			setEditingPriceId(null);
 			setPendingGuardAction(null);
 			setActiveServiceTabState(initialTab);
 			setViewStack([{ kind: "service-detail", serviceCatalogId }]);
@@ -230,6 +245,7 @@ export function ClinicServicesBrowserProvider({
 		setIsDetailFormEditing(false);
 		setIsPricingRevisionOpen(false);
 		setActivatePromptServiceId(null);
+		setEditingPriceId(null);
 		setPendingGuardAction(null);
 		setSheetOpen(false);
 		setViewStack([]);
@@ -241,6 +257,7 @@ export function ClinicServicesBrowserProvider({
 		setIsDetailFormEditing(false);
 		setIsPricingRevisionOpen(false);
 		setActivatePromptServiceId(null);
+		setEditingPriceId(null);
 		setPendingGuardAction(null);
 		setViewStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
 	}, []);
@@ -357,6 +374,9 @@ export function ClinicServicesBrowserProvider({
 			activatePromptServiceId,
 			openActivatePrompt,
 			closeActivatePrompt,
+			editingPriceId,
+			openEditPriceDialog,
+			closeEditPriceDialog,
 			isDiscardDialogOpen: pendingGuardAction !== null,
 			openCategorySheet,
 			openServiceDirect,
@@ -393,6 +413,9 @@ export function ClinicServicesBrowserProvider({
 			activatePromptServiceId,
 			openActivatePrompt,
 			closeActivatePrompt,
+			editingPriceId,
+			openEditPriceDialog,
+			closeEditPriceDialog,
 			pendingGuardAction,
 			openCategorySheet,
 			openServiceDirect,

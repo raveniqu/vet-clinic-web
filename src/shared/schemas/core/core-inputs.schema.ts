@@ -373,6 +373,38 @@ export type CreateServicePriceInput = z.infer<
 	typeof createServicePriceInputSchema
 >;
 
+export const updateServicePriceInputSchema = z
+	.object({
+		servicePriceId: z.int().positive(),
+		unitPrice: z
+			.number()
+			.finite("กรุณาระบุราคาเป็นตัวเลขที่ถูกต้อง")
+			.min(0, "ราคาต้องไม่น้อยกว่า 0 บาท")
+			.refine(hasAtMostTwoDecimals, "ราคารองรับทศนิยมไม่เกิน 2 ตำแหน่ง"),
+		effectiveFrom: z.iso.datetime({ offset: true }),
+		effectiveTo: z.iso.datetime({ offset: true }).nullable(),
+		status: servicePriceEditableStatusSchema,
+		priceReason: z
+			.string()
+			.trim()
+			.max(
+				SERVICE_PRICE_REASON_MAX_LENGTH,
+				`เหตุผลในการตั้งราคาต้องไม่เกิน ${SERVICE_PRICE_REASON_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		autoCloseActiveOverlap: z.boolean().default(true),
+	})
+	.refine(
+		(value) => hasValidEffectiveRange(value.effectiveFrom, value.effectiveTo),
+		{
+			message: "วันที่สิ้นสุดราคาต้องมากกว่าวันที่เริ่มต้นมีผล",
+			path: ["effectiveTo"],
+		},
+	);
+export type UpdateServicePriceInput = z.infer<
+	typeof updateServicePriceInputSchema
+>;
+
 export const updateServicePriceStatusInputSchema = z.object({
 	servicePriceId: z.int().positive(),
 	status: servicePriceLifecycleStatusSchema,

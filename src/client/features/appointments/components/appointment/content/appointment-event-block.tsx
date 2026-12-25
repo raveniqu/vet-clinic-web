@@ -7,12 +7,12 @@ import {
 	ClipboardList,
 	FlaskConical,
 	HeartPulse,
-	Microscope,
+	ScanHeart,
 	Scissors,
 	ShieldCheck,
-	Sparkles,
 	Stethoscope,
 	Syringe,
+	ToothbrushSparkles,
 } from "lucide-react";
 import { useAppointmentEventBlock } from "#/client/features/appointments/hooks/appointment/use-appointment-event-block";
 import {
@@ -32,9 +32,9 @@ const APPOINTMENT_TYPE_ICONS: Record<AppointmentTypeDto, LucideIcon> = {
 	FOLLOW_UP: CalendarCheck,
 	MEDICAL_TREATMENT: Activity,
 	SURGERY: Scissors,
-	DENTAL: Sparkles,
+	DENTAL: ToothbrushSparkles,
 	LABORATORY: FlaskConical,
-	DIAGNOSTIC: Microscope,
+	DIAGNOSTIC: ScanHeart,
 	PREVENTIVE_CARE: ShieldCheck,
 	WOUND_CARE: Bandage,
 	OTHER: ClipboardList,

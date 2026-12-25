@@ -1,10 +1,4 @@
-import {
-	ChevronRight,
-	FolderOpenDot,
-	FolderTree,
-	LayoutList,
-	Stethoscope,
-} from "lucide-react";
+import { ChevronRight, LayoutList, Stethoscope } from "lucide-react";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -42,6 +36,7 @@ import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.s
 import {
 	formatDurationSummary,
 	formatThbCurrency,
+	resolveServiceCategoryIcon,
 } from "../helpers/clinic-services.helper";
 import { useClinicServicesListItems } from "../hooks/use-clinic-services-list-items";
 import { SERVICE_CATALOG_STATUS_LABELS } from "../models/clinic-services.model";
@@ -246,105 +241,110 @@ export function ClinicServicesListItems() {
 
 					<AppCardContent className="min-h-0 flex-1 overflow-hidden">
 						<ItemGroup className="max-h-120 min-h-0 flex-1 scrollbar-thin scrollbar-thumb-secondary gap-2 overflow-y-auto p-1 pr-2 md:max-h-none">
-							{rootNodes.map((node) => (
-								<div
-									key={node.category.serviceCategoryId}
-									className="flex flex-col gap-2"
-								>
-									<button
-										type="button"
-										onClick={() =>
-											handleOpenCategory(node.category.serviceCategoryId)
-										}
-										className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-									>
-										<Item
-											variant="muted"
-											className="gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
-										>
-											<ItemMedia variant="icon">
-												<FolderOpenDot className="size-4" aria-hidden="true" />
-											</ItemMedia>
-											<ItemContent className="min-w-0 gap-1">
-												<div className="flex flex-wrap items-center gap-2">
-													<ItemTitle className="text-sm font-medium text-foreground">
-														{node.category.categoryName}
-													</ItemTitle>
-													{node.category.status === "INACTIVE" && (
-														<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
-													)}
-												</div>
-												{node.category.description && (
-													<ItemDescription className="text-xs leading-relaxed">
-														{node.category.description}
-													</ItemDescription>
-												)}
-											</ItemContent>
-											<ItemActions className="shrink-0 gap-2">
-												<GhostBadge className="tabular-nums">
-													{node.totalServiceCount} บริการ
-												</GhostBadge>
-												<ChevronRight
-													className="size-4 text-muted-foreground"
-													aria-hidden="true"
-												/>
-											</ItemActions>
-										</Item>
-									</button>
+							{rootNodes.map((node) => {
+								const RootCategoryIcon = resolveServiceCategoryIcon(
+									node.category.categoryCode,
+								);
 
-									{node.children.length > 0 && (
-										<div className="flex flex-col gap-2 pl-6 md:pl-8">
-											{node.children.map((child) => (
-												<button
-													key={child.category.serviceCategoryId}
-													type="button"
-													onClick={() =>
-														handleOpenCategory(child.category.serviceCategoryId)
-													}
-													className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-												>
-													<Item
-														variant="muted"
-														className="gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
+								return (
+									<div
+										key={node.category.serviceCategoryId}
+										className="flex flex-col gap-2"
+									>
+										<button
+											type="button"
+											onClick={() =>
+												handleOpenCategory(node.category.serviceCategoryId)
+											}
+											className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+										>
+											<Item
+												variant="muted"
+												className="gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
+											>
+												<ItemMedia variant="icon">
+													<RootCategoryIcon
+														className="size-4"
+														aria-hidden="true"
+													/>
+												</ItemMedia>
+												<ItemContent className="min-w-0 gap-1">
+													<div className="flex flex-wrap items-center gap-2">
+														<ItemTitle className="text-sm font-medium text-foreground">
+															{node.category.categoryName}
+														</ItemTitle>
+														{node.category.status === "INACTIVE" && (
+															<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
+														)}
+													</div>
+													{node.category.description && (
+														<ItemDescription className="text-xs leading-relaxed">
+															{node.category.description}
+														</ItemDescription>
+													)}
+												</ItemContent>
+												<ItemActions className="shrink-0 gap-2">
+													<GhostBadge className="tabular-nums">
+														{node.totalServiceCount} บริการ
+													</GhostBadge>
+													<ChevronRight
+														className="size-4 text-muted-foreground"
+														aria-hidden="true"
+													/>
+												</ItemActions>
+											</Item>
+										</button>
+
+										{node.children.length > 0 && (
+											<div className="flex flex-col gap-2 pl-6 md:pl-8">
+												{node.children.map((child) => (
+													<button
+														key={child.category.serviceCategoryId}
+														type="button"
+														onClick={() =>
+															handleOpenCategory(
+																child.category.serviceCategoryId,
+															)
+														}
+														className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 													>
-														<ItemMedia variant="icon">
-															<FolderTree
-																className="size-4"
-																aria-hidden="true"
-															/>
-														</ItemMedia>
-														<ItemContent className="min-w-0 gap-1">
-															<div className="flex flex-wrap items-center gap-2">
-																<ItemTitle className="text-sm font-medium text-foreground">
-																	{child.category.categoryName}
-																</ItemTitle>
-																{child.category.status === "INACTIVE" && (
-																	<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
-																)}
-															</div>
-															<ItemDescription className="text-xs leading-relaxed">
-																หมวดย่อย
-																{child.category.description
-																	? ` · ${child.category.description}`
-																	: ""}
-															</ItemDescription>
-														</ItemContent>
-														<ItemActions className="shrink-0 gap-2">
-															<GhostBadge className="tabular-nums">
-																{child.directServiceCount} บริการ
-															</GhostBadge>
-															<ChevronRight
-																className="size-4 text-muted-foreground"
-																aria-hidden="true"
-															/>
-														</ItemActions>
-													</Item>
-												</button>
-											))}
-										</div>
-									)}
-								</div>
-							))}
+														<Item
+															variant="muted"
+															className="gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
+														>
+															<ItemContent className="min-w-0 gap-1">
+																<div className="flex flex-wrap items-center gap-2">
+																	<ItemTitle className="text-sm font-medium text-foreground">
+																		{child.category.categoryName}
+																	</ItemTitle>
+																	{child.category.status === "INACTIVE" && (
+																		<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
+																	)}
+																</div>
+																<ItemDescription className="text-xs leading-relaxed">
+																	หมวดย่อย
+																	{child.category.description
+																		? ` · ${child.category.description}`
+																		: ""}
+																</ItemDescription>
+															</ItemContent>
+															<ItemActions className="shrink-0 gap-2">
+																<GhostBadge className="tabular-nums">
+																	{child.directServiceCount} บริการ
+																</GhostBadge>
+																<ChevronRight
+																	className="size-4 text-muted-foreground"
+																	aria-hidden="true"
+																/>
+															</ItemActions>
+														</Item>
+													</button>
+												))}
+											</div>
+										)}
+									</div>
+								);
+							})}
 						</ItemGroup>
 					</AppCardContent>
 				</AppCard>

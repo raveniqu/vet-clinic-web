@@ -1,28 +1,19 @@
-import {
-	CheckCircle2,
-	FolderOpenDot,
-	FolderPlus,
-	FolderTree,
-} from "lucide-react";
+import { FolderOpenDot, FolderPlus } from "lucide-react";
 import { AppAlert } from "#/client/shared/components/app-alert";
-import { InfoBadge } from "#/client/shared/components/app-badge";
+import { GhostBadge } from "#/client/shared/components/app-badge";
 import {
 	AppFieldError,
 	AppFieldLegend,
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	AppRadioCard,
+	AppRadioGroup,
+} from "#/client/shared/components/app-radio-group";
 import { AppSearchInput } from "#/client/shared/components/app-search-input";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemGroup,
-	ItemMedia,
-	ItemTitle,
-} from "#/client/shared/shadcn/components/ui/item";
+import { resolveServiceCategoryIcon } from "../helpers/clinic-services.helper";
 import { useClinicServicesFieldCategory } from "../hooks/use-clinic-services-field-category";
 import { ClinicServicesCategoryCreatePanel } from "./clinic-services-category-create-panel";
 
@@ -39,7 +30,7 @@ export function ClinicServicesFieldCategory() {
 		serviceCountByCategoryId,
 		handleSearchChange,
 		handleClearSearch,
-		handleSelectCategory,
+		handleSelectCategoryId,
 		openInPlaceCategoryCreate,
 	} = useClinicServicesFieldCategory();
 
@@ -104,10 +95,15 @@ export function ClinicServicesFieldCategory() {
 						description="ไม่พบหมวดหมู่ที่ตรงกับคำค้นหา กรุณาลองคำอื่นหรือกด 'สร้างหมวดหมู่ใหม่'"
 					/>
 				) : (
-					<ItemGroup className="max-h-96 gap-2 overflow-y-auto p-1 pr-2">
+					<AppRadioGroup
+						columns={1}
+						aria-label="หมวดหมู่บริการ"
+						value={selectedCategoryId}
+						onValueChange={handleSelectCategoryId}
+						disabled={isSubmitting}
+						className="max-h-96 gap-2 overflow-y-auto p-1 pr-2"
+					>
 						{groupedCategories.map((group) => {
-							const rootSelected =
-								selectedCategoryId === String(group.root.serviceCategoryId);
 							const rootCount =
 								serviceCountByCategoryId.get(group.root.serviceCategoryId) ?? 0;
 
@@ -116,106 +112,43 @@ export function ClinicServicesFieldCategory() {
 									key={group.root.serviceCategoryId}
 									className="flex flex-col gap-2"
 								>
-									<button
-										type="button"
-										disabled={isSubmitting}
-										onClick={() =>
-											handleSelectCategory(group.root.serviceCategoryId)
+									<AppRadioCard
+										value={String(group.root.serviceCategoryId)}
+										title={group.root.categoryName}
+										icon={resolveServiceCategoryIcon(group.root.categoryCode)}
+										badge={
+											<GhostBadge className="tabular-nums">
+												{rootCount} บริการ
+											</GhostBadge>
 										}
-										className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-									>
-										<Item
-											variant="muted"
-											className={
-												rootSelected
-													? "gap-3 bg-primary/10 px-4 py-3"
-													: "gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
-											}
-										>
-											<ItemMedia variant="icon">
-												<FolderOpenDot className="size-4" aria-hidden="true" />
-											</ItemMedia>
-											<ItemContent className="min-w-0 gap-1">
-												<ItemTitle className="text-sm font-medium text-foreground">
-													{group.root.categoryName}
-												</ItemTitle>
-												<ItemDescription className="text-xs leading-relaxed">
-													{rootCount} บริการโดยตรง
-													{group.root.description
-														? ` · ${group.root.description}`
-														: ""}
-												</ItemDescription>
-											</ItemContent>
-											<ItemActions className="shrink-0">
-												{rootSelected && (
-													<InfoBadge>
-														<CheckCircle2
-															className="size-3"
-															aria-hidden="true"
-														/>
-														<span>ที่เลือก</span>
-													</InfoBadge>
-												)}
-											</ItemActions>
-										</Item>
-									</button>
+										description={group.root.description ?? undefined}
+										disabled={isSubmitting}
+									/>
 
 									{group.children.length > 0 && (
 										<div className="flex flex-col gap-2 pl-6 md:pl-8">
 											{group.children.map((child) => {
-												const childSelected =
-													selectedCategoryId ===
-													String(child.serviceCategoryId);
 												const childCount =
 													serviceCountByCategoryId.get(
 														child.serviceCategoryId,
 													) ?? 0;
 
 												return (
-													<button
+													<AppRadioCard
 														key={child.serviceCategoryId}
-														type="button"
-														disabled={isSubmitting}
-														onClick={() =>
-															handleSelectCategory(child.serviceCategoryId)
+														value={String(child.serviceCategoryId)}
+														title={child.categoryName}
+														badge={
+															<>
+																<GhostBadge>หมวดย่อย</GhostBadge>
+																<GhostBadge className="tabular-nums">
+																	{childCount} บริการ
+																</GhostBadge>
+															</>
 														}
-														className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-													>
-														<Item
-															variant="muted"
-															className={
-																childSelected
-																	? "gap-3 bg-primary/10 px-4 py-3"
-																	: "gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
-															}
-														>
-															<ItemMedia variant="icon">
-																<FolderTree
-																	className="size-4"
-																	aria-hidden="true"
-																/>
-															</ItemMedia>
-															<ItemContent className="min-w-0 gap-1">
-																<ItemTitle className="text-sm font-medium text-foreground">
-																	{child.categoryName}
-																</ItemTitle>
-																<ItemDescription className="text-xs leading-relaxed">
-																	หมวดย่อย · {childCount} บริการ
-																</ItemDescription>
-															</ItemContent>
-															<ItemActions className="shrink-0">
-																{childSelected && (
-																	<InfoBadge>
-																		<CheckCircle2
-																			className="size-3"
-																			aria-hidden="true"
-																		/>
-																		<span>ที่เลือก</span>
-																	</InfoBadge>
-																)}
-															</ItemActions>
-														</Item>
-													</button>
+														description={child.description ?? undefined}
+														disabled={isSubmitting}
+													/>
 												);
 											})}
 										</div>
@@ -223,7 +156,7 @@ export function ClinicServicesFieldCategory() {
 								</div>
 							);
 						})}
-					</ItemGroup>
+					</AppRadioGroup>
 				)}
 			</div>
 		</AppFieldSet>

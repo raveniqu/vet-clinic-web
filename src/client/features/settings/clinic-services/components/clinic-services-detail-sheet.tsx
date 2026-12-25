@@ -23,6 +23,7 @@ import { ClinicServicesCategoryFormView } from "./clinic-services-category-form-
 import { ClinicServicesCategorySheetView } from "./clinic-services-category-sheet-view";
 import { ClinicServicesDetailDiscardDialog } from "./clinic-services-detail-discard-dialog";
 import { ClinicServicesDetailFooter } from "./clinic-services-detail-footer";
+import { ClinicServicesPriceEditDialog } from "./clinic-services-price-edit-dialog";
 import { ClinicServicesServiceActivateDialog } from "./clinic-services-service-activate-dialog";
 import { ClinicServicesServiceDetailView } from "./clinic-services-service-detail-view";
 
@@ -141,6 +142,7 @@ export function ClinicServicesDetailSheet() {
 				</AppSheetContent>
 			</Sheet>
 			<ClinicServicesDetailDiscardDialog />
+			<ClinicServicesPriceEditDialog />
 			<ClinicServicesServiceActivateDialog />
 		</>
 	);

@@ -111,9 +111,9 @@ export function useClinicServicesFieldCategory() {
 		inputRef.current?.focus();
 	}, []);
 
-	const handleSelectCategory = useCallback(
-		(categoryId: number) => {
-			setFieldValue("serviceCategoryId", String(categoryId));
+	const handleSelectCategoryId = useCallback(
+		(categoryIdValue: string) => {
+			setFieldValue("serviceCategoryId", categoryIdValue);
 		},
 		[setFieldValue],
 	);
@@ -130,7 +130,7 @@ export function useClinicServicesFieldCategory() {
 		serviceCountByCategoryId,
 		handleSearchChange,
 		handleClearSearch,
-		handleSelectCategory,
+		handleSelectCategoryId,
 		openInPlaceCategoryCreate,
 	};
 }
