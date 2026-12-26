@@ -36,6 +36,9 @@ export const CLINIC_SERVICE_PRICE_FORM_ID = "clinic-service-price-form";
 export const CLINIC_SERVICE_PRICE_EDIT_FORM_ID =
 	"clinic-service-price-edit-form";
 
+export const CLINIC_SERVICES_EXPANDED_CATEGORIES_STORAGE_KEY =
+	"vet-care.clinic-services.expanded-categories.v1";
+
 export const SERVICE_STATUS_FILTER_OPTIONS: readonly {
 	readonly value: ClinicServiceStatusFilter;
 	readonly label: string;

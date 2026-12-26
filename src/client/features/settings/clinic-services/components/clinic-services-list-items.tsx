@@ -1,4 +1,12 @@
-import { ChevronRight, LayoutList, Stethoscope } from "lucide-react";
+import { cn } from "cn";
+import {
+	ChevronDown,
+	ChevronRight,
+	ChevronsDownUp,
+	ChevronsUpDown,
+	LayoutList,
+	Stethoscope,
+} from "lucide-react";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -15,6 +23,11 @@ import {
 } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "#/client/shared/shadcn/components/ui/collapsible";
 import {
 	Empty,
 	EmptyContent,
@@ -60,9 +73,14 @@ export function ClinicServicesListItems() {
 		serviceHits,
 		isSearching,
 		hasActiveFilters,
+		hasExpandableCategories,
+		areAllVisibleExpanded,
+		isCategoryExpanded,
 		totalActiveCategoriesCount,
 		totalCatalogsCount,
 		handleOpenCategory,
+		handleCategoryOpenChange,
+		handleToggleExpandAll,
 		handleOpenService,
 		handleOpenCreateService,
 		handleResetFilters,
@@ -228,11 +246,34 @@ export function ClinicServicesListItems() {
 									? `หมวดหมู่ที่เกี่ยวข้อง (${rootNodes.length})`
 									: "หมวดหมู่บริการคลินิก"}
 							</span>
-						</AppCardTitle>
-						<AppCardAction>
 							<GhostBadge className="tabular-nums">
 								{totalActiveCategoriesCount} หมวด · {totalCatalogsCount} บริการ
 							</GhostBadge>
+						</AppCardTitle>
+						<AppCardAction className="flex-wrap justify-end">
+							{hasExpandableCategories && (
+								<Button
+									type="button"
+									variant="ghost"
+									size="xs"
+									aria-expanded={areAllVisibleExpanded}
+									onClick={handleToggleExpandAll}
+									className={BUTTON_TRANSLUCENT_HOVER}
+								>
+									{areAllVisibleExpanded ? (
+										<ChevronsDownUp
+											data-icon="inline-start"
+											aria-hidden="true"
+										/>
+									) : (
+										<ChevronsUpDown
+											data-icon="inline-start"
+											aria-hidden="true"
+										/>
+									)}
+									<span>{areAllVisibleExpanded ? "ยุบทั้งหมด" : "ขยายทั้งหมด"}</span>
+								</Button>
+							)}
 						</AppCardAction>
 						<AppCardDescription>
 							คลิกที่หมวดหมู่เพื่อดู แก้ไข หรือจัดการรายการบริการและราคา
@@ -245,58 +286,99 @@ export function ClinicServicesListItems() {
 								const RootCategoryIcon = resolveServiceCategoryIcon(
 									node.category.categoryCode,
 								);
+								const hasChildren = node.children.length > 0;
+								const isExpanded =
+									hasChildren &&
+									isCategoryExpanded(node.category.serviceCategoryId);
 
-								return (
-									<div
-										key={node.category.serviceCategoryId}
-										className="flex flex-col gap-2"
-									>
-										<button
-											type="button"
+								const rootRow = (
+									<Item variant="muted" className="flex-nowrap gap-2">
+										<Button
+											variant="ghost"
+											className="flex min-w-0 flex-1 gap-3 p-0 hover:bg-transparent"
 											onClick={() =>
 												handleOpenCategory(node.category.serviceCategoryId)
 											}
-											className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 										>
-											<Item
-												variant="muted"
-												className="gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
-											>
-												<ItemMedia variant="icon">
-													<RootCategoryIcon
-														className="size-4"
-														aria-hidden="true"
-													/>
-												</ItemMedia>
-												<ItemContent className="min-w-0 gap-1">
-													<div className="flex flex-wrap items-center gap-2">
-														<ItemTitle className="text-sm font-medium text-foreground">
-															{node.category.categoryName}
-														</ItemTitle>
-														{node.category.status === "INACTIVE" && (
-															<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
-														)}
-													</div>
-													{node.category.description && (
-														<ItemDescription className="text-xs leading-relaxed">
-															{node.category.description}
-														</ItemDescription>
+											<ItemMedia variant="icon">
+												<RootCategoryIcon
+													className="size-4"
+													aria-hidden="true"
+												/>
+											</ItemMedia>
+											<ItemContent className="min-w-0 gap-1">
+												<div className="flex flex-wrap items-center gap-2">
+													<ItemTitle className="text-sm font-medium text-foreground">
+														{node.category.categoryName}
+													</ItemTitle>
+													{node.category.status === "INACTIVE" && (
+														<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
 													)}
-												</ItemContent>
-												<ItemActions className="shrink-0 gap-2">
-													<GhostBadge className="tabular-nums">
-														{node.totalServiceCount} บริการ
-													</GhostBadge>
-													<ChevronRight
-														className="size-4 text-muted-foreground"
-														aria-hidden="true"
-													/>
-												</ItemActions>
-											</Item>
-										</button>
+												</div>
+												{node.category.description && (
+													<ItemDescription className="text-xs leading-relaxed">
+														{node.category.description}
+													</ItemDescription>
+												)}
+											</ItemContent>
+											<ItemActions className="shrink-0 gap-2">
+												<GhostBadge className="tabular-nums">
+													{node.totalServiceCount} บริการ
+												</GhostBadge>
+											</ItemActions>
+										</Button>
 
-										{node.children.length > 0 && (
-											<div className="flex flex-col gap-2 pl-6 md:pl-8">
+										{hasChildren ? (
+											<CollapsibleTrigger
+												render={
+													<Button
+														type="button"
+														variant="ghost"
+														size="icon-sm"
+														aria-label={`${isExpanded ? "ยุบ" : "ขยาย"}หมวดย่อยของ${node.category.categoryName}`}
+														className={cn(
+															BUTTON_TRANSLUCENT_HOVER,
+															"shrink-0 text-muted-foreground hover:text-foreground",
+														)}
+													/>
+												}
+											>
+												<ChevronDown
+													className="size-4 transition-transform duration-200 group-data-open/collapsible:rotate-180 motion-reduce:transition-none"
+													aria-hidden="true"
+												/>
+											</CollapsibleTrigger>
+										) : null}
+									</Item>
+								);
+
+								if (!hasChildren) {
+									return (
+										<div
+											key={node.category.serviceCategoryId}
+											className="flex flex-col"
+										>
+											{rootRow}
+										</div>
+									);
+								}
+
+								return (
+									<Collapsible
+										key={node.category.serviceCategoryId}
+										open={isExpanded}
+										onOpenChange={(nextOpen) =>
+											handleCategoryOpenChange(
+												node.category.serviceCategoryId,
+												nextOpen,
+											)
+										}
+										className="group/collapsible flex flex-col"
+									>
+										{rootRow}
+
+										<CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height,opacity] duration-200 ease-out data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0 motion-reduce:transition-none">
+											<div className="flex flex-col gap-2 pt-2 pr-1 pb-1 pl-6 md:pl-8">
 												{node.children.map((child) => (
 													<button
 														key={child.category.serviceCategoryId}
@@ -332,17 +414,13 @@ export function ClinicServicesListItems() {
 																<GhostBadge className="tabular-nums">
 																	{child.directServiceCount} บริการ
 																</GhostBadge>
-																<ChevronRight
-																	className="size-4 text-muted-foreground"
-																	aria-hidden="true"
-																/>
 															</ItemActions>
 														</Item>
 													</button>
 												))}
 											</div>
-										)}
-									</div>
+										</CollapsibleContent>
+									</Collapsible>
 								);
 							})}
 						</ItemGroup>

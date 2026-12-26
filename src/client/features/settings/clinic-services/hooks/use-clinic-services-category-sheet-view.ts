@@ -27,7 +27,7 @@ export function useClinicServicesCategorySheetView() {
 		catalogs,
 		prices,
 		drillIntoService,
-		openCategorySheet,
+		drillIntoCategory,
 		openEditCategorySheet,
 		openCreateCategorySheet,
 	} = useClinicServicesBrowserContext();
@@ -103,9 +103,9 @@ export function useClinicServicesCategorySheetView() {
 
 	const handleOpenSubcategory = useCallback(
 		(subcategoryId: number) => {
-			openCategorySheet(subcategoryId);
+			drillIntoCategory(subcategoryId);
 		},
-		[openCategorySheet],
+		[drillIntoCategory],
 	);
 
 	const handleEditCategory = useCallback(() => {

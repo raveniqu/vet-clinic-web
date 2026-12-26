@@ -83,6 +83,7 @@ export function useClinicServicesCategoryFormView() {
 		forcePopOrCloseAfterSave,
 		completeDetailEditSave,
 		requestNavigateBackInSheet,
+		expandCategory,
 	} = useClinicServicesBrowserContext();
 
 	const createMutation = useCreateServiceCategoryMutation();
@@ -279,7 +280,10 @@ export function useClinicServicesCategoryFormView() {
 				}
 				setErrorMessage(null);
 				try {
-					await createMutation.mutateAsync(parsed.data);
+					const createdCategory = await createMutation.mutateAsync(parsed.data);
+					if (createdCategory.parentCategoryId !== null) {
+						expandCategory(createdCategory.parentCategoryId);
+					}
 					forcePopOrCloseAfterSave();
 				} catch (error) {
 					setErrorMessage(
@@ -318,6 +322,12 @@ export function useClinicServicesCategoryFormView() {
 				const updatedCategory = await updateMutation.mutateAsync(
 					parsedUpdate.data,
 				);
+				if (
+					updatedCategory.parentCategoryId !== null &&
+					updatedCategory.parentCategoryId !== editingCategory.parentCategoryId
+				) {
+					expandCategory(updatedCategory.parentCategoryId);
+				}
 				const nextBaseline = buildBaselineState({
 					isEdit: true,
 					editingCategoryId: updatedCategory.serviceCategoryId,
@@ -338,6 +348,7 @@ export function useClinicServicesCategoryFormView() {
 			completeDetailEditSave,
 			createMutation,
 			editingCategory,
+			expandCategory,
 			firstRootOptionId,
 			forcePopOrCloseAfterSave,
 			formState,

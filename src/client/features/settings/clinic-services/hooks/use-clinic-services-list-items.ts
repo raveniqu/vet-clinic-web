@@ -7,6 +7,11 @@ export function useClinicServicesListItems() {
 		categories,
 		catalogs,
 		browserData,
+		hasExpandableCategories,
+		areAllVisibleExpanded,
+		isCategoryExpanded,
+		setCategoryExpanded,
+		toggleExpandAllVisible,
 		searchQuery,
 		statusFilter,
 		setSearchQuery,
@@ -33,6 +38,17 @@ export function useClinicServicesListItems() {
 		[openCategorySheet],
 	);
 
+	const handleCategoryOpenChange = useCallback(
+		(categoryId: number, nextOpen: boolean) => {
+			setCategoryExpanded(categoryId, nextOpen);
+		},
+		[setCategoryExpanded],
+	);
+
+	const handleToggleExpandAll = useCallback(() => {
+		toggleExpandAllVisible();
+	}, [toggleExpandAllVisible]);
+
 	const handleOpenService = useCallback(
 		(serviceCatalogId: number) => {
 			openServiceDirect(serviceCatalogId, "details");
@@ -54,9 +70,14 @@ export function useClinicServicesListItems() {
 		serviceHits: browserData.serviceHits,
 		isSearching: browserData.isSearching,
 		hasActiveFilters,
+		hasExpandableCategories,
+		areAllVisibleExpanded,
+		isCategoryExpanded,
 		totalActiveCategoriesCount,
 		totalCatalogsCount,
 		handleOpenCategory,
+		handleCategoryOpenChange,
+		handleToggleExpandAll,
 		handleOpenService,
 		handleOpenCreateService,
 		handleResetFilters,
