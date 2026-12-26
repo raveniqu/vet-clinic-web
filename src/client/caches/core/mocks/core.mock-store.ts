@@ -3,6 +3,7 @@ import {
 	getTodayBangkokIsoDate,
 } from "#/shared/helpers/bangkok-date.helper";
 import {
+	SERVICE_DISPLAY_ORDER_MAX,
 	SERVICE_DISPLAY_ORDER_STEP,
 	standardServiceCategoryCodeSchema,
 } from "#/shared/schemas/core/core-enums.schema";
@@ -11,6 +12,7 @@ import type {
 	CreateServiceCatalogInput,
 	CreateServiceCategoryInput,
 	CreateServicePriceInput,
+	ReorderServiceCategoriesInput,
 	UpdateClinicBusinessHourInput,
 	UpdateClinicClosureInput,
 	UpdateClinicClosureStatusInput,
@@ -25,6 +27,7 @@ import {
 	createServiceCatalogInputSchema,
 	createServiceCategoryInputSchema,
 	createServicePriceInputSchema,
+	reorderServiceCategoriesInputSchema,
 	updateClinicBusinessHourInputSchema,
 	updateClinicClosureInputSchema,
 	updateClinicClosureStatusInputSchema,
@@ -584,6 +587,76 @@ export async function updateCoreServiceCategory(
 	};
 
 	return updated;
+}
+
+export async function reorderCoreServiceCategories(
+	rawInput: ReorderServiceCategoriesInput,
+): Promise<ServiceCategoryDto[]> {
+	const parsed = reorderServiceCategoriesInputSchema.parse(rawInput);
+	await new Promise((resolve) => {
+		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
+	});
+
+	const categoryById = new Map(
+		coreMockState.categories.map((cat) => [cat.serviceCategoryId, cat]),
+	);
+
+	for (const id of parsed.orderedCategoryIds) {
+		const target = categoryById.get(id);
+		if (!target) {
+			throw new Error("ไม่พบหมวดหมู่บริการบางรายการที่ต้องการจัดลำดับ");
+		}
+		if (target.parentCategoryId !== parsed.parentCategoryId) {
+			throw new Error("ไม่สามารถย้ายหมวดหมู่ข้ามระดับหรือข้ามหมวดหมู่หลักผ่านการจัดลำดับได้");
+		}
+	}
+
+	const orderedSet = new Set(parsed.orderedCategoryIds);
+	const remainingSiblings = coreMockState.categories
+		.filter(
+			(cat) =>
+				cat.parentCategoryId === parsed.parentCategoryId &&
+				!orderedSet.has(cat.serviceCategoryId),
+		)
+		.sort((a, b) => {
+			if (a.displayOrder !== b.displayOrder) {
+				return a.displayOrder - b.displayOrder;
+			}
+			return a.serviceCategoryId - b.serviceCategoryId;
+		});
+
+	const nextDisplayOrderById = new Map<number, number>();
+	const combinedSiblingIds = [
+		...parsed.orderedCategoryIds,
+		...remainingSiblings.map((cat) => cat.serviceCategoryId),
+	];
+	for (let index = 0; index < combinedSiblingIds.length; index += 1) {
+		nextDisplayOrderById.set(
+			combinedSiblingIds[index],
+			Math.min(
+				(index + 1) * SERVICE_DISPLAY_ORDER_STEP,
+				SERVICE_DISPLAY_ORDER_MAX,
+			),
+		);
+	}
+
+	const updatedCategories = coreMockState.categories.map((cat) => {
+		const nextOrder = nextDisplayOrderById.get(cat.serviceCategoryId);
+		if (nextOrder === undefined) return cat;
+		return serviceCategorySchema.parse({
+			...cat,
+			displayOrder: nextOrder,
+		});
+	});
+
+	coreMockState = {
+		...coreMockState,
+		categories: updatedCategories,
+	};
+
+	return updatedCategories.filter((cat) =>
+		orderedSet.has(cat.serviceCategoryId),
+	);
 }
 
 export async function createCoreServiceCatalog(

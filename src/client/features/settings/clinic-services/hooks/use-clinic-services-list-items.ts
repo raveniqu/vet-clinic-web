@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
+import { useClinicServicesCategoryReorder } from "./use-clinic-services-category-reorder";
 
 export function useClinicServicesListItems() {
 	const {
@@ -23,6 +24,38 @@ export function useClinicServicesListItems() {
 
 	const hasActiveFilters =
 		searchQuery.trim().length > 0 || statusFilter !== "ALL";
+
+	const orderedRootIds = useMemo(
+		() => browserData.rootNodes.map((node) => node.category.serviceCategoryId),
+		[browserData.rootNodes],
+	);
+
+	const rootLabelById = useMemo(
+		() =>
+			new Map(
+				browserData.rootNodes.map((node) => [
+					node.category.serviceCategoryId,
+					node.category.categoryName,
+				]),
+			),
+		[browserData.rootNodes],
+	);
+
+	const {
+		sensors,
+		rootAccessibility,
+		activeDragRootId,
+		handleRootDragStart,
+		handleRootDragCancel,
+		handleRootDragEnd,
+		handleReorderChildren,
+	} = useClinicServicesCategoryReorder({
+		orderedRootIds,
+		rootLabelById,
+	});
+
+	const canReorderRoots = !hasActiveFilters && browserData.rootNodes.length > 1;
+	const canReorderSubcategories = !hasActiveFilters;
 
 	const totalActiveCategoriesCount = useMemo(
 		() => categories.filter((cat) => cat.status === "ACTIVE").length,
@@ -73,11 +106,21 @@ export function useClinicServicesListItems() {
 		hasExpandableCategories,
 		areAllVisibleExpanded,
 		isCategoryExpanded,
+		orderedRootIds,
+		canReorderRoots,
+		canReorderSubcategories,
+		activeDragRootId,
+		sensors,
+		rootAccessibility,
 		totalActiveCategoriesCount,
 		totalCatalogsCount,
 		handleOpenCategory,
 		handleCategoryOpenChange,
 		handleToggleExpandAll,
+		handleRootDragStart,
+		handleRootDragCancel,
+		handleRootDragEnd,
+		handleReorderChildren,
 		handleOpenService,
 		handleOpenCreateService,
 		handleResetFilters,

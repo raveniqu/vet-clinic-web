@@ -58,6 +58,11 @@ const config = defineConfig({
 									priority: 26,
 								},
 								{
+									name: "vendor-dnd-kit",
+									test: /[\\/]node_modules[\\/]@dnd-kit[\\/]/,
+									priority: 25,
+								},
+								{
 									name: "vendor-day-picker",
 									test: /[\\/]node_modules[\\/]react-day-picker[\\/]/,
 									priority: 24,
