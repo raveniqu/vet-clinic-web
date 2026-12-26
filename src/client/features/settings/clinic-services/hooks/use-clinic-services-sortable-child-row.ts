@@ -27,7 +27,7 @@ export function useClinicServicesSortableChildRow() {
 		transform: transform
 			? CSS.Translate.toString({ ...transform, x: 0 })
 			: undefined,
-		transition: isDragging ? undefined : transition,
+		transition,
 	};
 
 	const handleOpen = useCallback(() => {

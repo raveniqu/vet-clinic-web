@@ -1,4 +1,9 @@
-import { closestCenter, DndContext, MeasuringStrategy } from "@dnd-kit/core";
+import {
+	closestCenter,
+	DndContext,
+	DragOverlay,
+	MeasuringStrategy,
+} from "@dnd-kit/core";
 import {
 	SortableContext,
 	verticalListSortingStrategy,
@@ -44,13 +49,21 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.schema";
-import { ClinicServicesCategorySortRootItemProvider } from "../contexts/clinic-services-category-sort-item.context";
+import {
+	ClinicServicesCategorySortRootItemProvider,
+	ClinicServicesCategorySortRootOverlayProvider,
+} from "../contexts/clinic-services-category-sort-item.context";
 import {
 	formatDurationSummary,
 	formatThbCurrency,
 } from "../helpers/clinic-services.helper";
+import {
+	CATEGORY_SORT_DROP_ANIMATION,
+	CATEGORY_SORT_MODIFIERS,
+} from "../hooks/use-clinic-services-category-reorder";
 import { useClinicServicesListItems } from "../hooks/use-clinic-services-list-items";
 import { SERVICE_CATALOG_STATUS_LABELS } from "../models/clinic-services.model";
+import { ClinicServicesRootDragOverlay } from "./clinic-services-root-drag-overlay";
 import { ClinicServicesSortableRootRow } from "./clinic-services-sortable-root-row";
 
 function renderAbnormalServiceStatusBadge(status: ServiceCatalogStatusDto) {
@@ -79,7 +92,9 @@ export function ClinicServicesListItems() {
 		canReorderRoots,
 		canReorderSubcategories,
 		activeDragRootId,
+		activeDragRootNode,
 		sensors,
+		dndContextId,
 		rootAccessibility,
 		handleOpenCategory,
 		handleCategoryOpenChange,
@@ -315,8 +330,10 @@ export function ClinicServicesListItems() {
 					<AppCardContent className="min-h-0 flex-1 overflow-hidden">
 						{canReorderRoots ? (
 							<DndContext
+								id={dndContextId}
 								sensors={sensors}
 								collisionDetection={closestCenter}
+								modifiers={CATEGORY_SORT_MODIFIERS}
 								measuring={{
 									droppable: { strategy: MeasuringStrategy.Always },
 								}}
@@ -333,6 +350,19 @@ export function ClinicServicesListItems() {
 										{rootRows}
 									</ItemGroup>
 								</SortableContext>
+								<DragOverlay
+									dropAnimation={CATEGORY_SORT_DROP_ANIMATION}
+									modifiers={CATEGORY_SORT_MODIFIERS}
+									style={{ height: "auto" }}
+								>
+									{activeDragRootNode ? (
+										<ClinicServicesCategorySortRootOverlayProvider
+											value={{ node: activeDragRootNode }}
+										>
+											<ClinicServicesRootDragOverlay />
+										</ClinicServicesCategorySortRootOverlayProvider>
+									) : null}
+								</DragOverlay>
 							</DndContext>
 						) : (
 							<ItemGroup className="max-h-120 min-h-0 flex-1 scrollbar-thin scrollbar-thumb-secondary gap-2 overflow-y-auto p-1 pr-2 md:max-h-none">

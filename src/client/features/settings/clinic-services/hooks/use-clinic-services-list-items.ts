@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useId, useMemo } from "react";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
 import { useClinicServicesCategoryReorder } from "./use-clinic-services-category-reorder";
@@ -21,27 +21,15 @@ export function useClinicServicesListItems() {
 		openServiceDirect,
 	} = useClinicServicesBrowserContext();
 	const { openCreateSheet } = useClinicServicesCreateFormContext();
+	const dndContextId = useId();
 
 	const hasActiveFilters =
 		searchQuery.trim().length > 0 || statusFilter !== "ALL";
 
-	const orderedRootIds = useMemo(
-		() => browserData.rootNodes.map((node) => node.category.serviceCategoryId),
-		[browserData.rootNodes],
-	);
-
-	const rootLabelById = useMemo(
-		() =>
-			new Map(
-				browserData.rootNodes.map((node) => [
-					node.category.serviceCategoryId,
-					node.category.categoryName,
-				]),
-			),
-		[browserData.rootNodes],
-	);
-
 	const {
+		orderedRootNodes,
+		orderedRootIds,
+		activeDragRootNode,
 		sensors,
 		rootAccessibility,
 		activeDragRootId,
@@ -50,11 +38,10 @@ export function useClinicServicesListItems() {
 		handleRootDragEnd,
 		handleReorderChildren,
 	} = useClinicServicesCategoryReorder({
-		orderedRootIds,
-		rootLabelById,
+		rootNodes: browserData.rootNodes,
 	});
 
-	const canReorderRoots = !hasActiveFilters && browserData.rootNodes.length > 1;
+	const canReorderRoots = !hasActiveFilters && orderedRootNodes.length > 1;
 	const canReorderSubcategories = !hasActiveFilters;
 
 	const totalActiveCategoriesCount = useMemo(
@@ -99,7 +86,7 @@ export function useClinicServicesListItems() {
 	}, [setSearchQuery, setStatusFilter]);
 
 	return {
-		rootNodes: browserData.rootNodes,
+		rootNodes: orderedRootNodes,
 		serviceHits: browserData.serviceHits,
 		isSearching: browserData.isSearching,
 		hasActiveFilters,
@@ -110,7 +97,9 @@ export function useClinicServicesListItems() {
 		canReorderRoots,
 		canReorderSubcategories,
 		activeDragRootId,
+		activeDragRootNode,
 		sensors,
+		dndContextId,
 		rootAccessibility,
 		totalActiveCategoriesCount,
 		totalCatalogsCount,

@@ -35,7 +35,7 @@ export function useClinicServicesSortableRootRow() {
 		transform: transform
 			? CSS.Translate.toString({ ...transform, x: 0 })
 			: undefined,
-		transition: isDragging ? undefined : transition,
+		transition,
 	};
 
 	const RootCategoryIcon = useMemo(

@@ -16,6 +16,7 @@ interface ClinicServicesCategorySortRootItemValue {
 	readonly onReorderChildren: (
 		parentCategoryId: number,
 		orderedCategoryIds: number[],
+		onSettled?: () => void,
 	) => void;
 }
 
@@ -79,6 +80,72 @@ export function useClinicServicesCategorySortChildItemContext(): ClinicServicesC
 	if (!context) {
 		throw new Error(
 			"useClinicServicesCategorySortChildItemContext must be used inside ClinicServicesCategorySortChildItemProvider",
+		);
+	}
+	return context;
+}
+
+interface ClinicServicesCategorySortRootOverlayValue {
+	readonly node: CategoryListNode;
+}
+
+const ClinicServicesCategorySortRootOverlayContext =
+	createContext<ClinicServicesCategorySortRootOverlayValue | null>(null);
+
+interface ClinicServicesCategorySortRootOverlayProviderProps {
+	readonly value: ClinicServicesCategorySortRootOverlayValue;
+	readonly children: ReactNode;
+}
+
+export function ClinicServicesCategorySortRootOverlayProvider({
+	value,
+	children,
+}: ClinicServicesCategorySortRootOverlayProviderProps) {
+	return (
+		<ClinicServicesCategorySortRootOverlayContext.Provider value={value}>
+			{children}
+		</ClinicServicesCategorySortRootOverlayContext.Provider>
+	);
+}
+
+export function useClinicServicesCategorySortRootOverlayContext(): ClinicServicesCategorySortRootOverlayValue {
+	const context = useContext(ClinicServicesCategorySortRootOverlayContext);
+	if (!context) {
+		throw new Error(
+			"useClinicServicesCategorySortRootOverlayContext must be used inside ClinicServicesCategorySortRootOverlayProvider",
+		);
+	}
+	return context;
+}
+
+interface ClinicServicesCategorySortChildOverlayValue {
+	readonly node: CategoryListNode;
+}
+
+const ClinicServicesCategorySortChildOverlayContext =
+	createContext<ClinicServicesCategorySortChildOverlayValue | null>(null);
+
+interface ClinicServicesCategorySortChildOverlayProviderProps {
+	readonly value: ClinicServicesCategorySortChildOverlayValue;
+	readonly children: ReactNode;
+}
+
+export function ClinicServicesCategorySortChildOverlayProvider({
+	value,
+	children,
+}: ClinicServicesCategorySortChildOverlayProviderProps) {
+	return (
+		<ClinicServicesCategorySortChildOverlayContext.Provider value={value}>
+			{children}
+		</ClinicServicesCategorySortChildOverlayContext.Provider>
+	);
+}
+
+export function useClinicServicesCategorySortChildOverlayContext(): ClinicServicesCategorySortChildOverlayValue {
+	const context = useContext(ClinicServicesCategorySortChildOverlayContext);
+	if (!context) {
+		throw new Error(
+			"useClinicServicesCategorySortChildOverlayContext must be used inside ClinicServicesCategorySortChildOverlayProvider",
 		);
 	}
 	return context;

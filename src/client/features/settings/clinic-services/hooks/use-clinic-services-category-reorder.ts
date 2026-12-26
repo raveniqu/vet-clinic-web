@@ -2,9 +2,12 @@ import type {
 	Announcements,
 	DragEndEvent,
 	DragStartEvent,
+	DropAnimation,
+	Modifier,
 	ScreenReaderInstructions,
 } from "@dnd-kit/core";
 import {
+	defaultDropAnimationSideEffects,
 	KeyboardSensor,
 	MouseSensor,
 	TouchSensor,
@@ -14,6 +17,7 @@ import {
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useCallback, useMemo, useState } from "react";
 import { useReorderServiceCategoriesMutation } from "#/client/caches/core/mutates/reorder-service-categories.mutate";
+import type { CategoryListNode } from "../helpers/clinic-services.helper";
 
 export const CATEGORY_SORT_MOUSE_OPTIONS = {
 	activationConstraint: { distance: 6 },
@@ -26,6 +30,58 @@ export const CATEGORY_SORT_TOUCH_OPTIONS = {
 export const CATEGORY_SORT_KEYBOARD_OPTIONS = {
 	coordinateGetter: sortableKeyboardCoordinates,
 } as const;
+
+const restrictToVerticalAxisModifier: Modifier = ({ transform }) => ({
+	...transform,
+	x: 0,
+});
+
+export const CATEGORY_SORT_MODIFIERS: Modifier[] = [
+	restrictToVerticalAxisModifier,
+];
+
+export const CATEGORY_SORT_DROP_ANIMATION: DropAnimation = {
+	duration: 220,
+	easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+	sideEffects: defaultDropAnimationSideEffects({
+		styles: {
+			active: {
+				opacity: "0",
+			},
+		},
+	}),
+};
+
+export function applyPendingNodeOrder(
+	nodes: readonly CategoryListNode[],
+	pendingOrder: readonly number[] | null,
+): readonly CategoryListNode[] {
+	if (!pendingOrder || pendingOrder.length === 0 || nodes.length < 2) {
+		return nodes;
+	}
+
+	const nodeById = new Map(
+		nodes.map((node) => [node.category.serviceCategoryId, node]),
+	);
+	const ordered: CategoryListNode[] = [];
+	const usedIds = new Set<number>();
+
+	for (const id of pendingOrder) {
+		const matched = nodeById.get(id);
+		if (!matched || usedIds.has(id)) continue;
+		ordered.push(matched);
+		usedIds.add(id);
+	}
+
+	for (const node of nodes) {
+		const id = node.category.serviceCategoryId;
+		if (!usedIds.has(id)) {
+			ordered.push(node);
+		}
+	}
+
+	return ordered;
+}
 
 export function useCategorySortSensors() {
 	return useSensors(
@@ -76,17 +132,49 @@ export function createCategorySortAccessibility(
 }
 
 interface UseClinicServicesCategoryReorderParams {
-	readonly orderedRootIds: readonly number[];
-	readonly rootLabelById: ReadonlyMap<number, string>;
+	readonly rootNodes: readonly CategoryListNode[];
 }
 
 export function useClinicServicesCategoryReorder({
-	orderedRootIds,
-	rootLabelById,
+	rootNodes,
 }: UseClinicServicesCategoryReorderParams) {
 	const reorderMutation = useReorderServiceCategoriesMutation();
 	const sensors = useCategorySortSensors();
 	const [activeDragRootId, setActiveDragRootId] = useState<number | null>(null);
+	const [pendingRootOrder, setPendingRootOrder] = useState<
+		readonly number[] | null
+	>(null);
+
+	const orderedRootNodes = useMemo(
+		() => applyPendingNodeOrder(rootNodes, pendingRootOrder),
+		[rootNodes, pendingRootOrder],
+	);
+
+	const orderedRootIds = useMemo(
+		() => orderedRootNodes.map((node) => node.category.serviceCategoryId),
+		[orderedRootNodes],
+	);
+
+	const rootLabelById = useMemo(
+		() =>
+			new Map(
+				orderedRootNodes.map((node) => [
+					node.category.serviceCategoryId,
+					node.category.categoryName,
+				]),
+			),
+		[orderedRootNodes],
+	);
+
+	const activeDragRootNode = useMemo(
+		() =>
+			activeDragRootId !== null
+				? (orderedRootNodes.find(
+						(node) => node.category.serviceCategoryId === activeDragRootId,
+					) ?? null)
+				: null,
+		[activeDragRootId, orderedRootNodes],
+	);
 
 	const rootAccessibility = useMemo(
 		() => createCategorySortAccessibility(orderedRootIds, rootLabelById),
@@ -119,26 +207,51 @@ export function useClinicServicesCategoryReorder({
 			if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
 
 			const nextOrder = arrayMove([...orderedRootIds], oldIndex, newIndex);
-			reorderMutation.mutate({
-				parentCategoryId: null,
-				orderedCategoryIds: nextOrder,
-			});
+			setPendingRootOrder(nextOrder);
+			reorderMutation.mutate(
+				{
+					parentCategoryId: null,
+					orderedCategoryIds: nextOrder,
+				},
+				{
+					onSettled: () => {
+						setPendingRootOrder((current) =>
+							current === nextOrder ? null : current,
+						);
+					},
+				},
+			);
 		},
 		[orderedRootIds, reorderMutation],
 	);
 
 	const handleReorderChildren = useCallback(
-		(parentCategoryId: number, orderedCategoryIds: number[]) => {
-			if (orderedCategoryIds.length < 2) return;
-			reorderMutation.mutate({
-				parentCategoryId,
-				orderedCategoryIds,
-			});
+		(
+			parentCategoryId: number,
+			orderedCategoryIds: number[],
+			onSettled?: () => void,
+		) => {
+			if (orderedCategoryIds.length < 2) {
+				onSettled?.();
+				return;
+			}
+			reorderMutation.mutate(
+				{
+					parentCategoryId,
+					orderedCategoryIds,
+				},
+				{
+					onSettled,
+				},
+			);
 		},
 		[reorderMutation],
 	);
 
 	return {
+		orderedRootNodes,
+		orderedRootIds,
+		activeDragRootNode,
 		sensors,
 		rootAccessibility,
 		activeDragRootId,
