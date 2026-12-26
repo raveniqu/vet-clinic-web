@@ -99,7 +99,7 @@ export function AppRadioCard({
 			<Field
 				orientation="horizontal"
 				data-disabled={disabled || undefined}
-				className="w-full items-center justify-between gap-3 has-[>[data-slot=field-content]]:items-center"
+				className="size-full items-center justify-between gap-3 has-[>[data-slot=field-content]]:items-center"
 			>
 				<div className="flex min-w-0 flex-1 items-center gap-3">
 					{Icon ? (
