@@ -53,9 +53,12 @@ export function ClinicServicesFieldPrice() {
 			</AppFieldLegend>
 
 			<div className="flex flex-col gap-4">
-				<Field>
+				<Field data-invalid={Boolean(errors.initialUnitPrice)}>
 					<AppFieldLabel htmlFor="create-service-unit-price">
-						ราคามาตรฐานต่อหน่วย (บาท)
+						<span>ราคามาตรฐานต่อหน่วย (บาท)</span>
+						<span className="font-bold text-destructive" aria-hidden="true">
+							*
+						</span>
 					</AppFieldLabel>
 					<AppInputGroup>
 						<InputGroupAddon align="inline-start">
@@ -67,6 +70,7 @@ export function ClinicServicesFieldPrice() {
 							value={values.initialUnitPrice}
 							onChange={handleUnitPriceChange}
 							disabled={isSubmitting}
+							aria-invalid={Boolean(errors.initialUnitPrice)}
 							placeholder="0.00"
 						/>
 						<InputGroupAddon align="inline-end">

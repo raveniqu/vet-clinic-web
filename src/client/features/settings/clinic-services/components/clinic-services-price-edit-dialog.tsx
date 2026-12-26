@@ -89,7 +89,10 @@ export function ClinicServicesPriceEditDialog() {
 					<FieldGroup className="gap-4">
 						<Field className="gap-2">
 							<AppFieldLabel htmlFor="edit-draft-unit-price">
-								ราคาต่อหน่วย (บาท)
+								<span>ราคาต่อหน่วย (บาท)</span>
+								<span className="font-bold text-destructive" aria-hidden="true">
+									*
+								</span>
 							</AppFieldLabel>
 							<AppInputGroup>
 								<InputGroupAddon align="inline-start">
