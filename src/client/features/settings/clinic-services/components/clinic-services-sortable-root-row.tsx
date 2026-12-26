@@ -39,10 +39,7 @@ export function ClinicServicesSortableRootRow() {
 	const rootRow = (
 		<Item
 			variant="muted"
-			className={cn(
-				"group/row flex-nowrap gap-2",
-				isDragging && "relative z-10 opacity-75 shadow-lg",
-			)}
+			className={cn("group/row flex-nowrap gap-2", isDragging && "opacity-40")}
 		>
 			{canReorderRoot ? (
 				<button
@@ -133,7 +130,10 @@ export function ClinicServicesSortableRootRow() {
 		<div
 			ref={setNodeRef}
 			style={style}
-			className="motion-reduce:transition-none!"
+			className={cn(
+				"motion-reduce:transition-none!",
+				isDragging && "relative z-20",
+			)}
 		>
 			{hasChildren ? (
 				<Collapsible

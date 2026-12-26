@@ -1,8 +1,9 @@
-import type { DragEndEvent } from "@dnd-kit/core";
+import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
-import { useCallback, useMemo } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { useClinicServicesCategorySortRootItemContext } from "../contexts/clinic-services-category-sort-item.context";
 import {
+	applyPendingNodeOrder,
 	createCategorySortAccessibility,
 	useCategorySortSensors,
 } from "./use-clinic-services-category-reorder";
@@ -12,24 +13,46 @@ export function useClinicServicesSubcategorySortList() {
 		useClinicServicesCategorySortRootItemContext();
 
 	const sensors = useCategorySortSensors();
+	const dndContextId = useId();
+	const [activeDragChildId, setActiveDragChildId] = useState<number | null>(
+		null,
+	);
+	const [pendingChildOrder, setPendingChildOrder] = useState<
+		readonly number[] | null
+	>(null);
+
 	const parentCategoryId = node.category.serviceCategoryId;
+	const orderedChildren = useMemo(
+		() => applyPendingNodeOrder(node.children, pendingChildOrder),
+		[node.children, pendingChildOrder],
+	);
 	const canReorderSiblingChildren =
-		canReorderChildren && node.children.length > 1;
+		canReorderChildren && orderedChildren.length > 1;
 
 	const childIds = useMemo(
-		() => node.children.map((child) => child.category.serviceCategoryId),
-		[node.children],
+		() => orderedChildren.map((child) => child.category.serviceCategoryId),
+		[orderedChildren],
 	);
 
 	const childLabelById = useMemo(
 		() =>
 			new Map(
-				node.children.map((child) => [
+				orderedChildren.map((child) => [
 					child.category.serviceCategoryId,
 					child.category.categoryName,
 				]),
 			),
-		[node.children],
+		[orderedChildren],
+	);
+
+	const activeDragChildNode = useMemo(
+		() =>
+			activeDragChildId !== null
+				? (orderedChildren.find(
+						(child) => child.category.serviceCategoryId === activeDragChildId,
+					) ?? null)
+				: null,
+		[activeDragChildId, orderedChildren],
 	);
 
 	const childAccessibility = useMemo(
@@ -37,8 +60,18 @@ export function useClinicServicesSubcategorySortList() {
 		[childIds, childLabelById],
 	);
 
+	const handleChildDragStart = useCallback((event: DragStartEvent) => {
+		if (event.active.data.current?.kind !== "child") return;
+		setActiveDragChildId(Number(event.active.id));
+	}, []);
+
+	const handleChildDragCancel = useCallback(() => {
+		setActiveDragChildId(null);
+	}, []);
+
 	const handleChildDragEnd = useCallback(
 		(event: DragEndEvent) => {
+			setActiveDragChildId(null);
 			const { active, over } = event;
 			if (!over || active.id === over.id) return;
 			if (
@@ -54,22 +87,29 @@ export function useClinicServicesSubcategorySortList() {
 			const newIndex = childIds.indexOf(Number(over.id));
 			if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
 
-			onReorderChildren(
-				parentCategoryId,
-				arrayMove([...childIds], oldIndex, newIndex),
-			);
+			const nextOrder = arrayMove([...childIds], oldIndex, newIndex);
+			setPendingChildOrder(nextOrder);
+			onReorderChildren(parentCategoryId, nextOrder, () => {
+				setPendingChildOrder((current) =>
+					current === nextOrder ? null : current,
+				);
+			});
 		},
 		[childIds, onReorderChildren, parentCategoryId],
 	);
 
 	return {
-		children: node.children,
+		children: orderedChildren,
 		parentCategoryId,
 		childIds,
 		canReorderSiblingChildren,
+		activeDragChildNode,
 		sensors,
+		dndContextId,
 		childAccessibility,
 		onOpenCategory,
+		handleChildDragStart,
+		handleChildDragCancel,
 		handleChildDragEnd,
 	};
 }

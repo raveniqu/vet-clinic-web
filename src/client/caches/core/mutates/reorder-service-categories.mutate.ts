@@ -60,8 +60,8 @@ export function useReorderServiceCategoriesMutation() {
 		meta: {
 			successToast: "จัดลำดับหมวดหมู่บริการแล้ว",
 		},
-		onMutate: async (input) => {
-			await queryClient.cancelQueries({
+		onMutate: (input) => {
+			void queryClient.cancelQueries({
 				queryKey: coreKeys.serviceCategories(),
 			});
 			const previousCategories = queryClient.getQueryData<ServiceCategoryDto[]>(

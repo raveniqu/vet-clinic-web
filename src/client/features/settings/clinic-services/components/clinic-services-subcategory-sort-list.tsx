@@ -1,10 +1,18 @@
-import { closestCenter, DndContext } from "@dnd-kit/core";
+import { closestCenter, DndContext, DragOverlay } from "@dnd-kit/core";
 import {
 	SortableContext,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { ClinicServicesCategorySortChildItemProvider } from "../contexts/clinic-services-category-sort-item.context";
+import {
+	ClinicServicesCategorySortChildItemProvider,
+	ClinicServicesCategorySortChildOverlayProvider,
+} from "../contexts/clinic-services-category-sort-item.context";
+import {
+	CATEGORY_SORT_DROP_ANIMATION,
+	CATEGORY_SORT_MODIFIERS,
+} from "../hooks/use-clinic-services-category-reorder";
 import { useClinicServicesSubcategorySortList } from "../hooks/use-clinic-services-subcategory-sort-list";
+import { ClinicServicesChildDragOverlay } from "./clinic-services-child-drag-overlay";
 import { ClinicServicesSortableChildRow } from "./clinic-services-sortable-child-row";
 
 export function ClinicServicesSubcategorySortList() {
@@ -13,9 +21,13 @@ export function ClinicServicesSubcategorySortList() {
 		parentCategoryId,
 		childIds,
 		canReorderSiblingChildren,
+		activeDragChildNode,
 		sensors,
+		dndContextId,
 		childAccessibility,
 		onOpenCategory,
+		handleChildDragStart,
+		handleChildDragCancel,
 		handleChildDragEnd,
 	} = useClinicServicesSubcategorySortList();
 
@@ -43,9 +55,13 @@ export function ClinicServicesSubcategorySortList() {
 
 	return (
 		<DndContext
+			id={dndContextId}
 			sensors={sensors}
 			collisionDetection={closestCenter}
+			modifiers={CATEGORY_SORT_MODIFIERS}
 			accessibility={childAccessibility}
+			onDragStart={handleChildDragStart}
+			onDragCancel={handleChildDragCancel}
 			onDragEnd={handleChildDragEnd}
 		>
 			<SortableContext items={childIds} strategy={verticalListSortingStrategy}>
@@ -53,6 +69,18 @@ export function ClinicServicesSubcategorySortList() {
 					{rows}
 				</div>
 			</SortableContext>
+			<DragOverlay
+				dropAnimation={CATEGORY_SORT_DROP_ANIMATION}
+				modifiers={CATEGORY_SORT_MODIFIERS}
+			>
+				{activeDragChildNode ? (
+					<ClinicServicesCategorySortChildOverlayProvider
+						value={{ node: activeDragChildNode }}
+					>
+						<ClinicServicesChildDragOverlay />
+					</ClinicServicesCategorySortChildOverlayProvider>
+				) : null}
+			</DragOverlay>
 		</DndContext>
 	);
 }

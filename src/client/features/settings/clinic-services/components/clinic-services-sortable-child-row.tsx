@@ -28,13 +28,16 @@ export function ClinicServicesSortableChildRow() {
 		<div
 			ref={setNodeRef}
 			style={style}
-			className="motion-reduce:transition-none!"
+			className={cn(
+				"motion-reduce:transition-none!",
+				isDragging && "relative z-20",
+			)}
 		>
 			<Item
 				variant="muted"
 				className={cn(
 					"group/row flex-nowrap gap-2",
-					isDragging && "relative z-10 opacity-75 shadow-lg",
+					isDragging && "opacity-40",
 				)}
 			>
 				{canReorderChild ? (

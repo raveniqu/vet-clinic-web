@@ -132,6 +132,7 @@ export function ClinicServicesCreateFormProvider({
 
 	const {
 		currentStep,
+		setCurrentStep,
 		clearAllSubmitErrors,
 		validateStep,
 		setFieldValue,
@@ -143,14 +144,14 @@ export function ClinicServicesCreateFormProvider({
 	} = multiStep;
 
 	invalidHandlerRef.current = (failedKeys) => {
-		if (failedKeys.length > 0) {
-			goToStep(
-				resolveFirstFailedWizardStep(
-					failedKeys,
-					resolveClinicServiceCreateFieldStep,
-					3,
-				),
-			);
+		if (failedKeys.length === 0) return;
+		const firstStep = resolveFirstFailedWizardStep(
+			failedKeys,
+			resolveClinicServiceCreateFieldStep,
+			3,
+		);
+		if (firstStep !== currentStep) {
+			setCurrentStep(firstStep);
 		}
 	};
 
