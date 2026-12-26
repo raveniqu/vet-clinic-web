@@ -76,8 +76,6 @@ export function ClinicServicesListItems() {
 		hasExpandableCategories,
 		areAllVisibleExpanded,
 		isCategoryExpanded,
-		totalActiveCategoriesCount,
-		totalCatalogsCount,
 		handleOpenCategory,
 		handleCategoryOpenChange,
 		handleToggleExpandAll,
@@ -246,9 +244,6 @@ export function ClinicServicesListItems() {
 									? `หมวดหมู่ที่เกี่ยวข้อง (${rootNodes.length})`
 									: "หมวดหมู่บริการคลินิก"}
 							</span>
-							<GhostBadge className="tabular-nums">
-								{totalActiveCategoriesCount} หมวด · {totalCatalogsCount} บริการ
-							</GhostBadge>
 						</AppCardTitle>
 						<AppCardAction className="flex-wrap justify-end">
 							{hasExpandableCategories && (

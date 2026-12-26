@@ -1,9 +1,10 @@
-import { SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ListFilter } from "lucide-react";
 import { useId } from "react";
 import { useEncountersMobileFilterPopover } from "#/client/features/encounters/hooks/use-encounters-mobile-filter-popover";
 import { AppPopoverContent } from "#/client/shared/components/app-popover";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
+import { InputGroupButton } from "#/client/shared/shadcn/components/ui/input-group";
 import {
 	Popover,
 	PopoverTrigger,
@@ -27,27 +28,28 @@ export function EncountersMobileFilterPopover() {
 		<Popover>
 			<PopoverTrigger
 				render={
-					<Button
+					<InputGroupButton
 						type="button"
-						variant={activeFilterCount > 0 ? "secondary" : "outline"}
-						size="sm"
-						className="gap-2 md:hidden"
+						variant={activeFilterCount > 0 ? "secondary" : "ghost"}
+						size="xs"
+						className="shrink-0 gap-1 px-2 md:hidden"
 						aria-label={
 							activeFilterCount > 0
 								? `ตัวกรองเคส (เลือกอยู่ ${activeFilterCount} รายการ)`
 								: "ตัวกรองเคส"
 						}
-					>
-						<SlidersHorizontal className="size-4" aria-hidden="true" />
-						<span>ตัวกรอง</span>
-						{activeFilterCount > 0 ? (
-							<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground tabular-nums">
-								{activeFilterCount}
-							</span>
-						) : null}
-					</Button>
+					/>
 				}
-			/>
+			>
+				<ListFilter data-icon="inline-start" aria-hidden="true" />
+				<span>ตัวกรอง</span>
+				{activeFilterCount > 0 ? (
+					<span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground tabular-nums">
+						{activeFilterCount}
+					</span>
+				) : null}
+				<ChevronDown data-icon="inline-end" aria-hidden="true" />
+			</PopoverTrigger>
 			<AppPopoverContent align="end" className="w-72 p-3">
 				<div className="flex items-center justify-between gap-2 pb-2">
 					<span className="text-sm font-semibold">ตัวกรองรายการเคส</span>

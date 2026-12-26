@@ -9,7 +9,6 @@ import {
 } from "#/client/shared/components/app-card";
 import { EncountersActiveFilters } from "./encounters-active-filters";
 import { EncountersColumnPicker } from "./encounters-column-picker";
-import { EncountersMobileFilterPopover } from "./encounters-mobile-filter-popover";
 import { EncountersSearchInput } from "./encounters-search-input";
 
 export function EncountersToolbar() {
@@ -28,12 +27,7 @@ export function EncountersToolbar() {
 				</AppCardAction>
 			</AppCardHeader>
 			<AppCardContent className="flex-col gap-3">
-				<div className="flex items-center gap-2">
-					<div className="min-w-0 flex-1">
-						<EncountersSearchInput />
-					</div>
-					<EncountersMobileFilterPopover />
-				</div>
+				<EncountersSearchInput />
 				<EncountersActiveFilters />
 			</AppCardContent>
 		</AppCard>
