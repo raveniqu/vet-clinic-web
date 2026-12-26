@@ -1,4 +1,4 @@
-import { BookOpenText, Search, SearchX, X } from "lucide-react";
+import { BookOpenText, SearchX, X } from "lucide-react";
 import { usePetVaccineBookContext } from "#/client/features/pets/contexts/pet-vaccine-book.context";
 import { GhostBadge } from "#/client/shared/components/app-badge";
 import {
@@ -10,16 +10,11 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import {
-	AppInputGroup,
-	AppInputGroupInput,
-} from "#/client/shared/components/app-input-group";
 import { AppPagination } from "#/client/shared/components/app-pagination";
 import {
-	AppSelectContent,
-	AppSelectTrigger,
-} from "#/client/shared/components/app-select";
-import type { HistorySourceFilter } from "#/client/shared/helpers/clinical-vaccine-display.helper";
+	AppSearchFilterMenu,
+	AppSearchInput,
+} from "#/client/shared/components/app-search-input";
 import { HISTORY_SOURCE_OPTIONS } from "#/client/shared/helpers/clinical-vaccine-display.helper";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -31,16 +26,6 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
-import {
-	InputGroupAddon,
-	InputGroupButton,
-} from "#/client/shared/shadcn/components/ui/input-group";
-import {
-	Select,
-	SelectGroup,
-	SelectItem,
-	SelectValue,
-} from "#/client/shared/shadcn/components/ui/select";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { PetVaccineHistoryMobileList } from "./pet-vaccine-history-mobile-list";
 import { PetVaccineHistoryTable } from "./pet-vaccine-history-table";
@@ -86,58 +71,25 @@ export function PetVaccineHistoryCard() {
 			</AppCardHeader>
 
 			<AppCardContent className="gap-4">
-				<div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-					<AppInputGroup className="flex-1">
-						<InputGroupAddon align="inline-start">
-							<Search aria-hidden="true" />
-						</InputGroupAddon>
-						<AppInputGroupInput
-							ref={searchInputRef}
-							type="search"
-							value={searchQuery}
-							onChange={(event) => setSearchQuery(event.target.value)}
-							placeholder="ค้นหาชื่อวัคซีน ยา โรคที่ป้องกัน เลขล็อต หรือชื่อแพทย์..."
-							aria-label="ค้นหาประวัติวัคซีนและป้องกันปรสิต"
+				<AppSearchInput
+					inputRef={searchInputRef}
+					value={searchQuery}
+					onChange={(event) => setSearchQuery(event.target.value)}
+					onClear={clearSearchQuery}
+					hasSearchTerm={searchQuery.trim().length > 0}
+					placeholder="ค้นหาชื่อวัคซีน ยา โรคที่ป้องกัน เลขล็อต หรือชื่อแพทย์..."
+					ariaLabel="ค้นหาประวัติวัคซีนและป้องกันปรสิต"
+					endAddon={
+						<AppSearchFilterMenu
+							value={sourceFilter}
+							defaultValue="ALL"
+							options={HISTORY_SOURCE_OPTIONS}
+							menuLabel="แหล่งที่มา"
+							ariaLabel="กรองตามแหล่งที่มา"
+							onValueChange={setSourceFilter}
 						/>
-						{searchQuery ? (
-							<InputGroupAddon align="inline-end">
-								<InputGroupButton
-									size="icon-xs"
-									aria-label="ล้างคำค้นหา"
-									onClick={clearSearchQuery}
-								>
-									<X aria-hidden="true" />
-								</InputGroupButton>
-							</InputGroupAddon>
-						) : null}
-					</AppInputGroup>
-
-					<Select
-						items={HISTORY_SOURCE_OPTIONS}
-						value={sourceFilter}
-						onValueChange={(nextValue) => {
-							if (nextValue) {
-								setSourceFilter(nextValue as HistorySourceFilter);
-							}
-						}}
-					>
-						<AppSelectTrigger
-							className="w-full sm:w-56"
-							aria-label="กรองตามแหล่งที่มา"
-						>
-							<SelectValue />
-						</AppSelectTrigger>
-						<AppSelectContent>
-							<SelectGroup>
-								{HISTORY_SOURCE_OPTIONS.map((option) => (
-									<SelectItem key={option.value} value={option.value}>
-										{option.label}
-									</SelectItem>
-								))}
-							</SelectGroup>
-						</AppSelectContent>
-					</Select>
-				</div>
+					}
+				/>
 
 				{hasActiveHistoryFilter ? (
 					<div className="flex flex-wrap items-center justify-between gap-2">

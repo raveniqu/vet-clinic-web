@@ -17,6 +17,7 @@ import type {
 	ServicePriceDto,
 } from "#/shared/schemas/core/core-responses.schema";
 import { buildClinicServiceBrowserData } from "../helpers/clinic-services.helper";
+import { useExpandedServiceCategories } from "../hooks/use-expanded-service-categories";
 import type {
 	ClinicServiceDetailTab,
 	ClinicServiceStatusFilter,
@@ -37,6 +38,12 @@ interface ClinicServicesBrowserContextValue {
 	statusFilter: ClinicServiceStatusFilter;
 	setStatusFilter: (value: ClinicServiceStatusFilter) => void;
 	browserData: ReturnType<typeof buildClinicServiceBrowserData>;
+	hasExpandableCategories: boolean;
+	areAllVisibleExpanded: boolean;
+	isCategoryExpanded: (categoryId: number) => boolean;
+	setCategoryExpanded: (categoryId: number, nextOpen: boolean) => void;
+	expandCategory: (categoryId: number) => void;
+	toggleExpandAllVisible: () => void;
 	sheetOpen: boolean;
 	viewStack: readonly ClinicServicesSheetView[];
 	currentView: ClinicServicesSheetView | null;
@@ -62,6 +69,7 @@ interface ClinicServicesBrowserContextValue {
 	closeEditPriceDialog: () => void;
 	isDiscardDialogOpen: boolean;
 	openCategorySheet: (categoryId: number) => void;
+	drillIntoCategory: (categoryId: number) => void;
 	openServiceDirect: (
 		serviceCatalogId: number,
 		initialTab?: ClinicServiceDetailTab,
@@ -156,6 +164,20 @@ export function ClinicServicesBrowserProvider({
 		[categories, catalogs, prices, debouncedSearch, statusFilter],
 	);
 
+	const {
+		hasExpandableCategories,
+		areAllVisibleExpanded,
+		isCategoryExpanded,
+		setCategoryExpanded,
+		expandCategory,
+		toggleExpandAllVisible,
+	} = useExpandedServiceCategories({
+		rootNodes: browserData.rootNodes,
+		debouncedSearchQuery: debouncedSearch,
+		isSearching: browserData.isSearching,
+		statusFilter,
+	});
+
 	const currentView =
 		viewStack.length > 0 ? viewStack[viewStack.length - 1] : null;
 	const canGoBack = viewStack.length > 1;
@@ -170,6 +192,20 @@ export function ClinicServicesBrowserProvider({
 		setPendingGuardAction(null);
 		setViewStack([{ kind: "category-services", categoryId }]);
 		setSheetOpen(true);
+	}, []);
+
+	const drillIntoCategory = useCallback((categoryId: number) => {
+		setIsDetailFormDirty(false);
+		setIsDetailFormPending(false);
+		setIsDetailFormEditing(false);
+		setIsPricingRevisionOpen(false);
+		setActivatePromptServiceId(null);
+		setEditingPriceId(null);
+		setPendingGuardAction(null);
+		setViewStack((prev) => [
+			...prev,
+			{ kind: "category-services", categoryId },
+		]);
 	}, []);
 
 	const openServiceDirect = useCallback(
@@ -354,6 +390,12 @@ export function ClinicServicesBrowserProvider({
 			statusFilter,
 			setStatusFilter,
 			browserData,
+			hasExpandableCategories,
+			areAllVisibleExpanded,
+			isCategoryExpanded,
+			setCategoryExpanded,
+			expandCategory,
+			toggleExpandAllVisible,
 			sheetOpen,
 			viewStack,
 			currentView,
@@ -379,6 +421,7 @@ export function ClinicServicesBrowserProvider({
 			closeEditPriceDialog,
 			isDiscardDialogOpen: pendingGuardAction !== null,
 			openCategorySheet,
+			drillIntoCategory,
 			openServiceDirect,
 			drillIntoService,
 			openCreateCategorySheet,
@@ -397,6 +440,12 @@ export function ClinicServicesBrowserProvider({
 			searchQuery,
 			statusFilter,
 			browserData,
+			hasExpandableCategories,
+			areAllVisibleExpanded,
+			isCategoryExpanded,
+			setCategoryExpanded,
+			expandCategory,
+			toggleExpandAllVisible,
 			sheetOpen,
 			viewStack,
 			currentView,
@@ -418,6 +467,7 @@ export function ClinicServicesBrowserProvider({
 			closeEditPriceDialog,
 			pendingGuardAction,
 			openCategorySheet,
+			drillIntoCategory,
 			openServiceDirect,
 			drillIntoService,
 			openCreateCategorySheet,

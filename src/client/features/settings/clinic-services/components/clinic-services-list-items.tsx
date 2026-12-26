@@ -1,4 +1,15 @@
-import { ChevronRight, LayoutList, Stethoscope } from "lucide-react";
+import { closestCenter, DndContext, MeasuringStrategy } from "@dnd-kit/core";
+import {
+	SortableContext,
+	verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import {
+	ChevronRight,
+	ChevronsDownUp,
+	ChevronsUpDown,
+	LayoutList,
+	Stethoscope,
+} from "lucide-react";
 import {
 	GhostBadge,
 	InfoBadge,
@@ -33,13 +44,14 @@ import {
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
 import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.schema";
+import { ClinicServicesCategorySortRootItemProvider } from "../contexts/clinic-services-category-sort-item.context";
 import {
 	formatDurationSummary,
 	formatThbCurrency,
-	resolveServiceCategoryIcon,
 } from "../helpers/clinic-services.helper";
 import { useClinicServicesListItems } from "../hooks/use-clinic-services-list-items";
 import { SERVICE_CATALOG_STATUS_LABELS } from "../models/clinic-services.model";
+import { ClinicServicesSortableRootRow } from "./clinic-services-sortable-root-row";
 
 function renderAbnormalServiceStatusBadge(status: ServiceCatalogStatusDto) {
 	if (status === "ACTIVE") return null;
@@ -60,15 +72,54 @@ export function ClinicServicesListItems() {
 		serviceHits,
 		isSearching,
 		hasActiveFilters,
-		totalActiveCategoriesCount,
-		totalCatalogsCount,
+		hasExpandableCategories,
+		areAllVisibleExpanded,
+		isCategoryExpanded,
+		orderedRootIds,
+		canReorderRoots,
+		canReorderSubcategories,
+		activeDragRootId,
+		sensors,
+		rootAccessibility,
 		handleOpenCategory,
+		handleCategoryOpenChange,
+		handleToggleExpandAll,
+		handleRootDragStart,
+		handleRootDragCancel,
+		handleRootDragEnd,
+		handleReorderChildren,
 		handleOpenService,
 		handleOpenCreateService,
 		handleResetFilters,
 	} = useClinicServicesListItems();
 
 	const hasNoResults = rootNodes.length === 0 && serviceHits.length === 0;
+
+	const rootRows = rootNodes.map((node) => {
+		const isTemporarilyCollapsedForDrag =
+			activeDragRootId === node.category.serviceCategoryId;
+		const isExpanded =
+			!isTemporarilyCollapsedForDrag &&
+			isCategoryExpanded(node.category.serviceCategoryId);
+
+		return (
+			<ClinicServicesCategorySortRootItemProvider
+				key={node.category.serviceCategoryId}
+				value={{
+					node,
+					canReorderRoot: canReorderRoots,
+					canReorderChildren: canReorderSubcategories,
+					isExpanded,
+					isTemporarilyCollapsedForDrag,
+					onOpenCategory: handleOpenCategory,
+					onCategoryOpenChange: handleCategoryOpenChange,
+					onReorderChildren: handleReorderChildren,
+				}}
+			>
+				<ClinicServicesSortableRootRow />
+			</ClinicServicesCategorySortRootItemProvider>
+		);
+	});
 
 	if (hasNoResults) {
 		return (
@@ -229,123 +280,65 @@ export function ClinicServicesListItems() {
 									: "หมวดหมู่บริการคลินิก"}
 							</span>
 						</AppCardTitle>
-						<AppCardAction>
-							<GhostBadge className="tabular-nums">
-								{totalActiveCategoriesCount} หมวด · {totalCatalogsCount} บริการ
-							</GhostBadge>
+						<AppCardAction className="flex-wrap justify-end">
+							{hasExpandableCategories && (
+								<Button
+									type="button"
+									variant="ghost"
+									size="xs"
+									aria-expanded={areAllVisibleExpanded}
+									onClick={handleToggleExpandAll}
+									className={BUTTON_TRANSLUCENT_HOVER}
+								>
+									{areAllVisibleExpanded ? (
+										<ChevronsDownUp
+											data-icon="inline-start"
+											aria-hidden="true"
+										/>
+									) : (
+										<ChevronsUpDown
+											data-icon="inline-start"
+											aria-hidden="true"
+										/>
+									)}
+									<span>{areAllVisibleExpanded ? "ยุบทั้งหมด" : "ขยายทั้งหมด"}</span>
+								</Button>
+							)}
 						</AppCardAction>
 						<AppCardDescription>
-							คลิกที่หมวดหมู่เพื่อดู แก้ไข หรือจัดการรายการบริการและราคา
+							{canReorderRoots || canReorderSubcategories
+								? "คลิกที่หมวดหมู่เพื่อดู แก้ไข หรือลากไอคอนด้านซ้ายเพื่อจัดลำดับ"
+								: "คลิกที่หมวดหมู่เพื่อดู แก้ไข หรือจัดการรายการบริการและราคา"}
 						</AppCardDescription>
 					</AppCardHeader>
 
 					<AppCardContent className="min-h-0 flex-1 overflow-hidden">
-						<ItemGroup className="max-h-120 min-h-0 flex-1 scrollbar-thin scrollbar-thumb-secondary gap-2 overflow-y-auto p-1 pr-2 md:max-h-none">
-							{rootNodes.map((node) => {
-								const RootCategoryIcon = resolveServiceCategoryIcon(
-									node.category.categoryCode,
-								);
-
-								return (
-									<div
-										key={node.category.serviceCategoryId}
-										className="flex flex-col gap-2"
-									>
-										<button
-											type="button"
-											onClick={() =>
-												handleOpenCategory(node.category.serviceCategoryId)
-											}
-											className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-										>
-											<Item
-												variant="muted"
-												className="gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
-											>
-												<ItemMedia variant="icon">
-													<RootCategoryIcon
-														className="size-4"
-														aria-hidden="true"
-													/>
-												</ItemMedia>
-												<ItemContent className="min-w-0 gap-1">
-													<div className="flex flex-wrap items-center gap-2">
-														<ItemTitle className="text-sm font-medium text-foreground">
-															{node.category.categoryName}
-														</ItemTitle>
-														{node.category.status === "INACTIVE" && (
-															<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
-														)}
-													</div>
-													{node.category.description && (
-														<ItemDescription className="text-xs leading-relaxed">
-															{node.category.description}
-														</ItemDescription>
-													)}
-												</ItemContent>
-												<ItemActions className="shrink-0 gap-2">
-													<GhostBadge className="tabular-nums">
-														{node.totalServiceCount} บริการ
-													</GhostBadge>
-													<ChevronRight
-														className="size-4 text-muted-foreground"
-														aria-hidden="true"
-													/>
-												</ItemActions>
-											</Item>
-										</button>
-
-										{node.children.length > 0 && (
-											<div className="flex flex-col gap-2 pl-6 md:pl-8">
-												{node.children.map((child) => (
-													<button
-														key={child.category.serviceCategoryId}
-														type="button"
-														onClick={() =>
-															handleOpenCategory(
-																child.category.serviceCategoryId,
-															)
-														}
-														className="w-full cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-													>
-														<Item
-															variant="muted"
-															className="gap-3 px-4 py-3 transition-colors hover:bg-muted/80"
-														>
-															<ItemContent className="min-w-0 gap-1">
-																<div className="flex flex-wrap items-center gap-2">
-																	<ItemTitle className="text-sm font-medium text-foreground">
-																		{child.category.categoryName}
-																	</ItemTitle>
-																	{child.category.status === "INACTIVE" && (
-																		<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
-																	)}
-																</div>
-																<ItemDescription className="text-xs leading-relaxed">
-																	หมวดย่อย
-																	{child.category.description
-																		? ` · ${child.category.description}`
-																		: ""}
-																</ItemDescription>
-															</ItemContent>
-															<ItemActions className="shrink-0 gap-2">
-																<GhostBadge className="tabular-nums">
-																	{child.directServiceCount} บริการ
-																</GhostBadge>
-																<ChevronRight
-																	className="size-4 text-muted-foreground"
-																	aria-hidden="true"
-																/>
-															</ItemActions>
-														</Item>
-													</button>
-												))}
-											</div>
-										)}
-									</div>
-								);
-							})}
-						</ItemGroup>
+						{canReorderRoots ? (
+							<DndContext
+								sensors={sensors}
+								collisionDetection={closestCenter}
+								measuring={{
+									droppable: { strategy: MeasuringStrategy.Always },
+								}}
+								accessibility={rootAccessibility}
+								onDragStart={handleRootDragStart}
+								onDragCancel={handleRootDragCancel}
+								onDragEnd={handleRootDragEnd}
+							>
+								<SortableContext
+									items={orderedRootIds}
+									strategy={verticalListSortingStrategy}
+								>
+									<ItemGroup className="max-h-120 min-h-0 flex-1 scrollbar-thin scrollbar-thumb-secondary gap-2 overflow-y-auto p-1 pr-2 md:max-h-none">
+										{rootRows}
+									</ItemGroup>
+								</SortableContext>
+							</DndContext>
+						) : (
+							<ItemGroup className="max-h-120 min-h-0 flex-1 scrollbar-thin scrollbar-thumb-secondary gap-2 overflow-y-auto p-1 pr-2 md:max-h-none">
+								{rootRows}
+							</ItemGroup>
+						)}
 					</AppCardContent>
 				</AppCard>
 			)}

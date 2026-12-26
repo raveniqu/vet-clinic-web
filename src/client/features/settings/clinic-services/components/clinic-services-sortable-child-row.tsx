@@ -1,0 +1,107 @@
+import { cn } from "cn";
+import { CornerDownRight, GripVertical } from "lucide-react";
+import { GhostBadge, WarningBadge } from "#/client/shared/components/app-badge";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemTitle,
+} from "#/client/shared/shadcn/components/ui/item";
+import { useClinicServicesSortableChildRow } from "../hooks/use-clinic-services-sortable-child-row";
+
+export function ClinicServicesSortableChildRow() {
+	const {
+		node,
+		canReorderChild,
+		isDragging,
+		attributes,
+		listeners,
+		setNodeRef,
+		style,
+		handleOpen,
+	} = useClinicServicesSortableChildRow();
+
+	return (
+		<div
+			ref={setNodeRef}
+			style={style}
+			className="motion-reduce:transition-none!"
+		>
+			<Item
+				variant="muted"
+				className={cn(
+					"group/row flex-nowrap gap-2",
+					isDragging && "relative z-10 opacity-75 shadow-lg",
+				)}
+			>
+				{canReorderChild ? (
+					<button
+						type="button"
+						{...attributes}
+						{...listeners}
+						aria-label={`ลากเพื่อจัดลำดับหมวดย่อย${node.category.categoryName}`}
+						className="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted-foreground transition-colors select-none hover:bg-background/80 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing"
+					>
+						<CornerDownRight
+							className={cn(
+								"size-4",
+								isDragging
+									? "hidden"
+									: "block group-focus-within/row:hidden group-hover/row:hidden",
+							)}
+							aria-hidden="true"
+						/>
+						<GripVertical
+							className={cn(
+								"size-4",
+								isDragging
+									? "block"
+									: "hidden group-focus-within/row:block group-hover/row:block",
+							)}
+							aria-hidden="true"
+						/>
+					</button>
+				) : (
+					<ItemMedia variant="icon" className="size-8 shrink-0">
+						<CornerDownRight
+							className="size-4 text-muted-foreground"
+							aria-hidden="true"
+						/>
+					</ItemMedia>
+				)}
+
+				<Button
+					type="button"
+					variant="ghost"
+					onClick={handleOpen}
+					className="flex h-auto min-w-0 flex-1 justify-start gap-3 p-0 text-left whitespace-normal hover:bg-transparent"
+				>
+					<ItemContent className="min-w-0 gap-1">
+						<div className="flex flex-wrap items-center gap-2">
+							<ItemTitle className="text-sm font-medium text-foreground">
+								{node.category.categoryName}
+							</ItemTitle>
+							{node.category.status === "INACTIVE" && (
+								<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
+							)}
+						</div>
+						<ItemDescription className="text-xs leading-relaxed">
+							หมวดย่อย
+							{node.category.description
+								? ` · ${node.category.description}`
+								: ""}
+						</ItemDescription>
+					</ItemContent>
+					<ItemActions className="shrink-0 gap-2">
+						<GhostBadge className="tabular-nums">
+							{node.directServiceCount} บริการ
+						</GhostBadge>
+					</ItemActions>
+				</Button>
+			</Item>
+		</div>
+	);
+}

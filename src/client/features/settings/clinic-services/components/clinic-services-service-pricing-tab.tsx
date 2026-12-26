@@ -181,9 +181,12 @@ export function ClinicServicesServicePricingTab() {
 
 						<Field className="gap-2">
 							<AppFieldLabel htmlFor="revision-unit-price">
-								{hasPriceHistory
-									? "ราคาใหม่ต่อหน่วย (บาท)"
-									: "ราคามาตรฐานต่อหน่วย (บาท)"}
+								<span>
+									{hasPriceHistory
+										? "ราคาใหม่ต่อหน่วย (บาท)"
+										: "ราคามาตรฐานต่อหน่วย (บาท)"}
+								</span>
+								<span className="text-destructive">*</span>
 							</AppFieldLabel>
 							<AppInputGroup>
 								<InputGroupAddon align="inline-start">

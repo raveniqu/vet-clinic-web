@@ -8,7 +8,6 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
-import { OwnersAcquisitionChannelFilter } from "./owners-acquisition-channel-filter";
 import { OwnersColumnPicker } from "./owners-column-picker";
 import { OwnersSearchInput } from "./owners-search-input";
 
@@ -34,9 +33,8 @@ export function OwnersToolbar() {
 					</AppCardAction>
 				)}
 			</AppCardHeader>
-			<AppCardContent className="flex-col gap-2 sm:flex-row sm:items-center">
+			<AppCardContent>
 				<OwnersSearchInput />
-				{isMobile ? null : <OwnersAcquisitionChannelFilter />}
 			</AppCardContent>
 		</AppCard>
 	);

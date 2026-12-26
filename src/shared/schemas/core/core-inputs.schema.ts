@@ -215,6 +215,20 @@ export type UpdateServiceCategoryInput = z.infer<
 	typeof updateServiceCategoryInputSchema
 >;
 
+export const reorderServiceCategoriesInputSchema = z.object({
+	parentCategoryId: z.int().positive().nullable(),
+	orderedCategoryIds: z
+		.array(z.int().positive())
+		.min(2, "ต้องมีหมวดหมู่อย่างน้อย 2 รายการเพื่อจัดลำดับ")
+		.refine(
+			(ids) => new Set(ids).size === ids.length,
+			"พบหมวดหมู่ซ้ำในรายการจัดลำดับ",
+		),
+});
+export type ReorderServiceCategoriesInput = z.infer<
+	typeof reorderServiceCategoriesInputSchema
+>;
+
 export const createServiceCatalogInputSchema = z
 	.object({
 		serviceName: z

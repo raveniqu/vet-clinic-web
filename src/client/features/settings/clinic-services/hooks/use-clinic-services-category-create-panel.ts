@@ -9,7 +9,7 @@ import { getNextDisplayOrder } from "../helpers/clinic-services.helper";
 import { CLINIC_SERVICE_INLINE_CATEGORY_FORM_ID } from "../models/clinic-services.model";
 
 export function useClinicServicesCategoryCreatePanel() {
-	const { categories } = useClinicServicesBrowserContext();
+	const { categories, expandCategory } = useClinicServicesBrowserContext();
 	const {
 		cancelInPlaceCategoryCreate,
 		handleCategoryCreatedInPlace,
@@ -95,6 +95,9 @@ export function useClinicServicesCategoryCreatePanel() {
 			setErrorMessage(null);
 			try {
 				const created = await createCategoryMutation.mutateAsync(parsed.data);
+				if (created.parentCategoryId !== null) {
+					expandCategory(created.parentCategoryId);
+				}
 				handleCategoryCreatedInPlace(created);
 			} catch (error) {
 				setErrorMessage(
@@ -107,6 +110,7 @@ export function useClinicServicesCategoryCreatePanel() {
 			categoryName,
 			createCategoryMutation,
 			description,
+			expandCategory,
 			handleCategoryCreatedInPlace,
 			parentCategoryId,
 		],

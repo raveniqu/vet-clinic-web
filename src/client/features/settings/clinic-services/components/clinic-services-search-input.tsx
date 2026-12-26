@@ -1,4 +1,5 @@
-import { RotateCcw, Search } from "lucide-react";
+import { Dot, RotateCcw, Search } from "lucide-react";
+import { InfoBadge } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
 	AppCardAction,
@@ -8,18 +9,12 @@ import {
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { AppSearchInput } from "#/client/shared/components/app-search-input";
 import {
-	AppSelectContent,
-	AppSelectTrigger,
-} from "#/client/shared/components/app-select";
+	AppSearchFilterMenu,
+	AppSearchInput,
+} from "#/client/shared/components/app-search-input";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Select,
-	SelectGroup,
-	SelectItem,
-	SelectValue,
-} from "#/client/shared/shadcn/components/ui/select";
+import { useClinicServicesListItems } from "../hooks/use-clinic-services-list-items";
 import { useClinicServicesSearchInput } from "../hooks/use-clinic-services-search-input";
 
 export function ClinicServicesSearchInput() {
@@ -36,6 +31,9 @@ export function ClinicServicesSearchInput() {
 		handleResetAllFilters,
 	} = useClinicServicesSearchInput();
 
+	const { totalActiveCategoriesCount, totalCatalogsCount } =
+		useClinicServicesListItems();
+
 	return (
 		<AppCard className="h-fit w-full shrink-0">
 			<AppCardHeader>
@@ -46,8 +44,8 @@ export function ClinicServicesSearchInput() {
 				<AppCardDescription>
 					ค้นหาชื่อบริการหรือหมวดหมู่ที่ต้องการจัดการ
 				</AppCardDescription>
-				{hasActiveFilters && (
-					<AppCardAction>
+				<AppCardAction>
+					{hasActiveFilters && (
 						<Button
 							type="button"
 							variant="ghost"
@@ -58,11 +56,16 @@ export function ClinicServicesSearchInput() {
 							<RotateCcw data-icon="inline-start" aria-hidden="true" />
 							<span>ล้างตัวกรอง</span>
 						</Button>
-					</AppCardAction>
-				)}
+					)}
+					<InfoBadge className="flex min-h-6 items-center">
+						<span>{totalActiveCategoriesCount} หมวด</span>
+						<Dot />
+						<span>{totalCatalogsCount} บริการ</span>
+					</InfoBadge>
+				</AppCardAction>
 			</AppCardHeader>
 
-			<AppCardContent className="flex-col gap-2 sm:flex-row sm:items-center">
+			<AppCardContent>
 				<AppSearchInput
 					inputRef={inputRef}
 					value={searchQuery}
@@ -72,33 +75,17 @@ export function ClinicServicesSearchInput() {
 					placeholder="ค้นหาชื่อบริการ หรือหมวดหมู่ (เช่น วัคซีน, ทำฟัน)..."
 					ariaLabel="ค้นหาบริการและหมวดหมู่คลินิก"
 					clearAriaLabel="ล้างคำค้นหา"
+					endAddon={
+						<AppSearchFilterMenu
+							value={statusFilter}
+							defaultValue="ALL"
+							options={statusFilterOptions}
+							menuLabel="สถานะบริการ"
+							ariaLabel="กรองตามสถานะบริการ"
+							onValueChange={handleStatusFilterChange}
+						/>
+					}
 				/>
-
-				<Select
-					value={statusFilter}
-					items={statusFilterOptions}
-					onValueChange={handleStatusFilterChange}
-				>
-					<AppSelectTrigger
-						aria-label="กรองตามสถานะบริการ"
-						className="w-full gap-2 text-sm *:data-[slot=select-value]:gap-2 sm:w-fit sm:shrink-0"
-					>
-						<SelectValue />
-					</AppSelectTrigger>
-					<AppSelectContent className="w-fit">
-						<SelectGroup>
-							{statusFilterOptions.map((item) => (
-								<SelectItem
-									key={item.value}
-									value={item.value}
-									className="gap-2 text-sm"
-								>
-									{item.label}
-								</SelectItem>
-							))}
-						</SelectGroup>
-					</AppSelectContent>
-				</Select>
 			</AppCardContent>
 		</AppCard>
 	);

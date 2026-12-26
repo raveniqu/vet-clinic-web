@@ -3,11 +3,9 @@ import {
 	FileCheck2,
 	HelpCircle,
 	PackageCheck,
-	Search,
 	SearchX,
 	Syringe,
 	TriangleAlert,
-	X,
 } from "lucide-react";
 import { formatBahtAmount } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterVaccineHistoryCard } from "#/client/features/encounters/hooks/use-encounter-vaccine-history-card";
@@ -28,15 +26,11 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import {
-	AppInputGroup,
-	AppInputGroupInput,
-} from "#/client/shared/components/app-input-group";
 import { AppPagination } from "#/client/shared/components/app-pagination";
 import {
-	AppToggleGroup,
-	AppToggleGroupItem,
-} from "#/client/shared/components/app-toggle-group";
+	AppSearchFilterMenu,
+	AppSearchInput,
+} from "#/client/shared/components/app-search-input";
 import {
 	formatCategoryLabel,
 	formatDispensedInventorySummary,
@@ -55,10 +49,6 @@ import {
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
 import {
-	InputGroupAddon,
-	InputGroupButton,
-} from "#/client/shared/shadcn/components/ui/input-group";
-import {
 	Item,
 	ItemActions,
 	ItemContent,
@@ -69,8 +59,10 @@ import {
 
 export function EncounterVaccineHistoryCard() {
 	const {
+		searchInputRef,
 		historySearch,
 		setHistorySearch,
+		clearHistorySearch,
 		sourceFilter,
 		setSourceFilter,
 		sourceOptions,
@@ -107,51 +99,25 @@ export function EncounterVaccineHistoryCard() {
 			</AppCardHeader>
 
 			<AppCardContent className="flex flex-col gap-4">
-				<div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-					<div className="w-full lg:max-w-sm">
-						<AppInputGroup>
-							<InputGroupAddon align="inline-start">
-								<Search className="size-4" aria-hidden="true" />
-							</InputGroupAddon>
-							<AppInputGroupInput
-								value={historySearch}
-								onChange={(event) => setHistorySearch(event.target.value)}
-								placeholder="ค้นหาชื่อวัคซีน, เลขล็อต, คลินิก, รหัสเคส..."
-								aria-label="ค้นหาประวัติวัคซีน"
-							/>
-							{historySearch ? (
-								<InputGroupAddon align="inline-end">
-									<InputGroupButton
-										size="icon-xs"
-										aria-label="ล้างคำค้นหา"
-										onClick={() => setHistorySearch("")}
-									>
-										<X aria-hidden="true" />
-									</InputGroupButton>
-								</InputGroupAddon>
-							) : null}
-						</AppInputGroup>
-					</div>
-
-					<AppToggleGroup
-						value={sourceFilter}
-						onValueChange={(next) => {
-							const matched = sourceOptions.find(
-								(option) => option.value === next,
-							);
-							if (matched) {
-								setSourceFilter(matched.value);
-							}
-						}}
-						className="lg:w-fit"
-					>
-						{sourceOptions.map((option) => (
-							<AppToggleGroupItem key={option.value} value={option.value}>
-								{option.label}
-							</AppToggleGroupItem>
-						))}
-					</AppToggleGroup>
-				</div>
+				<AppSearchInput
+					inputRef={searchInputRef}
+					value={historySearch}
+					onChange={(event) => setHistorySearch(event.target.value)}
+					onClear={clearHistorySearch}
+					hasSearchTerm={historySearch.trim().length > 0}
+					placeholder="ค้นหาชื่อวัคซีน, เลขล็อต, คลินิก, รหัสเคส..."
+					ariaLabel="ค้นหาประวัติวัคซีน"
+					endAddon={
+						<AppSearchFilterMenu
+							value={sourceFilter}
+							defaultValue="ALL"
+							options={sourceOptions}
+							menuLabel="แหล่งที่มา"
+							ariaLabel="กรองตามแหล่งที่มา"
+							onValueChange={setSourceFilter}
+						/>
+					}
+				/>
 
 				{paginatedHistory.length === 0 ? (
 					<Empty>

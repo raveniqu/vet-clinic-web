@@ -1,5 +1,6 @@
 import { useOwnersSearchInput } from "#/client/features/owners/hooks/use-owners-search-input";
 import { AppSearchInput } from "#/client/shared/components/app-search-input";
+import { OwnersAcquisitionChannelFilter } from "./owners-acquisition-channel-filter";
 
 export function OwnersSearchInput() {
 	const {
@@ -19,6 +20,7 @@ export function OwnersSearchInput() {
 			hasSearchTerm={hasSearchTerm}
 			onChange={handleSearchChange}
 			onClear={clearSearch}
+			endAddon={<OwnersAcquisitionChannelFilter />}
 		/>
 	);
 }

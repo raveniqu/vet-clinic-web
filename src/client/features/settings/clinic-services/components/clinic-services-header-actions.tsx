@@ -33,7 +33,7 @@ export function ClinicServicesHeaderActions() {
 					render={
 						<Button
 							size="sm"
-							variant="ghost"
+							variant="outline"
 							className={BUTTON_TRANSLUCENT_HOVER}
 							onClick={handleOpenCreate}
 						/>
