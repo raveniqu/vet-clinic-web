@@ -45,7 +45,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **`UC-PRE-01`** | `GET /api/v1/clinic/schedule-config` | optional `date_from`, `date_to` | `{ business_hours: [...], closures: [...] }` | ดึงเฉพาะ `business_hours.status = 'ACTIVE'` และ `closures.status IN ('SCHEDULED', 'ACTIVE', 'COMPLETED', 'CANCELLED')` |
 | **`UC-PRE-02`** | `GET /api/v1/service-categories` | optional `status` (default `'ACTIVE'`) | `{ categories: [...] }` (11 หมวด) | เรียงตาม `display_order ASC` |
-| **`UC-PRE-03`** | `GET /api/v1/service-catalogs` | optional `category_id`, `status` (default `'ACTIVE'`) | `{ services: [...] }` (24 รายการ + `category_code`) | ใช้แสดงให้เลือกในนัดหมายและนำ `duration` ไปคำนวณเวลา |
+| **`UC-PRE-03`** | `GET /api/v1/service-catalogs` | optional `category_id`, `status` (default `'ACTIVE'`) | `{ services: [...] }` (24 รายการ + `category_code`) | เรียงตาม `service_catalog_id ASC` (มาใหม่ต่อท้าย); ใช้แสดงให้เลือกในนัดหมายและนำ `duration` ไปคำนวณเวลา |
 | **`UC-PRE-04`** | `GET /api/v1/veterinarians/schedule-roster` | optional `date_from`, `date_to` | `{ veterinarians: [...], work_schedules: [...], approved_leaves: [...] }` | กรอง `employees` เฉพาะ `role IN ('VETERINARIAN', 'CLINIC_OWNER') AND status = 'ACTIVE' AND deleted_at IS NULL`; **ซ่อน `password_hash` เด็ดขาด**; คืน `staff_leaves` เฉพาะ `leave_status = 'APPROVED'` |
 
 ---

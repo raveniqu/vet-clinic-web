@@ -9,11 +9,7 @@ import {
 	updateServiceCategoryInputSchema,
 } from "#/shared/schemas/core/core-inputs.schema";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
-import {
-	getNextDisplayOrder,
-	isStandardSystemCategory,
-	sanitizeIntegerInput,
-} from "../helpers/clinic-services.helper";
+import { isStandardSystemCategory } from "../helpers/clinic-services.helper";
 import {
 	CATEGORY_STATUS_OPTIONS,
 	CLINIC_SERVICE_CATEGORY_FORM_ID,
@@ -23,7 +19,6 @@ interface CategoryFormState {
 	readonly categoryName: string;
 	readonly parentCategoryId: string;
 	readonly description: string;
-	readonly displayOrder: string;
 	readonly status: CoreActiveStatusDto;
 }
 
@@ -54,7 +49,6 @@ function buildBaselineState(params: {
 						? String(target.parentCategoryId)
 						: "",
 				description: target.description ?? "",
-				displayOrder: String(target.displayOrder),
 				status: target.status,
 			};
 		}
@@ -67,7 +61,6 @@ function buildBaselineState(params: {
 				? String(defaultParentCategoryId)
 				: firstRootOptionId,
 		description: "",
-		displayOrder: String(getNextDisplayOrder(categories)),
 		status: "ACTIVE",
 	};
 }
@@ -192,7 +185,6 @@ export function useClinicServicesCategoryFormView() {
 			formState.categoryName !== baseline.categoryName ||
 			formState.parentCategoryId !== baseline.parentCategoryId ||
 			formState.description !== baseline.description ||
-			formState.displayOrder !== baseline.displayOrder ||
 			formState.status !== baseline.status,
 		[baseline, formState],
 	);
@@ -232,15 +224,6 @@ export function useClinicServicesCategoryFormView() {
 		[],
 	);
 
-	const handleDisplayOrderChange = useCallback(
-		(event: ChangeEvent<HTMLInputElement>) => {
-			const nextOrder = sanitizeIntegerInput(event.target.value).slice(0, 5);
-			setFormState((prev) => ({ ...prev, displayOrder: nextOrder }));
-			setErrorMessage(null);
-		},
-		[],
-	);
-
 	const handleStatusChange = useCallback((selected: string) => {
 		if (selected === "ACTIVE" || selected === "INACTIVE") {
 			setFormState((prev) => ({ ...prev, status: selected }));
@@ -253,13 +236,6 @@ export function useClinicServicesCategoryFormView() {
 			event.preventDefault();
 			event.stopPropagation();
 
-			const trimmedOrder = formState.displayOrder.trim();
-			if (trimmedOrder.length === 0) {
-				setErrorMessage("กรุณาระบุลำดับแสดงผล (ตัวเลขตั้งแต่ 0 ขึ้นไป)");
-				return;
-			}
-			const parsedOrder = Number(trimmedOrder);
-
 			if (!isEdit) {
 				const parsedParentId =
 					formState.parentCategoryId.trim().length > 0
@@ -269,7 +245,6 @@ export function useClinicServicesCategoryFormView() {
 					categoryName: formState.categoryName,
 					description: formState.description.trim() || null,
 					parentCategoryId: parsedParentId,
-					displayOrder: parsedOrder,
 					status: "ACTIVE",
 				});
 				if (!parsed.success) {
@@ -306,7 +281,6 @@ export function useClinicServicesCategoryFormView() {
 				categoryName: formState.categoryName,
 				description: formState.description.trim() || null,
 				parentCategoryId: resolvedParentId,
-				displayOrder: parsedOrder,
 				status: isStandardRoot ? editingCategory.status : formState.status,
 			});
 
@@ -373,7 +347,6 @@ export function useClinicServicesCategoryFormView() {
 		handleCategoryNameChange,
 		handleParentCategoryChange,
 		handleDescriptionChange,
-		handleDisplayOrderChange,
 		handleStatusChange,
 		handleSubmit,
 		handleCancel: requestNavigateBackInSheet,

@@ -86,7 +86,6 @@ export const serviceCatalogItemSchema = z.object({
 	requiresVeterinarian: z.boolean().default(true),
 	isTaxable: z.boolean().default(false),
 	status: serviceCatalogStatusSchema,
-	displayOrder: z.int().min(0).default(0),
 });
 export type ServiceCatalogItemDto = z.infer<typeof serviceCatalogItemSchema>;
 

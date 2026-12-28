@@ -120,7 +120,7 @@ export function buildClinicServiceCatalogOptions(params: {
 				(SERVICE_CATEGORY_PRIORITY[left.categoryCode] ?? 99) -
 				(SERVICE_CATEGORY_PRIORITY[right.categoryCode] ?? 99);
 			if (priorityDiff !== 0) return priorityDiff;
-			return left.displayOrder - right.displayOrder;
+			return left.serviceCatalogId - right.serviceCatalogId;
 		})
 		.map((item) => ({
 			serviceCatalogId: item.serviceCatalogId,

@@ -5,7 +5,6 @@ import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import {
 	SERVICE_BUFFER_MAX_MINUTES,
 	SERVICE_DESCRIPTION_MAX_LENGTH,
-	SERVICE_DISPLAY_ORDER_MAX,
 	SERVICE_DURATION_MAX_MINUTES,
 	SERVICE_DURATION_MIN_MINUTES,
 	SERVICE_NAME_MAX_LENGTH,
@@ -22,7 +21,6 @@ export type ClinicServiceCreateFormValues = {
 	requiresAppointment: boolean;
 	requiresVeterinarian: boolean;
 	isTaxable: boolean;
-	displayOrder: string;
 	initialUnitPrice: string;
 	effectiveFromDate: string;
 	hasEffectiveEnd: boolean;
@@ -46,7 +44,6 @@ export function createInitialClinicServiceValues(
 		requiresAppointment: true,
 		requiresVeterinarian: true,
 		isTaxable: false,
-		displayOrder: "",
 		initialUnitPrice: "",
 		effectiveFromDate: getTodayBangkokIsoDate(),
 		hasEffectiveEnd: false,
@@ -115,7 +112,6 @@ function validateStep2Rules(
 		| "defaultDurationMinutes"
 		| "preBufferMinutes"
 		| "postBufferMinutes"
-		| "displayOrder"
 	>,
 	ctx: z.RefinementCtx,
 ): void {
@@ -171,18 +167,6 @@ function validateStep2Rules(
 			message: `เวลาเก็บหลังจบต้องอยู่ระหว่าง 0 ถึง ${SERVICE_BUFFER_MAX_MINUTES} นาที`,
 			path: ["postBufferMinutes"],
 		});
-	}
-
-	const trimmedOrder = data.displayOrder.trim();
-	if (trimmedOrder.length > 0) {
-		const order = parseStrictNonNegativeInt(trimmedOrder);
-		if (order === null || order > SERVICE_DISPLAY_ORDER_MAX) {
-			ctx.addIssue({
-				code: "custom",
-				message: `ลำดับแสดงผลต้องเป็นจำนวนเต็ม 0 ถึง ${SERVICE_DISPLAY_ORDER_MAX}`,
-				path: ["displayOrder"],
-			});
-		}
 	}
 }
 
@@ -268,7 +252,6 @@ const step2Shape = {
 	requiresAppointment: z.boolean(),
 	requiresVeterinarian: z.boolean(),
 	isTaxable: z.boolean(),
-	displayOrder: z.string(),
 };
 
 const step3Shape = {

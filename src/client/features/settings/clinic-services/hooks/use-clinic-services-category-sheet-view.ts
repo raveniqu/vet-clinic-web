@@ -78,12 +78,7 @@ export function useClinicServicesCategorySheetView() {
 		if (!category) return [];
 		return catalogs
 			.filter((srv) => srv.serviceCategoryId === category.serviceCategoryId)
-			.sort((a, b) => {
-				if (a.displayOrder !== b.displayOrder) {
-					return a.displayOrder - b.displayOrder;
-				}
-				return a.serviceCatalogId - b.serviceCatalogId;
-			})
+			.sort((a, b) => a.serviceCatalogId - b.serviceCatalogId)
 			.map((srv) => ({
 				service: srv,
 				activePrice: resolveEffectiveActivePrice(srv.serviceCatalogId, prices),

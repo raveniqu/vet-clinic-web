@@ -25,7 +25,6 @@ interface ServiceEditFormState {
 	readonly requiresVeterinarian: boolean;
 	readonly isTaxable: boolean;
 	readonly status: ServiceCatalogStatusDto;
-	readonly displayOrder: string;
 }
 
 function buildServiceEditBaseline(
@@ -43,7 +42,6 @@ function buildServiceEditBaseline(
 			requiresVeterinarian: true,
 			isTaxable: false,
 			status: "ACTIVE",
-			displayOrder: "10",
 		};
 	}
 
@@ -58,7 +56,6 @@ function buildServiceEditBaseline(
 		requiresVeterinarian: service.requiresVeterinarian,
 		isTaxable: service.isTaxable,
 		status: service.status,
-		displayOrder: String(service.displayOrder),
 	};
 }
 
@@ -175,8 +172,7 @@ export function useClinicServicesServiceEditTab() {
 			formState.requiresAppointment !== baseline.requiresAppointment ||
 			formState.requiresVeterinarian !== baseline.requiresVeterinarian ||
 			formState.isTaxable !== baseline.isTaxable ||
-			formState.status !== baseline.status ||
-			formState.displayOrder !== baseline.displayOrder,
+			formState.status !== baseline.status,
 		[baseline, formState],
 	);
 
@@ -278,15 +274,6 @@ export function useClinicServicesServiceEditTab() {
 		[],
 	);
 
-	const handleDisplayOrderChange = useCallback(
-		(event: ChangeEvent<HTMLInputElement>) => {
-			const nextVal = sanitizeIntegerInput(event.target.value).slice(0, 5);
-			setFormState((prev) => ({ ...prev, displayOrder: nextVal }));
-			setErrorMessage(null);
-		},
-		[],
-	);
-
 	const handleRequiresAppointmentChange = useCallback((checked: boolean) => {
 		setFormState((prev) => ({ ...prev, requiresAppointment: checked }));
 	}, []);
@@ -333,10 +320,9 @@ export function useClinicServicesServiceEditTab() {
 			if (
 				formState.defaultDurationMinutes.trim().length === 0 ||
 				formState.preBufferMinutes.trim().length === 0 ||
-				formState.postBufferMinutes.trim().length === 0 ||
-				formState.displayOrder.trim().length === 0
+				formState.postBufferMinutes.trim().length === 0
 			) {
-				setErrorMessage("กรุณาระบุระยะเวลา เวลาเผื่อ และลำดับแสดงผลให้ครบถ้วน");
+				setErrorMessage("กรุณาระบุระยะเวลาและเวลาเผื่อให้ครบถ้วน");
 				return;
 			}
 
@@ -352,7 +338,6 @@ export function useClinicServicesServiceEditTab() {
 				requiresVeterinarian: formState.requiresVeterinarian,
 				isTaxable: formState.isTaxable,
 				status: formState.status,
-				displayOrder: Number(formState.displayOrder),
 			});
 
 			if (!parsed.success) {
@@ -401,7 +386,6 @@ export function useClinicServicesServiceEditTab() {
 		handleDurationChange,
 		handlePreBufferChange,
 		handlePostBufferChange,
-		handleDisplayOrderChange,
 		handleRequiresAppointmentChange,
 		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,

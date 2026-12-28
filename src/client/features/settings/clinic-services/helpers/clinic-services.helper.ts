@@ -14,10 +14,7 @@ import {
 	ToothbrushSparkles,
 } from "lucide-react";
 import type { StandardServiceCategoryCodeDto } from "#/shared/schemas/core/core-enums.schema";
-import {
-	SERVICE_DISPLAY_ORDER_STEP,
-	standardServiceCategoryCodeSchema,
-} from "#/shared/schemas/core/core-enums.schema";
+import { standardServiceCategoryCodeSchema } from "#/shared/schemas/core/core-enums.schema";
 import type {
 	CreateServiceCatalogInput,
 	UpdateServiceCatalogInput,
@@ -111,16 +108,6 @@ export function isStandardSystemCategory(
 ): boolean {
 	return standardServiceCategoryCodeSchema.safeParse(category.categoryCode)
 		.success;
-}
-
-export function getNextDisplayOrder(
-	items: readonly { readonly displayOrder: number }[],
-): number {
-	const maxOrder = items.reduce(
-		(max, item) => Math.max(max, item.displayOrder),
-		0,
-	);
-	return maxOrder + SERVICE_DISPLAY_ORDER_STEP;
 }
 
 export function buildBangkokStartIsoFromDate(isoDate: string): string {
@@ -255,12 +242,9 @@ export function buildClinicServiceBrowserData(params: {
 		});
 	}
 
-	const sortedCatalogs = [...catalogs].sort((a, b) => {
-		if (a.displayOrder !== b.displayOrder) {
-			return a.displayOrder - b.displayOrder;
-		}
-		return a.serviceCatalogId - b.serviceCatalogId;
-	});
+	const sortedCatalogs = [...catalogs].sort(
+		(a, b) => a.serviceCatalogId - b.serviceCatalogId,
+	);
 
 	const serviceHits: ServiceSearchHit[] = [];
 	const shouldCollectServiceHits =
@@ -310,9 +294,6 @@ export function mapCreateFormValuesToInput(
 	values: ClinicServiceCreateFormValues,
 	statusMode: "ACTIVE" | "DRAFT" = "ACTIVE",
 ): CreateServiceCatalogInput {
-	const trimmedOrder = values.displayOrder.trim();
-	const parsedOrder =
-		trimmedOrder.length > 0 ? Number(trimmedOrder) : undefined;
 	const trimmedPrice = values.initialUnitPrice.trim();
 	const hasPrice = trimmedPrice.length > 0;
 	const parsedPrice = hasPrice ? Number(trimmedPrice) : 0;
@@ -329,7 +310,6 @@ export function mapCreateFormValuesToInput(
 		requiresVeterinarian: values.requiresVeterinarian,
 		isTaxable: values.isTaxable,
 		status: statusMode,
-		displayOrder: parsedOrder,
 		...(shouldIncludeInitialPrice
 			? {
 					initialUnitPrice: Number(parsedPrice.toFixed(2)),
@@ -361,6 +341,5 @@ export function buildActivateServiceCatalogPayload(
 		requiresVeterinarian: service.requiresVeterinarian,
 		isTaxable: service.isTaxable,
 		status: "ACTIVE",
-		displayOrder: service.displayOrder,
 	};
 }

@@ -140,7 +140,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 1,
 	},
 	{
 		serviceCatalogId: 2,
@@ -155,7 +154,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 2,
 	},
 	{
 		serviceCatalogId: 3,
@@ -170,7 +168,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 3,
 	},
 	{
 		serviceCatalogId: 4,
@@ -185,7 +182,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 4,
 	},
 	{
 		serviceCatalogId: 5,
@@ -200,7 +196,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 5,
 	},
 	{
 		serviceCatalogId: 6,
@@ -215,7 +210,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 6,
 	},
 	{
 		serviceCatalogId: 7,
@@ -230,7 +224,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 7,
 	},
 	{
 		serviceCatalogId: 8,
@@ -245,7 +238,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 8,
 	},
 	{
 		serviceCatalogId: 9,
@@ -260,7 +252,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 9,
 	},
 	{
 		serviceCatalogId: 10,
@@ -275,7 +266,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 10,
 	},
 	{
 		serviceCatalogId: 11,
@@ -290,7 +280,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 11,
 	},
 	{
 		serviceCatalogId: 12,
@@ -305,7 +294,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 12,
 	},
 	{
 		serviceCatalogId: 13,
@@ -320,7 +308,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 13,
 	},
 	{
 		serviceCatalogId: 14,
@@ -335,7 +322,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: false,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 14,
 	},
 	{
 		serviceCatalogId: 15,
@@ -350,7 +336,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 15,
 	},
 	{
 		serviceCatalogId: 16,
@@ -365,7 +350,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 16,
 	},
 	{
 		serviceCatalogId: 17,
@@ -380,7 +364,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 17,
 	},
 	{
 		serviceCatalogId: 18,
@@ -395,7 +378,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 18,
 	},
 	{
 		serviceCatalogId: 19,
@@ -410,7 +392,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 19,
 	},
 	{
 		serviceCatalogId: 20,
@@ -425,7 +406,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 20,
 	},
 	{
 		serviceCatalogId: 21,
@@ -440,7 +420,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 21,
 	},
 	{
 		serviceCatalogId: 22,
@@ -455,7 +434,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: false,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 22,
 	},
 	{
 		serviceCatalogId: 23,
@@ -470,7 +448,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 23,
 	},
 	{
 		serviceCatalogId: 24,
@@ -485,7 +462,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 24,
 	},
 	{
 		serviceCatalogId: 25,
@@ -500,7 +476,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 25,
 	},
 	{
 		serviceCatalogId: 26,
@@ -515,7 +490,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 26,
 	},
 	{
 		serviceCatalogId: 27,
@@ -530,7 +504,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 27,
 	},
 	{
 		serviceCatalogId: 28,
@@ -545,7 +518,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 28,
 	},
 	{
 		serviceCatalogId: 29,
@@ -560,7 +532,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 29,
 	},
 	{
 		serviceCatalogId: 30,
@@ -575,7 +546,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 30,
 	},
 	{
 		serviceCatalogId: 31,
@@ -590,7 +560,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 31,
 	},
 	{
 		serviceCatalogId: 32,
@@ -605,7 +574,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 32,
 	},
 	{
 		serviceCatalogId: 33,
@@ -620,7 +588,6 @@ export const SEED_CORE_SERVICE_CATALOGS: readonly ServiceCatalogItemDto[] = [
 		requiresVeterinarian: true,
 		isTaxable: false,
 		status: "ACTIVE",
-		displayOrder: 33,
 	},
 ];
 
