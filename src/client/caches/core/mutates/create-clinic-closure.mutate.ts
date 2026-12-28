@@ -1,9 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CreateClinicClosureInput } from "#/shared/schemas/core/core-inputs.schema";
-import type {
-	ClinicClosureDto,
-	ClinicScheduleConfigDto,
-} from "#/shared/schemas/core/core-responses.schema";
+import type { ClinicClosureDto } from "#/shared/schemas/core/core-responses.schema";
 import { coreKeys } from "../keys";
 import { createCoreClinicClosure } from "../mocks/core.mock-store";
 
@@ -20,18 +17,12 @@ export function useCreateClinicClosureMutation() {
 			},
 		},
 		onSuccess: async (created) => {
-			queryClient.setQueryData<ClinicScheduleConfigDto>(
-				coreKeys.clinicScheduleConfig(),
-				(prev) =>
-					prev
-						? {
-								...prev,
-								closures: [created, ...prev.closures],
-							}
-						: prev,
+			queryClient.setQueryData<readonly ClinicClosureDto[]>(
+				coreKeys.clinicClosures(),
+				(prev) => (prev ? [created, ...prev] : [created]),
 			);
 			await queryClient.invalidateQueries({
-				queryKey: coreKeys.clinicScheduleConfig(),
+				queryKey: coreKeys.clinicClosures(),
 			});
 		},
 	});

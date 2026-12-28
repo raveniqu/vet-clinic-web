@@ -13,10 +13,8 @@ import type {
 	CreateServiceCategoryInput,
 	CreateServicePriceInput,
 	ReorderServiceCategoriesInput,
-	UpdateClinicBusinessHourInput,
 	UpdateClinicClosureInput,
 	UpdateClinicClosureStatusInput,
-	UpdateClinicProfileInput,
 	UpdateServiceCatalogInput,
 	UpdateServiceCategoryInput,
 	UpdateServicePriceInput,
@@ -28,42 +26,32 @@ import {
 	createServiceCategoryInputSchema,
 	createServicePriceInputSchema,
 	reorderServiceCategoriesInputSchema,
-	updateClinicBusinessHourInputSchema,
 	updateClinicClosureInputSchema,
 	updateClinicClosureStatusInputSchema,
-	updateClinicProfileInputSchema,
 	updateServiceCatalogInputSchema,
 	updateServiceCategoryInputSchema,
 	updateServicePriceInputSchema,
 	updateServicePriceStatusInputSchema,
 } from "#/shared/schemas/core/core-inputs.schema";
 import type {
-	ClinicBusinessHourDto,
 	ClinicClosureDto,
-	ClinicProfileDto,
-	ClinicScheduleConfigDto,
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
 	ServicePriceDto,
 } from "#/shared/schemas/core/core-responses.schema";
 import {
-	clinicBusinessHourSchema,
 	clinicClosureSchema,
-	clinicProfileSchema,
 	serviceCatalogItemSchema,
 	serviceCategorySchema,
 	servicePriceSchema,
 } from "#/shared/schemas/core/core-responses.schema";
 import {
 	buildSeedCoreClinicClosures,
-	SEED_CORE_CLINIC_BUSINESS_HOURS,
-	SEED_CORE_CLINIC_PROFILE,
 	SEED_CORE_SERVICE_CATALOGS,
 	SEED_CORE_SERVICE_CATEGORIES,
 	SEED_CORE_SERVICE_PRICES,
 } from "./core.mock-seed";
 
-const MOCK_CLINIC_PROFILE_SAVE_DELAY_MS = 350;
 const MOCK_SERVICE_SAVE_DELAY_MS = 250;
 
 function getNextSpacedDisplayOrder(
@@ -168,8 +156,6 @@ function normalizeNullableString(value: string | null): string | null {
 }
 
 interface CoreMockState {
-	clinicProfile: ClinicProfileDto;
-	businessHours: ClinicBusinessHourDto[];
 	closures: ClinicClosureDto[];
 	categories: ServiceCategoryDto[];
 	catalogs: ServiceCatalogItemDto[];
@@ -183,8 +169,6 @@ interface CoreMockState {
 function createInitialCoreMockState(): CoreMockState {
 	const initialClosures = [...buildSeedCoreClinicClosures()];
 	return {
-		clinicProfile: { ...SEED_CORE_CLINIC_PROFILE },
-		businessHours: SEED_CORE_CLINIC_BUSINESS_HOURS.map((item) => ({ ...item })),
 		closures: initialClosures.map((item) => ({
 			...item,
 			recurrenceRule: item.recurrenceRule ? { ...item.recurrenceRule } : null,
@@ -213,56 +197,11 @@ export function getCorePricesSnapshot(): readonly ServicePriceDto[] {
 	return coreMockState.prices;
 }
 
-export function getCoreClinicProfileSnapshot(): ClinicProfileDto {
-	return { ...coreMockState.clinicProfile };
-}
-
-export async function getCoreClinicProfile(): Promise<ClinicProfileDto> {
-	return getCoreClinicProfileSnapshot();
-}
-
-export async function updateCoreClinicProfile(
-	rawInput: UpdateClinicProfileInput,
-): Promise<ClinicProfileDto> {
-	const parsed = updateClinicProfileInputSchema.parse(rawInput);
-
-	await new Promise((resolve) => {
-		setTimeout(resolve, MOCK_CLINIC_PROFILE_SAVE_DELAY_MS);
-	});
-
-	const updated = clinicProfileSchema.parse({
-		clinicName: parsed.clinicName.trim(),
-		licenseNumber: normalizeNullableString(parsed.licenseNumber),
-		taxId: normalizeNullableString(parsed.taxId),
-		isVatRegistered: parsed.isVatRegistered,
-		defaultVatRate: Number(parsed.defaultVatRate.toFixed(2)),
-		phoneNumber: normalizeNullableString(parsed.phoneNumber),
-		lineOaId: normalizeNullableString(parsed.lineOaId),
-		addressLine: normalizeNullableString(parsed.addressLine),
-		subdistrict: normalizeNullableString(parsed.subdistrict),
-		district: normalizeNullableString(parsed.district),
-		province: normalizeNullableString(parsed.province),
-		postalCode: normalizeNullableString(parsed.postalCode),
-		createdAt: coreMockState.clinicProfile.createdAt,
-		updatedAt: getNowBangkokIsoDateTime(),
-	});
-
-	coreMockState = {
-		...coreMockState,
-		clinicProfile: updated,
-	};
-
-	return { ...updated };
-}
-
-export function getCoreScheduleConfigSnapshot(): ClinicScheduleConfigDto {
-	return {
-		businessHours: coreMockState.businessHours.map((item) => ({ ...item })),
-		closures: coreMockState.closures.map((item) => ({
-			...item,
-			recurrenceRule: item.recurrenceRule ? { ...item.recurrenceRule } : null,
-		})),
-	};
+export function getCoreClosuresSnapshot(): ClinicClosureDto[] {
+	return coreMockState.closures.map((item) => ({
+		...item,
+		recurrenceRule: item.recurrenceRule ? { ...item.recurrenceRule } : null,
+	}));
 }
 
 function resolveClosureInitialStatus(params: {
@@ -280,49 +219,6 @@ function resolveClosureInitialStatus(params: {
 		return "COMPLETED";
 	}
 	return "SCHEDULED";
-}
-
-export async function updateCoreClinicBusinessHour(
-	rawInput: UpdateClinicBusinessHourInput,
-): Promise<ClinicBusinessHourDto> {
-	const parsed = updateClinicBusinessHourInputSchema.parse(rawInput);
-
-	await new Promise((resolve) => {
-		setTimeout(resolve, MOCK_SERVICE_SAVE_DELAY_MS);
-	});
-
-	const existing = coreMockState.businessHours.find(
-		(item) => item.businessHourId === parsed.businessHourId,
-	);
-	if (!existing) {
-		throw new Error("ไม่พบข้อมูลเวลาทำการของวันที่เลือก");
-	}
-
-	const nextOpenTime =
-		parsed.isOpen || parsed.closeTime > parsed.openTime
-			? parsed.openTime
-			: existing.openTime;
-	const nextCloseTime =
-		parsed.isOpen || parsed.closeTime > parsed.openTime
-			? parsed.closeTime
-			: existing.closeTime;
-
-	const updated = clinicBusinessHourSchema.parse({
-		...existing,
-		dayOfWeek: parsed.dayOfWeek,
-		openTime: nextOpenTime,
-		closeTime: nextCloseTime,
-		isOpen: parsed.isOpen,
-	});
-
-	coreMockState = {
-		...coreMockState,
-		businessHours: coreMockState.businessHours.map((item) =>
-			item.businessHourId === updated.businessHourId ? updated : item,
-		),
-	};
-
-	return { ...updated };
 }
 
 export async function createCoreClinicClosure(
@@ -468,8 +364,8 @@ export async function listCoreServicePrices(): Promise<
 	return [...coreMockState.prices];
 }
 
-export async function getCoreClinicScheduleConfig(): Promise<ClinicScheduleConfigDto> {
-	return getCoreScheduleConfigSnapshot();
+export async function getCoreClosures(): Promise<ClinicClosureDto[]> {
+	return getCoreClosuresSnapshot();
 }
 
 export async function createCoreServiceCategory(

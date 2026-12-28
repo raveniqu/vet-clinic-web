@@ -102,6 +102,10 @@ export const CLINIC_POSTAL_CODE_MAX_LENGTH = 10;
 export const CLINIC_POSTAL_CODE_PATTERN = /^\d{5}$/;
 export const CLINIC_DEFAULT_VAT_RATE = 7;
 
+export function hasAtMostTwoDecimals(value: number): boolean {
+	return Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+}
+
 export const SERVICE_CATEGORY_NAME_MAX_LENGTH = 150;
 export const SERVICE_DESCRIPTION_MAX_LENGTH = 500;
 export const SERVICE_NAME_MAX_LENGTH = 200;

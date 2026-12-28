@@ -1,9 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { UpdateClinicClosureStatusInput } from "#/shared/schemas/core/core-inputs.schema";
-import type {
-	ClinicClosureDto,
-	ClinicScheduleConfigDto,
-} from "#/shared/schemas/core/core-responses.schema";
+import type { ClinicClosureDto } from "#/shared/schemas/core/core-responses.schema";
 import { coreKeys } from "../keys";
 import { updateCoreClinicClosureStatus } from "../mocks/core.mock-store";
 
@@ -22,20 +19,17 @@ export function useUpdateClinicClosureStatusMutation() {
 			},
 		},
 		onSuccess: async (updated) => {
-			queryClient.setQueryData<ClinicScheduleConfigDto>(
-				coreKeys.clinicScheduleConfig(),
+			queryClient.setQueryData<readonly ClinicClosureDto[]>(
+				coreKeys.clinicClosures(),
 				(prev) =>
 					prev
-						? {
-								...prev,
-								closures: prev.closures.map((item) =>
-									item.closureId === updated.closureId ? updated : item,
-								),
-							}
+						? prev.map((item) =>
+								item.closureId === updated.closureId ? updated : item,
+							)
 						: prev,
 			);
 			await queryClient.invalidateQueries({
-				queryKey: coreKeys.clinicScheduleConfig(),
+				queryKey: coreKeys.clinicClosures(),
 			});
 		},
 	});

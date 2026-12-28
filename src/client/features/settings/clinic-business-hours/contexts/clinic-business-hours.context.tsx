@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
 	createContext,
@@ -7,7 +7,8 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import { getClinicScheduleConfigQuery } from "#/client/caches/core/queries/get-clinic-schedule-config.query";
+import { getClinicBusinessHoursQuery } from "#/client/caches/core/queries/get-clinic-business-hours.query";
+import { getClinicClosuresQuery } from "#/client/caches/core/queries/get-clinic-closures.query";
 import type { ClosureListFilterDto } from "#/shared/schemas/core/core-enums.schema";
 import type {
 	ClinicBusinessHourDto,
@@ -41,7 +42,10 @@ export function ClinicBusinessHoursProvider({
 }: {
 	children: ReactNode;
 }) {
-	const { data: scheduleConfig } = useQuery(getClinicScheduleConfigQuery());
+	const { data: businessHours } = useSuspenseQuery(
+		getClinicBusinessHoursQuery(),
+	);
+	const { data: closures } = useQuery(getClinicClosuresQuery());
 
 	const [activeTab, setActiveTabState] =
 		useState<ClinicBusinessHoursTab>("business-hours");
@@ -84,8 +88,8 @@ export function ClinicBusinessHoursProvider({
 
 	const value = useMemo<ClinicBusinessHoursContextValue>(
 		() => ({
-			businessHours: scheduleConfig.businessHours,
-			closures: scheduleConfig.closures,
+			businessHours,
+			closures,
 			activeTab,
 			setActiveTab,
 			editingDayOfWeek,
@@ -102,14 +106,14 @@ export function ClinicBusinessHoursProvider({
 		}),
 		[
 			activeTab,
+			businessHours,
 			clearPendingCancelClosure,
 			closureFilter,
+			closures,
 			editingClosureId,
 			editingDayOfWeek,
 			pendingCancelClosure,
 			requestCancelClosure,
-			scheduleConfig.businessHours,
-			scheduleConfig.closures,
 			setActiveTab,
 			startEditingClosure,
 			startEditingDay,

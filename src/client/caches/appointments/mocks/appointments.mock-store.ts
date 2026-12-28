@@ -1,6 +1,6 @@
 import {
 	getCoreCatalogsSnapshot,
-	getCoreScheduleConfigSnapshot,
+	getCoreClosuresSnapshot,
 } from "#/client/caches/core/mocks/core.mock-store";
 import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
 import {
@@ -67,6 +67,7 @@ import type { PetVaccinePlanDto } from "#/shared/schemas/pets/pet-responses.sche
 import {
 	APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	createInitialAppointmentBoardData,
+	SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
 } from "./appointments.mock-seed";
 
 interface AppointmentsMockState {
@@ -260,7 +261,7 @@ function assertSlotAvailable(params: {
 	ignoreAppointmentId?: number | null;
 }): void {
 	const roster = getEmployeeRosterSnapshotSync();
-	const coreConfig = getCoreScheduleConfigSnapshot();
+	const closures = getCoreClosuresSnapshot();
 	const evaluation = evaluateSlotAvailability({
 		appointmentDate: params.appointmentDate,
 		startMinuteOfDay: getBangkokMinuteOfDay(params.startIso),
@@ -270,8 +271,8 @@ function assertSlotAvailable(params: {
 		petStatus: params.petStatus,
 		appointmentType: params.appointmentType,
 		ignoreAppointmentId: params.ignoreAppointmentId,
-		businessHours: coreConfig.businessHours,
-		closures: coreConfig.closures,
+		businessHours: SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
+		closures,
 		workSchedules: roster.workSchedules,
 		approvedLeaves: roster.staffLeaves,
 		scheduleExceptions: mockState.board.scheduleExceptions,
@@ -915,7 +916,7 @@ export async function createScheduleExceptionInStore(
 	rawInput: CreateScheduleExceptionInput,
 ): Promise<ScheduleExceptionMutationResponse> {
 	const parsed = createScheduleExceptionInputSchema.parse(rawInput);
-	const coreConfig = getCoreScheduleConfigSnapshot();
+	const closures = getCoreClosuresSnapshot();
 	const roster = getEmployeeRosterSnapshotSync();
 	const evaluation = evaluateScheduleExceptionCandidate({
 		veterinarianId: parsed.veterinarianId,
@@ -923,8 +924,8 @@ export async function createScheduleExceptionInStore(
 		exceptionDate: parsed.exceptionDate,
 		startMinuteOfDay: getBangkokMinuteOfDay(parsed.startAt),
 		endMinuteOfDay: getBangkokMinuteOfDay(parsed.endAt),
-		businessHours: coreConfig.businessHours,
-		closures: coreConfig.closures,
+		businessHours: SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
+		closures,
 		workSchedules: roster.workSchedules,
 		approvedLeaves: roster.staffLeaves,
 		scheduleExceptions: mockState.board.scheduleExceptions,

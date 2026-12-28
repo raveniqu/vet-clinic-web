@@ -42,11 +42,14 @@ export function useClinicServicesFieldCatalog() {
 	]);
 
 	const vatStatusHint = useMemo(() => {
+		if (!clinicProfile) {
+			return "ไม่สามารถโหลดข้อมูลการตั้งค่า VAT จากโปรไฟล์คลินิกได้ชั่วคราว (สามารถระบุสิทธิ์ภาษีล่วงหน้าได้)";
+		}
 		if (!clinicProfile.isVatRegistered) {
 			return "โปรไฟล์คลินิกตั้งค่าเป็น 'ไม่ได้จดทะเบียน VAT' (สามารถระบุสิทธิ์ภาษีล่วงหน้าได้)";
 		}
 		return `คิด VAT ${clinicProfile.defaultVatRate.toFixed(2)}% ตามค่าเริ่มต้นในโปรไฟล์คลินิก`;
-	}, [clinicProfile.defaultVatRate, clinicProfile.isVatRegistered]);
+	}, [clinicProfile]);
 
 	const handleServiceNameChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {

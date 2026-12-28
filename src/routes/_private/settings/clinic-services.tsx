@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_private/settings/clinic-services")({
 			context.queryClient.query(listServiceCategoriesQuery()),
 			context.queryClient.query(listServiceCatalogsQuery()),
 			context.queryClient.query(listServicePricesQuery()),
-			context.queryClient.query(getClinicProfileQuery()),
+			context.queryClient.query(getClinicProfileQuery()).catch(() => undefined),
 		]),
 	component: ClinicServicesScreen,
 });

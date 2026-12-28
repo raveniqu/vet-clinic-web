@@ -18,6 +18,7 @@ import {
 	clinicClosureStatusSchema,
 	clinicClosureTypeSchema,
 	coreActiveStatusSchema,
+	hasAtMostTwoDecimals,
 	SERVICE_BUFFER_MAX_MINUTES,
 	SERVICE_CATEGORY_NAME_MAX_LENGTH,
 	SERVICE_DESCRIPTION_MAX_LENGTH,
@@ -39,114 +40,119 @@ function hasValidEffectiveRange(
 	return Date.parse(effectiveTo) > Date.parse(effectiveFrom);
 }
 
-function hasAtMostTwoDecimals(value: number): boolean {
-	return Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
-}
-
-export const updateClinicProfileInputSchema = z.object({
-	clinicName: z
-		.string()
-		.trim()
-		.min(1, "กรุณากรอกชื่อคลินิก")
-		.max(
-			CLINIC_NAME_MAX_LENGTH,
-			`ชื่อคลินิกต้องไม่เกิน ${CLINIC_NAME_MAX_LENGTH} ตัวอักษร`,
-		),
-	licenseNumber: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_LICENSE_NUMBER_MAX_LENGTH,
-			`เลขที่ใบอนุญาตต้องไม่เกิน ${CLINIC_LICENSE_NUMBER_MAX_LENGTH} ตัวอักษร`,
-		)
-		.nullable(),
-	taxId: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_TAX_ID_MAX_LENGTH,
-			`เลขประจำตัวผู้เสียภาษีต้องไม่เกิน ${CLINIC_TAX_ID_MAX_LENGTH} ตัวอักษร`,
-		)
-		.refine(
-			(value) => value.length === 0 || CLINIC_TAX_ID_PATTERN.test(value),
-			"กรุณากรอกเลขประจำตัวผู้เสียภาษี 13 หลักให้ครบถ้วน",
-		)
-		.nullable(),
-	isVatRegistered: z.boolean(),
-	defaultVatRate: z
-		.number()
-		.finite("กรุณากรอกอัตราภาษีเป็นตัวเลขที่ถูกต้อง")
-		.min(0, "อัตราภาษีเริ่มต้นต้องไม่น้อยกว่า 0%")
-		.max(100, "อัตราภาษีเริ่มต้นต้องไม่เกิน 100%")
-		.refine(
-			(value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6,
-			"อัตราภาษีเริ่มต้นรองรับทศนิยมไม่เกิน 2 ตำแหน่ง",
-		),
-	phoneNumber: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_PHONE_NUMBER_MAX_LENGTH,
-			`หมายเลขโทรศัพท์ต้องไม่เกิน ${CLINIC_PHONE_NUMBER_MAX_LENGTH} ตัวอักษร`,
-		)
-		.refine(
-			(value) => value.length === 0 || CLINIC_PHONE_PATTERN.test(value),
-			"กรุณากรอกหมายเลขโทรศัพท์ 9-10 หลักให้ถูกต้อง",
-		)
-		.nullable(),
-	lineOaId: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_LINE_OA_ID_MAX_LENGTH,
-			`LINE OA ID ต้องไม่เกิน ${CLINIC_LINE_OA_ID_MAX_LENGTH} ตัวอักษร`,
-		)
-		.nullable(),
-	addressLine: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_ADDRESS_LINE_MAX_LENGTH,
-			`ที่อยู่ต้องไม่เกิน ${CLINIC_ADDRESS_LINE_MAX_LENGTH} ตัวอักษร`,
-		)
-		.nullable(),
-	subdistrict: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_ADDRESS_PART_MAX_LENGTH,
-			`ตำบล / แขวงต้องไม่เกิน ${CLINIC_ADDRESS_PART_MAX_LENGTH} ตัวอักษร`,
-		)
-		.nullable(),
-	district: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_ADDRESS_PART_MAX_LENGTH,
-			`อำเภอ / เขตต้องไม่เกิน ${CLINIC_ADDRESS_PART_MAX_LENGTH} ตัวอักษร`,
-		)
-		.nullable(),
-	province: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_ADDRESS_PART_MAX_LENGTH,
-			`จังหวัดต้องไม่เกิน ${CLINIC_ADDRESS_PART_MAX_LENGTH} ตัวอักษร`,
-		)
-		.nullable(),
-	postalCode: z
-		.string()
-		.trim()
-		.max(
-			CLINIC_POSTAL_CODE_MAX_LENGTH,
-			`รหัสไปรษณีย์ต้องไม่เกิน ${CLINIC_POSTAL_CODE_MAX_LENGTH} ตัวอักษร`,
-		)
-		.refine(
-			(value) => value.length === 0 || CLINIC_POSTAL_CODE_PATTERN.test(value),
-			"รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก",
-		)
-		.nullable(),
-});
+export const updateClinicProfileInputSchema = z
+	.object({
+		clinicProfileId: z.int().positive("รหัสโปรไฟล์คลินิกไม่ถูกต้อง"),
+		clinicName: z
+			.string()
+			.trim()
+			.min(1, "กรุณากรอกชื่อคลินิก")
+			.max(
+				CLINIC_NAME_MAX_LENGTH,
+				`ชื่อคลินิกต้องไม่เกิน ${CLINIC_NAME_MAX_LENGTH} ตัวอักษร`,
+			),
+		licenseNumber: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_LICENSE_NUMBER_MAX_LENGTH,
+				`เลขที่ใบอนุญาตต้องไม่เกิน ${CLINIC_LICENSE_NUMBER_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		taxId: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_TAX_ID_MAX_LENGTH,
+				`เลขประจำตัวผู้เสียภาษีต้องไม่เกิน ${CLINIC_TAX_ID_MAX_LENGTH} ตัวอักษร`,
+			)
+			.refine(
+				(value) => value.length === 0 || CLINIC_TAX_ID_PATTERN.test(value),
+				"กรุณากรอกเลขประจำตัวผู้เสียภาษี 13 หลักให้ครบถ้วน",
+			)
+			.nullable(),
+		isVatRegistered: z.boolean(),
+		defaultVatRate: z
+			.number()
+			.finite("กรุณากรอกอัตราภาษีเป็นตัวเลขที่ถูกต้อง")
+			.min(0, "อัตราภาษีเริ่มต้นต้องไม่น้อยกว่า 0%")
+			.max(100, "อัตราภาษีเริ่มต้นต้องไม่เกิน 100%")
+			.refine(hasAtMostTwoDecimals, "อัตราภาษีเริ่มต้นรองรับทศนิยมไม่เกิน 2 ตำแหน่ง")
+			.nullable(),
+		phoneNumber: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_PHONE_NUMBER_MAX_LENGTH,
+				`หมายเลขโทรศัพท์ต้องไม่เกิน ${CLINIC_PHONE_NUMBER_MAX_LENGTH} ตัวอักษร`,
+			)
+			.refine(
+				(value) => value.length === 0 || CLINIC_PHONE_PATTERN.test(value),
+				"กรุณากรอกหมายเลขโทรศัพท์ 9-10 หลักให้ถูกต้อง",
+			)
+			.nullable(),
+		lineOaId: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_LINE_OA_ID_MAX_LENGTH,
+				`LINE OA ID ต้องไม่เกิน ${CLINIC_LINE_OA_ID_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		addressLine: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_ADDRESS_LINE_MAX_LENGTH,
+				`ที่อยู่ต้องไม่เกิน ${CLINIC_ADDRESS_LINE_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		subdistrict: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_ADDRESS_PART_MAX_LENGTH,
+				`ตำบล / แขวงต้องไม่เกิน ${CLINIC_ADDRESS_PART_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		district: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_ADDRESS_PART_MAX_LENGTH,
+				`อำเภอ / เขตต้องไม่เกิน ${CLINIC_ADDRESS_PART_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		province: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_ADDRESS_PART_MAX_LENGTH,
+				`จังหวัดต้องไม่เกิน ${CLINIC_ADDRESS_PART_MAX_LENGTH} ตัวอักษร`,
+			)
+			.nullable(),
+		postalCode: z
+			.string()
+			.trim()
+			.max(
+				CLINIC_POSTAL_CODE_MAX_LENGTH,
+				`รหัสไปรษณีย์ต้องไม่เกิน ${CLINIC_POSTAL_CODE_MAX_LENGTH} ตัวอักษร`,
+			)
+			.refine(
+				(value) => value.length === 0 || CLINIC_POSTAL_CODE_PATTERN.test(value),
+				"รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก",
+			)
+			.nullable(),
+	})
+	.superRefine((value, ctx) => {
+		if (value.isVatRegistered && value.defaultVatRate === null) {
+			ctx.addIssue({
+				code: "custom",
+				message: "กรุณากรอกอัตราภาษีเริ่มต้น (%)",
+				path: ["defaultVatRate"],
+			});
+		}
+	});
 export type UpdateClinicProfileInput = z.infer<
 	typeof updateClinicProfileInputSchema
 >;
@@ -428,10 +434,9 @@ export type UpdateServicePriceStatusInput = z.infer<
 	typeof updateServicePriceStatusInputSchema
 >;
 
-export const updateClinicBusinessHourInputSchema = z
+export const updateClinicBusinessHourItemSchema = z
 	.object({
-		businessHourId: z.int().positive(),
-		dayOfWeek: z.int().min(1).max(7),
+		businessHourId: z.int().positive("รหัสเวลาทำการไม่ถูกต้อง"),
 		openTime: z
 			.string()
 			.regex(CLINIC_BUSINESS_TIME_PATTERN, "กรุณาเลือกเวลาเปิดให้ถูกต้อง"),
@@ -440,12 +445,27 @@ export const updateClinicBusinessHourInputSchema = z
 			.regex(CLINIC_BUSINESS_TIME_PATTERN, "กรุณาเลือกเวลาปิดให้ถูกต้อง"),
 		isOpen: z.boolean(),
 	})
-	.refine((value) => !value.isOpen || value.closeTime > value.openTime, {
+	.refine((value) => value.closeTime > value.openTime, {
 		message: "เวลาปิดต้องมากกว่าเวลาเปิดทำการ",
 		path: ["closeTime"],
 	});
-export type UpdateClinicBusinessHourInput = z.infer<
-	typeof updateClinicBusinessHourInputSchema
+export type UpdateClinicBusinessHourItemInput = z.infer<
+	typeof updateClinicBusinessHourItemSchema
+>;
+
+export const updateClinicBusinessHoursInputSchema = z.object({
+	businessHours: z
+		.array(updateClinicBusinessHourItemSchema)
+		.min(1, "กรุณาระบุเวลาทำการอย่างน้อย 1 วัน")
+		.max(7, "สามารถอัปเดตเวลาทำการได้ไม่เกิน 7 วันต่อครั้ง")
+		.refine(
+			(items) =>
+				new Set(items.map((item) => item.businessHourId)).size === items.length,
+			"พบรายการเวลาทำการซ้ำกันในคำขอเดียว",
+		),
+});
+export type UpdateClinicBusinessHoursInput = z.infer<
+	typeof updateClinicBusinessHoursInputSchema
 >;
 
 const clinicClosureBaseShape = {
