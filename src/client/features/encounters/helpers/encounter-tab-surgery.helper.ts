@@ -315,7 +315,7 @@ export function buildSurgeryServiceOptions(params: {
 				(SURGERY_CATEGORY_SORT_ORDER[a.categoryCode] ?? 99) -
 				(SURGERY_CATEGORY_SORT_ORDER[b.categoryCode] ?? 99);
 			if (catOrderDiff !== 0) return catOrderDiff;
-			return a.displayOrder - b.displayOrder;
+			return a.serviceCatalogId - b.serviceCatalogId;
 		})
 		.map((item) => ({
 			serviceCatalogId: item.serviceCatalogId,
@@ -355,7 +355,7 @@ export function buildEstimatePickableItemOptions(params: {
 
 	const serviceOptions: EstimatePickableItemOption[] = params.catalogs
 		.filter((item) => item.status === "ACTIVE")
-		.sort((a, b) => a.displayOrder - b.displayOrder)
+		.sort((a, b) => a.serviceCatalogId - b.serviceCatalogId)
 		.map((item) => ({
 			key: `SERVICE-${item.serviceCatalogId}`,
 			itemSourceType: "SERVICE" as const,

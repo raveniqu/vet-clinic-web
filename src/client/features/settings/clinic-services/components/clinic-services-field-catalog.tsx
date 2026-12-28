@@ -51,7 +51,6 @@ export function ClinicServicesFieldCatalog() {
 		handleDurationChange,
 		handlePreBufferChange,
 		handlePostBufferChange,
-		handleDisplayOrderChange,
 		handleRequiresAppointmentChange,
 		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,
@@ -230,7 +229,7 @@ export function ClinicServicesFieldCatalog() {
 								size="sm"
 								className={BUTTON_TRANSLUCENT_HOVER}
 							>
-								<span>ตั้งค่าเวลาเตรียม/เก็บห้อง และลำดับแสดงผล</span>
+								<span>ตั้งค่าเวลาเตรียม/เก็บห้อง</span>
 								<ChevronDown
 									data-icon="inline-end"
 									className={
@@ -284,27 +283,6 @@ export function ClinicServicesFieldCatalog() {
 								)}
 							</Field>
 						</div>
-
-						<Field
-							data-invalid={Boolean(errors.displayOrder)}
-							className="gap-2"
-						>
-							<AppFieldLabel htmlFor="create-service-display-order">
-								ลำดับการแสดงผลในหมวดหมู่ (ถ้าไม่ระบุระบบจะต่อท้ายอัตโนมัติ)
-							</AppFieldLabel>
-							<AppInput
-								id="create-service-display-order"
-								inputMode="numeric"
-								value={values.displayOrder}
-								onChange={handleDisplayOrderChange}
-								disabled={isSubmitting}
-								aria-invalid={Boolean(errors.displayOrder)}
-								placeholder="เช่น 10, 20, 30..."
-							/>
-							{errors.displayOrder && (
-								<AppFieldError>{errors.displayOrder}</AppFieldError>
-							)}
-						</Field>
 					</CollapsibleContent>
 				</Collapsible>
 			</div>

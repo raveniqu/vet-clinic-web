@@ -68,7 +68,6 @@ export function ClinicServicesServiceEditTab() {
 		handleDurationChange,
 		handlePreBufferChange,
 		handlePostBufferChange,
-		handleDisplayOrderChange,
 		handleRequiresAppointmentChange,
 		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,
@@ -297,7 +296,7 @@ export function ClinicServicesServiceEditTab() {
 								size="sm"
 								className={BUTTON_TRANSLUCENT_HOVER}
 							>
-								<span>เวลาเตรียม/เก็บห้อง และลำดับแสดงผล</span>
+								<span>ตั้งค่าเวลาเตรียม/เก็บห้อง</span>
 								<ChevronDown
 									data-icon="inline-end"
 									aria-hidden="true"
@@ -338,19 +337,6 @@ export function ClinicServicesServiceEditTab() {
 								/>
 							</Field>
 						</div>
-
-						<Field className="gap-2">
-							<AppFieldLabel htmlFor="edit-service-display-order">
-								ลำดับแสดงผล
-							</AppFieldLabel>
-							<AppInput
-								id="edit-service-display-order"
-								inputMode="numeric"
-								value={formState.displayOrder}
-								onChange={handleDisplayOrderChange}
-								disabled={isFormDisabled}
-							/>
-						</Field>
 					</CollapsibleContent>
 				</Collapsible>
 			</AppFieldSet>

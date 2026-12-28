@@ -54,14 +54,25 @@ import {
 
 const MOCK_SERVICE_SAVE_DELAY_MS = 250;
 
-function getNextSpacedDisplayOrder(
-	items: readonly { displayOrder: number }[],
+function getNextSiblingCategoryDisplayOrder(
+	categories: readonly ServiceCategoryDto[],
+	parentCategoryId: number | null,
+	excludeCategoryId?: number,
 ): number {
-	const maxOrder = items.reduce(
-		(max, item) => Math.max(max, item.displayOrder),
-		0,
+	const maxOrder = categories.reduce((max, cat) => {
+		if (cat.parentCategoryId !== parentCategoryId) return max;
+		if (
+			excludeCategoryId !== undefined &&
+			cat.serviceCategoryId === excludeCategoryId
+		) {
+			return max;
+		}
+		return Math.max(max, cat.displayOrder);
+	}, 0);
+	return Math.min(
+		maxOrder + SERVICE_DISPLAY_ORDER_STEP,
+		SERVICE_DISPLAY_ORDER_MAX,
 	);
-	return maxOrder + SERVICE_DISPLAY_ORDER_STEP;
 }
 
 function isCategoryDescendant(
@@ -399,9 +410,10 @@ export async function createCoreServiceCategory(
 		categoryName: parsed.categoryName.trim(),
 		description: parsed.description?.trim() || null,
 		parentCategoryId: parentCategory.serviceCategoryId,
-		displayOrder:
-			parsed.displayOrder ??
-			getNextSpacedDisplayOrder(coreMockState.categories),
+		displayOrder: getNextSiblingCategoryDisplayOrder(
+			coreMockState.categories,
+			parentCategory.serviceCategoryId,
+		),
 		status: parsed.status ?? "ACTIVE",
 	});
 
@@ -466,12 +478,22 @@ export async function updateCoreServiceCategory(
 		throw new Error(`หมวดบริการ "${duplicate.categoryName}" มีอยู่ในระบบแล้ว`);
 	}
 
+	const nextParentCategoryId = isStandardRoot ? null : parsed.parentCategoryId;
+	const nextDisplayOrder =
+		nextParentCategoryId !== existing.parentCategoryId
+			? getNextSiblingCategoryDisplayOrder(
+					coreMockState.categories,
+					nextParentCategoryId,
+					existing.serviceCategoryId,
+				)
+			: existing.displayOrder;
+
 	const updated = serviceCategorySchema.parse({
 		...existing,
 		categoryName: parsed.categoryName.trim(),
 		description: normalizeNullableString(parsed.description),
-		parentCategoryId: isStandardRoot ? null : parsed.parentCategoryId,
-		displayOrder: parsed.displayOrder,
+		parentCategoryId: nextParentCategoryId,
+		displayOrder: nextDisplayOrder,
 		status: parsed.status,
 	});
 
@@ -596,8 +618,6 @@ export async function createCoreServiceCatalog(
 		requiresVeterinarian: parsed.requiresVeterinarian,
 		isTaxable: parsed.isTaxable,
 		status: parsed.status,
-		displayOrder:
-			parsed.displayOrder ?? getNextSpacedDisplayOrder(coreMockState.catalogs),
 	});
 
 	const nextPrices = [...coreMockState.prices];
@@ -680,7 +700,6 @@ export async function updateCoreServiceCatalog(
 		requiresVeterinarian: parsed.requiresVeterinarian,
 		isTaxable: parsed.isTaxable,
 		status: parsed.status,
-		displayOrder: parsed.displayOrder,
 	});
 
 	coreMockState = {

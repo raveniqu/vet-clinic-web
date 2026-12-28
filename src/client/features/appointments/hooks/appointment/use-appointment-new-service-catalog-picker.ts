@@ -142,7 +142,7 @@ export function useAppointmentNewServiceCatalogPicker() {
 			if (a.isSpeciesApplicable !== b.isSpeciesApplicable) {
 				return a.isSpeciesApplicable ? -1 : 1;
 			}
-			return a.service.displayOrder - b.service.displayOrder;
+			return a.service.serviceCatalogId - b.service.serviceCatalogId;
 		};
 
 		matchingItems.sort(sortItems);

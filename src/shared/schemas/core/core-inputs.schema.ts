@@ -22,7 +22,6 @@ import {
 	SERVICE_BUFFER_MAX_MINUTES,
 	SERVICE_CATEGORY_NAME_MAX_LENGTH,
 	SERVICE_DESCRIPTION_MAX_LENGTH,
-	SERVICE_DISPLAY_ORDER_MAX,
 	SERVICE_DURATION_MAX_MINUTES,
 	SERVICE_DURATION_MIN_MINUTES,
 	SERVICE_NAME_MAX_LENGTH,
@@ -176,11 +175,6 @@ export const createServiceCategoryInputSchema = z.object({
 		.nullable()
 		.optional(),
 	parentCategoryId: z.int().positive("กรุณาเลือกหมวดหมู่หลักสำหรับแสดงสีบนปฏิทิน"),
-	displayOrder: z
-		.int()
-		.min(0, "ลำดับแสดงผลต้องไม่น้อยกว่า 0")
-		.max(SERVICE_DISPLAY_ORDER_MAX)
-		.optional(),
 	status: coreActiveStatusSchema.optional(),
 });
 export type CreateServiceCategoryInput = z.infer<
@@ -207,10 +201,6 @@ export const updateServiceCategoryInputSchema = z
 			)
 			.nullable(),
 		parentCategoryId: z.int().positive().nullable(),
-		displayOrder: z
-			.int()
-			.min(0, "ลำดับแสดงผลต้องไม่น้อยกว่า 0")
-			.max(SERVICE_DISPLAY_ORDER_MAX),
 		status: coreActiveStatusSchema,
 	})
 	.refine((value) => value.parentCategoryId !== value.serviceCategoryId, {
@@ -275,11 +265,6 @@ export const createServiceCatalogInputSchema = z
 		requiresVeterinarian: z.boolean().default(true),
 		isTaxable: z.boolean().default(false),
 		status: serviceCatalogStatusSchema.default("ACTIVE"),
-		displayOrder: z
-			.int()
-			.min(0, "ลำดับแสดงผลต้องไม่น้อยกว่า 0")
-			.max(SERVICE_DISPLAY_ORDER_MAX)
-			.optional(),
 		initialUnitPrice: z
 			.number()
 			.finite("กรุณาระบุราคาเป็นตัวเลขที่ถูกต้อง")
@@ -352,10 +337,6 @@ export const updateServiceCatalogInputSchema = z.object({
 	requiresVeterinarian: z.boolean(),
 	isTaxable: z.boolean(),
 	status: serviceCatalogStatusSchema,
-	displayOrder: z
-		.int()
-		.min(0, "ลำดับแสดงผลต้องไม่น้อยกว่า 0")
-		.max(SERVICE_DISPLAY_ORDER_MAX),
 });
 export type UpdateServiceCatalogInput = z.infer<
 	typeof updateServiceCatalogInputSchema

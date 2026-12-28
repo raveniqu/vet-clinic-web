@@ -280,7 +280,7 @@ export function getFastPathServices(params: {
 		const aFreq = isFrequentSmallClinicService(a.service) ? 1 : 0;
 		const bFreq = isFrequentSmallClinicService(b.service) ? 1 : 0;
 		if (aFreq !== bFreq) return bFreq - aFreq;
-		return a.service.displayOrder - b.service.displayOrder;
+		return a.service.serviceCatalogId - b.service.serviceCatalogId;
 	};
 
 	primaryCandidates.sort(sortByRelevance);

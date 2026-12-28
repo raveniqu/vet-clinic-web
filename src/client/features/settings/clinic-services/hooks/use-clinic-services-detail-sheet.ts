@@ -17,7 +17,6 @@ export interface ClinicServicesSheetHeaderMeta {
 	readonly kindBadgeLabel: string | null;
 	readonly categoryStatus: CoreActiveStatusDto | null;
 	readonly isStandardRoot: boolean;
-	readonly displayOrder: number | null;
 	readonly serviceStatus: ServiceCatalogStatusDto | null;
 	readonly activePriceText: string | null;
 	readonly durationSummaryText: string | null;
@@ -43,7 +42,6 @@ export function useClinicServicesDetailSheet() {
 				kindBadgeLabel: null,
 				categoryStatus: null,
 				isStandardRoot: false,
-				displayOrder: null,
 				serviceStatus: null,
 				activePriceText: null,
 				durationSummaryText: null,
@@ -72,7 +70,6 @@ export function useClinicServicesDetailSheet() {
 				kindBadgeLabel: parentCategory ? "หมวดย่อย" : null,
 				categoryStatus: category?.status ?? null,
 				isStandardRoot: category ? isStandardSystemCategory(category) : false,
-				displayOrder: category?.displayOrder ?? null,
 				serviceStatus: null,
 				activePriceText: null,
 				durationSummaryText: null,
@@ -111,7 +108,6 @@ export function useClinicServicesDetailSheet() {
 				kindBadgeLabel: null,
 				categoryStatus: null,
 				isStandardRoot: false,
-				displayOrder: null,
 				serviceStatus: service?.status ?? null,
 				activePriceText: activePrice
 					? formatThbCurrency(activePrice.unitPrice)
@@ -128,7 +124,6 @@ export function useClinicServicesDetailSheet() {
 				kindBadgeLabel: "หมวดย่อย",
 				categoryStatus: null,
 				isStandardRoot: false,
-				displayOrder: null,
 				serviceStatus: null,
 				activePriceText: null,
 				durationSummaryText: null,
@@ -142,13 +137,12 @@ export function useClinicServicesDetailSheet() {
 			title: editingCategory
 				? `แก้ไขหมวด "${editingCategory.categoryName}"`
 				: "แก้ไขหมวดหมู่บริการ",
-			description: "ปรับปรุงชื่อ คำอธิบาย ลำดับแสดงผล หรือสถานะการใช้งานของหมวดหมู่",
+			description: "ปรับปรุงชื่อ คำอธิบาย หรือสถานะการใช้งานของหมวดหมู่",
 			kindBadgeLabel: null,
 			categoryStatus: editingCategory?.status ?? null,
 			isStandardRoot: editingCategory
 				? isStandardSystemCategory(editingCategory)
 				: false,
-			displayOrder: editingCategory?.displayOrder ?? null,
 			serviceStatus: null,
 			activePriceText: null,
 			durationSummaryText: null,

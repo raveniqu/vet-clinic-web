@@ -19,7 +19,6 @@ const CATALOG_STEP_KEYS = [
 	"requiresAppointment",
 	"requiresVeterinarian",
 	"isTaxable",
-	"displayOrder",
 ] as const;
 
 export function useClinicServicesFieldCatalog() {
@@ -102,16 +101,6 @@ export function useClinicServicesFieldCatalog() {
 		[setFieldValue],
 	);
 
-	const handleDisplayOrderChange = useCallback(
-		(event: ChangeEvent<HTMLInputElement>) => {
-			setFieldValue(
-				"displayOrder",
-				sanitizeIntegerInput(event.target.value).slice(0, 5),
-			);
-		},
-		[setFieldValue],
-	);
-
 	const handleRequiresAppointmentChange = useCallback(
 		(checked: boolean) => {
 			setFieldValue("requiresAppointment", checked);
@@ -148,7 +137,6 @@ export function useClinicServicesFieldCatalog() {
 		handleDurationChange,
 		handlePreBufferChange,
 		handlePostBufferChange,
-		handleDisplayOrderChange,
 		handleRequiresAppointmentChange,
 		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,

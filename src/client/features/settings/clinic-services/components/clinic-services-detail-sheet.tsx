@@ -88,12 +88,6 @@ export function ClinicServicesDetailSheet() {
 							{sheetHeader.kindBadgeLabel && (
 								<GhostBadge>{sheetHeader.kindBadgeLabel}</GhostBadge>
 							)}
-
-							{sheetHeader.displayOrder !== null && (
-								<GhostBadge className="tabular-nums">
-									ลำดับ {sheetHeader.displayOrder}
-								</GhostBadge>
-							)}
 						</div>
 
 						<AppSheetTitle icon={FolderOpenDot}>

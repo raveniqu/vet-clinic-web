@@ -5,7 +5,6 @@ import { standardServiceCategoryCodeSchema } from "#/shared/schemas/core/core-en
 import { createServiceCategoryInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
-import { getNextDisplayOrder } from "../helpers/clinic-services.helper";
 import { CLINIC_SERVICE_INLINE_CATEGORY_FORM_ID } from "../models/clinic-services.model";
 
 export function useClinicServicesCategoryCreatePanel() {
@@ -83,7 +82,6 @@ export function useClinicServicesCategoryCreatePanel() {
 				categoryName,
 				description: description.trim() || null,
 				parentCategoryId: Number(parentCategoryId),
-				displayOrder: getNextDisplayOrder(categories),
 			});
 			if (!parsed.success) {
 				setErrorMessage(
@@ -106,7 +104,6 @@ export function useClinicServicesCategoryCreatePanel() {
 			}
 		},
 		[
-			categories,
 			categoryName,
 			createCategoryMutation,
 			description,

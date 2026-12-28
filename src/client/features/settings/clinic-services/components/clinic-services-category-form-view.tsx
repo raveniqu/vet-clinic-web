@@ -44,7 +44,6 @@ export function ClinicServicesCategoryFormView() {
 		handleCategoryNameChange,
 		handleParentCategoryChange,
 		handleDescriptionChange,
-		handleDisplayOrderChange,
 		handleStatusChange,
 		handleSubmit,
 	} = useClinicServicesCategoryFormView();
@@ -55,7 +54,7 @@ export function ClinicServicesCategoryFormView() {
 				<AppAlert
 					alertType="info"
 					title="หมวดหมู่หลักมาตรฐานคลินิก"
-					description="หมวดหลักมาตรฐานระบบทั้ง 11 หมวดจะคงสถานะเปิดใช้งานและระดับหมวดหลักไว้เสมอ คุณสามารถแก้ไขชื่อแสดงผล คำอธิบาย และลำดับการเรียงได้"
+					description="หมวดหลักมาตรฐานระบบทั้ง 11 หมวดจะคงสถานะเปิดใช้งานและระดับหมวดหลักไว้เสมอ คุณสามารถแก้ไขชื่อแสดงผลและคำอธิบายได้"
 				/>
 			)}
 
@@ -122,22 +121,6 @@ export function ClinicServicesCategoryFormView() {
 						disabled={isFormDisabled}
 						placeholder="อธิบายประเภทบริการในหมวดนี้..."
 					/>
-				</Field>
-
-				<Field className="gap-2">
-					<AppFieldLabel htmlFor="detail-category-order">
-						ลำดับแสดงผล
-					</AppFieldLabel>
-					<AppInput
-						id="detail-category-order"
-						inputMode="numeric"
-						value={formState.displayOrder}
-						onChange={handleDisplayOrderChange}
-						disabled={isFormDisabled}
-					/>
-					<AppFieldDescription className="text-xs leading-relaxed">
-						ตัวเลขน้อยกว่าจะแสดงอยู่ด้านบน (0 – 32,767)
-					</AppFieldDescription>
 				</Field>
 
 				{isEdit && !isStandardRoot && (
