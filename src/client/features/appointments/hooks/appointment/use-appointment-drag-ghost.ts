@@ -4,11 +4,10 @@ import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/a
 import { formatMinutesToHhMm } from "#/client/shared/helpers/bangkok-time.helper";
 
 export function useAppointmentDragGhost() {
-	const { activeDrag, ghostPosition, dropTargetPreview } =
-		useAppointmentDndContext();
+	const { activeDrag, dropTargetPreview } = useAppointmentDndContext();
 	const { getVetShortName } = useAppointmentsBoardData();
 
-	if (!activeDrag || !ghostPosition) {
+	if (!activeDrag) {
 		return { isVisible: false as const };
 	}
 
@@ -27,7 +26,6 @@ export function useAppointmentDragGhost() {
 	return {
 		isVisible: true as const,
 		appointment: activeDrag.appointment,
-		ghostPosition,
 		typeMeta,
 		previewTimeLabel,
 		previewVetName,

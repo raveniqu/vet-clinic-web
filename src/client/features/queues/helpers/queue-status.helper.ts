@@ -174,10 +174,10 @@ export function getNextPrimaryAction(status: QueueStatusDto): {
 		case "WAITING":
 			return { targetStatus: "IN_SERVICE", label: "ส่งเข้าตรวจ" };
 		case "ON_HOLD":
-		case "IN_SERVICE":
 			return { targetStatus: "COMPLETED", label: "ปิดเคส" };
 		case "CANCELLED":
 			return { targetStatus: "WAITING", label: "กลับเข้าคิว" };
+		case "IN_SERVICE":
 		case "COMPLETED":
 			return null;
 	}
@@ -190,7 +190,7 @@ export function getSecondaryTransitions(
 		case "WAITING":
 			return ["IN_SERVICE", "ON_HOLD", "CANCELLED"];
 		case "IN_SERVICE":
-			return ["ON_HOLD", "WAITING", "COMPLETED"];
+			return [];
 		case "ON_HOLD":
 			return ["IN_SERVICE", "WAITING", "COMPLETED", "CANCELLED"];
 		case "COMPLETED":

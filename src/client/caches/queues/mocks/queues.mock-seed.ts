@@ -346,6 +346,7 @@ function buildSeedQueueEntries(
 			notes: "รับเข้าห้องฉุกเฉินทันที เจ้าของลงทะเบียนข้อมูลครบถ้วนแล้ว",
 			cancellationReason: null,
 			linkedEncounter: {
+				encounterId: 2,
 				encounterNumber: "ENC-202612-WK0002",
 				encounterStatus: "IN_PROGRESS",
 				startedAt: started2,
@@ -402,6 +403,7 @@ function buildSeedQueueEntries(
 			notes: "รอผลตรวจเลือดและเอกซเรย์ช่องท้อง",
 			cancellationReason: null,
 			linkedEncounter: {
+				encounterId: 3,
 				encounterNumber: "ENC-202612-WK0003",
 				encounterStatus: "WAITING_RESULTS",
 				startedAt: started3,
@@ -458,6 +460,7 @@ function buildSeedQueueEntries(
 			notes: null,
 			cancellationReason: null,
 			linkedEncounter: {
+				encounterId: 4,
 				encounterNumber: "ENC-202612-WK0004",
 				encounterStatus: "CLOSED",
 				startedAt: started4,

@@ -1,6 +1,4 @@
-import type { DragEvent } from "react";
 import { useCallback, useMemo } from "react";
-import { useQueueBoardDndContext } from "#/client/features/queues/contexts/queue-board-dnd.context";
 import { useQueueCardContext } from "#/client/features/queues/contexts/queue-card.context";
 import { useQueueOverlayContext } from "#/client/features/queues/contexts/queue-overlay.context";
 import {
@@ -17,23 +15,24 @@ import {
 import { formatThaiShortTime } from "#/client/shared/helpers/bangkok-time.helper";
 import { isSyntheticMockPet } from "#/client/shared/helpers/mock-patient-guard.helper";
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
+import { useOpenQueueOpd } from "./use-open-queue-opd";
 import { useQueueStatusTransition } from "./use-queue-status-transition";
 import { useQueueBoardData } from "./use-queues";
 
 export function useQueueKanbanCard() {
-	const { entry } = useQueueCardContext();
+	const {
+		entry,
+		draggable,
+		isDragging,
+		setNodeRef,
+		setActivatorNodeRef,
+		dragHandleAttributes,
+		dragHandleListeners,
+	} = useQueueCardContext();
 	const { getVetDisplayName, simulatedNowIso } = useQueueBoardData();
 	const { openQueueDetail } = useQueueOverlayContext();
 	const { requestTransition } = useQueueStatusTransition();
-	const {
-		draggedQueueId,
-		canDragEntry,
-		handleDragStart: startBoardDrag,
-		handleDragEnd: endBoardDrag,
-	} = useQueueBoardDndContext();
-
-	const draggable = canDragEntry(entry);
-	const isDragging = draggedQueueId === entry.queueEntryId;
+	const { openOpd, isOpeningOpd } = useOpenQueueOpd();
 	const isAppointment = entry.entryType === "APPOINTMENT";
 	const isInService = entry.queueStatus === "IN_SERVICE";
 	const isPendingProfileCompletion =
@@ -115,34 +114,13 @@ export function useQueueKanbanCard() {
 		simulatedNowIso,
 	]);
 
-	const handleDragStart = useCallback(
-		(event: DragEvent<HTMLDivElement>) => {
-			if (!draggable) {
-				event.preventDefault();
-				return;
-			}
-			event.dataTransfer.effectAllowed = "move";
-			event.dataTransfer.setData("text/plain", String(entry.queueEntryId));
-			startBoardDrag(entry.queueEntryId);
-		},
-		[draggable, entry.queueEntryId, startBoardDrag],
-	);
-
-	const handleDragEnd = useCallback(() => {
-		endBoardDrag();
-	}, [endBoardDrag]);
-
 	const handleOpenDetail = useCallback(() => {
 		openQueueDetail(entry.queueEntryId);
 	}, [entry.queueEntryId, openQueueDetail]);
 
 	const handleOpenOpd = useCallback(() => {
-		if (entry.queueStatus === "IN_SERVICE") {
-			openQueueDetail(entry.queueEntryId);
-			return;
-		}
-		void requestTransition(entry, "IN_SERVICE");
-	}, [entry, openQueueDetail, requestTransition]);
+		void openOpd(entry);
+	}, [entry, openOpd]);
 
 	const handlePrimaryAction = useCallback(() => {
 		if (!primaryAction) return;
@@ -172,6 +150,9 @@ export function useQueueKanbanCard() {
 		statusLabel: getQueueStatusLabel(entry.queueStatus),
 		isAppointment,
 		isInService,
+		hasLinkedEncounter: entry.linkedEncounter !== null,
+		isOpeningOpd,
+		openOpdAriaLabel: `เปิดเวชระเบียนคิว ${entry.queueNumber} ${entry.petName}`,
 		isPendingProfileCompletion,
 		hasUnassignedVet,
 		vetDisplayName,
@@ -182,11 +163,14 @@ export function useQueueKanbanCard() {
 		showFooter,
 		draggable,
 		isDragging,
+		setNodeRef,
+		setActivatorNodeRef,
+		dragHandleAttributes,
+		dragHandleListeners,
+		dragHandleAriaLabel: `ลากย้ายคิว ${entry.queueNumber} ${entry.petName}`,
 		timeReferenceIso: timing.timeReferenceIso,
 		timeSummaryLabel: timing.timeSummaryLabel,
 		isLongWait: timing.isLongWait,
-		handleDragStart,
-		handleDragEnd,
 		handleOpenDetail,
 		handleOpenOpd,
 		handlePrimaryAction,

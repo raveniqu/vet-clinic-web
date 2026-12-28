@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { useCallback, useMemo } from "react";
 import { useAppointmentDayColumnContext } from "#/client/features/appointments/contexts/appointment/appointment-day-column.context";
 import {
 	formatDropPreviewRange,
@@ -42,36 +43,21 @@ export function useAppointmentDayVetColumn() {
 		openCreateBooking,
 		openScheduleExceptions,
 	} = useAppointmentOverlayContext();
-	const { dropTargetPreview, registerDropColumn } = useAppointmentDndContext();
+	const { dropTargetPreview } = useAppointmentDndContext();
 
 	const isAllVetsColumn = Boolean(column.isAllVetsColumn);
 	const dropColumnId = isAllVetsColumn
 		? "day-all"
 		: `day-vet-${column.veterinarianId ?? "unassigned"}`;
-	const dropColumnRef = useRef<HTMLDivElement | null>(null);
-
-	useEffect(() => {
-		registerDropColumn(dropColumnId, dropColumnRef.current, {
+	const { setNodeRef: setDropColumnRef } = useDroppable({
+		id: dropColumnId,
+		data: {
 			kind: "day",
 			appointmentDate: selectedDateParam,
 			veterinarianId: column.veterinarianId,
 			isAllVetsColumn,
-		});
-		return () => {
-			registerDropColumn(dropColumnId, null, {
-				kind: "day",
-				appointmentDate: selectedDateParam,
-				veterinarianId: column.veterinarianId,
-				isAllVetsColumn,
-			});
-		};
-	}, [
-		column.veterinarianId,
-		dropColumnId,
-		isAllVetsColumn,
-		registerDropColumn,
-		selectedDateParam,
-	]);
+		},
+	});
 
 	const positionedEvents = useMemo(
 		() => layoutOverlappingEvents(column.appointments),
@@ -329,7 +315,7 @@ export function useAppointmentDayVetColumn() {
 		isCollapsible: Boolean(column.isCollapsible),
 		isCollapsed: Boolean(column.isCollapsed),
 		toggleColumnCollapse,
-		dropColumnRef,
+		setDropColumnRef,
 		dropPreviewBox,
 		hourHeightPx: CALENDAR_HOUR_HEIGHT_PX,
 		positionedEvents,

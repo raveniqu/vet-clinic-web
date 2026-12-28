@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { useCallback, useMemo } from "react";
 import {
 	formatDropPreviewRange,
 	useAppointmentDndContext,
@@ -32,22 +33,15 @@ export function useAppointmentWeekDayColumn() {
 	const { visibleVetKeys } = useAppointmentFilterContext();
 	const { openCreateBooking, openScheduleExceptions } =
 		useAppointmentOverlayContext();
-	const { dropTargetPreview, registerDropColumn } = useAppointmentDndContext();
+	const { dropTargetPreview } = useAppointmentDndContext();
 
-	const dropColumnRef = useRef<HTMLDivElement | null>(null);
-
-	useEffect(() => {
-		registerDropColumn(column.columnId, dropColumnRef.current, {
+	const { setNodeRef: setDropColumnRef } = useDroppable({
+		id: column.columnId,
+		data: {
 			kind: "week",
 			appointmentDate: column.isoDate,
-		});
-		return () => {
-			registerDropColumn(column.columnId, null, {
-				kind: "week",
-				appointmentDate: column.isoDate,
-			});
-		};
-	}, [column.columnId, column.isoDate, registerDropColumn]);
+		},
+	});
 
 	const totalGridHeightPx =
 		(calendarBounds.endMinute - calendarBounds.startMinute) *
@@ -208,7 +202,7 @@ export function useAppointmentWeekDayColumn() {
 
 	return {
 		column,
-		dropColumnRef,
+		setDropColumnRef,
 		dropPreviewBox,
 		hourHeightPx: CALENDAR_HOUR_HEIGHT_PX,
 		totalGridHeightPx,

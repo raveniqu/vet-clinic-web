@@ -12,6 +12,7 @@ import type { QueueLaneId } from "#/client/features/queues/models/queue-board.mo
 export interface AssignVetTargetState {
 	readonly queueEntryId: number;
 	readonly autoMoveToInService: boolean;
+	readonly openOpdAfterAssign?: boolean;
 }
 
 interface QueueOverlayContextValue {
@@ -29,9 +30,12 @@ interface QueueOverlayContextValue {
 	assignVetTarget: AssignVetTargetState | null;
 	openAssignVetDialog: (
 		queueEntryId: number,
-		options?: { autoMoveToInService?: boolean },
+		options?: { autoMoveToInService?: boolean; openOpdAfterAssign?: boolean },
 	) => void;
 	closeAssignVetDialog: () => void;
+	closeQueueTargetId: number | null;
+	openCloseQueueDialog: (queueEntryId: number) => void;
+	closeCloseQueueDialog: () => void;
 	cancelTargetQueueId: number | null;
 	openCancelQueueDialog: (queueEntryId: number) => void;
 	closeCancelQueueDialog: () => void;
@@ -57,6 +61,9 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 	const [selectedQueueId, setSelectedQueueId] = useState<number | null>(null);
 	const [assignVetTarget, setAssignVetTarget] =
 		useState<AssignVetTargetState | null>(null);
+	const [closeQueueTargetId, setCloseQueueTargetId] = useState<number | null>(
+		null,
+	);
 	const [cancelTargetQueueId, setCancelTargetQueueId] = useState<number | null>(
 		null,
 	);
@@ -99,16 +106,27 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const openAssignVetDialog = useCallback(
-		(queueEntryId: number, options?: { autoMoveToInService?: boolean }) => {
+		(
+			queueEntryId: number,
+			options?: { autoMoveToInService?: boolean; openOpdAfterAssign?: boolean },
+		) => {
 			setAssignVetTarget({
 				queueEntryId,
 				autoMoveToInService: options?.autoMoveToInService ?? false,
+				openOpdAfterAssign: options?.openOpdAfterAssign ?? false,
 			});
 		},
 		[],
 	);
 	const closeAssignVetDialog = useCallback(() => {
 		setAssignVetTarget(null);
+	}, []);
+
+	const openCloseQueueDialog = useCallback((queueEntryId: number) => {
+		setCloseQueueTargetId(queueEntryId);
+	}, []);
+	const closeCloseQueueDialog = useCallback(() => {
+		setCloseQueueTargetId(null);
 	}, []);
 
 	const openCancelQueueDialog = useCallback((queueEntryId: number) => {
@@ -141,6 +159,9 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 			assignVetTarget,
 			openAssignVetDialog,
 			closeAssignVetDialog,
+			closeQueueTargetId,
+			openCloseQueueDialog,
+			closeCloseQueueDialog,
 			cancelTargetQueueId,
 			openCancelQueueDialog,
 			closeCancelQueueDialog,
@@ -158,13 +179,16 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 			cancelTargetQueueId,
 			closeAssignVetDialog,
 			closeCancelQueueDialog,
+			closeCloseQueueDialog,
 			closeNoShowDialog,
 			closeQueueDetail,
+			closeQueueTargetId,
 			closeTodaySheet,
 			closeWalkInSheet,
 			noShowTargetAppointmentId,
 			openAssignVetDialog,
 			openCancelQueueDialog,
+			openCloseQueueDialog,
 			openNoShowDialog,
 			openQueueDetail,
 			openTodaySheet,

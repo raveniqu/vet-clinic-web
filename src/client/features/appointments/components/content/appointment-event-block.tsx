@@ -57,8 +57,10 @@ export function AppointmentEventBlock() {
 		canDrag,
 		isBeingDragged,
 		dragDisabledReason,
+		setNodeRef,
+		dragAttributes,
+		dragListeners,
 		handleClick,
-		handlePointerDown,
 	} = useAppointmentEventBlock();
 
 	const TypeIcon = APPOINTMENT_TYPE_ICONS[appointment.appointmentType];
@@ -154,10 +156,12 @@ export function AppointmentEventBlock() {
 
 	return (
 		<button
+			ref={setNodeRef}
 			type="button"
 			style={geometryStyle}
 			onClick={handleClick}
-			onPointerDown={handlePointerDown}
+			{...(canDrag ? dragAttributes : undefined)}
+			{...(canDrag ? dragListeners : undefined)}
 			title={
 				canDrag
 					? "ลากเพื่อเลื่อนนัดหมาย หรือคลิกเพื่อดูรายละเอียด"
@@ -166,7 +170,9 @@ export function AppointmentEventBlock() {
 			aria-label={`${appointment.petName} เวลา ${timeRangeLabel} ${appointmentTypeLabel} ${vetShortName} สถานะ ${bookingMeta.label}`}
 			className={cn(
 				"group/event absolute z-10 flex items-stretch gap-2 overflow-hidden rounded-xl text-left shadow-xs transition-[opacity,transform] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
-				canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
+				canDrag
+					? "cursor-grab touch-none active:cursor-grabbing"
+					: "cursor-pointer",
 				isBeingDragged ? "opacity-45" : "opacity-100",
 				isCompactHeight ? "px-2 py-1" : "p-2",
 				typeMeta.surfaceClass,

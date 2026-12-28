@@ -4,6 +4,7 @@ import {
 	ExternalLink,
 	MoreHorizontal,
 	Pencil,
+	Stethoscope,
 } from "lucide-react";
 import { useQueueDetailFooter } from "#/client/features/queues/hooks/use-queue-detail-footer";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
@@ -25,6 +26,7 @@ import {
 export function QueueDetailSheetFooter() {
 	const {
 		isEditMode,
+		isInService,
 		canEdit,
 		queueNumber,
 		entryTypeLabel,
@@ -35,6 +37,7 @@ export function QueueDetailSheetFooter() {
 		secondaryTransitions,
 		isPendingAction,
 		enterEditMode,
+		handleOpenOpd,
 		handlePrimaryTransition,
 		handleSelectTransition,
 		handleCopyQueueNumber,
@@ -157,7 +160,16 @@ export function QueueDetailSheetFooter() {
 							</Button>
 						) : null}
 
-						{primaryTransition ? (
+						{isInService ? (
+							<Button
+								type="button"
+								disabled={isPendingAction}
+								onClick={handleOpenOpd}
+							>
+								<Stethoscope data-icon="inline-start" aria-hidden="true" />
+								<span>เปิดเวชระเบียน</span>
+							</Button>
+						) : primaryTransition ? (
 							<Button
 								type="button"
 								disabled={isPendingAction}

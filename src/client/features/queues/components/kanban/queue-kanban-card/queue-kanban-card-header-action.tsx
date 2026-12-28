@@ -24,11 +24,16 @@ export function QueueKanbanCardHeaderAction() {
 		hasKnownPetProfile,
 		queueNumber,
 		isInService,
+		hasLinkedEncounter,
 		secondaryActions,
 		handleOpenDetail,
 		handleOpenOpd,
 		handleSelectTransition,
 	} = useQueueKanbanCard();
+
+	if (isInService) {
+		return null;
+	}
 
 	return (
 		<CardAction className="relative z-10">
@@ -53,12 +58,14 @@ export function QueueKanbanCardHeaderAction() {
 							<FileText aria-hidden="true" />
 							<span>ดู / แก้ไขรายละเอียดคิว</span>
 						</DropdownMenuItem>
-						{!isInService ? (
-							<DropdownMenuItem onClick={handleOpenOpd}>
-								<Stethoscope aria-hidden="true" />
-								<span>เปิด OPD / ส่งเข้าตรวจ</span>
-							</DropdownMenuItem>
-						) : null}
+						<DropdownMenuItem onClick={handleOpenOpd}>
+							<Stethoscope aria-hidden="true" />
+							<span>
+								{hasLinkedEncounter
+									? "เปิดเวชระเบียน"
+									: "ส่งเข้าตรวจและเปิดเวชระเบียน"}
+							</span>
+						</DropdownMenuItem>
 						{petId > 0 ? (
 							hasKnownPetProfile ? (
 								<DropdownMenuItem

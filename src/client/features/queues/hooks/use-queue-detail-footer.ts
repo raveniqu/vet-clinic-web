@@ -11,6 +11,7 @@ import { isSyntheticMockPet } from "#/client/shared/helpers/mock-patient-guard.h
 import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
+import { useOpenQueueOpd } from "./use-open-queue-opd";
 import { useQueueStatusTransition } from "./use-queue-status-transition";
 import { useQueueActions } from "./use-queues";
 
@@ -25,10 +26,12 @@ export function useQueueDetailFooter() {
 	} = useQueueDetailContext();
 	const { requestTransition, isTransitioningStatus } =
 		useQueueStatusTransition();
+	const { openOpd, isOpeningOpd } = useOpenQueueOpd();
 	const { isUpdatingEntry } = useQueueActions();
 	const { copyValue } = useClipboardCopy<"queueNumber">();
 
 	const isEditMode = mode === "EDIT";
+	const isInService = selectedEntry?.queueStatus === "IN_SERVICE";
 	const canEdit =
 		selectedEntry !== null &&
 		selectedEntry.queueStatus !== "COMPLETED" &&
@@ -55,17 +58,29 @@ export function useQueueDetailFooter() {
 		[selectedEntry],
 	);
 
+	const handleOpenOpd = useCallback(() => {
+		if (!selectedEntry) return;
+		requestCloseSheet();
+		void openOpd(selectedEntry);
+	}, [openOpd, requestCloseSheet, selectedEntry]);
+
 	const handlePrimaryTransition = useCallback(() => {
 		if (!selectedEntry || !primaryTransition) return;
+		if (primaryTransition.targetStatus === "COMPLETED") {
+			requestCloseSheet();
+		}
 		void requestTransition(selectedEntry, primaryTransition.targetStatus);
-	}, [primaryTransition, requestTransition, selectedEntry]);
+	}, [primaryTransition, requestCloseSheet, requestTransition, selectedEntry]);
 
 	const handleSelectTransition = useCallback(
 		(status: QueueStatusDto) => {
 			if (!selectedEntry) return;
+			if (status === "COMPLETED") {
+				requestCloseSheet();
+			}
 			void requestTransition(selectedEntry, status);
 		},
-		[requestTransition, selectedEntry],
+		[requestCloseSheet, requestTransition, selectedEntry],
 	);
 
 	const handleCopyQueueNumber = useCallback(() => {
@@ -100,6 +115,7 @@ export function useQueueDetailFooter() {
 
 	return {
 		isEditMode,
+		isInService,
 		canEdit,
 		queueNumber: selectedEntry?.queueNumber ?? "",
 		entryTypeLabel: selectedEntry
@@ -110,8 +126,9 @@ export function useQueueDetailFooter() {
 		hasOverflowMenuItems,
 		primaryTransition,
 		secondaryTransitions,
-		isPendingAction: isUpdatingEntry || isTransitioningStatus,
+		isPendingAction: isUpdatingEntry || isTransitioningStatus || isOpeningOpd,
 		enterEditMode,
+		handleOpenOpd,
 		handlePrimaryTransition,
 		handleSelectTransition,
 		handleCopyQueueNumber,

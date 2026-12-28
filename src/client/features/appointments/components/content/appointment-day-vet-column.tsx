@@ -34,7 +34,7 @@ export function AppointmentDayVetColumn() {
 		isCollapsible,
 		isCollapsed,
 		toggleColumnCollapse,
-		dropColumnRef,
+		setDropColumnRef,
 		dropPreviewBox,
 		hourHeightPx,
 		positionedEvents,
@@ -79,7 +79,7 @@ export function AppointmentDayVetColumn() {
 				<Separator />
 
 				<div
-					ref={dropColumnRef}
+					ref={setDropColumnRef}
 					className="relative flex w-full flex-1 flex-col items-center justify-start bg-muted/15 p-2"
 					style={{
 						height: `${(clickableSlots.length / 2) * hourHeightPx}px`,
@@ -167,7 +167,7 @@ export function AppointmentDayVetColumn() {
 
 			{/* Time-grid Body */}
 			<div
-				ref={dropColumnRef}
+				ref={setDropColumnRef}
 				className="relative w-full flex-1 bg-background"
 				style={{
 					height: `${(clickableSlots.length / 2) * hourHeightPx}px`,

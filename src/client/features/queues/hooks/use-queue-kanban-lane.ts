@@ -1,5 +1,5 @@
-import type { DragEvent } from "react";
-import { useCallback, useMemo } from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { useMemo } from "react";
 import { useQueueBoardDndContext } from "#/client/features/queues/contexts/queue-board-dnd.context";
 import { useQueueFilterContext } from "#/client/features/queues/contexts/queue-filter.context";
 import { useQueueLaneContext } from "#/client/features/queues/contexts/queue-lane.context";
@@ -10,16 +10,16 @@ import {
 import { useQueueBoardData } from "./use-queues";
 
 export function useQueueKanbanLane() {
-	const { lane } = useQueueLaneContext();
+	const { lane, dndScope } = useQueueLaneContext();
 	const { sortedQueueEntries } = useQueueBoardData();
 	const { vetFilterId, priorityFilter, hasActiveFilters } =
 		useQueueFilterContext();
-	const {
-		activeDropLaneId,
-		handleLaneDragOver,
-		handleLaneDragLeave,
-		handleLaneDrop,
-	} = useQueueBoardDndContext();
+	const { activeDropLaneId } = useQueueBoardDndContext();
+
+	const { setNodeRef } = useDroppable({
+		id: `queue-lane-${dndScope}-${lane.id}`,
+		data: { laneId: lane.id },
+	});
 
 	const entries = useMemo(
 		() =>
@@ -32,34 +32,6 @@ export function useQueueKanbanLane() {
 	);
 	const isDragOver = activeDropLaneId === lane.id;
 
-	const handleDragOver = useCallback(
-		(event: DragEvent<HTMLDivElement>) => {
-			event.preventDefault();
-			event.dataTransfer.dropEffect = "move";
-			handleLaneDragOver(lane.id);
-		},
-		[handleLaneDragOver, lane.id],
-	);
-
-	const handleDragLeave = useCallback(
-		(event: DragEvent<HTMLDivElement>) => {
-			const relatedTarget = event.relatedTarget as Node | null;
-			if (relatedTarget && event.currentTarget.contains(relatedTarget)) {
-				return;
-			}
-			handleLaneDragLeave(lane.id);
-		},
-		[handleLaneDragLeave, lane.id],
-	);
-
-	const handleDrop = useCallback(
-		(event: DragEvent<HTMLDivElement>) => {
-			event.preventDefault();
-			handleLaneDrop(lane.id);
-		},
-		[handleLaneDrop, lane.id],
-	);
-
 	return {
 		laneId: lane.id,
 		title: lane.title,
@@ -68,8 +40,6 @@ export function useQueueKanbanLane() {
 		visibleCount: entries.length,
 		hasActiveFilters,
 		isDragOver,
-		handleDragOver,
-		handleDragLeave,
-		handleDrop,
+		setNodeRef,
 	};
 }

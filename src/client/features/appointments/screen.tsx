@@ -1,7 +1,6 @@
 import { ReceptionSearchDialog } from "#/client/features/reception-search/components/reception-search-dialog";
 import { ReceptionSearchProvider } from "#/client/features/reception-search/contexts/reception-search.context";
 import { AppDashboardRoot } from "#/client/shared/components/app-dashboard";
-import { AppointmentDragGhost } from "./components/content/appointment-drag-ghost";
 import { DashboardFooter } from "./components/dashboard/dashboard-footer";
 import { DashboardHeader } from "./components/dashboard/dashboard-header";
 import { DashboardWorkSpace } from "./components/dashboard/dashboard-workspace";
@@ -32,7 +31,6 @@ export function AppointmentsScreen() {
 											<DashboardWorkSpace />
 											<DashboardFooter />
 										</AppDashboardRoot>
-										<AppointmentDragGhost />
 										<AppointmentRescheduleConfirmDialog />
 										<AppointmentDetailSheet />
 										<AppointmentImpactedSheet />

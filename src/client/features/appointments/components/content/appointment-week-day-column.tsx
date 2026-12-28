@@ -10,7 +10,7 @@ import { AppointmentEventBlock } from "./appointment-event-block";
 export function AppointmentWeekDayColumn() {
 	const {
 		column,
-		dropColumnRef,
+		setDropColumnRef,
 		dropPreviewBox,
 		hourHeightPx,
 		totalGridHeightPx,
@@ -88,7 +88,7 @@ export function AppointmentWeekDayColumn() {
 			<Separator />
 
 			<div
-				ref={dropColumnRef}
+				ref={setDropColumnRef}
 				className={cn(
 					"relative w-full flex-1",
 					isClosedAllDay ? "bg-muted/40" : "bg-background",

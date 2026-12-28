@@ -38,7 +38,7 @@ export function QueueMobileTabsBoard() {
 				</AppTabsList>
 
 				<TabsContent value={activeLane.id}>
-					<QueueLaneProvider lane={activeLane}>
+					<QueueLaneProvider lane={activeLane} dndScope="mobile">
 						<QueueKanbanLane />
 					</QueueLaneProvider>
 				</TabsContent>

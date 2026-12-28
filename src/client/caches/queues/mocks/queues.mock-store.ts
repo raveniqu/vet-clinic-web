@@ -6,6 +6,8 @@ import {
 	syncAppointmentNoShowFromQueueInStore,
 	syncAppointmentStatusFromQueueInStore,
 } from "#/client/caches/appointments/mocks/appointments.mock-store";
+import type { RealPatientHydrationMap } from "#/client/caches/shared/real-patient-hydration";
+import { registerPatientHydrationListener } from "#/client/caches/shared/real-patient-hydration";
 import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
@@ -214,6 +216,114 @@ function notifyQueueBoardSyncListeners(): void {
 		listener(snapshot);
 	}
 }
+
+let isQueuesHydrationApplied = false;
+
+function applyHydrationToQueuesState(hydration: RealPatientHydrationMap): void {
+	if (isQueuesHydrationApplied) return;
+	isQueuesHydrationApplied = true;
+	const nextQueueEntries = mockState.board.queueEntries.map((entry) => {
+		const patient = hydration.bySourcePetId.get(entry.petId);
+		if (!patient) return entry;
+		return {
+			...entry,
+			ownerId: patient.ownerId,
+			ownerCode: patient.ownerCode,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			ownerIsJuristic: patient.ownerIsJuristic,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petStatus: patient.petStatus,
+			petDemographics: {
+				...entry.petDemographics,
+				ageLabel: patient.petAgeLabel,
+				dateOfBirth:
+					patient.petDemographics.dateOfBirth ??
+					entry.petDemographics.dateOfBirth,
+				birthDateIsEstimated: patient.petDemographics.birthDateIsEstimated,
+				reproductiveStatus: patient.petDemographics.reproductiveStatus,
+				initialWeightKg:
+					patient.petDemographics.initialWeightKg ??
+					entry.petDemographics.initialWeightKg,
+			},
+		};
+	});
+
+	const appointmentIdsFromAppointmentsStore = new Set(
+		getAppointmentsBoardSnapshotSync().appointments.map(
+			(apt) => apt.appointmentId,
+		),
+	);
+	const nextTodayAppointments = mockState.board.todayAppointments.map((apt) => {
+		if (appointmentIdsFromAppointmentsStore.has(apt.appointmentId)) {
+			return apt;
+		}
+		const patient = hydration.bySourcePetId.get(apt.petId);
+		if (!patient) return apt;
+		return {
+			...apt,
+			ownerId: patient.ownerId,
+			ownerCode: patient.ownerCode,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petStatus: patient.petStatus,
+			petDemographics: {
+				...apt.petDemographics,
+				ageLabel: patient.petAgeLabel,
+				dateOfBirth:
+					patient.petDemographics.dateOfBirth ??
+					apt.petDemographics.dateOfBirth,
+				birthDateIsEstimated: patient.petDemographics.birthDateIsEstimated,
+				reproductiveStatus: patient.petDemographics.reproductiveStatus,
+				initialWeightKg:
+					patient.petDemographics.initialWeightKg ??
+					apt.petDemographics.initialWeightKg,
+			},
+		};
+	});
+
+	const nextEmergencyClients = mockState.board.emergencyClients.map(
+		(client) => {
+			const patient = hydration.bySourcePetId.get(client.petId);
+			if (!patient) return client;
+			return {
+				...client,
+				ownerId: patient.ownerId,
+				ownerCode: patient.ownerCode,
+				ownerName: patient.ownerName,
+				ownerPhone: patient.ownerPhone,
+				petId: patient.petId,
+				petCode: patient.petCode,
+				petName: patient.petName,
+				speciesName: patient.speciesName,
+				speciesGroup: patient.speciesGroup,
+				breedName: patient.breedName,
+				petStatus: patient.petStatus,
+			};
+		},
+	);
+
+	mockState.board = {
+		...mockState.board,
+		queueEntries: nextQueueEntries,
+		todayAppointments: nextTodayAppointments,
+		emergencyClients: nextEmergencyClients,
+	};
+	notifyQueueBoardSyncListeners();
+}
+
+registerPatientHydrationListener(applyHydrationToQueuesState);
 
 function cloneBoardSnapshot(): QueueBoardResponse {
 	return structuredClone(mockState.board);

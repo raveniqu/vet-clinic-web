@@ -15,25 +15,21 @@ import { QueueKanbanCardHeaderTitle } from "./queue-kanban-card-header-title";
 
 export function QueueKanbanCard() {
 	const {
-		draggable,
 		isDragging,
 		priorityBadgeKind,
 		showFooter,
 		primaryAction,
 		isInService,
-		handleDragStart,
-		handleDragEnd,
+		setNodeRef,
 	} = useQueueKanbanCard();
 
 	return (
 		<Card
+			ref={setNodeRef}
 			size="sm"
-			draggable={draggable}
-			onDragStart={handleDragStart}
-			onDragEnd={handleDragEnd}
 			className={cn(
 				"relative gap-0 rounded-xl py-0 shadow-md/10 ring-0 inset-shadow-xs transition-opacity duration-150 motion-reduce:transition-none",
-				isDragging ? "opacity-50" : undefined,
+				isDragging ? "opacity-40" : undefined,
 			)}
 		>
 			<CardHeader
@@ -50,7 +46,7 @@ export function QueueKanbanCard() {
 			<CardContent className="flex flex-col gap-4 p-4">
 				<QueueKanbanCardContent />
 			</CardContent>
-			{showFooter && primaryAction ? (
+			{showFooter && (primaryAction || isInService) ? (
 				<CardFooter
 					className={cn(
 						"relative z-10 flex gap-2 px-4 pt-0 pb-4",

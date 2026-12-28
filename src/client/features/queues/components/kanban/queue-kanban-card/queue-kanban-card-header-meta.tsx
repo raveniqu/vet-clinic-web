@@ -13,6 +13,10 @@ import {
 export function QueueKanbanCardHeaderMeta() {
 	const {
 		draggable,
+		setActivatorNodeRef,
+		dragHandleAttributes,
+		dragHandleListeners,
+		dragHandleAriaLabel,
 		queueNumber,
 		priorityBadgeKind,
 		priorityLabel,
@@ -25,9 +29,16 @@ export function QueueKanbanCardHeaderMeta() {
 	return (
 		<div className="flex min-w-0 flex-wrap items-center gap-2">
 			{draggable ? (
-				<span className="relative z-10 inline-flex cursor-grab items-center text-muted-foreground active:cursor-pointer">
+				<button
+					ref={setActivatorNodeRef}
+					type="button"
+					aria-label={dragHandleAriaLabel}
+					className="relative z-10 inline-flex cursor-grab touch-none items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing motion-reduce:transition-none"
+					{...dragHandleAttributes}
+					{...dragHandleListeners}
+				>
 					<GripVertical className="size-4" aria-hidden="true" />
-				</span>
+				</button>
 			) : null}
 
 			<span className="font-mono text-xs font-bold tracking-tight text-foreground tabular-nums">

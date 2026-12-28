@@ -3,6 +3,11 @@ import {
 	getCoreClosuresSnapshot,
 } from "#/client/caches/core/mocks/core.mock-store";
 import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
+import type { RealPatientHydrationMap } from "#/client/caches/shared/real-patient-hydration";
+import {
+	getActivePatientHydration,
+	registerPatientHydrationListener,
+} from "#/client/caches/shared/real-patient-hydration";
 import {
 	evaluateScheduleExceptionCandidate,
 	evaluateSlotAvailability,
@@ -244,9 +249,101 @@ export async function getAppointmentsBoardSnapshot(): Promise<AppointmentBoardRe
 	return cloneBoard();
 }
 
+let isAppointmentsHydrationApplied = false;
+
+function applyHydrationToAppointmentsState(
+	hydration: RealPatientHydrationMap,
+): void {
+	if (isAppointmentsHydrationApplied) return;
+	isAppointmentsHydrationApplied = true;
+	const nextAppointments = mockState.board.appointments.map((apt) => {
+		const patient = hydration.bySourcePetId.get(apt.petId);
+		if (!patient) return apt;
+		return {
+			...apt,
+			ownerId: patient.ownerId,
+			ownerCode: patient.ownerCode,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			ownerLineId: patient.ownerLineId,
+			ownerEmail: patient.ownerEmail,
+			ownerAppointmentConsent: patient.ownerAppointmentConsent,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petAgeLabel: patient.petAgeLabel,
+			petStatus: patient.petStatus,
+		};
+	});
+
+	const nextReminders = mockState.board.reminders.map((rem) => {
+		const owner = hydration.bySourceOwnerId.get(rem.ownerId);
+		if (!owner) return rem;
+		return { ...rem, ownerId: owner.ownerId };
+	});
+
+	const nextFollowUps = mockState.board.followUps.map((item) => {
+		const patient = hydration.bySourcePetId.get(item.petId);
+		if (!patient) return item;
+		return {
+			...item,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petStatus: patient.petStatus,
+			ownerId: patient.ownerId,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			ownerAppointmentConsent: patient.ownerAppointmentConsent,
+		};
+	});
+
+	const nextVaccinePlans = mockState.board.vaccinePlans.map((item) => {
+		const patient = hydration.bySourcePetId.get(item.petId);
+		if (!patient) return item;
+		return {
+			...item,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petStatus: patient.petStatus,
+			ownerId: patient.ownerId,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			ownerAppointmentConsent: patient.ownerAppointmentConsent,
+		};
+	});
+
+	mockState.board = {
+		...mockState.board,
+		appointments: nextAppointments,
+		reminders: nextReminders,
+		followUps: nextFollowUps,
+		vaccinePlans: nextVaccinePlans,
+	};
+	notifyAppointmentsChanged();
+}
+
+registerPatientHydrationListener(applyHydrationToAppointmentsState);
+
 export async function resetAppointmentsMockInStore(): Promise<AppointmentBoardResponse> {
 	mockState = createInitialMockState();
-	notifyAppointmentsChanged();
+	isAppointmentsHydrationApplied = false;
+	const activeHydration = getActivePatientHydration();
+	if (activeHydration) {
+		applyHydrationToAppointmentsState(activeHydration);
+	} else {
+		notifyAppointmentsChanged();
+	}
 	return cloneBoard();
 }
 

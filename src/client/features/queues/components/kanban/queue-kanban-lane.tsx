@@ -26,9 +26,7 @@ export function QueueKanbanLane() {
 		entries,
 		visibleCount,
 		isDragOver,
-		handleDragOver,
-		handleDragLeave,
-		handleDrop,
+		setNodeRef,
 	} = useQueueKanbanLane();
 
 	return (
@@ -47,12 +45,7 @@ export function QueueKanbanLane() {
 					{renderKanbanLaneBadge(laneId, visibleCount)}
 				</AppCardAction>
 			</AppCardHeader>
-			<AppCardContent
-				onDragOver={handleDragOver}
-				onDragLeave={handleDragLeave}
-				onDrop={handleDrop}
-				className="gap-4 p-4 lg:p-4"
-			>
+			<AppCardContent ref={setNodeRef} className="gap-4 p-4 lg:p-4">
 				{isDragOver ? (
 					<Alert className="rounded-2xl has-[>svg]:gap-x-4">
 						<ArrowDownToLine aria-hidden="true" />
