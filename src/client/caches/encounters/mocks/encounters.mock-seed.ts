@@ -2,6 +2,7 @@ import {
 	SEED_ASSISTANT_MINT_EMPLOYEE,
 	SEED_OWNER_EMPLOYEE,
 } from "#/client/caches/employees/mocks/employees.mock-seed";
+import { getRealSeedParty } from "#/client/caches/shared/real-parties.mock-seed";
 import {
 	addDaysToIsoDate,
 	buildBangkokIsoDateTime,
@@ -312,6 +313,124 @@ export const SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID: Readonly<
 		microchipNumber: null,
 	},
 };
+
+const LEGACY_PET_ID_TO_REAL_PET_ID: Readonly<Record<number, number>> = {
+	9141: 176, // เฉาก๊วย (Direct Emergency)
+	9105: 178, // โอติส (Q-002)
+	9106: 192, // ลัคกี้ (Q-003)
+	9107: 194, // ลูฟี่ (Q-004)
+	9150: 183, // โมจิ
+	9151: 187, // ไมโล (สุนัข)
+	9152: 185, // โคโค่ (matches followUp #2, #8)
+	9153: 184, // เรียม (matches followUp #7)
+	9154: 186, // โอริโอ้
+	9155: 188, // ไข่เจียว
+	9156: 193, // เล่าปี่ (matches followUp #5)
+	9157: 182, // โซเฟีย (matches followUp #1)
+	9158: 189, // ตาหวาน (matches followUp #6)
+	9159: 190, // เศรษฐี (matches followUp #3)
+	9160: 191, // ซานตี้
+	9161: 177, // ไมโล (แมว, matches followUp #4)
+	9162: 180, // โอเล่
+	9163: 179, // มะลิ
+	9164: 481, // ไทเกอร์
+	9165: 187, // ไมโล (สุนัข, matches followUp #9)
+	9166: 481, // ไทเกอร์
+};
+
+function mapEncounterSeedPetId(petId: number): number {
+	return LEGACY_PET_ID_TO_REAL_PET_ID[petId] ?? petId;
+}
+
+function remapRecordValues<T>(
+	record: Readonly<Record<number, readonly T[]>>,
+	mapper: (item: T) => T,
+): Record<number, T[]> {
+	const result: Record<number, T[]> = {};
+	for (const [key, list] of Object.entries(record)) {
+		result[Number(key)] = list.map(mapper);
+	}
+	return result;
+}
+
+function remapEncountersSeedToRealParties(
+	seed: EncountersMockSeedData,
+): EncountersMockSeedData {
+	const encounterOwnerPetById = new Map<
+		number,
+		{ petId: number; ownerId: number; ownerName: string }
+	>();
+
+	const encounters = seed.encounters.map((enc) => {
+		const realPetId = LEGACY_PET_ID_TO_REAL_PET_ID[enc.petId];
+		if (!realPetId) return enc;
+		const party = getRealSeedParty(realPetId);
+		encounterOwnerPetById.set(enc.encounterId, {
+			petId: party.petId,
+			ownerId: party.ownerId,
+			ownerName: party.ownerName,
+		});
+		return {
+			...enc,
+			petId: party.petId,
+			petCode: party.petCode,
+			petName: party.petName,
+			speciesName: party.speciesName,
+			speciesGroup: party.speciesGroup,
+			breedName: party.breedName,
+			petStatus: party.petStatus,
+			ownerId: party.ownerId,
+			ownerCode: party.ownerCode,
+			ownerName: party.ownerName,
+			ownerPhone: party.ownerPhone,
+			ownerIsJuristic: party.ownerIsJuristic,
+		};
+	});
+
+	return {
+		...seed,
+		encounters,
+		medicalDocuments: seed.medicalDocuments.map((doc) => ({
+			...doc,
+			petId: mapEncounterSeedPetId(doc.petId),
+		})),
+		vitalSignsByEncounterId: remapRecordValues(
+			seed.vitalSignsByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+		inClinicMedicationsByEncounterId: remapRecordValues(
+			seed.inClinicMedicationsByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+		prescriptionsByEncounterId: remapRecordValues(
+			seed.prescriptionsByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+		diagnosticOrdersByEncounterId: remapRecordValues(
+			seed.diagnosticOrdersByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+		treatmentConsentsByEncounterId: remapRecordValues(
+			seed.treatmentConsentsByEncounterId,
+			(item) => {
+				const mapped = encounterOwnerPetById.get(item.encounterId);
+				if (!mapped) {
+					return { ...item, petId: mapEncounterSeedPetId(item.petId) };
+				}
+				return {
+					...item,
+					petId: mapped.petId,
+					ownerId: mapped.ownerId,
+					signedByName: mapped.ownerName,
+				};
+			},
+		),
+		surgeryRecordsByEncounterId: remapRecordValues(
+			seed.surgeryRecordsByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+	};
+}
 
 export function createInitialEncountersSeed(
 	todayIso = getTodayBangkokIsoDate(),
@@ -1651,7 +1770,7 @@ export function createInitialEncountersSeed(
 				: [];
 	}
 
-	return {
+	return remapEncountersSeedToRealParties({
 		referenceTodayIso: todayIso,
 		encounters,
 		medicalDocuments,
@@ -2558,5 +2677,5 @@ export function createInitialEncountersSeed(
 				},
 			],
 		},
-	};
+	});
 }

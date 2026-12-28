@@ -3,6 +3,7 @@ import {
 	OWNER_ACTOR_DISPLAY_NAME,
 	SEED_OWNER_EMPLOYEE,
 } from "#/client/caches/employees/mocks/employees.mock-seed";
+import { getRealSeedParty } from "#/client/caches/shared/real-parties.mock-seed";
 import {
 	addDaysToIsoDate,
 	buildBangkokIsoDateTime,
@@ -51,248 +52,38 @@ interface SeedPartyProfile {
 	petTemperament: PetTemperamentDto;
 }
 
-const SEED_PARTY_PROFILES: Record<number, SeedPartyProfile> = {
-	9101: {
-		ownerId: 9001,
-		ownerCode: "OWN-202612-AA0101",
-		ownerName: "นายธนพล ศิริสุข",
-		ownerPhone: "0812345678",
-		ownerLineId: "@thanapon.s",
-		ownerEmail: "thanapon@example.com",
-		ownerAppointmentConsent: true,
-		petId: 9101,
-		petCode: "PET-202612-AA0101",
-		petName: "มะลิ",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "โกลเด้น รีทรีฟเวอร์",
-		petAgeLabel: "3 ปี 4 เดือน",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
-	9102: {
-		ownerId: 9002,
-		ownerCode: "OWN-202612-AA0102",
-		ownerName: "นางสาวกัญญา รัตนากร",
-		ownerPhone: "0898765432",
-		ownerLineId: "kanya.r",
-		ownerEmail: null,
-		ownerAppointmentConsent: true,
-		petId: 9102,
-		petCode: "PET-202612-AA0102",
-		petName: "มินิ",
-		speciesName: "แมว",
-		speciesGroup: "FELINE",
-		breedName: "บริติช ชอร์ตแฮร์",
-		petAgeLabel: "1 ปี 6 เดือน",
-		petStatus: "ACTIVE",
-		petTemperament: "NERVOUS",
-	},
-	9103: {
-		ownerId: 9003,
-		ownerCode: "OWN-202612-AA0103",
-		ownerName: "นายปิติ วงศ์สุวรรณ",
-		ownerPhone: "0824567890",
-		ownerLineId: null,
-		ownerEmail: null,
-		ownerAppointmentConsent: true,
-		petId: 9103,
-		petCode: "PET-202612-AA0103",
-		petName: "ถุงทอง",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "ชิสุ",
-		petAgeLabel: "6 ปี",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
-	9104: {
-		ownerId: 9004,
-		ownerCode: "OWN-202612-AA0104",
-		ownerName: "นางสุภาภรณ์ แก้วมณี",
-		ownerPhone: "0865554321",
-		ownerLineId: "@supaporn.k",
-		ownerEmail: null,
-		ownerAppointmentConsent: true,
-		petId: 9104,
-		petCode: "PET-202612-AA0104",
-		petName: "ปุยฝ้าย",
-		speciesName: "กระต่าย",
-		speciesGroup: "RABBIT",
-		breedName: "ฮอลแลนด์ ลอป",
-		petAgeLabel: "2 ปี",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
-	201: {
-		ownerId: 101,
-		ownerCode: "OWN-202611-CH0101",
-		ownerName: "นายชาตรี สุขสันต์",
-		ownerPhone: "0814529310",
-		ownerLineId: "@chatree.s",
-		ownerEmail: "chatree@example.com",
-		ownerAppointmentConsent: true,
-		petId: 201,
-		petCode: "PET-202611-MC0201",
-		petName: "ม็อคค่า",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "พุดเดิ้ล",
-		petAgeLabel: "4 เดือน",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
-	203: {
-		ownerId: 103,
-		ownerCode: "OWN-202611-TN0103",
-		ownerName: "นายต้น ธีรภัทร",
-		ownerPhone: "0859412038",
-		ownerLineId: "ton.teerapat",
-		ownerEmail: null,
-		ownerAppointmentConsent: true,
-		petId: 203,
-		petCode: "PET-202611-BR0203",
-		petName: "บราวนี่",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "โกลเด้นรีทรีฟเวอร์",
-		petAgeLabel: "1 ปี 2 เดือน",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
-	207: {
-		ownerId: 106,
-		ownerCode: "OWN-202609-PK0106",
-		ownerName: "นางสาวแป้ง กัลยา",
-		ownerPhone: "0841937652",
-		ownerLineId: null,
-		ownerEmail: null,
-		ownerAppointmentConsent: false,
-		petId: 207,
-		petCode: "PET-202609-RK0207",
-		petName: "เจ้าร็อคกี้",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "ร็อตไวเลอร์",
-		petAgeLabel: "3 ปี",
-		petStatus: "ACTIVE",
-		petTemperament: "NEEDS_MUZZLE",
-	},
-	208: {
-		ownerId: 107,
-		ownerCode: "OWN-202611-PL0107",
-		ownerName: "นายภาคิน เลิศปัญญา",
-		ownerPhone: "0958214370",
-		ownerLineId: "pakin.lp",
-		ownerEmail: "pakin@example.com",
-		ownerAppointmentConsent: true,
-		petId: 208,
-		petCode: "PET-202611-OR0208",
-		petName: "เจ้าส้ม",
-		speciesName: "แมว",
-		speciesGroup: "FELINE",
-		breedName: "ไทยวิเชียรมาศ",
-		petAgeLabel: "2 ปี 3 เดือน",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
-	211: {
-		ownerId: 108,
-		ownerCode: "OWN-202611-PW0108",
-		ownerName: "นางสาวพรพิมล วัฒนาชัย",
-		ownerPhone: "0863124598",
-		ownerLineId: "@pornpimon.w",
-		ownerEmail: "pornpimon@example.com",
-		ownerAppointmentConsent: true,
-		petId: 211,
-		petCode: "PET-202611-SN0211",
-		petName: "ซันนี่",
-		speciesName: "นก",
-		speciesGroup: "AVIAN",
-		breedName: "ซันคอนัวร์",
-		petAgeLabel: "2 ปี",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
-	212: {
-		ownerId: 108,
-		ownerCode: "OWN-202611-PW0108",
-		ownerName: "นางสาวพรพิมล วัฒนาชัย",
-		ownerPhone: "0863124598",
-		ownerLineId: "@pornpimon.w",
-		ownerEmail: "pornpimon@example.com",
-		ownerAppointmentConsent: true,
-		petId: 212,
-		petCode: "PET-202611-SW0212",
-		petName: "สโนว์",
-		speciesName: "สัตว์พิเศษ",
-		speciesGroup: "EXOTIC",
-		breedName: "ชูการ์ไกลเดอร์",
-		petAgeLabel: "1 ปี 6 เดือน",
-		petStatus: "ACTIVE",
-		petTemperament: "NERVOUS",
-	},
-	209: {
-		ownerId: 106,
-		ownerCode: "OWN-202609-PK0106",
-		ownerName: "นางสาวแป้ง กัลยา",
-		ownerPhone: "0841937652",
-		ownerLineId: null,
-		ownerEmail: null,
-		ownerAppointmentConsent: false,
-		petId: 209,
-		petCode: "PET-202405-KE0209",
-		petName: "เจ้าแก่",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "ชิวาวา",
-		petAgeLabel: "14 ปี",
-		petStatus: "DECEASED",
-		petTemperament: "DOCILE",
-	},
-	9152: {
-		ownerId: 9052,
-		ownerCode: "OWN-202612-AA0152",
-		ownerName: "นางรุ่งนภา เจริญสุข",
-		ownerPhone: "0818889900",
-		ownerLineId: null,
-		ownerEmail: null,
-		ownerAppointmentConsent: true,
-		petId: 9152,
-		petCode: "PET-202612-AA0152",
-		petName: "คอปเตอร์",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "เฟรนช์ บูลด็อก",
-		petAgeLabel: "3 ปี",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
-	9165: {
-		ownerId: 9065,
-		ownerCode: "OWN-202612-AA0165",
-		ownerName: "นายชัยวัฒน์ ประเสริฐ",
-		ownerPhone: "0812227788",
-		ownerLineId: null,
-		ownerEmail: null,
-		ownerAppointmentConsent: true,
-		petId: 9165,
-		petCode: "PET-202612-AA0165",
-		petName: "สิงโต",
-		speciesName: "สุนัข",
-		speciesGroup: "CANINE",
-		breedName: "โกลเด้น รีทรีฟเวอร์",
-		petAgeLabel: "3 ปี 2 เดือน",
-		petStatus: "ACTIVE",
-		petTemperament: "DOCILE",
-	},
+/**
+ * Synthetic deceased pet kept strictly for the cancelled historical vaccine plan
+ * so active real DB pets are never mislabeled as DECEASED.
+ */
+const DECEASED_HISTORICAL_PARTY_PROFILE: SeedPartyProfile = {
+	ownerId: 106,
+	ownerCode: "OWN-202609-PK0106",
+	ownerName: "นางสาวแป้ง กัลยา",
+	ownerPhone: "0841937652",
+	ownerLineId: null,
+	ownerEmail: null,
+	ownerAppointmentConsent: false,
+	petId: 209,
+	petCode: "PET-202405-KE0209",
+	petName: "เจ้าแก่",
+	speciesName: "สุนัข",
+	speciesGroup: "CANINE",
+	breedName: "ชิวาวา",
+	petAgeLabel: "14 ปี",
+	petStatus: "DECEASED",
+	petTemperament: "DOCILE",
 };
 
-function getSeedPartyFields(petId: number) {
-	const party = SEED_PARTY_PROFILES[petId];
-	if (!party) {
-		throw new Error(`Missing seed party profile for petId ${petId}`);
+function resolveSeedParty(petId: number): SeedPartyProfile {
+	if (petId === DECEASED_HISTORICAL_PARTY_PROFILE.petId) {
+		return DECEASED_HISTORICAL_PARTY_PROFILE;
 	}
+	return getRealSeedParty(petId);
+}
+
+function getSeedPartyFields(petId: number) {
+	const party = resolveSeedParty(petId);
 	return {
 		petId: party.petId,
 		petCode: party.petCode,
@@ -349,11 +140,7 @@ function createSeedAppointment(params: {
 	linkedVaccinePlanId?: number | null;
 	createdDayOffset?: number;
 }): AppointmentItemDto {
-	const party = SEED_PARTY_PROFILES[params.petId];
-	if (!party) {
-		throw new Error(`Missing seed party profile for petId ${params.petId}`);
-	}
-
+	const party = resolveSeedParty(params.petId);
 	const createdIsoDate = addDaysToIsoDate(
 		params.appointmentDate,
 		params.createdDayOffset ?? -2,
@@ -458,7 +245,7 @@ function buildSeedScheduleExceptions(
 			exceptionDate: todayIso,
 			startAt: buildBangkokIsoDateTime(todayIso, 14 * 60),
 			endAt: buildBangkokIsoDateTime(todayIso, 16 * 60),
-			reason: "กันเวลาผ่าตัดทำหมันสุนัขใหญ่ (น้องบราวนี่)",
+			reason: "กันเวลาผ่าตัดทำหมันสุนัขใหญ่ (น้องเล่าปี่)",
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
@@ -506,7 +293,7 @@ function buildSeedScheduleExceptions(
 			exceptionDate: inTwoDaysIso,
 			startAt: buildBangkokIsoDateTime(inTwoDaysIso, 16 * 60 + 30),
 			endAt: buildBangkokIsoDateTime(inTwoDaysIso, 18 * 60),
-			reason: "กันเวลาศัลยกรรมและทำฟันสัตว์เลี้ยงพิเศษ (Exotic)",
+			reason: "กันเวลาศัลยกรรมและทำฟันสัตว์เลี้ยงพิเศษ",
 			status: "ACTIVE",
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 			updatedAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
@@ -540,7 +327,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 101,
 			appointmentNumber: "APT-202612-AA0101",
-			petId: 9101,
+			petId: 179, // มะลิ (ชิวาวา) — checked-in Q-001
 			appointmentType: "HEALTH_CHECK",
 			appointmentDate: todayIso,
 			startMinute: 9 * 60 + 30,
@@ -561,7 +348,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 102,
 			appointmentNumber: "APT-202612-AA0102",
-			petId: 9102,
+			petId: 177, // ไมโล (แมว)
 			appointmentType: "VACCINATION",
 			appointmentDate: todayIso,
 			startMinute: 10 * 60 + 30,
@@ -577,7 +364,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 103,
 			appointmentNumber: "APT-202612-AA0103",
-			petId: 9103,
+			petId: 188, // ไข่เจียว (แมว)
 			appointmentType: "DENTAL",
 			appointmentDate: todayIso,
 			startMinute: 13 * 60,
@@ -592,7 +379,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 104,
 			appointmentNumber: "APT-202612-AA0104",
-			petId: 9104,
+			petId: 184, // เรียม (แมว)
 			appointmentType: "FOLLOW_UP",
 			appointmentDate: todayIso,
 			startMinute: 8 * 60 + 30,
@@ -608,29 +395,29 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 105,
 			appointmentNumber: "APT-202612-VC0105",
-			petId: 201,
+			petId: 182, // โซเฟีย (แมว, บริษัท เพ็ทแคร์ พาร์ค จำกัด)
 			appointmentType: "VACCINATION",
 			appointmentDate: todayIso,
 			startMinute: 11 * 60,
 			endMinute: 11 * 60 + 30,
 			veterinarianId: DEFAULT_OWNER_VET_ID,
-			appointmentReason: "ฉีดวัคซีนรวมสุนัข 5 โรค เข็มกระตุ้นที่ 2",
+			appointmentReason: "ฉีดวัคซีนรวมแมวเข็มกระตุ้นที่ 2",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CONFIRMED",
 			confirmationStatus: "CONFIRMED",
-			services: [buildServiceSnapshot(3, 30)],
+			services: [buildServiceSnapshot(4, 30)],
 			linkedVaccinePlanId: 1,
 		}),
 		createSeedAppointment({
 			appointmentId: 106,
 			appointmentNumber: "APT-202612-SX0106",
-			petId: 203,
+			petId: 193, // เล่าปี่ (สุนัข, มูลนิธิรักษ์สัตว์สี่ขา)
 			appointmentType: "SURGERY",
 			appointmentDate: todayIso,
 			startMinute: 14 * 60,
 			endMinute: 15 * 60 + 30,
 			veterinarianId: DEFAULT_OWNER_VET_ID,
-			appointmentReason: "ผ่าตัดทำหมันสุนัขเพศเมีย (ช่วงกันเวลาผ่าตัด)",
+			appointmentReason: "ผ่าตัดตรวจประเมินและตัดก้อนเนื้อ (ช่วงกันเวลาผ่าตัด)",
 			bookingChannel: "COUNTER",
 			bookingStatus: "CONFIRMED",
 			confirmationStatus: "CONFIRMED",
@@ -640,7 +427,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 107,
 			appointmentNumber: "APT-202612-RK0107",
-			petId: 207,
+			petId: 185, // โคโค่ (สุนัข AGGRESSIVE)
 			appointmentType: "CONSULTATION",
 			appointmentDate: todayIso,
 			startMinute: 16 * 60 + 30,
@@ -656,7 +443,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 108,
 			appointmentNumber: "APT-202612-UN0108",
-			petId: 208,
+			petId: 189, // ตาหวาน (แมว)
 			appointmentType: "HEALTH_CHECK",
 			appointmentDate: todayIso,
 			startMinute: 10 * 60,
@@ -671,13 +458,13 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 109,
 			appointmentNumber: "APT-202612-UN0109",
-			petId: 211,
+			petId: 190, // เศรษฐี (แมว)
 			appointmentType: "CONSULTATION",
 			appointmentDate: todayIso,
 			startMinute: 17 * 60,
 			endMinute: 17 * 60 + 30,
 			veterinarianId: null,
-			appointmentReason: "ตรวจสุขภาพนกและตัดแต่งปลายเล็บ",
+			appointmentReason: "ตรวจสุขภาพทั่วไปและตัดแต่งปลายเล็บ",
 			bookingChannel: "PHONE",
 			bookingStatus: "CONFIRMED",
 			confirmationStatus: "CONFIRMED",
@@ -686,7 +473,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 110,
 			appointmentNumber: "APT-202612-LV0110",
-			petId: 201,
+			petId: 182, // โซเฟีย (แมว)
 			appointmentType: "FOLLOW_UP",
 			appointmentDate: tomorrowIso,
 			startMinute: 14 * 60,
@@ -702,7 +489,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 111,
 			appointmentNumber: "APT-202612-EX0111",
-			petId: 207,
+			petId: 185, // โคโค่ (สุนัข)
 			appointmentType: "MEDICAL_TREATMENT",
 			appointmentDate: inThreeDaysIso,
 			startMinute: 14 * 60 + 30,
@@ -717,7 +504,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 112,
 			appointmentNumber: "APT-202612-CL0112",
-			petId: 9101,
+			petId: 179, // มะลิ (สุนัข)
 			appointmentType: "DIAGNOSTIC",
 			appointmentDate: inFiveDaysIso,
 			startMinute: 10 * 60,
@@ -732,7 +519,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 113,
 			appointmentNumber: "APT-202612-WK0113",
-			petId: 9102,
+			petId: 177, // ไมโล (แมว)
 			appointmentType: "CONSULTATION",
 			appointmentDate: inTwoDaysIso,
 			startMinute: 11 * 60,
@@ -747,7 +534,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 114,
 			appointmentNumber: "APT-202612-HS0114",
-			petId: 9103,
+			petId: 188, // ไข่เจียว (แมว)
 			appointmentType: "HEALTH_CHECK",
 			appointmentDate: yesterdayIso,
 			startMinute: 15 * 60,
@@ -763,16 +550,18 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 }
 
 function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
+	const sofia = resolveSeedParty(182);
+	const coco = resolveSeedParty(185);
+
 	return [
 		{
 			reminderId: 1,
 			appointmentId: 105,
-			ownerId: 101,
+			ownerId: sofia.ownerId,
 			reminderType: "BEFORE_APPOINTMENT",
 			channel: "LINE_OA",
-			recipient: "คุณชาตรี สุขสันต์ (น้องม็อคค่า)",
-			messageContent:
-				"แจ้งเตือนนัดหมายฉีดวัคซีนน้องม็อคค่า วันนี้เวลา 11:00 น. กับ น.สพ. สมศักดิ์ ใจดี",
+			recipient: `${sofia.ownerName} (น้อง${sofia.petName})`,
+			messageContent: `แจ้งเตือนนัดหมายฉีดวัคซีนน้อง${sofia.petName} วันนี้เวลา 11:00 น. กับ น.สพ. สมศักดิ์ ใจดี`,
 			scheduledAt: buildBangkokIsoDateTime(
 				addDaysToIsoDate(todayIso, -1),
 				17 * 60,
@@ -792,27 +581,26 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 		{
 			reminderId: 2,
 			appointmentId: 107,
-			ownerId: 106,
+			ownerId: coco.ownerId,
 			reminderType: "CONFIRMATION_FOLLOW_UP",
 			channel: "LINE_OA",
-			recipient: "คุณพิมพ์ชนก มั่นคง (น้องมิลค์)",
-			messageContent: "แจ้งเตือนนัดหมายตรวจสุขภาพผ่าน LINE OA",
+			recipient: `${coco.ownerName} (น้อง${coco.petName})`,
+			messageContent: `แจ้งเตือนนัดหมายตรวจสุขภาพน้อง${coco.petName}`,
 			scheduledAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 			sentAt: null,
-			deliveryStatus: "BLOCKED_NO_CONSENT",
+			deliveryStatus: "PENDING",
 			sentByName: null,
-			lastError: "Owner declined automated appointment messages",
+			lastError: null,
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 		},
 		{
 			reminderId: 3,
 			appointmentId: 110,
-			ownerId: 101,
+			ownerId: sofia.ownerId,
 			reminderType: "BEFORE_APPOINTMENT",
 			channel: "LINE_OA",
-			recipient: "คุณชาตรี สุขสันต์ (น้องม็อคค่า)",
-			messageContent:
-				"แจ้งเตือนนัดตรวจติดตามหลังฉีดวัคซีนน้องม็อคค่า วันนี้เวลา 14:00 น. กับ น.สพ. สมศักดิ์ ใจดี",
+			recipient: `${sofia.ownerName} (น้อง${sofia.petName})`,
+			messageContent: `แจ้งเตือนนัดตรวจติดตามหลังฉีดวัคซีนน้อง${sofia.petName} วันพรุ่งนี้เวลา 14:00 น. กับ น.สพ. สมศักดิ์ ใจดี`,
 			scheduledAt: buildBangkokIsoDateTime(
 				addDaysToIsoDate(todayIso, 1),
 				9 * 60,
@@ -832,10 +620,10 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 
 	return [
 		{
-			...getSeedPartyFields(201),
+			...getSeedPartyFields(182), // โซเฟีย
 			followUpId: 1,
-			encounterId: 501,
-			encounterNumber: "ENC-202612-OP0501",
+			encounterId: 12,
+			encounterNumber: "ENC-202612-OP0012",
 			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "VACCINE_NEXT",
 			recommendedDate: tomorrowIso,
@@ -848,10 +636,10 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			createdAt: buildBangkokIsoDateTime(yesterdayIso, 16 * 60),
 		},
 		{
-			...getSeedPartyFields(207),
+			...getSeedPartyFields(185), // โคโค่
 			followUpId: 2,
-			encounterId: 502,
-			encounterNumber: "ENC-202612-DX0502",
+			encounterId: 7,
+			encounterNumber: "ENC-202612-OP0007",
 			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "LAB_RECHECK",
 			recommendedDate: yesterdayIso,
@@ -859,7 +647,7 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			linkedAppointmentId: null,
 			linkedAppointmentNumber: null,
 			status: "PENDING",
-			contactLogNotes: "โทรแจ้งผลเบื้องต้นแล้ว รอคุณแป้งแจ้งวันสะดวกพาสุนัขเข้ามาตรวจซ้ำ",
+			contactLogNotes: "โทรแจ้งผลเบื้องต้นแล้ว รอเจ้าของแจ้งวันสะดวกพาสุนัขเข้ามาตรวจซ้ำ",
 			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 			createdAt: buildBangkokIsoDateTime(
 				addDaysToIsoDate(todayIso, -4),
@@ -867,14 +655,14 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			),
 		},
 		{
-			...getSeedPartyFields(211),
+			...getSeedPartyFields(190), // เศรษฐี
 			followUpId: 3,
-			encounterId: 503,
-			encounterNumber: "ENC-202612-AV0503",
+			encounterId: 14,
+			encounterNumber: "ENC-202612-OP0014",
 			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "PHONE_CHECK",
 			recommendedDate: todayIso,
-			reason: "โทรสอบถามอาการหายใจและปริมาณกินอาหารนกซันคอนัวร์หลังรับยา 3 วัน",
+			reason: "โทรสอบถามอาการหายใจและปริมาณการกินอาหารหลังรับยา 3 วัน",
 			linkedAppointmentId: null,
 			linkedAppointmentNumber: null,
 			status: "PENDING",
@@ -886,10 +674,10 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			),
 		},
 		{
-			...getSeedPartyFields(9102),
+			...getSeedPartyFields(177), // ไมโล (แมว)
 			followUpId: 4,
-			encounterId: 504,
-			encounterNumber: "ENC-202612-OP0504",
+			encounterId: 16,
+			encounterNumber: "ENC-202612-OP0016",
 			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "RECHECK",
 			recommendedDate: tomorrowIso,
@@ -902,14 +690,14 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			createdAt: buildBangkokIsoDateTime(yesterdayIso, 11 * 60),
 		},
 		{
-			...getSeedPartyFields(203),
+			...getSeedPartyFields(193), // เล่าปี่
 			followUpId: 5,
-			encounterId: 505,
-			encounterNumber: "ENC-202612-SR0505",
+			encounterId: 11,
+			encounterNumber: "ENC-202612-OP0011",
 			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "SUTURE_REMOVAL",
 			recommendedDate: addDaysToIsoDate(todayIso, 7),
-			reason: "นัดตัดไหมและประเมินแผลผ่าตัดทำหมัน (7 วันหลังผ่าตัด)",
+			reason: "นัดตัดไหมและประเมินแผลผ่าตัด (7 วันหลังผ่าตัด)",
 			linkedAppointmentId: null,
 			linkedAppointmentNumber: null,
 			status: "PENDING",
@@ -918,14 +706,14 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 		},
 		{
-			...getSeedPartyFields(212),
+			...getSeedPartyFields(189), // ตาหวาน
 			followUpId: 6,
-			encounterId: 506,
-			encounterNumber: "ENC-202612-EX0506",
+			encounterId: 13,
+			encounterNumber: "ENC-202612-OP0013",
 			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "RECHECK",
 			recommendedDate: addDaysToIsoDate(todayIso, -4),
-			reason: "ตรวจซ้ำภาวะผิวหนังแห้งในชูการ์ไกลเดอร์หลังปรับอาหารเสริม",
+			reason: "ตรวจซ้ำภาวะผิวหนังแห้งหลังปรับอาหารเสริม",
 			linkedAppointmentId: null,
 			linkedAppointmentNumber: null,
 			status: "COMPLETED",
@@ -937,18 +725,18 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			),
 		},
 		{
-			...getSeedPartyFields(9104),
+			...getSeedPartyFields(184), // เรียม
 			followUpId: 7,
-			encounterId: 507,
-			encounterNumber: "ENC-202612-RB0507",
+			encounterId: 8,
+			encounterNumber: "ENC-202612-OP0008",
 			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "PHONE_CHECK",
 			recommendedDate: addDaysToIsoDate(todayIso, -2),
-			reason: "โทรประเมินการกินหญ้าและขับถ่ายหลังปรับทางเดินอาหารกระต่าย",
+			reason: "โทรประเมินการกินอาหารและการขับถ่ายหลังปรับยา",
 			linkedAppointmentId: null,
 			linkedAppointmentNumber: null,
 			status: "CANCELLED",
-			contactLogNotes: "เจ้าของแจ้งว่ากระต่ายกินหญ้าและขับถ่ายปกติแล้ว จึงปิดรายการติดตาม",
+			contactLogNotes: "เจ้าของแจ้งว่ากินอาหารและขับถ่ายปกติแล้ว จึงปิดรายการติดตาม",
 			createdByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 			createdAt: buildBangkokIsoDateTime(
 				addDaysToIsoDate(todayIso, -6),
@@ -956,7 +744,7 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			),
 		},
 		{
-			...getSeedPartyFields(9152),
+			...getSeedPartyFields(185), // โคโค่ (Encounter #7)
 			followUpId: 8,
 			encounterId: 7,
 			encounterNumber: "ENC-202612-OP0007",
@@ -972,7 +760,7 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 50),
 		},
 		{
-			...getSeedPartyFields(9165),
+			...getSeedPartyFields(187), // ไมโล สุนัข (Encounter #20)
 			followUpId: 9,
 			encounterId: 20,
 			encounterNumber: "ENC-202612-HS0020",
@@ -993,12 +781,12 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 function buildSeedVaccinePlans(todayIso: string): RecallVaccinePlanItemDto[] {
 	return [
 		{
-			...getSeedPartyFields(201),
+			...getSeedPartyFields(182), // โซเฟีย
 			vaccinationPlanId: 1,
 			category: "VACCINE",
-			itemName: "วัคซีนรวมสุนัข 5 โรค (DHPPi+L)",
+			itemName: "วัคซีนรวมแมวเข็มกระตุ้น",
 			doseSequence: "เข็มที่ 2",
-			targetDiseases: "หัดสุนัข, ลำไส้อักเสบ, ตับอักเสบ, หวัด, ฉี่หนู",
+			targetDiseases: "ไข้หัดแมว และหวัดแมว",
 			plannedDueDate: todayIso,
 			earliestValidDate: addDaysToIsoDate(todayIso, -3),
 			latestValidDate: addDaysToIsoDate(todayIso, 7),
@@ -1006,11 +794,11 @@ function buildSeedVaccinePlans(todayIso: string): RecallVaccinePlanItemDto[] {
 			linkedAppointmentId: 105,
 			linkedAppointmentNumber: "APT-202612-VC0105",
 			skipOrCancelReason: null,
-			contactLogNotes: "ทัก LINE OA ยืนยันนัดกับคุณชาตรีเรียบร้อย",
+			contactLogNotes: "ยืนยันนัดหมายกับบริษัท เพ็ทแคร์ พาร์ค จำกัด เรียบร้อย",
 			plannedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
-			...getSeedPartyFields(9101),
+			...getSeedPartyFields(179), // มะลิ
 			vaccinationPlanId: 2,
 			category: "PARASITE_CONTROL",
 			itemName: "ป้องกันเห็บหมัดและพยาธิหนอนหัวใจรายเดือน",
@@ -1027,12 +815,12 @@ function buildSeedVaccinePlans(todayIso: string): RecallVaccinePlanItemDto[] {
 			plannedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
-			...getSeedPartyFields(207),
+			...getSeedPartyFields(185), // โคโค่
 			vaccinationPlanId: 3,
 			category: "VACCINE",
 			itemName: "วัคซีนป้องกันโรคพิษสุนัขบ้าประจำปี",
 			doseSequence: "เข็มกระตุ้นรายปี",
-			targetDiseases: "โรคพิษสุนัขบ้า (Rabies)",
+			targetDiseases: "โรคพิษสุนัขบ้า",
 			plannedDueDate: addDaysToIsoDate(todayIso, 2),
 			earliestValidDate: addDaysToIsoDate(todayIso, -4),
 			latestValidDate: addDaysToIsoDate(todayIso, 14),
@@ -1044,7 +832,7 @@ function buildSeedVaccinePlans(todayIso: string): RecallVaccinePlanItemDto[] {
 			plannedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
-			...getSeedPartyFields(9102),
+			...getSeedPartyFields(177), // ไมโล (แมว)
 			vaccinationPlanId: 4,
 			category: "DEWORMING",
 			itemName: "ยาถ่ายพยาธิภายในสำหรับแมว (ชนิดป้อน/หยดหลัง)",
@@ -1057,14 +845,14 @@ function buildSeedVaccinePlans(todayIso: string): RecallVaccinePlanItemDto[] {
 			linkedAppointmentId: null,
 			linkedAppointmentNumber: null,
 			skipOrCancelReason: null,
-			contactLogNotes: "ทักสอบถามคุณกัญญาแล้ว แจ้งว่าจะพาเข้ามาพร้อมช่วงวันหยุด",
+			contactLogNotes: "สอบถามเจ้าของแล้ว แจ้งว่าจะพาเข้ามาพร้อมช่วงวันหยุด",
 			plannedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
-			...getSeedPartyFields(208),
+			...getSeedPartyFields(189), // ตาหวาน
 			vaccinationPlanId: 5,
 			category: "VACCINE",
-			itemName: "วัคซีนรวมแมว + ลิวคีเมีย (เข็มกระตุ้นรายปี)",
+			itemName: "วัคซีนรวมแมวและลิวคีเมีย (เข็มกระตุ้นรายปี)",
 			doseSequence: "เข็มประจำปี",
 			targetDiseases: "ไข้หัดแมว, หวัดแมว, ลิวคีเมียในแมว",
 			plannedDueDate: addDaysToIsoDate(todayIso, 14),
@@ -1078,10 +866,10 @@ function buildSeedVaccinePlans(todayIso: string): RecallVaccinePlanItemDto[] {
 			plannedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
-			...getSeedPartyFields(212),
+			...getSeedPartyFields(190), // เศรษฐี
 			vaccinationPlanId: 6,
 			category: "DEWORMING",
-			itemName: "ถ่ายพยาธิและป้องกันไรหูสัตว์เลี้ยงพิเศษ (Exotic)",
+			itemName: "ถ่ายพยาธิและป้องกันไรหูประจำไตรมาส",
 			doseSequence: "รอบไตรมาสที่ 4",
 			targetDiseases: "พยาธิภายใน, ไรหู และปรสิตภายนอก",
 			plannedDueDate: addDaysToIsoDate(todayIso, -1),
@@ -1095,10 +883,10 @@ function buildSeedVaccinePlans(todayIso: string): RecallVaccinePlanItemDto[] {
 			plannedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
-			...getSeedPartyFields(9103),
+			...getSeedPartyFields(188), // ไข่เจียว
 			vaccinationPlanId: 7,
 			category: "PARASITE_CONTROL",
-			itemName: "โปรแกรมหยอดป้องกันเห็บหมัดรายเดือน (สุนัขสูงวัย)",
+			itemName: "โปรแกรมหยอดป้องกันเห็บหมัดรายเดือน",
 			doseSequence: "รอบเดือนธันวาคม",
 			targetDiseases: "เห็บ หมัด และไรขี้เรื้อน",
 			plannedDueDate: addDaysToIsoDate(todayIso, -3),
@@ -1112,12 +900,12 @@ function buildSeedVaccinePlans(todayIso: string): RecallVaccinePlanItemDto[] {
 			plannedByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 		},
 		{
-			...getSeedPartyFields(209),
+			...getSeedPartyFields(209), // เจ้าแก่ (DECEASED synthetic historical plan)
 			vaccinationPlanId: 8,
 			category: "VACCINE",
 			itemName: "วัคซีนพิษสุนัขบ้าประจำปี (แผนเดิม)",
 			doseSequence: "เข็มประจำปี",
-			targetDiseases: "โรคพิษสุนัขบ้า (Rabies)",
+			targetDiseases: "โรคพิษสุนัขบ้า",
 			plannedDueDate: addDaysToIsoDate(todayIso, -5),
 			earliestValidDate: addDaysToIsoDate(todayIso, -10),
 			latestValidDate: addDaysToIsoDate(todayIso, 5),
