@@ -3,8 +3,8 @@ import { coreKeys } from "../keys";
 import {
 	getCoreCatalogsSnapshot,
 	getCoreCategoriesSnapshot,
+	getCoreClosuresSnapshot,
 	getCorePricesSnapshot,
-	getCoreScheduleConfigSnapshot,
 	resetCoreMockStore,
 } from "../mocks/core.mock-store";
 
@@ -28,8 +28,8 @@ export function useResetCoreMockMutation() {
 				getCorePricesSnapshot(),
 			);
 			queryClient.setQueryData(
-				coreKeys.clinicScheduleConfig(),
-				getCoreScheduleConfigSnapshot(),
+				coreKeys.clinicClosures(),
+				getCoreClosuresSnapshot(),
 			);
 			await Promise.all([
 				queryClient.invalidateQueries({
@@ -42,7 +42,7 @@ export function useResetCoreMockMutation() {
 					queryKey: coreKeys.servicePrices(),
 				}),
 				queryClient.invalidateQueries({
-					queryKey: coreKeys.clinicScheduleConfig(),
+					queryKey: coreKeys.clinicClosures(),
 				}),
 			]);
 		},

@@ -109,14 +109,7 @@ export function getClinicBusinessIntervalsForDate(
 ): readonly { startMinute: number; endMinute: number }[] {
 	const dow = getIsoDayOfWeek(isoDate);
 	return businessHours
-		.filter(
-			(item) =>
-				item.isOpen &&
-				item.dayOfWeek === dow &&
-				item.effectiveFrom <= isoDate &&
-				(item.effectiveTo === null || item.effectiveTo >= isoDate),
-		)
-		.sort((a, b) => a.sessionNumber - b.sessionNumber)
+		.filter((item) => item.isOpen && item.dayOfWeek === dow)
 		.map((item) => ({
 			startMinute: parseHhMmToMinutes(item.openTime),
 			endMinute: parseHhMmToMinutes(item.closeTime),

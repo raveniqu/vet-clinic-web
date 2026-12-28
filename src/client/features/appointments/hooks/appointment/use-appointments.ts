@@ -16,7 +16,8 @@ import { useSkipVaccinePlanMutation } from "#/client/caches/appointments/mutates
 import { useUpdateAppointmentMutation } from "#/client/caches/appointments/mutates/update-appointment.mutate";
 import { useUpdateConfirmationMutation } from "#/client/caches/appointments/mutates/update-confirmation.mutate";
 import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
-import { getClinicScheduleConfigQuery } from "#/client/caches/core/queries/get-clinic-schedule-config.query";
+import { getClinicBusinessHoursQuery } from "#/client/caches/core/queries/get-clinic-business-hours.query";
+import { getClinicClosuresQuery } from "#/client/caches/core/queries/get-clinic-closures.query";
 import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
 import { useCheckInAppointmentMutation } from "#/client/caches/queues/mutates/check-in-appointment.mutate";
 import type { AppointmentVetSummaryDto } from "#/shared/schemas/appointments/appointment-responses.schema";
@@ -39,11 +40,13 @@ function mapEmployeeToVetSummary(
 export function useAppointmentsBoardData() {
 	const boardQuery = useQuery(getAppointmentsBoardQuery());
 	const rosterQuery = useQuery(getEmployeeRosterQuery());
-	const scheduleConfigQuery = useQuery(getClinicScheduleConfigQuery());
+	const businessHoursQuery = useQuery(getClinicBusinessHoursQuery());
+	const closuresQuery = useQuery(getClinicClosuresQuery());
 
 	const board = boardQuery.data;
 	const roster = rosterQuery.data;
-	const scheduleConfig = scheduleConfigQuery.data;
+	const businessHours = businessHoursQuery.data ?? [];
+	const closures = closuresQuery.data;
 
 	const vets = useMemo<readonly AppointmentVetSummaryDto[]>(() => {
 		const activeLicenseByEmployeeId = new Map<number, string>();
@@ -98,8 +101,8 @@ export function useAppointmentsBoardData() {
 		getVetShortName,
 		workSchedules: roster.workSchedules,
 		approvedLeaves: roster.staffLeaves,
-		businessHours: scheduleConfig.businessHours,
-		closures: scheduleConfig.closures,
+		businessHours,
+		closures,
 	};
 }
 

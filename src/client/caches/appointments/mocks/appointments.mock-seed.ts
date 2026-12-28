@@ -24,6 +24,7 @@ import type {
 	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
+import type { ClinicBusinessHourDto } from "#/shared/schemas/core/core-responses.schema";
 import type {
 	PetStatusDto,
 	PetTemperamentDto,
@@ -31,6 +32,28 @@ import type {
 
 export const APPOINTMENT_MOCK_STAFF_ACTOR_NAME = OWNER_ACTOR_DISPLAY_NAME;
 export const DEFAULT_OWNER_VET_ID = SEED_OWNER_EMPLOYEE.employeeId;
+
+export const SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS: readonly ClinicBusinessHourDto[] =
+	[
+		...[1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
+			businessHourId: dayOfWeek,
+			dayOfWeek,
+			openTime: "09:00",
+			closeTime: "20:00",
+			isOpen: true,
+			createdAt: "2026-01-01T01:00:00.000Z",
+			updatedAt: "2026-01-01T01:00:00.000Z",
+		})),
+		{
+			businessHourId: 7,
+			dayOfWeek: 7,
+			openTime: "09:00",
+			closeTime: "18:00",
+			isOpen: true,
+			createdAt: "2026-01-01T01:00:00.000Z",
+			updatedAt: "2026-01-01T01:00:00.000Z",
+		},
+	];
 
 interface SeedPartyProfile {
 	ownerId: number;

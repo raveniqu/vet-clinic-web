@@ -10,7 +10,7 @@ import { authKeys } from "./auth/keys";
 declare module "@tanstack/react-query" {
 	interface Register {
 		mutationMeta: {
-			successToast?: string | ((data: unknown) => string);
+			successToast?: string | ((data: unknown, variables: unknown) => string);
 			errorToast?:
 				| string
 				| ((error: Error) => string | false | undefined)
@@ -44,13 +44,13 @@ export function createQueryClient() {
 			},
 		}),
 		mutationCache: new MutationCache({
-			onSuccess: (data, _variables, _context, mutation) => {
+			onSuccess: (data, variables, _context, mutation) => {
 				const meta = mutation.meta;
 				if (!meta?.successToast) return;
 
 				const message =
 					typeof meta.successToast === "function"
-						? meta.successToast(data)
+						? meta.successToast(data, variables)
 						: meta.successToast;
 
 				toast.add({

@@ -11,8 +11,9 @@ export const coreKeys = {
 	serviceCategories: () => [...coreKeys.all, "service-categories"] as const,
 	serviceCatalogs: () => [...coreKeys.all, "service-catalogs"] as const,
 	servicePrices: () => [...coreKeys.all, "service-prices"] as const,
-	clinicScheduleConfig: () =>
-		[...coreKeys.all, "clinic-schedule-config"] as const,
+	clinicBusinessHours: () =>
+		[...coreKeys.all, "clinic-business-hours"] as const,
+	clinicClosures: () => [...coreKeys.all, "clinic-closures"] as const,
 	geoProvinces: () => [...coreKeys.all, "geo-provinces"] as const,
 	geoDistricts: (params: GeoDistrictsQueryInput) =>
 		[

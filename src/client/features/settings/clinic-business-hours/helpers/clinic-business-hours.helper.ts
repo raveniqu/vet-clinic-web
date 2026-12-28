@@ -58,13 +58,11 @@ export function sortBusinessHoursForDisplay(
 		CLINIC_WEEKDAY_DISPLAY_ORDER.map((day, idx) => [day, idx]),
 	);
 
-	return [...hours]
-		.filter((item) => item.sessionNumber === 1)
-		.sort((a, b) => {
-			const rankA = orderIndex.get(a.dayOfWeek) ?? 99;
-			const rankB = orderIndex.get(b.dayOfWeek) ?? 99;
-			return rankA - rankB;
-		});
+	return [...hours].sort((a, b) => {
+		const rankA = orderIndex.get(a.dayOfWeek) ?? 99;
+		const rankB = orderIndex.get(b.dayOfWeek) ?? 99;
+		return rankA - rankB;
+	});
 }
 
 export function createInitialClosureFormValues(

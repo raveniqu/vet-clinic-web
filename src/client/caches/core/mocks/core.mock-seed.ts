@@ -1,6 +1,5 @@
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
-	ClinicBusinessHourDto,
 	ClinicClosureDto,
 	ServiceCatalogItemDto,
 	ServiceCategoryDto,
@@ -681,30 +680,6 @@ export const SEED_CORE_SERVICE_PRICES: readonly ServicePriceDto[] = [
 		priceReason: "ราคามาตรฐานคลินิกปี 2569",
 	})),
 ];
-
-export const SEED_CORE_CLINIC_BUSINESS_HOURS: readonly ClinicBusinessHourDto[] =
-	[
-		...[1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
-			businessHourId: dayOfWeek,
-			dayOfWeek,
-			sessionNumber: 1,
-			openTime: "09:00",
-			closeTime: "20:00",
-			effectiveFrom: "2026-01-01",
-			effectiveTo: null,
-			isOpen: true,
-		})),
-		{
-			businessHourId: 7,
-			dayOfWeek: 7,
-			sessionNumber: 1,
-			openTime: "09:00",
-			closeTime: "18:00",
-			effectiveFrom: "2026-01-01",
-			effectiveTo: null,
-			isOpen: true,
-		},
-	];
 
 export function buildSeedCoreClinicClosures(
 	todayIso = getTodayBangkokIsoDate(),

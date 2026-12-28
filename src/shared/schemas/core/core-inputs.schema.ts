@@ -434,10 +434,9 @@ export type UpdateServicePriceStatusInput = z.infer<
 	typeof updateServicePriceStatusInputSchema
 >;
 
-export const updateClinicBusinessHourInputSchema = z
+export const updateClinicBusinessHourItemSchema = z
 	.object({
-		businessHourId: z.int().positive(),
-		dayOfWeek: z.int().min(1).max(7),
+		businessHourId: z.int().positive("รหัสเวลาทำการไม่ถูกต้อง"),
 		openTime: z
 			.string()
 			.regex(CLINIC_BUSINESS_TIME_PATTERN, "กรุณาเลือกเวลาเปิดให้ถูกต้อง"),
@@ -446,12 +445,27 @@ export const updateClinicBusinessHourInputSchema = z
 			.regex(CLINIC_BUSINESS_TIME_PATTERN, "กรุณาเลือกเวลาปิดให้ถูกต้อง"),
 		isOpen: z.boolean(),
 	})
-	.refine((value) => !value.isOpen || value.closeTime > value.openTime, {
+	.refine((value) => value.closeTime > value.openTime, {
 		message: "เวลาปิดต้องมากกว่าเวลาเปิดทำการ",
 		path: ["closeTime"],
 	});
-export type UpdateClinicBusinessHourInput = z.infer<
-	typeof updateClinicBusinessHourInputSchema
+export type UpdateClinicBusinessHourItemInput = z.infer<
+	typeof updateClinicBusinessHourItemSchema
+>;
+
+export const updateClinicBusinessHoursInputSchema = z.object({
+	businessHours: z
+		.array(updateClinicBusinessHourItemSchema)
+		.min(1, "กรุณาระบุเวลาทำการอย่างน้อย 1 วัน")
+		.max(7, "สามารถอัปเดตเวลาทำการได้ไม่เกิน 7 วันต่อครั้ง")
+		.refine(
+			(items) =>
+				new Set(items.map((item) => item.businessHourId)).size === items.length,
+			"พบรายการเวลาทำการซ้ำกันในคำขอเดียว",
+		),
+});
+export type UpdateClinicBusinessHoursInput = z.infer<
+	typeof updateClinicBusinessHoursInputSchema
 >;
 
 const clinicClosureBaseShape = {

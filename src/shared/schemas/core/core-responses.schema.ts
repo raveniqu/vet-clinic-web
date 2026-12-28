@@ -109,12 +109,11 @@ export type ServicePriceDto = z.infer<typeof servicePriceSchema>;
 export const clinicBusinessHourSchema = z.object({
 	businessHourId: z.int().positive(),
 	dayOfWeek: z.int().min(1).max(7),
-	sessionNumber: z.int().min(1),
 	openTime: z.string().regex(CLINIC_BUSINESS_TIME_PATTERN),
 	closeTime: z.string().regex(CLINIC_BUSINESS_TIME_PATTERN),
-	effectiveFrom: z.iso.date(),
-	effectiveTo: z.iso.date().nullable(),
 	isOpen: z.boolean(),
+	createdAt: z.iso.datetime({ offset: true }),
+	updatedAt: z.iso.datetime({ offset: true }),
 });
 export type ClinicBusinessHourDto = z.infer<typeof clinicBusinessHourSchema>;
 
@@ -134,14 +133,6 @@ export const clinicClosureSchema = z.object({
 	status: clinicClosureStatusSchema,
 });
 export type ClinicClosureDto = z.infer<typeof clinicClosureSchema>;
-
-export const clinicScheduleConfigSchema = z.object({
-	businessHours: z.array(clinicBusinessHourSchema),
-	closures: z.array(clinicClosureSchema),
-});
-export type ClinicScheduleConfigDto = z.infer<
-	typeof clinicScheduleConfigSchema
->;
 
 export const geoProvinceSchema = z.object({
 	code: z.string().min(1),
