@@ -4,10 +4,8 @@ import { useAppointmentsHeaderContext } from "#/client/features/appointments/con
 import {
 	buildScheduleOverlayZones,
 	buildWeekDates,
-	CALENDAR_END_MINUTE,
 	CALENDAR_HOUR_HEIGHT_PX,
 	CALENDAR_PX_PER_MINUTE,
-	CALENDAR_START_MINUTE,
 	formatThaiWeekdayShort,
 	getCalendarHourMarks,
 	layoutOverlappingEvents,
@@ -30,6 +28,7 @@ export function useAppointmentWeekView() {
 	const {
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -72,22 +71,32 @@ export function useAppointmentWeekView() {
 		const includesToday = weekDates.includes(todayDate);
 		const targetMinute =
 			includesToday &&
-			liveMinute >= CALENDAR_START_MINUTE &&
-			liveMinute <= CALENDAR_END_MINUTE
-				? Math.max(CALENDAR_START_MINUTE, liveMinute - 60)
-				: 9 * 60;
+			liveMinute >= calendarBounds.startMinute &&
+			liveMinute <= calendarBounds.endMinute
+				? Math.max(calendarBounds.startMinute, liveMinute - 60)
+				: Math.max(calendarBounds.startMinute, 9 * 60);
 		const targetTopPx = Math.max(
 			0,
-			(targetMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+			(targetMinute - calendarBounds.startMinute) * CALENDAR_PX_PER_MINUTE,
 		);
 		requestAnimationFrame(() => {
 			scrollEl.scrollTo({ top: targetTopPx, behavior: "auto" });
 		});
-	}, [selectedDateParam, todayDate, weekDates]);
+	}, [
+		calendarBounds.endMinute,
+		calendarBounds.startMinute,
+		selectedDateParam,
+		todayDate,
+		weekDates,
+	]);
 
-	const hourMarks = useMemo(() => getCalendarHourMarks(), []);
+	const hourMarks = useMemo(
+		() => getCalendarHourMarks(calendarBounds),
+		[calendarBounds],
+	);
 	const totalGridHeightPx =
-		(CALENDAR_END_MINUTE - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE;
+		(calendarBounds.endMinute - calendarBounds.startMinute) *
+		CALENDAR_PX_PER_MINUTE;
 
 	const visibleVetSet = useMemo(
 		() => new Set(visibleVetKeys),
@@ -104,27 +113,30 @@ export function useAppointmentWeekView() {
 
 	const currentTimeLine = useMemo(() => {
 		if (
-			currentMinuteOfDay < CALENDAR_START_MINUTE ||
-			currentMinuteOfDay > CALENDAR_END_MINUTE
+			currentMinuteOfDay < calendarBounds.startMinute ||
+			currentMinuteOfDay > calendarBounds.endMinute
 		) {
 			return null;
 		}
 		return {
 			topPx:
-				(currentMinuteOfDay - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+				(currentMinuteOfDay - calendarBounds.startMinute) *
+				CALENDAR_PX_PER_MINUTE,
 			label: formatMinutesToHhMm(currentMinuteOfDay),
 		};
-	}, [currentMinuteOfDay]);
+	}, [
+		calendarBounds.endMinute,
+		calendarBounds.startMinute,
+		currentMinuteOfDay,
+	]);
 
 	const dayColumns = useMemo<readonly AppointmentWeekColumnModel[]>(() => {
 		const columns: AppointmentWeekColumnModel[] = [];
 
 		for (const isoDate of weekDates) {
-			const businessIntervals = getClinicBusinessIntervalsForDate(
-				isoDate,
-				businessHours,
-			);
-			const isWeeklyHoliday = businessIntervals.length === 0;
+			const isWeeklyHoliday =
+				businessHours !== undefined &&
+				getClinicBusinessIntervalsForDate(isoDate, businessHours).length === 0;
 			if (!showWeeklyHolidays && isWeeklyHoliday) {
 				continue;
 			}
@@ -147,6 +159,7 @@ export function useAppointmentWeekView() {
 				isoDate,
 				veterinarianId: singleOverlayVetId,
 				businessHours,
+				calendarBounds,
 				closures,
 				workSchedules,
 				approvedLeaves,
@@ -178,6 +191,7 @@ export function useAppointmentWeekView() {
 		appointments,
 		approvedLeaves,
 		businessHours,
+		calendarBounds,
 		closures,
 		currentTimeLine,
 		scheduleExceptions,

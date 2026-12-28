@@ -11,9 +11,6 @@ export async function syncQueueBoardCache(
 	queryClient.setQueryData<QueueBoardResponse>(queueKeys.board(), board);
 	await Promise.all([
 		queryClient.invalidateQueries({
-			queryKey: queueKeys.board(),
-		}),
-		queryClient.invalidateQueries({
 			queryKey: appointmentKeys.board(),
 		}),
 		queryClient.invalidateQueries({

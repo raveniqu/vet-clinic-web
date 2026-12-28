@@ -62,12 +62,12 @@ import type {
 	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
+import type { ClinicBusinessHourDto } from "#/shared/schemas/core/core-responses.schema";
 import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 import type { PetVaccinePlanDto } from "#/shared/schemas/pets/pet-responses.schema";
 import {
 	APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	createInitialAppointmentBoardData,
-	SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
 } from "./appointments.mock-seed";
 
 interface AppointmentsMockState {
@@ -259,6 +259,7 @@ function assertSlotAvailable(params: {
 	petStatus?: AppointmentItemDto["petStatus"];
 	appointmentType: AppointmentItemDto["appointmentType"];
 	ignoreAppointmentId?: number | null;
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 }): void {
 	const roster = getEmployeeRosterSnapshotSync();
 	const closures = getCoreClosuresSnapshot();
@@ -271,7 +272,7 @@ function assertSlotAvailable(params: {
 		petStatus: params.petStatus,
 		appointmentType: params.appointmentType,
 		ignoreAppointmentId: params.ignoreAppointmentId,
-		businessHours: SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
+		businessHours: params.businessHours,
 		closures,
 		workSchedules: roster.workSchedules,
 		approvedLeaves: roster.staffLeaves,
@@ -287,6 +288,7 @@ function assertSlotAvailable(params: {
 
 export async function createAppointmentInStore(
 	rawInput: CreateAppointmentInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<AppointmentMutationResponse> {
 	const parsed = createAppointmentInputSchema.parse(rawInput);
 
@@ -298,6 +300,7 @@ export async function createAppointmentInStore(
 		petId: parsed.petId,
 		petStatus: parsed.patientSnapshot?.petStatus ?? "ACTIVE",
 		appointmentType: parsed.appointmentType,
+		businessHours,
 	});
 
 	const nowIso = getBangkokNowIso();
@@ -417,6 +420,7 @@ export async function createAppointmentInStore(
 
 export async function updateAppointmentInStore(
 	rawInput: UpdateAppointmentInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<AppointmentMutationResponse> {
 	const parsed = updateAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.board.appointments.find(
@@ -436,6 +440,7 @@ export async function updateAppointmentInStore(
 		petStatus: existing.petStatus,
 		appointmentType: parsed.appointmentType,
 		ignoreAppointmentId: existing.appointmentId,
+		businessHours,
 	});
 
 	const resolvedServices = resolveServiceSnapshots(
@@ -471,6 +476,7 @@ export async function updateAppointmentInStore(
 
 export async function rescheduleAppointmentInStore(
 	rawInput: RescheduleAppointmentInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<AppointmentMutationResponse> {
 	const parsed = rescheduleAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.board.appointments.find(
@@ -490,6 +496,7 @@ export async function rescheduleAppointmentInStore(
 		petStatus: existing.petStatus,
 		appointmentType: existing.appointmentType,
 		ignoreAppointmentId: existing.appointmentId,
+		businessHours,
 	});
 
 	const nowIso = getBangkokNowIso();
@@ -599,6 +606,7 @@ export async function rescheduleAppointmentInStore(
 
 export async function reassignAppointmentVetInStore(
 	rawInput: ReassignAppointmentVetInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<AppointmentMutationResponse> {
 	const parsed = reassignAppointmentVetInputSchema.parse(rawInput);
 	const existing = mockState.board.appointments.find(
@@ -618,6 +626,7 @@ export async function reassignAppointmentVetInStore(
 		petStatus: existing.petStatus,
 		appointmentType: existing.appointmentType,
 		ignoreAppointmentId: existing.appointmentId,
+		businessHours,
 	});
 
 	const nowIso = getBangkokNowIso();
@@ -914,6 +923,7 @@ export async function createAppointmentReminderInStore(
 
 export async function createScheduleExceptionInStore(
 	rawInput: CreateScheduleExceptionInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<ScheduleExceptionMutationResponse> {
 	const parsed = createScheduleExceptionInputSchema.parse(rawInput);
 	const closures = getCoreClosuresSnapshot();
@@ -924,7 +934,7 @@ export async function createScheduleExceptionInStore(
 		exceptionDate: parsed.exceptionDate,
 		startMinuteOfDay: getBangkokMinuteOfDay(parsed.startAt),
 		endMinuteOfDay: getBangkokMinuteOfDay(parsed.endAt),
-		businessHours: SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
+		businessHours,
 		closures,
 		workSchedules: roster.workSchedules,
 		approvedLeaves: roster.staffLeaves,

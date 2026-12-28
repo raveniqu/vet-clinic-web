@@ -8,7 +8,6 @@ import {
 	matchesScheduleExceptionListFilters,
 	SCHEDULE_EXCEPTION_TYPE_META_MAP,
 } from "#/client/features/appointments/helpers/appointment/appointment-schedule-exception.helper";
-import { formatThaiDateTimeLabel } from "#/client/features/appointments/helpers/queue/queue-time.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 import type {
 	ScheduleExceptionDateScope,
@@ -16,6 +15,7 @@ import type {
 } from "#/client/features/appointments/models/appointment/appointment-schedule-exception.model";
 import type { AppCollapsibleArchivedItem } from "#/client/shared/components/app-collapsible-archived-footer";
 import { findExceptionImpactedAppointments } from "#/client/shared/helpers/appointment-slot-availability.helper";
+import { formatThaiDateTimeLabel } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 
 export function useAppointmentScheduleExceptionListTab() {

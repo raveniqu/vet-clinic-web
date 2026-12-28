@@ -12,7 +12,7 @@ import {
 import {
 	APPOINTMENT_DOMAIN_CAPABILITIES,
 	APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS,
-} from "#/client/features/appointments/models/appointment-domain-capabilities.model";
+} from "#/client/shared/helpers/domain-capabilities.helper";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { createServiceCategoryInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";

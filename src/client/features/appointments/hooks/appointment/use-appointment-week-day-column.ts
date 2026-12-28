@@ -9,10 +9,8 @@ import { useAppointmentWeekColumnContext } from "#/client/features/appointments/
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import {
 	buildTimeSlotMinutes,
-	CALENDAR_END_MINUTE,
 	CALENDAR_HOUR_HEIGHT_PX,
 	CALENDAR_PX_PER_MINUTE,
-	CALENDAR_START_MINUTE,
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
@@ -25,6 +23,7 @@ export function useAppointmentWeekDayColumn() {
 	const {
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -51,29 +50,35 @@ export function useAppointmentWeekDayColumn() {
 	}, [column.columnId, column.isoDate, registerDropColumn]);
 
 	const totalGridHeightPx =
-		(CALENDAR_END_MINUTE - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE;
+		(calendarBounds.endMinute - calendarBounds.startMinute) *
+		CALENDAR_PX_PER_MINUTE;
 
 	const hourMarks = useMemo(() => {
 		const hours: number[] = [];
-		for (let m = CALENDAR_START_MINUTE; m < CALENDAR_END_MINUTE; m += 60) {
+		for (
+			let m = calendarBounds.startMinute;
+			m < calendarBounds.endMinute;
+			m += 60
+		) {
 			hours.push(m);
 		}
 		return hours;
-	}, []);
+	}, [calendarBounds.endMinute, calendarBounds.startMinute]);
 
 	const clickableSlots = useMemo(
 		() =>
 			buildTimeSlotMinutes(
-				CALENDAR_START_MINUTE,
-				CALENDAR_END_MINUTE - 60,
+				calendarBounds.startMinute,
+				calendarBounds.endMinute - 60,
 				60,
 			).map((startMinute) => ({
 				startMinute,
 				label: formatMinutesToHhMm(startMinute),
-				topPx: (startMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+				topPx:
+					(startMinute - calendarBounds.startMinute) * CALENDAR_PX_PER_MINUTE,
 				heightPx: 60 * CALENDAR_PX_PER_MINUTE,
 			})),
-		[],
+		[calendarBounds.endMinute, calendarBounds.startMinute],
 	);
 
 	const jumpToDayView = useCallback(() => {
@@ -173,7 +178,7 @@ export function useAppointmentWeekDayColumn() {
 		}
 		return {
 			topPx:
-				(dropTargetPreview.startMinute - CALENDAR_START_MINUTE) *
+				(dropTargetPreview.startMinute - calendarBounds.startMinute) *
 				CALENDAR_PX_PER_MINUTE,
 			heightPx: Math.max(
 				28,
@@ -188,7 +193,7 @@ export function useAppointmentWeekDayColumn() {
 					)
 				: (dropTargetPreview.reason ?? "ไม่สามารถวางช่วงนี้ได้"),
 		};
-	}, [column.columnId, dropTargetPreview]);
+	}, [calendarBounds.startMinute, column.columnId, dropTargetPreview]);
 
 	const handleOpenExceptionOverlay = useCallback(
 		(exceptionId: number) => {

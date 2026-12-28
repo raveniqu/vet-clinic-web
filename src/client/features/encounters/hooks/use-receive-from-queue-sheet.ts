@@ -389,8 +389,7 @@ export function useReceiveFromQueueSheet() {
 	const goToQueueBoard = useCallback(() => {
 		setReceiveFromQueueOpen(false);
 		void navigate({
-			to: "/appointments",
-			search: { mode: "queue" },
+			to: "/queues",
 		});
 	}, [navigate, setReceiveFromQueueOpen]);
 

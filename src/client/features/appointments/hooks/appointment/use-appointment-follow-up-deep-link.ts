@@ -11,17 +11,22 @@ import {
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 
 export function useAppointmentFollowUpDeepLink() {
-	const { mode, followUpId } = useSearch({ from: "/_private/appointments/" });
+	const { followUpId, appointmentId, date } = useSearch({
+		from: "/_private/appointments/",
+	});
 	const navigate = useNavigate({ from: "/appointments/" });
-	const { todayIso, followUps, getVetShortName } = useAppointmentsBoardData();
+	const { todayIso, followUps, appointments, getVetShortName } =
+		useAppointmentsBoardData();
 	const serviceCatalogsQuery = useQuery(listServiceCatalogsQuery());
 	const serviceCategoriesQuery = useQuery(listServiceCategoriesQuery());
-	const { openCreateBooking } = useAppointmentOverlayContext();
+	const { openCreateBooking, openAppointmentDetail } =
+		useAppointmentOverlayContext();
 
 	const handledFollowUpIdRef = useRef<number | null>(null);
+	const handledAppointmentIdRef = useRef<number | null>(null);
 
 	useEffect(() => {
-		if (mode !== "appointment" || followUpId === undefined) {
+		if (followUpId === undefined) {
 			handledFollowUpIdRef.current = null;
 			return;
 		}
@@ -61,11 +66,38 @@ export function useAppointmentFollowUpDeepLink() {
 		followUpId,
 		followUps,
 		getVetShortName,
-		mode,
 		navigate,
 		openCreateBooking,
 		serviceCatalogsQuery.data,
 		serviceCategoriesQuery.data,
 		todayIso,
 	]);
+
+	useEffect(() => {
+		if (appointmentId === undefined) {
+			handledAppointmentIdRef.current = null;
+			return;
+		}
+		if (handledAppointmentIdRef.current === appointmentId) {
+			return;
+		}
+
+		const target = appointments.find(
+			(item) => item.appointmentId === appointmentId,
+		);
+		handledAppointmentIdRef.current = appointmentId;
+
+		if (target) {
+			openAppointmentDetail(target.appointmentId);
+		}
+
+		void navigate({
+			search: (prev) => ({
+				...prev,
+				date: !date && target ? target.appointmentDate : prev.date,
+				appointmentId: undefined,
+			}),
+			replace: true,
+		});
+	}, [appointmentId, appointments, date, navigate, openAppointmentDetail]);
 }

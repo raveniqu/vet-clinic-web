@@ -10,6 +10,7 @@ import {
 	addDaysToIsoDate,
 	getBangkokMinuteOfDay,
 	getIsoDayOfWeek,
+	parseHhMmToMinutes,
 	parseIsoDateToUtcNoon,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import type {
@@ -32,6 +33,88 @@ export const CALENDAR_END_MINUTE = CALENDAR_END_HOUR * 60;
 export const CALENDAR_SLOT_STEP_MINUTES = 15;
 export const CALENDAR_HOUR_HEIGHT_PX = 32 * 4;
 export const CALENDAR_PX_PER_MINUTE = CALENDAR_HOUR_HEIGHT_PX / 60;
+
+export interface CalendarBounds {
+	readonly startHour: number;
+	readonly endHour: number;
+	readonly startMinute: number;
+	readonly endMinute: number;
+}
+
+export const DEFAULT_CALENDAR_BOUNDS: CalendarBounds = {
+	startHour: CALENDAR_START_HOUR,
+	endHour: CALENDAR_END_HOUR,
+	startMinute: CALENDAR_START_MINUTE,
+	endMinute: CALENDAR_END_MINUTE,
+};
+
+/**
+ * Fits calendar grid bounds to real open clinic business hours (fallback 08:00–21:00
+ * when unavailable or all 7 days are closed), then expands to cover any existing
+ * appointments or EXTRA_OPEN_SLOT exceptions outside those hours.
+ */
+export function resolveCalendarBounds(params: {
+	businessHours?: readonly ClinicBusinessHourDto[];
+	appointments?: readonly AppointmentItemDto[];
+	scheduleExceptions?: readonly VeterinarianScheduleExceptionDto[];
+}): CalendarBounds {
+	const openRows = params.businessHours?.filter((item) => item.isOpen) ?? [];
+
+	let startMinute = CALENDAR_START_MINUTE;
+	let endMinute = CALENDAR_END_MINUTE;
+
+	if (openRows.length > 0) {
+		let minOpen = Number.POSITIVE_INFINITY;
+		let maxClose = Number.NEGATIVE_INFINITY;
+		for (const row of openRows) {
+			const openMin = parseHhMmToMinutes(row.openTime);
+			const closeMin = parseHhMmToMinutes(row.closeTime);
+			if (closeMin > openMin) {
+				minOpen = Math.min(minOpen, openMin);
+				maxClose = Math.max(maxClose, closeMin);
+			}
+		}
+		if (Number.isFinite(minOpen) && Number.isFinite(maxClose)) {
+			startMinute = minOpen;
+			endMinute = maxClose;
+		}
+	}
+
+	for (const apt of params.appointments ?? []) {
+		const aptStart = getBangkokMinuteOfDay(apt.scheduledStartAt);
+		const aptEnd = Math.max(
+			aptStart + 15,
+			getBangkokMinuteOfDay(apt.scheduledEndAt),
+		);
+		startMinute = Math.min(startMinute, aptStart);
+		endMinute = Math.max(endMinute, aptEnd);
+	}
+
+	for (const exc of params.scheduleExceptions ?? []) {
+		if (exc.status !== "ACTIVE" || exc.exceptionType !== "EXTRA_OPEN_SLOT") {
+			continue;
+		}
+		const excStart = getBangkokMinuteOfDay(exc.startAt);
+		const excEnd = getBangkokMinuteOfDay(exc.endAt);
+		if (excEnd > excStart) {
+			startMinute = Math.min(startMinute, excStart);
+			endMinute = Math.max(endMinute, excEnd);
+		}
+	}
+
+	const startHour = Math.max(0, Math.min(23, Math.floor(startMinute / 60)));
+	const endHour = Math.max(
+		startHour + 1,
+		Math.min(24, Math.ceil(endMinute / 60)),
+	);
+
+	return {
+		startHour,
+		endHour,
+		startMinute: startHour * 60,
+		endMinute: endHour * 60,
+	};
+}
 
 const THAI_TIME_FORMATTER = new Intl.DateTimeFormat("th-TH", {
 	hour: "2-digit",
@@ -69,9 +152,11 @@ export interface MonthCalendarCell {
 	isCurrentMonth: boolean;
 }
 
-export function getCalendarHourMarks(): readonly number[] {
+export function getCalendarHourMarks(
+	bounds: CalendarBounds = DEFAULT_CALENDAR_BOUNDS,
+): readonly number[] {
 	const hours: number[] = [];
-	for (let hour = CALENDAR_START_HOUR; hour <= CALENDAR_END_HOUR; hour++) {
+	for (let hour = bounds.startHour; hour <= bounds.endHour; hour++) {
 		hours.push(hour);
 	}
 	return hours;
@@ -135,7 +220,8 @@ export function formatThaiTimeRangeFromIsos(
 export function buildScheduleOverlayZones(params: {
 	isoDate: string;
 	veterinarianId: number | null;
-	businessHours: readonly ClinicBusinessHourDto[];
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
+	calendarBounds?: CalendarBounds;
 	closures: readonly ClinicClosureDto[];
 	workSchedules: readonly VetWorkScheduleDto[];
 	approvedLeaves: readonly VetApprovedLeaveDto[];
@@ -144,6 +230,9 @@ export function buildScheduleOverlayZones(params: {
 	showVetScheduleOverlays: boolean;
 }): readonly ColumnOverlayZone[] {
 	const zones: ColumnOverlayZone[] = [];
+	const bounds = params.calendarBounds ?? DEFAULT_CALENDAR_BOUNDS;
+	const gridStart = bounds.startMinute;
+	const gridEnd = bounds.endMinute;
 
 	const dayClosures = getClinicClosuresForDate(params.isoDate, params.closures);
 	if (params.showBusinessHoursOverlay && dayClosures.length > 0) {
@@ -151,43 +240,44 @@ export function buildScheduleOverlayZones(params: {
 			{
 				key: `closure-${dayClosures[0]?.closureId}`,
 				topPx: 0,
-				heightPx:
-					(CALENDAR_END_MINUTE - CALENDAR_START_MINUTE) *
-					CALENDAR_PX_PER_MINUTE,
+				heightPx: (gridEnd - gridStart) * CALENDAR_PX_PER_MINUTE,
 				label: dayClosures[0]?.closureName ?? "คลินิกปิดทำการ",
 				kind: "UNAVAILABLE",
 			},
 		];
 	}
 
-	const businessIntervals = getClinicBusinessIntervalsForDate(
-		params.isoDate,
-		params.businessHours,
-	);
+	const hasBusinessHours = params.businessHours !== undefined;
+	const businessIntervals =
+		params.businessHours !== undefined
+			? getClinicBusinessIntervalsForDate(params.isoDate, params.businessHours)
+			: [];
 
-	if (params.showBusinessHoursOverlay) {
-		let cursor = CALENDAR_START_MINUTE;
+	if (params.showBusinessHoursOverlay && hasBusinessHours) {
+		let cursor = gridStart;
 		for (const session of businessIntervals) {
 			if (session.startMinute > cursor) {
-				const endMin = Math.min(session.startMinute, CALENDAR_END_MINUTE);
-				zones.push({
-					key: `closed-before-${cursor}`,
-					topPx: (cursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
-					heightPx: (endMin - cursor) * CALENDAR_PX_PER_MINUTE,
-					label:
-						businessIntervals.length === 0
-							? "วันหยุดประจำสัปดาห์คลินิก"
-							: "นอกเวลาทำการคลินิก",
-					kind: "UNAVAILABLE",
-				});
+				const endMin = Math.min(session.startMinute, gridEnd);
+				if (endMin > cursor) {
+					zones.push({
+						key: `closed-before-${cursor}`,
+						topPx: (cursor - gridStart) * CALENDAR_PX_PER_MINUTE,
+						heightPx: (endMin - cursor) * CALENDAR_PX_PER_MINUTE,
+						label:
+							businessIntervals.length === 0
+								? "วันหยุดประจำสัปดาห์คลินิก"
+								: "นอกเวลาทำการคลินิก",
+						kind: "UNAVAILABLE",
+					});
+				}
 			}
 			cursor = Math.max(cursor, session.endMinute);
 		}
-		if (cursor < CALENDAR_END_MINUTE) {
+		if (cursor < gridEnd) {
 			zones.push({
 				key: `closed-after-${cursor}`,
-				topPx: (cursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
-				heightPx: (CALENDAR_END_MINUTE - cursor) * CALENDAR_PX_PER_MINUTE,
+				topPx: (cursor - gridStart) * CALENDAR_PX_PER_MINUTE,
+				heightPx: (gridEnd - cursor) * CALENDAR_PX_PER_MINUTE,
 				label:
 					businessIntervals.length === 0
 						? "วันหยุดประจำสัปดาห์คลินิก"
@@ -203,9 +293,12 @@ export function buildScheduleOverlayZones(params: {
 			params.isoDate,
 			params.workSchedules,
 		);
-		for (const session of businessIntervals) {
-			const sessionStart = Math.max(CALENDAR_START_MINUTE, session.startMinute);
-			const sessionEnd = Math.min(CALENDAR_END_MINUTE, session.endMinute);
+		const overlaySessions = hasBusinessHours
+			? businessIntervals
+			: [{ startMinute: gridStart, endMinute: gridEnd }];
+		for (const session of overlaySessions) {
+			const sessionStart = Math.max(gridStart, session.startMinute);
+			const sessionEnd = Math.min(gridEnd, session.endMinute);
 			if (sessionEnd <= sessionStart) continue;
 
 			let dutyCursor = sessionStart;
@@ -218,8 +311,7 @@ export function buildScheduleOverlayZones(params: {
 					if (gapEnd > dutyCursor) {
 						zones.push({
 							key: `offduty-${dutyCursor}`,
-							topPx:
-								(dutyCursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+							topPx: (dutyCursor - gridStart) * CALENDAR_PX_PER_MINUTE,
 							heightPx: (gapEnd - dutyCursor) * CALENDAR_PX_PER_MINUTE,
 							label: duties.length === 0 ? "ไม่ได้เข้าเวรวันนี้" : "นอกเวลาเวร",
 							kind: "UNAVAILABLE",
@@ -232,7 +324,7 @@ export function buildScheduleOverlayZones(params: {
 			if (dutyCursor < sessionEnd) {
 				zones.push({
 					key: `offduty-end-${dutyCursor}`,
-					topPx: (dutyCursor - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+					topPx: (dutyCursor - gridStart) * CALENDAR_PX_PER_MINUTE,
 					heightPx: (sessionEnd - dutyCursor) * CALENDAR_PX_PER_MINUTE,
 					label: duties.length === 0 ? "ไม่ได้เข้าเวรวันนี้" : "นอกเวลาเวร",
 					kind: "UNAVAILABLE",
@@ -247,17 +339,14 @@ export function buildScheduleOverlayZones(params: {
 		);
 		for (const leave of leaves) {
 			const startMin = Math.max(
-				CALENDAR_START_MINUTE,
+				gridStart,
 				getBangkokMinuteOfDay(leave.startAt),
 			);
-			const endMin = Math.min(
-				CALENDAR_END_MINUTE,
-				getBangkokMinuteOfDay(leave.endAt),
-			);
+			const endMin = Math.min(gridEnd, getBangkokMinuteOfDay(leave.endAt));
 			if (endMin > startMin) {
 				zones.push({
 					key: `leave-${leave.leaveId}`,
-					topPx: (startMin - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+					topPx: (startMin - gridStart) * CALENDAR_PX_PER_MINUTE,
 					heightPx: (endMin - startMin) * CALENDAR_PX_PER_MINUTE,
 					label: "ลางาน (อนุมัติแล้ว)",
 					subLabel: leave.reason ?? undefined,
@@ -272,18 +361,12 @@ export function buildScheduleOverlayZones(params: {
 			params.scheduleExceptions,
 		);
 		for (const exc of exceptions) {
-			const startMin = Math.max(
-				CALENDAR_START_MINUTE,
-				getBangkokMinuteOfDay(exc.startAt),
-			);
-			const endMin = Math.min(
-				CALENDAR_END_MINUTE,
-				getBangkokMinuteOfDay(exc.endAt),
-			);
+			const startMin = Math.max(gridStart, getBangkokMinuteOfDay(exc.startAt));
+			const endMin = Math.min(gridEnd, getBangkokMinuteOfDay(exc.endAt));
 			if (endMin > startMin) {
 				zones.push({
 					key: `exc-${exc.scheduleExceptionId}`,
-					topPx: (startMin - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+					topPx: (startMin - gridStart) * CALENDAR_PX_PER_MINUTE,
 					heightPx: (endMin - startMin) * CALENDAR_PX_PER_MINUTE,
 					label: getScheduleExceptionTypeLabel(exc.exceptionType),
 					subLabel: exc.reason ?? undefined,

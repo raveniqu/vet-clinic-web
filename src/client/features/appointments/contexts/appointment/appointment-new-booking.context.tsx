@@ -18,11 +18,7 @@ import { useAppointmentNewSheetContext } from "#/client/features/appointments/co
 import type { AppointmentServicesPickerContextValue } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import { AppointmentServicesPickerProvider } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
-import {
-	buildTimeSlotMinutes,
-	CALENDAR_END_MINUTE,
-	CALENDAR_START_MINUTE,
-} from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
+import { buildTimeSlotMinutes } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { getPetStatusBookingMeta } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import { mapRegistryPetToAppointmentPatient } from "#/client/features/appointments/helpers/appointment/appointment-patient-mapper.helper";
 import type {
@@ -147,6 +143,7 @@ export function AppointmentNewBookingProvider({
 		vets,
 		getVetShortName,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -222,6 +219,7 @@ export function AppointmentNewBookingProvider({
 		vets,
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -234,6 +232,7 @@ export function AppointmentNewBookingProvider({
 		vets,
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -293,8 +292,8 @@ export function AppointmentNewBookingProvider({
 		let initialStartMinute = prefill?.startMinuteOfDay;
 		if (initialStartMinute === undefined) {
 			const candidateSlots = buildTimeSlotMinutes(
-				CALENDAR_START_MINUTE,
-				CALENDAR_END_MINUTE - targetDuration,
+				defaults.calendarBounds.startMinute,
+				defaults.calendarBounds.endMinute - targetDuration,
 				30,
 			);
 			const firstAvailable = candidateSlots.find(
@@ -522,6 +521,8 @@ export function AppointmentNewBookingProvider({
 		const slots = findNextAvailableSlots({
 			appointmentDate: watched.appointmentDate,
 			fromMinuteOfDay: startMinuteNum,
+			startBoundMinute: calendarBounds.startMinute,
+			endBoundMinute: calendarBounds.endMinute,
 			durationMinutes: durationMinutesNum,
 			veterinarianId: vetIdNum,
 			petId: watched.petId,
@@ -548,6 +549,7 @@ export function AppointmentNewBookingProvider({
 		appointments,
 		approvedLeaves,
 		businessHours,
+		calendarBounds,
 		closures,
 		durationMinutesNum,
 		getVetShortName,

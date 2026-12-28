@@ -9,7 +9,6 @@ import {
 	useState,
 } from "react";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
-import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import type {
 	AppointmentDetailOpenOptions,
 	AppointmentNewSheetPrefill,
@@ -66,7 +65,6 @@ export function AppointmentOverlayProvider({
 }: {
 	children: ReactNode;
 }) {
-	const { selectedMode } = useAppointmentsHeaderContext();
 	const { open: newSheetOpen, openWithPrefill } =
 		useAppointmentNewSheetContext();
 
@@ -87,27 +85,9 @@ export function AppointmentOverlayProvider({
 	const [recallActiveTab, setRecallActiveTab] =
 		useState<AppointmentRecallTab>("FOLLOW_UPS");
 
-	const previousModeRef = useRef(selectedMode);
 	const previousNewSheetOpenRef = useRef(newSheetOpen);
 	const returnToRecallAfterBookingRef = useRef(false);
 	const returnToRecallAfterDetailRef = useRef(false);
-
-	useEffect(() => {
-		const previousMode = previousModeRef.current;
-		previousModeRef.current = selectedMode;
-		if (previousMode === "appointment" && selectedMode !== "appointment") {
-			setSlotActionPopover(null);
-			setSelectedAppointmentId(null);
-			setAppointmentDetailOpenOptions(null);
-			setScheduleExceptionOpen(false);
-			setScheduleExceptionOpenOptions(null);
-			setScheduleExceptionDraft(null);
-			setImpactedSheetOpen(false);
-			setRecallSheetOpen(false);
-			returnToRecallAfterBookingRef.current = false;
-			returnToRecallAfterDetailRef.current = false;
-		}
-	}, [selectedMode]);
 
 	useEffect(() => {
 		const previousNewSheetOpen = previousNewSheetOpenRef.current;
@@ -118,11 +98,9 @@ export function AppointmentOverlayProvider({
 			returnToRecallAfterBookingRef.current
 		) {
 			returnToRecallAfterBookingRef.current = false;
-			if (selectedMode === "appointment") {
-				setRecallSheetOpen(true);
-			}
+			setRecallSheetOpen(true);
 		}
-	}, [newSheetOpen, selectedMode]);
+	}, [newSheetOpen]);
 
 	const openSlotActionPopover = useCallback(
 		(target: SlotActionPopoverTarget) => {

@@ -3,12 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppointmentDetailContext } from "#/client/features/appointments/contexts/appointment/appointment-detail.context";
 import {
 	buildTimeSlotMinutes,
-	CALENDAR_END_MINUTE,
-	CALENDAR_START_MINUTE,
 	formatThaiTimeRangeFromIsos,
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { buildReminderChannelOptions } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
-import { useAppointmentActions } from "#/client/features/appointments/hooks/appointment/use-appointments";
+import {
+	useAppointmentActions,
+	useAppointmentsBoardData,
+} from "#/client/features/appointments/hooks/appointment/use-appointments";
 import {
 	appointmentDetailRescheduleFormSchema,
 	INITIAL_APPOINTMENT_DETAIL_RESCHEDULE_VALUES,
@@ -58,6 +59,7 @@ export function useAppointmentDetailRescheduleDialog() {
 		closeDialog,
 		completeRescheduleDialog,
 	} = useAppointmentDetailContext();
+	const { calendarBounds } = useAppointmentsBoardData();
 	const { rescheduleAppointment, isReschedulingAppointment } =
 		useAppointmentActions();
 
@@ -179,15 +181,15 @@ export function useAppointmentDetailRescheduleDialog() {
 
 	const timeSlotOptions = useMemo(() => {
 		const slots = buildTimeSlotMinutes(
-			CALENDAR_START_MINUTE,
-			CALENDAR_END_MINUTE - Math.min(durationNum, 60),
+			calendarBounds.startMinute,
+			calendarBounds.endMinute - Math.min(durationNum, 60),
 			15,
 		);
 		return slots.map((min) => ({
 			value: String(min),
 			label: `${formatMinutesToHhMm(min)} น.`,
 		}));
-	}, [durationNum]);
+	}, [calendarBounds.endMinute, calendarBounds.startMinute, durationNum]);
 
 	const vetOptions = useMemo(
 		() => [
@@ -242,7 +244,9 @@ export function useAppointmentDetailRescheduleDialog() {
 
 		const slots = findNextAvailableSlots({
 			appointmentDate: watched.newAppointmentDate,
-			fromMinuteOfDay: CALENDAR_START_MINUTE,
+			fromMinuteOfDay: calendarBounds.startMinute,
+			startBoundMinute: calendarBounds.startMinute,
+			endBoundMinute: calendarBounds.endMinute,
 			durationMinutes: durationNum,
 			veterinarianId: vetIdNum,
 			petId: appointment.petId,
@@ -266,6 +270,8 @@ export function useAppointmentDetailRescheduleDialog() {
 		appointments,
 		approvedLeaves,
 		businessHours,
+		calendarBounds.endMinute,
+		calendarBounds.startMinute,
 		closures,
 		durationNum,
 		scheduleExceptions,

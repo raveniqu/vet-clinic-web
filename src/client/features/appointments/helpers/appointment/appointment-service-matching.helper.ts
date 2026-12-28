@@ -3,7 +3,7 @@ import {
 	inferServiceVisitIntentHint,
 	isFrequentSmallClinicService,
 } from "#/client/features/appointments/helpers/appointment/appointment-service-classification.helper";
-import { getAppointmentTypeLabel } from "#/client/features/appointments/helpers/queue/queue-status.helper";
+import { getAppointmentTypeLabel } from "#/client/shared/helpers/reception-display.helper";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { appointmentTypeSchema } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type {

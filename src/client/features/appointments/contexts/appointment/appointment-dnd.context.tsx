@@ -9,10 +9,8 @@ import {
 	useState,
 } from "react";
 import {
-	CALENDAR_END_MINUTE,
 	CALENDAR_PX_PER_MINUTE,
 	CALENDAR_SLOT_STEP_MINUTES,
-	CALENDAR_START_MINUTE,
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { getAllowedAppointmentActions } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
@@ -69,6 +67,7 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 	const {
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -76,6 +75,9 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 	} = useAppointmentsBoardData();
 
 	const dropColumnsRef = useRef<Map<string, RegisteredDropColumn>>(new Map());
+	const cachedColumnRectsRef = useRef<Map<string, DOMRect>>(new Map());
+	const rectsDirtyRef = useRef(true);
+	const lastDropKeyRef = useRef<string | null>(null);
 	const pendingSessionRef = useRef<PendingDragSession | null>(null);
 	const suppressNextClickRef = useRef(false);
 	const suppressTimerRef = useRef<number | null>(null);
@@ -99,6 +101,7 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 	const boardEvalRef = useRef({
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -107,6 +110,7 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 	boardEvalRef.current = {
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -124,9 +128,23 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 			} else {
 				dropColumnsRef.current.delete(columnId);
 			}
+			rectsDirtyRef.current = true;
 		},
 		[],
 	);
+
+	const getDropColumnRects = useCallback((): Map<string, DOMRect> => {
+		if (!rectsDirtyRef.current) {
+			return cachedColumnRectsRef.current;
+		}
+		const nextRects = new Map<string, DOMRect>();
+		for (const [columnId, entry] of dropColumnsRef.current.entries()) {
+			nextRects.set(columnId, entry.element.getBoundingClientRect());
+		}
+		cachedColumnRectsRef.current = nextRects;
+		rectsDirtyRef.current = false;
+		return nextRects;
+	}, []);
 
 	const evaluateDropAtPoint = useCallback(
 		(
@@ -134,11 +152,14 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 			clientY: number,
 			source: CalendarDragSource,
 		): CalendarDropTargetPreview | null => {
+			const columnRects = getDropColumnRects();
 			let matchedColumnId: string | null = null;
 			let matchedColumn: RegisteredDropColumn | null = null;
+			let matchedRect: DOMRect | null = null;
 
 			for (const [columnId, entry] of dropColumnsRef.current.entries()) {
-				const rect = entry.element.getBoundingClientRect();
+				const rect = columnRects.get(columnId);
+				if (!rect) continue;
 				if (
 					clientX >= rect.left &&
 					clientX <= rect.right &&
@@ -147,25 +168,39 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 				) {
 					matchedColumnId = columnId;
 					matchedColumn = entry;
+					matchedRect = rect;
 					break;
 				}
 			}
 
-			if (!matchedColumnId || !matchedColumn) return null;
+			if (!matchedColumnId || !matchedColumn || !matchedRect) {
+				lastDropKeyRef.current = null;
+				return null;
+			}
 
-			const rect = matchedColumn.element.getBoundingClientRect();
-			const relativeY = clientY - rect.top - source.pointerOffsetY;
+			const board = boardEvalRef.current;
+			const relativeY = clientY - matchedRect.top - source.pointerOffsetY;
 			const rawMinute =
-				CALENDAR_START_MINUTE + relativeY / CALENDAR_PX_PER_MINUTE;
+				board.calendarBounds.startMinute + relativeY / CALENDAR_PX_PER_MINUTE;
 			const snappedStart =
 				Math.round(rawMinute / CALENDAR_SLOT_STEP_MINUTES) *
 				CALENDAR_SLOT_STEP_MINUTES;
-			const maxStartMinute = CALENDAR_END_MINUTE - source.durationMinutes;
+			const maxStartMinute =
+				board.calendarBounds.endMinute - source.durationMinutes;
 			const startMinute = Math.max(
-				CALENDAR_START_MINUTE,
+				board.calendarBounds.startMinute,
 				Math.min(maxStartMinute, snappedStart),
 			);
 			const endMinute = startMinute + source.durationMinutes;
+
+			const dropKey = `${matchedColumnId}:${startMinute}:${endMinute}`;
+			if (
+				dropKey === lastDropKeyRef.current &&
+				dropTargetPreviewRef.current !== null
+			) {
+				return dropTargetPreviewRef.current;
+			}
+			lastDropKeyRef.current = dropKey;
 
 			const { meta } = matchedColumn;
 			const targetVetId =
@@ -173,7 +208,6 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 					? meta.veterinarianId
 					: source.appointment.veterinarianId;
 
-			const board = boardEvalRef.current;
 			const evaluation = evaluateSlotAvailability({
 				appointmentDate: meta.appointmentDate,
 				startMinuteOfDay: startMinute,
@@ -201,7 +235,7 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 				reason: evaluation.hardConflicts[0]?.message ?? null,
 			};
 		},
-		[],
+		[getDropColumnRects],
 	);
 
 	const startPointerDrag = useCallback(
@@ -238,6 +272,10 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 	);
 
 	useEffect(() => {
+		const markRectsDirty = () => {
+			rectsDirtyRef.current = true;
+		};
+
 		const handlePointerMove = (event: PointerEvent) => {
 			const pending = pendingSessionRef.current;
 			const currentActive = activeDragRef.current;
@@ -249,6 +287,8 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 					return;
 				}
 				suppressNextClickRef.current = true;
+				rectsDirtyRef.current = true;
+				lastDropKeyRef.current = null;
 				setActiveDrag(pending.source);
 				setGhostPosition({ x: event.clientX, y: event.clientY });
 				setDropTargetPreview(
@@ -259,9 +299,14 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 
 			if (currentActive) {
 				setGhostPosition({ x: event.clientX, y: event.clientY });
-				setDropTargetPreview(
-					evaluateDropAtPoint(event.clientX, event.clientY, currentActive),
+				const nextPreview = evaluateDropAtPoint(
+					event.clientX,
+					event.clientY,
+					currentActive,
 				);
+				if (nextPreview !== dropTargetPreviewRef.current) {
+					setDropTargetPreview(nextPreview);
+				}
 			}
 		};
 
@@ -269,6 +314,9 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 			const currentActive = activeDragRef.current;
 			const preview = dropTargetPreviewRef.current;
 			pendingSessionRef.current = null;
+			cachedColumnRectsRef.current.clear();
+			rectsDirtyRef.current = true;
+			lastDropKeyRef.current = null;
 
 			if (!currentActive) return;
 
@@ -327,11 +375,15 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 		window.addEventListener("pointermove", handlePointerMove);
 		window.addEventListener("pointerup", handlePointerEnd);
 		window.addEventListener("pointercancel", handlePointerEnd);
+		window.addEventListener("scroll", markRectsDirty, true);
+		window.addEventListener("resize", markRectsDirty);
 
 		return () => {
 			window.removeEventListener("pointermove", handlePointerMove);
 			window.removeEventListener("pointerup", handlePointerEnd);
 			window.removeEventListener("pointercancel", handlePointerEnd);
+			window.removeEventListener("scroll", markRectsDirty, true);
+			window.removeEventListener("resize", markRectsDirty);
 			if (suppressTimerRef.current !== null) {
 				window.clearTimeout(suppressTimerRef.current);
 			}

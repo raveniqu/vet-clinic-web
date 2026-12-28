@@ -17,7 +17,9 @@ export function PrivateLayout() {
 			<AppSidebar />
 			<SidebarInset>
 				{!isAppointmentPage ? <AppHeader /> : null}
-				<AppShellContent>
+				<AppShellContent
+					className={isAppointmentPage ? "p-0 lg:p-0" : undefined}
+				>
 					<Outlet />
 				</AppShellContent>
 			</SidebarInset>

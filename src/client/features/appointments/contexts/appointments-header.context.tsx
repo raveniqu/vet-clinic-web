@@ -8,16 +8,12 @@ import {
 	shiftAnchorDate,
 } from "#/client/shared/helpers/appointment-date.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
-import type {
-	AppointmentsMode,
-	AppointmentsRange,
-} from "#/shared/schemas/appointments/appointment-enums.schema";
+import type { AppointmentsRange } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 type AppointmentsSelectItem = { label: string; value: AppointmentsRange };
 
 interface AppointmentsHeaderContextValue {
 	selectItems: AppointmentsSelectItem[];
-	selectedMode: AppointmentsMode;
 	selectedRange: AppointmentsRange;
 	selectedDateParam: string;
 	todayDate: string;
@@ -26,14 +22,9 @@ interface AppointmentsHeaderContextValue {
 	nextDate: string;
 	dateLabel: string;
 	isCurrentToday: boolean;
-	setSelectedMode: (mode: AppointmentsMode) => void;
 	setSelectedRange: (range: AppointmentsRange) => void;
 	setSelectedDate: (dateParam: string) => void;
 	setDateAndRange: (dateParam: string, range: AppointmentsRange) => void;
-	openAppointmentDateView: (
-		dateParam: string,
-		range?: AppointmentsRange,
-	) => void;
 }
 
 const AppointmentsHeaderContext =
@@ -59,20 +50,10 @@ export function AppointmentsHeaderProvider({
 }: {
 	children: React.ReactNode;
 }) {
-	const { mode, range, date } = useSearch({ from: "/_private/appointments/" });
+	const { range, date } = useSearch({ from: "/_private/appointments/" });
 	const navigate = useNavigate({ from: "/appointments/" });
 
-	const selectedMode: AppointmentsMode = mode ?? "queue";
 	const selectedRange: AppointmentsRange = range ?? "day";
-
-	const setSelectedMode = (nextMode: AppointmentsMode) => {
-		navigate({
-			search: (prev) => ({
-				...prev,
-				mode: nextMode,
-			}),
-		});
-	};
 
 	const setSelectedRange = (nextRange: AppointmentsRange) => {
 		navigate({
@@ -102,20 +83,6 @@ export function AppointmentsHeaderProvider({
 		});
 	};
 
-	const openAppointmentDateView = (
-		dateParam: string,
-		nextRange: AppointmentsRange = "day",
-	) => {
-		navigate({
-			search: (prev) => ({
-				...prev,
-				mode: "appointment",
-				date: dateParam,
-				range: nextRange,
-			}),
-		});
-	};
-
 	const todayDate = getTodayBangkokIsoDate();
 	const anchorDate = parseAnchorDate(date);
 	const selectedDateParam = formatDateParam(anchorDate);
@@ -133,7 +100,6 @@ export function AppointmentsHeaderProvider({
 		<AppointmentsHeaderContext.Provider
 			value={{
 				selectItems: RANGE_SELECT_ITEMS,
-				selectedMode,
 				selectedRange,
 				selectedDateParam,
 				todayDate,
@@ -142,11 +108,9 @@ export function AppointmentsHeaderProvider({
 				nextDate,
 				dateLabel,
 				isCurrentToday,
-				setSelectedMode,
 				setSelectedRange,
 				setSelectedDate,
 				setDateAndRange,
-				openAppointmentDateView,
 			}}
 		>
 			{children}

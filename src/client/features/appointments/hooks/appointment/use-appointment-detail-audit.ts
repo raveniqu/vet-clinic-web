@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useAppointmentDetailContext } from "#/client/features/appointments/contexts/appointment/appointment-detail.context";
-import { formatThaiDateTimeLabel } from "#/client/features/appointments/helpers/queue/queue-time.helper";
+import { formatThaiDateTimeLabel } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 
 export function useAppointmentDetailAudit() {

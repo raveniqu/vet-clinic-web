@@ -68,12 +68,10 @@ export function useEncounterFollowUpCard() {
 			canComplete,
 			canCancel,
 			appointmentBookSearch: {
-				mode: "appointment" as const,
 				date: bookingSearchDate,
 				followUpId: followUp.followUpId,
 			},
 			appointmentViewSearch: {
-				mode: "appointment" as const,
 				date: followUp.recommendedDate,
 			},
 		};

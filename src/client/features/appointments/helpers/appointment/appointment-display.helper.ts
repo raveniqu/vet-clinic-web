@@ -1,5 +1,5 @@
-import { getAppointmentTypeLabel } from "#/client/features/appointments/helpers/queue/queue-status.helper";
 import { SCHEDULE_EXCEPTION_TYPE_LABEL_MAP } from "#/client/shared/helpers/appointment-slot-availability.helper";
+import { getAppointmentTypeLabel } from "#/client/shared/helpers/reception-display.helper";
 import type {
 	AppointmentBookingChannelDto,
 	AppointmentBookingStatusDto,

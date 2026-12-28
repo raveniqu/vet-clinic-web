@@ -20,6 +20,7 @@ import { getClinicBusinessHoursQuery } from "#/client/caches/core/queries/get-cl
 import { getClinicClosuresQuery } from "#/client/caches/core/queries/get-clinic-closures.query";
 import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
 import { useCheckInAppointmentMutation } from "#/client/caches/queues/mutates/check-in-appointment.mutate";
+import { resolveCalendarBounds } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import type { AppointmentVetSummaryDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { EmployeeRecordDto } from "#/shared/schemas/employees/employee-responses.schema";
 
@@ -45,8 +46,23 @@ export function useAppointmentsBoardData() {
 
 	const board = boardQuery.data;
 	const roster = rosterQuery.data;
-	const businessHours = businessHoursQuery.data ?? [];
+	const businessHours = businessHoursQuery.data;
+	const businessHoursStatus = businessHoursQuery.isError
+		? ("error" as const)
+		: businessHours !== undefined
+			? ("ready" as const)
+			: ("loading" as const);
 	const closures = closuresQuery.data;
+
+	const calendarBounds = useMemo(
+		() =>
+			resolveCalendarBounds({
+				businessHours,
+				appointments: board.appointments,
+				scheduleExceptions: board.scheduleExceptions,
+			}),
+		[board.appointments, board.scheduleExceptions, businessHours],
+	);
 
 	const vets = useMemo<readonly AppointmentVetSummaryDto[]>(() => {
 		const activeLicenseByEmployeeId = new Map<number, string>();
@@ -102,6 +118,8 @@ export function useAppointmentsBoardData() {
 		workSchedules: roster.workSchedules,
 		approvedLeaves: roster.staffLeaves,
 		businessHours,
+		businessHoursStatus,
+		calendarBounds,
 		closures,
 	};
 }

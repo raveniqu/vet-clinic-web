@@ -93,6 +93,7 @@ export function useAppointmentMonthView() {
 				: [];
 			const isWeeklyHoliday =
 				showWeeklyHolidays &&
+				businessHours !== undefined &&
 				getClinicBusinessIntervalsForDate(cell.isoDate, businessHours)
 					.length === 0;
 			const dayAppointments = appointmentsByDate.get(cell.isoDate) ?? [];

@@ -10,7 +10,6 @@ import {
 	useRef,
 } from "react";
 import { mapCreatedPetToAppointmentPatient } from "#/client/features/appointments/helpers/appointment/appointment-patient-mapper.helper";
-import { useWalkInClientDirectory } from "#/client/features/appointments/hooks/queue/use-queues";
 import type { AppointmentSelectedPatientState } from "#/client/features/appointments/models/appointment/appointment.model";
 import {
 	OwnerFormProvider,
@@ -28,6 +27,7 @@ import {
 	mapOwnerDetailsToSnapshot,
 	mapOwnerDetailsToSummary,
 } from "#/client/features/pets/models/pet-form.model";
+import { useClientDirectory } from "#/client/shared/hooks/use-client-directory";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
@@ -75,7 +75,7 @@ function AppointmentClientRegistrationInner({
 	petOpenCreateRef,
 	children,
 }: {
-	directory: ReturnType<typeof useWalkInClientDirectory>;
+	directory: ReturnType<typeof useClientDirectory>;
 	onPatientCreatedRef: React.MutableRefObject<
 		((patient: AppointmentSelectedPatientState) => void) | null
 	>;
@@ -151,7 +151,7 @@ function AppointmentPetFormBridge({
 	petOpenCreateRef,
 	children,
 }: {
-	directory: ReturnType<typeof useWalkInClientDirectory>;
+	directory: ReturnType<typeof useClientDirectory>;
 	onPatientCreatedRef: React.MutableRefObject<
 		((patient: AppointmentSelectedPatientState) => void) | null
 	>;
@@ -204,7 +204,7 @@ export function AppointmentClientRegistrationProvider({
 	enabled: boolean;
 	children: ReactNode;
 }) {
-	const directory = useWalkInClientDirectory(enabled);
+	const directory = useClientDirectory(enabled);
 	const petOpenCreateRef = useRef<
 		((options?: PetCreateOpenOptions) => void) | null
 	>(null);

@@ -68,6 +68,45 @@ export interface SlotAvailabilityEvaluation {
 	advisories: readonly string[];
 }
 
+export interface PrecomputedVetDayContext {
+	readonly leaves: readonly {
+		readonly startMs: number;
+		readonly endMs: number;
+		readonly reason: string | null;
+	}[];
+	readonly exceptions: readonly {
+		readonly exception: VeterinarianScheduleExceptionDto;
+		readonly startMs: number;
+		readonly endMs: number;
+		readonly rangeLabel: string;
+	}[];
+	readonly dutyIntervals: readonly {
+		readonly startMinute: number;
+		readonly endMinute: number;
+		readonly source: string;
+	}[];
+}
+
+export interface PrecomputedSlotDayContext {
+	readonly appointmentDate: string;
+	readonly veterinarianId: number | null;
+	readonly closureOccurrences: readonly ClinicClosureOccurrence[];
+	readonly businessIntervals:
+		| readonly {
+				readonly startMinute: number;
+				readonly endMinute: number;
+		  }[]
+		| undefined;
+	readonly activeAppointments: readonly {
+		readonly appointment: AppointmentItemDto;
+		readonly startMinute: number;
+		readonly endMinute: number;
+	}[];
+	readonly vetContext: PrecomputedVetDayContext | null;
+	readonly candidateVetIds: readonly number[];
+	readonly vetContextsById: ReadonlyMap<number, PrecomputedSlotDayContext>;
+}
+
 export interface EvaluateSlotAvailabilityInput {
 	appointmentDate: string;
 	startMinuteOfDay: number;
@@ -77,12 +116,13 @@ export interface EvaluateSlotAvailabilityInput {
 	petStatus?: PetStatusDto | null;
 	appointmentType?: AppointmentTypeDto | null;
 	ignoreAppointmentId?: number | null;
-	businessHours: readonly ClinicBusinessHourDto[];
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 	closures: readonly ClinicClosureDto[];
 	workSchedules: readonly VetWorkScheduleDto[];
 	approvedLeaves: readonly VetApprovedLeaveDto[];
 	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
 	appointments: readonly AppointmentItemDto[];
+	precomputed?: PrecomputedSlotDayContext;
 }
 
 function intervalsOverlap(
@@ -487,6 +527,136 @@ function isSurgeryBlockAllowedForType(
 	);
 }
 
+function buildVetDayContext(params: {
+	veterinarianId: number;
+	appointmentDate: string;
+	approvedLeaves: readonly VetApprovedLeaveDto[];
+	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
+	workSchedules: readonly VetWorkScheduleDto[];
+}): PrecomputedVetDayContext {
+	return {
+		leaves: getVetLeavesForDate(
+			params.veterinarianId,
+			params.appointmentDate,
+			params.approvedLeaves,
+		).map((leave) => ({
+			startMs: Date.parse(leave.startAt),
+			endMs: Date.parse(leave.endAt),
+			reason: leave.reason,
+		})),
+		exceptions: getVetExceptionsForDate(
+			params.veterinarianId,
+			params.appointmentDate,
+			params.scheduleExceptions,
+		).map((exception) => ({
+			exception,
+			startMs: Date.parse(exception.startAt),
+			endMs: Date.parse(exception.endAt),
+			rangeLabel: `${formatMinutesToHhMm(getBangkokMinuteOfDay(exception.startAt))}–${formatMinutesToHhMm(getBangkokMinuteOfDay(exception.endAt))}`,
+		})),
+		dutyIntervals: getVetDutyIntervalsForDate(
+			params.veterinarianId,
+			params.appointmentDate,
+			params.workSchedules,
+		),
+	};
+}
+
+/**
+ * Precomputes date- and vet-scoped intervals once before evaluating many time slots
+ * (e.g., all 30-min slots in a Day view column).
+ */
+export function prepareSlotDayContext(params: {
+	appointmentDate: string;
+	veterinarianId: number | null;
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
+	closures: readonly ClinicClosureDto[];
+	workSchedules: readonly VetWorkScheduleDto[];
+	approvedLeaves: readonly VetApprovedLeaveDto[];
+	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
+	appointments: readonly AppointmentItemDto[];
+}): PrecomputedSlotDayContext {
+	const closureOccurrences = getClinicClosureOccurrencesForDate(
+		params.appointmentDate,
+		params.closures,
+	);
+	const businessIntervals =
+		params.businessHours !== undefined
+			? getClinicBusinessIntervalsForDate(
+					params.appointmentDate,
+					params.businessHours,
+				)
+			: undefined;
+	const activeAppointments = params.appointments
+		.filter(
+			(apt) =>
+				ACTIVE_CONFLICT_STATUSES.has(apt.bookingStatus) &&
+				apt.appointmentDate === params.appointmentDate,
+		)
+		.map((appointment) => ({
+			appointment,
+			startMinute: getBangkokMinuteOfDay(appointment.scheduledStartAt),
+			endMinute: getBangkokMinuteOfDay(appointment.scheduledEndAt),
+		}));
+
+	if (params.veterinarianId !== null) {
+		return {
+			appointmentDate: params.appointmentDate,
+			veterinarianId: params.veterinarianId,
+			closureOccurrences,
+			businessIntervals,
+			activeAppointments,
+			vetContext: buildVetDayContext({
+				veterinarianId: params.veterinarianId,
+				appointmentDate: params.appointmentDate,
+				approvedLeaves: params.approvedLeaves,
+				scheduleExceptions: params.scheduleExceptions,
+				workSchedules: params.workSchedules,
+			}),
+			candidateVetIds: [],
+			vetContextsById: new Map(),
+		};
+	}
+
+	const candidateVetIds = Array.from(
+		new Set(
+			params.workSchedules
+				.filter((item) => item.status === "ACTIVE")
+				.map((item) => item.employeeId),
+		),
+	);
+	const vetContextsById = new Map<number, PrecomputedSlotDayContext>();
+	for (const vetId of candidateVetIds) {
+		vetContextsById.set(vetId, {
+			appointmentDate: params.appointmentDate,
+			veterinarianId: vetId,
+			closureOccurrences,
+			businessIntervals,
+			activeAppointments,
+			vetContext: buildVetDayContext({
+				veterinarianId: vetId,
+				appointmentDate: params.appointmentDate,
+				approvedLeaves: params.approvedLeaves,
+				scheduleExceptions: params.scheduleExceptions,
+				workSchedules: params.workSchedules,
+			}),
+			candidateVetIds: [],
+			vetContextsById: new Map(),
+		});
+	}
+
+	return {
+		appointmentDate: params.appointmentDate,
+		veterinarianId: null,
+		closureOccurrences,
+		businessIntervals,
+		activeAppointments,
+		vetContext: null,
+		candidateVetIds,
+		vetContextsById,
+	};
+}
+
 /**
  * Pure availability & double-booking rule pipeline shared across Form/DnD/Calendar UI and Mock Store guards.
  */
@@ -517,12 +687,17 @@ export function evaluateSlotAvailability(
 	const candidateEndMs = Date.parse(
 		buildBangkokIsoDateTime(input.appointmentDate, input.endMinuteOfDay),
 	);
+	const ctx =
+		input.precomputed &&
+		input.precomputed.appointmentDate === input.appointmentDate &&
+		input.precomputed.veterinarianId === input.veterinarianId
+			? input.precomputed
+			: undefined;
 
 	// 1. Clinic Closures
-	const closureOccurrences = getClinicClosureOccurrencesForDate(
-		input.appointmentDate,
-		input.closures,
-	);
+	const closureOccurrences =
+		ctx?.closureOccurrences ??
+		getClinicClosureOccurrencesForDate(input.appointmentDate, input.closures);
 	for (const occurrence of closureOccurrences) {
 		if (
 			timestampIntervalsOverlap(
@@ -540,45 +715,55 @@ export function evaluateSlotAvailability(
 		}
 	}
 
-	// 2. Clinic Business Hours
-	const businessIntervals = getClinicBusinessIntervalsForDate(
-		input.appointmentDate,
-		input.businessHours,
-	);
-	const fitsBusinessHours = businessIntervals.some(
-		(session) =>
-			input.startMinuteOfDay >= session.startMinute &&
-			input.endMinuteOfDay <= session.endMinute,
-	);
-	if (!fitsBusinessHours) {
-		const sessionLabel =
-			businessIntervals.length > 0
-				? businessIntervals
-						.map(
-							(s) =>
-								`${formatMinutesToHhMm(s.startMinute)}–${formatMinutesToHhMm(s.endMinute)}`,
-						)
-						.join(", ")
-				: "ปิดทำการทั้งวัน";
-		hardConflicts.push({
-			code: "OUTSIDE_BUSINESS_HOURS",
-			message: `อยู่นอกเวลาทำการคลินิก (${sessionLabel})`,
-		});
+	// 2. Clinic Business Hours (skipped when Core Settings business hours could not be loaded)
+	const businessIntervals = ctx
+		? ctx.businessIntervals
+		: input.businessHours !== undefined
+			? getClinicBusinessIntervalsForDate(
+					input.appointmentDate,
+					input.businessHours,
+				)
+			: undefined;
+	if (businessIntervals !== undefined) {
+		const fitsBusinessHours = businessIntervals.some(
+			(session) =>
+				input.startMinuteOfDay >= session.startMinute &&
+				input.endMinuteOfDay <= session.endMinute,
+		);
+		if (!fitsBusinessHours) {
+			const sessionLabel =
+				businessIntervals.length > 0
+					? businessIntervals
+							.map(
+								(s) =>
+									`${formatMinutesToHhMm(s.startMinute)}–${formatMinutesToHhMm(s.endMinute)}`,
+							)
+							.join(", ")
+					: "ปิดทำการทั้งวัน";
+			hardConflicts.push({
+				code: "OUTSIDE_BUSINESS_HOURS",
+				message: `อยู่นอกเวลาทำการคลินิก (${sessionLabel})`,
+			});
+		}
 	}
 
 	// 3. Veterinarian Constraints (if assigned)
 	if (input.veterinarianId !== null) {
-		const vetLeaves = getVetLeavesForDate(
-			input.veterinarianId,
-			input.appointmentDate,
-			input.approvedLeaves,
-		);
-		const overlappingLeave = vetLeaves.find((leave) =>
+		const vetCtx =
+			ctx?.vetContext ??
+			buildVetDayContext({
+				veterinarianId: input.veterinarianId,
+				appointmentDate: input.appointmentDate,
+				approvedLeaves: input.approvedLeaves,
+				scheduleExceptions: input.scheduleExceptions,
+				workSchedules: input.workSchedules,
+			});
+		const overlappingLeave = vetCtx.leaves.find((leave) =>
 			timestampIntervalsOverlap(
 				candidateStartMs,
 				candidateEndMs,
-				Date.parse(leave.startAt),
-				Date.parse(leave.endAt),
+				leave.startMs,
+				leave.endMs,
 			),
 		);
 		if (overlappingLeave) {
@@ -588,59 +773,48 @@ export function evaluateSlotAvailability(
 			});
 		}
 
-		const vetExceptions = getVetExceptionsForDate(
-			input.veterinarianId,
-			input.appointmentDate,
-			input.scheduleExceptions,
-		);
-
-		const blockingException = vetExceptions.find(
-			(exc) =>
-				exc.exceptionType !== "EXTRA_OPEN_SLOT" &&
-				!isSurgeryBlockAllowedForType(exc, input.appointmentType) &&
+		const blockingException = vetCtx.exceptions.find(
+			(item) =>
+				item.exception.exceptionType !== "EXTRA_OPEN_SLOT" &&
+				!isSurgeryBlockAllowedForType(item.exception, input.appointmentType) &&
 				timestampIntervalsOverlap(
 					candidateStartMs,
 					candidateEndMs,
-					Date.parse(exc.startAt),
-					Date.parse(exc.endAt),
+					item.startMs,
+					item.endMs,
 				),
 		);
 		if (blockingException) {
 			hardConflicts.push({
 				code: "VET_EXCEPTION_BLOCK",
-				message: `ชนช่วง${SCHEDULE_EXCEPTION_TYPE_LABEL_MAP[blockingException.exceptionType]}${blockingException.reason ? ` (${blockingException.reason})` : ""}`,
+				message: `ชนช่วง${SCHEDULE_EXCEPTION_TYPE_LABEL_MAP[blockingException.exception.exceptionType]}${blockingException.exception.reason ? ` (${blockingException.exception.reason})` : ""}`,
 			});
 		} else {
-			const matchingSurgeryBlock = vetExceptions.find(
-				(exc) =>
-					isSurgeryBlockAllowedForType(exc, input.appointmentType) &&
+			const matchingSurgeryBlock = vetCtx.exceptions.find(
+				(item) =>
+					isSurgeryBlockAllowedForType(item.exception, input.appointmentType) &&
 					timestampIntervalsOverlap(
 						candidateStartMs,
 						candidateEndMs,
-						Date.parse(exc.startAt),
-						Date.parse(exc.endAt),
+						item.startMs,
+						item.endMs,
 					),
 			);
 			if (matchingSurgeryBlock) {
 				advisories.push(
-					`ตรงกับช่วงกันเวลาผ่าตัด (${formatMinutesToHhMm(getBangkokMinuteOfDay(matchingSurgeryBlock.startAt))}–${formatMinutesToHhMm(getBangkokMinuteOfDay(matchingSurgeryBlock.endAt))}) — รองรับเคสผ่าตัด/ทันตกรรม`,
+					`ตรงกับช่วงกันเวลาผ่าตัด (${matchingSurgeryBlock.rangeLabel}) — รองรับเคสผ่าตัด/ทันตกรรม`,
 				);
 			}
 		}
 
-		const extraOpenSlot = vetExceptions.find(
-			(exc) =>
-				exc.exceptionType === "EXTRA_OPEN_SLOT" &&
-				candidateStartMs >= Date.parse(exc.startAt) &&
-				candidateEndMs <= Date.parse(exc.endAt),
+		const extraOpenSlot = vetCtx.exceptions.find(
+			(item) =>
+				item.exception.exceptionType === "EXTRA_OPEN_SLOT" &&
+				candidateStartMs >= item.startMs &&
+				candidateEndMs <= item.endMs,
 		);
 
-		const dutyIntervals = getVetDutyIntervalsForDate(
-			input.veterinarianId,
-			input.appointmentDate,
-			input.workSchedules,
-		);
-		const fitsDutySchedule = dutyIntervals.some(
+		const fitsDutySchedule = vetCtx.dutyIntervals.some(
 			(duty) =>
 				input.startMinuteOfDay >= duty.startMinute &&
 				input.endMinuteOfDay <= duty.endMinute,
@@ -648,9 +822,7 @@ export function evaluateSlotAvailability(
 
 		if (!fitsDutySchedule) {
 			if (extraOpenSlot) {
-				advisories.push(
-					`ตรงกับช่วงเปิดรับนัดเพิ่มพิเศษ (${formatMinutesToHhMm(getBangkokMinuteOfDay(extraOpenSlot.startAt))}–${formatMinutesToHhMm(getBangkokMinuteOfDay(extraOpenSlot.endAt))})`,
-				);
+				advisories.push(`ตรงกับช่วงเปิดรับนัดเพิ่มพิเศษ (${extraOpenSlot.rangeLabel})`);
 			} else {
 				hardConflicts.push({
 					code: "VET_NOT_ON_DUTY",
@@ -660,18 +832,30 @@ export function evaluateSlotAvailability(
 		}
 
 		// Vet double-booking check
-		const vetConflict = input.appointments.find((apt) => {
-			if (apt.appointmentId === input.ignoreAppointmentId) return false;
-			if (!ACTIVE_CONFLICT_STATUSES.has(apt.bookingStatus)) return false;
-			if (apt.veterinarianId !== input.veterinarianId) return false;
-			if (apt.appointmentDate !== input.appointmentDate) return false;
-			return intervalsOverlap(
-				input.startMinuteOfDay,
-				input.endMinuteOfDay,
-				getBangkokMinuteOfDay(apt.scheduledStartAt),
-				getBangkokMinuteOfDay(apt.scheduledEndAt),
-			);
-		});
+		const vetConflict = ctx
+			? ctx.activeAppointments.find(
+					(item) =>
+						item.appointment.appointmentId !== input.ignoreAppointmentId &&
+						item.appointment.veterinarianId === input.veterinarianId &&
+						intervalsOverlap(
+							input.startMinuteOfDay,
+							input.endMinuteOfDay,
+							item.startMinute,
+							item.endMinute,
+						),
+				)?.appointment
+			: input.appointments.find((apt) => {
+					if (apt.appointmentId === input.ignoreAppointmentId) return false;
+					if (!ACTIVE_CONFLICT_STATUSES.has(apt.bookingStatus)) return false;
+					if (apt.veterinarianId !== input.veterinarianId) return false;
+					if (apt.appointmentDate !== input.appointmentDate) return false;
+					return intervalsOverlap(
+						input.startMinuteOfDay,
+						input.endMinuteOfDay,
+						getBangkokMinuteOfDay(apt.scheduledStartAt),
+						getBangkokMinuteOfDay(apt.scheduledEndAt),
+					);
+				});
 		if (vetConflict) {
 			hardConflicts.push({
 				code: "VET_OVERLAP",
@@ -679,13 +863,15 @@ export function evaluateSlotAvailability(
 			});
 		}
 	} else {
-		const candidateVetIds = Array.from(
-			new Set(
-				input.workSchedules
-					.filter((item) => item.status === "ACTIVE")
-					.map((item) => item.employeeId),
-			),
-		);
+		const candidateVetIds =
+			ctx?.candidateVetIds ??
+			Array.from(
+				new Set(
+					input.workSchedules
+						.filter((item) => item.status === "ACTIVE")
+						.map((item) => item.employeeId),
+				),
+			);
 		if (candidateVetIds.length > 0) {
 			const hasAvailableVet = candidateVetIds.some(
 				(vetId) =>
@@ -693,6 +879,7 @@ export function evaluateSlotAvailability(
 						...input,
 						veterinarianId: vetId,
 						petId: null,
+						precomputed: ctx?.vetContextsById.get(vetId),
 					}).isAvailable,
 			);
 			if (!hasAvailableVet) {
@@ -709,18 +896,30 @@ export function evaluateSlotAvailability(
 
 	// 4. Same Pet overlap check (regardless of veterinarian)
 	if (input.petId !== null) {
-		const petConflict = input.appointments.find((apt) => {
-			if (apt.appointmentId === input.ignoreAppointmentId) return false;
-			if (!ACTIVE_CONFLICT_STATUSES.has(apt.bookingStatus)) return false;
-			if (apt.petId !== input.petId) return false;
-			if (apt.appointmentDate !== input.appointmentDate) return false;
-			return intervalsOverlap(
-				input.startMinuteOfDay,
-				input.endMinuteOfDay,
-				getBangkokMinuteOfDay(apt.scheduledStartAt),
-				getBangkokMinuteOfDay(apt.scheduledEndAt),
-			);
-		});
+		const petConflict = ctx
+			? ctx.activeAppointments.find(
+					(item) =>
+						item.appointment.appointmentId !== input.ignoreAppointmentId &&
+						item.appointment.petId === input.petId &&
+						intervalsOverlap(
+							input.startMinuteOfDay,
+							input.endMinuteOfDay,
+							item.startMinute,
+							item.endMinute,
+						),
+				)?.appointment
+			: input.appointments.find((apt) => {
+					if (apt.appointmentId === input.ignoreAppointmentId) return false;
+					if (!ACTIVE_CONFLICT_STATUSES.has(apt.bookingStatus)) return false;
+					if (apt.petId !== input.petId) return false;
+					if (apt.appointmentDate !== input.appointmentDate) return false;
+					return intervalsOverlap(
+						input.startMinuteOfDay,
+						input.endMinuteOfDay,
+						getBangkokMinuteOfDay(apt.scheduledStartAt),
+						getBangkokMinuteOfDay(apt.scheduledEndAt),
+					);
+				});
 		if (petConflict) {
 			hardConflicts.push({
 				code: "PET_OVERLAP",
@@ -743,20 +942,21 @@ export function findNextAvailableSlots(
 	> & {
 		durationMinutes: number;
 		fromMinuteOfDay?: number;
+		startBoundMinute?: number;
+		endBoundMinute?: number;
 		limit?: number;
 	},
 ): readonly { startMinuteOfDay: number; endMinuteOfDay: number }[] {
 	const results: { startMinuteOfDay: number; endMinuteOfDay: number }[] = [];
 	const maxResults = input.limit ?? 4;
-	const startFrom = Math.max(
-		SLOT_CALENDAR_START_MINUTE,
-		input.fromMinuteOfDay ?? SLOT_CALENDAR_START_MINUTE,
-	);
+	const startBound = input.startBoundMinute ?? SLOT_CALENDAR_START_MINUTE;
+	const endBound = input.endBoundMinute ?? SLOT_CALENDAR_END_MINUTE;
+	const startFrom = Math.max(startBound, input.fromMinuteOfDay ?? startBound);
 	const duration = Math.max(15, input.durationMinutes);
 
 	for (
 		let candidateStart = startFrom;
-		candidateStart + duration <= SLOT_CALENDAR_END_MINUTE;
+		candidateStart + duration <= endBound;
 		candidateStart += 15
 	) {
 		const evaluation = evaluateSlotAvailability({
@@ -826,7 +1026,7 @@ export interface EvaluateScheduleExceptionInput {
 	exceptionDate: string;
 	startMinuteOfDay: number;
 	endMinuteOfDay: number;
-	businessHours: readonly ClinicBusinessHourDto[];
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 	closures: readonly ClinicClosureDto[];
 	workSchedules: readonly VetWorkScheduleDto[];
 	approvedLeaves: readonly VetApprovedLeaveDto[];
@@ -878,10 +1078,13 @@ export function evaluateScheduleExceptionCandidate(
 		[];
 	const advisories: string[] = [];
 
-	const businessIntervals = getClinicBusinessIntervalsForDate(
-		input.exceptionDate,
-		input.businessHours,
-	);
+	const businessIntervals =
+		input.businessHours !== undefined
+			? getClinicBusinessIntervalsForDate(
+					input.exceptionDate,
+					input.businessHours,
+				)
+			: [];
 	const dutyIntervals = getVetDutyIntervalsForDate(
 		input.veterinarianId,
 		input.exceptionDate,
@@ -938,14 +1141,17 @@ export function evaluateScheduleExceptionCandidate(
 		});
 	}
 
-	const fitsBusinessHours = businessIntervals.some(
-		(session) =>
-			input.startMinuteOfDay >= session.startMinute &&
-			input.endMinuteOfDay <= session.endMinute,
-	);
+	const hasBusinessHours = input.businessHours !== undefined;
+	const fitsBusinessHours = hasBusinessHours
+		? businessIntervals.some(
+				(session) =>
+					input.startMinuteOfDay >= session.startMinute &&
+					input.endMinuteOfDay <= session.endMinute,
+			)
+		: true;
 	const sessionLabel = formatBusinessSessionsLabel(businessIntervals);
 
-	if (!fitsBusinessHours) {
+	if (hasBusinessHours && !fitsBusinessHours) {
 		if (input.exceptionType === "EXTRA_OPEN_SLOT") {
 			conflicts.push({
 				code: "OUTSIDE_BUSINESS_HOURS",

@@ -10,14 +10,15 @@ import { useAppointmentsHeaderContext } from "#/client/features/appointments/con
 import {
 	buildScheduleOverlayZones,
 	buildTimeSlotMinutes,
-	CALENDAR_END_MINUTE,
 	CALENDAR_HOUR_HEIGHT_PX,
 	CALENDAR_PX_PER_MINUTE,
-	CALENDAR_START_MINUTE,
 	layoutOverlappingEvents,
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
-import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
+import {
+	evaluateSlotAvailability,
+	prepareSlotDayContext,
+} from "#/client/shared/helpers/appointment-slot-availability.helper";
 import { formatMinutesToHhMm } from "#/client/shared/helpers/bangkok-time.helper";
 
 export function useAppointmentDayVetColumn() {
@@ -26,6 +27,7 @@ export function useAppointmentDayVetColumn() {
 	const {
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -82,6 +84,7 @@ export function useAppointmentDayVetColumn() {
 				isoDate: selectedDateParam,
 				veterinarianId: column.veterinarianId,
 				businessHours,
+				calendarBounds,
 				closures,
 				workSchedules,
 				approvedLeaves,
@@ -92,6 +95,7 @@ export function useAppointmentDayVetColumn() {
 		[
 			approvedLeaves,
 			businessHours,
+			calendarBounds,
 			closures,
 			column.veterinarianId,
 			scheduleExceptions,
@@ -104,9 +108,19 @@ export function useAppointmentDayVetColumn() {
 
 	const clickableSlots = useMemo(() => {
 		const targetVetId = isAllVetsColumn ? null : column.veterinarianId;
+		const precomputed = prepareSlotDayContext({
+			appointmentDate: selectedDateParam,
+			veterinarianId: targetVetId,
+			businessHours,
+			closures,
+			workSchedules,
+			approvedLeaves,
+			scheduleExceptions,
+			appointments,
+		});
 		return buildTimeSlotMinutes(
-			CALENDAR_START_MINUTE,
-			CALENDAR_END_MINUTE - 30,
+			calendarBounds.startMinute,
+			calendarBounds.endMinute - 30,
 			30,
 		).map((startMinute) => {
 			const defaultEval = evaluateSlotAvailability({
@@ -122,6 +136,7 @@ export function useAppointmentDayVetColumn() {
 				approvedLeaves,
 				scheduleExceptions,
 				appointments,
+				precomputed,
 			});
 
 			let canBook = defaultEval.isAvailable;
@@ -161,6 +176,7 @@ export function useAppointmentDayVetColumn() {
 						approvedLeaves,
 						scheduleExceptions,
 						appointments,
+						precomputed,
 					});
 					if (surgeryEval.isAvailable) {
 						canBook = true;
@@ -176,7 +192,8 @@ export function useAppointmentDayVetColumn() {
 			return {
 				startMinute,
 				label: formatMinutesToHhMm(startMinute),
-				topPx: (startMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+				topPx:
+					(startMinute - calendarBounds.startMinute) * CALENDAR_PX_PER_MINUTE,
 				heightPx: 30 * CALENDAR_PX_PER_MINUTE,
 				canBook,
 				surgeryBlockOnly,
@@ -189,6 +206,8 @@ export function useAppointmentDayVetColumn() {
 		appointments,
 		approvedLeaves,
 		businessHours,
+		calendarBounds.endMinute,
+		calendarBounds.startMinute,
 		closures,
 		column.veterinarianId,
 		isAllVetsColumn,
@@ -250,7 +269,7 @@ export function useAppointmentDayVetColumn() {
 				prefillDate: selectedDateParam,
 				...(isAllVetsColumn ? {} : { prefillVetId: column.veterinarianId }),
 				prefillStartMinute: startMinute,
-				prefillEndMinute: Math.min(CALENDAR_END_MINUTE, startMinute + 60),
+				prefillEndMinute: Math.min(calendarBounds.endMinute, startMinute + 60),
 				prefillIntent: isOffDutySlot ? "EXTRA_OPEN" : "BLOCK",
 				prefillExceptionType: isOffDutySlot
 					? "EXTRA_OPEN_SLOT"
@@ -258,6 +277,7 @@ export function useAppointmentDayVetColumn() {
 			});
 		},
 		[
+			calendarBounds.endMinute,
 			column.veterinarianId,
 			isAllVetsColumn,
 			openScheduleExceptions,
@@ -282,7 +302,7 @@ export function useAppointmentDayVetColumn() {
 		}
 		return {
 			topPx:
-				(dropTargetPreview.startMinute - CALENDAR_START_MINUTE) *
+				(dropTargetPreview.startMinute - calendarBounds.startMinute) *
 				CALENDAR_PX_PER_MINUTE,
 			heightPx: Math.max(
 				28,
@@ -297,7 +317,7 @@ export function useAppointmentDayVetColumn() {
 					)
 				: (dropTargetPreview.reason ?? "ไม่สามารถวางช่วงนี้ได้"),
 		};
-	}, [dropColumnId, dropTargetPreview]);
+	}, [calendarBounds.startMinute, dropColumnId, dropTargetPreview]);
 
 	const toggleColumnCollapse = useCallback(() => {
 		column.onToggleCollapse?.();

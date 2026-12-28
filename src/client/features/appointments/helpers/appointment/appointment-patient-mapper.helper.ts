@@ -1,10 +1,10 @@
-import {
-	mapPetCreatedPayloadToWalkInState,
-	mapRegistryPetToWalkInState,
-} from "#/client/features/appointments/helpers/queue/queue-form-mapper.helper";
 import type { AppointmentSelectedPatientState } from "#/client/features/appointments/models/appointment/appointment.model";
-import type { WalkInSelectedPetState } from "#/client/features/appointments/models/queue/queue-board.model";
 import type { PetCreatedPayload } from "#/client/features/pets/hooks/use-pet-form";
+import type { SelectedPatientSnapshotState } from "#/client/shared/helpers/patient-snapshot-mapper.helper";
+import {
+	mapPetCreatedPayloadToPatientSnapshotState,
+	mapRegistryPetToPatientSnapshotState,
+} from "#/client/shared/helpers/patient-snapshot-mapper.helper";
 import type {
 	OwnerDetailsResponse,
 	OwnerListItem,
@@ -15,7 +15,7 @@ import type {
 } from "#/shared/schemas/pets/pet-responses.schema";
 
 function toAppointmentSelectedPatientState(
-	walkInState: WalkInSelectedPetState,
+	walkInState: SelectedPatientSnapshotState,
 	ownerContact: {
 		lineId?: string | null;
 		email?: string | null;
@@ -54,7 +54,11 @@ export function mapRegistryPetToAppointmentPatient(
 	petDetail: PetDetailResponse | null,
 	owner: OwnerListItem | null,
 ): AppointmentSelectedPatientState {
-	const walkInState = mapRegistryPetToWalkInState(pet, petDetail, owner);
+	const walkInState = mapRegistryPetToPatientSnapshotState(
+		pet,
+		petDetail,
+		owner,
+	);
 	return toAppointmentSelectedPatientState(walkInState, {
 		lineId: owner?.lineId ?? null,
 		email: owner?.email ?? null,
@@ -67,7 +71,10 @@ export function mapCreatedPetToAppointmentPatient(
 	petDetail: PetDetailResponse | null,
 	owner: OwnerListItem | OwnerDetailsResponse | null,
 ): AppointmentSelectedPatientState {
-	const walkInState = mapPetCreatedPayloadToWalkInState(payload, petDetail);
+	const walkInState = mapPetCreatedPayloadToPatientSnapshotState(
+		payload,
+		petDetail,
+	);
 	return toAppointmentSelectedPatientState(walkInState, {
 		lineId: owner?.lineId ?? null,
 		email: owner?.email ?? null,

@@ -5,7 +5,6 @@ import { useAppointmentEventContext } from "#/client/features/appointments/conte
 import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
 import {
 	CALENDAR_PX_PER_MINUTE,
-	CALENDAR_START_MINUTE,
 	formatThaiTimeRangeFromIsos,
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import {
@@ -18,7 +17,7 @@ import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/a
 export function useAppointmentEventBlock() {
 	const eventCtx = useAppointmentEventContext();
 	const { appointment, layoutMode } = eventCtx;
-	const { getVetShortName } = useAppointmentsBoardData();
+	const { getVetShortName, calendarBounds } = useAppointmentsBoardData();
 	const { openAppointmentDetail } = useAppointmentOverlayContext();
 	const { activeDrag, startPointerDrag, consumeSuppressedClick } =
 		useAppointmentDndContext();
@@ -44,7 +43,8 @@ export function useAppointmentEventBlock() {
 	const geometryStyle = useMemo(() => {
 		if (layoutMode !== "day" && layoutMode !== "week") return undefined;
 		const top =
-			(eventCtx.startMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE;
+			(eventCtx.startMinute - calendarBounds.startMinute) *
+			CALENDAR_PX_PER_MINUTE;
 		const height = Math.max(
 			28,
 			(eventCtx.endMinute - eventCtx.startMinute) * CALENDAR_PX_PER_MINUTE - 2,
@@ -60,6 +60,7 @@ export function useAppointmentEventBlock() {
 			width: `calc(${widthPercent}% - 4px)`,
 		};
 	}, [
+		calendarBounds.startMinute,
 		eventCtx.columnCount,
 		eventCtx.columnIndex,
 		eventCtx.endMinute,

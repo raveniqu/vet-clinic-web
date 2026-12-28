@@ -28,7 +28,6 @@ export function useEncounterVaccinePlansCard() {
 				to: "/appointments",
 				search: {
 					date: plan.linkedAppointment.scheduledAt.slice(0, 10),
-					mode: "appointment",
 				},
 			});
 		},

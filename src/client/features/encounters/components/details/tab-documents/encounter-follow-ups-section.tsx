@@ -54,7 +54,6 @@ export function EncounterFollowUpsSection() {
 				<AppCardAction className="flex flex-wrap items-center gap-2">
 					<AppButtonLink
 						to="/appointments"
-						search={{ mode: "appointment" }}
 						size="sm"
 						variant="ghost"
 						className={BUTTON_TRANSLUCENT_HOVER}
