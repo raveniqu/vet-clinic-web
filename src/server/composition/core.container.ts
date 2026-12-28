@@ -1,11 +1,19 @@
 import "@tanstack/react-start/server-only";
+import { GetClinicProfileUseCase } from "#/server/application/core/get-clinic-profile.use-case";
 import { ListGeoDistrictsUseCase } from "#/server/application/core/list-geo-districts.use-case";
 import { ListGeoProvincesUseCase } from "#/server/application/core/list-geo-provinces.use-case";
 import { ListGeoSubdistrictsUseCase } from "#/server/application/core/list-geo-subdistricts.use-case";
 import { LookupGeoPostalCodeUseCase } from "#/server/application/core/lookup-geo-postal-code.use-case";
 import { SearchGeoAddressesUseCase } from "#/server/application/core/search-geo-addresses.use-case";
-import { geoThaiRepository } from "./repositories";
+import { UpdateClinicProfileUseCase } from "#/server/application/core/update-clinic-profile.use-case";
+import { clinicProfileRepository, geoThaiRepository } from "./repositories";
 
+export const getClinicProfileUseCase = new GetClinicProfileUseCase(
+	clinicProfileRepository,
+);
+export const updateClinicProfileUseCase = new UpdateClinicProfileUseCase(
+	clinicProfileRepository,
+);
 export const listGeoProvincesUseCase = new ListGeoProvincesUseCase(
 	geoThaiRepository,
 );

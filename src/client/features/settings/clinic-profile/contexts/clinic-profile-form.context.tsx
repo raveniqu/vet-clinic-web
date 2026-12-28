@@ -1,6 +1,6 @@
 import type { DeepKeys, DeepValue, FormValidateFn } from "@tanstack/react-form";
 import { useStore } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useBlocker } from "@tanstack/react-router";
 import type { ReactNode, RefObject } from "react";
 import {
@@ -57,7 +57,7 @@ export function ClinicProfileFormProvider({
 }: {
 	children: ReactNode;
 }) {
-	const { data: clinicProfile } = useQuery(getClinicProfileQuery());
+	const { data: clinicProfile } = useSuspenseQuery(getClinicProfileQuery());
 	const updateMutation = useUpdateClinicProfileMutation();
 
 	const [isEditing, setIsEditing] = useState(false);
@@ -189,9 +189,11 @@ export function ClinicProfileFormProvider({
 	}, [isEditing]);
 
 	submitHandlerRef.current = async (values: ClinicProfileFormValues) => {
-		const payload = mapFormValuesToUpdateClinicProfileInput(values);
-		const updated = await updateMutation.mutateAsync(payload);
-		form.reset(mapClinicProfileDtoToFormValues(updated));
+		const payload = mapFormValuesToUpdateClinicProfileInput(
+			values,
+			clinicProfile.clinicProfileId,
+		);
+		await updateMutation.mutateAsync(payload);
 		setIsEditing(false);
 	};
 

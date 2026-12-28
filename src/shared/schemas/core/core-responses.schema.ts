@@ -8,13 +8,14 @@ import {
 	CLINIC_LICENSE_NUMBER_MAX_LENGTH,
 	CLINIC_LINE_OA_ID_MAX_LENGTH,
 	CLINIC_NAME_MAX_LENGTH,
-	CLINIC_PHONE_NUMBER_MAX_LENGTH,
-	CLINIC_POSTAL_CODE_MAX_LENGTH,
-	CLINIC_TAX_ID_MAX_LENGTH,
+	CLINIC_PHONE_PATTERN,
+	CLINIC_POSTAL_CODE_PATTERN,
+	CLINIC_TAX_ID_PATTERN,
 	clinicClosureRecurrenceRuleSchema,
 	clinicClosureStatusSchema,
 	clinicClosureTypeSchema,
 	coreActiveStatusSchema,
+	hasAtMostTwoDecimals,
 	SERVICE_CATEGORY_NAME_MAX_LENGTH,
 	SERVICE_DESCRIPTION_MAX_LENGTH,
 	SERVICE_NAME_MAX_LENGTH,
@@ -24,22 +25,28 @@ import {
 } from "./core-enums.schema";
 
 export const clinicProfileSchema = z.object({
+	clinicProfileId: z.int().positive(),
 	clinicName: z.string().trim().min(1).max(CLINIC_NAME_MAX_LENGTH),
 	licenseNumber: z
 		.string()
 		.trim()
 		.max(CLINIC_LICENSE_NUMBER_MAX_LENGTH)
 		.nullable(),
-	taxId: z.string().trim().max(CLINIC_TAX_ID_MAX_LENGTH).nullable(),
+	taxId: z.string().regex(CLINIC_TAX_ID_PATTERN).nullable(),
 	isVatRegistered: z.boolean(),
-	defaultVatRate: z.number().finite().min(0).max(100),
-	phoneNumber: z.string().trim().max(CLINIC_PHONE_NUMBER_MAX_LENGTH).nullable(),
+	defaultVatRate: z
+		.number()
+		.finite()
+		.min(0)
+		.max(100)
+		.refine(hasAtMostTwoDecimals, "อัตราภาษีเริ่มต้นรองรับทศนิยมไม่เกิน 2 ตำแหน่ง"),
+	phoneNumber: z.string().regex(CLINIC_PHONE_PATTERN).nullable(),
 	lineOaId: z.string().trim().max(CLINIC_LINE_OA_ID_MAX_LENGTH).nullable(),
 	addressLine: z.string().trim().max(CLINIC_ADDRESS_LINE_MAX_LENGTH).nullable(),
 	subdistrict: z.string().trim().max(CLINIC_ADDRESS_PART_MAX_LENGTH).nullable(),
 	district: z.string().trim().max(CLINIC_ADDRESS_PART_MAX_LENGTH).nullable(),
 	province: z.string().trim().max(CLINIC_ADDRESS_PART_MAX_LENGTH).nullable(),
-	postalCode: z.string().trim().max(CLINIC_POSTAL_CODE_MAX_LENGTH).nullable(),
+	postalCode: z.string().regex(CLINIC_POSTAL_CODE_PATTERN).nullable(),
 	createdAt: z.iso.datetime({ offset: true }),
 	updatedAt: z.iso.datetime({ offset: true }),
 });

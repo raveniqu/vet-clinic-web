@@ -78,20 +78,26 @@ export function mapClinicProfileDtoToFormValues(
 
 export function mapFormValuesToUpdateClinicProfileInput(
 	values: ClinicProfileFormValues,
+	clinicProfileId: number,
 ): UpdateClinicProfileInput {
-	const trimmedRate = values.defaultVatRate.trim();
-	const parsedRate = trimmedRate.length > 0 ? Number(trimmedRate) : Number.NaN;
-	const safeRate =
-		Number.isFinite(parsedRate) && parsedRate >= 0 && parsedRate <= 100
-			? Number(parsedRate.toFixed(2))
-			: CLINIC_DEFAULT_VAT_RATE;
+	let defaultVatRate: number | null = null;
+	if (values.isVatRegistered) {
+		const trimmedRate = values.defaultVatRate.trim();
+		const parsedRate =
+			trimmedRate.length > 0 ? Number(trimmedRate) : Number.NaN;
+		defaultVatRate =
+			Number.isFinite(parsedRate) && parsedRate >= 0 && parsedRate <= 100
+				? Number(parsedRate.toFixed(2))
+				: CLINIC_DEFAULT_VAT_RATE;
+	}
 
 	return {
+		clinicProfileId,
 		clinicName: values.clinicName.trim(),
 		licenseNumber: normalizeOptionalField(values.licenseNumber),
 		taxId: normalizeOptionalField(values.taxId),
 		isVatRegistered: values.isVatRegistered,
-		defaultVatRate: safeRate,
+		defaultVatRate,
 		phoneNumber: normalizeOptionalField(values.phoneNumber),
 		lineOaId: normalizeOptionalField(values.lineOaId),
 		addressLine: normalizeOptionalField(values.addressLine),

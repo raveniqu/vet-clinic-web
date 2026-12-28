@@ -3,7 +3,6 @@ import { coreKeys } from "../keys";
 import {
 	getCoreCatalogsSnapshot,
 	getCoreCategoriesSnapshot,
-	getCoreClinicProfileSnapshot,
 	getCorePricesSnapshot,
 	getCoreScheduleConfigSnapshot,
 	resetCoreMockStore,
@@ -16,10 +15,6 @@ export function useResetCoreMockMutation() {
 			resetCoreMockStore();
 		},
 		onSuccess: async () => {
-			queryClient.setQueryData(
-				coreKeys.clinicProfile(),
-				getCoreClinicProfileSnapshot(),
-			);
 			queryClient.setQueryData(
 				coreKeys.serviceCategories(),
 				getCoreCategoriesSnapshot(),
@@ -36,7 +31,20 @@ export function useResetCoreMockMutation() {
 				coreKeys.clinicScheduleConfig(),
 				getCoreScheduleConfigSnapshot(),
 			);
-			await queryClient.invalidateQueries({ queryKey: coreKeys.all });
+			await Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: coreKeys.serviceCategories(),
+				}),
+				queryClient.invalidateQueries({
+					queryKey: coreKeys.serviceCatalogs(),
+				}),
+				queryClient.invalidateQueries({
+					queryKey: coreKeys.servicePrices(),
+				}),
+				queryClient.invalidateQueries({
+					queryKey: coreKeys.clinicScheduleConfig(),
+				}),
+			]);
 		},
 	});
 }
