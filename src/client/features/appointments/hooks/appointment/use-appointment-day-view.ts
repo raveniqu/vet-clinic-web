@@ -2,10 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppointmentFilterContext } from "#/client/features/appointments/contexts/appointment/appointment-filter.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import {
-	CALENDAR_END_MINUTE,
 	CALENDAR_HOUR_HEIGHT_PX,
 	CALENDAR_PX_PER_MINUTE,
-	CALENDAR_START_MINUTE,
 	getCalendarHourMarks,
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { INACTIVE_BOOKING_STATUSES } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
@@ -35,6 +33,7 @@ export function useAppointmentDayView() {
 		vets,
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -62,9 +61,13 @@ export function useAppointmentDayView() {
 		return () => clearInterval(timer);
 	}, []);
 
-	const hourMarks = useMemo(() => getCalendarHourMarks(), []);
+	const hourMarks = useMemo(
+		() => getCalendarHourMarks(calendarBounds),
+		[calendarBounds],
+	);
 	const totalGridHeightPx =
-		(CALENDAR_END_MINUTE - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE;
+		(calendarBounds.endMinute - calendarBounds.startMinute) *
+		CALENDAR_PX_PER_MINUTE;
 
 	const dayClosure = useMemo(() => {
 		if (!showWeeklyHolidays) return null;
@@ -206,20 +209,22 @@ export function useAppointmentDayView() {
 			return visibleSet.has(key);
 		});
 
-		const businessIntervals = getClinicBusinessIntervalsForDate(
-			selectedDateParam,
-			businessHours,
-		);
+		const businessIntervals =
+			businessHours !== undefined
+				? getClinicBusinessIntervalsForDate(selectedDateParam, businessHours)
+				: null;
 		const subtitle = dayClosure
 			? "คลินิกปิดทำการ"
-			: businessIntervals.length > 0
-				? `เปิดบริการ ${businessIntervals
-						.map(
-							(s) =>
-								`${formatMinutesToHhMm(s.startMinute)}–${formatMinutesToHhMm(s.endMinute)}`,
-						)
-						.join(", ")} น.`
-				: "คลินิกปิดทำการ";
+			: businessIntervals === null
+				? "กำลังใช้ตารางเวลามาตรฐาน"
+				: businessIntervals.length > 0
+					? `เปิดบริการ ${businessIntervals
+							.map(
+								(s) =>
+									`${formatMinutesToHhMm(s.startMinute)}–${formatMinutesToHhMm(s.endMinute)}`,
+							)
+							.join(", ")} น.`
+					: "คลินิกปิดทำการ";
 
 		return {
 			veterinarianId: null,
@@ -296,20 +301,20 @@ export function useAppointmentDayView() {
 
 		if (
 			selectedDateParam === todayDate &&
-			liveMinute >= CALENDAR_START_MINUTE &&
-			liveMinute <= CALENDAR_END_MINUTE
+			liveMinute >= calendarBounds.startMinute &&
+			liveMinute <= calendarBounds.endMinute
 		) {
-			targetMinute = Math.max(CALENDAR_START_MINUTE, liveMinute - 60);
+			targetMinute = Math.max(calendarBounds.startMinute, liveMinute - 60);
 		} else if (earliestVisibleMinuteRef.current !== null) {
 			targetMinute = Math.max(
-				CALENDAR_START_MINUTE,
+				calendarBounds.startMinute,
 				earliestVisibleMinuteRef.current - 60,
 			);
 		}
 
 		const targetTopPx = Math.max(
 			0,
-			(targetMinute - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE,
+			(targetMinute - calendarBounds.startMinute) * CALENDAR_PX_PER_MINUTE,
 		);
 
 		const prefersReducedMotion = window.matchMedia(
@@ -327,15 +332,21 @@ export function useAppointmentDayView() {
 				behavior,
 			});
 		});
-	}, [scrollTriggerKey, selectedDateParam, todayDate]);
+	}, [
+		calendarBounds.endMinute,
+		calendarBounds.startMinute,
+		scrollTriggerKey,
+		selectedDateParam,
+		todayDate,
+	]);
 
 	const isToday = selectedDateParam === todayDate;
 	const showCurrentTimeLine =
 		isToday &&
-		currentMinuteOfDay >= CALENDAR_START_MINUTE &&
-		currentMinuteOfDay <= CALENDAR_END_MINUTE;
+		currentMinuteOfDay >= calendarBounds.startMinute &&
+		currentMinuteOfDay <= calendarBounds.endMinute;
 	const currentTimeTopPx =
-		(currentMinuteOfDay - CALENDAR_START_MINUTE) * CALENDAR_PX_PER_MINUTE;
+		(currentMinuteOfDay - calendarBounds.startMinute) * CALENDAR_PX_PER_MINUTE;
 	const currentTimeLabel = formatMinutesToHhMm(currentMinuteOfDay);
 
 	const goToNextOpenDay = () => {

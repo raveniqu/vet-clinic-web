@@ -180,7 +180,6 @@ export type CalendarDropColumnMeta =
 export interface CalendarDragSource {
 	appointment: AppointmentItemDto;
 	durationMinutes: number;
-	pointerOffsetY: number;
 }
 
 export interface CalendarDropTargetPreview {

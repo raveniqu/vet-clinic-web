@@ -1,18 +1,33 @@
-import type { ReactNode, PointerEvent as ReactPointerEvent } from "react";
+import type {
+	CollisionDetection,
+	DragEndEvent,
+	DragMoveEvent,
+	DragOverEvent,
+	DragStartEvent,
+} from "@dnd-kit/core";
+import {
+	DndContext,
+	DragOverlay,
+	KeyboardSensor,
+	PointerSensor,
+	pointerWithin,
+	rectIntersection,
+	useSensor,
+	useSensors,
+} from "@dnd-kit/core";
+import type { ReactNode } from "react";
 import {
 	createContext,
 	useCallback,
 	useContext,
-	useEffect,
 	useMemo,
 	useRef,
 	useState,
 } from "react";
+import { AppointmentDragGhost } from "#/client/features/appointments/components/content/appointment-drag-ghost";
 import {
-	CALENDAR_END_MINUTE,
 	CALENDAR_PX_PER_MINUTE,
 	CALENDAR_SLOT_STEP_MINUTES,
-	CALENDAR_START_MINUTE,
 } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { getAllowedAppointmentActions } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
@@ -30,150 +45,108 @@ import {
 import { toast } from "#/client/shared/shadcn/components/ui/toast";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 
-const DRAG_ACTIVATION_DISTANCE_PX = 6;
-
-interface RegisteredDropColumn {
-	element: HTMLElement;
-	meta: CalendarDropColumnMeta;
-}
-
-interface PendingDragSession {
-	source: CalendarDragSource;
-	startX: number;
-	startY: number;
-}
+const calendarCollisionDetection: CollisionDetection = (args) => {
+	const pointerMatches = pointerWithin(args);
+	if (pointerMatches.length > 0) {
+		return pointerMatches;
+	}
+	return rectIntersection(args);
+};
 
 interface AppointmentDndContextValue {
 	activeDrag: CalendarDragSource | null;
-	ghostPosition: { x: number; y: number } | null;
 	dropTargetPreview: CalendarDropTargetPreview | null;
 	pendingReschedule: AppointmentRescheduleDraft | null;
 	closeRescheduleDialog: () => void;
-	registerDropColumn: (
-		columnId: string,
-		element: HTMLElement | null,
-		meta: CalendarDropColumnMeta,
-	) => void;
-	startPointerDrag: (
-		event: ReactPointerEvent<HTMLElement>,
-		appointment: AppointmentItemDto,
-	) => void;
-	consumeSuppressedClick: () => boolean;
 }
 
 const AppointmentDndContext = createContext<AppointmentDndContextValue | null>(
 	null,
 );
 
+function isDropColumnMeta(value: unknown): value is CalendarDropColumnMeta {
+	if (!value || typeof value !== "object") return false;
+	const candidate = value as Partial<CalendarDropColumnMeta>;
+	return candidate.kind === "day" || candidate.kind === "week";
+}
+
 export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 	const {
 		appointments,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
 		scheduleExceptions,
 	} = useAppointmentsBoardData();
 
-	const dropColumnsRef = useRef<Map<string, RegisteredDropColumn>>(new Map());
-	const pendingSessionRef = useRef<PendingDragSession | null>(null);
-	const suppressNextClickRef = useRef(false);
-	const suppressTimerRef = useRef<number | null>(null);
+	const lastDropKeyRef = useRef<string | null>(null);
+	const dropTargetPreviewRef = useRef<CalendarDropTargetPreview | null>(null);
 
 	const [activeDrag, setActiveDrag] = useState<CalendarDragSource | null>(null);
-	const [ghostPosition, setGhostPosition] = useState<{
-		x: number;
-		y: number;
-	} | null>(null);
 	const [dropTargetPreview, setDropTargetPreview] =
 		useState<CalendarDropTargetPreview | null>(null);
 	const [pendingReschedule, setPendingReschedule] =
 		useState<AppointmentRescheduleDraft | null>(null);
 
-	const activeDragRef = useRef<CalendarDragSource | null>(null);
-	activeDragRef.current = activeDrag;
-
-	const dropTargetPreviewRef = useRef<CalendarDropTargetPreview | null>(null);
 	dropTargetPreviewRef.current = dropTargetPreview;
 
-	const boardEvalRef = useRef({
-		appointments,
-		businessHours,
-		closures,
-		workSchedules,
-		approvedLeaves,
-		scheduleExceptions,
-	});
-	boardEvalRef.current = {
-		appointments,
-		businessHours,
-		closures,
-		workSchedules,
-		approvedLeaves,
-		scheduleExceptions,
-	};
-
-	const registerDropColumn = useCallback(
-		(
-			columnId: string,
-			element: HTMLElement | null,
-			meta: CalendarDropColumnMeta,
-		) => {
-			if (element) {
-				dropColumnsRef.current.set(columnId, { element, meta });
-			} else {
-				dropColumnsRef.current.delete(columnId);
-			}
-		},
-		[],
+	const sensors = useSensors(
+		useSensor(PointerSensor, {
+			activationConstraint: { distance: 6 },
+		}),
+		useSensor(KeyboardSensor),
 	);
 
-	const evaluateDropAtPoint = useCallback(
+	const evaluateDropFromEvent = useCallback(
 		(
-			clientX: number,
-			clientY: number,
+			event: DragMoveEvent | DragOverEvent | DragEndEvent,
 			source: CalendarDragSource,
 		): CalendarDropTargetPreview | null => {
-			let matchedColumnId: string | null = null;
-			let matchedColumn: RegisteredDropColumn | null = null;
-
-			for (const [columnId, entry] of dropColumnsRef.current.entries()) {
-				const rect = entry.element.getBoundingClientRect();
-				if (
-					clientX >= rect.left &&
-					clientX <= rect.right &&
-					clientY >= rect.top &&
-					clientY <= rect.bottom
-				) {
-					matchedColumnId = columnId;
-					matchedColumn = entry;
-					break;
-				}
+			const over = event.over;
+			if (!over || !isDropColumnMeta(over.data.current)) {
+				lastDropKeyRef.current = null;
+				return null;
 			}
 
-			if (!matchedColumnId || !matchedColumn) return null;
+			const translatedRect = event.active.rect.current.translated;
+			const initialRect = event.active.rect.current.initial;
+			const activeTop = translatedRect?.top ?? initialRect?.top;
+			if (activeTop === undefined) {
+				lastDropKeyRef.current = null;
+				return null;
+			}
 
-			const rect = matchedColumn.element.getBoundingClientRect();
-			const relativeY = clientY - rect.top - source.pointerOffsetY;
+			const columnId = String(over.id);
+			const meta = over.data.current;
+			const relativeY = activeTop - over.rect.top;
 			const rawMinute =
-				CALENDAR_START_MINUTE + relativeY / CALENDAR_PX_PER_MINUTE;
+				calendarBounds.startMinute + relativeY / CALENDAR_PX_PER_MINUTE;
 			const snappedStart =
 				Math.round(rawMinute / CALENDAR_SLOT_STEP_MINUTES) *
 				CALENDAR_SLOT_STEP_MINUTES;
-			const maxStartMinute = CALENDAR_END_MINUTE - source.durationMinutes;
+			const maxStartMinute = calendarBounds.endMinute - source.durationMinutes;
 			const startMinute = Math.max(
-				CALENDAR_START_MINUTE,
+				calendarBounds.startMinute,
 				Math.min(maxStartMinute, snappedStart),
 			);
 			const endMinute = startMinute + source.durationMinutes;
 
-			const { meta } = matchedColumn;
+			const dropKey = `${columnId}:${startMinute}:${endMinute}`;
+			if (
+				dropKey === lastDropKeyRef.current &&
+				dropTargetPreviewRef.current !== null
+			) {
+				return dropTargetPreviewRef.current;
+			}
+			lastDropKeyRef.current = dropKey;
+
 			const targetVetId =
 				meta.kind === "day" && !meta.isAllVetsColumn
 					? meta.veterinarianId
 					: source.appointment.veterinarianId;
 
-			const board = boardEvalRef.current;
 			const evaluation = evaluateSlotAvailability({
 				appointmentDate: meta.appointmentDate,
 				startMinuteOfDay: startMinute,
@@ -183,16 +156,16 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 				petStatus: source.appointment.petStatus,
 				appointmentType: source.appointment.appointmentType,
 				ignoreAppointmentId: source.appointment.appointmentId,
-				businessHours: board.businessHours,
-				closures: board.closures,
-				workSchedules: board.workSchedules,
-				approvedLeaves: board.approvedLeaves,
-				scheduleExceptions: board.scheduleExceptions,
-				appointments: board.appointments,
+				businessHours,
+				closures,
+				workSchedules,
+				approvedLeaves,
+				scheduleExceptions,
+				appointments,
 			});
 
 			return {
-				columnId: matchedColumnId,
+				columnId,
 				appointmentDate: meta.appointmentDate,
 				veterinarianId: targetVetId,
 				startMinute,
@@ -201,89 +174,64 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 				reason: evaluation.hardConflicts[0]?.message ?? null,
 			};
 		},
-		[],
+		[
+			appointments,
+			approvedLeaves,
+			businessHours,
+			calendarBounds.endMinute,
+			calendarBounds.startMinute,
+			closures,
+			scheduleExceptions,
+			workSchedules,
+		],
 	);
 
-	const startPointerDrag = useCallback(
-		(
-			event: ReactPointerEvent<HTMLElement>,
-			appointment: AppointmentItemDto,
-		) => {
-			if (event.pointerType === "mouse" && event.button !== 0) return;
-			const allowed = getAllowedAppointmentActions(appointment);
-			if (!allowed.canDrag) return;
+	const handleDragStart = useCallback((event: DragStartEvent) => {
+		const data = event.active.data.current as
+			| { appointment?: AppointmentItemDto; durationMinutes?: number }
+			| undefined;
+		const appointment = data?.appointment;
+		if (!appointment) return;
 
-			const cardRect = event.currentTarget.getBoundingClientRect();
-			const pointerOffsetY = Math.max(
-				0,
-				Math.min(cardRect.height, event.clientY - cardRect.top),
-			);
-			const origStartMinute = getBangkokMinuteOfDay(
-				appointment.scheduledStartAt,
-			);
-			const origEndMinute = getBangkokMinuteOfDay(appointment.scheduledEndAt);
-			const durationMinutes = Math.max(15, origEndMinute - origStartMinute);
+		const allowed = getAllowedAppointmentActions(appointment);
+		if (!allowed.canDrag) return;
 
-			pendingSessionRef.current = {
-				source: {
-					appointment,
-					durationMinutes,
-					pointerOffsetY,
-				},
-				startX: event.clientX,
-				startY: event.clientY,
-			};
+		const origStart = getBangkokMinuteOfDay(appointment.scheduledStartAt);
+		const origEnd = getBangkokMinuteOfDay(appointment.scheduledEndAt);
+		const durationMinutes =
+			data.durationMinutes ?? Math.max(15, origEnd - origStart);
+
+		lastDropKeyRef.current = null;
+		setActiveDrag({ appointment, durationMinutes });
+	}, []);
+
+	const updatePreviewFromEvent = useCallback(
+		(event: DragMoveEvent | DragOverEvent) => {
+			if (!activeDrag) return;
+			const nextPreview = evaluateDropFromEvent(event, activeDrag);
+			if (nextPreview !== dropTargetPreviewRef.current) {
+				setDropTargetPreview(nextPreview);
+			}
 		},
-		[],
+		[activeDrag, evaluateDropFromEvent],
 	);
 
-	useEffect(() => {
-		const handlePointerMove = (event: PointerEvent) => {
-			const pending = pendingSessionRef.current;
-			const currentActive = activeDragRef.current;
+	const clearDragState = useCallback(() => {
+		lastDropKeyRef.current = null;
+		setActiveDrag(null);
+		setDropTargetPreview(null);
+	}, []);
 
-			if (!currentActive && pending) {
-				const dx = event.clientX - pending.startX;
-				const dy = event.clientY - pending.startY;
-				if (Math.hypot(dx, dy) < DRAG_ACTIVATION_DISTANCE_PX) {
-					return;
-				}
-				suppressNextClickRef.current = true;
-				setActiveDrag(pending.source);
-				setGhostPosition({ x: event.clientX, y: event.clientY });
-				setDropTargetPreview(
-					evaluateDropAtPoint(event.clientX, event.clientY, pending.source),
-				);
-				return;
-			}
+	const handleDragEnd = useCallback(
+		(event: DragEndEvent) => {
+			const currentActive = activeDrag;
+			const preview = currentActive
+				? (evaluateDropFromEvent(event, currentActive) ??
+					dropTargetPreviewRef.current)
+				: null;
+			clearDragState();
 
-			if (currentActive) {
-				setGhostPosition({ x: event.clientX, y: event.clientY });
-				setDropTargetPreview(
-					evaluateDropAtPoint(event.clientX, event.clientY, currentActive),
-				);
-			}
-		};
-
-		const handlePointerEnd = () => {
-			const currentActive = activeDragRef.current;
-			const preview = dropTargetPreviewRef.current;
-			pendingSessionRef.current = null;
-
-			if (!currentActive) return;
-
-			setActiveDrag(null);
-			setGhostPosition(null);
-			setDropTargetPreview(null);
-
-			if (suppressTimerRef.current !== null) {
-				window.clearTimeout(suppressTimerRef.current);
-			}
-			suppressTimerRef.current = window.setTimeout(() => {
-				suppressNextClickRef.current = false;
-			}, 150);
-
-			if (!preview) return;
+			if (!currentActive || !preview) return;
 
 			if (!preview.isValid) {
 				toast.add({
@@ -322,27 +270,9 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 				newEndMinute: preview.endMinute,
 				newVeterinarianId: preview.veterinarianId,
 			});
-		};
-
-		window.addEventListener("pointermove", handlePointerMove);
-		window.addEventListener("pointerup", handlePointerEnd);
-		window.addEventListener("pointercancel", handlePointerEnd);
-
-		return () => {
-			window.removeEventListener("pointermove", handlePointerMove);
-			window.removeEventListener("pointerup", handlePointerEnd);
-			window.removeEventListener("pointercancel", handlePointerEnd);
-			if (suppressTimerRef.current !== null) {
-				window.clearTimeout(suppressTimerRef.current);
-			}
-		};
-	}, [evaluateDropAtPoint]);
-
-	const consumeSuppressedClick = useCallback(() => {
-		if (!suppressNextClickRef.current) return false;
-		suppressNextClickRef.current = false;
-		return true;
-	}, []);
+		},
+		[activeDrag, clearDragState, evaluateDropFromEvent],
+	);
 
 	const closeRescheduleDialog = useCallback(() => {
 		setPendingReschedule(null);
@@ -351,29 +281,29 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 	const value = useMemo<AppointmentDndContextValue>(
 		() => ({
 			activeDrag,
-			ghostPosition,
 			dropTargetPreview,
 			pendingReschedule,
 			closeRescheduleDialog,
-			registerDropColumn,
-			startPointerDrag,
-			consumeSuppressedClick,
 		}),
-		[
-			activeDrag,
-			closeRescheduleDialog,
-			consumeSuppressedClick,
-			dropTargetPreview,
-			ghostPosition,
-			pendingReschedule,
-			registerDropColumn,
-			startPointerDrag,
-		],
+		[activeDrag, closeRescheduleDialog, dropTargetPreview, pendingReschedule],
 	);
 
 	return (
 		<AppointmentDndContext.Provider value={value}>
-			{children}
+			<DndContext
+				sensors={sensors}
+				collisionDetection={calendarCollisionDetection}
+				onDragStart={handleDragStart}
+				onDragMove={updatePreviewFromEvent}
+				onDragOver={updatePreviewFromEvent}
+				onDragEnd={handleDragEnd}
+				onDragCancel={clearDragState}
+			>
+				{children}
+				<DragOverlay dropAnimation={null}>
+					{activeDrag ? <AppointmentDragGhost /> : null}
+				</DragOverlay>
+			</DndContext>
 		</AppointmentDndContext.Provider>
 	);
 }

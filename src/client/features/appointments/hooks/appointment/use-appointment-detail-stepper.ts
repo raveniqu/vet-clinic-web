@@ -4,8 +4,10 @@ import {
 	CANCELLATION_TYPE_LABEL_MAP,
 	CONFIRMATION_STATUS_META_MAP,
 } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
-import { formatThaiDateTimeLabel } from "#/client/features/appointments/helpers/queue/queue-time.helper";
-import { parseIsoDateToUtcNoon } from "#/client/shared/helpers/bangkok-time.helper";
+import {
+	formatThaiDateTimeLabel,
+	parseIsoDateToUtcNoon,
+} from "#/client/shared/helpers/bangkok-time.helper";
 
 export type AppointmentStepperNodeStatus = "done" | "current" | "upcoming";
 

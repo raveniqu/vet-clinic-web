@@ -59,7 +59,7 @@ export function CloseEncounterSummaryDialog() {
 					<Item variant="muted" className="flex-col items-stretch gap-2 p-3">
 						<ItemContent className="gap-2">
 							<p className="text-xs font-medium text-muted-foreground">
-								สรุปความพร้อมก่อนปิดเคส (Pre-close Checklist)
+								สรุปความพร้อมก่อนปิดเคส
 							</p>
 							<div className="flex flex-col gap-2">
 								{checklistItems.map((item) => (
@@ -126,7 +126,7 @@ export function CloseEncounterSummaryDialog() {
 					<form.AppField name="dischargeInstructions">
 						{(field) => (
 							<field.TextareaField
-								label="คำแนะนำการดูแลเมื่อกลับบ้าน (Discharge Instructions)"
+								label="คำแนะนำการดูแลเมื่อกลับบ้าน"
 								placeholder="เช่น ป้อนยาต่อเนื่องจนครบ 7 วัน งดอาบน้ำ 5 วัน และสังเกตอาการ..."
 								rows={3}
 								disabled={isPending}

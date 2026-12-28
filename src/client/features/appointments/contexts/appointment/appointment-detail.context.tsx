@@ -1,3 +1,4 @@
+import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
 	createContext,
@@ -9,8 +10,6 @@ import {
 	useState,
 } from "react";
 import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
-import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
-import { useQueueOverlayContext } from "#/client/features/appointments/contexts/queue/queue-overlay.context";
 import type { AllowedAppointmentActions } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import { getAllowedAppointmentActions } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import {
@@ -67,7 +66,7 @@ interface AppointmentDetailContextValue {
 	getVetShortName: (veterinarianId: number | null) => string;
 	workSchedules: readonly VetWorkScheduleDto[];
 	approvedLeaves: readonly StaffLeaveRecordDto[];
-	businessHours: readonly ClinicBusinessHourDto[];
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 	closures: readonly ClinicClosureDto[];
 	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
 	appointmentReminders: readonly AppointmentReminderItemDto[];
@@ -118,6 +117,7 @@ export function AppointmentDetailProvider({
 }: {
 	children: ReactNode;
 }) {
+	const navigate = useNavigate();
 	const {
 		selectedAppointmentId,
 		appointmentDetailOpenOptions,
@@ -126,8 +126,6 @@ export function AppointmentDetailProvider({
 		openCreateBooking,
 		openImpactedSheet,
 	} = useAppointmentOverlayContext();
-	const { setSelectedMode } = useAppointmentsHeaderContext();
-	const { openQueueDetail } = useQueueOverlayContext();
 	const {
 		todayIso,
 		appointments,
@@ -392,11 +390,12 @@ export function AppointmentDetailProvider({
 
 	const handleOpenQueueBoard = useCallback(() => {
 		const queueId = appointment?.linkedQueueEntryId;
-		setSelectedMode("queue");
-		if (queueId) {
-			openQueueDetail(queueId);
-		}
-	}, [appointment?.linkedQueueEntryId, openQueueDetail, setSelectedMode]);
+		closeAppointmentDetail();
+		void navigate({
+			to: "/queues",
+			search: queueId ? { queueId } : {},
+		});
+	}, [appointment?.linkedQueueEntryId, closeAppointmentDetail, navigate]);
 
 	const handleRebookAppointment = useCallback(() => {
 		if (!appointment) return;

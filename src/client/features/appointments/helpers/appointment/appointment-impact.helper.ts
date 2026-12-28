@@ -93,7 +93,7 @@ function isPreVisitAppointmentEligible(
 function findAvailableReplacementVets(params: {
 	appointment: AppointmentItemDto;
 	vets: readonly AppointmentVetSummaryDto[];
-	businessHours: readonly ClinicBusinessHourDto[];
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 	closures: readonly ClinicClosureDto[];
 	workSchedules: readonly VetWorkScheduleDto[];
 	approvedLeaves: readonly VetApprovedLeaveDto[];
@@ -146,7 +146,7 @@ export function findAllImpactedAppointments(params: {
 	todayIso: string;
 	appointments: readonly AppointmentItemDto[];
 	vets: readonly AppointmentVetSummaryDto[];
-	businessHours: readonly ClinicBusinessHourDto[];
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 	closures: readonly ClinicClosureDto[];
 	workSchedules: readonly VetWorkScheduleDto[];
 	approvedLeaves: readonly VetApprovedLeaveDto[];

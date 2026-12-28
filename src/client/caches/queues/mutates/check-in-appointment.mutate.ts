@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { appointmentKeys } from "#/client/caches/appointments/keys";
 import type { CheckInAppointmentInput } from "#/shared/schemas/queues/queue-inputs.schema";
 import type { QueueMutationResponse } from "#/shared/schemas/queues/queue-responses.schema";
 import { checkInAppointmentInStore } from "../mocks/queues.mock-store";
@@ -18,12 +17,7 @@ export function useCheckInAppointmentMutation() {
 			},
 		},
 		onSuccess: async (result) => {
-			await Promise.all([
-				syncQueueBoardCache(queryClient, result.board),
-				queryClient.invalidateQueries({
-					queryKey: appointmentKeys.board(),
-				}),
-			]);
+			await syncQueueBoardCache(queryClient, result.board);
 		},
 	});
 }

@@ -2,11 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { SuggestedSlotOption } from "#/client/features/appointments/contexts/appointment/appointment-new-booking.context";
 import { useAppointmentNewBookingContext } from "#/client/features/appointments/contexts/appointment/appointment-new-booking.context";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
-import {
-	buildTimeSlotMinutes,
-	CALENDAR_END_MINUTE,
-	CALENDAR_START_MINUTE,
-} from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
+import { buildTimeSlotMinutes } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
 import {
 	formatVeterinarianFieldValue,
@@ -41,6 +37,7 @@ export function useAppointmentNewFieldDateTime() {
 		appointments,
 		vets,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -82,8 +79,8 @@ export function useAppointmentNewFieldDateTime() {
 
 	const startTimeOptions = useMemo(() => {
 		return buildTimeSlotMinutes(
-			CALENDAR_START_MINUTE,
-			CALENDAR_END_MINUTE - 15,
+			calendarBounds.startMinute,
+			calendarBounds.endMinute - 15,
 			15,
 		).map((min) => {
 			const timeLabel = `${formatMinutesToHhMm(min)} น.`;
@@ -115,6 +112,8 @@ export function useAppointmentNewFieldDateTime() {
 		appointments,
 		approvedLeaves,
 		businessHours,
+		calendarBounds.endMinute,
+		calendarBounds.startMinute,
 		closures,
 		durationMinutesNum,
 		open,

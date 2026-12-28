@@ -27,13 +27,14 @@ export function useAppointmentFilterByVets() {
 			}
 			if (selectedRange === "week") {
 				const weekDates = buildWeekDates(selectedDateParam);
-				const validDates = showWeeklyHolidays
-					? weekDates
-					: weekDates.filter(
-							(isoDate) =>
-								getClinicBusinessIntervalsForDate(isoDate, businessHours)
-									.length > 0,
-						);
+				const validDates =
+					showWeeklyHolidays || businessHours === undefined
+						? weekDates
+						: weekDates.filter(
+								(isoDate) =>
+									getClinicBusinessIntervalsForDate(isoDate, businessHours)
+										.length > 0,
+							);
 				return validDates.includes(appointmentDate);
 			}
 			return appointmentDate === selectedDateParam;

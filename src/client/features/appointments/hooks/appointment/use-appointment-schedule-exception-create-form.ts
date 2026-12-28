@@ -2,11 +2,7 @@ import { useStore } from "@tanstack/react-form";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppointmentScheduleExceptionContext } from "#/client/features/appointments/contexts/appointment/appointment-schedule-exception.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
-import {
-	buildTimeSlotMinutes,
-	CALENDAR_END_MINUTE,
-	CALENDAR_START_MINUTE,
-} from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
+import { buildTimeSlotMinutes } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import {
 	formatIntervalRangesSummary,
 	getScheduleExceptionTypesForIntent,
@@ -57,6 +53,7 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		appointments,
 		vets,
 		businessHours,
+		calendarBounds,
 		closures,
 		workSchedules,
 		approvedLeaves,
@@ -136,7 +133,7 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		const defaultStart = openOptions?.prefillStartMinute ?? 12 * 60;
 		const defaultEnd =
 			openOptions?.prefillEndMinute ??
-			Math.min(CALENDAR_END_MINUTE, defaultStart + 60);
+			Math.min(calendarBounds.endMinute, defaultStart + 60);
 		const defaultType: ScheduleExceptionTypeDto =
 			openOptions?.prefillExceptionType ??
 			(openOptions?.prefillIntent === "EXTRA_OPEN"
@@ -157,7 +154,16 @@ export function useAppointmentScheduleExceptionCreateForm() {
 			},
 			{ keepDefaultValues: true },
 		);
-	}, [clearDraft, draft, form, isOpen, openOptions, selectedDateParam, vets]);
+	}, [
+		calendarBounds.endMinute,
+		clearDraft,
+		draft,
+		form,
+		isOpen,
+		openOptions,
+		selectedDateParam,
+		vets,
+	]);
 
 	const values = useStore(
 		form.store,
@@ -237,27 +243,27 @@ export function useAppointmentScheduleExceptionCreateForm() {
 	const startTimeOptions = useMemo(
 		() =>
 			buildTimeSlotMinutes(
-				CALENDAR_START_MINUTE,
-				CALENDAR_END_MINUTE - 15,
+				calendarBounds.startMinute,
+				calendarBounds.endMinute - 15,
 				15,
 			).map((min) => ({
 				value: String(min),
 				label: `${formatMinutesToHhMm(min)} น.`,
 			})),
-		[],
+		[calendarBounds.endMinute, calendarBounds.startMinute],
 	);
 
 	const endTimeOptions = useMemo(
 		() =>
 			buildTimeSlotMinutes(
-				CALENDAR_START_MINUTE + 15,
-				CALENDAR_END_MINUTE,
+				calendarBounds.startMinute + 15,
+				calendarBounds.endMinute,
 				15,
 			).map((min) => ({
 				value: String(min),
 				label: `${formatMinutesToHhMm(min)} น.`,
 			})),
-		[],
+		[calendarBounds.endMinute, calendarBounds.startMinute],
 	);
 
 	const blockTypeOptions = useMemo(
@@ -304,20 +310,23 @@ export function useAppointmentScheduleExceptionCreateForm() {
 			if (!Number.isFinite(nextStart)) return;
 			const currentDuration = Math.max(15, endMinuteNum - startMinuteNum);
 			const nextEnd = Math.min(
-				CALENDAR_END_MINUTE,
+				calendarBounds.endMinute,
 				nextStart + currentDuration,
 			);
 			form.setFieldValue("endMinuteOfDay", String(nextEnd));
 		},
-		[endMinuteNum, form, startMinuteNum],
+		[calendarBounds.endMinute, endMinuteNum, form, startMinuteNum],
 	);
 
 	const applyDurationPreset = useCallback(
 		(minutes: number) => {
-			const nextEnd = Math.min(CALENDAR_END_MINUTE, startMinuteNum + minutes);
+			const nextEnd = Math.min(
+				calendarBounds.endMinute,
+				startMinuteNum + minutes,
+			);
 			form.setFieldValue("endMinuteOfDay", String(nextEnd));
 		},
-		[form, startMinuteNum],
+		[calendarBounds.endMinute, form, startMinuteNum],
 	);
 
 	const applyLunchPreset = useCallback(() => {
@@ -370,16 +379,19 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		}
 		return {
 			vetShortName: getVetShortName(vetIdNum),
-			businessHoursLabel: formatIntervalRangesSummary(
-				evaluation.businessIntervals,
-				"ปิดทำการ (วันหยุดประจำสัปดาห์)",
-			),
+			businessHoursLabel:
+				businessHours === undefined
+					? "ไม่สามารถโหลดเวลาทำการได้"
+					: formatIntervalRangesSummary(
+							evaluation.businessIntervals,
+							"ปิดทำการ (วันหยุดประจำสัปดาห์)",
+						),
 			dutyLabel: formatIntervalRangesSummary(
 				evaluation.dutyIntervals,
 				"ไม่มีตารางเวรปกติในวันนี้",
 			),
 		};
-	}, [evaluation, getVetShortName, vetIdNum]);
+	}, [businessHours, evaluation, getVetShortName, vetIdNum]);
 
 	return {
 		formId: APPOINTMENT_SCHEDULE_EXCEPTION_FORM_ID,

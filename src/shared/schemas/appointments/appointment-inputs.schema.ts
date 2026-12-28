@@ -11,13 +11,11 @@ import {
 	appointmentRangeSchema,
 	appointmentReminderChannelSchema,
 	appointmentReminderTypeSchema,
-	appointmentsModeSchema,
 	appointmentTypeSchema,
 	scheduleExceptionTypeSchema,
 } from "./appointment-enums.schema";
 
 export const appointmentsSearchSchema = z.object({
-	mode: appointmentsModeSchema.optional(),
 	range: appointmentRangeSchema.optional(),
 	date: z
 		.string()
@@ -25,6 +23,7 @@ export const appointmentsSearchSchema = z.object({
 		.optional()
 		.catch(undefined),
 	followUpId: z.coerce.number().int().positive().optional().catch(undefined),
+	appointmentId: z.coerce.number().int().positive().optional().catch(undefined),
 });
 export type AppointmentsSearchParams = z.infer<typeof appointmentsSearchSchema>;
 

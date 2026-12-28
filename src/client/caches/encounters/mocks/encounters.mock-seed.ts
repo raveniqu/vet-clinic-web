@@ -2,6 +2,7 @@ import {
 	SEED_ASSISTANT_MINT_EMPLOYEE,
 	SEED_OWNER_EMPLOYEE,
 } from "#/client/caches/employees/mocks/employees.mock-seed";
+import { getRealSeedParty } from "#/client/caches/shared/real-parties.mock-seed";
 import {
 	addDaysToIsoDate,
 	buildBangkokIsoDateTime,
@@ -313,10 +314,130 @@ export const SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID: Readonly<
 	},
 };
 
+const LEGACY_PET_ID_TO_REAL_PET_ID: Readonly<Record<number, number>> = {
+	9141: 176, // เฉาก๊วย (Direct Emergency)
+	9105: 178, // โอติส (Q-002)
+	9106: 192, // ลัคกี้ (Q-003)
+	9107: 194, // ลูฟี่ (Q-004)
+	9150: 183, // โมจิ
+	9151: 187, // ไมโล (สุนัข)
+	9152: 185, // โคโค่ (matches followUp #2, #8)
+	9153: 184, // เรียม (matches followUp #7)
+	9154: 186, // โอริโอ้
+	9155: 188, // ไข่เจียว
+	9156: 193, // เล่าปี่ (matches followUp #5)
+	9157: 182, // โซเฟีย (matches followUp #1)
+	9158: 189, // ตาหวาน (matches followUp #6)
+	9159: 190, // เศรษฐี (matches followUp #3)
+	9160: 191, // ซานตี้
+	9161: 177, // ไมโล (แมว, matches followUp #4)
+	9162: 180, // โอเล่
+	9163: 179, // มะลิ
+	9164: 481, // ไทเกอร์
+	9165: 187, // ไมโล (สุนัข, matches followUp #9)
+	9166: 481, // ไทเกอร์
+};
+
+function mapEncounterSeedPetId(petId: number): number {
+	return LEGACY_PET_ID_TO_REAL_PET_ID[petId] ?? petId;
+}
+
+function remapRecordValues<T>(
+	record: Readonly<Record<number, readonly T[]>>,
+	mapper: (item: T) => T,
+): Record<number, T[]> {
+	const result: Record<number, T[]> = {};
+	for (const [key, list] of Object.entries(record)) {
+		result[Number(key)] = list.map(mapper);
+	}
+	return result;
+}
+
+function remapEncountersSeedToRealParties(
+	seed: EncountersMockSeedData,
+): EncountersMockSeedData {
+	const encounterOwnerPetById = new Map<
+		number,
+		{ petId: number; ownerId: number; ownerName: string }
+	>();
+
+	const encounters = seed.encounters.map((enc) => {
+		const realPetId = LEGACY_PET_ID_TO_REAL_PET_ID[enc.petId];
+		if (!realPetId) return enc;
+		const party = getRealSeedParty(realPetId);
+		encounterOwnerPetById.set(enc.encounterId, {
+			petId: party.petId,
+			ownerId: party.ownerId,
+			ownerName: party.ownerName,
+		});
+		return {
+			...enc,
+			petId: party.petId,
+			petCode: party.petCode,
+			petName: party.petName,
+			speciesName: party.speciesName,
+			speciesGroup: party.speciesGroup,
+			breedName: party.breedName,
+			petStatus: party.petStatus,
+			ownerId: party.ownerId,
+			ownerCode: party.ownerCode,
+			ownerName: party.ownerName,
+			ownerPhone: party.ownerPhone,
+			ownerIsJuristic: party.ownerIsJuristic,
+		};
+	});
+
+	return {
+		...seed,
+		encounters,
+		medicalDocuments: seed.medicalDocuments.map((doc) => ({
+			...doc,
+			petId: mapEncounterSeedPetId(doc.petId),
+		})),
+		vitalSignsByEncounterId: remapRecordValues(
+			seed.vitalSignsByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+		inClinicMedicationsByEncounterId: remapRecordValues(
+			seed.inClinicMedicationsByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+		prescriptionsByEncounterId: remapRecordValues(
+			seed.prescriptionsByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+		diagnosticOrdersByEncounterId: remapRecordValues(
+			seed.diagnosticOrdersByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+		treatmentConsentsByEncounterId: remapRecordValues(
+			seed.treatmentConsentsByEncounterId,
+			(item) => {
+				const mapped = encounterOwnerPetById.get(item.encounterId);
+				if (!mapped) {
+					return { ...item, petId: mapEncounterSeedPetId(item.petId) };
+				}
+				return {
+					...item,
+					petId: mapped.petId,
+					ownerId: mapped.ownerId,
+					signedByName: mapped.ownerName,
+				};
+			},
+		),
+		surgeryRecordsByEncounterId: remapRecordValues(
+			seed.surgeryRecordsByEncounterId,
+			(item) => ({ ...item, petId: mapEncounterSeedPetId(item.petId) }),
+		),
+	};
+}
+
 export function createInitialEncountersSeed(
 	todayIso = getTodayBangkokIsoDate(),
 ): EncountersMockSeedData {
 	const yesterdayIso = addDaysToIsoDate(todayIso, -1);
+	const twoDaysAgoIso = addDaysToIsoDate(todayIso, -2);
+	const threeDaysAgoIso = addDaysToIsoDate(todayIso, -3);
 	const vetId = SEED_OWNER_EMPLOYEE.employeeId;
 	const vetName = SEED_OWNER_EMPLOYEE.fullName;
 	const assistantId = SEED_ASSISTANT_MINT_EMPLOYEE.employeeId;
@@ -472,14 +593,14 @@ export function createInitialEncountersSeed(
 			cancellationReason: null,
 			updatedAt: q4CompletedAt,
 		},
-		// #5: IN_PROGRESS #3
+		// #5: Historical IN_PROGRESS (decoupled from today's queue board)
 		{
 			encounterId: 5,
 			encounterNumber: "ENC-202612-OP0005",
-			queueEntryId: 105,
-			queueDate: todayIso,
-			queueNumber: "Q-006",
-			queueSequenceNumber: 6,
+			queueEntryId: null,
+			queueDate: yesterdayIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9150,
 			petCode: "PET-202612-AA0150",
@@ -502,20 +623,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "IN_PROGRESS",
-			startedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 40),
+			startedAt: buildBangkokIsoDateTime(yesterdayIso, 16 * 60 + 10),
 			closedAt: null,
 			closedByName: null,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 40),
+			updatedAt: buildBangkokIsoDateTime(yesterdayIso, 16 * 60 + 10),
 		},
-		// #6: WAITING_RESULTS #2
+		// #6: Historical WAITING_RESULTS (decoupled from today's queue board)
 		{
 			encounterId: 6,
 			encounterNumber: "ENC-202612-OP0006",
-			queueEntryId: 106,
-			queueDate: todayIso,
-			queueNumber: "Q-007",
-			queueSequenceNumber: 7,
+			queueEntryId: null,
+			queueDate: yesterdayIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9151,
 			petCode: "PET-202612-AA0151",
@@ -538,20 +659,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "UNASSESSED",
 			conditionAssessmentStatus: "HAS_CONDITIONS",
 			encounterStatus: "WAITING_RESULTS",
-			startedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 25),
+			startedAt: buildBangkokIsoDateTime(yesterdayIso, 15 * 60 + 25),
 			closedAt: null,
 			closedByName: null,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 25),
+			updatedAt: buildBangkokIsoDateTime(yesterdayIso, 15 * 60 + 25),
 		},
-		// #7: READY_FOR_DISCHARGE #1
+		// #7: Historical READY_FOR_DISCHARGE (decoupled from today's queue board)
 		{
 			encounterId: 7,
 			encounterNumber: "ENC-202612-OP0007",
-			queueEntryId: 107,
-			queueDate: todayIso,
-			queueNumber: "Q-008",
-			queueSequenceNumber: 8,
+			queueEntryId: null,
+			queueDate: yesterdayIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9152,
 			petCode: "PET-202612-AA0152",
@@ -574,20 +695,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "READY_FOR_DISCHARGE",
-			startedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 55),
+			startedAt: buildBangkokIsoDateTime(yesterdayIso, 13 * 60 + 55),
 			closedAt: null,
 			closedByName: null,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 50),
+			updatedAt: buildBangkokIsoDateTime(yesterdayIso, 14 * 60 + 50),
 		},
-		// #8: CLOSED TODAY #2
+		// #8: Historical CLOSED #1
 		{
 			encounterId: 8,
 			encounterNumber: "ENC-202612-OP0008",
-			queueEntryId: 108,
-			queueDate: todayIso,
-			queueNumber: "Q-009",
-			queueSequenceNumber: 9,
+			queueEntryId: null,
+			queueDate: yesterdayIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9153,
 			petCode: "PET-202612-AA0153",
@@ -610,20 +731,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 30),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 50),
+			startedAt: buildBangkokIsoDateTime(yesterdayIso, 11 * 60 + 30),
+			closedAt: buildBangkokIsoDateTime(yesterdayIso, 11 * 60 + 50),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 50),
+			updatedAt: buildBangkokIsoDateTime(yesterdayIso, 11 * 60 + 50),
 		},
-		// #9: CLOSED TODAY #3
+		// #9: Historical CLOSED #2
 		{
 			encounterId: 9,
 			encounterNumber: "ENC-202612-OP0009",
-			queueEntryId: 109,
-			queueDate: todayIso,
-			queueNumber: "Q-010",
-			queueSequenceNumber: 10,
+			queueEntryId: null,
+			queueDate: yesterdayIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9154,
 			petCode: "PET-202612-AA0154",
@@ -646,20 +767,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "HAS_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 15),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 35),
+			startedAt: buildBangkokIsoDateTime(yesterdayIso, 10 * 60 + 15),
+			closedAt: buildBangkokIsoDateTime(yesterdayIso, 10 * 60 + 35),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 35),
+			updatedAt: buildBangkokIsoDateTime(yesterdayIso, 10 * 60 + 35),
 		},
-		// #10: CLOSED TODAY #4
+		// #10: Historical CLOSED #3
 		{
 			encounterId: 10,
 			encounterNumber: "ENC-202612-OP0010",
-			queueEntryId: 110,
-			queueDate: todayIso,
-			queueNumber: "Q-011",
-			queueSequenceNumber: 11,
+			queueEntryId: null,
+			queueDate: twoDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9155,
 			petCode: "PET-202612-AA0155",
@@ -682,20 +803,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 10),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 42),
+			startedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 16 * 60 + 10),
+			closedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 16 * 60 + 42),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 42),
+			updatedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 16 * 60 + 42),
 		},
-		// #11: CLOSED TODAY #5
+		// #11: Historical CLOSED #4
 		{
 			encounterId: 11,
 			encounterNumber: "ENC-202612-OP0011",
-			queueEntryId: 111,
-			queueDate: todayIso,
-			queueNumber: "Q-012",
-			queueSequenceNumber: 12,
+			queueEntryId: null,
+			queueDate: twoDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9156,
 			petCode: "PET-202612-AA0156",
@@ -718,20 +839,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 5),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 25),
+			startedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 15 * 60 + 5),
+			closedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 15 * 60 + 25),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 25),
+			updatedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 15 * 60 + 25),
 		},
-		// #12: CLOSED TODAY #6
+		// #12: Historical CLOSED #5
 		{
 			encounterId: 12,
 			encounterNumber: "ENC-202612-OP0012",
-			queueEntryId: 112,
-			queueDate: todayIso,
-			queueNumber: "Q-013",
-			queueSequenceNumber: 13,
+			queueEntryId: null,
+			queueDate: twoDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9157,
 			petCode: "PET-202612-AA0157",
@@ -754,20 +875,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 55),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 18),
+			startedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 14 * 60 + 55),
+			closedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 15 * 60 + 18),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 18),
+			updatedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 15 * 60 + 18),
 		},
-		// #13: CLOSED TODAY #7
+		// #13: Historical CLOSED #6
 		{
 			encounterId: 13,
 			encounterNumber: "ENC-202612-OP0013",
-			queueEntryId: 113,
-			queueDate: todayIso,
-			queueNumber: "Q-014",
-			queueSequenceNumber: 14,
+			queueEntryId: null,
+			queueDate: twoDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9158,
 			petCode: "PET-202612-AA0158",
@@ -790,20 +911,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "HAS_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 50),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 22),
+			startedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 13 * 60 + 50),
+			closedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 14 * 60 + 22),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 22),
+			updatedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 14 * 60 + 22),
 		},
-		// #14: CLOSED TODAY #8
+		// #14: Historical CLOSED #7
 		{
 			encounterId: 14,
 			encounterNumber: "ENC-202612-OP0014",
-			queueEntryId: 114,
-			queueDate: todayIso,
-			queueNumber: "Q-015",
-			queueSequenceNumber: 15,
+			queueEntryId: null,
+			queueDate: twoDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9159,
 			petCode: "PET-202612-AA0159",
@@ -826,20 +947,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 45),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 5),
+			startedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 11 * 60 + 45),
+			closedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 12 * 60 + 5),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 5),
+			updatedAt: buildBangkokIsoDateTime(twoDaysAgoIso, 12 * 60 + 5),
 		},
-		// #15: CLOSED TODAY #9
+		// #15: Historical CLOSED #8
 		{
 			encounterId: 15,
 			encounterNumber: "ENC-202612-OP0015",
-			queueEntryId: 115,
-			queueDate: todayIso,
-			queueNumber: "Q-016",
-			queueSequenceNumber: 16,
+			queueEntryId: null,
+			queueDate: threeDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9160,
 			petCode: "PET-202612-AA0160",
@@ -862,20 +983,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 40),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 2),
+			startedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 16 * 60 + 40),
+			closedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 17 * 60 + 2),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 2),
+			updatedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 17 * 60 + 2),
 		},
-		// #16: CLOSED TODAY #10
+		// #16: Historical CLOSED #9
 		{
 			encounterId: 16,
 			encounterNumber: "ENC-202612-OP0016",
-			queueEntryId: 116,
-			queueDate: todayIso,
-			queueNumber: "Q-017",
-			queueSequenceNumber: 17,
+			queueEntryId: null,
+			queueDate: threeDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9161,
 			petCode: "PET-202612-AA0161",
@@ -898,20 +1019,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 30),
-			closedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 12),
+			startedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 15 * 60 + 30),
+			closedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 16 * 60 + 12),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 12),
+			updatedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 16 * 60 + 12),
 		},
-		// #17: CLOSED TODAY #11
+		// #17: Historical CLOSED #10
 		{
 			encounterId: 17,
 			encounterNumber: "ENC-202612-OP0017",
-			queueEntryId: 117,
-			queueDate: todayIso,
-			queueNumber: "Q-018",
-			queueSequenceNumber: 18,
+			queueEntryId: null,
+			queueDate: threeDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9162,
 			petCode: "PET-202612-AA0162",
@@ -934,20 +1055,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "UNASSESSED",
 			conditionAssessmentStatus: "UNASSESSED",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 25),
-			closedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 50),
+			startedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 14 * 60 + 25),
+			closedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 14 * 60 + 50),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 50),
+			updatedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 14 * 60 + 50),
 		},
-		// #18: CLOSED TODAY #12
+		// #18: Historical CLOSED #11
 		{
 			encounterId: 18,
 			encounterNumber: "ENC-202612-OP0018",
-			queueEntryId: 118,
-			queueDate: todayIso,
-			queueNumber: "Q-019",
-			queueSequenceNumber: 19,
+			queueEntryId: null,
+			queueDate: threeDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9163,
 			petCode: "PET-202612-AA0163",
@@ -970,20 +1091,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "NO_KNOWN_ALLERGIES",
 			conditionAssessmentStatus: "NO_KNOWN_CONDITIONS",
 			encounterStatus: "CLOSED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 15),
-			closedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 38),
+			startedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 11 * 60 + 15),
+			closedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 11 * 60 + 38),
 			closedByName: vetName,
 			cancellationReason: null,
-			updatedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 38),
+			updatedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 11 * 60 + 38),
 		},
-		// #19: CANCELLED TODAY
+		// #19: Historical CANCELLED
 		{
 			encounterId: 19,
 			encounterNumber: "ENC-202612-CN0019",
-			queueEntryId: 119,
-			queueDate: todayIso,
-			queueNumber: "Q-020",
-			queueSequenceNumber: 20,
+			queueEntryId: null,
+			queueDate: threeDaysAgoIso,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9164,
 			petCode: "PET-202612-AA0164",
@@ -1006,20 +1127,20 @@ export function createInitialEncountersSeed(
 			allergyAssessmentStatus: "UNASSESSED",
 			conditionAssessmentStatus: "UNASSESSED",
 			encounterStatus: "CANCELLED",
-			startedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 10),
-			closedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 20),
+			startedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 10 * 60 + 10),
+			closedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 10 * 60 + 20),
 			closedByName: vetName,
 			cancellationReason: "เจ้าของสัตว์ขอย้ายไปตรวจโรงพยาบาลใกล้บ้าน",
-			updatedAt: buildBangkokIsoDateTime(todayIso, 7 * 60 + 20),
+			updatedAt: buildBangkokIsoDateTime(threeDaysAgoIso, 10 * 60 + 20),
 		},
 		// #20: CLOSED YESTERDAY #1 (History row, does NOT count in closedTodayCount)
 		{
 			encounterId: 20,
 			encounterNumber: "ENC-202612-HS0020",
-			queueEntryId: 120,
+			queueEntryId: null,
 			queueDate: yesterdayIso,
-			queueNumber: "Q-001",
-			queueSequenceNumber: 1,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9165,
 			petCode: "PET-202612-AA0165",
@@ -1052,10 +1173,10 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 21,
 			encounterNumber: "ENC-202612-HS0021",
-			queueEntryId: 121,
+			queueEntryId: null,
 			queueDate: yesterdayIso,
-			queueNumber: "Q-002",
-			queueSequenceNumber: 2,
+			queueNumber: null,
+			queueSequenceNumber: null,
 			appointmentId: null,
 			petId: 9166,
 			petCode: "PET-202612-AA0166",
@@ -1649,7 +1770,7 @@ export function createInitialEncountersSeed(
 				: [];
 	}
 
-	return {
+	return remapEncountersSeedToRealParties({
 		referenceTodayIso: todayIso,
 		encounters,
 		medicalDocuments,
@@ -2556,5 +2677,5 @@ export function createInitialEncountersSeed(
 				},
 			],
 		},
-	};
+	});
 }

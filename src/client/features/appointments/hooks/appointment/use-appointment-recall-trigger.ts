@@ -10,7 +10,7 @@ import type { AppointmentRecallTab } from "#/client/features/appointments/models
 import {
 	APPOINTMENT_DOMAIN_CAPABILITIES,
 	APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS,
-} from "#/client/features/appointments/models/appointment-domain-capabilities.model";
+} from "#/client/shared/helpers/domain-capabilities.helper";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 export function useAppointmentRecallTrigger() {

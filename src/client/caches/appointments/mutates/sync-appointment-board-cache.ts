@@ -14,9 +14,6 @@ export async function applyAppointmentBoardSnapshot(
 	);
 	await Promise.all([
 		queryClient.invalidateQueries({
-			queryKey: appointmentKeys.board(),
-		}),
-		queryClient.invalidateQueries({
 			queryKey: queueKeys.board(),
 		}),
 		queryClient.invalidateQueries({

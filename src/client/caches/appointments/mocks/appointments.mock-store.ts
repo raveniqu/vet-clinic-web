@@ -3,6 +3,11 @@ import {
 	getCoreClosuresSnapshot,
 } from "#/client/caches/core/mocks/core.mock-store";
 import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
+import type { RealPatientHydrationMap } from "#/client/caches/shared/real-patient-hydration";
+import {
+	getActivePatientHydration,
+	registerPatientHydrationListener,
+} from "#/client/caches/shared/real-patient-hydration";
 import {
 	evaluateScheduleExceptionCandidate,
 	evaluateSlotAvailability,
@@ -62,12 +67,12 @@ import type {
 	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
+import type { ClinicBusinessHourDto } from "#/shared/schemas/core/core-responses.schema";
 import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 import type { PetVaccinePlanDto } from "#/shared/schemas/pets/pet-responses.schema";
 import {
 	APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	createInitialAppointmentBoardData,
-	SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
 } from "./appointments.mock-seed";
 
 interface AppointmentsMockState {
@@ -244,9 +249,101 @@ export async function getAppointmentsBoardSnapshot(): Promise<AppointmentBoardRe
 	return cloneBoard();
 }
 
+let isAppointmentsHydrationApplied = false;
+
+function applyHydrationToAppointmentsState(
+	hydration: RealPatientHydrationMap,
+): void {
+	if (isAppointmentsHydrationApplied) return;
+	isAppointmentsHydrationApplied = true;
+	const nextAppointments = mockState.board.appointments.map((apt) => {
+		const patient = hydration.bySourcePetId.get(apt.petId);
+		if (!patient) return apt;
+		return {
+			...apt,
+			ownerId: patient.ownerId,
+			ownerCode: patient.ownerCode,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			ownerLineId: patient.ownerLineId,
+			ownerEmail: patient.ownerEmail,
+			ownerAppointmentConsent: patient.ownerAppointmentConsent,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petAgeLabel: patient.petAgeLabel,
+			petStatus: patient.petStatus,
+		};
+	});
+
+	const nextReminders = mockState.board.reminders.map((rem) => {
+		const owner = hydration.bySourceOwnerId.get(rem.ownerId);
+		if (!owner) return rem;
+		return { ...rem, ownerId: owner.ownerId };
+	});
+
+	const nextFollowUps = mockState.board.followUps.map((item) => {
+		const patient = hydration.bySourcePetId.get(item.petId);
+		if (!patient) return item;
+		return {
+			...item,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petStatus: patient.petStatus,
+			ownerId: patient.ownerId,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			ownerAppointmentConsent: patient.ownerAppointmentConsent,
+		};
+	});
+
+	const nextVaccinePlans = mockState.board.vaccinePlans.map((item) => {
+		const patient = hydration.bySourcePetId.get(item.petId);
+		if (!patient) return item;
+		return {
+			...item,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petStatus: patient.petStatus,
+			ownerId: patient.ownerId,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			ownerAppointmentConsent: patient.ownerAppointmentConsent,
+		};
+	});
+
+	mockState.board = {
+		...mockState.board,
+		appointments: nextAppointments,
+		reminders: nextReminders,
+		followUps: nextFollowUps,
+		vaccinePlans: nextVaccinePlans,
+	};
+	notifyAppointmentsChanged();
+}
+
+registerPatientHydrationListener(applyHydrationToAppointmentsState);
+
 export async function resetAppointmentsMockInStore(): Promise<AppointmentBoardResponse> {
 	mockState = createInitialMockState();
-	notifyAppointmentsChanged();
+	isAppointmentsHydrationApplied = false;
+	const activeHydration = getActivePatientHydration();
+	if (activeHydration) {
+		applyHydrationToAppointmentsState(activeHydration);
+	} else {
+		notifyAppointmentsChanged();
+	}
 	return cloneBoard();
 }
 
@@ -259,6 +356,7 @@ function assertSlotAvailable(params: {
 	petStatus?: AppointmentItemDto["petStatus"];
 	appointmentType: AppointmentItemDto["appointmentType"];
 	ignoreAppointmentId?: number | null;
+	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 }): void {
 	const roster = getEmployeeRosterSnapshotSync();
 	const closures = getCoreClosuresSnapshot();
@@ -271,7 +369,7 @@ function assertSlotAvailable(params: {
 		petStatus: params.petStatus,
 		appointmentType: params.appointmentType,
 		ignoreAppointmentId: params.ignoreAppointmentId,
-		businessHours: SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
+		businessHours: params.businessHours,
 		closures,
 		workSchedules: roster.workSchedules,
 		approvedLeaves: roster.staffLeaves,
@@ -287,6 +385,7 @@ function assertSlotAvailable(params: {
 
 export async function createAppointmentInStore(
 	rawInput: CreateAppointmentInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<AppointmentMutationResponse> {
 	const parsed = createAppointmentInputSchema.parse(rawInput);
 
@@ -298,6 +397,7 @@ export async function createAppointmentInStore(
 		petId: parsed.petId,
 		petStatus: parsed.patientSnapshot?.petStatus ?? "ACTIVE",
 		appointmentType: parsed.appointmentType,
+		businessHours,
 	});
 
 	const nowIso = getBangkokNowIso();
@@ -417,6 +517,7 @@ export async function createAppointmentInStore(
 
 export async function updateAppointmentInStore(
 	rawInput: UpdateAppointmentInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<AppointmentMutationResponse> {
 	const parsed = updateAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.board.appointments.find(
@@ -436,6 +537,7 @@ export async function updateAppointmentInStore(
 		petStatus: existing.petStatus,
 		appointmentType: parsed.appointmentType,
 		ignoreAppointmentId: existing.appointmentId,
+		businessHours,
 	});
 
 	const resolvedServices = resolveServiceSnapshots(
@@ -471,6 +573,7 @@ export async function updateAppointmentInStore(
 
 export async function rescheduleAppointmentInStore(
 	rawInput: RescheduleAppointmentInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<AppointmentMutationResponse> {
 	const parsed = rescheduleAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.board.appointments.find(
@@ -490,6 +593,7 @@ export async function rescheduleAppointmentInStore(
 		petStatus: existing.petStatus,
 		appointmentType: existing.appointmentType,
 		ignoreAppointmentId: existing.appointmentId,
+		businessHours,
 	});
 
 	const nowIso = getBangkokNowIso();
@@ -599,6 +703,7 @@ export async function rescheduleAppointmentInStore(
 
 export async function reassignAppointmentVetInStore(
 	rawInput: ReassignAppointmentVetInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<AppointmentMutationResponse> {
 	const parsed = reassignAppointmentVetInputSchema.parse(rawInput);
 	const existing = mockState.board.appointments.find(
@@ -618,6 +723,7 @@ export async function reassignAppointmentVetInStore(
 		petStatus: existing.petStatus,
 		appointmentType: existing.appointmentType,
 		ignoreAppointmentId: existing.appointmentId,
+		businessHours,
 	});
 
 	const nowIso = getBangkokNowIso();
@@ -914,6 +1020,7 @@ export async function createAppointmentReminderInStore(
 
 export async function createScheduleExceptionInStore(
 	rawInput: CreateScheduleExceptionInput,
+	businessHours?: readonly ClinicBusinessHourDto[],
 ): Promise<ScheduleExceptionMutationResponse> {
 	const parsed = createScheduleExceptionInputSchema.parse(rawInput);
 	const closures = getCoreClosuresSnapshot();
@@ -924,7 +1031,7 @@ export async function createScheduleExceptionInStore(
 		exceptionDate: parsed.exceptionDate,
 		startMinuteOfDay: getBangkokMinuteOfDay(parsed.startAt),
 		endMinuteOfDay: getBangkokMinuteOfDay(parsed.endAt),
-		businessHours: SEED_APPOINTMENT_FALLBACK_BUSINESS_HOURS,
+		businessHours,
 		closures,
 		workSchedules: roster.workSchedules,
 		approvedLeaves: roster.staffLeaves,

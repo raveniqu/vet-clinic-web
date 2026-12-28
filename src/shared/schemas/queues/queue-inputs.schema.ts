@@ -11,6 +11,11 @@ import {
 	queueStatusSchema,
 } from "./queue-enums.schema";
 
+export const queuesSearchSchema = z.object({
+	queueId: z.coerce.number().int().positive().optional().catch(undefined),
+});
+export type QueuesSearchParams = z.infer<typeof queuesSearchSchema>;
+
 export const queueVisitReasonSchema = z
 	.string()
 	.trim()

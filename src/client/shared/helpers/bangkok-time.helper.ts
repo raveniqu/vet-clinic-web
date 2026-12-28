@@ -1,6 +1,14 @@
+import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 
 const BANGKOK_OFFSET = "+07:00";
+
+const THAI_TIME_FORMATTER = new Intl.DateTimeFormat("th-TH", {
+	hour: "2-digit",
+	minute: "2-digit",
+	hour12: false,
+	timeZone: "Asia/Bangkok",
+});
 
 export function parseIsoDateToUtcNoon(isoDate: string): Date {
 	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
@@ -71,4 +79,31 @@ export function buildBangkokIsoDateTime(
 ): string {
 	const hhMm = formatMinutesToHhMm(minuteOfDay);
 	return `${isoDate}T${hhMm}:00${BANGKOK_OFFSET}`;
+}
+
+export function formatThaiShortTime(isoDateTime: string | null): string {
+	if (!isoDateTime) return "—";
+	const parsed = new Date(isoDateTime);
+	if (Number.isNaN(parsed.getTime())) return "—";
+	return THAI_TIME_FORMATTER.format(parsed);
+}
+
+export function formatThaiTimeLabel(isoDateTime: string | null): string {
+	const formatted = formatThaiShortTime(isoDateTime);
+	return formatted === "—" ? "—" : `${formatted} น.`;
+}
+
+export function formatThaiTimeRange(startIso: string, endIso: string): string {
+	const start = formatThaiShortTime(startIso);
+	const end = formatThaiShortTime(endIso);
+	if (start === "—" || end === "—") return "—";
+	return `${start}–${end} น.`;
+}
+
+export function formatThaiDateTimeLabel(isoDateTime: string | null): string {
+	if (!isoDateTime) return "—";
+	const datePart = formatThaiShortDate(isoDateTime, "—");
+	const timePart = formatThaiTimeLabel(isoDateTime);
+	if (datePart === "—" || timePart === "—") return "—";
+	return `${datePart} · ${timePart}`;
 }

@@ -45,7 +45,6 @@ export function usePetVaccineActions() {
 					to: "/appointments",
 					search: {
 						date: linked.scheduledAt.slice(0, 10),
-						mode: "appointment",
 					},
 				});
 				return;

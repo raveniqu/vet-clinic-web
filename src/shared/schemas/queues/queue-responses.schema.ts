@@ -32,6 +32,7 @@ export const queueVetSummarySchema = z.object({
 export type QueueVetSummaryDto = z.infer<typeof queueVetSummarySchema>;
 
 export const queueLinkedEncounterSchema = z.object({
+	encounterId: z.int().positive(),
 	encounterNumber: z.string().trim().min(1).max(30),
 	encounterStatus: encounterStatusSchema,
 	startedAt: z.iso.datetime({ offset: true }),

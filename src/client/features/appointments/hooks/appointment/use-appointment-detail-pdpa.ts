@@ -6,7 +6,7 @@ import {
 	REMINDER_DELIVERY_META_MAP,
 	REMINDER_TYPE_LABEL_MAP,
 } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
-import { formatThaiDateTimeLabel } from "#/client/features/appointments/helpers/queue/queue-time.helper";
+import { formatThaiDateTimeLabel } from "#/client/shared/helpers/bangkok-time.helper";
 import type { AppointmentConfirmationStatusDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 
 const CONFIRMATION_ORDER: readonly AppointmentConfirmationStatusDto[] = [

@@ -30,9 +30,6 @@ export type AppointmentTypeDto = z.infer<typeof appointmentTypeSchema>;
 export const appointmentRangeSchema = z.enum(["day", "week", "month"]);
 export type AppointmentsRange = z.infer<typeof appointmentRangeSchema>;
 
-export const appointmentsModeSchema = z.enum(["appointment", "queue"]);
-export type AppointmentsMode = z.infer<typeof appointmentsModeSchema>;
-
 export const appointmentBookingChannelSchema = z.enum([
 	"COUNTER",
 	"PHONE",

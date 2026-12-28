@@ -49,6 +49,8 @@ import {
 	syncQueueEntryPetDeceasedInStore,
 	syncQueueEntrySafetyFromEncounterInStore,
 } from "#/client/caches/queues/mocks/queues.mock-store";
+import type { RealPatientHydrationMap } from "#/client/caches/shared/real-patient-hydration";
+import { registerPatientHydrationListener } from "#/client/caches/shared/real-patient-hydration";
 import { addDaysToIsoDate } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import { resolveDefaultEncounterTypeFromQueue } from "#/shared/helpers/encounter-queue-type.helper";
@@ -751,6 +753,7 @@ function syncEncountersFromQueueBoardInStore(board: QueueBoardResponse): void {
 		attachLinkedEncounterToQueueEntryInStore({
 			queueEntryId: entry.queueEntryId,
 			linkedEncounter: {
+				encounterId: encounter.encounterId,
 				encounterNumber: encounter.encounterNumber,
 				encounterStatus: encounter.encounterStatus,
 				startedAt: encounter.startedAt,
@@ -763,6 +766,93 @@ function syncEncountersFromQueueBoardInStore(board: QueueBoardResponse): void {
 registerQueueBoardSyncListener((board) => {
 	syncEncountersFromQueueBoardInStore(board);
 });
+
+let isEncountersHydrationApplied = false;
+
+function applyHydrationToEncountersState(
+	hydration: RealPatientHydrationMap,
+): void {
+	if (isEncountersHydrationApplied) return;
+	isEncountersHydrationApplied = true;
+	const mapPetId = (petId: number) =>
+		hydration.bySourcePetId.get(petId)?.petId ?? petId;
+	const mapOwnerId = (ownerId: number) =>
+		hydration.bySourceOwnerId.get(ownerId)?.ownerId ?? ownerId;
+
+	mockState.encounters = mockState.encounters.map((enc) => {
+		const patient = hydration.bySourcePetId.get(enc.petId);
+		if (!patient) return enc;
+		return {
+			...enc,
+			petId: patient.petId,
+			petCode: patient.petCode,
+			petName: patient.petName,
+			speciesName: patient.speciesName,
+			speciesGroup: patient.speciesGroup,
+			breedName: patient.breedName,
+			petStatus: patient.petStatus,
+			ownerId: patient.ownerId,
+			ownerCode: patient.ownerCode,
+			ownerName: patient.ownerName,
+			ownerPhone: patient.ownerPhone,
+			ownerIsJuristic: patient.ownerIsJuristic,
+		};
+	});
+
+	mockState.medicalDocuments = mockState.medicalDocuments.map((doc) => ({
+		...doc,
+		petId: mapPetId(doc.petId),
+	}));
+
+	for (const [encounterId, list] of mockState.vitalSignsByEncounterId) {
+		mockState.vitalSignsByEncounterId.set(
+			encounterId,
+			list.map((item) => ({ ...item, petId: mapPetId(item.petId) })),
+		);
+	}
+	for (const [
+		encounterId,
+		list,
+	] of mockState.inClinicMedicationsByEncounterId) {
+		mockState.inClinicMedicationsByEncounterId.set(
+			encounterId,
+			list.map((item) => ({ ...item, petId: mapPetId(item.petId) })),
+		);
+	}
+	for (const [encounterId, list] of mockState.prescriptionsByEncounterId) {
+		mockState.prescriptionsByEncounterId.set(
+			encounterId,
+			list.map((item) => ({ ...item, petId: mapPetId(item.petId) })),
+		);
+	}
+	for (const [encounterId, list] of mockState.diagnosticOrdersByEncounterId) {
+		mockState.diagnosticOrdersByEncounterId.set(
+			encounterId,
+			list.map((item) => ({ ...item, petId: mapPetId(item.petId) })),
+		);
+	}
+	for (const [encounterId, list] of mockState.treatmentConsentsByEncounterId) {
+		mockState.treatmentConsentsByEncounterId.set(
+			encounterId,
+			list.map((item) => ({
+				...item,
+				petId: mapPetId(item.petId),
+				ownerId: mapOwnerId(item.ownerId),
+				signedByName:
+					hydration.bySourceOwnerId.get(item.ownerId)?.ownerName ??
+					item.signedByName,
+			})),
+		);
+	}
+	for (const [encounterId, list] of mockState.surgeryRecordsByEncounterId) {
+		mockState.surgeryRecordsByEncounterId.set(
+			encounterId,
+			list.map((item) => ({ ...item, petId: mapPetId(item.petId) })),
+		);
+	}
+}
+
+registerPatientHydrationListener(applyHydrationToEncountersState);
 
 function compareEncountersEmergencyFirst(
 	a: EncounterListItemDto,
@@ -974,6 +1064,7 @@ export async function receiveEncounterFromQueueInStore(
 			queueEntryId: parsed.queueEntryId,
 			veterinarianId: parsed.veterinarianId,
 			linkedEncounter: {
+				encounterId,
 				encounterNumber,
 				encounterStatus: "IN_PROGRESS",
 				startedAt: nowIso,
