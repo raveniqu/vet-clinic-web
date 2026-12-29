@@ -2,8 +2,6 @@ import type { ChangeEvent, FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCreateServiceCategoryMutation } from "#/client/caches/core/mutates/create-service-category.mutate";
 import { useUpdateServiceCategoryMutation } from "#/client/caches/core/mutates/update-service-category.mutate";
-import type { CoreActiveStatusDto } from "#/shared/schemas/core/core-enums.schema";
-import { standardServiceCategoryCodeSchema } from "#/shared/schemas/core/core-enums.schema";
 import {
 	createServiceCategoryInputSchema,
 	updateServiceCategoryInputSchema,
@@ -11,7 +9,7 @@ import {
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { isStandardSystemCategory } from "../helpers/clinic-services.helper";
 import {
-	CATEGORY_STATUS_OPTIONS,
+	CATEGORY_ACTIVE_OPTIONS,
 	CLINIC_SERVICE_CATEGORY_FORM_ID,
 } from "../models/clinic-services.model";
 
@@ -19,7 +17,7 @@ interface CategoryFormState {
 	readonly categoryName: string;
 	readonly parentCategoryId: string;
 	readonly description: string;
-	readonly status: CoreActiveStatusDto;
+	readonly isActive: boolean;
 }
 
 function buildBaselineState(params: {
@@ -49,7 +47,7 @@ function buildBaselineState(params: {
 						? String(target.parentCategoryId)
 						: "",
 				description: target.description ?? "",
-				status: target.status,
+				isActive: target.isActive,
 			};
 		}
 	}
@@ -61,7 +59,7 @@ function buildBaselineState(params: {
 				? String(defaultParentCategoryId)
 				: firstRootOptionId,
 		description: "",
-		status: "ACTIVE",
+		isActive: true,
 	};
 }
 
@@ -121,8 +119,7 @@ export function useClinicServicesCategoryFormView() {
 				.filter(
 					(cat) =>
 						cat.parentCategoryId === null &&
-						standardServiceCategoryCodeSchema.safeParse(cat.categoryCode)
-							.success &&
+						!cat.isCustom &&
 						cat.serviceCategoryId !== editCategoryId,
 				)
 				.sort((a, b) => a.displayOrder - b.displayOrder)
@@ -185,7 +182,7 @@ export function useClinicServicesCategoryFormView() {
 			formState.categoryName !== baseline.categoryName ||
 			formState.parentCategoryId !== baseline.parentCategoryId ||
 			formState.description !== baseline.description ||
-			formState.status !== baseline.status,
+			formState.isActive !== baseline.isActive,
 		[baseline, formState],
 	);
 
@@ -224,9 +221,9 @@ export function useClinicServicesCategoryFormView() {
 		[],
 	);
 
-	const handleStatusChange = useCallback((selected: string) => {
-		if (selected === "ACTIVE" || selected === "INACTIVE") {
-			setFormState((prev) => ({ ...prev, status: selected }));
+	const handleActiveChange = useCallback((selected: string) => {
+		if (selected === "true" || selected === "false") {
+			setFormState((prev) => ({ ...prev, isActive: selected === "true" }));
 			setErrorMessage(null);
 		}
 	}, []);
@@ -245,7 +242,7 @@ export function useClinicServicesCategoryFormView() {
 					categoryName: formState.categoryName,
 					description: formState.description.trim() || null,
 					parentCategoryId: parsedParentId,
-					status: "ACTIVE",
+					isActive: true,
 				});
 				if (!parsed.success) {
 					setErrorMessage(
@@ -281,7 +278,9 @@ export function useClinicServicesCategoryFormView() {
 				categoryName: formState.categoryName,
 				description: formState.description.trim() || null,
 				parentCategoryId: resolvedParentId,
-				status: isStandardRoot ? editingCategory.status : formState.status,
+				isActive: isStandardRoot
+					? editingCategory.isActive
+					: formState.isActive,
 			});
 
 			if (!parsedUpdate.success) {
@@ -293,22 +292,23 @@ export function useClinicServicesCategoryFormView() {
 
 			setErrorMessage(null);
 			try {
-				const updatedCategory = await updateMutation.mutateAsync(
-					parsedUpdate.data,
-				);
+				await updateMutation.mutateAsync(parsedUpdate.data);
 				if (
-					updatedCategory.parentCategoryId !== null &&
-					updatedCategory.parentCategoryId !== editingCategory.parentCategoryId
+					parsedUpdate.data.parentCategoryId !== null &&
+					parsedUpdate.data.parentCategoryId !==
+						editingCategory.parentCategoryId
 				) {
-					expandCategory(updatedCategory.parentCategoryId);
+					expandCategory(parsedUpdate.data.parentCategoryId);
 				}
-				const nextBaseline = buildBaselineState({
-					isEdit: true,
-					editingCategoryId: updatedCategory.serviceCategoryId,
-					defaultParentCategoryId: null,
-					firstRootOptionId,
-					categories: [updatedCategory],
-				});
+				const nextBaseline: CategoryFormState = {
+					categoryName: parsedUpdate.data.categoryName,
+					parentCategoryId:
+						parsedUpdate.data.parentCategoryId !== null
+							? String(parsedUpdate.data.parentCategoryId)
+							: "",
+					description: parsedUpdate.data.description ?? "",
+					isActive: parsedUpdate.data.isActive,
+				};
 				setBaseline(nextBaseline);
 				setFormState(nextBaseline);
 				completeDetailEditSave();
@@ -323,7 +323,6 @@ export function useClinicServicesCategoryFormView() {
 			createMutation,
 			editingCategory,
 			expandCategory,
-			firstRootOptionId,
 			forcePopOrCloseAfterSave,
 			formState,
 			isEdit,
@@ -339,7 +338,7 @@ export function useClinicServicesCategoryFormView() {
 		editingCategory,
 		formState,
 		standardRootOptions,
-		statusOptions: CATEGORY_STATUS_OPTIONS,
+		activeOptions: CATEGORY_ACTIVE_OPTIONS,
 		errorMessage,
 		isDirty,
 		isPending,
@@ -347,7 +346,7 @@ export function useClinicServicesCategoryFormView() {
 		handleCategoryNameChange,
 		handleParentCategoryChange,
 		handleDescriptionChange,
-		handleStatusChange,
+		handleActiveChange,
 		handleSubmit,
 		handleCancel: requestNavigateBackInSheet,
 	};

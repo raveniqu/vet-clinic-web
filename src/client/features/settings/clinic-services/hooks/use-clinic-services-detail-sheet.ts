@@ -1,8 +1,5 @@
 import { useMemo } from "react";
-import type {
-	CoreActiveStatusDto,
-	ServiceCatalogStatusDto,
-} from "#/shared/schemas/core/core-enums.schema";
+import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.schema";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import {
 	formatDurationSummary,
@@ -15,7 +12,7 @@ export interface ClinicServicesSheetHeaderMeta {
 	readonly title: string;
 	readonly description: string;
 	readonly kindBadgeLabel: string | null;
-	readonly categoryStatus: CoreActiveStatusDto | null;
+	readonly categoryIsActive: boolean | null;
 	readonly isStandardRoot: boolean;
 	readonly serviceStatus: ServiceCatalogStatusDto | null;
 	readonly activePriceText: string | null;
@@ -40,7 +37,7 @@ export function useClinicServicesDetailSheet() {
 				title: "รายละเอียดบริการและหมวดหมู่",
 				description: "ดูและจัดการข้อมูลบริการหรือหมวดหมู่ของคลินิก",
 				kindBadgeLabel: null,
-				categoryStatus: null,
+				categoryIsActive: null,
 				isStandardRoot: false,
 				serviceStatus: null,
 				activePriceText: null,
@@ -68,7 +65,7 @@ export function useClinicServicesDetailSheet() {
 						? `หมวดย่อยภายใต้ "${parentCategory.categoryName}"`
 						: "รายการบริการและหมวดย่อยภายใต้หมวดหมู่นี้"),
 				kindBadgeLabel: parentCategory ? "หมวดย่อย" : null,
-				categoryStatus: category?.status ?? null,
+				categoryIsActive: category?.isActive ?? null,
 				isStandardRoot: category ? isStandardSystemCategory(category) : false,
 				serviceStatus: null,
 				activePriceText: null,
@@ -106,7 +103,7 @@ export function useClinicServicesDetailSheet() {
 					? `หมวดหมู่: ${categoryTrail}`
 					: "จัดการข้อมูลบริการ ย้ายหมวดหมู่ และปรับปรุงประวัติราคา",
 				kindBadgeLabel: null,
-				categoryStatus: null,
+				categoryIsActive: null,
 				isStandardRoot: false,
 				serviceStatus: service?.status ?? null,
 				activePriceText: activePrice
@@ -122,7 +119,7 @@ export function useClinicServicesDetailSheet() {
 				description:
 					"สร้างหมวดย่อยภายใต้หมวดมาตรฐานคลินิกเพื่อจัดกลุ่มบริการให้ค้นหาได้สะดวกรวดเร็ว",
 				kindBadgeLabel: "หมวดย่อย",
-				categoryStatus: null,
+				categoryIsActive: null,
 				isStandardRoot: false,
 				serviceStatus: null,
 				activePriceText: null,
@@ -139,7 +136,7 @@ export function useClinicServicesDetailSheet() {
 				: "แก้ไขหมวดหมู่บริการ",
 			description: "ปรับปรุงชื่อ คำอธิบาย หรือสถานะการใช้งานของหมวดหมู่",
 			kindBadgeLabel: null,
-			categoryStatus: editingCategory?.status ?? null,
+			categoryIsActive: editingCategory?.isActive ?? null,
 			isStandardRoot: editingCategory
 				? isStandardSystemCategory(editingCategory)
 				: false,

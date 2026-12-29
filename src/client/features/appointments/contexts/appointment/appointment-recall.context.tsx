@@ -369,8 +369,8 @@ export function AppointmentRecallProvider({
 			const prefill = buildBookingPrefillFromRecallItem({
 				item,
 				todayIso,
-				services: serviceCatalogsQuery.data,
-				categories: serviceCategoriesQuery.data,
+				services: serviceCatalogsQuery.data ?? [],
+				categories: serviceCategoriesQuery.data ?? [],
 			});
 			openCreateBookingFromRecall(prefill);
 		},

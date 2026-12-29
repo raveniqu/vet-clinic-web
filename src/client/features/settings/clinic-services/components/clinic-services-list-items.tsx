@@ -72,7 +72,7 @@ function renderAbnormalServiceStatusBadge(status: ServiceCatalogStatusDto) {
 	switch (status) {
 		case "DRAFT":
 			return <InfoBadge>{label}</InfoBadge>;
-		case "INACTIVE":
+		case "SUSPENDED":
 			return <WarningBadge>{label}</WarningBadge>;
 		case "DISCONTINUED":
 			return <NegativeBadge>{label}</NegativeBadge>;

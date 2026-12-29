@@ -58,7 +58,7 @@ export function useAppointmentNewServiceCategoryPicker() {
 	const activeCategories = useMemo(
 		() =>
 			serviceCategories
-				.filter((cat) => cat.status === "ACTIVE")
+				.filter((cat) => cat.isActive)
 				.sort((a, b) => a.displayOrder - b.displayOrder),
 		[serviceCategories],
 	);
@@ -115,7 +115,7 @@ export function useAppointmentNewServiceCategoryPicker() {
 				if (!trimmed) return true;
 				return (
 					cat.categoryName.toLowerCase().includes(trimmed) ||
-					cat.categoryCode.toLowerCase().includes(trimmed)
+					(cat.categoryCode?.toLowerCase().includes(trimmed) ?? false)
 				);
 			})
 			.map((cat) => ({

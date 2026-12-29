@@ -1,7 +1,6 @@
 import type { ChangeEvent, FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCreateServiceCategoryMutation } from "#/client/caches/core/mutates/create-service-category.mutate";
-import { standardServiceCategoryCodeSchema } from "#/shared/schemas/core/core-enums.schema";
 import { createServiceCategoryInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
@@ -32,10 +31,7 @@ export function useClinicServicesCategoryCreatePanel() {
 			categories
 				.filter(
 					(cat) =>
-						cat.parentCategoryId === null &&
-						cat.status === "ACTIVE" &&
-						standardServiceCategoryCodeSchema.safeParse(cat.categoryCode)
-							.success,
+						cat.parentCategoryId === null && cat.isActive && !cat.isCustom,
 				)
 				.sort((a, b) => a.displayOrder - b.displayOrder)
 				.map((cat) => ({

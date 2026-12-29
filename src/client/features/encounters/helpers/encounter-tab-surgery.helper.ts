@@ -306,8 +306,13 @@ export function buildSurgeryServiceOptions(params: {
 
 	return params.catalogs
 		.filter(
-			(item) =>
+			(
+				item,
+			): item is ServiceCatalogItemDto & {
+				categoryCode: NonNullable<ServiceCatalogItemDto["categoryCode"]>;
+			} =>
 				item.status === "ACTIVE" &&
+				item.categoryCode !== null &&
 				SURGERY_PREFERRED_CATEGORIES.has(item.categoryCode),
 		)
 		.sort((a, b) => {

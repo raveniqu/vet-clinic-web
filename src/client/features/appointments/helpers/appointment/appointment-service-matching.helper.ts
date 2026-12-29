@@ -140,10 +140,13 @@ export function resolveRootCategoryCode(
 
 	while (current) {
 		if (
-			current.categoryCode in STANDARD_CATEGORY_TO_APPOINTMENT_TYPE ||
-			current.parentCategoryId === null
+			current.categoryCode !== null &&
+			current.categoryCode in STANDARD_CATEGORY_TO_APPOINTMENT_TYPE
 		) {
 			return current.categoryCode;
+		}
+		if (current.parentCategoryId === null) {
+			return current.categoryCode ?? "OTHER_SERVICES";
 		}
 		if (visited.has(current.serviceCategoryId)) {
 			break;
@@ -190,7 +193,7 @@ export function getParentCategoryIdForAppointmentType(
 ): number {
 	const targetCode = APPOINTMENT_TYPE_TO_PARENT_CATEGORY_CODE[appointmentType];
 	const matched = categories.find(
-		(cat) => cat.categoryCode === targetCode && cat.status === "ACTIVE",
+		(cat) => cat.categoryCode === targetCode && cat.isActive,
 	);
 	return matched?.serviceCategoryId ?? categories[0]?.serviceCategoryId ?? 1;
 }

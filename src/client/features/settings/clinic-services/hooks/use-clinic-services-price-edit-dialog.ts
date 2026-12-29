@@ -1,11 +1,13 @@
 import type { ChangeEvent, FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useUpdateServicePriceMutation } from "#/client/caches/core/mutates/update-service-price.mutate";
+import { useUpdateServicePriceStatusMutation } from "#/client/caches/core/mutates/update-service-price-status.mutate";
 import {
 	formatDateToIsoDate,
 	parseIsoDateToUtcNoon,
 } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
+import { getUserFriendlyErrorMessage } from "#/client/shared/helpers/rpc-error";
 import type { ServicePriceEditableStatusDto } from "#/shared/schemas/core/core-enums.schema";
 import { updateServicePriceInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
@@ -30,6 +32,9 @@ export function useClinicServicesPriceEditDialog() {
 		openActivatePrompt,
 	} = useClinicServicesBrowserContext();
 	const updatePriceMutation = useUpdateServicePriceMutation();
+	const updatePriceStatusMutation = useUpdateServicePriceStatusMutation();
+	const isMutationPending =
+		updatePriceMutation.isPending || updatePriceStatusMutation.isPending;
 
 	const editingPrice = useMemo(
 		() =>
@@ -191,18 +196,18 @@ export function useClinicServicesPriceEditDialog() {
 
 	const handleOpenChange = useCallback(
 		(nextOpen: boolean) => {
-			if (updatePriceMutation.isPending && !nextOpen) return;
+			if (isMutationPending && !nextOpen) return;
 			if (!nextOpen) {
 				closeEditPriceDialog();
 			}
 		},
-		[closeEditPriceDialog, updatePriceMutation.isPending],
+		[closeEditPriceDialog, isMutationPending],
 	);
 
 	const handleClose = useCallback(() => {
-		if (updatePriceMutation.isPending) return;
+		if (isMutationPending) return;
 		closeEditPriceDialog();
-	}, [closeEditPriceDialog, updatePriceMutation.isPending]);
+	}, [closeEditPriceDialog, isMutationPending]);
 
 	const handleSubmit = useCallback(
 		async (event: FormEvent<HTMLFormElement>) => {
@@ -254,9 +259,7 @@ export function useClinicServicesPriceEditDialog() {
 				effectiveTo: hasEffectiveEnd
 					? buildBangkokEndIsoFromDate(trimmedTo)
 					: null,
-				status: targetStatus,
 				priceReason: priceReason.trim() || null,
-				autoCloseActiveOverlap: targetStatus === "ACTIVE",
 			});
 
 			if (!parsed.success) {
@@ -270,6 +273,13 @@ export function useClinicServicesPriceEditDialog() {
 			setPendingTargetStatus(targetStatus);
 			try {
 				await updatePriceMutation.mutateAsync(parsed.data);
+				if (targetStatus === "ACTIVE") {
+					await updatePriceStatusMutation.mutateAsync({
+						servicePriceId: editingPrice.servicePriceId,
+						status: "ACTIVE",
+						autoCloseActiveOverlap: true,
+					});
+				}
 				const parentServiceCatalogId = editingPrice.serviceCatalogId;
 				const shouldPromptActivate =
 					targetStatus === "ACTIVE" && targetService?.status === "DRAFT";
@@ -278,9 +288,7 @@ export function useClinicServicesPriceEditDialog() {
 					openActivatePrompt(parentServiceCatalogId);
 				}
 			} catch (error) {
-				setErrorMessage(
-					error instanceof Error ? error.message : "ไม่สามารถแก้ไขราคาฉบับร่างได้",
-				);
+				setErrorMessage(getUserFriendlyErrorMessage(error));
 			} finally {
 				setPendingTargetStatus(null);
 			}
@@ -296,6 +304,7 @@ export function useClinicServicesPriceEditDialog() {
 			targetService?.status,
 			unitPrice,
 			updatePriceMutation,
+			updatePriceStatusMutation,
 		],
 	);
 
@@ -316,7 +325,7 @@ export function useClinicServicesPriceEditDialog() {
 		priceReason,
 		overlapPreview,
 		errorMessage,
-		isPending: updatePriceMutation.isPending,
+		isPending: isMutationPending,
 		pendingTargetStatus,
 		handleUnitPriceChange,
 		handleEffectiveFromSelect,

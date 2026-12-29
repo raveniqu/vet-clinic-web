@@ -53,7 +53,7 @@ export function sortServicePriceHistory(
 	const rank: Readonly<Record<ServicePriceDto["status"], number>> = {
 		ACTIVE: 0,
 		DRAFT: 1,
-		EXPIRED: 2,
+		ENDED: 2,
 		CANCELLED: 3,
 	};
 

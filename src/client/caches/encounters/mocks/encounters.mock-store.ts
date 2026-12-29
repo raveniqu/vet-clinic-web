@@ -7,10 +7,6 @@ import {
 	upsertFollowUpFromClinicalInAppointmentStore,
 	upsertVaccinePlanFromClinicalInAppointmentStore,
 } from "#/client/caches/appointments/mocks/appointments.mock-store";
-import {
-	getCoreCatalogsSnapshot,
-	getCorePricesSnapshot,
-} from "#/client/caches/core/mocks/core.mock-store";
 import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
 import { getCostEstimateByIdSync } from "#/client/caches/estimates/mocks/estimates.mock-store";
 import {
@@ -235,6 +231,8 @@ import type { EncounterDetailSeedExtension } from "./encounters.mock-seed";
 import {
 	createInitialEncountersSeed,
 	SEED_DIAGNOSTIC_CATALOG_DEFINITIONS,
+	SEED_ENCOUNTER_FALLBACK_SERVICE_CATALOGS,
+	SEED_ENCOUNTER_FALLBACK_SERVICE_PRICES,
 	SEED_ENCOUNTER_VETS,
 	SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID,
 } from "./encounters.mock-seed";
@@ -2741,8 +2739,8 @@ export async function administerEncounterVaccineInStore(
 		parsed.payload.source === "IN_CLINIC" &&
 		parsed.payload.serviceCatalogId !== null
 	) {
-		const catalogs = getCoreCatalogsSnapshot();
-		const prices = getCorePricesSnapshot();
+		const catalogs = SEED_ENCOUNTER_FALLBACK_SERVICE_CATALOGS;
+		const prices = SEED_ENCOUNTER_FALLBACK_SERVICE_PRICES;
 		const matchedService = catalogs.find(
 			(item) =>
 				item.serviceCatalogId === parsed.payload.serviceCatalogId &&
@@ -3043,7 +3041,7 @@ export async function addEncounterClinicServiceInStore(
 	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
 	const nowIso = getBangkokNowIso();
 
-	const serviceCatalog = getCoreCatalogsSnapshot().find(
+	const serviceCatalog = SEED_ENCOUNTER_FALLBACK_SERVICE_CATALOGS.find(
 		(svc) =>
 			svc.serviceCatalogId === parsed.serviceCatalogId &&
 			svc.status === "ACTIVE",
@@ -3052,7 +3050,7 @@ export async function addEncounterClinicServiceInStore(
 		throw new Error("ไม่พบรายการบริการที่เลือกในทะเบียนบริการหลักของคลินิก");
 	}
 
-	const activePrice = getCorePricesSnapshot().find(
+	const activePrice = SEED_ENCOUNTER_FALLBACK_SERVICE_PRICES.find(
 		(price) =>
 			price.serviceCatalogId === serviceCatalog.serviceCatalogId &&
 			price.status === "ACTIVE",
@@ -3458,7 +3456,7 @@ function buildDiagnosticOrderNumber(params: {
 }
 
 function resolveCoreUnitPriceSnapshot(serviceCatalogId: number): number {
-	const activePrice = getCorePricesSnapshot().find(
+	const activePrice = SEED_ENCOUNTER_FALLBACK_SERVICE_PRICES.find(
 		(price) =>
 			price.serviceCatalogId === serviceCatalogId && price.status === "ACTIVE",
 	);
@@ -4186,13 +4184,13 @@ export async function startSurgeryRecordInStore(
 		);
 	}
 
-	const serviceCatalog = getCoreCatalogsSnapshot().find(
+	const serviceCatalog = SEED_ENCOUNTER_FALLBACK_SERVICE_CATALOGS.find(
 		(svc) => svc.serviceCatalogId === parsed.serviceCatalogId,
 	);
 	if (!serviceCatalog) {
 		throw new Error("ไม่พบบริการผ่าตัดหรือหัตถการที่เลือกในทะเบียนบริการหลัก");
 	}
-	const activePrice = getCorePricesSnapshot().find(
+	const activePrice = SEED_ENCOUNTER_FALLBACK_SERVICE_PRICES.find(
 		(price) =>
 			price.serviceCatalogId === serviceCatalog.serviceCatalogId &&
 			price.status === "ACTIVE",

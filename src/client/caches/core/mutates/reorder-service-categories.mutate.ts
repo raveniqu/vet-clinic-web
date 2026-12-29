@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { reorderServiceCategoriesFn } from "#/server-functions/core/reorder-service-categories.fn";
 import {
 	SERVICE_DISPLAY_ORDER_MAX,
 	SERVICE_DISPLAY_ORDER_STEP,
@@ -6,13 +7,12 @@ import {
 import type { ReorderServiceCategoriesInput } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
 import { coreKeys } from "../keys";
-import { reorderCoreServiceCategories } from "../mocks/core.mock-store";
 
 function applyOptimisticCategoryOrder(
 	categories: readonly ServiceCategoryDto[],
 	input: ReorderServiceCategoriesInput,
 ): ServiceCategoryDto[] {
-	const orderedSet = new Set(input.orderedCategoryIds);
+	const orderedSet = new Set(input.sortedIds);
 	const remainingSiblings = categories
 		.filter(
 			(cat) =>
@@ -28,7 +28,7 @@ function applyOptimisticCategoryOrder(
 
 	const nextDisplayOrderById = new Map<number, number>();
 	const combinedSiblingIds = [
-		...input.orderedCategoryIds,
+		...input.sortedIds,
 		...remainingSiblings.map((cat) => cat.serviceCategoryId),
 	];
 	for (let index = 0; index < combinedSiblingIds.length; index += 1) {
@@ -56,7 +56,7 @@ export function useReorderServiceCategoriesMutation() {
 
 	return useMutation({
 		mutationFn: (input: ReorderServiceCategoriesInput) =>
-			reorderCoreServiceCategories(input),
+			reorderServiceCategoriesFn({ data: input }),
 		meta: {
 			successToast: "จัดลำดับหมวดหมู่บริการแล้ว",
 		},

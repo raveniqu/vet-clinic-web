@@ -211,7 +211,7 @@ export function useClinicServicesCategoryReorder({
 			reorderMutation.mutate(
 				{
 					parentCategoryId: null,
-					orderedCategoryIds: nextOrder,
+					sortedIds: nextOrder,
 				},
 				{
 					onSettled: () => {
@@ -226,19 +226,15 @@ export function useClinicServicesCategoryReorder({
 	);
 
 	const handleReorderChildren = useCallback(
-		(
-			parentCategoryId: number,
-			orderedCategoryIds: number[],
-			onSettled?: () => void,
-		) => {
-			if (orderedCategoryIds.length < 2) {
+		(parentCategoryId: number, sortedIds: number[], onSettled?: () => void) => {
+			if (sortedIds.length < 2) {
 				onSettled?.();
 				return;
 			}
 			reorderMutation.mutate(
 				{
 					parentCategoryId,
-					orderedCategoryIds,
+					sortedIds,
 				},
 				{
 					onSettled,

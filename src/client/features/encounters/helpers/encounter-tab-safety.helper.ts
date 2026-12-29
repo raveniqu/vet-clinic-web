@@ -95,7 +95,11 @@ export function buildCorePreventiveServiceOptions(params: {
 
 	return params.catalogs
 		.filter(
-			(item) =>
+			(
+				item,
+			): item is ServiceCatalogItemDto & {
+				categoryCode: "VACCINATION" | "PREVENTIVE_CARE";
+			} =>
 				item.status === "ACTIVE" &&
 				(item.categoryCode === "VACCINATION" ||
 					item.categoryCode === "PREVENTIVE_CARE"),

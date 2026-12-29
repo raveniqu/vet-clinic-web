@@ -717,7 +717,10 @@ function findMatchingRecallService(
 	if (fallbackPool.length === 0) return null;
 
 	const findByCategory = (codes: readonly string[]) =>
-		fallbackPool.find((service) => codes.includes(service.categoryCode));
+		fallbackPool.find(
+			(service) =>
+				service.categoryCode !== null && codes.includes(service.categoryCode),
+		);
 
 	if (item.source.kind === "FOLLOW_UP") {
 		switch (item.source.raw.followUpType) {

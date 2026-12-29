@@ -120,8 +120,7 @@ export function useClinicServicesServiceEditTab() {
 		return categories
 			.filter(
 				(cat) =>
-					cat.status === "ACTIVE" ||
-					cat.serviceCategoryId === service?.serviceCategoryId,
+					cat.isActive || cat.serviceCategoryId === service?.serviceCategoryId,
 			)
 			.sort((a, b) => {
 				if (a.displayOrder !== b.displayOrder) {
@@ -134,7 +133,7 @@ export function useClinicServicesServiceEditTab() {
 					cat.parentCategoryId !== null
 						? categoriesById.get(cat.parentCategoryId)
 						: undefined;
-				const inactiveTag = cat.status !== "ACTIVE" ? " (ปิดใช้งาน)" : "";
+				const inactiveTag = !cat.isActive ? " (ปิดใช้งาน)" : "";
 				return {
 					value: String(cat.serviceCategoryId),
 					label: parent
@@ -290,7 +289,7 @@ export function useClinicServicesServiceEditTab() {
 		if (
 			value === "DRAFT" ||
 			value === "ACTIVE" ||
-			value === "INACTIVE" ||
+			value === "SUSPENDED" ||
 			value === "DISCONTINUED"
 		) {
 			setFormState((prev) => ({ ...prev, status: value }));
@@ -347,9 +346,15 @@ export function useClinicServicesServiceEditTab() {
 
 			setErrorMessage(null);
 			try {
-				const updatedService = await updateCatalogMutation.mutateAsync(
-					parsed.data,
+				await updateCatalogMutation.mutateAsync(parsed.data);
+				const updatedCategory = categories.find(
+					(cat) => cat.serviceCategoryId === parsed.data.serviceCategoryId,
 				);
+				const updatedService: ServiceCatalogItemDto = {
+					...service,
+					...parsed.data,
+					categoryCode: updatedCategory?.categoryCode ?? service.categoryCode,
+				};
 				syncedSignatureRef.current = JSON.stringify(updatedService);
 				setFormState(buildServiceEditBaseline(updatedService));
 				completeDetailEditSave();
@@ -359,7 +364,13 @@ export function useClinicServicesServiceEditTab() {
 				);
 			}
 		},
-		[completeDetailEditSave, formState, service, updateCatalogMutation],
+		[
+			categories,
+			completeDetailEditSave,
+			formState,
+			service,
+			updateCatalogMutation,
+		],
 	);
 
 	return {

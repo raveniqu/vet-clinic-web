@@ -1,18 +1,21 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createServiceCategoryFn } from "#/server-functions/core/create-service-category.fn";
 import type { CreateServiceCategoryInput } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
+import { serviceCategorySchema } from "#/shared/schemas/core/core-responses.schema";
 import { coreKeys } from "../keys";
-import { createCoreServiceCategory } from "../mocks/core.mock-store";
 
 export function useCreateServiceCategoryMutation() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (input: CreateServiceCategoryInput) =>
-			createCoreServiceCategory(input),
+			createServiceCategoryFn({ data: input }),
 		meta: {
 			successToast: (data) => {
-				const created = data as ServiceCategoryDto;
-				return `เพิ่มหมวดบริการ "${created.categoryName}" แล้ว`;
+				const parsed = serviceCategorySchema.safeParse(data);
+				return parsed.success
+					? `เพิ่มหมวดบริการ "${parsed.data.categoryName}" แล้ว`
+					: "เพิ่มหมวดบริการเรียบร้อยแล้ว";
 			},
 		},
 		onSuccess: async (created) => {

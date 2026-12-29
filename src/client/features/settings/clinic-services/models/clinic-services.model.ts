@@ -1,5 +1,4 @@
 import type {
-	CoreActiveStatusDto,
 	ServiceCatalogStatusDto,
 	ServicePriceStatusDto,
 } from "#/shared/schemas/core/core-enums.schema";
@@ -48,12 +47,12 @@ export const SERVICE_STATUS_FILTER_OPTIONS: readonly {
 	{ value: "INACTIVE_OR_DRAFT", label: "ฉบับร่าง / ปิดใช้งาน" },
 ];
 
-export const CATEGORY_STATUS_OPTIONS: readonly {
-	readonly value: CoreActiveStatusDto;
+export const CATEGORY_ACTIVE_OPTIONS: readonly {
+	readonly value: "true" | "false";
 	readonly label: string;
 }[] = [
-	{ value: "ACTIVE", label: "เปิดใช้งาน" },
-	{ value: "INACTIVE", label: "ปิดใช้งานชั่วคราว" },
+	{ value: "true", label: "เปิดใช้งาน" },
+	{ value: "false", label: "ปิดใช้งานชั่วคราว" },
 ];
 
 export const SERVICE_CATALOG_STATUS_OPTIONS: readonly {
@@ -72,7 +71,7 @@ export const SERVICE_CATALOG_STATUS_OPTIONS: readonly {
 		description: "อยู่ระหว่างเตรียมข้อมูล ยังไม่แสดงในหน้านัดหมาย",
 	},
 	{
-		value: "INACTIVE",
+		value: "SUSPENDED",
 		label: "ระงับชั่วคราว",
 		description: "ซ่อนจากการเลือกใหม่ชั่วคราว แต่คงประวัติการรักษาเดิมไว้",
 	},
@@ -88,7 +87,7 @@ export const SERVICE_CATALOG_STATUS_LABELS: Readonly<
 > = {
 	DRAFT: "ฉบับร่าง",
 	ACTIVE: "เปิดใช้งาน",
-	INACTIVE: "ระงับชั่วคราว",
+	SUSPENDED: "ระงับชั่วคราว",
 	DISCONTINUED: "ยกเลิกให้บริการ",
 };
 
@@ -97,6 +96,6 @@ export const SERVICE_PRICE_STATUS_LABELS: Readonly<
 > = {
 	DRAFT: "ฉบับร่าง",
 	ACTIVE: "ใช้งานอยู่",
-	EXPIRED: "สิ้นสุดแล้ว",
+	ENDED: "สิ้นสุดแล้ว",
 	CANCELLED: "ยกเลิกแล้ว",
 };

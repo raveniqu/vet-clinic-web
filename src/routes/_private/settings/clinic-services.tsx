@@ -4,6 +4,8 @@ import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-serv
 import { listServiceCategoriesQuery } from "#/client/caches/core/queries/list-service-categories.query";
 import { listServicePricesQuery } from "#/client/caches/core/queries/list-service-prices.query";
 import { ClinicServicesScreen } from "#/client/features/settings/clinic-services/screen";
+import { ClinicServicesErrorScreen } from "#/client/features/settings/clinic-services/screens/clinic-services-error.screen";
+import { ClinicServicesLoaderScreen } from "#/client/features/settings/clinic-services/screens/clinic-services-loader.screen";
 
 export const Route = createFileRoute("/_private/settings/clinic-services")({
 	loader: ({ context }) =>
@@ -13,5 +15,7 @@ export const Route = createFileRoute("/_private/settings/clinic-services")({
 			context.queryClient.query(listServicePricesQuery()),
 			context.queryClient.query(getClinicProfileQuery()).catch(() => undefined),
 		]),
+	pendingComponent: ClinicServicesLoaderScreen,
+	errorComponent: ClinicServicesErrorScreen,
 	component: ClinicServicesScreen,
 });
