@@ -111,8 +111,13 @@ export function buildClinicServiceCatalogOptions(params: {
 
 	return params.catalogs
 		.filter(
-			(item) =>
+			(
+				item,
+			): item is ServiceCatalogItemDto & {
+				categoryCode: NonNullable<ServiceCatalogItemDto["categoryCode"]>;
+			} =>
 				item.status === "ACTIVE" &&
+				item.categoryCode !== null &&
 				Object.hasOwn(SERVICE_CATEGORY_PRIORITY, item.categoryCode),
 		)
 		.sort((left, right) => {

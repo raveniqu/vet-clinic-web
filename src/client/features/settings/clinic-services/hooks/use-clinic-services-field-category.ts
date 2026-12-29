@@ -40,7 +40,7 @@ export function useClinicServicesFieldCategory() {
 	const activeCategories = useMemo(
 		() =>
 			categories
-				.filter((cat) => cat.status === "ACTIVE")
+				.filter((cat) => cat.isActive)
 				.sort((a, b) => {
 					if (a.displayOrder !== b.displayOrder) {
 						return a.displayOrder - b.displayOrder;
@@ -78,13 +78,13 @@ export function useClinicServicesFieldCategory() {
 			const rootMatches =
 				!trimmed ||
 				root.categoryName.toLowerCase().includes(trimmed) ||
-				root.categoryCode.toLowerCase().includes(trimmed);
+				(root.categoryCode?.toLowerCase().includes(trimmed) ?? false);
 			const filteredChildren = trimmed
 				? children.filter(
 						(child) =>
 							rootMatches ||
 							child.categoryName.toLowerCase().includes(trimmed) ||
-							child.categoryCode.toLowerCase().includes(trimmed),
+							(child.categoryCode?.toLowerCase().includes(trimmed) ?? false),
 					)
 				: children;
 

@@ -34,7 +34,7 @@ function renderHeaderServiceStatusBadge(status: ServiceCatalogStatusDto) {
 			return <SuccessBadge>{label}</SuccessBadge>;
 		case "DRAFT":
 			return <InfoBadge>{label}</InfoBadge>;
-		case "INACTIVE":
+		case "SUSPENDED":
 			return <WarningBadge>{label}</WarningBadge>;
 		case "DISCONTINUED":
 			return <NegativeBadge>{label}</NegativeBadge>;
@@ -72,9 +72,9 @@ export function ClinicServicesDetailSheet() {
 						)}
 
 						<div className="flex flex-wrap items-center gap-2">
-							{sheetHeader.categoryStatus === "ACTIVE" ? (
+							{sheetHeader.categoryIsActive === true ? (
 								<SuccessBadge>เปิดใช้งาน</SuccessBadge>
-							) : sheetHeader.categoryStatus === "INACTIVE" ? (
+							) : sheetHeader.categoryIsActive === false ? (
 								<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
 							) : null}
 

@@ -38,13 +38,13 @@ export function ClinicServicesCategoryFormView() {
 		isStandardRoot,
 		formState,
 		standardRootOptions,
-		statusOptions,
+		activeOptions,
 		errorMessage,
 		isFormDisabled,
 		handleCategoryNameChange,
 		handleParentCategoryChange,
 		handleDescriptionChange,
-		handleStatusChange,
+		handleActiveChange,
 		handleSubmit,
 	} = useClinicServicesCategoryFormView();
 
@@ -127,11 +127,11 @@ export function ClinicServicesCategoryFormView() {
 					<Field className="gap-2">
 						<AppFieldLabel>สถานะหมวดหมู่</AppFieldLabel>
 						<AppToggleGroup
-							value={formState.status}
-							onValueChange={handleStatusChange}
+							value={formState.isActive ? "true" : "false"}
+							onValueChange={handleActiveChange}
 							disabled={isFormDisabled}
 						>
-							{statusOptions.map((opt) => (
+							{activeOptions.map((opt) => (
 								<AppToggleGroupItem key={opt.value} value={opt.value}>
 									{opt.label}
 								</AppToggleGroupItem>

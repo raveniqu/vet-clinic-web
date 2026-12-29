@@ -14,14 +14,16 @@ import {
 	clinicClosureRecurrenceRuleSchema,
 	clinicClosureStatusSchema,
 	clinicClosureTypeSchema,
-	coreActiveStatusSchema,
 	hasAtMostTwoDecimals,
 	SERVICE_CATEGORY_NAME_MAX_LENGTH,
 	SERVICE_DESCRIPTION_MAX_LENGTH,
+	SERVICE_DISPLAY_ORDER_MAX,
 	SERVICE_NAME_MAX_LENGTH,
+	SERVICE_PRICE_MAX_AMOUNT,
 	SERVICE_PRICE_REASON_MAX_LENGTH,
 	serviceCatalogStatusSchema,
 	servicePriceStatusSchema,
+	standardServiceCategoryCodeSchema,
 } from "./core-enums.schema";
 
 export const clinicProfileSchema = z.object({
@@ -54,17 +56,15 @@ export type ClinicProfileDto = z.infer<typeof clinicProfileSchema>;
 
 export const serviceCategorySchema = z.object({
 	serviceCategoryId: z.int().positive(),
-	categoryCode: z.string().trim().min(1).max(30),
+	categoryCode: standardServiceCategoryCodeSchema.nullable(),
 	categoryName: z.string().trim().min(1).max(SERVICE_CATEGORY_NAME_MAX_LENGTH),
-	description: z
-		.string()
-		.trim()
-		.max(SERVICE_DESCRIPTION_MAX_LENGTH)
-		.nullable()
-		.default(null),
-	parentCategoryId: z.int().positive().nullable().default(null),
-	displayOrder: z.int().min(0).default(0),
-	status: coreActiveStatusSchema,
+	description: z.string().trim().max(SERVICE_DESCRIPTION_MAX_LENGTH).nullable(),
+	parentCategoryId: z.int().positive().nullable(),
+	isCustom: z.boolean(),
+	isActive: z.boolean(),
+	displayOrder: z.int().min(0).max(SERVICE_DISPLAY_ORDER_MAX),
+	createdAt: z.iso.datetime({ offset: true }),
+	updatedAt: z.iso.datetime({ offset: true }),
 });
 export type ServiceCategoryDto = z.infer<typeof serviceCategorySchema>;
 
@@ -72,38 +72,49 @@ export const serviceCatalogItemSchema = z.object({
 	serviceCatalogId: z.int().positive(),
 	serviceName: z.string().trim().min(1).max(SERVICE_NAME_MAX_LENGTH),
 	serviceCategoryId: z.int().positive(),
-	categoryCode: z.string().trim().min(1).max(30),
-	description: z
-		.string()
-		.trim()
-		.max(SERVICE_DESCRIPTION_MAX_LENGTH)
-		.nullable()
-		.default(null),
+	categoryCode: standardServiceCategoryCodeSchema.nullable(),
+	description: z.string().trim().max(SERVICE_DESCRIPTION_MAX_LENGTH).nullable(),
 	defaultDurationMinutes: z.int().positive(),
-	preBufferMinutes: z.int().min(0).default(0),
-	postBufferMinutes: z.int().min(0).default(0),
-	requiresAppointment: z.boolean().default(true),
-	requiresVeterinarian: z.boolean().default(true),
-	isTaxable: z.boolean().default(false),
+	preBufferMinutes: z.int().min(0),
+	postBufferMinutes: z.int().min(0),
+	requiresAppointment: z.boolean(),
+	requiresVeterinarian: z.boolean(),
+	isTaxable: z.boolean(),
 	status: serviceCatalogStatusSchema,
+	createdAt: z.iso.datetime({ offset: true }),
+	updatedAt: z.iso.datetime({ offset: true }),
 });
 export type ServiceCatalogItemDto = z.infer<typeof serviceCatalogItemSchema>;
 
 export const servicePriceSchema = z.object({
 	servicePriceId: z.int().positive(),
 	serviceCatalogId: z.int().positive(),
-	unitPrice: z.number().finite().min(0),
-	effectiveFrom: z.iso.datetime({ offset: true }),
-	effectiveTo: z.iso.datetime({ offset: true }).nullable(),
-	status: servicePriceStatusSchema,
+	unitPrice: z
+		.number()
+		.finite()
+		.min(0)
+		.max(SERVICE_PRICE_MAX_AMOUNT)
+		.refine(hasAtMostTwoDecimals),
 	priceReason: z
 		.string()
 		.trim()
 		.max(SERVICE_PRICE_REASON_MAX_LENGTH)
-		.nullable()
-		.default(null),
+		.nullable(),
+	effectiveFrom: z.iso.datetime({ offset: true }),
+	effectiveTo: z.iso.datetime({ offset: true }).nullable(),
+	status: servicePriceStatusSchema,
+	createdAt: z.iso.datetime({ offset: true }),
+	updatedAt: z.iso.datetime({ offset: true }),
 });
 export type ServicePriceDto = z.infer<typeof servicePriceSchema>;
+
+export const createdServiceCatalogResponseSchema =
+	serviceCatalogItemSchema.extend({
+		initialPrice: servicePriceSchema,
+	});
+export type CreatedServiceCatalogResponseDto = z.infer<
+	typeof createdServiceCatalogResponseSchema
+>;
 
 export const clinicBusinessHourSchema = z.object({
 	businessHourId: z.int().positive(),

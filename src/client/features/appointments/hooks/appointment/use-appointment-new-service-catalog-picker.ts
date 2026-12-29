@@ -12,6 +12,7 @@ import {
 	APPOINTMENT_DOMAIN_CAPABILITIES,
 	APPOINTMENT_DOMAIN_CAPABILITY_TOOLTIPS,
 } from "#/client/shared/helpers/domain-capabilities.helper";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import { createServiceCatalogInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
 
@@ -68,7 +69,7 @@ export function useAppointmentNewServiceCatalogPicker() {
 	const activeCategories = useMemo(
 		() =>
 			serviceCategories
-				.filter((cat) => cat.status === "ACTIVE")
+				.filter((cat) => cat.isActive)
 				.sort((a, b) => a.displayOrder - b.displayOrder),
 		[serviceCategories],
 	);
@@ -253,6 +254,13 @@ export function useAppointmentNewServiceCatalogPicker() {
 			serviceCategoryId: parsedCategoryId,
 			defaultDurationMinutes: newServiceDuration,
 			requiresVeterinarian: true,
+			initialPrice: {
+				unitPrice: 0,
+				priceReason: "ราคาฉบับร่างเริ่มต้น",
+				effectiveFrom: `${getTodayBangkokIsoDate()}T00:00:00+07:00`,
+				effectiveTo: null,
+				status: "DRAFT",
+			},
 		});
 		if (!parsed.success) {
 			setInlineServiceError(

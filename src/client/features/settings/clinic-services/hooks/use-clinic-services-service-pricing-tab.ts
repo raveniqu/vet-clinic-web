@@ -356,7 +356,7 @@ export function useClinicServicesServicePricingTab() {
 				await updatePriceStatusMutation.mutateAsync({
 					servicePriceId,
 					status,
-					autoCloseActiveOverlap: true,
+					autoCloseActiveOverlap: status === "ACTIVE",
 				});
 				if (
 					status === "ACTIVE" &&

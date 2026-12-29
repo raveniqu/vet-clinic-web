@@ -15,7 +15,7 @@ interface ClinicServicesCategorySortRootItemValue {
 	) => void;
 	readonly onReorderChildren: (
 		parentCategoryId: number,
-		orderedCategoryIds: number[],
+		sortedIds: number[],
 		onSettled?: () => void,
 	) => void;
 }

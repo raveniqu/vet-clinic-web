@@ -59,7 +59,7 @@ function renderPriceStatusBadge(status: ServicePriceStatusDto) {
 			return <SuccessBadge>{label}</SuccessBadge>;
 		case "DRAFT":
 			return <InfoBadge>{label}</InfoBadge>;
-		case "EXPIRED":
+		case "ENDED":
 			return <GhostBadge>{label}</GhostBadge>;
 		case "CANCELLED":
 			return <NegativeBadge>{label}</NegativeBadge>;
@@ -118,10 +118,10 @@ export function ClinicServicesServicePricingTab() {
 				/>
 			)}
 
-			{serviceStatus === "INACTIVE" && !activePrice && (
+			{serviceStatus === "SUSPENDED" && !activePrice && (
 				<AppAlert
 					alertType="warning"
-					title="บริการปิดใช้งานชั่วคราว — ยังไม่มีราคาที่ใช้งานอยู่"
+					title="บริการระงับชั่วคราว — ยังไม่มีราคาที่ใช้งานอยู่"
 					description="กำหนดราคาใช้งานอยู่ (หรือเปิดใช้งานราคาในประวัติ) ให้เรียบร้อยก่อน จึงจะกลับมาเปิดใช้งานบริการได้"
 				/>
 			)}
@@ -346,6 +346,9 @@ export function ClinicServicesServicePricingTab() {
 							{priceHistory.map((row) => {
 								const isRowUpdating =
 									isStatusPending && updatingPriceId === row.servicePriceId;
+								const isFutureScheduledActive =
+									row.status === "ACTIVE" &&
+									Date.parse(row.effectiveFrom) > Date.now();
 
 								return (
 									<Item
@@ -420,23 +423,24 @@ export function ClinicServicesServicePricingTab() {
 													</>
 												)}
 
-												{row.status === "ACTIVE" && (
-													<Button
-														type="button"
-														size="xs"
-														variant="ghost"
-														className={BUTTON_TRANSLUCENT_HOVER}
-														disabled={isStatusPending}
-														onClick={() =>
-															void handleUpdatePriceStatus(
-																row.servicePriceId,
-																"EXPIRED",
-															)
-														}
-													>
-														ปิดช่วงราคา
-													</Button>
-												)}
+												{row.status === "ACTIVE" &&
+													!isFutureScheduledActive && (
+														<Button
+															type="button"
+															size="xs"
+															variant="ghost"
+															className={BUTTON_TRANSLUCENT_HOVER}
+															disabled={isStatusPending}
+															onClick={() =>
+																void handleUpdatePriceStatus(
+																	row.servicePriceId,
+																	"ENDED",
+																)
+															}
+														>
+															ปิดช่วงราคา
+														</Button>
+													)}
 
 												<Button
 													type="button"

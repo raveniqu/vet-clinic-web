@@ -13,6 +13,7 @@ import {
 	Syringe,
 	ToothbrushSparkles,
 } from "lucide-react";
+import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type { StandardServiceCategoryCodeDto } from "#/shared/schemas/core/core-enums.schema";
 import { standardServiceCategoryCodeSchema } from "#/shared/schemas/core/core-enums.schema";
 import type {
@@ -96,7 +97,10 @@ const STANDARD_SERVICE_CATEGORY_ICONS: Readonly<
 	OTHER_SERVICES: ClipboardList,
 };
 
-export function resolveServiceCategoryIcon(categoryCode: string): LucideIcon {
+export function resolveServiceCategoryIcon(
+	categoryCode: string | null,
+): LucideIcon {
+	if (categoryCode === null) return FolderOpenDot;
 	const parsed = standardServiceCategoryCodeSchema.safeParse(categoryCode);
 	return parsed.success
 		? STANDARD_SERVICE_CATEGORY_ICONS[parsed.data]
@@ -106,8 +110,7 @@ export function resolveServiceCategoryIcon(categoryCode: string): LucideIcon {
 export function isStandardSystemCategory(
 	category: ServiceCategoryDto,
 ): boolean {
-	return standardServiceCategoryCodeSchema.safeParse(category.categoryCode)
-		.success;
+	return !category.isCustom;
 }
 
 export function buildBangkokStartIsoFromDate(isoDate: string): string {
@@ -123,8 +126,17 @@ export function extractBangkokIsoDate(isoDateTime: string | null): string {
 	return isoDateTime.slice(0, 10);
 }
 
-export function matchesStatusFilter(
-	status: ServiceCategoryDto["status"] | ServiceCatalogItemDto["status"],
+export function matchesCategoryActiveFilter(
+	isActive: boolean,
+	filter: ClinicServiceStatusFilter,
+): boolean {
+	if (filter === "ALL") return true;
+	if (filter === "ACTIVE") return isActive;
+	return !isActive;
+}
+
+export function matchesCatalogStatusFilter(
+	status: ServiceCatalogItemDto["status"],
 	filter: ClinicServiceStatusFilter,
 ): boolean {
 	if (filter === "ALL") return true;
@@ -154,7 +166,7 @@ export function buildClinicServiceBrowserData(params: {
 
 	const directCountsByCatId = new Map<number, number>();
 	for (const srv of catalogs) {
-		if (!matchesStatusFilter(srv.status, statusFilter)) continue;
+		if (!matchesCatalogStatusFilter(srv.status, statusFilter)) continue;
 		directCountsByCatId.set(
 			srv.serviceCategoryId,
 			(directCountsByCatId.get(srv.serviceCategoryId) ?? 0) + 1,
@@ -185,7 +197,7 @@ export function buildClinicServiceBrowserData(params: {
 		if (!trimmedQuery) return true;
 		return (
 			cat.categoryName.toLowerCase().includes(trimmedQuery) ||
-			cat.categoryCode.toLowerCase().includes(trimmedQuery) ||
+			(cat.categoryCode?.toLowerCase().includes(trimmedQuery) ?? false) ||
 			(cat.description?.toLowerCase().includes(trimmedQuery) ?? false)
 		);
 	};
@@ -199,8 +211,9 @@ export function buildClinicServiceBrowserData(params: {
 			const count = directCountsByCatId.get(child.serviceCategoryId) ?? 0;
 			const childStatusMatches =
 				statusFilter === "INACTIVE_OR_DRAFT"
-					? matchesStatusFilter(child.status, statusFilter) || count > 0
-					: matchesStatusFilter(child.status, statusFilter);
+					? matchesCategoryActiveFilter(child.isActive, statusFilter) ||
+						count > 0
+					: matchesCategoryActiveFilter(child.isActive, statusFilter);
 			if (!childStatusMatches) continue;
 			if (
 				isSearching &&
@@ -220,8 +233,9 @@ export function buildClinicServiceBrowserData(params: {
 		const directCount = directCountsByCatId.get(root.serviceCategoryId) ?? 0;
 		const rootStatusMatches =
 			statusFilter === "INACTIVE_OR_DRAFT"
-				? matchesStatusFilter(root.status, statusFilter) || directCount > 0
-				: matchesStatusFilter(root.status, statusFilter);
+				? matchesCategoryActiveFilter(root.isActive, statusFilter) ||
+					directCount > 0
+				: matchesCategoryActiveFilter(root.isActive, statusFilter);
 		const rootTextMatches = categoryMatchesText(root);
 		const shouldIncludeRoot = isSearching
 			? (rootStatusMatches && rootTextMatches) || visibleChildren.length > 0
@@ -251,7 +265,7 @@ export function buildClinicServiceBrowserData(params: {
 		isSearching || statusFilter === "INACTIVE_OR_DRAFT";
 	if (shouldCollectServiceHits) {
 		for (const srv of sortedCatalogs) {
-			if (!matchesStatusFilter(srv.status, statusFilter)) continue;
+			if (!matchesCatalogStatusFilter(srv.status, statusFilter)) continue;
 			const category = categoriesById.get(srv.serviceCategoryId) ?? null;
 			const parentCategory =
 				category?.parentCategoryId !== null &&
@@ -297,7 +311,10 @@ export function mapCreateFormValuesToInput(
 	const trimmedPrice = values.initialUnitPrice.trim();
 	const hasPrice = trimmedPrice.length > 0;
 	const parsedPrice = hasPrice ? Number(trimmedPrice) : 0;
-	const shouldIncludeInitialPrice = statusMode === "ACTIVE" || hasPrice;
+	const effectiveDate =
+		values.effectiveFromDate.trim().length > 0
+			? values.effectiveFromDate
+			: getTodayBangkokIsoDate();
 
 	return {
 		serviceName: values.serviceName.trim(),
@@ -310,19 +327,24 @@ export function mapCreateFormValuesToInput(
 		requiresVeterinarian: values.requiresVeterinarian,
 		isTaxable: values.isTaxable,
 		status: statusMode,
-		...(shouldIncludeInitialPrice
-			? {
-					initialUnitPrice: Number(parsedPrice.toFixed(2)),
-					initialPriceEffectiveFrom: buildBangkokStartIsoFromDate(
-						values.effectiveFromDate,
-					),
-					initialPriceEffectiveTo: values.hasEffectiveEnd
-						? buildBangkokEndIsoFromDate(values.effectiveToDate)
-						: null,
-					initialPriceStatus: statusMode,
-					initialPriceReason: values.initialPriceReason.trim() || null,
-				}
-			: {}),
+		initialPrice:
+			statusMode === "ACTIVE" || hasPrice
+				? {
+						unitPrice: Number(parsedPrice.toFixed(2)),
+						effectiveFrom: buildBangkokStartIsoFromDate(effectiveDate),
+						effectiveTo: values.hasEffectiveEnd
+							? buildBangkokEndIsoFromDate(values.effectiveToDate)
+							: null,
+						status: statusMode,
+						priceReason: values.initialPriceReason.trim() || null,
+					}
+				: {
+						unitPrice: 0,
+						effectiveFrom: buildBangkokStartIsoFromDate(effectiveDate),
+						effectiveTo: null,
+						status: "DRAFT",
+						priceReason: "ราคาฉบับร่างเริ่มต้น",
+					},
 	};
 }
 

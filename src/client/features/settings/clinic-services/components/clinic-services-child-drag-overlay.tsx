@@ -28,7 +28,7 @@ export function ClinicServicesChildDragOverlay() {
 						<ItemTitle className="text-sm font-medium text-foreground">
 							{node.category.categoryName}
 						</ItemTitle>
-						{node.category.status === "INACTIVE" && (
+						{!node.category.isActive && (
 							<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
 						)}
 					</div>

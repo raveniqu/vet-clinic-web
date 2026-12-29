@@ -1,7 +1,4 @@
-import {
-	getCoreCatalogsSnapshot,
-	getCoreClosuresSnapshot,
-} from "#/client/caches/core/mocks/core.mock-store";
+import { getCoreClosuresSnapshot } from "#/client/caches/core/mocks/core.mock-store";
 import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
 import type { RealPatientHydrationMap } from "#/client/caches/shared/real-patient-hydration";
 import {
@@ -73,6 +70,7 @@ import type { PetVaccinePlanDto } from "#/shared/schemas/pets/pet-responses.sche
 import {
 	APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 	createInitialAppointmentBoardData,
+	SEED_APPOINTMENT_FALLBACK_SERVICE_CATALOGS,
 } from "./appointments.mock-seed";
 
 interface AppointmentsMockState {
@@ -163,7 +161,10 @@ function resolveServiceSnapshots(
 	fallbackExisting?: readonly AppointmentServiceSnapshotDto[],
 ): AppointmentServiceSnapshotDto[] {
 	const catalogsById = new Map(
-		getCoreCatalogsSnapshot().map((item) => [item.serviceCatalogId, item]),
+		SEED_APPOINTMENT_FALLBACK_SERVICE_CATALOGS.map((item) => [
+			item.serviceCatalogId,
+			item,
+		]),
 	);
 	const existingById = new Map(
 		(fallbackExisting ?? []).map((item) => [item.serviceCatalogId, item]),

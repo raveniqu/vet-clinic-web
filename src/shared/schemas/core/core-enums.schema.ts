@@ -1,12 +1,9 @@
 import { z } from "zod";
 
-export const coreActiveStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
-export type CoreActiveStatusDto = z.infer<typeof coreActiveStatusSchema>;
-
 export const serviceCatalogStatusSchema = z.enum([
 	"DRAFT",
 	"ACTIVE",
-	"INACTIVE",
+	"SUSPENDED",
 	"DISCONTINUED",
 ]);
 export type ServiceCatalogStatusDto = z.infer<
@@ -55,7 +52,7 @@ export type ClinicClosureStatusDto = z.infer<typeof clinicClosureStatusSchema>;
 export const servicePriceStatusSchema = z.enum([
 	"DRAFT",
 	"ACTIVE",
-	"EXPIRED",
+	"ENDED",
 	"CANCELLED",
 ]);
 export type ServicePriceStatusDto = z.infer<typeof servicePriceStatusSchema>;
@@ -110,11 +107,13 @@ export const SERVICE_CATEGORY_NAME_MAX_LENGTH = 150;
 export const SERVICE_DESCRIPTION_MAX_LENGTH = 500;
 export const SERVICE_NAME_MAX_LENGTH = 200;
 export const SERVICE_PRICE_REASON_MAX_LENGTH = 300;
-export const SERVICE_DURATION_MIN_MINUTES = 5;
+export const SERVICE_DURATION_MIN_MINUTES = 1;
 export const SERVICE_DURATION_MAX_MINUTES = 480;
 export const SERVICE_BUFFER_MAX_MINUTES = 120;
 export const SERVICE_DISPLAY_ORDER_MAX = 32767;
 export const SERVICE_DISPLAY_ORDER_STEP = 10;
+export const SERVICE_PRICE_MAX_AMOUNT = 999_999_999_999.99;
+export const SERVICE_REORDER_MAX_ITEMS = 3276;
 
 export const servicePriceEditableStatusSchema = z.enum(["DRAFT", "ACTIVE"]);
 export type ServicePriceEditableStatusDto = z.infer<
@@ -123,7 +122,7 @@ export type ServicePriceEditableStatusDto = z.infer<
 
 export const servicePriceLifecycleStatusSchema = z.enum([
 	"ACTIVE",
-	"EXPIRED",
+	"ENDED",
 	"CANCELLED",
 ]);
 export type ServicePriceLifecycleStatusDto = z.infer<

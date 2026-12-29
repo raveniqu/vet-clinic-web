@@ -1,26 +1,38 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createServiceCatalogFn } from "#/server-functions/core/create-service-catalog.fn";
 import type { CreateServiceCatalogInput } from "#/shared/schemas/core/core-inputs.schema";
-import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
+import type {
+	ServiceCatalogItemDto,
+	ServicePriceDto,
+} from "#/shared/schemas/core/core-responses.schema";
+import { createdServiceCatalogResponseSchema } from "#/shared/schemas/core/core-responses.schema";
 import { coreKeys } from "../keys";
-import { createCoreServiceCatalog } from "../mocks/core.mock-store";
 
 export function useCreateServiceCatalogMutation() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (input: CreateServiceCatalogInput) =>
-			createCoreServiceCatalog(input),
+			createServiceCatalogFn({ data: input }),
 		meta: {
 			successToast: (data) => {
-				const created = data as ServiceCatalogItemDto;
-				return created.status === "DRAFT"
-					? `บันทึกร่างบริการ "${created.serviceName}" แล้ว`
-					: `เพิ่มรายการบริการ "${created.serviceName}" แล้ว`;
+				const parsed = createdServiceCatalogResponseSchema.safeParse(data);
+				if (!parsed.success) {
+					return "เพิ่มรายการบริการเรียบร้อยแล้ว";
+				}
+				return parsed.data.status === "DRAFT"
+					? `บันทึกร่างบริการ "${parsed.data.serviceName}" แล้ว`
+					: `เพิ่มรายการบริการ "${parsed.data.serviceName}" แล้ว`;
 			},
 		},
 		onSuccess: async (created) => {
+			const { initialPrice, ...catalog } = created;
 			queryClient.setQueryData<readonly ServiceCatalogItemDto[]>(
 				coreKeys.serviceCatalogs(),
-				(prev) => (prev ? [...prev, created] : [created]),
+				(prev) => (prev ? [...prev, catalog] : [catalog]),
+			);
+			queryClient.setQueryData<readonly ServicePriceDto[]>(
+				coreKeys.servicePrices(),
+				(prev) => (prev ? [initialPrice, ...prev] : [initialPrice]),
 			);
 			await Promise.all([
 				queryClient.invalidateQueries({

@@ -45,7 +45,7 @@ export function useClinicServicesListItems() {
 	const canReorderSubcategories = !hasActiveFilters;
 
 	const totalActiveCategoriesCount = useMemo(
-		() => categories.filter((cat) => cat.status === "ACTIVE").length,
+		() => categories.filter((cat) => cat.isActive).length,
 		[categories],
 	);
 

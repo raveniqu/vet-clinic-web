@@ -49,8 +49,8 @@ export function useAppointmentFollowUpDeepLink() {
 			const prefill = buildBookingPrefillFromRecallItem({
 				item: recallView,
 				todayIso,
-				services: serviceCatalogsQuery.data,
-				categories: serviceCategoriesQuery.data,
+				services: serviceCatalogsQuery.data ?? [],
+				categories: serviceCategoriesQuery.data ?? [],
 			});
 			openCreateBooking(prefill);
 		}

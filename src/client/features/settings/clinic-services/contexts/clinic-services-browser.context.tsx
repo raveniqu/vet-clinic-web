@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
 	createContext,
@@ -96,9 +96,9 @@ export function ClinicServicesBrowserProvider({
 }: {
 	children: ReactNode;
 }) {
-	const { data: categories = [] } = useQuery(listServiceCategoriesQuery());
-	const { data: catalogs = [] } = useQuery(listServiceCatalogsQuery());
-	const { data: prices = [] } = useQuery(listServicePricesQuery());
+	const { data: categories } = useSuspenseQuery(listServiceCategoriesQuery());
+	const { data: catalogs } = useSuspenseQuery(listServiceCatalogsQuery());
+	const { data: prices } = useSuspenseQuery(listServicePricesQuery());
 
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] =

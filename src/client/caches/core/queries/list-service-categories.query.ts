@@ -1,14 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
+import { listServiceCategoriesFn } from "#/server-functions/core/list-service-categories.fn";
+import type { ListServiceCategoriesQueryInput } from "#/shared/schemas/core/core-inputs.schema";
 import { coreKeys } from "../keys";
-import {
-	getCoreCategoriesSnapshot,
-	listCoreServiceCategories,
-} from "../mocks/core.mock-store";
 
-export function listServiceCategoriesQuery() {
+export function listServiceCategoriesQuery(
+	params?: ListServiceCategoriesQueryInput,
+) {
 	return queryOptions({
-		queryKey: coreKeys.serviceCategories(),
-		queryFn: () => listCoreServiceCategories(),
-		initialData: () => getCoreCategoriesSnapshot(),
+		queryKey: coreKeys.serviceCategories(params),
+		queryFn: () =>
+			params
+				? listServiceCategoriesFn({ data: params })
+				: listServiceCategoriesFn(),
 	});
 }
