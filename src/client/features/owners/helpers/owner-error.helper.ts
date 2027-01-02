@@ -6,7 +6,7 @@ export interface OwnerConflictFieldError {
 }
 
 export interface OwnerUnprocessableFieldError {
-	readonly field: "dateOfBirth" | "privacyPolicy";
+	readonly field: "privacyPolicy";
 	readonly step: WizardStepNumber;
 	readonly message: string;
 }
@@ -16,21 +16,13 @@ export function parseOwnerUnprocessableError(
 ): OwnerUnprocessableFieldError | null {
 	const normalized = detail.toLowerCase();
 
-	if (normalized.includes("date_of_birth") || detail.includes("วันเกิด")) {
-		return {
-			field: "dateOfBirth",
-			step: 1,
-			message: "วันเกิดต้องไม่เป็นวันในอนาคตและต้องอยู่ในรูปแบบที่ถูกต้อง",
-		};
-	}
-
 	if (
 		normalized.includes("privacy_policy") ||
 		detail.includes("ความเป็นส่วนตัว")
 	) {
 		return {
 			field: "privacyPolicy",
-			step: 3,
+			step: 1,
 			message: "ต้องยอมรับนโยบายความเป็นส่วนตัวก่อนบันทึกข้อมูล",
 		};
 	}

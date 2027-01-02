@@ -21,12 +21,14 @@ export interface AppThaiAddressFieldsProps {
 	idPrefix: string;
 	controller: UseThaiAddressFieldsReturn;
 	addressLinePlaceholder?: string;
+	required?: boolean;
 }
 
 export function AppThaiAddressFields({
 	idPrefix,
 	controller,
 	addressLinePlaceholder = "เช่น 88/12 ซ.ทองหล่อ 13 ถ.สุขุมวิท 55",
+	required = true,
 }: AppThaiAddressFieldsProps) {
 	const {
 		values,
@@ -99,7 +101,9 @@ export function AppThaiAddressFields({
 			<Field data-invalid={Boolean(errors.addressLine)} className="gap-2">
 				<AppFieldLabel htmlFor={`${idPrefix}-address-line`}>
 					<span>ที่อยู่ (บ้านเลขที่ อาคาร หมู่บ้าน ซอย ถนน)</span>
-					<span className="font-bold text-destructive">*</span>
+					{required ? (
+						<span className="font-bold text-destructive">*</span>
+					) : null}
 				</AppFieldLabel>
 				<AppInput
 					id={`${idPrefix}-address-line`}
@@ -122,7 +126,9 @@ export function AppThaiAddressFields({
 				<Field data-invalid={Boolean(errors.subdistrict)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-subdistrict`}>
 						<span>แขวง / ตำบล</span>
-						<span className="font-bold text-destructive">*</span>
+						{required ? (
+							<span className="font-bold text-destructive">*</span>
+						) : null}
 					</AppFieldLabel>
 					<Combobox<ThaiSubdistrictItem>
 						items={subdistrictItems}
@@ -169,7 +175,9 @@ export function AppThaiAddressFields({
 				<Field data-invalid={Boolean(errors.district)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-district`}>
 						<span>เขต / อำเภอ</span>
-						<span className="font-bold text-destructive">*</span>
+						{required ? (
+							<span className="font-bold text-destructive">*</span>
+						) : null}
 					</AppFieldLabel>
 					<Combobox<ThaiDistrictItem>
 						items={districtItems}
@@ -216,7 +224,9 @@ export function AppThaiAddressFields({
 				<Field data-invalid={Boolean(errors.province)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-province`}>
 						<span>จังหวัด</span>
-						<span className="font-bold text-destructive">*</span>
+						{required ? (
+							<span className="font-bold text-destructive">*</span>
+						) : null}
 					</AppFieldLabel>
 					<Combobox<string>
 						items={provinceOptions}
@@ -261,7 +271,9 @@ export function AppThaiAddressFields({
 				<Field data-invalid={Boolean(errors.postalCode)} className="gap-2">
 					<AppFieldLabel htmlFor={`${idPrefix}-postal-code`}>
 						<span>รหัสไปรษณีย์</span>
-						<span className="font-bold text-destructive">*</span>
+						{required ? (
+							<span className="font-bold text-destructive">*</span>
+						) : null}
 					</AppFieldLabel>
 					<AppInput
 						id={`${idPrefix}-postal-code`}

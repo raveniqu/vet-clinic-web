@@ -2,11 +2,9 @@ import { cn } from "cn";
 import { AlertTriangle, ContactRound } from "lucide-react";
 import { useOwnerIdentityContactForm } from "#/client/features/owners/hooks/use-owner-identity-contact-form";
 import {
-	GENDER_SELECT_ITEMS,
 	INDIVIDUAL_PREFIX_SELECT_ITEMS,
 	JURISTIC_PREFIX_SELECT_ITEMS,
 } from "#/client/features/owners/models/owner-form.model";
-import { AppDatePicker } from "#/client/shared/components/app-date-picker";
 import {
 	AppFieldError,
 	AppFieldLabel,
@@ -37,20 +35,10 @@ export function OwnerIdentityFieldset() {
 		errors,
 		isJuristic,
 		duplicateTaxIdOwner,
-		isCalendarOpen,
-		setIsCalendarOpen,
-		selectedDobDate,
-		formattedDobLabel,
-		calendarStartMonth,
-		calendarEndMonth,
-		calendarDisabledMatcher,
-		defaultDobMonth,
 		handlePrefixChange,
 		handleFirstNameChange,
 		handleLastNameChange,
 		handleTaxIdChange,
-		handleDobSelect,
-		handleGenderChange,
 	} = useOwnerIdentityContactForm();
 
 	const prefixItems = isJuristic
@@ -159,121 +147,49 @@ export function OwnerIdentityFieldset() {
 					</Field>
 				) : null}
 
-				<Field
-					data-invalid={Boolean(errors.taxId)}
-					className="col-span-full gap-2"
-				>
-					<AppFieldLabel htmlFor="owner-tax-id">
-						<span>
-							{isJuristic
-								? "เลขประจำตัวผู้เสียภาษีนิติบุคคล (13 หลัก)"
-								: "เลขบัตรประชาชน / เลขประจำตัวผู้เสียภาษี (13 หลัก)"}
-						</span>
-						<span className="font-bold text-destructive">*</span>
-					</AppFieldLabel>
-					<AppInput
-						id="owner-tax-id"
-						value={formatTaxId(values.taxId)}
-						inputMode="numeric"
-						maxLength={17}
-						onChange={handleTaxIdChange}
-						placeholder={isJuristic ? "0-XXXX-XXXXX-XX-X" : "X-XXXX-XXXXX-XX-X"}
-						aria-invalid={Boolean(errors.taxId)}
-						aria-describedby={errors.taxId ? "owner-tax-id-error" : undefined}
-						className="tracking-wide"
-					/>
-					{errors.taxId ? (
-						<AppFieldError id="owner-tax-id-error">
-							{errors.taxId}
-						</AppFieldError>
-					) : null}
-					{duplicateTaxIdOwner ? (
-						<Alert
-							variant="destructive"
-							className="mt-2 gap-2 has-[>svg]:gap-x-4"
-						>
-							<AlertTriangle className="size-4" aria-hidden="true" />
-							<AlertTitle className="text-sm font-semibold">
-								พบเลขประจำตัวผู้เสียภาษีซ้ำในระบบ
-							</AlertTitle>
-							<AlertDescription className="text-sm leading-relaxed">
-								ตรงกับลูกค้า: <strong>{duplicateTaxIdOwner.displayName}</strong> (
-								{duplicateTaxIdOwner.ownerCode}) กรุณาตรวจสอบก่อนบันทึก
-							</AlertDescription>
-						</Alert>
-					) : null}
-				</Field>
-			</div>
-
-			{!isJuristic ? (
-				<div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-					<Field data-invalid={Boolean(errors.dateOfBirth)} className="gap-2">
-						<AppFieldLabel htmlFor="owner-dob">
-							<span>วันเกิด</span>
+				{isJuristic ? (
+					<Field
+						data-invalid={Boolean(errors.taxId)}
+						className="col-span-full gap-2"
+					>
+						<AppFieldLabel htmlFor="owner-tax-id">
+							<span>เลขประจำตัวผู้เสียภาษีนิติบุคคล (13 หลัก)</span>
 							<span className="font-bold text-destructive">*</span>
 						</AppFieldLabel>
-						<AppDatePicker
-							id="owner-dob"
-							open={isCalendarOpen}
-							onOpenChange={setIsCalendarOpen}
-							valueLabel={formattedDobLabel || undefined}
-							placeholder="เลือกวันเกิด"
-							captionLayout="dropdown"
-							selected={selectedDobDate}
-							onSelect={handleDobSelect}
-							startMonth={calendarStartMonth}
-							endMonth={calendarEndMonth}
-							disabledDates={calendarDisabledMatcher}
-							defaultMonth={defaultDobMonth}
-							calendarClassName="p-4!"
-							invalid={Boolean(errors.dateOfBirth)}
-							ariaDescribedBy={
-								errors.dateOfBirth ? "owner-dob-error" : undefined
-							}
+						<AppInput
+							id="owner-tax-id"
+							value={formatTaxId(values.taxId)}
+							inputMode="numeric"
+							maxLength={17}
+							onChange={handleTaxIdChange}
+							placeholder="0-XXXX-XXXXX-XX-X"
+							aria-invalid={Boolean(errors.taxId)}
+							aria-describedby={errors.taxId ? "owner-tax-id-error" : undefined}
+							className="tracking-wide"
 						/>
-						{errors.dateOfBirth ? (
-							<AppFieldError id="owner-dob-error">
-								{errors.dateOfBirth}
+						{errors.taxId ? (
+							<AppFieldError id="owner-tax-id-error">
+								{errors.taxId}
 							</AppFieldError>
 						) : null}
-					</Field>
-
-					<Field data-invalid={Boolean(errors.gender)} className="gap-2">
-						<AppFieldLabel htmlFor="owner-gender">
-							<span>เพศ</span>
-							<span className="font-bold text-destructive">*</span>
-						</AppFieldLabel>
-						<Select
-							value={values.gender}
-							items={GENDER_SELECT_ITEMS}
-							onValueChange={handleGenderChange}
-						>
-							<AppSelectTrigger
-								id="owner-gender"
-								className="w-full gap-2"
-								aria-invalid={Boolean(errors.gender)}
-								aria-describedby={
-									errors.gender ? "owner-gender-error" : undefined
-								}
+						{duplicateTaxIdOwner ? (
+							<Alert
+								variant="destructive"
+								className="mt-2 gap-2 has-[>svg]:gap-x-4"
 							>
-								<SelectValue />
-							</AppSelectTrigger>
-							<AppSelectContent>
-								{GENDER_SELECT_ITEMS.map((item) => (
-									<SelectItem key={item.value} value={item.value}>
-										{item.label}
-									</SelectItem>
-								))}
-							</AppSelectContent>
-						</Select>
-						{errors.gender ? (
-							<AppFieldError id="owner-gender-error">
-								{errors.gender}
-							</AppFieldError>
+								<AlertTriangle className="size-4" aria-hidden="true" />
+								<AlertTitle className="text-sm font-semibold">
+									พบเลขประจำตัวผู้เสียภาษีซ้ำในระบบ
+								</AlertTitle>
+								<AlertDescription className="text-sm leading-relaxed">
+									ตรงกับลูกค้า: <strong>{duplicateTaxIdOwner.displayName}</strong>{" "}
+									({duplicateTaxIdOwner.ownerCode}) กรุณาตรวจสอบก่อนบันทึก
+								</AlertDescription>
+							</Alert>
 						) : null}
 					</Field>
-				</div>
-			) : null}
+				) : null}
+			</div>
 		</AppFieldSet>
 	);
 }

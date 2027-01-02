@@ -76,7 +76,7 @@ export const ownerApiDetailResponseSchema = z.discriminatedUnion("type", [
 		date_of_birth: z.null(),
 		gender: z.null(),
 		addresses: z.object({
-			residential: ownerApiDetailAddressSchema,
+			residential: ownerApiDetailAddressSchema.nullable(),
 			billing: ownerApiDetailAddressSchema.nullable(),
 		}),
 	}),
@@ -110,13 +110,12 @@ export type OwnerApiWriteConsents = z.infer<typeof ownerApiWriteConsentsSchema>;
 
 const ownerApiWriteCommonFields = {
 	first_name: z.string().min(1).max(255),
-	tax_id: z.string().regex(/^[0-9]{13}$/),
 	phone_no: z.string().min(1).max(30),
 	email: z.email().max(255).nullable(),
 	line_id: z.string().max(100).nullable(),
 	acquisition_channel: apiAcquisitionChannelSchema,
 	addresses: z.strictObject({
-		residential: ownerApiAddressInputSchema,
+		residential: ownerApiAddressInputSchema.nullable(),
 		billing: ownerApiAddressInputSchema.nullable(),
 	}),
 	consents: ownerApiWriteConsentsSchema,
@@ -128,13 +127,18 @@ export const ownerApiWriteRequestSchema = z.discriminatedUnion("type", [
 		type: z.literal("INDIVIDUAL"),
 		prefix: apiIndividualPrefixSchema,
 		last_name: z.string().min(1).max(100),
-		date_of_birth: z.iso.date(),
-		gender: apiWriteGenderSchema,
+		tax_id: z
+			.string()
+			.regex(/^[0-9]{13}$/)
+			.nullable(),
+		date_of_birth: z.iso.date().nullable(),
+		gender: apiWriteGenderSchema.nullable(),
 	}),
 	z.strictObject({
 		...ownerApiWriteCommonFields,
 		type: z.literal("JURISTIC"),
 		prefix: apiJuristicPrefixSchema,
+		tax_id: z.string().regex(/^[0-9]{13}$/),
 	}),
 ]);
 export type OwnerApiWriteRequest = z.infer<typeof ownerApiWriteRequestSchema>;

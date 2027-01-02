@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type { WizardStepNumber } from "#/client/shared/hooks/use-multi-step-form";
-import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	AcquisitionChannelDto,
 	OwnerGenderDto,
@@ -27,7 +26,7 @@ export interface OwnerFormValues extends Record<string, unknown> {
 	lastName: string;
 	taxId: string;
 	dateOfBirth: string;
-	gender: OwnerGenderDto;
+	gender: OwnerGenderDto | null;
 	phoneNumber: string;
 	lineId: string;
 	email: string;
@@ -66,15 +65,6 @@ export const JURISTIC_PREFIX_SELECT_ITEMS: readonly {
 	{ value: "OTHER", label: "นิติบุคคลอื่น ๆ" },
 ] as const;
 
-export const GENDER_SELECT_ITEMS: readonly {
-	value: OwnerGenderDto;
-	label: string;
-}[] = [
-	{ value: "MALE", label: "ชาย" },
-	{ value: "FEMALE", label: "หญิง" },
-	{ value: "OTHER", label: "อื่น ๆ" },
-] as const;
-
 export const ACQUISITION_CHANNEL_SELECT_ITEMS: readonly {
 	value: AcquisitionChannelDto;
 	label: string;
@@ -95,7 +85,6 @@ const JURISTIC_PREFIX_SET = new Set<string>(ownerJuristicPrefixSchema.options);
 const TAX_ID_REGEX = /^[0-9]{13}$/;
 const THAI_PHONE_REGEX = /^[0-9]{9,10}$/;
 const OPTIONAL_EMAIL_SCHEMA = z.email({ error: "รูปแบบอีเมลไม่ถูกต้อง" }).max(255);
-const CALENDAR_DATE_SCHEMA = z.iso.date({ error: "กรุณาเลือกวันเกิดให้ถูกต้อง" });
 
 export const INITIAL_OWNER_FORM_VALUES: OwnerFormValues = {
 	ownerType: "INDIVIDUAL",
@@ -104,7 +93,7 @@ export const INITIAL_OWNER_FORM_VALUES: OwnerFormValues = {
 	lastName: "",
 	taxId: "",
 	dateOfBirth: "",
-	gender: "OTHER",
+	gender: null,
 	phoneNumber: "",
 	lineId: "",
 	email: "",
@@ -122,8 +111,26 @@ export const INITIAL_OWNER_FORM_VALUES: OwnerFormValues = {
 	defaultAddressType: "residential",
 	acquisitionChannel: "WALK_IN",
 	privacyPolicy: true,
-	appointment: false,
+	appointment: true,
 };
+
+export interface OwnerAddressGroupValues {
+	addressLine: string;
+	subdistrict: string;
+	district: string;
+	province: string;
+	postalCode: string;
+}
+
+export function hasAnyAddressValue(values: OwnerAddressGroupValues): boolean {
+	return (
+		values.addressLine.trim().length > 0 ||
+		values.subdistrict.trim().length > 0 ||
+		values.district.trim().length > 0 ||
+		values.province.trim().length > 0 ||
+		values.postalCode.trim().length > 0
+	);
+}
 
 function requireNonEmptyField(
 	value: string,
@@ -216,10 +223,10 @@ function validateStep1Rules(
 		| "firstName"
 		| "lastName"
 		| "taxId"
-		| "dateOfBirth"
 		| "phoneNumber"
 		| "lineId"
 		| "email"
+		| "privacyPolicy"
 	>,
 	ctx: z.RefinementCtx,
 ): void {
@@ -234,10 +241,10 @@ function validateStep1Rules(
 		ctx,
 	);
 
-	if (!TAX_ID_REGEX.test(data.taxId.trim())) {
+	if (data.ownerType === "JURISTIC" && !TAX_ID_REGEX.test(data.taxId.trim())) {
 		ctx.addIssue({
 			code: "custom",
-			message: "กรุณากรอกเลขประจำตัวผู้เสียภาษี / บัตรประชาชน 13 หลักให้ครบถ้วน",
+			message: "กรุณากรอกเลขประจำตัวผู้เสียภาษีนิติบุคคล 13 หลักให้ครบถ้วน",
 			path: ["taxId"],
 		});
 	}
@@ -270,6 +277,14 @@ function validateStep1Rules(
 		});
 	}
 
+	if (!data.privacyPolicy) {
+		ctx.addIssue({
+			code: "custom",
+			message: "ต้องยอมรับนโยบายความเป็นส่วนตัวก่อนบันทึกข้อมูล",
+			path: ["privacyPolicy"],
+		});
+	}
+
 	if (data.ownerType === "INDIVIDUAL") {
 		if (!INDIVIDUAL_PREFIX_SET.has(data.prefix)) {
 			ctx.addIssue({
@@ -286,20 +301,6 @@ function validateStep1Rules(
 			"นามสกุลต้องไม่เกิน 100 ตัวอักษร",
 			ctx,
 		);
-		const dobResult = CALENDAR_DATE_SCHEMA.safeParse(data.dateOfBirth.trim());
-		if (!dobResult.success) {
-			ctx.addIssue({
-				code: "custom",
-				message: "กรุณาเลือกวันเกิด",
-				path: ["dateOfBirth"],
-			});
-		} else if (dobResult.data > getTodayBangkokIsoDate()) {
-			ctx.addIssue({
-				code: "custom",
-				message: "วันเกิดต้องไม่เป็นวันในอนาคต",
-				path: ["dateOfBirth"],
-			});
-		}
 		return;
 	}
 
@@ -315,6 +316,8 @@ function validateStep1Rules(
 function validateStep2Rules(
 	data: Pick<
 		OwnerFormValues,
+		| "ownerType"
+		| "taxId"
 		| "residentialAddressLine"
 		| "residentialSubdistrict"
 		| "residentialDistrict"
@@ -329,42 +332,45 @@ function validateStep2Rules(
 	>,
 	ctx: z.RefinementCtx,
 ): void {
-	validateAddressSection(
-		"residential",
-		{
-			addressLine: data.residentialAddressLine,
-			subdistrict: data.residentialSubdistrict,
-			district: data.residentialDistrict,
-			province: data.residentialProvince,
-			postalCode: data.residentialPostalCode,
-		},
-		ctx,
-	);
-	if (data.hasBillingAddress) {
-		validateAddressSection(
-			"billing",
-			{
-				addressLine: data.billingAddressLine,
-				subdistrict: data.billingSubdistrict,
-				district: data.billingDistrict,
-				province: data.billingProvince,
-				postalCode: data.billingPostalCode,
-			},
-			ctx,
-		);
-	}
-}
-
-function validateStep3Rules(
-	data: Pick<OwnerFormValues, "privacyPolicy">,
-	ctx: z.RefinementCtx,
-): void {
-	if (!data.privacyPolicy) {
+	const trimmedTaxId = data.taxId.trim();
+	if (data.ownerType === "JURISTIC") {
+		if (!TAX_ID_REGEX.test(trimmedTaxId)) {
+			ctx.addIssue({
+				code: "custom",
+				message: "กรุณากรอกเลขประจำตัวผู้เสียภาษีนิติบุคคล 13 หลักให้ครบถ้วน",
+				path: ["taxId"],
+			});
+		}
+	} else if (trimmedTaxId.length > 0 && !TAX_ID_REGEX.test(trimmedTaxId)) {
 		ctx.addIssue({
 			code: "custom",
-			message: "ต้องยอมรับนโยบายความเป็นส่วนตัวก่อนบันทึกข้อมูล",
-			path: ["privacyPolicy"],
+			message: "กรุณากรอกเลขประจำตัวผู้เสียภาษี / บัตรประชาชน 13 หลักให้ครบถ้วน",
+			path: ["taxId"],
 		});
+	}
+
+	const residentialValues: OwnerAddressGroupValues = {
+		addressLine: data.residentialAddressLine,
+		subdistrict: data.residentialSubdistrict,
+		district: data.residentialDistrict,
+		province: data.residentialProvince,
+		postalCode: data.residentialPostalCode,
+	};
+	if (hasAnyAddressValue(residentialValues)) {
+		validateAddressSection("residential", residentialValues, ctx);
+	}
+
+	if (data.hasBillingAddress) {
+		const billingValues: OwnerAddressGroupValues = {
+			addressLine: data.billingAddressLine,
+			subdistrict: data.billingSubdistrict,
+			district: data.billingDistrict,
+			province: data.billingProvince,
+			postalCode: data.billingPostalCode,
+		};
+		if (hasAnyAddressValue(billingValues)) {
+			validateAddressSection("billing", billingValues, ctx);
+		}
 	}
 }
 
@@ -375,13 +381,18 @@ const step1Shape = {
 	lastName: z.string(),
 	taxId: z.string(),
 	dateOfBirth: z.string(),
-	gender: ownerGenderSchema,
+	gender: ownerGenderSchema.nullable(),
 	phoneNumber: z.string(),
 	lineId: z.string(),
 	email: z.string(),
+	acquisitionChannel: acquisitionChannelSchema,
+	privacyPolicy: z.boolean(),
+	appointment: z.boolean(),
 };
 
 const step2Shape = {
+	ownerType: ownerTypeSchema,
+	taxId: z.string(),
 	residentialAddressLine: z.string(),
 	residentialSubdistrict: z.string(),
 	residentialDistrict: z.string(),
@@ -396,12 +407,6 @@ const step2Shape = {
 	defaultAddressType: z.enum(["residential", "billing"]),
 };
 
-const step3Shape = {
-	acquisitionChannel: acquisitionChannelSchema,
-	privacyPolicy: z.boolean(),
-	appointment: z.boolean(),
-};
-
 export const ownerStep1FormSchema = z
 	.object(step1Shape)
 	.superRefine(validateStep1Rules);
@@ -410,33 +415,32 @@ export const ownerStep2FormSchema = z
 	.object(step2Shape)
 	.superRefine(validateStep2Rules);
 
-export const ownerStep3FormSchema = z
-	.object(step3Shape)
-	.superRefine(validateStep3Rules);
-
 export const ownerFormFullSchema: z.ZodType<OwnerFormValues> = z
 	.object({
 		...step1Shape,
 		...step2Shape,
-		...step3Shape,
 	})
 	.superRefine((data, ctx) => {
 		validateStep1Rules(data, ctx);
 		validateStep2Rules(data, ctx);
-		validateStep3Rules(data, ctx);
 	});
 
 export const OWNER_STEP_SCHEMAS = {
 	1: ownerStep1FormSchema,
 	2: ownerStep2FormSchema,
-	3: ownerStep3FormSchema,
 } as const;
 
-const OWNER_STEP_1_FIELDS = new Set<string>(Object.keys(step1Shape));
-const OWNER_STEP_2_FIELDS = new Set<string>(Object.keys(step2Shape));
+const OWNER_STEP_1_ONLY_FIELDS = new Set<string>(
+	Object.keys(step1Shape).filter((key) => key !== "taxId"),
+);
 
-export function resolveOwnerFieldStep(fieldKey: string): WizardStepNumber {
-	if (OWNER_STEP_1_FIELDS.has(fieldKey)) return 1;
-	if (OWNER_STEP_2_FIELDS.has(fieldKey)) return 2;
-	return 3;
+export function resolveOwnerFieldStep(
+	fieldKey: string,
+	ownerType: OwnerTypeDto = "INDIVIDUAL",
+): WizardStepNumber {
+	if (fieldKey === "taxId") {
+		return ownerType === "JURISTIC" ? 1 : 2;
+	}
+	if (OWNER_STEP_1_ONLY_FIELDS.has(fieldKey)) return 1;
+	return 2;
 }

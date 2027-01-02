@@ -9,7 +9,6 @@ import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Skeleton } from "#/client/shared/shadcn/components/ui/skeleton";
 import { OwnerStepAddress } from "./owner-step-address";
 import { OwnerStepIdentityContact } from "./owner-step-identity-contact";
-import { OwnerStepPreferencesPdpa } from "./owner-step-preferences-pdpa";
 
 export function OwnerFormBody() {
 	const { isLoadingOwner, isLoadOwnerError, currentStep, retryLoadOwner } =
@@ -53,7 +52,6 @@ export function OwnerFormBody() {
 		<>
 			{currentStep === 1 ? <OwnerStepIdentityContact /> : null}
 			{currentStep === 2 ? <OwnerStepAddress /> : null}
-			{currentStep === 3 ? <OwnerStepPreferencesPdpa /> : null}
 		</>
 	);
 }

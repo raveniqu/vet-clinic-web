@@ -2,19 +2,27 @@ import { useOwnerFormShell } from "#/client/features/owners/hooks/use-owner-form
 import { AppStepFormActions } from "#/client/shared/components/app-step-form-actions";
 
 export function OwnerFormActions() {
-	const { currentStep, nextStep, prevStep, isSubmitting, setIsOpen, isEdit } =
-		useOwnerFormShell();
+	const {
+		currentStep,
+		nextStep,
+		prevStep,
+		submitForm,
+		isSubmitting,
+		setIsOpen,
+		isEdit,
+	} = useOwnerFormShell();
 
 	return (
 		<AppStepFormActions
 			keyPrefix="owner-form"
 			currentStep={currentStep}
-			totalSteps={3}
+			totalSteps={2}
 			isEdit={isEdit}
 			isSubmitting={isSubmitting}
 			onPrevStep={prevStep}
 			onNextStep={nextStep}
 			onCancel={() => setIsOpen(false)}
+			onQuickSubmit={() => void submitForm()}
 			createSubmitLabel="ลงทะเบียนเจ้าของสัตว์เลี้ยง"
 		/>
 	);

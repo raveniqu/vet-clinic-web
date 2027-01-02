@@ -221,14 +221,6 @@ export class ApiOwnerRepository implements IOwnerRepository {
 	}
 
 	private toWriteRequest(owner: Owner): OwnerApiWriteRequest {
-		if (!owner.residentialAddress) {
-			throw new ValidationDomainError(
-				"Residential address is required to persist owner.",
-			);
-		}
-		if (!owner.taxId) {
-			throw new ValidationDomainError("Tax ID is required to persist owner.");
-		}
 		if (!owner.consents.privacyPolicy) {
 			throw new ValidationDomainError(
 				"Privacy policy consent must be true to persist owner.",
@@ -237,13 +229,14 @@ export class ApiOwnerRepository implements IOwnerRepository {
 
 		const common = {
 			first_name: owner.firstName,
-			tax_id: owner.taxId.value,
 			phone_no: owner.phoneNumber,
 			email: owner.email,
 			line_id: owner.lineId,
 			acquisition_channel: owner.acquisitionChannel,
 			addresses: {
-				residential: mapDomainAddressToWireInput(owner.residentialAddress),
+				residential: owner.residentialAddress
+					? mapDomainAddressToWireInput(owner.residentialAddress)
+					: null,
 				billing: owner.billingAddress
 					? mapDomainAddressToWireInput(owner.billingAddress)
 					: null,
@@ -256,14 +249,8 @@ export class ApiOwnerRepository implements IOwnerRepository {
 
 		const classification = owner.classification;
 		if (classification.ownerType === "INDIVIDUAL") {
-			if (
-				!classification.lastName ||
-				!classification.dateOfBirth ||
-				!classification.gender
-			) {
-				throw new ValidationDomainError(
-					"INDIVIDUAL owner requires lastName, dateOfBirth, and gender.",
-				);
+			if (!classification.lastName) {
+				throw new ValidationDomainError("INDIVIDUAL owner requires lastName.");
 			}
 
 			return {
@@ -271,15 +258,23 @@ export class ApiOwnerRepository implements IOwnerRepository {
 				type: "INDIVIDUAL",
 				prefix: classification.prefix,
 				last_name: classification.lastName,
-				date_of_birth: classification.dateOfBirth.isoDate,
+				tax_id: owner.taxId?.value ?? null,
+				date_of_birth: classification.dateOfBirth?.isoDate ?? null,
 				gender: classification.gender,
 			};
+		}
+
+		if (!owner.taxId) {
+			throw new ValidationDomainError(
+				"JURISTIC owner requires taxId to persist.",
+			);
 		}
 
 		return {
 			...common,
 			type: "JURISTIC",
 			prefix: classification.prefix,
+			tax_id: owner.taxId.value,
 		};
 	}
 

@@ -50,8 +50,8 @@ export type OwnerWriteClassification =
 			readonly ownerType: "INDIVIDUAL";
 			readonly prefix: IndividualPrefix;
 			readonly lastName: string;
-			readonly dateOfBirth: CalendarDate;
-			readonly gender: OwnerGender;
+			readonly dateOfBirth: CalendarDate | null;
+			readonly gender: OwnerGender | null;
 	  }
 	| {
 			readonly ownerType: "JURISTIC";
@@ -67,7 +67,7 @@ export interface OwnerAddresses {
 }
 
 export interface OwnerWriteAddresses {
-	readonly residential: OwnerAddress;
+	readonly residential: OwnerAddress | null;
 	readonly billing: OwnerAddress | null;
 }
 
@@ -89,7 +89,7 @@ export interface OwnerProps {
 export interface CreateOwnerParams {
 	readonly classification: OwnerWriteClassification;
 	readonly firstName: string;
-	readonly taxId: TaxId;
+	readonly taxId: TaxId | null;
 	readonly phoneNumber: string;
 	readonly lineId: string | null;
 	readonly email: string | null;
@@ -101,7 +101,7 @@ export interface CreateOwnerParams {
 export interface UpdateOwnerProfileParams {
 	readonly classification: OwnerWriteClassification;
 	readonly firstName: string;
-	readonly taxId: TaxId;
+	readonly taxId: TaxId | null;
 	readonly phoneNumber: string;
 	readonly lineId: string | null;
 	readonly email: string | null;
@@ -208,11 +208,6 @@ function assertWriteInvariants(
 			"ต้องให้ความยินยอมนโยบายความเป็นส่วนตัว (privacyPolicy) ก่อนบันทึกข้อมูล",
 		);
 	}
-	if (!params.addresses.residential) {
-		throw new ValidationDomainError(
-			"ต้องระบุที่อยู่ปัจจุบัน (residential) อย่างน้อย 1 รายการ",
-		);
-	}
 }
 
 function normalizeAndValidateAddresses(
@@ -231,6 +226,13 @@ function normalizeAndValidateAddresses(
 		return Object.freeze({
 			residential: residential.withDefault(true),
 			billing,
+		});
+	}
+
+	if (!residential && billing && !billing.isDefault) {
+		return Object.freeze({
+			residential: null,
+			billing: billing.withDefault(true),
 		});
 	}
 
