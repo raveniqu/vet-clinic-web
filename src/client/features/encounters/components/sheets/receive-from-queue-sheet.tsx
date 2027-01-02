@@ -61,7 +61,6 @@ export function ReceiveFromQueueSheet() {
 		selectedQueueContext,
 		selectedQueueEntryId,
 		selectQueueEntry,
-		vetOptions,
 		encounterTypeOptions,
 		submitError,
 		isSubmitting,
@@ -492,29 +491,16 @@ export function ReceiveFromQueueSheet() {
 
 									<Separator />
 
-									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-										<form.AppField name="veterinarianId">
-											{(field) => (
-												<field.SelectField
-													label="สัตวแพทย์ผู้รับผิดชอบ"
-													placeholder="เลือกสัตวแพทย์ผู้ตรวจ"
-													disabled={isSubmitting}
-													options={vetOptions}
-												/>
-											)}
-										</form.AppField>
-
-										<form.AppField name="encounterType">
-											{(field) => (
-												<field.SelectField
-													label="ประเภทเคสตรวจรักษา"
-													placeholder="เลือกประเภทเคส"
-													disabled={isSubmitting}
-													options={encounterTypeOptions}
-												/>
-											)}
-										</form.AppField>
-									</div>
+									<form.AppField name="encounterType">
+										{(field) => (
+											<field.SelectField
+												label="ประเภทเคสตรวจรักษา"
+												placeholder="เลือกประเภทเคส"
+												disabled={isSubmitting}
+												options={encounterTypeOptions}
+											/>
+										)}
+									</form.AppField>
 
 									<form.AppField name="chiefComplaint">
 										{(field) => (

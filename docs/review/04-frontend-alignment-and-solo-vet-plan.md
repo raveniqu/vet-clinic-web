@@ -1,6 +1,9 @@
 # 04 — แผนปรับแก้ Frontend `/appointments`, Solo-Vet UX และแนวทางเชื่อม Real API
 
-> **วัตถุประสงค์:** แผนปฏิบัติการสำหรับฝั่ง Frontend เพื่อแก้ไขบั๊กที่มีอยู่แล้ว ปรับ Schema & UI ให้ตรงกับข้อตกลง Domain 02 และ Solo-Vet (โดยยึดหลัก **"ไม่ซ่อน/ไม่ลบทิ้ง เพื่อกันลืมเมื่อต้องต่อโดเมนอื่น"**) รวมถึงลำดับการเปลี่ยนผ่านจาก Mock Store ไปยัง Real Backend API ตามสถาปัตยกรรม `ARCH-01`–`ARCH-07`
+> [!IMPORTANT]
+> **อัปเดตตาม `DEC-09`:** แนวคิดคง `veterinarian_id` และ Disabled UI จาก `DEC-04` ในหมวด 2 ถูกแทนที่ด้วยการลบ UI เลือก/โอน/กรองสัตวแพทย์ โมดูล `employees` และ Route `/staff/*` ออกทั้งหมด โดยใช้ **User ที่ Sign-in ปัจจุบัน (`currentStaff`)** และ **`clinic_schedule_exceptions`** ระดับคลินิกแทน (ดูรายละเอียดใน [00-overview-and-roadmap.md](./00-overview-and-roadmap.md))
+
+> **วัตถุประสงค์:** แผนปฏิบัติการสำหรับฝั่ง Frontend เพื่อแก้ไขบั๊กที่มีอยู่แล้ว ปรับ Schema & UI ให้ตรงกับข้อตกลง Domain 02 และ Solo-Vet รวมถึงลำดับการเปลี่ยนผ่านจาก Mock Store ไปยัง Real Backend API ตามสถาปัตยกรรม `ARCH-01`–`ARCH-07`
 >
 > **สถานะล่าสุด (อัปเดต 2026-12-15):**
 > - **งานฝั่ง Frontend (`src/shared/` + `src/client/` — หมวด 1 และหมวด 2):** `[x] DONE (Frontend Ready)` — ดำเนินการแก้ไขครบทุกรายการและผ่าน `bun run typecheck`, `bun run check` และ `bun run build` เรียบร้อยแล้ว
@@ -46,12 +49,12 @@
 เมื่อทีม Backend ส่งมอบ API ตาม **Step 0 → Phase 1 → Phase 2 → Phase 3** ให้เชื่อมต่อฝั่ง Frontend Server Layer ตามโครงสร้างเดียวกับ `owners` / `pets` ดังนี้:
 
 - [ ] **WAIT BACKEND — Step 0 (Prerequisites):**
-  - สร้าง `src/server/domain/core/` (หรืออ่านผ่าน `infrastructure/core/`), `infrastructure/employees/` และ Server Functions:
+  - สร้าง `src/server/domain/core/` (หรืออ่านผ่าน `infrastructure/core/`) และ Server Functions:
     - `src/server-functions/core/get-clinic-schedule-config.fn.ts`
     - `src/server-functions/core/list-service-categories.fn.ts`
     - `src/server-functions/core/list-service-catalogs.fn.ts`
-    - `src/server-functions/employees/get-veterinarian-roster.fn.ts`
-  - สลับ Query ใน `src/client/caches/core/queries/` และ `src/client/caches/employees/queries/` จาก Mock Store เป็น Server Functions (แปลง `snake_case` → `camelCase` ใน `infrastructure/*/mappers` ตาม `SRV-11`/`SRV-13`)
+    - *(ยกเลิก `get-veterinarian-roster.fn.ts` และ `infrastructure/employees/` ตาม `DEC-09`)*
+  - สลับ Query ใน `src/client/caches/core/queries/` จาก Mock Store เป็น Server Functions (แปลง `snake_case` → `camelCase` ใน `infrastructure/*/mappers` ตาม `SRV-11`/`SRV-13`)
 - [ ] **WAIT BACKEND — Phase 1 (Queue Mode Cutover):**
   - สร้าง `src/server/domain/queues/`, `application/queues/`, `infrastructure/queues/queue-api.repository.ts`, `composition/queues.container.ts` และ 1 RPC per file ใน `src/server-functions/queues/*.fn.ts`:
     - `get-queue-board.fn.ts`

@@ -1,8 +1,6 @@
 import { useUpdateCostEstimateStatusMutation } from "#/client/caches/estimates/mutates/update-cost-estimate-status.mutate";
 import { useEncounterCostEstimateItemContext } from "#/client/features/encounters/contexts/encounter-cost-estimate-item.context";
-import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSurgeryContext } from "#/client/features/encounters/contexts/encounter-tab-surgery.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import {
 	COST_ESTIMATE_STATUS_META,
 	formatSurgeryPriceRangeLabel,
@@ -11,17 +9,10 @@ import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import type { CostEstimateStatusDto } from "#/shared/schemas/estimates/estimate-enums.schema";
 
 export function useEncounterCostEstimateCard() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
 	const { capabilities, openCreateConsentSheet } =
 		useEncounterTabSurgeryContext();
 	const { estimate } = useEncounterCostEstimateItemContext();
 	const updateStatusMutation = useUpdateCostEstimateStatusMutation();
-
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: merged.detail.encounter.veterinarianId,
-	});
 
 	const statusMeta = COST_ESTIMATE_STATUS_META[estimate.estimateStatus];
 	const priceRangeLabel = formatSurgeryPriceRangeLabel(
@@ -41,8 +32,6 @@ export function useEncounterCostEstimateCard() {
 	const updateStatus = async (targetStatus: CostEstimateStatusDto) => {
 		if (updateStatusMutation.isPending) return;
 		await updateStatusMutation.mutateAsync({
-			actorStaffId: actor.actorStaffId,
-			actorRole: actor.actorRole,
 			costEstimateId: estimate.costEstimateId,
 			targetStatus,
 		});

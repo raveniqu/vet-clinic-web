@@ -99,8 +99,7 @@ export function AppointmentRecallProvider({
 }: {
 	readonly children: ReactNode;
 }) {
-	const { todayIso, followUps, vaccinePlans, getVetShortName } =
-		useAppointmentsBoardData();
+	const { todayIso, followUps, vaccinePlans } = useAppointmentsBoardData();
 	const {
 		recordFollowUpContact,
 		isRecordingFollowUpContact,
@@ -157,7 +156,7 @@ export function AppointmentRecallProvider({
 		const nextActiveFollowUps: AppointmentRecallItemView[] = [];
 		const nextArchivedFollowUps: AppointmentRecallItemView[] = [];
 		for (const raw of followUps) {
-			const view = mapFollowUpToRecallItem(raw, todayIso, getVetShortName);
+			const view = mapFollowUpToRecallItem(raw, todayIso);
 			if (isFollowUpArchived(raw)) {
 				nextArchivedFollowUps.push(view);
 			} else {
@@ -182,7 +181,7 @@ export function AppointmentRecallProvider({
 			activeVaccinePlanItems: nextActiveVaccinePlans,
 			archivedVaccinePlanItems: nextArchivedVaccinePlans,
 		};
-	}, [followUps, vaccinePlans, todayIso, getVetShortName]);
+	}, [followUps, vaccinePlans, todayIso]);
 
 	const activeTabItems =
 		recallActiveTab === "FOLLOW_UPS"

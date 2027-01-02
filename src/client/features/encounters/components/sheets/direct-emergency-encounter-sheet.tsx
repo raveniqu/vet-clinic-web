@@ -51,7 +51,6 @@ export function DirectEmergencyEncounterSheet() {
 		clearSelectedPatient,
 		isLoadingPets,
 		isLoadingNewPet,
-		vetOptions,
 		submitError,
 		isSubmitting,
 		switchToQuickEmergencyRegistration,
@@ -220,19 +219,8 @@ export function DirectEmergencyEncounterSheet() {
 						<AppFieldSet className="gap-4">
 							<AppFieldLegend>
 								<Siren aria-hidden="true" />
-								<span>มอบหมายสัตวแพทย์และอาการวิกฤตแรกรับ</span>
+								<span>อาการวิกฤตแรกรับ</span>
 							</AppFieldLegend>
-
-							<form.AppField name="veterinarianId">
-								{(field) => (
-									<field.SelectField
-										label="สัตวแพทย์ผู้รับผิดชอบ"
-										placeholder="เลือกสัตวแพทย์ผู้ตรวจ"
-										disabled={isSubmitting}
-										options={vetOptions}
-									/>
-								)}
-							</form.AppField>
 
 							<form.AppField name="chiefComplaint">
 								{(field) => (

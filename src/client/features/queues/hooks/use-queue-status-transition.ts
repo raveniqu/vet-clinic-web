@@ -7,7 +7,7 @@ import { useQueueActions } from "./use-queues";
 
 export function useQueueStatusTransition() {
 	const { transitionQueueStatus, isTransitioningStatus } = useQueueActions();
-	const { openAssignVetDialog, openCancelQueueDialog, openCloseQueueDialog } =
+	const { openCancelQueueDialog, openCloseQueueDialog } =
 		useQueueOverlayContext();
 
 	const requestTransition = useCallback(
@@ -22,13 +22,6 @@ export function useQueueStatusTransition() {
 					title: "ต้องยืนยันจากหน้าเวชระเบียนก่อน",
 					description: 'กรุณากด "เปิดเวชระเบียน" เพื่อยืนยันผลตรวจหรือลงนามปิดเคส',
 					type: "warning",
-				});
-				return;
-			}
-
-			if (targetStatus === "IN_SERVICE" && entry.veterinarianId === null) {
-				openAssignVetDialog(entry.queueEntryId, {
-					autoMoveToInService: true,
 				});
 				return;
 			}
@@ -48,12 +41,7 @@ export function useQueueStatusTransition() {
 				targetStatus,
 			});
 		},
-		[
-			openAssignVetDialog,
-			openCancelQueueDialog,
-			openCloseQueueDialog,
-			transitionQueueStatus,
-		],
+		[openCancelQueueDialog, openCloseQueueDialog, transitionQueueStatus],
 	);
 
 	return {

@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterFollowUpItemContext } from "#/client/features/encounters/contexts/encounter-follow-up-item.context";
 import { useEncounterTabDocumentsContext } from "#/client/features/encounters/contexts/encounter-tab-documents.context";
 import {
@@ -14,7 +13,6 @@ import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 
 export function useEncounterFollowUpCard() {
 	const { followUp } = useEncounterFollowUpItemContext();
-	const { merged } = useEncounterDetailContext();
 	const { capabilities, openCompleteFollowUpDialog, openCancelFollowUpDialog } =
 		useEncounterTabDocumentsContext();
 
@@ -33,10 +31,7 @@ export function useEncounterFollowUpCard() {
 		);
 		const createdAtLabel = formatEncounterStartedLabel(followUp.createdAt);
 
-		const vetName =
-			merged.detail.availableVets.find(
-				(v) => v.veterinarianId === followUp.veterinarianId,
-			)?.fullName ?? followUp.createdByName;
+		const vetName = followUp.createdByName;
 
 		const canBookInAppointments =
 			capabilities.canBookFollowUp && followUp.status === "PENDING";
@@ -75,7 +70,7 @@ export function useEncounterFollowUpCard() {
 				date: followUp.recommendedDate,
 			},
 		};
-	}, [capabilities, followUp, merged.detail.availableVets]);
+	}, [capabilities, followUp]);
 
 	return {
 		...view,

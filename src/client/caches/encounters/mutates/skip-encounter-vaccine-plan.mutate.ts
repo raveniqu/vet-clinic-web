@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { EncounterSkipPetVaccinePlanInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import { skipEncounterVaccinePlanInStore } from "../mocks/encounters.mock-store";
 import { syncEncountersCache } from "./sync-encounters-cache";
@@ -8,7 +9,10 @@ export function useSkipEncounterVaccinePlanMutation() {
 
 	return useMutation({
 		mutationFn: (input: EncounterSkipPetVaccinePlanInput) =>
-			skipEncounterVaccinePlanInStore(input),
+			skipEncounterVaccinePlanInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: "บันทึกการข้ามรอบแผนวัคซีนเรียบร้อยแล้ว",
 		},

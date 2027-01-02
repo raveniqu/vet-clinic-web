@@ -72,7 +72,7 @@ function resolveNextFutureSlot(todayIso: string): {
 }
 
 export function useAppointmentDetailReminderDialog() {
-	const { appointment, todayIso, getVetShortName, activeDialog, closeDialog } =
+	const { appointment, todayIso, activeDialog, closeDialog } =
 		useAppointmentDetailContext();
 	const { createAppointmentReminder, isCreatingAppointmentReminder } =
 		useAppointmentActions();
@@ -118,14 +118,13 @@ export function useAppointmentDetailReminderDialog() {
 			appointment.scheduledStartAt,
 			appointment.scheduledEndAt,
 		);
-		const vetName = getVetShortName(appointment.veterinarianId);
 
 		return [
 			{
 				key: "remind-upcoming",
 				label: "แจ้งเตือนวัน-เวลานัด",
 				reminderType: "BEFORE_APPOINTMENT",
-				message: `แจ้งเตือนนัดหมาย ${appointment.petName} วันที่ ${dateLabel} เวลา ${timeRangeLabel} (${vetName}) กรุณามาก่อนเวลานัด 10-15 นาทีครับ/ค่ะ`,
+				message: `แจ้งเตือนนัดหมาย ${appointment.petName} วันที่ ${dateLabel} เวลา ${timeRangeLabel} กรุณามาก่อนเวลานัด 10-15 นาทีครับ/ค่ะ`,
 			},
 			{
 				key: "confirm-call",
@@ -137,10 +136,10 @@ export function useAppointmentDetailReminderDialog() {
 				key: "update-schedule",
 				label: "แจ้งอัปเดตกำหนดนัด",
 				reminderType: "APPOINTMENT_UPDATE",
-				message: `แจ้งอัปเดตนัดหมาย ${appointment.petName} (${appointment.appointmentNumber}) เป็นวันที่ ${dateLabel} เวลา ${timeRangeLabel} กับ ${vetName}`,
+				message: `แจ้งอัปเดตนัดหมาย ${appointment.petName} (${appointment.appointmentNumber}) เป็นวันที่ ${dateLabel} เวลา ${timeRangeLabel}`,
 			},
 		];
-	}, [appointment, getVetShortName]);
+	}, [appointment]);
 
 	const schedulePresets = useMemo<readonly ReminderSchedulePreset[]>(() => {
 		if (!appointment) return [];

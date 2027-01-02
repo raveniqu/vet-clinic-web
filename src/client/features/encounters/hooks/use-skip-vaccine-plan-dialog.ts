@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useSkipEncounterVaccinePlanMutation } from "#/client/caches/encounters/mutates/skip-encounter-vaccine-plan.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import type { SkipVaccinePlanDialogFormValues } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import {
 	SKIP_PLAN_REASON_PRESETS,
@@ -16,7 +15,7 @@ const INITIAL_VALUES: SkipVaccinePlanDialogFormValues = {
 };
 
 export function useSkipVaccinePlanDialog() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, skipPlanTarget, closeSkipPlanDialog } =
 		useEncounterTabSafetyContext();
 	const mutation = useSkipEncounterVaccinePlanMutation();
@@ -39,15 +38,9 @@ export function useSkipVaccinePlanDialog() {
 				return;
 			}
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					payload: {
 						petId: encounter.petId,
 						planId: skipPlanTarget.planId,

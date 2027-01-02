@@ -1,6 +1,5 @@
 import type { QueueStatusDto } from "#/shared/schemas/queues/queue-enums.schema";
 import type { WalkInPetSnapshotInput } from "#/shared/schemas/queues/queue-inputs.schema";
-import type { QueueVetSummaryDto } from "#/shared/schemas/queues/queue-responses.schema";
 
 export type QueueLaneId = "WAITING" | "IN_SERVICE" | "ON_HOLD" | "COMPLETED";
 export type QueueDetailMode = "VIEW" | "EDIT";
@@ -43,12 +42,6 @@ export const QUEUE_LANES: readonly QueueLaneMeta[] = [
 		statuses: ["COMPLETED", "CANCELLED"],
 	},
 ] as const;
-
-export interface VetWorkloadView extends QueueVetSummaryDto {
-	readonly inServiceCount: number;
-	readonly waitingCount: number;
-	readonly workloadSummary: string;
-}
 
 export interface WalkInSelectedPetState {
 	readonly petSource: "REGISTRY" | "EMERGENCY_MOCK";

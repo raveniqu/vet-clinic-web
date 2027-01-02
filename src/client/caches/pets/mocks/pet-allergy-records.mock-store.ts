@@ -325,7 +325,6 @@ export function createPetChronicConditionInAllergyStore(params: {
 		conditionStatus: parsed.conditionStatus,
 		dataSource: parsed.dataSource,
 		diagnosedDate: parsed.diagnosedDate ?? todayIso,
-		diagnosedByStaffId: parsed.diagnosedByStaffId ?? null,
 		diagnosedByName: parsed.diagnosedByName,
 		externalClinicName: parsed.externalClinicName,
 		managementNotes: parsed.managementNotes,

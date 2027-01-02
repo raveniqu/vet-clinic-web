@@ -11,8 +11,6 @@ import type { QueuePriorityLevelDto } from "#/shared/schemas/queues/queue-enums.
 interface QueueFilterContextValue {
 	priorityFilter: QueuePriorityLevelDto | "ALL";
 	setPriorityFilter: (value: QueuePriorityLevelDto | "ALL") => void;
-	vetFilterId: number | "ALL";
-	setVetFilterId: (value: number | "ALL") => void;
 	activeFilterCount: number;
 	hasActiveFilters: boolean;
 	resetFilters: () => void;
@@ -24,27 +22,22 @@ export function QueueFilterProvider({ children }: { children: ReactNode }) {
 	const [priorityFilter, setPriorityFilter] = useState<
 		QueuePriorityLevelDto | "ALL"
 	>("ALL");
-	const [vetFilterId, setVetFilterId] = useState<number | "ALL">("ALL");
 
 	const resetFilters = useCallback(() => {
 		setPriorityFilter("ALL");
-		setVetFilterId("ALL");
 	}, []);
 
-	const activeFilterCount =
-		(priorityFilter !== "ALL" ? 1 : 0) + (vetFilterId !== "ALL" ? 1 : 0);
+	const activeFilterCount = priorityFilter !== "ALL" ? 1 : 0;
 
 	const value = useMemo<QueueFilterContextValue>(
 		() => ({
 			priorityFilter,
 			setPriorityFilter,
-			vetFilterId,
-			setVetFilterId,
 			activeFilterCount,
 			hasActiveFilters: activeFilterCount > 0,
 			resetFilters,
 		}),
-		[activeFilterCount, priorityFilter, resetFilters, vetFilterId],
+		[activeFilterCount, priorityFilter, resetFilters],
 	);
 
 	return (

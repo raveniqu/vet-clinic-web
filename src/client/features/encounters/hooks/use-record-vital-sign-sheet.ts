@@ -15,13 +15,8 @@ import {
 } from "../models/encounters-forms.model";
 
 export function useRecordVitalSignSheet() {
-	const {
-		merged,
-		permissions,
-		currentStaff,
-		recordVitalSign,
-		isRecordingVitalSign,
-	} = useEncounterDetailContext();
+	const { merged, permissions, recordVitalSign, isRecordingVitalSign } =
+		useEncounterDetailContext();
 	const { recordVitalSignOpen, setRecordVitalSignOpen } =
 		useEncounterDetailOverlayContext();
 	const [submitError, setSubmitError] = useState<string | null>(null);
@@ -32,7 +27,6 @@ export function useRecordVitalSignSheet() {
 		encounter.encounterStatus === "CANCELLED";
 	const canRecordVitalSign =
 		permissions.canRecordVitalsAndIntake && !isTerminal;
-	const recordedByStaffId = currentStaff?.staffId ?? encounter.veterinarianId;
 
 	const form = useAppForm({
 		defaultValues: INITIAL_VITAL_SIGN_FORM_VALUES,
@@ -45,7 +39,6 @@ export function useRecordVitalSignSheet() {
 			const payload = buildRecordVitalSignPayloadFromForm({
 				values: value,
 				encounterId: encounter.encounterId,
-				recordedByStaffId,
 			});
 			try {
 				await recordVitalSign(payload);

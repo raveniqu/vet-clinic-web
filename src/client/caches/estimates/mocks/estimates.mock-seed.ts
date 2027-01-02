@@ -1,4 +1,4 @@
-import { SEED_OWNER_EMPLOYEE } from "#/client/caches/employees/mocks/employees.mock-seed";
+import { FALLBACK_MOCK_ACTOR } from "#/client/caches/shared/mock-actor.helper";
 import { buildBangkokIsoDateTime } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type { CostEstimateRecordDto } from "#/shared/schemas/estimates/estimate-responses.schema";
@@ -17,8 +17,8 @@ export function createInitialCostEstimatesSeed(
 ): readonly CostEstimateRecordDto[] {
 	const yesterdayIso = addDaysToIsoDate(todayIso, -1);
 	const validUntilNextWeek = addDaysToIsoDate(todayIso, 7);
-	const actorId = SEED_OWNER_EMPLOYEE.employeeId;
-	const actorName = SEED_OWNER_EMPLOYEE.fullName;
+	const actorId = FALLBACK_MOCK_ACTOR.staffId;
+	const actorName = FALLBACK_MOCK_ACTOR.fullName;
 
 	return [
 		{

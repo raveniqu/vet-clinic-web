@@ -9,7 +9,6 @@ import {
 	focusFirstInvalidFormControl,
 	formatPharmacyProductCategoryLabel,
 } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import {
 	ALLERGY_COMMON_NAME_PRESETS,
@@ -20,7 +19,7 @@ import {
 	allergyRecordFormSchema,
 	buildInitialAllergyRecordFormValues,
 	CLINICAL_DATA_SOURCE_OPTIONS,
-	VET_ASSISTANT_DATA_SOURCE_OPTIONS,
+	RESTRICTED_DATA_SOURCE_OPTIONS,
 } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import { useAppForm } from "#/client/shared/components/app-form";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
@@ -36,7 +35,7 @@ export interface AllergyLinkableProductOption {
 }
 
 export function useAllergyRecordSheet() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged, permissions } = useEncounterDetailContext();
 	const {
 		capabilities,
 		allergySheetOpen,
@@ -69,17 +68,11 @@ export function useAllergyRecordSheet() {
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canAddSafetyItem || mutation.isPending) return;
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			const supportsProductMatch =
 				value.allergyType === "MEDICATION" || value.allergyType === "VACCINE";
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					payload: {
 						petId: encounter.petId,
 						allergyType: value.allergyType,
@@ -260,7 +253,7 @@ export function useAllergyRecordSheet() {
 		commonReactionPresets: ALLERGY_COMMON_REACTION_PRESETS,
 		dataSourceOptions: canChooseConfirmed
 			? CLINICAL_DATA_SOURCE_OPTIONS
-			: VET_ASSISTANT_DATA_SOURCE_OPTIONS,
+			: RESTRICTED_DATA_SOURCE_OPTIONS,
 		verificationOptions: ALLERGY_VERIFICATION_CREATE_OPTIONS,
 		showProductMatcher,
 		activeAllergyType,

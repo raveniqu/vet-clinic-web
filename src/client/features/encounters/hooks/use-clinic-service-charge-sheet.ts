@@ -7,7 +7,6 @@ import {
 	focusFirstInvalidFormControl,
 	formatEstimatedSubtotalBaht,
 } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import {
 	clinicServiceChargeFormSchema,
 	INITIAL_CLINIC_SERVICE_CHARGE_FORM_VALUES,
@@ -16,7 +15,7 @@ import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import { useAppForm } from "#/client/shared/components/app-form";
 
 export function useClinicServiceChargeSheet() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const {
 		capabilities,
 		clinicServiceOptions,
@@ -39,15 +38,9 @@ export function useClinicServiceChargeSheet() {
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canManageOrders || mutation.isPending) return;
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					serviceCatalogId: Number(value.serviceCatalogId),
 					quantity: Number(value.quantity),
 					notes: value.notes.trim() || null,

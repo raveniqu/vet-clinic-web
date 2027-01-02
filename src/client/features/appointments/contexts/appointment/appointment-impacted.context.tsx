@@ -32,14 +32,9 @@ import {
 
 interface ImpactedCounts {
 	readonly totalCount: number;
-	readonly vetDisruptionCount: number;
+	readonly clinicExceptionCount: number;
 	readonly clinicClosureCount: number;
 	readonly pdpaPhoneCount: number;
-}
-
-interface ImpactedVetOption {
-	readonly value: string;
-	readonly label: string;
 }
 
 interface AppointmentImpactedContextValue {
@@ -48,17 +43,13 @@ interface AppointmentImpactedContextValue {
 	readonly setCauseFilter: (filter: ImpactedCauseFilter) => void;
 	readonly pdpaPhoneOnly: boolean;
 	readonly setPdpaPhoneOnly: (value: boolean) => void;
-	readonly vetFilter: "ALL" | number;
-	readonly setVetFilter: (vetId: "ALL" | number) => void;
 	readonly hasActiveFilters: boolean;
 	readonly resetFilters: () => void;
-	readonly vetFilterOptions: readonly ImpactedVetOption[];
 	readonly counts: ImpactedCounts;
 	readonly filteredCount: number;
 	readonly dateGroups: readonly ImpactedAppointmentDateGroup[];
 	readonly closeSheet: () => void;
 	readonly openOverview: (appointmentId: number) => void;
-	readonly openQuickReassignVet: (item: ImpactedAppointmentItem) => void;
 	readonly openQuickReschedule: (item: ImpactedAppointmentItem) => void;
 	readonly openQuickCancel: (item: ImpactedAppointmentItem) => void;
 	readonly openExceptionsSheet: () => void;
@@ -78,26 +69,15 @@ export function AppointmentImpactedProvider({
 		openAppointmentDetail,
 		openScheduleExceptions,
 	} = useAppointmentOverlayContext();
-	const {
-		todayIso,
-		appointments,
-		vets,
-		getVetShortName,
-		businessHours,
-		closures,
-		workSchedules,
-		approvedLeaves,
-		scheduleExceptions,
-	} = useAppointmentsBoardData();
+	const { todayIso, appointments, closures, scheduleExceptions } =
+		useAppointmentsBoardData();
 
 	const [causeFilter, setCauseFilter] = useState<ImpactedCauseFilter>("ALL");
 	const [pdpaPhoneOnly, setPdpaPhoneOnly] = useState(false);
-	const [vetFilter, setVetFilter] = useState<"ALL" | number>("ALL");
 
 	const resetFilters = useCallback(() => {
 		setCauseFilter("ALL");
 		setPdpaPhoneOnly(false);
-		setVetFilter("ALL");
 	}, []);
 
 	const allImpactedItems = useMemo(
@@ -105,34 +85,21 @@ export function AppointmentImpactedProvider({
 			findAllImpactedAppointments({
 				todayIso,
 				appointments,
-				vets,
-				businessHours,
 				closures,
-				workSchedules,
-				approvedLeaves,
 				scheduleExceptions,
 			}),
-		[
-			appointments,
-			approvedLeaves,
-			businessHours,
-			closures,
-			scheduleExceptions,
-			todayIso,
-			vets,
-			workSchedules,
-		],
+		[appointments, closures, scheduleExceptions, todayIso],
 	);
 
 	const counts = useMemo<ImpactedCounts>(() => {
-		let vetDisruptionCount = 0;
+		let clinicExceptionCount = 0;
 		let clinicClosureCount = 0;
 		let pdpaPhoneCount = 0;
 		for (const item of allImpactedItems) {
 			if (item.impactKind === "CLINIC_CLOSURE") {
 				clinicClosureCount += 1;
 			} else {
-				vetDisruptionCount += 1;
+				clinicExceptionCount += 1;
 			}
 			if (!item.appointment.ownerAppointmentConsent) {
 				pdpaPhoneCount += 1;
@@ -140,22 +107,11 @@ export function AppointmentImpactedProvider({
 		}
 		return {
 			totalCount: allImpactedItems.length,
-			vetDisruptionCount,
+			clinicExceptionCount,
 			clinicClosureCount,
 			pdpaPhoneCount,
 		};
 	}, [allImpactedItems]);
-
-	const vetFilterOptions = useMemo<readonly ImpactedVetOption[]>(
-		() => [
-			{ value: "ALL", label: "สัตวแพทย์ทุกท่าน" },
-			...vets.map((vet) => ({
-				value: String(vet.employeeId),
-				label: vet.fullName,
-			})),
-		],
-		[vets],
-	);
 
 	const filteredItemViews = useMemo<readonly AppointmentImpactedItemView[]>(
 		() =>
@@ -164,18 +120,10 @@ export function AppointmentImpactedProvider({
 					matchesImpactedFilters(item, {
 						causeFilter,
 						pdpaPhoneOnly,
-						vetFilter,
 					}),
 				)
 				.map((item) => {
 					const { appointment } = item;
-					const replacementCount = item.availableReplacementVets.length;
-					const replacementVetSummary =
-						item.impactKind === "CLINIC_CLOSURE"
-							? "คลินิกปิดทำการ — ต้องเลื่อนนัดหรือยกเลิกนัด"
-							: replacementCount > 0
-								? `มีหมอว่างแทน ${replacementCount} ท่านในช่วงเวลานี้`
-								: "ไม่มีหมอท่านอื่นว่างในช่วงเวลานี้ — แนะนำเลื่อนนัด";
 
 					return {
 						raw: item,
@@ -196,7 +144,6 @@ export function AppointmentImpactedProvider({
 						rawPhone: appointment.ownerPhone,
 						formattedPhone: formatPhoneNumber(appointment.ownerPhone),
 						hasPdpaConsent: appointment.ownerAppointmentConsent,
-						currentVetName: getVetShortName(appointment.veterinarianId),
 						appointmentTypeLabel: getAppointmentTypeVisualMeta(
 							appointment.appointmentType,
 						).label,
@@ -204,19 +151,9 @@ export function AppointmentImpactedProvider({
 						bookingStatusMeta:
 							BOOKING_STATUS_META_MAP[appointment.bookingStatus],
 						causeLabel: getImpactedCauseLabel(item.impactKind),
-						replacementVetSummary,
-						canReassignVet: replacementCount > 0,
-						replacementCount,
 					};
 				}),
-		[
-			allImpactedItems,
-			causeFilter,
-			getVetShortName,
-			pdpaPhoneOnly,
-			todayIso,
-			vetFilter,
-		],
+		[allImpactedItems, causeFilter, pdpaPhoneOnly, todayIso],
 	);
 
 	const dateGroups = useMemo(
@@ -233,18 +170,6 @@ export function AppointmentImpactedProvider({
 		(appointmentId: number) => {
 			closeImpactedSheet();
 			openAppointmentDetail(appointmentId);
-		},
-		[closeImpactedSheet, openAppointmentDetail],
-	);
-
-	const openQuickReassignVet = useCallback(
-		(item: ImpactedAppointmentItem) => {
-			closeImpactedSheet();
-			openAppointmentDetail(item.appointment.appointmentId, {
-				initialDialog: "reassign-vet",
-				returnToImpactedAfterAction: true,
-				prefillReassignReason: item.conflictTitle,
-			});
 		},
 		[closeImpactedSheet, openAppointmentDetail],
 	);
@@ -282,8 +207,7 @@ export function AppointmentImpactedProvider({
 		openScheduleExceptions({ tab: "list" });
 	}, [closeImpactedSheet, openScheduleExceptions, resetFilters]);
 
-	const hasActiveFilters =
-		causeFilter !== "ALL" || pdpaPhoneOnly || vetFilter !== "ALL";
+	const hasActiveFilters = causeFilter !== "ALL" || pdpaPhoneOnly;
 
 	const value = useMemo<AppointmentImpactedContextValue>(
 		() => ({
@@ -292,17 +216,13 @@ export function AppointmentImpactedProvider({
 			setCauseFilter,
 			pdpaPhoneOnly,
 			setPdpaPhoneOnly,
-			vetFilter,
-			setVetFilter,
 			hasActiveFilters,
 			resetFilters,
-			vetFilterOptions,
 			counts,
 			filteredCount: filteredItemViews.length,
 			dateGroups,
 			closeSheet,
 			openOverview,
-			openQuickReassignVet,
 			openQuickReschedule,
 			openQuickCancel,
 			openExceptionsSheet,
@@ -318,12 +238,9 @@ export function AppointmentImpactedProvider({
 			openExceptionsSheet,
 			openOverview,
 			openQuickCancel,
-			openQuickReassignVet,
 			openQuickReschedule,
 			pdpaPhoneOnly,
 			resetFilters,
-			vetFilter,
-			vetFilterOptions,
 		],
 	);
 

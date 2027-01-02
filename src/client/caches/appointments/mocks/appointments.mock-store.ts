@@ -1,5 +1,6 @@
 import { getCoreClosuresSnapshot } from "#/client/caches/core/mocks/core.mock-store";
-import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
+import type { MockSessionActor } from "#/client/caches/shared/mock-actor.helper";
+import { FALLBACK_MOCK_ACTOR } from "#/client/caches/shared/mock-actor.helper";
 import type { RealPatientHydrationMap } from "#/client/caches/shared/real-patient-hydration";
 import {
 	getActivePatientHydration,
@@ -26,7 +27,6 @@ import type {
 	CreateAppointmentReminderInput,
 	CreateScheduleExceptionInput,
 	MarkNoShowInput,
-	ReassignAppointmentVetInput,
 	RecordFollowUpContactInput,
 	RecordVaccinePlanContactInput,
 	RescheduleAppointmentInput,
@@ -42,7 +42,6 @@ import {
 	createAppointmentReminderInputSchema,
 	createScheduleExceptionInputSchema,
 	markNoShowInputSchema,
-	reassignAppointmentVetInputSchema,
 	recordFollowUpContactInputSchema,
 	recordVaccinePlanContactInputSchema,
 	rescheduleAppointmentInputSchema,
@@ -56,12 +55,12 @@ import type {
 	AppointmentMutationResponse,
 	AppointmentReminderItemDto,
 	AppointmentServiceSnapshotDto,
+	ClinicScheduleExceptionDto,
 	FollowUpMutationResponse,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
 	ScheduleExceptionMutationResponse,
 	VaccinePlanMutationResponse,
-	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type { ClinicBusinessHourDto } from "#/shared/schemas/core/core-responses.schema";
@@ -200,6 +199,7 @@ function createAutoReminderItem(params: {
 	channel: AppointmentReminderChannelDto;
 	messageContent: string;
 	nowIso: string;
+	actor?: MockSessionActor;
 }): AppointmentReminderItemDto {
 	const reminderId = mockState.nextReminderId;
 	mockState.nextReminderId += 1;
@@ -216,7 +216,9 @@ function createAutoReminderItem(params: {
 		scheduledAt: params.nowIso,
 		sentAt: blocked ? null : params.nowIso,
 		deliveryStatus: blocked ? "BLOCKED_NO_CONSENT" : "SENT",
-		sentByName: blocked ? null : APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+		sentByName: blocked
+			? null
+			: (params.actor?.fullName ?? APPOINTMENT_MOCK_STAFF_ACTOR_NAME),
 		lastError: blocked ? "Owner did not consent to automated reminders" : null,
 		createdAt: params.nowIso,
 	};
@@ -352,28 +354,23 @@ function assertSlotAvailable(params: {
 	appointmentDate: string;
 	startIso: string;
 	endIso: string;
-	veterinarianId: number | null;
 	petId: number;
 	petStatus?: AppointmentItemDto["petStatus"];
 	appointmentType: AppointmentItemDto["appointmentType"];
 	ignoreAppointmentId?: number | null;
 	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 }): void {
-	const roster = getEmployeeRosterSnapshotSync();
 	const closures = getCoreClosuresSnapshot();
 	const evaluation = evaluateSlotAvailability({
 		appointmentDate: params.appointmentDate,
 		startMinuteOfDay: getBangkokMinuteOfDay(params.startIso),
 		endMinuteOfDay: getBangkokMinuteOfDay(params.endIso),
-		veterinarianId: params.veterinarianId,
 		petId: params.petId,
 		petStatus: params.petStatus,
 		appointmentType: params.appointmentType,
 		ignoreAppointmentId: params.ignoreAppointmentId,
 		businessHours: params.businessHours,
 		closures,
-		workSchedules: roster.workSchedules,
-		approvedLeaves: roster.staffLeaves,
 		scheduleExceptions: mockState.board.scheduleExceptions,
 		appointments: mockState.board.appointments,
 	});
@@ -394,7 +391,6 @@ export async function createAppointmentInStore(
 		appointmentDate: parsed.appointmentDate,
 		startIso: parsed.scheduledStartAt,
 		endIso: parsed.scheduledEndAt,
-		veterinarianId: parsed.veterinarianId,
 		petId: parsed.petId,
 		petStatus: parsed.patientSnapshot?.petStatus ?? "ACTIVE",
 		appointmentType: parsed.appointmentType,
@@ -454,7 +450,6 @@ export async function createAppointmentInStore(
 		appointmentDate: parsed.appointmentDate,
 		scheduledStartAt: parsed.scheduledStartAt,
 		scheduledEndAt: parsed.scheduledEndAt,
-		veterinarianId: parsed.veterinarianId,
 		appointmentReason: parsed.appointmentReason,
 		bookingChannel: parsed.bookingChannel,
 		bookingStatus: parsed.confirmImmediately
@@ -533,7 +528,6 @@ export async function updateAppointmentInStore(
 		appointmentDate: existing.appointmentDate,
 		startIso: existing.scheduledStartAt,
 		endIso: existing.scheduledEndAt,
-		veterinarianId: parsed.veterinarianId,
 		petId: existing.petId,
 		petStatus: existing.petStatus,
 		appointmentType: parsed.appointmentType,
@@ -549,7 +543,6 @@ export async function updateAppointmentInStore(
 	const updated: AppointmentItemDto = {
 		...existing,
 		appointmentType: parsed.appointmentType,
-		veterinarianId: parsed.veterinarianId,
 		appointmentReason: parsed.appointmentReason,
 		bookingChannel: parsed.bookingChannel,
 		internalNotes: parsed.internalNotes,
@@ -575,6 +568,7 @@ export async function updateAppointmentInStore(
 export async function rescheduleAppointmentInStore(
 	rawInput: RescheduleAppointmentInput,
 	businessHours?: readonly ClinicBusinessHourDto[],
+	actor?: MockSessionActor,
 ): Promise<AppointmentMutationResponse> {
 	const parsed = rescheduleAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.board.appointments.find(
@@ -589,7 +583,6 @@ export async function rescheduleAppointmentInStore(
 		appointmentDate: parsed.newAppointmentDate,
 		startIso: parsed.newScheduledStartAt,
 		endIso: parsed.newScheduledEndAt,
-		veterinarianId: parsed.newVeterinarianId,
 		petId: existing.petId,
 		petStatus: existing.petStatus,
 		appointmentType: existing.appointmentType,
@@ -626,7 +619,6 @@ export async function rescheduleAppointmentInStore(
 		appointmentDate: parsed.newAppointmentDate,
 		scheduledStartAt: parsed.newScheduledStartAt,
 		scheduledEndAt: parsed.newScheduledEndAt,
-		veterinarianId: parsed.newVeterinarianId,
 		bookingStatus: parsed.resetConfirmationToPending
 			? "PENDING_CONFIRMATION"
 			: "CONFIRMED",
@@ -654,6 +646,7 @@ export async function rescheduleAppointmentInStore(
 				channel: parsed.reminderChannel,
 				messageContent: `แจ้งเปลี่ยนแปลงนัดหมาย ${newAppointment.appointmentNumber} (${newAppointment.petName}) เป็นวันที่ ${parsed.newAppointmentDate}`,
 				nowIso,
+				actor,
 			})
 		: null;
 
@@ -702,68 +695,9 @@ export async function rescheduleAppointmentInStore(
 	};
 }
 
-export async function reassignAppointmentVetInStore(
-	rawInput: ReassignAppointmentVetInput,
-	businessHours?: readonly ClinicBusinessHourDto[],
-): Promise<AppointmentMutationResponse> {
-	const parsed = reassignAppointmentVetInputSchema.parse(rawInput);
-	const existing = mockState.board.appointments.find(
-		(item) => item.appointmentId === parsed.appointmentId,
-	);
-	if (!existing) {
-		throw new Error("ไม่พบนัดหมายที่ต้องการมอบหมายสัตวแพทย์ใหม่");
-	}
-	assertEditableAppointmentStatus(existing, "เปลี่ยนสัตวแพทย์ผู้ตรวจ");
-
-	assertSlotAvailable({
-		appointmentDate: existing.appointmentDate,
-		startIso: existing.scheduledStartAt,
-		endIso: existing.scheduledEndAt,
-		veterinarianId: parsed.newVeterinarianId,
-		petId: existing.petId,
-		petStatus: existing.petStatus,
-		appointmentType: existing.appointmentType,
-		ignoreAppointmentId: existing.appointmentId,
-		businessHours,
-	});
-
-	const nowIso = getBangkokNowIso();
-	const updated: AppointmentItemDto = {
-		...existing,
-		veterinarianId: parsed.newVeterinarianId,
-		updatedAt: nowIso,
-	};
-
-	const autoReminder = parsed.sendNoticeIfConsented
-		? createAutoReminderItem({
-				appointment: updated,
-				reminderType: "APPOINTMENT_UPDATE",
-				channel: parsed.noticeChannel,
-				messageContent: `แจ้งเปลี่ยนสัตวแพทย์ผู้ตรวจสำหรับนัด ${updated.appointmentNumber} (${updated.petName})${parsed.reason ? `: ${parsed.reason}` : ""}`,
-				nowIso,
-			})
-		: null;
-
-	mockState.board = {
-		...mockState.board,
-		appointments: mockState.board.appointments.map((item) =>
-			item.appointmentId === parsed.appointmentId ? updated : item,
-		),
-		reminders: autoReminder
-			? [autoReminder, ...mockState.board.reminders]
-			: mockState.board.reminders,
-	};
-
-	notifyAppointmentsChanged();
-
-	return {
-		appointment: structuredClone(updated),
-		board: cloneBoard(),
-	};
-}
-
 export async function cancelAppointmentInStore(
 	rawInput: CancelAppointmentInput,
+	actor?: MockSessionActor,
 ): Promise<AppointmentMutationResponse> {
 	const parsed = cancelAppointmentInputSchema.parse(rawInput);
 	const existing = mockState.board.appointments.find(
@@ -781,7 +715,7 @@ export async function cancelAppointmentInStore(
 		cancellationType: parsed.cancellationType,
 		cancellationReason: parsed.cancellationReason,
 		cancelledAt: nowIso,
-		cancelledByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+		cancelledByName: actor?.fullName ?? FALLBACK_MOCK_ACTOR.fullName,
 		updatedAt: nowIso,
 	};
 
@@ -792,6 +726,7 @@ export async function cancelAppointmentInStore(
 				channel: parsed.noticeChannel,
 				messageContent: `แจ้งยกเลิกนัดหมาย ${updated.appointmentNumber} (${updated.petName}): ${parsed.cancellationReason}`,
 				nowIso,
+				actor,
 			})
 		: null;
 
@@ -953,6 +888,7 @@ export async function updateAppointmentConfirmationInStore(
 
 export async function createAppointmentReminderInStore(
 	rawInput: CreateAppointmentReminderInput,
+	actor?: MockSessionActor,
 ): Promise<{
 	reminder: AppointmentReminderItemDto;
 	board: AppointmentBoardResponse;
@@ -1003,7 +939,9 @@ export async function createAppointmentReminderInStore(
 				? "PENDING"
 				: "SENT",
 		sentByName:
-			blocked || isScheduledPending ? null : APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+			blocked || isScheduledPending
+				? null
+				: (actor?.fullName ?? APPOINTMENT_MOCK_STAFF_ACTOR_NAME),
 		lastError: blocked ? "Owner did not consent to automated reminders" : null,
 		createdAt: nowIso,
 	};
@@ -1025,17 +963,13 @@ export async function createScheduleExceptionInStore(
 ): Promise<ScheduleExceptionMutationResponse> {
 	const parsed = createScheduleExceptionInputSchema.parse(rawInput);
 	const closures = getCoreClosuresSnapshot();
-	const roster = getEmployeeRosterSnapshotSync();
 	const evaluation = evaluateScheduleExceptionCandidate({
-		veterinarianId: parsed.veterinarianId,
 		exceptionType: parsed.exceptionType,
 		exceptionDate: parsed.exceptionDate,
 		startMinuteOfDay: getBangkokMinuteOfDay(parsed.startAt),
 		endMinuteOfDay: getBangkokMinuteOfDay(parsed.endAt),
 		businessHours,
 		closures,
-		workSchedules: roster.workSchedules,
-		approvedLeaves: roster.staffLeaves,
 		scheduleExceptions: mockState.board.scheduleExceptions,
 		appointments: mockState.board.appointments,
 	});
@@ -1049,9 +983,8 @@ export async function createScheduleExceptionInStore(
 	const scheduleExceptionId = mockState.nextExceptionId;
 	mockState.nextExceptionId += 1;
 
-	const created: VeterinarianScheduleExceptionDto = {
+	const created: ClinicScheduleExceptionDto = {
 		scheduleExceptionId,
-		veterinarianId: parsed.veterinarianId,
 		exceptionType: parsed.exceptionType,
 		exceptionDate: parsed.exceptionDate,
 		startAt: parsed.startAt,
@@ -1087,7 +1020,7 @@ export async function cancelScheduleExceptionInStore(
 		throw new Error("รายการช่วงเวลาพิเศษนี้ถูกยกเลิกไปแล้ว");
 	}
 
-	const updated: VeterinarianScheduleExceptionDto = {
+	const updated: ClinicScheduleExceptionDto = {
 		...existing,
 		status: "CANCELLED",
 		updatedAt: getBangkokNowIso(),
@@ -1256,7 +1189,6 @@ export function markAppointmentCheckedInFromQueueInStore(params: {
 	appointmentId: number;
 	queueEntryId: number;
 	queueNumber: string;
-	veterinarianId?: number | null;
 }): AppointmentItemDto | null {
 	const existing = mockState.board.appointments.find(
 		(item) => item.appointmentId === params.appointmentId,
@@ -1269,10 +1201,6 @@ export function markAppointmentCheckedInFromQueueInStore(params: {
 		bookingStatus: "CHECKED_IN",
 		confirmationStatus: "CONFIRMED",
 		confirmedAt: existing.confirmedAt ?? nowIso,
-		veterinarianId:
-			params.veterinarianId !== undefined
-				? params.veterinarianId
-				: existing.veterinarianId,
 		linkedQueueEntryId: params.queueEntryId,
 		linkedQueueNumber: params.queueNumber,
 		updatedAt: nowIso,
@@ -1348,7 +1276,6 @@ export function syncAppointmentStatusFromQueueInStore(params: {
 	bookingStatus: AppointmentBookingStatusDto;
 	queueEntryId: number | null;
 	queueNumber: string | null;
-	veterinarianId?: number | null;
 	cancellationReason?: string | null;
 }): AppointmentItemDto | null {
 	const existing = mockState.board.appointments.find(
@@ -1362,10 +1289,6 @@ export function syncAppointmentStatusFromQueueInStore(params: {
 		bookingStatus: params.bookingStatus,
 		linkedQueueEntryId: params.queueEntryId,
 		linkedQueueNumber: params.queueNumber,
-		veterinarianId:
-			params.veterinarianId !== undefined
-				? params.veterinarianId
-				: existing.veterinarianId,
 		...(params.bookingStatus === "CANCELLED"
 			? {
 					cancellationType: "OWNER_REQUEST" as const,
@@ -1564,7 +1487,6 @@ export function upsertVaccinePlanFromClinicalInAppointmentStore(params: {
 export function upsertFollowUpFromClinicalInAppointmentStore(params: {
 	encounterId: number;
 	encounterNumber: string;
-	veterinarianId: number | null;
 	followUpType: AppointmentFollowUpTypeDto;
 	recommendedDate: string;
 	reason: string;
@@ -1603,7 +1525,6 @@ export function upsertFollowUpFromClinicalInAppointmentStore(params: {
 		followUpId,
 		encounterId: params.encounterId,
 		encounterNumber: params.encounterNumber,
-		veterinarianId: params.veterinarianId,
 		followUpType: params.followUpType,
 		recommendedDate: params.recommendedDate,
 		reason: params.reason,

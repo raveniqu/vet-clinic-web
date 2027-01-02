@@ -7,13 +7,7 @@ export function AppointmentDragGhost() {
 	const ghost = useAppointmentDragGhost();
 	if (!ghost.isVisible) return null;
 
-	const {
-		appointment,
-		typeMeta,
-		previewTimeLabel,
-		previewVetName,
-		dropTargetPreview,
-	} = ghost;
+	const { appointment, typeMeta, previewTimeLabel, dropTargetPreview } = ghost;
 
 	return (
 		<Card
@@ -43,7 +37,7 @@ export function AppointmentDragGhost() {
 							)}
 						>
 							{dropTargetPreview.isValid
-								? `ย้ายไป ${previewTimeLabel} (${previewVetName})`
+								? `ย้ายไป ${previewTimeLabel}`
 								: (dropTargetPreview.reason ?? "ไม่สามารถวางช่วงนี้ได้")}
 						</span>
 					) : (

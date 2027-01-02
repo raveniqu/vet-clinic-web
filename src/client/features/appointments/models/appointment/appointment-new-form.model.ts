@@ -24,7 +24,6 @@ export interface AppointmentNewFormValues extends Record<string, unknown> {
 	appointmentDate: string;
 	startMinuteOfDay: string;
 	durationMinutes: string;
-	veterinarianId: string;
 	appointmentReason: string;
 	bookingChannel: AppointmentBookingChannelDto;
 	internalNotes: string;
@@ -41,7 +40,6 @@ export const INITIAL_APPOINTMENT_NEW_FORM_VALUES: AppointmentNewFormValues = {
 	appointmentDate: "",
 	startMinuteOfDay: "540",
 	durationMinutes: "30",
-	veterinarianId: "UNASSIGNED",
 	appointmentReason: "",
 	bookingChannel: "COUNTER",
 	internalNotes: "",
@@ -60,7 +58,6 @@ export const APPOINTMENT_NEW_STEP_1_SCHEMA = z.object({
 	appointmentDate: z.iso.date("กรุณาระบุวันที่นัดหมาย"),
 	startMinuteOfDay: z.string().trim().min(1, "กรุณาเลือกเวลาเริ่มนัดหมาย"),
 	durationMinutes: z.string().trim().min(1, "กรุณาเลือกระยะเวลานัดหมาย"),
-	veterinarianId: z.string().trim().min(1),
 });
 
 export const APPOINTMENT_NEW_STEP_2_SCHEMA = z.object({
@@ -97,7 +94,6 @@ export const appointmentNewFormFullSchema = z.object({
 	appointmentDate: z.iso.date("กรุณาระบุวันที่นัดหมาย"),
 	startMinuteOfDay: z.string().trim().min(1, "กรุณาเลือกเวลาเริ่มนัดหมาย"),
 	durationMinutes: z.string().trim().min(1, "กรุณาเลือกระยะเวลานัดหมาย"),
-	veterinarianId: z.string().trim().min(1),
 	selectedServiceIds: z
 		.array(z.number().int().positive())
 		.min(1, "กรุณาเลือกบริการอย่างน้อย 1 รายการ"),
@@ -132,7 +128,6 @@ export function resolveAppointmentNewFieldStep(
 		case "appointmentDate":
 		case "startMinuteOfDay":
 		case "durationMinutes":
-		case "veterinarianId":
 			return 1;
 		case "appointmentType":
 		case "selectedServiceIds":
@@ -140,18 +135,6 @@ export function resolveAppointmentNewFieldStep(
 		default:
 			return 3;
 	}
-}
-
-export function parseVeterinarianFieldValue(value: string): number | null {
-	if (!value || value === "UNASSIGNED") return null;
-	const parsed = Number(value);
-	return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
-
-export function formatVeterinarianFieldValue(
-	veterinarianId: number | null,
-): string {
-	return veterinarianId !== null ? String(veterinarianId) : "UNASSIGNED";
 }
 
 export interface AppointmentRescheduleFormValues

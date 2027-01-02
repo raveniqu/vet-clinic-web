@@ -16,8 +16,7 @@ export function useAppointmentFollowUpDeepLink() {
 		from: "/_private/appointments/",
 	});
 	const navigate = useNavigate({ from: "/appointments/" });
-	const { todayIso, followUps, appointments, getVetShortName } =
-		useAppointmentsBoardData();
+	const { todayIso, followUps, appointments } = useAppointmentsBoardData();
 	const serviceCatalogsQuery = useQuery(listServiceCatalogsQuery());
 	const serviceCategoriesQuery = useQuery(listServiceCategoriesQuery());
 	const serviceCategories = useMemo(
@@ -46,11 +45,7 @@ export function useAppointmentFollowUpDeepLink() {
 
 		handledFollowUpIdRef.current = followUpId;
 		if (target.status === "PENDING") {
-			const recallView = mapFollowUpToRecallItem(
-				target,
-				todayIso,
-				getVetShortName,
-			);
+			const recallView = mapFollowUpToRecallItem(target, todayIso);
 			const prefill = buildBookingPrefillFromRecallItem({
 				item: recallView,
 				todayIso,
@@ -70,7 +65,6 @@ export function useAppointmentFollowUpDeepLink() {
 	}, [
 		followUpId,
 		followUps,
-		getVetShortName,
 		navigate,
 		openCreateBooking,
 		serviceCatalogsQuery.data,

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import { updatePetFn } from "#/server-functions/pets/update-pet.fn";
 import type { TransitionSurgeryStatusInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { SurgeryRecordMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
@@ -19,7 +20,10 @@ export function useTransitionSurgeryStatusMutation() {
 			payload,
 			realPetUpdatePayload,
 		}: TransitionSurgeryStatusMutationVariables) => {
-			const result = await transitionSurgeryStatusInStore(payload);
+			const result = await transitionSurgeryStatusInStore(
+				payload,
+				readMockActorFromQueryClient(queryClient),
+			);
 
 			if (
 				payload.targetStatus === "DISCHARGED_HOME" &&

@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
 import {
-	employeeRoleSchema,
-	employeeStatusSchema,
-} from "#/shared/schemas/employees/employee-enums.schema";
-import {
 	petPreventiveCategorySchema,
 	petStatusSchema,
 	petTemperamentSchema,
@@ -38,9 +34,8 @@ export type AppointmentServiceSnapshotDto = z.infer<
 	typeof appointmentServiceSnapshotSchema
 >;
 
-export const veterinarianScheduleExceptionSchema = z.object({
+export const clinicScheduleExceptionSchema = z.object({
 	scheduleExceptionId: z.int().positive(),
-	veterinarianId: z.int().positive(),
 	exceptionType: scheduleExceptionTypeSchema,
 	exceptionDate: z.iso.date(),
 	startAt: z.iso.datetime({ offset: true }),
@@ -50,20 +45,8 @@ export const veterinarianScheduleExceptionSchema = z.object({
 	createdAt: z.iso.datetime({ offset: true }),
 	updatedAt: z.iso.datetime({ offset: true }),
 });
-export type VeterinarianScheduleExceptionDto = z.infer<
-	typeof veterinarianScheduleExceptionSchema
->;
-
-export const appointmentVetSummarySchema = z.object({
-	employeeId: z.int().positive(),
-	fullName: z.string().trim().min(1).max(200),
-	shortName: z.string().trim().min(1).max(100),
-	role: employeeRoleSchema.extract(["VETERINARIAN", "CLINIC_OWNER"]),
-	licenseNumber: z.string().trim().max(50).nullable(),
-	status: employeeStatusSchema,
-});
-export type AppointmentVetSummaryDto = z.infer<
-	typeof appointmentVetSummarySchema
+export type ClinicScheduleExceptionDto = z.infer<
+	typeof clinicScheduleExceptionSchema
 >;
 
 export const appointmentItemSchema = z.object({
@@ -93,7 +76,6 @@ export const appointmentItemSchema = z.object({
 	appointmentDate: z.iso.date(),
 	scheduledStartAt: z.iso.datetime({ offset: true }),
 	scheduledEndAt: z.iso.datetime({ offset: true }),
-	veterinarianId: z.int().positive().nullable(),
 	appointmentReason: z.string().trim().max(1000),
 	bookingChannel: appointmentBookingChannelSchema,
 	bookingStatus: appointmentBookingStatusSchema,
@@ -156,7 +138,6 @@ export const recallFollowUpItemSchema = recallTargetPartyFieldsSchema.extend({
 	followUpId: z.int().positive(),
 	encounterId: z.int().positive(),
 	encounterNumber: z.string().trim().min(1).max(30),
-	veterinarianId: z.int().positive().nullable(),
 	followUpType: appointmentFollowUpTypeSchema,
 	recommendedDate: z.iso.date(),
 	reason: z.string().trim().min(1),
@@ -188,7 +169,7 @@ export type RecallVaccinePlanItemDto = z.infer<
 export const appointmentBoardResponseSchema = z.object({
 	referenceTodayIso: z.iso.date(),
 	appointments: z.array(appointmentItemSchema),
-	scheduleExceptions: z.array(veterinarianScheduleExceptionSchema),
+	scheduleExceptions: z.array(clinicScheduleExceptionSchema),
 	reminders: z.array(appointmentReminderItemSchema),
 	followUps: z.array(recallFollowUpItemSchema),
 	vaccinePlans: z.array(recallVaccinePlanItemSchema),
@@ -206,7 +187,7 @@ export type AppointmentMutationResponse = z.infer<
 >;
 
 export const scheduleExceptionMutationResponseSchema = z.object({
-	scheduleException: veterinarianScheduleExceptionSchema,
+	scheduleException: clinicScheduleExceptionSchema,
 	board: appointmentBoardResponseSchema,
 });
 export type ScheduleExceptionMutationResponse = z.infer<

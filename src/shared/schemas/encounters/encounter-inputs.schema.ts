@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { appointmentFollowUpTypeSchema } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
-import { employeeRoleSchema } from "#/shared/schemas/employees/employee-enums.schema";
 import {
 	OWNER_CODE_MAX_LENGTH,
 	ownerRegistrationCompletenessSchema,
@@ -92,7 +91,6 @@ export const encounterListQueryInputSchema = z.object({
 	search: z.string().trim().max(100).optional(),
 	statuses: z.array(encounterStatusSchema).optional(),
 	encounterTypes: z.array(encounterTypeSchema).optional(),
-	vetIds: z.array(z.coerce.number().int().positive()).optional(),
 	closedTodayOnly: z.boolean().optional(),
 });
 export type EncounterListQueryInput = z.infer<
@@ -101,7 +99,6 @@ export type EncounterListQueryInput = z.infer<
 
 export const receiveEncounterFromQueueInputSchema = z.object({
 	queueEntryId: z.int().positive(),
-	veterinarianId: z.int().positive(),
 	encounterType: encounterTypeSchema.optional(),
 	chiefComplaint: z
 		.string()
@@ -117,7 +114,6 @@ export type ReceiveEncounterFromQueueInput = z.infer<
 export const createDirectEmergencyEncounterInputSchema = z.object({
 	petId: z.int().positive(),
 	ownerId: z.int().positive(),
-	veterinarianId: z.int().positive(),
 	chiefComplaint: encounterChiefComplaintSchema,
 	patientSnapshot: encounterPatientSnapshotSchema,
 });
@@ -170,7 +166,6 @@ export const confirmEncounterSafetyInputSchema = z
 		encounterId: z.int().positive(),
 		confirmNoKnownAllergies: z.boolean(),
 		confirmNoKnownConditions: z.boolean(),
-		reviewedByStaffId: z.int().positive(),
 	})
 	.refine(
 		(val) => val.confirmNoKnownAllergies || val.confirmNoKnownConditions,
@@ -249,7 +244,6 @@ export const recordVitalSignInputSchema = z
 			.max(10, "คะแนนความเจ็บปวดอยู่ระหว่าง 0–10")
 			.nullable(),
 		notes: z.string().trim().max(ENCOUNTER_VITAL_NOTES_MAX_LENGTH).nullable(),
-		recordedByStaffId: z.int().positive(),
 	})
 	.refine(
 		(val) =>
@@ -282,7 +276,6 @@ export const saveClinicalNoteInputSchema = z.object({
 		.trim()
 		.max(ENCOUNTER_DISCHARGE_INSTRUCTIONS_MAX_LENGTH)
 		.nullable(),
-	updatedByStaffId: z.int().positive(),
 });
 export type SaveClinicalNoteInput = z.infer<typeof saveClinicalNoteInputSchema>;
 
@@ -296,7 +289,6 @@ export const addEncounterDiagnosisInputSchema = z.object({
 	diagnosisType: encounterDiagnosisTypeSchema,
 	isPrimary: z.boolean().default(false),
 	notes: z.string().trim().max(ENCOUNTER_DIAGNOSIS_NOTES_MAX_LENGTH).nullable(),
-	diagnosedByStaffId: z.int().positive(),
 });
 export type AddEncounterDiagnosisInput = z.infer<
 	typeof addEncounterDiagnosisInputSchema
@@ -318,12 +310,6 @@ export type RemoveEncounterDiagnosisInput = z.infer<
 	typeof removeEncounterDiagnosisInputSchema
 >;
 
-export const encounterActorRoleSchema = z.enum([
-	"ADMIN",
-	...employeeRoleSchema.options,
-]);
-export type EncounterActorRoleDto = z.infer<typeof encounterActorRoleSchema>;
-
 export const encounterPetNavigationTargetQuerySchema = z.object({
 	petId: z.int().positive(),
 	encounterCode: encounterNumberSchema.nullable().optional(),
@@ -332,14 +318,8 @@ export type EncounterPetNavigationTargetQueryInput = z.infer<
 	typeof encounterPetNavigationTargetQuerySchema
 >;
 
-const encounterSafetyActorFields = {
-	encounterId: z.int().positive(),
-	actorStaffId: z.int().positive(),
-	actorRole: encounterActorRoleSchema,
-};
-
 export const encounterCreatePetAllergyInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: createPetAllergyInputSchema,
 });
 export type EncounterCreatePetAllergyInput = z.infer<
@@ -347,7 +327,7 @@ export type EncounterCreatePetAllergyInput = z.infer<
 >;
 
 export const encounterUpdatePetAllergyStatusInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: updatePetAllergyStatusInputSchema,
 });
 export type EncounterUpdatePetAllergyStatusInput = z.infer<
@@ -355,7 +335,7 @@ export type EncounterUpdatePetAllergyStatusInput = z.infer<
 >;
 
 export const encounterCreatePetChronicConditionInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: createPetChronicConditionInputSchema,
 });
 export type EncounterCreatePetChronicConditionInput = z.infer<
@@ -363,7 +343,7 @@ export type EncounterCreatePetChronicConditionInput = z.infer<
 >;
 
 export const encounterUpdatePetChronicConditionStatusInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: updatePetChronicConditionStatusInputSchema,
 });
 export type EncounterUpdatePetChronicConditionStatusInput = z.infer<
@@ -371,7 +351,7 @@ export type EncounterUpdatePetChronicConditionStatusInput = z.infer<
 >;
 
 export const encounterCreatePetMedicalAlertInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: createPetMedicalAlertInputSchema,
 });
 export type EncounterCreatePetMedicalAlertInput = z.infer<
@@ -379,7 +359,7 @@ export type EncounterCreatePetMedicalAlertInput = z.infer<
 >;
 
 export const encounterDeactivatePetMedicalAlertInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: deactivatePetMedicalAlertInputSchema,
 });
 export type EncounterDeactivatePetMedicalAlertInput = z.infer<
@@ -387,7 +367,7 @@ export type EncounterDeactivatePetMedicalAlertInput = z.infer<
 >;
 
 export const encounterCreatePetVaccinePlanInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: createPetVaccinePlanInputSchema,
 });
 export type EncounterCreatePetVaccinePlanInput = z.infer<
@@ -395,7 +375,7 @@ export type EncounterCreatePetVaccinePlanInput = z.infer<
 >;
 
 export const encounterSkipPetVaccinePlanInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: skipPetVaccinePlanInputSchema,
 });
 export type EncounterSkipPetVaccinePlanInput = z.infer<
@@ -403,7 +383,7 @@ export type EncounterSkipPetVaccinePlanInput = z.infer<
 >;
 
 export const encounterAdministerPetVaccineInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: administerPetVaccineInputSchema,
 });
 export type EncounterAdministerPetVaccineInput = z.infer<
@@ -411,7 +391,7 @@ export type EncounterAdministerPetVaccineInput = z.infer<
 >;
 
 export const encounterReportVaccineAdverseReactionInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	payload: reportVaccineAdverseReactionInputSchema,
 });
 export type EncounterReportVaccineAdverseReactionInput = z.infer<
@@ -426,7 +406,7 @@ export const ENCOUNTER_PRESCRIPTION_NOTES_MAX_LENGTH = 1000;
 export const ENCOUNTER_PRESCRIPTION_CANCEL_REASON_MAX_LENGTH = 500;
 
 export const addEncounterClinicServiceInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	serviceCatalogId: z.int().positive(),
 	quantity: z
 		.number()
@@ -444,7 +424,7 @@ export type AddEncounterClinicServiceInput = z.infer<
 >;
 
 export const removeEncounterClinicServiceInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	serviceChargeId: z.int().positive(),
 });
 export type RemoveEncounterClinicServiceInput = z.infer<
@@ -452,7 +432,7 @@ export type RemoveEncounterClinicServiceInput = z.infer<
 >;
 
 export const recordEncounterInClinicMedicationInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	productId: z.int().positive(),
 	qtyUsed: z
 		.number()
@@ -471,7 +451,7 @@ export type RecordEncounterInClinicMedicationInput = z.infer<
 >;
 
 export const toggleEncounterInClinicMedicationBillableInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	inClinicMedicationId: z.int().positive(),
 	isBillable: z.boolean(),
 });
@@ -480,7 +460,7 @@ export type ToggleEncounterInClinicMedicationBillableInput = z.infer<
 >;
 
 export const removeEncounterInClinicMedicationInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	inClinicMedicationId: z.int().positive(),
 });
 export type RemoveEncounterInClinicMedicationInput = z.infer<
@@ -523,7 +503,7 @@ export type CreateEncounterPrescriptionItemInput = z.infer<
 >;
 
 export const createEncounterPrescriptionInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	notes: z
 		.string()
 		.trim()
@@ -540,7 +520,7 @@ export type CreateEncounterPrescriptionInput = z.infer<
 >;
 
 export const cancelEncounterPrescriptionInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	prescriptionId: z.int().positive(),
 	cancellationReason: z
 		.string()
@@ -553,7 +533,7 @@ export type CancelEncounterPrescriptionInput = z.infer<
 >;
 
 export const cancelEncounterPrescriptionItemInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	prescriptionId: z.int().positive(),
 	prescriptionItemId: z.int().positive(),
 	cancellationReason: z
@@ -602,7 +582,7 @@ export type CreateDiagnosticOrderItemInput = z.infer<
 >;
 
 export const createDiagnosticOrdersInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	items: z
 		.array(createDiagnosticOrderItemInputSchema)
 		.min(1, "กรุณาเลือกรายการตรวจวินิจฉัยอย่างน้อย 1 รายการ")
@@ -613,7 +593,7 @@ export type CreateDiagnosticOrdersInput = z.infer<
 >;
 
 export const advanceDiagnosticOrderStatusInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	diagnosticOrderId: z.int().positive(),
 	targetStatus: z.enum(["SPECIMEN_COLLECTED", "IN_PROGRESS"]),
 });
@@ -681,7 +661,7 @@ export type SaveDiagnosticAttachmentInput = z.infer<
 
 export const saveDiagnosticOrderResultsInputSchema = z
 	.object({
-		...encounterSafetyActorFields,
+		encounterId: z.int().positive(),
 		diagnosticOrderId: z.int().positive(),
 		results: z
 			.array(saveDiagnosticResultRowInputSchema)
@@ -718,7 +698,7 @@ export type SaveDiagnosticOrderResultsInput = z.infer<
 >;
 
 export const reviewDiagnosticOrderInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	diagnosticOrderId: z.int().positive(),
 	reviewSummaryNotes: z
 		.string()
@@ -735,7 +715,7 @@ export type ReviewDiagnosticOrderInput = z.infer<
 >;
 
 export const cancelDiagnosticOrderInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	diagnosticOrderId: z.int().positive(),
 	cancellationReason: z
 		.string()
@@ -757,7 +737,7 @@ export const ENCOUNTER_SURGERY_CANCEL_REASON_MAX_LENGTH = 500;
 export const ENCOUNTER_REFERRAL_HOSPITAL_MAX_LENGTH = 200;
 
 export const createTreatmentConsentInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	costEstimateId: z.int().positive().nullable().default(null),
 	procedureSummary: z
 		.string()
@@ -785,7 +765,7 @@ export type CreateTreatmentConsentInput = z.infer<
 >;
 
 export const updateTreatmentConsentInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	treatmentConsentId: z.int().positive(),
 	costEstimateId: z.int().positive().nullable().optional(),
 	procedureSummary: z
@@ -817,7 +797,7 @@ export type UpdateTreatmentConsentInput = z.infer<
 >;
 
 export const startSurgeryRecordInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	serviceCatalogId: z
 		.int({ error: "กรุณาเลือกรายการบริการผ่าตัดหรือหัตถการ" })
 		.positive(),
@@ -828,8 +808,6 @@ export const startSurgeryRecordInputSchema = z.object({
 		.trim()
 		.min(2, "กรุณาระบุชื่อการผ่าตัดหรือหัตถการ")
 		.max(ENCOUNTER_SURGERY_NAME_MAX_LENGTH),
-	leadVeterinarianId: z.int().positive(),
-	assistantStaffId: z.int().positive().nullable().default(null),
 	anesthesiaType: surgeryAnesthesiaTypeSchema,
 	anestheticAgentsUsed: z
 		.string()
@@ -867,9 +845,8 @@ export type StartSurgeryRecordInput = z.infer<
 >;
 
 export const updateSurgeryRecordNotesInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	surgeryRecordId: z.int().positive(),
-	assistantStaffId: z.int().positive().nullable().optional(),
 	anestheticAgentsUsed: z
 		.string()
 		.trim()
@@ -907,7 +884,7 @@ export type UpdateSurgeryRecordNotesInput = z.infer<
 
 export const transitionSurgeryStatusInputSchema = z
 	.object({
-		...encounterSafetyActorFields,
+		encounterId: z.int().positive(),
 		surgeryRecordId: z.int().positive(),
 		targetStatus: surgeryStatusSchema.exclude(["IN_PROGRESS"]),
 		recoverySummary: z
@@ -989,7 +966,7 @@ export type TransitionSurgeryStatusInput = z.infer<
 
 export const recordAnesthesiaMonitoringLogInputSchema = z
 	.object({
-		...encounterSafetyActorFields,
+		encounterId: z.int().positive(),
 		surgeryRecordId: z.int().positive(),
 		phase: anesthesiaMonitoringPhaseSchema,
 		recordedAt: z.string().trim().min(1).optional(),
@@ -1044,7 +1021,7 @@ export type RecordAnesthesiaMonitoringLogInput = z.infer<
 >;
 
 export const removeAnesthesiaMonitoringLogInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	surgeryRecordId: z.int().positive(),
 	monitoringLogId: z.int().positive(),
 });
@@ -1060,7 +1037,7 @@ export const ENCOUNTER_AMENDMENT_REASON_MAX_LENGTH = 500;
 export const ENCOUNTER_AMENDMENT_CONTENT_MAX_LENGTH = 5000;
 
 export const createEncounterFollowUpInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	followUpType: appointmentFollowUpTypeSchema,
 	recommendedDate: z.iso.date("กรุณาระบุวันที่แนะนำสำหรับติดตามผล"),
 	reason: z
@@ -1088,7 +1065,7 @@ export type CreateEncounterFollowUpInput = z.infer<
 >;
 
 export const completeEncounterFollowUpInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	followUpId: z.int().positive(),
 	completionNotes: z
 		.string()
@@ -1102,7 +1079,7 @@ export type CompleteEncounterFollowUpInput = z.infer<
 >;
 
 export const cancelEncounterFollowUpInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	followUpId: z.int().positive(),
 	cancellationReason: z
 		.string()
@@ -1116,7 +1093,7 @@ export type CancelEncounterFollowUpInput = z.infer<
 
 export const createMedicalDocumentInputSchema = z
 	.object({
-		...encounterSafetyActorFields,
+		encounterId: z.int().positive(),
 		documentType: encounterDocumentTypeSchema,
 		title: z
 			.string()
@@ -1153,7 +1130,7 @@ export type CreateMedicalDocumentInput = z.infer<
 >;
 
 export const createClinicalAmendmentInputSchema = z.object({
-	...encounterSafetyActorFields,
+	encounterId: z.int().positive(),
 	targetSection: encounterAmendmentTargetSectionSchema,
 	amendmentReason: z
 		.string()

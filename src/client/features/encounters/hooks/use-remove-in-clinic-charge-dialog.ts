@@ -3,10 +3,9 @@ import { useRemoveEncounterClinicServiceMutation } from "#/client/caches/encount
 import { useRemoveEncounterInClinicMedicationMutation } from "#/client/caches/encounters/mutates/remove-encounter-in-clinic-medication.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabMedicationsContext } from "#/client/features/encounters/contexts/encounter-tab-medications.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 
 export function useRemoveInClinicChargeDialog() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, removeTarget, closeRemoveChargeDialog } =
 		useEncounterTabMedicationsContext();
 	const removeServiceMutation = useRemoveEncounterClinicServiceMutation();
@@ -22,22 +21,15 @@ export function useRemoveInClinicChargeDialog() {
 	const handleConfirmRemove = async () => {
 		if (!removeTarget || !capabilities.canManageOrders || isPending) return;
 		setSubmitError(null);
-		const actor = resolveEncounterSafetyActor({
-			currentStaff,
-			permissions,
-			fallbackVetId: encounter.veterinarianId,
-		});
 		try {
 			if (removeTarget.kind === "SERVICE_CHARGE") {
 				await removeServiceMutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					serviceChargeId: removeTarget.charge.serviceChargeId,
 				});
 			} else {
 				await removeInClinicMedMutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					inClinicMedicationId: removeTarget.medication.inClinicMedicationId,
 				});
 			}

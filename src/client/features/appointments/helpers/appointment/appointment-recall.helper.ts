@@ -223,7 +223,6 @@ export function isVaccinePlanArchived(item: RecallVaccinePlanItemDto): boolean {
 export function mapFollowUpToRecallItem(
 	raw: RecallFollowUpItemDto,
 	todayIso: string,
-	getVetShortName: (veterinarianId: number | null) => string,
 ): AppointmentRecallItemView {
 	const urgency = computeRecallUrgency(raw.recommendedDate, todayIso);
 	const phone = normalizePhoneState(raw.ownerPhone);
@@ -257,8 +256,7 @@ export function mapFollowUpToRecallItem(
 		categoryLabel: FOLLOW_UP_TYPE_LABEL[raw.followUpType],
 		title: raw.reason,
 		subtitle: null,
-		vetShortName:
-			raw.veterinarianId !== null ? getVetShortName(raw.veterinarianId) : null,
+		vetShortName: null,
 		encounterNumber: raw.encounterNumber,
 		statusMeta: buildFollowUpStatusMeta(raw, urgency.bucket),
 		contactLogNotes: raw.contactLogNotes,
@@ -835,8 +833,6 @@ export function buildBookingPrefillFromRecallItem(params: {
 	return {
 		appointmentDate,
 		durationMinutes: matchedService?.defaultDurationMinutes ?? 30,
-		veterinarianId:
-			item.source.kind === "FOLLOW_UP" ? item.source.raw.veterinarianId : null,
 		appointmentType,
 		bookingChannel: "PHONE",
 		ownerId: item.ownerId,

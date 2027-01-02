@@ -4,7 +4,6 @@ import { useCreateCostEstimateMutation } from "#/client/caches/estimates/mutates
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSurgeryContext } from "#/client/features/encounters/contexts/encounter-tab-surgery.context";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import type { EstimatePickableItemOption } from "#/client/features/encounters/helpers/encounter-tab-surgery.helper";
 import { formatSurgeryPriceRangeLabel } from "#/client/features/encounters/helpers/encounter-tab-surgery.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
@@ -37,7 +36,7 @@ function buildDefaultLineFromOption(
 
 export function useCostEstimateSheet() {
 	const formId = useId();
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const {
 		capabilities,
 		estimatePickableOptions,
@@ -51,11 +50,6 @@ export function useCostEstimateSheet() {
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
 	const { encounter } = merged.detail;
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: encounter.veterinarianId,
-	});
 
 	const defaultValidUntil = addDaysToIsoDate(getTodayBangkokIsoDate(), 7);
 
@@ -129,8 +123,6 @@ export function useCostEstimateSheet() {
 			try {
 				await mutation.mutateAsync({
 					payload: {
-						actorStaffId: actor.actorStaffId,
-						actorRole: actor.actorRole,
 						encounterId: encounter.encounterId,
 						ownerId: encounter.ownerId,
 						petId: encounter.petId,

@@ -25,13 +25,8 @@ function mergePresetFieldText(
 }
 
 export function useEncounterClinicalNoteCard() {
-	const {
-		merged,
-		permissions,
-		currentStaff,
-		saveClinicalNote,
-		isSavingClinicalNote,
-	} = useEncounterDetailContext();
+	const { merged, permissions, saveClinicalNote, isSavingClinicalNote } =
+		useEncounterDetailContext();
 	const [appliedPresetLabel, setAppliedPresetLabel] = useState<string | null>(
 		null,
 	);
@@ -45,7 +40,6 @@ export function useEncounterClinicalNoteCard() {
 		permissions.canRecordVitalsAndIntake && !isTerminal && !isSigned;
 	const canEditVetAssessmentFields =
 		permissions.canCloseEncounter && !isTerminal && !isSigned;
-	const updatedByStaffId = currentStaff?.staffId ?? encounter.veterinarianId;
 
 	const initialValues = useMemo<ClinicalNoteFormValues>(
 		() => ({
@@ -89,7 +83,6 @@ export function useEncounterClinicalNoteCard() {
 				dischargeInstructions: canEditVetAssessmentFields
 					? value.dischargeInstructions.trim() || null
 					: (dischargeInstructions ?? null),
-				updatedByStaffId,
 			});
 			setAppliedPresetLabel(null);
 		},

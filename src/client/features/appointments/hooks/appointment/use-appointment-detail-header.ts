@@ -14,7 +14,7 @@ import {
 import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
 
 export function useAppointmentDetailHeader() {
-	const { appointment, getVetShortName, isEditMode, isSameDayAsToday } =
+	const { appointment, isEditMode, isSameDayAsToday } =
 		useAppointmentDetailContext();
 	const { isCopied, copyValue } = useClipboardCopy<
 		"phone" | "lineId" | "email"
@@ -48,7 +48,6 @@ export function useAppointmentDetailHeader() {
 			appointment.scheduledStartAt,
 			appointment.scheduledEndAt,
 		);
-		const vetShortName = getVetShortName(appointment.veterinarianId);
 
 		const petDemographicsSummary = [
 			appointment.speciesName,
@@ -71,7 +70,6 @@ export function useAppointmentDetailHeader() {
 			isEditMode,
 			dateLabel,
 			timeRangeLabel,
-			vetShortName,
 			petName: appointment.petName,
 			petCode: appointment.petCode,
 			speciesGroup: appointment.speciesGroup,
@@ -88,7 +86,7 @@ export function useAppointmentDetailHeader() {
 			ownerEmail: cleanEmail,
 			linkedQueueNumber: appointment.linkedQueueNumber,
 		};
-	}, [appointment, getVetShortName, isEditMode, isSameDayAsToday]);
+	}, [appointment, isEditMode, isSameDayAsToday]);
 
 	return {
 		hasAppointment: viewModel !== null,

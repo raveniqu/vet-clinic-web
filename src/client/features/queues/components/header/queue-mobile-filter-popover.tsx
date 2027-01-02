@@ -11,7 +11,6 @@ import {
 } from "#/client/shared/shadcn/components/ui/popover";
 import { useSidebar } from "#/client/shared/shadcn/components/ui/sidebar";
 import { QueueFilterByEmergency } from "./queue-filter-by-emergency";
-import { QueueFilterByVeterinarian } from "./queue-filter-by-veterinarian";
 import { QueueFilterReset } from "./queue-filter-reset";
 
 export function QueueMobileFilterPopover() {
@@ -43,7 +42,6 @@ export function QueueMobileFilterPopover() {
 			</PopoverTrigger>
 			<AppPopoverContent align="end" className="w-80 gap-4 p-4">
 				<p className="text-sm font-semibold">ตัวกรองคิวตรวจ</p>
-				<QueueFilterByVeterinarian />
 				<QueueFilterByEmergency />
 				<QueueFilterReset />
 			</AppPopoverContent>

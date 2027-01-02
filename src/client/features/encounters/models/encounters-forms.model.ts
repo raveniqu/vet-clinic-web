@@ -55,7 +55,6 @@ const positiveNumericIdStringSchema = (message: string) =>
 
 export const receiveFromQueueFormSchema = z.object({
 	queueEntryId: positiveNumericIdStringSchema("กรุณาเลือกคิวที่ต้องการรับเข้าห้องตรวจ"),
-	veterinarianId: positiveNumericIdStringSchema("กรุณาเลือกสัตวแพทย์ผู้รับผิดชอบ"),
 	encounterType: encounterTypeSchema,
 	chiefComplaint: z
 		.string()
@@ -72,14 +71,12 @@ export type ReceiveFromQueueFormValues = z.infer<
 export const INITIAL_RECEIVE_FROM_QUEUE_FORM_VALUES: ReceiveFromQueueFormValues =
 	{
 		queueEntryId: "",
-		veterinarianId: "",
 		encounterType: "GENERAL_CONSULTATION",
 		chiefComplaint: "",
 	};
 
 export const directEmergencyFormSchema = z.object({
 	petId: positiveNumericIdStringSchema("กรุณาเลือกสัตว์เลี้ยงก่อนเปิดเคสฉุกเฉิน"),
-	veterinarianId: positiveNumericIdStringSchema("กรุณาเลือกสัตวแพทย์ผู้รับผิดชอบ"),
 	chiefComplaint: encounterChiefComplaintSchema,
 });
 export type DirectEmergencyFormValues = z.infer<
@@ -88,7 +85,6 @@ export type DirectEmergencyFormValues = z.infer<
 
 export const INITIAL_DIRECT_EMERGENCY_FORM_VALUES: DirectEmergencyFormValues = {
 	petId: "",
-	veterinarianId: "",
 	chiefComplaint: "",
 };
 
@@ -260,7 +256,6 @@ function parseOptionalNumberInput(
 export function buildRecordVitalSignPayloadFromForm(params: {
 	values: VitalSignFormValues;
 	encounterId: number;
-	recordedByStaffId: number;
 }): RecordVitalSignInput {
 	const parseNum = (raw: string): number | null => {
 		const trimmed = raw.trim();
@@ -286,7 +281,6 @@ export function buildRecordVitalSignPayloadFromForm(params: {
 		bcsScore: parseNum(params.values.bcsScoreInput),
 		painScore: parseNum(params.values.painScoreInput),
 		notes: params.values.notes.trim() || null,
-		recordedByStaffId: params.recordedByStaffId,
 	};
 }
 
@@ -373,7 +367,6 @@ export const vitalSignFormSchema = z
 			bcsScore,
 			painScore,
 			notes: values.notes.trim() || null,
-			recordedByStaffId: 1,
 		});
 
 		if (!validated.success) {

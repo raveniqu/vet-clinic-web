@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import {
 	CalendarCheck,
 	Check,
@@ -8,7 +7,6 @@ import {
 	ExternalLink,
 	MoreHorizontal,
 	Phone,
-	Stethoscope,
 	UserCheck,
 	UserX,
 } from "lucide-react";
@@ -65,8 +63,6 @@ export function QueueTodayAppointmentCard() {
 		bookingStatusLabel,
 		confirmationStatus,
 		confirmationStatusLabel,
-		vetDisplayName,
-		hasUnassignedVet,
 		appointmentReason,
 		internalNotes,
 		noShowNotes,
@@ -167,26 +163,6 @@ export function QueueTodayAppointmentCard() {
 							<span className="text-muted-foreground"> — </span>
 							<span>{appointmentReason}</span>
 						</p>
-
-						<div className="flex items-center gap-2 text-sm">
-							<Stethoscope
-								className={cn(
-									"size-4 shrink-0",
-									hasUnassignedVet ? "text-warning" : "text-muted-foreground",
-								)}
-								aria-hidden="true"
-							/>
-							<span className="text-muted-foreground">สัตวแพทย์:</span>
-							<span
-								className={cn(
-									hasUnassignedVet
-										? "font-medium text-warning"
-										: "text-foreground",
-								)}
-							>
-								{vetDisplayName}
-							</span>
-						</div>
 
 						{internalNotes ? (
 							<p className="text-sm leading-relaxed text-muted-foreground">

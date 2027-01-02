@@ -21,20 +21,11 @@ export function useWalkInIntakeForm() {
 	const { walkInSheetOpen, closeWalkInSheet, openQueueDetail } =
 		useQueueOverlayContext();
 	const { selectedPet, lockReason } = useWalkInCaseContext();
-	const { queueEntries, vetWorkloads } = useQueueBoardData();
+	const { queueEntries } = useQueueBoardData();
 	const { createWalkInQueue, isCreatingWalkIn } = useQueueActions();
 
-	const soleVetOptionValue =
-		vetWorkloads.length === 1 && vetWorkloads[0]
-			? String(vetWorkloads[0].employeeId)
-			: null;
-
 	const form = useAppForm({
-		defaultValues: {
-			...INITIAL_WALK_IN_INTAKE_VALUES,
-			veterinarianId:
-				soleVetOptionValue ?? INITIAL_WALK_IN_INTAKE_VALUES.veterinarianId,
-		},
+		defaultValues: INITIAL_WALK_IN_INTAKE_VALUES,
 		validators: {
 			onSubmit: walkInIntakeFormSchema,
 		},
@@ -49,21 +40,9 @@ export function useWalkInIntakeForm() {
 
 	useEffect(() => {
 		if (!walkInSheetOpen) {
-			form.reset({
-				...INITIAL_WALK_IN_INTAKE_VALUES,
-				veterinarianId:
-					soleVetOptionValue ?? INITIAL_WALK_IN_INTAKE_VALUES.veterinarianId,
-			});
-			return;
+			form.reset(INITIAL_WALK_IN_INTAKE_VALUES);
 		}
-		if (
-			soleVetOptionValue !== null &&
-			form.getFieldValue("veterinarianId") === "UNASSIGNED" &&
-			!form.getFieldMeta("veterinarianId")?.isDirty
-		) {
-			form.setFieldValue("veterinarianId", soleVetOptionValue);
-		}
-	}, [form, soleVetOptionValue, walkInSheetOpen]);
+	}, [form, walkInSheetOpen]);
 
 	const selectedPriority = useStore(
 		form.store,
@@ -80,17 +59,6 @@ export function useWalkInIntakeForm() {
 		[selectedPriority],
 	);
 
-	const vetOptions = useMemo(
-		() => [
-			{ value: "UNASSIGNED", label: "ยังไม่ระบุหมอ (จัดคิวรอตรวจ)" },
-			...vetWorkloads.map((vet) => ({
-				value: String(vet.employeeId),
-				label: `${vet.shortName} · ${vet.workloadSummary}`,
-			})),
-		],
-		[vetWorkloads],
-	);
-
 	const applyVisitReasonPreset = useCallback(
 		(preset: string) => {
 			form.setFieldValue("visitReason", preset);
@@ -105,7 +73,6 @@ export function useWalkInIntakeForm() {
 		selectedPriority,
 		priorityImpactText,
 		positionEstimate,
-		vetOptions,
 		visitReasonPresets: VISIT_REASON_PRESETS,
 		applyVisitReasonPreset,
 	};

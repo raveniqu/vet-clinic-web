@@ -22,8 +22,6 @@ export function useAppointmentScheduleExceptionListTab() {
 	const {
 		dateScope,
 		setDateScope,
-		vetFilter,
-		setVetFilter,
 		intentFilter,
 		setIntentFilter,
 		resetFilters,
@@ -31,25 +29,8 @@ export function useAppointmentScheduleExceptionListTab() {
 		openCreateTab,
 	} = useAppointmentScheduleExceptionContext();
 	const { selectedDateParam } = useAppointmentsHeaderContext();
-	const {
-		todayIso,
-		scheduleExceptions,
-		appointments,
-		vets,
-		vetsById,
-		getVetShortName,
-	} = useAppointmentsBoardData();
-
-	const vetFilterOptions = useMemo(
-		() => [
-			{ value: "ALL", label: "สัตวแพทย์ทุกท่าน" },
-			...vets.map((vet) => ({
-				value: String(vet.employeeId),
-				label: vet.fullName,
-			})),
-		],
-		[vets],
-	);
+	const { todayIso, scheduleExceptions, appointments } =
+		useAppointmentsBoardData();
 
 	const allActiveItems = useMemo<readonly ScheduleExceptionListItemView[]>(
 		() =>
@@ -62,9 +43,7 @@ export function useAppointmentScheduleExceptionListTab() {
 				)
 				.map((item) => {
 					const meta = SCHEDULE_EXCEPTION_TYPE_META_MAP[item.exceptionType];
-					const vet = vetsById.get(item.veterinarianId);
 					const impacted = findExceptionImpactedAppointments({
-						veterinarianId: item.veterinarianId,
 						exceptionDate: item.exceptionDate,
 						startAtIso: item.startAt,
 						endAtIso: item.endAt,
@@ -89,8 +68,6 @@ export function useAppointmentScheduleExceptionListTab() {
 						intent: meta.intent,
 						typeLabel: meta.label,
 						badgeTone: meta.badgeTone,
-						vetShortName: getVetShortName(item.veterinarianId),
-						vetFullName: vet?.fullName ?? getVetShortName(item.veterinarianId),
 						dateLabel: formatThaiShortDate(item.exceptionDate),
 						timeRangeLabel: formatThaiTimeRangeFromIsos(
 							item.startAt,
@@ -107,12 +84,10 @@ export function useAppointmentScheduleExceptionListTab() {
 				}),
 		[
 			appointments,
-			getVetShortName,
 			highlightedExceptionId,
 			scheduleExceptions,
 			selectedDateParam,
 			todayIso,
-			vetsById,
 		],
 	);
 
@@ -122,11 +97,10 @@ export function useAppointmentScheduleExceptionListTab() {
 				matchesScheduleExceptionListFilters(item.raw, {
 					dateScope,
 					selectedDateParam,
-					vetFilter,
 					intentFilter,
 				}),
 			),
-		[allActiveItems, dateScope, intentFilter, selectedDateParam, vetFilter],
+		[allActiveItems, dateScope, intentFilter, selectedDateParam],
 	);
 
 	const intentBreakdown = useMemo(() => {
@@ -157,12 +131,12 @@ export function useAppointmentScheduleExceptionListTab() {
 					return {
 						key: item.scheduleExceptionId,
 						title: meta.label,
-						badges: [getVetShortName(item.veterinarianId), "ยกเลิกแล้ว"],
+						badges: ["ยกเลิกแล้ว"],
 						description: `${dateLabel} · ${timeRangeLabel}${item.reason ? ` — ${item.reason}` : ""}`,
 						meta: `บันทึกเมื่อ ${formatThaiDateTimeLabel(item.createdAt)} · ยกเลิกเมื่อ ${formatThaiDateTimeLabel(item.updatedAt)}`,
 					};
 				}),
-		[getVetShortName, scheduleExceptions],
+		[scheduleExceptions],
 	);
 
 	const handleDateScopeChange = useCallback(
@@ -175,20 +149,6 @@ export function useAppointmentScheduleExceptionListTab() {
 		[setDateScope],
 	);
 
-	const handleVetFilterChange = useCallback(
-		(nextValue: string | null) => {
-			if (!nextValue || nextValue === "ALL") {
-				setVetFilter("ALL");
-				return;
-			}
-			const parsed = Number(nextValue);
-			if (Number.isFinite(parsed) && parsed > 0) {
-				setVetFilter(parsed);
-			}
-		},
-		[setVetFilter],
-	);
-
 	const handleIntentFilterChange = useCallback(
 		(nextValues: readonly unknown[]) => {
 			const next = nextValues[0];
@@ -199,14 +159,11 @@ export function useAppointmentScheduleExceptionListTab() {
 		[setIntentFilter],
 	);
 
-	const hasActiveFilters =
-		dateScope !== "all" || vetFilter !== "ALL" || intentFilter !== "ALL";
+	const hasActiveFilters = dateScope !== "all" || intentFilter !== "ALL";
 
 	return {
 		dateScope,
 		selectedDateLabel: formatThaiShortDate(selectedDateParam),
-		vetFilterValue: vetFilter === "ALL" ? "ALL" : String(vetFilter),
-		vetFilterOptions,
 		intentFilter,
 		hasActiveFilters,
 		totalActiveCount: allActiveItems.length,
@@ -215,7 +172,6 @@ export function useAppointmentScheduleExceptionListTab() {
 		extraOpenCount: intentBreakdown.extraOpenCount,
 		archivedItems,
 		handleDateScopeChange,
-		handleVetFilterChange,
 		handleIntentFilterChange,
 		resetFilters,
 		openCreateTab,

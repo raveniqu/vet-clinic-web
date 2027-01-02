@@ -3,13 +3,11 @@ import { useReviewDiagnosticOrderMutation } from "#/client/caches/encounters/mut
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabDiagnosticsContext } from "#/client/features/encounters/contexts/encounter-tab-diagnostics.context";
 import { DIAGNOSTIC_ABNORMAL_FLAG_META } from "#/client/features/encounters/helpers/encounter-tab-diagnostics.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { diagnosticReviewFormSchema } from "#/client/features/encounters/models/encounters-diagnostics-forms.model";
 import { useAppForm } from "#/client/shared/components/app-form";
 
 export function useDiagnosticReviewDialog() {
-	const { merged, permissions, currentStaff, setActiveTab } =
-		useEncounterDetailContext();
+	const { merged, setActiveTab } = useEncounterDetailContext();
 	const {
 		capabilities,
 		reviewTargetOrder,
@@ -37,15 +35,9 @@ export function useDiagnosticReviewDialog() {
 				return;
 			}
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					diagnosticOrderId: reviewTargetOrder.diagnosticOrderId,
 					reviewSummaryNotes: value.reviewSummaryNotes.trim() || null,
 				});

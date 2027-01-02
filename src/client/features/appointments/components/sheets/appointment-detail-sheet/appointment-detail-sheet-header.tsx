@@ -8,7 +8,6 @@ import {
 	Phone,
 	ShieldAlert,
 	ShieldCheck,
-	Stethoscope,
 } from "lucide-react";
 import { useAppointmentDetailHeader } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-header";
 import {
@@ -230,12 +229,6 @@ export function AppointmentDetailSheetHeader() {
 				/>
 				<span className="font-medium">{viewModel.dateLabel}</span>
 				<span className="tabular-nums">{viewModel.timeRangeLabel}</span>
-				<span className="text-muted-foreground">·</span>
-				<Stethoscope
-					className="size-3 shrink-0 text-muted-foreground"
-					aria-hidden="true"
-				/>
-				<span>{viewModel.vetShortName}</span>
 				{viewModel.linkedQueueNumber ? (
 					<>
 						<span className="text-muted-foreground">·</span>

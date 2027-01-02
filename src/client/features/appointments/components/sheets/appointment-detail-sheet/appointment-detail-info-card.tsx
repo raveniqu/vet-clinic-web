@@ -4,9 +4,8 @@ import {
 	FileText,
 	Lock,
 	Pencil,
-	Stethoscope,
 	Tag,
-	UsersRoundCollaboration,
+	User,
 } from "lucide-react";
 import { useAppointmentDetailInfo } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-info";
 import {
@@ -25,11 +24,6 @@ import {
 	ItemGroup,
 } from "#/client/shared/shadcn/components/ui/item";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "#/client/shared/shadcn/components/ui/tooltip";
 
 export function AppointmentDetailInfoCard() {
 	const {
@@ -37,12 +31,8 @@ export function AppointmentDetailInfoCard() {
 		infoView,
 		canEditDetails,
 		canReschedule,
-		canReassignVet,
-		isReassignVetDisabled,
-		reassignVetDisabledTooltip,
 		handleEnterEdit,
 		handleOpenReschedule,
-		handleOpenReassignVet,
 	} = useAppointmentDetailInfo();
 
 	if (!hasAppointment || !infoView) return null;
@@ -104,60 +94,15 @@ export function AppointmentDetailInfoCard() {
 						) : null}
 					</div>
 
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<div className="flex items-center gap-2 text-sm">
-							<Stethoscope
-								className="size-4 shrink-0 text-muted-foreground"
-								aria-hidden="true"
-							/>
-							<span
-								className={
-									infoView.isUnassignedVet
-										? "font-medium text-warning"
-										: "font-medium text-foreground"
-								}
-							>
-								{infoView.vetDisplayName}
-							</span>
-							{infoView.vetLicenseNumber ? (
-								<span className="text-xs text-muted-foreground">
-									({infoView.vetLicenseNumber})
-								</span>
-							) : null}
-						</div>
-
-						{canReassignVet ? (
-							isReassignVetDisabled ? (
-								<Tooltip>
-									<TooltipTrigger
-										render={
-											<Button
-												type="button"
-												variant="ghost"
-												size="sm"
-												aria-disabled="true"
-												className="cursor-not-allowed text-muted-foreground opacity-50 hover:bg-transparent active:translate-y-0"
-											>
-												<UsersRoundCollaboration aria-hidden="true" />
-												<span>เปลี่ยนหมอ</span>
-											</Button>
-										}
-									/>
-									<TooltipContent>{reassignVetDisabledTooltip}</TooltipContent>
-								</Tooltip>
-							) : (
-								<Button
-									type="button"
-									variant="ghost"
-									size="sm"
-									onClick={handleOpenReassignVet}
-									className={BUTTON_TRANSLUCENT_HOVER}
-								>
-									<UsersRoundCollaboration aria-hidden="true" />
-									<span>เปลี่ยนหมอ</span>
-								</Button>
-							)
-						) : null}
+					<div className="flex items-center gap-2 text-sm">
+						<User
+							className="size-4 shrink-0 text-muted-foreground"
+							aria-hidden="true"
+						/>
+						<span className="text-muted-foreground">ผู้รับผิดชอบ:</span>
+						<span className="font-medium text-foreground">
+							{infoView.responsibleStaffName}
+						</span>
 					</div>
 
 					<div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

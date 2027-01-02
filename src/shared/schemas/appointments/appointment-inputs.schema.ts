@@ -65,7 +65,6 @@ export const createAppointmentInputSchema = z
 		appointmentDate: z.iso.date("กรุณาระบุวันที่นัดหมาย"),
 		scheduledStartAt: z.iso.datetime({ offset: true }),
 		scheduledEndAt: z.iso.datetime({ offset: true }),
-		veterinarianId: z.int().positive().nullable(),
 		appointmentReason: z
 			.string()
 			.trim()
@@ -94,7 +93,6 @@ export type CreateAppointmentInput = z.infer<
 export const updateAppointmentInputSchema = z.object({
 	appointmentId: z.int().positive(),
 	appointmentType: appointmentTypeSchema,
-	veterinarianId: z.int().positive().nullable(),
 	appointmentReason: z
 		.string()
 		.trim()
@@ -116,7 +114,6 @@ export const rescheduleAppointmentInputSchema = z
 		newAppointmentDate: z.iso.date(),
 		newScheduledStartAt: z.iso.datetime({ offset: true }),
 		newScheduledEndAt: z.iso.datetime({ offset: true }),
-		newVeterinarianId: z.int().positive().nullable(),
 		rescheduleNotes: z.string().trim().max(500).nullable().default(null),
 		resetConfirmationToPending: z.boolean().default(true),
 		sendReminderUpdate: z.boolean().default(false),
@@ -132,17 +129,6 @@ export const rescheduleAppointmentInputSchema = z
 	);
 export type RescheduleAppointmentInput = z.infer<
 	typeof rescheduleAppointmentInputSchema
->;
-
-export const reassignAppointmentVetInputSchema = z.object({
-	appointmentId: z.int().positive(),
-	newVeterinarianId: z.int().positive("กรุณาเลือกสัตวแพทย์ผู้รับช่วงต่อ"),
-	reason: z.string().trim().max(500).nullable().default(null),
-	sendNoticeIfConsented: z.boolean().default(true),
-	noticeChannel: appointmentReminderChannelSchema.default("LINE_OA"),
-});
-export type ReassignAppointmentVetInput = z.infer<
-	typeof reassignAppointmentVetInputSchema
 >;
 
 export const cancelAppointmentInputSchema = z.object({
@@ -191,7 +177,6 @@ export type CreateAppointmentReminderInput = z.infer<
 
 export const createScheduleExceptionInputSchema = z
 	.object({
-		veterinarianId: z.int().positive("กรุณาเลือกสัตวแพทย์"),
 		exceptionType: scheduleExceptionTypeSchema,
 		exceptionDate: z.iso.date("กรุณาระบุวันที่"),
 		startAt: z.iso.datetime({ offset: true }),

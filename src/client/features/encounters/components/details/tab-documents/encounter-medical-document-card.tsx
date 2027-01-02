@@ -4,7 +4,7 @@ import { GhostBadge, InfoBadge } from "#/client/shared/components/app-badge";
 import { Item } from "#/client/shared/shadcn/components/ui/item";
 
 export function EncounterMedicalDocumentCard() {
-	const { document, typeLabel, issuedAtLabel } =
+	const { document, issuedByName, typeLabel, issuedAtLabel } =
 		useEncounterMedicalDocumentCard();
 
 	return (
@@ -28,10 +28,7 @@ export function EncounterMedicalDocumentCard() {
 				</p>
 
 				<p className="text-xs leading-relaxed text-muted-foreground tabular-nums">
-					ผู้ออกเอกสาร: {document.issuedByVetName}
-					{document.vetLicenseNumberSnapshot
-						? ` · เลขที่ใบอนุญาตประกอบวิชาชีพ ${document.vetLicenseNumberSnapshot}`
-						: ""}
+					ผู้ออกเอกสาร: {issuedByName}
 					{` · ออกเมื่อ ${issuedAtLabel}`}
 				</p>
 

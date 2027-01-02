@@ -4,7 +4,6 @@ import {
 	formatDropPreviewRange,
 	useAppointmentDndContext,
 } from "#/client/features/appointments/contexts/appointment/appointment-dnd.context";
-import { useAppointmentFilterContext } from "#/client/features/appointments/contexts/appointment/appointment-filter.context";
 import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
 import { useAppointmentWeekColumnContext } from "#/client/features/appointments/contexts/appointment/appointment-week-column.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
@@ -26,11 +25,8 @@ export function useAppointmentWeekDayColumn() {
 		businessHours,
 		calendarBounds,
 		closures,
-		workSchedules,
-		approvedLeaves,
 		scheduleExceptions,
 	} = useAppointmentsBoardData();
-	const { visibleVetKeys } = useAppointmentFilterContext();
 	const { openCreateBooking, openScheduleExceptions } =
 		useAppointmentOverlayContext();
 	const { dropTargetPreview } = useAppointmentDndContext();
@@ -81,67 +77,23 @@ export function useAppointmentWeekDayColumn() {
 
 	const bookSlotOnHour = useCallback(
 		(startMinute: number) => {
-			const candidateVetIds = visibleVetKeys.filter(
-				(key): key is number => typeof key === "number",
-			);
-			const availableVetId = candidateVetIds.find(
-				(vetId) =>
-					evaluateSlotAvailability({
-						appointmentDate: column.isoDate,
-						startMinuteOfDay: startMinute,
-						endMinuteOfDay: startMinute + 30,
-						veterinarianId: vetId,
-						petId: null,
-						appointmentType: "CONSULTATION",
-						businessHours,
-						closures,
-						workSchedules,
-						approvedLeaves,
-						scheduleExceptions,
-						appointments,
-					}).isAvailable,
-			);
-
-			if (availableVetId !== undefined) {
-				openCreateBooking({
-					appointmentDate: column.isoDate,
-					startMinuteOfDay: startMinute,
-					veterinarianId: availableVetId,
-				});
-				return;
-			}
-
-			const unassignedEval = evaluateSlotAvailability({
+			const slotEval = evaluateSlotAvailability({
 				appointmentDate: column.isoDate,
 				startMinuteOfDay: startMinute,
 				endMinuteOfDay: startMinute + 30,
-				veterinarianId: null,
 				petId: null,
 				appointmentType: "CONSULTATION",
 				businessHours,
 				closures,
-				workSchedules,
-				approvedLeaves,
 				scheduleExceptions,
 				appointments,
 			});
 
-			if (!unassignedEval.isAvailable) {
+			if (!slotEval.isAvailable) {
 				toast.add({
 					title: "ไม่สามารถจองช่วงเวลานี้ได้",
 					description:
-						unassignedEval.hardConflicts[0]?.message ??
-						"ช่วงเวลาที่เลือกไม่พร้อมให้บริการ",
-					type: "warning",
-				});
-				return;
-			}
-
-			if (candidateVetIds.length > 0) {
-				toast.add({
-					title: "ไม่มีสัตวแพทย์ว่างในช่วงเวลานี้",
-					description:
-						"สัตวแพทย์ที่แสดงอยู่ติดนัดหมายหรือช่วงบล็อกเวลาทั้งหมด กรุณาเลือกเวลาอื่น",
+						slotEval.hardConflicts[0]?.message ?? "ช่วงเวลาที่เลือกไม่พร้อมให้บริการ",
 					type: "warning",
 				});
 				return;
@@ -150,19 +102,15 @@ export function useAppointmentWeekDayColumn() {
 			openCreateBooking({
 				appointmentDate: column.isoDate,
 				startMinuteOfDay: startMinute,
-				veterinarianId: null,
 			});
 		},
 		[
 			appointments,
-			approvedLeaves,
 			businessHours,
 			closures,
 			column.isoDate,
 			openCreateBooking,
 			scheduleExceptions,
-			visibleVetKeys,
-			workSchedules,
 		],
 	);
 

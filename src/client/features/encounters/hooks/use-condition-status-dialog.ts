@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useUpdateEncounterChronicConditionStatusMutation } from "#/client/caches/encounters/mutates/update-encounter-chronic-condition-status.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import type { ConditionStatusDialogFormValues } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import {
 	CONDITION_DIALOG_STATUS_OPTIONS,
@@ -23,7 +22,7 @@ function buildDefaultValues(
 }
 
 export function useConditionStatusDialog() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, conditionStatusTarget, closeConditionStatusDialog } =
 		useEncounterTabSafetyContext();
 	const mutation = useUpdateEncounterChronicConditionStatusMutation();
@@ -46,15 +45,9 @@ export function useConditionStatusDialog() {
 				return;
 			}
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					payload: {
 						petId: encounter.petId,
 						conditionId: conditionStatusTarget.condition.conditionId,

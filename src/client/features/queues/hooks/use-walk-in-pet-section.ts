@@ -242,7 +242,6 @@ export function useWalkInPetSection() {
 		const result = await checkInAppointment({
 			appointmentId: pendingTodayAppointment.appointmentId,
 			priorityLevel: "NORMAL",
-			veterinarianId: pendingTodayAppointment.veterinarianId,
 			notes: null,
 		});
 		closeWalkInSheet();

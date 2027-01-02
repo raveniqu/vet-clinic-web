@@ -33,8 +33,6 @@ export function AppointmentRescheduleConfirmDialog() {
 		hasPdpaConsent,
 		oldScheduleLabel,
 		newScheduleLabel,
-		oldVetName,
-		newVetName,
 		sendReminderUpdate,
 		channelOptions,
 		handleSubmit,
@@ -81,14 +79,14 @@ export function AppointmentRescheduleConfirmDialog() {
 									<ItemDescription className="flex flex-col gap-2 text-sm leading-relaxed">
 										<span className="flex flex-wrap items-center gap-2 tabular-nums">
 											<span className="text-muted-foreground line-through">
-												{oldScheduleLabel} ({oldVetName})
+												{oldScheduleLabel}
 											</span>
 											<ArrowRight
 												className="size-4 shrink-0 text-primary"
 												aria-hidden="true"
 											/>
 											<span className="font-semibold text-foreground">
-												{newScheduleLabel} ({newVetName})
+												{newScheduleLabel}
 											</span>
 										</span>
 									</ItemDescription>

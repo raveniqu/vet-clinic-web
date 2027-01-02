@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { AdvanceDiagnosticOrderStatusInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { EncounterMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import { advanceDiagnosticOrderStatusInStore } from "../mocks/encounters.mock-store";
@@ -9,7 +10,10 @@ export function useAdvanceDiagnosticOrderStatusMutation() {
 
 	return useMutation({
 		mutationFn: (input: AdvanceDiagnosticOrderStatusInput) =>
-			advanceDiagnosticOrderStatusInStore(input),
+			advanceDiagnosticOrderStatusInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as EncounterMutationResponse;

@@ -24,19 +24,14 @@ import type { AppointmentConfirmationStatusDto } from "#/shared/schemas/appointm
 import type {
 	AppointmentItemDto,
 	AppointmentReminderItemDto,
-	AppointmentVetSummaryDto,
+	ClinicScheduleExceptionDto,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
-	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	ClinicBusinessHourDto,
 	ClinicClosureDto,
 } from "#/shared/schemas/core/core-responses.schema";
-import type {
-	StaffLeaveRecordDto,
-	VetWorkScheduleDto,
-} from "#/shared/schemas/employees/employee-responses.schema";
 
 type PendingDiscardAction = "close-sheet" | "exit-edit" | null;
 
@@ -47,7 +42,6 @@ const EMPTY_ALLOWED_ACTIONS: AllowedAppointmentActions = {
 	canCheckIn: false,
 	canEditDetails: false,
 	canReschedule: false,
-	canReassignVet: false,
 	canMarkNoShow: false,
 	canCancel: false,
 	canSendReminder: false,
@@ -61,14 +55,9 @@ interface AppointmentDetailContextValue {
 	appointment: AppointmentItemDto | null;
 	todayIso: string;
 	appointments: readonly AppointmentItemDto[];
-	vets: readonly AppointmentVetSummaryDto[];
-	vetsById: ReadonlyMap<number, AppointmentVetSummaryDto>;
-	getVetShortName: (veterinarianId: number | null) => string;
-	workSchedules: readonly VetWorkScheduleDto[];
-	approvedLeaves: readonly StaffLeaveRecordDto[];
 	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 	closures: readonly ClinicClosureDto[];
-	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
+	scheduleExceptions: readonly ClinicScheduleExceptionDto[];
 	appointmentReminders: readonly AppointmentReminderItemDto[];
 	linkedFollowUp: RecallFollowUpItemDto | null;
 	linkedVaccinePlan: RecallVaccinePlanItemDto | null;
@@ -132,11 +121,6 @@ export function AppointmentDetailProvider({
 		reminders,
 		followUps,
 		vaccinePlans,
-		vets,
-		vetsById,
-		getVetShortName,
-		workSchedules,
-		approvedLeaves,
 		businessHours,
 		closures,
 		scheduleExceptions,
@@ -148,7 +132,6 @@ export function AppointmentDetailProvider({
 		isCheckingInAppointment,
 		isUpdatingAppointment,
 		isReschedulingAppointment,
-		isReassigningAppointmentVet,
 		isCreatingAppointmentReminder,
 		isMarkingNoShow,
 		isCancellingAppointment,
@@ -240,7 +223,6 @@ export function AppointmentDetailProvider({
 		isCheckingInAppointment ||
 		isUpdatingAppointment ||
 		isReschedulingAppointment ||
-		isReassigningAppointmentVet ||
 		isCreatingAppointmentReminder ||
 		isMarkingNoShow ||
 		isCancellingAppointment;
@@ -383,7 +365,6 @@ export function AppointmentDetailProvider({
 		await checkInAppointment({
 			appointmentId: appointment.appointmentId,
 			priorityLevel: "NORMAL",
-			veterinarianId: appointment.veterinarianId ?? undefined,
 			notes: null,
 		});
 	}, [allowedActions.canCheckIn, appointment, checkInAppointment]);
@@ -414,7 +395,6 @@ export function AppointmentDetailProvider({
 		const prefill = {
 			appointmentDate: todayIso,
 			appointmentType: appointment.appointmentType,
-			veterinarianId: appointment.veterinarianId,
 			ownerId: appointment.ownerId,
 			petId: appointment.petId,
 			fallbackPatient: {
@@ -462,11 +442,6 @@ export function AppointmentDetailProvider({
 			appointment,
 			todayIso,
 			appointments,
-			vets,
-			vetsById,
-			getVetShortName,
-			workSchedules,
-			approvedLeaves,
 			businessHours,
 			closures,
 			scheduleExceptions,
@@ -514,7 +489,6 @@ export function AppointmentDetailProvider({
 			appointmentDetailOpenOptions,
 			appointmentReminders,
 			appointments,
-			approvedLeaves,
 			businessHours,
 			closures,
 			closeDialog,
@@ -522,7 +496,6 @@ export function AppointmentDetailProvider({
 			confirmDiscardEdit,
 			enterEditMode,
 			exitEditModeImmediately,
-			getVetShortName,
 			handleCheckIn,
 			handleConfirmBooking,
 			handleOpenAppointmentById,
@@ -551,9 +524,6 @@ export function AppointmentDetailProvider({
 			selectedAppointmentId,
 			todayIso,
 			triggerEditSubmit,
-			vets,
-			vetsById,
-			workSchedules,
 		],
 	);
 

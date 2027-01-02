@@ -3,10 +3,7 @@ import { useSelector } from "@tanstack/react-form";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAppointmentDndContext } from "#/client/features/appointments/contexts/appointment/appointment-dnd.context";
 import { buildReminderChannelOptions } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
-import {
-	useAppointmentActions,
-	useAppointmentsBoardData,
-} from "#/client/features/appointments/hooks/appointment/use-appointments";
+import { useAppointmentActions } from "#/client/features/appointments/hooks/appointment/use-appointments";
 import type { AppointmentRescheduleFormValues } from "#/client/features/appointments/models/appointment/appointment-new-form.model";
 import {
 	appointmentRescheduleFormSchema,
@@ -26,7 +23,6 @@ export const APPOINTMENT_RESCHEDULE_FORM_ID = "appointment-reschedule-form";
 export function useAppointmentRescheduleDialog() {
 	const { pendingReschedule, closeRescheduleDialog } =
 		useAppointmentDndContext();
-	const { getVetShortName } = useAppointmentsBoardData();
 	const { rescheduleAppointment, isReschedulingAppointment } =
 		useAppointmentActions();
 
@@ -98,14 +94,6 @@ export function useAppointmentRescheduleDialog() {
 		? `${formatThaiShortDate(pendingReschedule.newDate)} ${formatMinutesToHhMm(pendingReschedule.newStartMinute)} - ${formatMinutesToHhMm(pendingReschedule.newEndMinute)} น.`
 		: "";
 
-	const oldVetName = pendingReschedule
-		? getVetShortName(pendingReschedule.originalVeterinarianId)
-		: "";
-
-	const newVetName = pendingReschedule
-		? getVetShortName(pendingReschedule.newVeterinarianId)
-		: "";
-
 	submitHandlerRef.current = async (values) => {
 		if (!pendingReschedule || isReschedulingAppointment) return;
 
@@ -123,7 +111,6 @@ export function useAppointmentRescheduleDialog() {
 			newAppointmentDate: pendingReschedule.newDate,
 			newScheduledStartAt,
 			newScheduledEndAt,
-			newVeterinarianId: pendingReschedule.newVeterinarianId,
 			rescheduleNotes: values.rescheduleNotes.trim() || null,
 			resetConfirmationToPending: values.resetConfirmationToPending,
 			sendReminderUpdate: values.sendReminderUpdate,
@@ -154,8 +141,6 @@ export function useAppointmentRescheduleDialog() {
 		hasPdpaConsent: pendingReschedule?.hasConsent ?? true,
 		oldScheduleLabel,
 		newScheduleLabel,
-		oldVetName,
-		newVetName,
 		sendReminderUpdate,
 		channelOptions,
 		handleSubmit,

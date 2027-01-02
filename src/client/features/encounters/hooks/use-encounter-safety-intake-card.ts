@@ -3,13 +3,8 @@ import { useEncounterDetailContext } from "#/client/features/encounters/contexts
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
 
 export function useEncounterSafetyIntakeCard() {
-	const {
-		merged,
-		permissions,
-		currentStaff,
-		confirmSafety,
-		isConfirmingSafety,
-	} = useEncounterDetailContext();
+	const { merged, permissions, confirmSafety, isConfirmingSafety } =
+		useEncounterDetailContext();
 	const {
 		capabilities,
 		activeAllergies,
@@ -78,7 +73,6 @@ export function useEncounterSafetyIntakeCard() {
 					encounterId: encounter.encounterId,
 					confirmNoKnownAllergies,
 					confirmNoKnownConditions,
-					reviewedByStaffId: currentStaff?.staffId ?? encounter.veterinarianId,
 				});
 			} finally {
 				setPendingClearMode(null);
@@ -89,9 +83,7 @@ export function useEncounterSafetyIntakeCard() {
 			canConfirmNoKnownConditions,
 			capabilities.canConfirmSafetyClear,
 			confirmSafety,
-			currentStaff?.staffId,
 			encounter.encounterId,
-			encounter.veterinarianId,
 			isConfirmingSafety,
 		],
 	);

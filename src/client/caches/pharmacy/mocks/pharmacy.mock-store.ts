@@ -402,6 +402,7 @@ export function validateInClinicVaccineDispenseInPharmacyStore(input: {
 
 export function dispenseInClinicVaccineInPharmacyStore(
 	rawInput: DispenseInClinicVaccineInput,
+	dispensedByName: string,
 ): DispenseInClinicVaccineResultDto {
 	const input = dispenseInClinicVaccineInputSchema.parse(rawInput);
 	const { product, lot } = validateInClinicVaccineDispenseInPharmacyStore({
@@ -452,7 +453,7 @@ export function dispenseInClinicVaccineInPharmacyStore(
 		prescriptionId: null,
 		encounterId: input.encounterId,
 		petId: input.petId,
-		dispensedByName: input.dispensedByName,
+		dispensedByName,
 		dispensedAt: nowIso,
 		notes: `เบิกใช้ในห้องตรวจสำหรับ: ${input.preventiveItemName} (ไม่คิดเงินซ้ำจากคลัง)`,
 		items: [dispensingItem],
@@ -470,7 +471,7 @@ export function dispenseInClinicVaccineInPharmacyStore(
 			balanceAfter,
 			referenceTable: "clinical.vaccination_records",
 			referenceId: input.vaccinationRecordId,
-			actorName: input.dispensedByName,
+			actorName: dispensedByName,
 			createdAt: nowIso,
 			notes: `ตัดสต็อกจากใบเบิกใช้ ${dispensingNumber}`,
 		});

@@ -21,8 +21,7 @@ const OVERDUE_GRACE_MINUTES = 15;
 export function useQueueTodayAppointmentCard() {
 	const navigate = useNavigate();
 	const { appointment } = useTodayAppointmentRowContext();
-	const { getVetDisplayName, referenceTodayIso, simulatedNowIso } =
-		useQueueBoardData();
+	const { referenceTodayIso, simulatedNowIso } = useQueueBoardData();
 	const { checkInAppointment, isCheckingIn } = useQueueActions();
 	const { openNoShowDialog, openQueueDetail, closeTodaySheet } =
 		useQueueOverlayContext();
@@ -97,19 +96,12 @@ export function useQueueTodayAppointmentCard() {
 			await checkInAppointment({
 				appointmentId: appointment.appointmentId,
 				priorityLevel: "NORMAL",
-				veterinarianId: appointment.veterinarianId,
 				notes: null,
 			});
 		} finally {
 			setIsPendingThisCard(false);
 		}
-	}, [
-		appointment.appointmentId,
-		appointment.veterinarianId,
-		canCheckIn,
-		checkInAppointment,
-		isCheckingIn,
-	]);
+	}, [appointment.appointmentId, canCheckIn, checkInAppointment, isCheckingIn]);
 
 	const handleOpenNoShow = useCallback(() => {
 		openNoShowDialog(appointment.appointmentId);
@@ -196,8 +188,6 @@ export function useQueueTodayAppointmentCard() {
 		confirmationStatusLabel: getConfirmationStatusLabel(
 			appointment.confirmationStatus,
 		),
-		vetDisplayName: getVetDisplayName(appointment.veterinarianId),
-		hasUnassignedVet: appointment.veterinarianId === null,
 		appointmentReason: appointment.appointmentReason,
 		internalNotes: appointment.internalNotes,
 		noShowNotes: appointment.noShowNotes,

@@ -17,7 +17,7 @@ export function useAppointmentScheduleExceptionSheet() {
 		confirmCancelException,
 		closeSheet,
 	} = useAppointmentScheduleExceptionContext();
-	const { scheduleExceptions, vetsById } = useAppointmentsBoardData();
+	const { scheduleExceptions } = useAppointmentsBoardData();
 
 	const activeCount = useMemo(
 		() => scheduleExceptions.filter((item) => item.status === "ACTIVE").length,
@@ -61,9 +61,6 @@ export function useAppointmentScheduleExceptionSheet() {
 		const typeLabel = getScheduleExceptionTypeLabel(
 			pendingCancelException.exceptionType,
 		);
-		const vetName =
-			vetsById.get(pendingCancelException.veterinarianId)?.fullName ??
-			"สัตวแพทย์";
 		const dateLabel = formatThaiShortDate(pendingCancelException.exceptionDate);
 		const timeRangeLabel = formatThaiTimeRangeFromIsos(
 			pendingCancelException.startAt,
@@ -72,9 +69,9 @@ export function useAppointmentScheduleExceptionSheet() {
 
 		return {
 			title: `ต้องการยกเลิก "${typeLabel}" หรือไม่?`,
-			description: `รายการของ ${vetName} วันที่ ${dateLabel} เวลา ${timeRangeLabel} จะถูกยกเลิกและย้ายไปเก็บในประวัติ โดยระบบจะเปิดช่องเวลานี้กลับเข้าสู่ตารางเวรปกติทันที`,
+			description: `รายการวันที่ ${dateLabel} เวลา ${timeRangeLabel} จะถูกยกเลิกและย้ายไปเก็บในประวัติ โดยระบบจะเปิดช่องเวลานี้กลับเข้าสู่ตารางคลินิกทันที`,
 		};
-	}, [pendingCancelException, vetsById]);
+	}, [pendingCancelException]);
 
 	return {
 		isOpen,

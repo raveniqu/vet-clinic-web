@@ -5,7 +5,6 @@ import { useUpdateTreatmentConsentMutation } from "#/client/caches/encounters/mu
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSurgeryContext } from "#/client/features/encounters/contexts/encounter-tab-surgery.context";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import {
 	COST_ESTIMATE_STATUS_META,
 	formatSurgeryPriceRangeLabel,
@@ -26,7 +25,7 @@ import { buildSampleConsentSignaturePngDataUrl } from "#/shared/helpers/sample-d
 
 export function useTreatmentConsentSheet() {
 	const formId = useId();
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, estimates, consentSheetTarget, closeConsentSheet } =
 		useEncounterTabSurgeryContext();
 
@@ -40,11 +39,6 @@ export function useTreatmentConsentSheet() {
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
 	const { encounter } = merged.detail;
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: encounter.veterinarianId,
-	});
 
 	const isEditMode = consentSheetTarget?.mode === "edit";
 	const isEvidenceOnlyMode =
@@ -122,8 +116,6 @@ export function useTreatmentConsentSheet() {
 					if (isEvidenceOnlyMode) {
 						await updateMutation.mutateAsync({
 							encounterId: encounter.encounterId,
-							actorStaffId: actor.actorStaffId,
-							actorRole: actor.actorRole,
 							treatmentConsentId: consentSheetTarget.consent.treatmentConsentId,
 							signatureFileName: evidenceDraft?.fileName ?? null,
 							signatureMimeType: evidenceDraft?.mimeType ?? null,
@@ -132,8 +124,6 @@ export function useTreatmentConsentSheet() {
 					} else {
 						await updateMutation.mutateAsync({
 							encounterId: encounter.encounterId,
-							actorStaffId: actor.actorStaffId,
-							actorRole: actor.actorRole,
 							treatmentConsentId: consentSheetTarget.consent.treatmentConsentId,
 							costEstimateId: parsedEstimateId,
 							procedureSummary: value.procedureSummary.trim(),
@@ -149,8 +139,6 @@ export function useTreatmentConsentSheet() {
 				} else {
 					await createMutation.mutateAsync({
 						encounterId: encounter.encounterId,
-						actorStaffId: actor.actorStaffId,
-						actorRole: actor.actorRole,
 						costEstimateId: parsedEstimateId,
 						procedureSummary: value.procedureSummary.trim(),
 						risksExplained: value.risksExplained.trim(),

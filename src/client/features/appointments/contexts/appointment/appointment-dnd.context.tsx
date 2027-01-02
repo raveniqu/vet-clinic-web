@@ -76,8 +76,6 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 		businessHours,
 		calendarBounds,
 		closures,
-		workSchedules,
-		approvedLeaves,
 		scheduleExceptions,
 	} = useAppointmentsBoardData();
 
@@ -142,24 +140,16 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 			}
 			lastDropKeyRef.current = dropKey;
 
-			const targetVetId =
-				meta.kind === "day" && !meta.isAllVetsColumn
-					? meta.veterinarianId
-					: source.appointment.veterinarianId;
-
 			const evaluation = evaluateSlotAvailability({
 				appointmentDate: meta.appointmentDate,
 				startMinuteOfDay: startMinute,
 				endMinuteOfDay: endMinute,
-				veterinarianId: targetVetId,
 				petId: source.appointment.petId,
 				petStatus: source.appointment.petStatus,
 				appointmentType: source.appointment.appointmentType,
 				ignoreAppointmentId: source.appointment.appointmentId,
 				businessHours,
 				closures,
-				workSchedules,
-				approvedLeaves,
 				scheduleExceptions,
 				appointments,
 			});
@@ -167,7 +157,6 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 			return {
 				columnId,
 				appointmentDate: meta.appointmentDate,
-				veterinarianId: targetVetId,
 				startMinute,
 				endMinute,
 				isValid: evaluation.isAvailable,
@@ -176,13 +165,11 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 		},
 		[
 			appointments,
-			approvedLeaves,
 			businessHours,
 			calendarBounds.endMinute,
 			calendarBounds.startMinute,
 			closures,
 			scheduleExceptions,
-			workSchedules,
 		],
 	);
 
@@ -249,8 +236,7 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 
 			const isUnchanged =
 				preview.appointmentDate === apt.appointmentDate &&
-				preview.startMinute === origStart &&
-				preview.veterinarianId === apt.veterinarianId;
+				preview.startMinute === origStart;
 
 			if (isUnchanged) return;
 
@@ -264,11 +250,9 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 				originalDate: apt.appointmentDate,
 				originalStartMinute: origStart,
 				originalEndMinute: origEnd,
-				originalVeterinarianId: apt.veterinarianId,
 				newDate: preview.appointmentDate,
 				newStartMinute: preview.startMinute,
 				newEndMinute: preview.endMinute,
-				newVeterinarianId: preview.veterinarianId,
 			});
 		},
 		[activeDrag, clearDragState, evaluateDropFromEvent],

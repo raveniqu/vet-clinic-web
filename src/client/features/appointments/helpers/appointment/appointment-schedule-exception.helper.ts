@@ -25,15 +25,13 @@ export const SCHEDULE_EXCEPTION_INTENT_META_MAP: Record<
 		intent: "BLOCK",
 		label: "กันเวลา / งดรับนัด",
 		shortLabel: "กันเวลา / งดรับนัด",
-		description:
-			"จำกัดไม่ให้นัดหมายทั่วไปเข้ามาในช่วงเวลาของสัตวแพทย์ เช่น ผ่าตัด พัก หรือประชุม",
+		description: "จำกัดไม่ให้นัดหมายทั่วไปเข้ามาในช่วงเวลาของคลินิก เช่น ผ่าตัด พัก หรือประชุม",
 	},
 	EXTRA_OPEN: {
 		intent: "EXTRA_OPEN",
 		label: "เปิดรับนัดเพิ่มพิเศษ",
 		shortLabel: "เปิดรับนัดพิเศษ",
-		description:
-			"เปิดช่องรับนัดหมายเพิ่มเติมในช่วงที่สัตวแพทย์ไม่ได้เข้าเวรปกติ (ภายในเวลาทำการคลินิก)",
+		description: "เปิดช่องรับนัดหมายเพิ่มเติมพิเศษของคลินิกในช่วงเวลาที่เลือก",
 	},
 };
 
@@ -73,7 +71,7 @@ export const SCHEDULE_EXCEPTION_TYPE_META_MAP: Record<
 		type: "BREAK",
 		intent: "BLOCK",
 		label: getScheduleExceptionTypeLabel("BREAK"),
-		shortSummary: "ช่วงพักของสัตวแพทย์ งดรับนัดหมายทุกประเภท",
+		shortSummary: "ช่วงพักของคลินิก งดรับนัดหมายทุกประเภท",
 		badgeTone: "ghost",
 	},
 	NO_BOOKING_SLOT: {
@@ -87,8 +85,7 @@ export const SCHEDULE_EXCEPTION_TYPE_META_MAP: Record<
 		type: "EXTRA_OPEN_SLOT",
 		intent: "EXTRA_OPEN",
 		label: getScheduleExceptionTypeLabel("EXTRA_OPEN_SLOT"),
-		shortSummary:
-			"เปิดรับนัดเพิ่มนอกเวลาเวรปกติ (ต้องอยู่ภายในเวลาทำการคลินิกและไม่ตรงวันลา)",
+		shortSummary: "เปิดรับนัดเพิ่มพิเศษของคลินิก (ต้องไม่ตรงวันปิดทำการ)",
 		badgeTone: "info",
 	},
 };
@@ -148,14 +145,12 @@ export function formatDurationMinutesLabel(minutes: number): string {
 export interface ScheduleExceptionListFilterCriteria {
 	readonly dateScope: ScheduleExceptionDateScope;
 	readonly selectedDateParam: string;
-	readonly vetFilter: "ALL" | number;
 	readonly intentFilter: ScheduleExceptionFilterIntent;
 }
 
 export function matchesScheduleExceptionListFilters(
 	item: {
 		readonly exceptionDate: string;
-		readonly veterinarianId: number;
 		readonly exceptionType: ScheduleExceptionTypeDto;
 	},
 	filters: ScheduleExceptionListFilterCriteria,
@@ -163,12 +158,6 @@ export function matchesScheduleExceptionListFilters(
 	if (
 		filters.dateScope === "selectedDate" &&
 		item.exceptionDate !== filters.selectedDateParam
-	) {
-		return false;
-	}
-	if (
-		filters.vetFilter !== "ALL" &&
-		item.veterinarianId !== filters.vetFilter
 	) {
 		return false;
 	}

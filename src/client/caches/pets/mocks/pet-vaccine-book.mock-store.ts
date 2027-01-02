@@ -285,7 +285,6 @@ export function administerVaccineInVaccineStore(params: {
 	input: AdministerPetVaccineInput;
 	encounterCode: string | null;
 	administeredByName: string;
-	responsibleVetName: string | null;
 	serviceNameSnapshot: string | null;
 	unitPriceSnapshot: number | null;
 	administeredAtIso: string;
@@ -344,8 +343,6 @@ export function administerVaccineInVaccineStore(params: {
 		injectionSite: parsed.injectionSite,
 		administeredByName:
 			parsed.source === "IN_CLINIC" ? params.administeredByName : null,
-		responsibleVetName:
-			parsed.source === "IN_CLINIC" ? params.responsibleVetName : null,
 		externalClinicName:
 			parsed.source === "IN_CLINIC" ? null : parsed.externalClinicName,
 		externalVetName:
@@ -397,7 +394,7 @@ export function administerVaccineInVaccineStore(params: {
 						parsed.nextDueDate,
 						todayIso,
 					),
-					plannedByName: params.responsibleVetName ?? params.administeredByName,
+					plannedByName: params.administeredByName,
 					skipOrCancelReason: null,
 					fulfilledRecordId: null,
 					productId: parsed.productId ?? targetPlan?.productId ?? null,

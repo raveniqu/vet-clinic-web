@@ -7,7 +7,7 @@ import {
 } from "#/client/shared/components/app-field";
 
 export function QueueDetailEditForm() {
-	const { formId, form, isPending, priorityImpactText, vetOptions } =
+	const { formId, form, isPending, priorityImpactText } =
 		useQueueDetailEditForm();
 
 	return (
@@ -33,16 +33,6 @@ export function QueueDetailEditForm() {
 							disabled={isPending}
 							options={QUEUE_PRIORITY_OPTIONS}
 							description={priorityImpactText}
-						/>
-					)}
-				</form.AppField>
-
-				<form.AppField name="veterinarianId">
-					{(field) => (
-						<field.SelectField
-							label="สัตวแพทย์ผู้รับผิดชอบ"
-							disabled={isPending}
-							options={vetOptions}
 						/>
 					)}
 				</form.AppField>

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { CreateTreatmentConsentInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { TreatmentConsentMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import { createTreatmentConsentInStore } from "../mocks/encounters.mock-store";
@@ -9,7 +10,10 @@ export function useCreateTreatmentConsentMutation() {
 
 	return useMutation({
 		mutationFn: (input: CreateTreatmentConsentInput) =>
-			createTreatmentConsentInStore(input),
+			createTreatmentConsentInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as TreatmentConsentMutationResponse;

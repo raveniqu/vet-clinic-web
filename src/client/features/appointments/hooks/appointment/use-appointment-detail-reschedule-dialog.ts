@@ -14,10 +14,6 @@ import {
 	appointmentDetailRescheduleFormSchema,
 	INITIAL_APPOINTMENT_DETAIL_RESCHEDULE_VALUES,
 } from "#/client/features/appointments/models/appointment/appointment-detail-form.model";
-import {
-	formatVeterinarianFieldValue,
-	parseVeterinarianFieldValue,
-} from "#/client/features/appointments/models/appointment/appointment-new-form.model";
 import { useAppForm } from "#/client/shared/components/app-form";
 import {
 	evaluateSlotAvailability,
@@ -47,10 +43,6 @@ export function useAppointmentDetailRescheduleDialog() {
 	const {
 		appointment,
 		appointments,
-		vets,
-		getVetShortName,
-		workSchedules,
-		approvedLeaves,
 		businessHours,
 		closures,
 		scheduleExceptions,
@@ -82,7 +74,6 @@ export function useAppointmentDetailRescheduleDialog() {
 
 			const startMinute = Number(value.newStartMinuteOfDay) || 9 * 60;
 			const durationMinute = Number(value.durationMinutes) || 30;
-			const newVetId = parseVeterinarianFieldValue(value.newVeterinarianId);
 
 			const response = await rescheduleAppointment({
 				appointmentId: current.appointmentId,
@@ -95,7 +86,6 @@ export function useAppointmentDetailRescheduleDialog() {
 					value.newAppointmentDate,
 					startMinute + durationMinute,
 				),
-				newVeterinarianId: newVetId,
 				rescheduleNotes: value.rescheduleNotes.trim() || null,
 				resetConfirmationToPending: value.resetConfirmationToPending,
 				sendReminderUpdate: current.ownerAppointmentConsent
@@ -129,7 +119,6 @@ export function useAppointmentDetailRescheduleDialog() {
 				newAppointmentDate: current.appointmentDate,
 				newStartMinuteOfDay: String(startMin),
 				durationMinutes: String(durationMin),
-				newVeterinarianId: formatVeterinarianFieldValue(current.veterinarianId),
 				resetConfirmationToPending: true,
 				sendReminderUpdate: false,
 				reminderChannel: current.ownerAppointmentConsent ? "LINE_OA" : "PHONE",
@@ -143,13 +132,11 @@ export function useAppointmentDetailRescheduleDialog() {
 		newAppointmentDate: state.values.newAppointmentDate,
 		newStartMinuteOfDay: state.values.newStartMinuteOfDay,
 		durationMinutes: state.values.durationMinutes,
-		newVeterinarianId: state.values.newVeterinarianId,
 		sendReminderUpdate: state.values.sendReminderUpdate,
 	}));
 
 	const startMinuteNum = Number(watched.newStartMinuteOfDay) || 9 * 60;
 	const durationNum = Number(watched.durationMinutes) || 30;
-	const vetIdNum = parseVeterinarianFieldValue(watched.newVeterinarianId);
 
 	const selectedDateObject = useMemo(
 		() =>
@@ -191,19 +178,6 @@ export function useAppointmentDetailRescheduleDialog() {
 		}));
 	}, [calendarBounds.endMinute, calendarBounds.startMinute, durationNum]);
 
-	const vetOptions = useMemo(
-		() => [
-			{ value: "UNASSIGNED", label: "ไม่ระบุสัตวแพทย์ (จัดคิวรอหมอว่าง)" },
-			...vets.map((vet) => ({
-				value: String(vet.employeeId),
-				label: vet.licenseNumber
-					? `${vet.fullName} · ${vet.licenseNumber}`
-					: vet.fullName,
-			})),
-		],
-		[vets],
-	);
-
 	const slotEvaluation = useMemo(() => {
 		if (!appointment || !watched.newAppointmentDate) {
 			return { isAvailable: true, hardConflicts: [], advisories: [] };
@@ -212,14 +186,11 @@ export function useAppointmentDetailRescheduleDialog() {
 			appointmentDate: watched.newAppointmentDate,
 			startMinuteOfDay: startMinuteNum,
 			endMinuteOfDay: startMinuteNum + durationNum,
-			veterinarianId: vetIdNum,
 			petId: appointment.petId,
 			petStatus: appointment.petStatus,
 			appointmentType: appointment.appointmentType,
 			businessHours,
 			closures,
-			workSchedules,
-			approvedLeaves,
 			scheduleExceptions,
 			appointments,
 			ignoreAppointmentId: appointment.appointmentId,
@@ -227,15 +198,12 @@ export function useAppointmentDetailRescheduleDialog() {
 	}, [
 		appointment,
 		appointments,
-		approvedLeaves,
 		businessHours,
 		closures,
 		durationNum,
 		scheduleExceptions,
 		startMinuteNum,
-		vetIdNum,
 		watched.newAppointmentDate,
-		workSchedules,
 	]);
 
 	const suggestedSlots = useMemo(() => {
@@ -248,14 +216,11 @@ export function useAppointmentDetailRescheduleDialog() {
 			startBoundMinute: calendarBounds.startMinute,
 			endBoundMinute: calendarBounds.endMinute,
 			durationMinutes: durationNum,
-			veterinarianId: vetIdNum,
 			petId: appointment.petId,
 			petStatus: appointment.petStatus,
 			appointmentType: appointment.appointmentType,
 			businessHours,
 			closures,
-			workSchedules,
-			approvedLeaves,
 			scheduleExceptions,
 			appointments,
 			limit: 4,
@@ -268,7 +233,6 @@ export function useAppointmentDetailRescheduleDialog() {
 	}, [
 		appointment,
 		appointments,
-		approvedLeaves,
 		businessHours,
 		calendarBounds.endMinute,
 		calendarBounds.startMinute,
@@ -276,9 +240,7 @@ export function useAppointmentDetailRescheduleDialog() {
 		durationNum,
 		scheduleExceptions,
 		slotEvaluation.isAvailable,
-		vetIdNum,
 		watched.newAppointmentDate,
-		workSchedules,
 	]);
 
 	const channelOptions = useMemo(
@@ -313,7 +275,7 @@ export function useAppointmentDetailRescheduleDialog() {
 	);
 
 	const currentSlotSummary = appointment
-		? `${formatThaiShortDate(appointment.appointmentDate)} · ${formatThaiTimeRangeFromIsos(appointment.scheduledStartAt, appointment.scheduledEndAt)} (${getVetShortName(appointment.veterinarianId)})`
+		? `${formatThaiShortDate(appointment.appointmentDate)} · ${formatThaiTimeRangeFromIsos(appointment.scheduledStartAt, appointment.scheduledEndAt)}`
 		: "";
 
 	return {
@@ -328,7 +290,6 @@ export function useAppointmentDetailRescheduleDialog() {
 		selectedDateLabel,
 		timeSlotOptions,
 		durationOptions,
-		vetOptions,
 		slotEvaluation,
 		suggestedSlots,
 		hasPdpaConsent: appointment?.ownerAppointmentConsent ?? true,

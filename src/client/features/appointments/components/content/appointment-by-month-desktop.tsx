@@ -81,7 +81,6 @@ export function AppointmentByMonthDesktop() {
 										endMinute: 0,
 										columnIndex: 0,
 										columnCount: 1,
-										showVetName: false,
 									}}
 								>
 									<AppointmentEventBlock />

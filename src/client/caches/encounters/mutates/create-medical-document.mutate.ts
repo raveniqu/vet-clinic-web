@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { CreateMedicalDocumentInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { MedicalDocumentMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import { createMedicalDocumentInStore } from "../mocks/encounters.mock-store";
@@ -9,7 +10,10 @@ export function useCreateMedicalDocumentMutation() {
 
 	return useMutation({
 		mutationFn: (input: CreateMedicalDocumentInput) =>
-			createMedicalDocumentInStore(input),
+			createMedicalDocumentInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as MedicalDocumentMutationResponse;

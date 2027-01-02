@@ -1,4 +1,4 @@
-import { BarChart3, UserCog } from "lucide-react";
+import { BarChart3 } from "lucide-react";
 import type { AppSidebarMenuItem } from "#/client/core/models/app-sidebar.model";
 import {
 	SidebarGroup,
@@ -13,29 +13,6 @@ const MANAGEMENT_MENUS: AppSidebarMenuItem[] = [
 		title: "รายงานและสถิติ",
 		href: "/reports",
 		icon: BarChart3,
-	},
-	{
-		id: "staff",
-		title: "บุคลากรและเวรงาน",
-		href: "/staff/employees",
-		icon: UserCog,
-		items: [
-			{
-				id: "staff-employees",
-				title: "พนักงานและใบอนุญาต",
-				href: "/staff/employees",
-			},
-			{
-				id: "staff-schedules",
-				title: "ตารางเวรปฏิบัติงาน",
-				href: "/staff/schedules",
-			},
-			{
-				id: "staff-leaves",
-				title: "การลาหยุด",
-				href: "/staff/leaves",
-			},
-		],
 	},
 ];
 

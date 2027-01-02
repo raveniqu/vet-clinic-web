@@ -3,13 +3,9 @@ import { useNavigate } from "@tanstack/react-router";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import { useCallback, useMemo } from "react";
 import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
-import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
 import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
 import { useReceptionSearchContext } from "#/client/features/reception-search/contexts/reception-search.context";
-import type {
-	ReceptionSearchHit,
-	ReceptionSearchVetNameSource,
-} from "#/client/features/reception-search/helpers/reception-search.helper";
+import type { ReceptionSearchHit } from "#/client/features/reception-search/helpers/reception-search.helper";
 import { searchReceptionAppointmentsAndQueues } from "#/client/features/reception-search/helpers/reception-search.helper";
 
 export function useReceptionSearchDialog() {
@@ -31,22 +27,6 @@ export function useReceptionSearchDialog() {
 
 	const appointmentsBoardQuery = useQuery(getAppointmentsBoardQuery());
 	const queueBoardQuery = useQuery(getQueueBoardQuery());
-	const employeeRosterQuery = useQuery(getEmployeeRosterQuery());
-
-	const vets = useMemo<readonly ReceptionSearchVetNameSource[]>(() => {
-		const rosterEmployees = employeeRosterQuery.data.employees;
-		return rosterEmployees
-			.filter(
-				(emp) =>
-					(emp.role === "VETERINARIAN" || emp.role === "CLINIC_OWNER") &&
-					emp.deletedAt === null,
-			)
-			.map((emp) => ({
-				employeeId: emp.employeeId,
-				fullName: emp.fullName,
-				shortName: emp.shortName,
-			}));
-	}, [employeeRosterQuery.data.employees]);
 
 	const resultSet = useMemo(
 		() =>
@@ -56,7 +36,6 @@ export function useReceptionSearchDialog() {
 				todayIso: appointmentsBoardQuery.data.referenceTodayIso,
 				appointments: appointmentsBoardQuery.data.appointments,
 				queueEntries: queueBoardQuery.data.queueEntries,
-				vets,
 			}),
 		[
 			appointmentsBoardQuery.data.appointments,
@@ -64,7 +43,6 @@ export function useReceptionSearchDialog() {
 			query,
 			queueBoardQuery.data.queueEntries,
 			scope,
-			vets,
 		],
 	);
 

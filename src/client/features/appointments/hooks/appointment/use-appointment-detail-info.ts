@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
+import { getCurrentStaffQuery } from "#/client/caches/auth/queries/get-current-staff.query";
 import { useAppointmentDetailContext } from "#/client/features/appointments/contexts/appointment/appointment-detail.context";
 import { formatThaiTimeRangeFromIsos } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import {
@@ -8,34 +10,12 @@ import {
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 
 export function useAppointmentDetailInfo() {
-	const {
-		appointment,
-		vets,
-		vetsById,
-		getVetShortName,
-		allowedActions,
-		enterEditMode,
-		openDialog,
-	} = useAppointmentDetailContext();
-
-	const activeVetsCount = useMemo(
-		() => vets.filter((vet) => vet.status === "ACTIVE").length,
-		[vets],
-	);
-	const isReassignVetDisabled = Boolean(
-		allowedActions.canReassignVet &&
-			appointment &&
-			appointment.veterinarianId !== null &&
-			activeVetsCount <= 1,
-	);
+	const { appointment, allowedActions, enterEditMode, openDialog } =
+		useAppointmentDetailContext();
+	const currentStaffQuery = useQuery(getCurrentStaffQuery());
 
 	const infoView = useMemo(() => {
 		if (!appointment) return null;
-
-		const assignedVet =
-			appointment.veterinarianId !== null
-				? (vetsById.get(appointment.veterinarianId) ?? null)
-				: null;
 
 		const startMs = Date.parse(appointment.scheduledStartAt);
 		const endMs = Date.parse(appointment.scheduledEndAt);
@@ -56,10 +36,7 @@ export function useAppointmentDetailInfo() {
 				appointment.scheduledEndAt,
 			),
 			durationMinutes,
-			vetDisplayName:
-				assignedVet?.fullName ?? getVetShortName(appointment.veterinarianId),
-			vetLicenseNumber: assignedVet?.licenseNumber ?? null,
-			isUnassignedVet: appointment.veterinarianId === null,
+			responsibleStaffName: currentStaffQuery.data?.fullName ?? "ผู้ดูแลคลินิก",
 			typeMeta: getAppointmentTypeVisualMeta(appointment.appointmentType),
 			bookingChannelLabel:
 				BOOKING_CHANNEL_LABEL_MAP[appointment.bookingChannel],
@@ -68,7 +45,7 @@ export function useAppointmentDetailInfo() {
 			services: appointment.services,
 			totalServiceDuration,
 		};
-	}, [appointment, getVetShortName, vetsById]);
+	}, [appointment, currentStaffQuery.data?.fullName]);
 
 	const handleEnterEdit = useCallback(() => {
 		enterEditMode();
@@ -78,21 +55,12 @@ export function useAppointmentDetailInfo() {
 		openDialog("reschedule");
 	}, [openDialog]);
 
-	const handleOpenReassignVet = useCallback(() => {
-		if (isReassignVetDisabled) return;
-		openDialog("reassign-vet");
-	}, [isReassignVetDisabled, openDialog]);
-
 	return {
 		hasAppointment: infoView !== null,
 		infoView,
 		canEditDetails: allowedActions.canEditDetails,
 		canReschedule: allowedActions.canReschedule,
-		canReassignVet: allowedActions.canReassignVet,
-		isReassignVetDisabled,
-		reassignVetDisabledTooltip: "ต้องมีสัตวแพทย์ที่ปฏิบัติงานมากกว่า 1 ท่านจึงจะโอนเคสได้",
 		handleEnterEdit,
 		handleOpenReschedule,
-		handleOpenReassignVet,
 	};
 }

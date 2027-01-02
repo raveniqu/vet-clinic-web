@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useReportVaccineAdverseReactionMutation } from "#/client/caches/encounters/mutates/report-vaccine-adverse-reaction.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import type { AdverseReactionDialogFormValues } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import {
 	ADVERSE_REACTION_SEVERITY_OPTIONS,
@@ -18,7 +17,7 @@ const INITIAL_VALUES: AdverseReactionDialogFormValues = {
 };
 
 export function useAdverseReactionDialog() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, adverseReactionTarget, closeAdverseReactionDialog } =
 		useEncounterTabSafetyContext();
 	const mutation = useReportVaccineAdverseReactionMutation();
@@ -41,15 +40,9 @@ export function useAdverseReactionDialog() {
 				return;
 			}
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					payload: {
 						petId: encounter.petId,
 						recordId: adverseReactionTarget.recordId,

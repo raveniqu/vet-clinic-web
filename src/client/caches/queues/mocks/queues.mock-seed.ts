@@ -1,7 +1,3 @@
-import {
-	SEED_OWNER_EMPLOYEE,
-	toQueueVetSummary,
-} from "#/client/caches/employees/mocks/employees.mock-seed";
 import { getRealSeedParty } from "#/client/caches/shared/real-parties.mock-seed";
 import { buildBangkokIsoDateTime } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
@@ -10,12 +6,7 @@ import type {
 	QueueEmergencyClientRecordDto,
 	QueueEntryDto,
 	QueueTodayAppointmentDto,
-	QueueVetSummaryDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
-
-export const SEED_QUEUE_VETS: readonly QueueVetSummaryDto[] = [
-	toQueueVetSummary(SEED_OWNER_EMPLOYEE),
-];
 
 function buildQueuePartyFields(petId: number) {
 	const party = getRealSeedParty(petId);
@@ -47,7 +38,6 @@ function buildSeedTodayAppointments(
 			scheduledStartAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 30),
 			scheduledEndAt: buildBangkokIsoDateTime(todayIso, 10 * 60),
 			...buildQueuePartyFields(179),
-			veterinarianId: 1,
 			appointmentReason: "ตรวจสุขภาพประจำปีและตรวจเลือดคัดกรอง",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CHECKED_IN",
@@ -78,7 +68,6 @@ function buildSeedTodayAppointments(
 			scheduledStartAt: buildBangkokIsoDateTime(todayIso, 10 * 60 + 30),
 			scheduledEndAt: buildBangkokIsoDateTime(todayIso, 11 * 60),
 			...buildQueuePartyFields(177),
-			veterinarianId: 1,
 			appointmentReason: "ฉีดวัคซีนรวมแมวประจำปี",
 			bookingChannel: "PHONE",
 			bookingStatus: "CONFIRMED",
@@ -102,7 +91,6 @@ function buildSeedTodayAppointments(
 			scheduledStartAt: buildBangkokIsoDateTime(todayIso, 13 * 60),
 			scheduledEndAt: buildBangkokIsoDateTime(todayIso, 13 * 60 + 45),
 			...buildQueuePartyFields(188),
-			veterinarianId: 1,
 			appointmentReason: "ตรวจประเมินช่องปากและหินปูนก่อนนัดขูดหินปูน",
 			bookingChannel: "COUNTER",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -126,7 +114,6 @@ function buildSeedTodayAppointments(
 			scheduledStartAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 30),
 			scheduledEndAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 			...buildQueuePartyFields(184),
-			veterinarianId: 1,
 			appointmentReason: "ติดตามอาการหลังทำแผลและดูการกินอาหาร",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "NO_SHOW",
@@ -198,7 +185,6 @@ function buildSeedQueueEntries(
 			petDemographics: apt101.petDemographics,
 			clinicalSafety: apt101.clinicalSafety,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: apt101.appointmentReason,
 			queueStatus: "WAITING",
@@ -233,7 +219,6 @@ function buildSeedQueueEntries(
 			petDemographics: otis.petDemographics,
 			clinicalSafety: otis.clinicalSafety,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: 1,
 			priorityLevel: "EMERGENCY",
 			visitReason: "ถูกรถเฉี่ยว มีแผลถลอกและหายใจเร็ว",
 			queueStatus: "IN_SERVICE",
@@ -274,7 +259,6 @@ function buildSeedQueueEntries(
 			petDemographics: lucky.petDemographics,
 			clinicalSafety: lucky.clinicalSafety,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: 1,
 			priorityLevel: "URGENT",
 			visitReason: "อาเจียน 3 ครั้งและซึมไม่ทานอาหารตั้งแต่เมื่อคืน",
 			queueStatus: "ON_HOLD",
@@ -315,7 +299,6 @@ function buildSeedQueueEntries(
 			petDemographics: luffy.petDemographics,
 			clinicalSafety: luffy.clinicalSafety,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: 1,
 			priorityLevel: "NORMAL",
 			visitReason: "ตรวจสุขภาพทั่วไปและตัดแต่งเล็บ",
 			queueStatus: "COMPLETED",
@@ -356,7 +339,6 @@ function buildSeedQueueEntries(
 			petDemographics: ole.petDemographics,
 			clinicalSafety: ole.clinicalSafety,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: null,
 			priorityLevel: "NORMAL",
 			visitReason: "คันหูและสะบัดหัวบ่อย 2 วัน",
 			queueStatus: "WAITING",
@@ -384,7 +366,6 @@ export function createInitialQueueBoardData(): QueueBoardResponse {
 
 	return {
 		referenceTodayIso: todayIso,
-		vets: [...SEED_QUEUE_VETS],
 		queueEntries,
 		todayAppointments,
 		emergencyClients,

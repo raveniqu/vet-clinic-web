@@ -117,7 +117,7 @@ export type AppointmentConfirmationStatusDto = z.infer<
 
 export const appointmentCancellationTypeSchema = z.enum([
 	"OWNER_REQUEST",
-	"VET_UNAVAILABLE",
+	"PROVIDER_UNAVAILABLE",
 	"CLINIC_CLOSURE",
 	"OTHER",
 ]);

@@ -123,7 +123,7 @@ export function PetVaccineHistoryTable() {
 						<TableCell className="max-w-52 align-top whitespace-normal">
 							<div className="flex flex-col gap-2 text-sm">
 								<span className="text-foreground">
-									{record.responsibleVetName ??
+									{record.administeredByName ??
 										record.externalClinicName ??
 										"เจ้าของแจ้งด้วยตนเอง"}
 								</span>

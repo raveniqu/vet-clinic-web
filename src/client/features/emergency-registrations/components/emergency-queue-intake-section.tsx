@@ -1,8 +1,7 @@
 import { useEmergencyQueueIntake } from "#/client/features/emergency-registrations/hooks/use-emergency-queue-intake";
 
 export function EmergencyQueueIntakeSection() {
-	const { shouldRender, form, isPending, vetOptions } =
-		useEmergencyQueueIntake();
+	const { shouldRender, form, isPending } = useEmergencyQueueIntake();
 
 	if (!shouldRender) {
 		return null;
@@ -17,16 +16,6 @@ export function EmergencyQueueIntakeSection() {
 						rows={2}
 						disabled={isPending}
 						placeholder="เช่น หมดสติ หายใจหอบรุนแรง ถูกรถชน..."
-					/>
-				)}
-			</form.AppField>
-
-			<form.AppField name="veterinarianId">
-				{(field) => (
-					<field.SelectField
-						label="มอบหมายสัตวแพทย์ (ถ้าทราบ)"
-						disabled={isPending}
-						options={vetOptions}
 					/>
 				)}
 			</form.AppField>

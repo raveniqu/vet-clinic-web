@@ -20,7 +20,6 @@ export function MedicalDocumentSheetShell() {
 		formId,
 		form,
 		encounter,
-		vetLicenseSnapshot,
 		submitError,
 		clearSubmitError,
 		isSubmitting,
@@ -51,16 +50,6 @@ export function MedicalDocumentSheetShell() {
 					</AppSheetHeader>
 
 					<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 md:px-6">
-						<AppAlert
-							alertType="info"
-							title={
-								vetLicenseSnapshot
-									? `เลขที่ใบอนุญาตที่จะประทับบนเอกสาร: ${vetLicenseSnapshot}`
-									: "ยังไม่มีเลขที่ใบอนุญาตประกอบวิชาชีพที่ใช้งานอยู่ในทะเบียนพนักงาน"
-							}
-							description="ระบบจะบันทึกเลขที่ใบอนุญาตประกอบวิชาชีพการสัตวแพทย์ ณ วันที่ออกเอกสารควบคู่กับชื่อผู้ออกเอกสารไว้เป็นหลักฐานถาวร"
-						/>
-
 						{submitError ? (
 							<AppAlert
 								alertType="negative"

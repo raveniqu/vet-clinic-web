@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { CreateClinicalAmendmentInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { ClinicalAmendmentMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import { createClinicalAmendmentInStore } from "../mocks/encounters.mock-store";
@@ -9,7 +10,10 @@ export function useCreateClinicalAmendmentMutation() {
 
 	return useMutation({
 		mutationFn: (input: CreateClinicalAmendmentInput) =>
-			createClinicalAmendmentInStore(input),
+			createClinicalAmendmentInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as ClinicalAmendmentMutationResponse;

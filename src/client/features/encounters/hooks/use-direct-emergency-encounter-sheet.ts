@@ -5,12 +5,9 @@ import {
 } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
 import { getPetByIdQuery } from "#/client/caches/pets/queries/get-pet-by-id.query";
 import { getPetsQuery } from "#/client/caches/pets/queries/get-pets.query";
-import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
-import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import { useAppForm } from "#/client/shared/components/app-form";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import {
@@ -204,37 +201,6 @@ export function useDirectEmergencyEncounterSheet() {
 		placeholderData: keepPreviousData,
 	});
 
-	const rosterQuery = useQuery({
-		...getEmployeeRosterQuery(),
-		enabled: directEmergencyOpen,
-	});
-
-	const queueQuery = useQuery({
-		...getQueueBoardQuery(),
-		enabled: directEmergencyOpen,
-	});
-
-	const vetOptions = useMemo<readonly AppFormSelectOption[]>(() => {
-		const activeRosterVets = (rosterQuery.data?.employees ?? [])
-			.filter(
-				(emp) =>
-					(emp.role === "CLINIC_OWNER" || emp.role === "VETERINARIAN") &&
-					emp.status === "ACTIVE",
-			)
-			.map((emp) => ({ value: String(emp.employeeId), label: emp.fullName }));
-
-		if (activeRosterVets.length > 0) {
-			return activeRosterVets;
-		}
-		return (queueQuery.data?.vets ?? []).map((vet) => ({
-			value: String(vet.employeeId),
-			label: vet.fullName,
-		}));
-	}, [queueQuery.data?.vets, rosterQuery.data?.employees]);
-
-	const soleVetOptionValue =
-		vetOptions.length === 1 && vetOptions[0] ? vetOptions[0].value : null;
-
 	const submitContextRef = useRef({
 		selectedPatient,
 		createDirectEmergencyEncounter,
@@ -249,12 +215,7 @@ export function useDirectEmergencyEncounterSheet() {
 	};
 
 	const form = useAppForm({
-		defaultValues: {
-			...INITIAL_DIRECT_EMERGENCY_FORM_VALUES,
-			veterinarianId:
-				soleVetOptionValue ??
-				INITIAL_DIRECT_EMERGENCY_FORM_VALUES.veterinarianId,
-		},
+		defaultValues: INITIAL_DIRECT_EMERGENCY_FORM_VALUES,
 		validators: {
 			onSubmit: directEmergencyFormSchema,
 		},
@@ -271,7 +232,6 @@ export function useDirectEmergencyEncounterSheet() {
 					await submitContextRef.current.createDirectEmergencyEncounter({
 						petId: activePatient.petId,
 						ownerId: activePatient.ownerId,
-						veterinarianId: Number(value.veterinarianId),
 						chiefComplaint: value.chiefComplaint.trim(),
 						patientSnapshot: activePatient.snapshot,
 					});
@@ -294,22 +254,9 @@ export function useDirectEmergencyEncounterSheet() {
 			setSelectedPatient(null);
 			setSubmitError(null);
 			setIsLoadingNewPet(false);
-			form.reset({
-				...INITIAL_DIRECT_EMERGENCY_FORM_VALUES,
-				veterinarianId:
-					soleVetOptionValue ??
-					INITIAL_DIRECT_EMERGENCY_FORM_VALUES.veterinarianId,
-			});
-			return;
+			form.reset(INITIAL_DIRECT_EMERGENCY_FORM_VALUES);
 		}
-		if (
-			soleVetOptionValue !== null &&
-			form.getFieldValue("veterinarianId") === "" &&
-			!form.getFieldMeta("veterinarianId")?.isDirty
-		) {
-			form.setFieldValue("veterinarianId", soleVetOptionValue);
-		}
-	}, [directEmergencyOpen, form, soleVetOptionValue]);
+	}, [directEmergencyOpen, form]);
 
 	useEffect(() => {
 		if (!directEmergencyOpen || !pendingRegisteredEmergency) {
@@ -464,7 +411,6 @@ export function useDirectEmergencyEncounterSheet() {
 		clearSelectedPatient,
 		isLoadingPets: petsQuery.isFetching || ownersQuery.isFetching,
 		isLoadingNewPet,
-		vetOptions,
 		submitError,
 		isSubmitting: isCreatingDirectEmergency,
 		switchToQuickEmergencyRegistration: switchDirectEmergencyToQuickReg,

@@ -4,7 +4,6 @@ import { useRecordAnesthesiaMonitoringLogMutation } from "#/client/caches/encoun
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSurgeryContext } from "#/client/features/encounters/contexts/encounter-tab-surgery.context";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { ANESTHESIA_PHASE_META } from "#/client/features/encounters/helpers/encounter-tab-surgery.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import type { AnesthesiaLogSheetFormValues } from "#/client/features/encounters/models/encounters-surgery-forms.model";
@@ -14,18 +13,13 @@ import { useAppForm } from "#/client/shared/components/app-form";
 
 export function useAnesthesiaLogSheet() {
 	const formId = useId();
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged, currentStaff } = useEncounterDetailContext();
 	const { anesthesiaTargetSurgery, closeAnesthesiaLogSheet } =
 		useEncounterTabSurgeryContext();
 	const mutation = useRecordAnesthesiaMonitoringLogMutation();
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
 	const { encounter } = merged.detail;
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: encounter.veterinarianId,
-	});
 
 	const phaseOptions = useMemo<readonly AppFormSelectOption[]>(
 		() => [
@@ -83,8 +77,6 @@ export function useAnesthesiaLogSheet() {
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					actorStaffId: actor.actorStaffId,
-					actorRole: actor.actorRole,
 					surgeryRecordId: anesthesiaTargetSurgery.surgeryRecordId,
 					phase: value.phase,
 					heartRateBpm: hr,
@@ -135,7 +127,7 @@ export function useAnesthesiaLogSheet() {
 	return {
 		open: Boolean(anesthesiaTargetSurgery),
 		surgery: anesthesiaTargetSurgery,
-		actorName: currentStaff?.fullName ?? encounter.veterinarianName,
+		actorName: currentStaff?.fullName ?? "ผู้ดูแลคลินิก",
 		formId,
 		form,
 		phaseOptions,

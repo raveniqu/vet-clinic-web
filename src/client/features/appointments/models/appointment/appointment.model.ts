@@ -9,10 +9,7 @@ import type {
 	AppointmentTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type { AppointmentPatientSnapshotInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
-import type {
-	AppointmentItemDto,
-	AppointmentVetSummaryDto,
-} from "#/shared/schemas/appointments/appointment-responses.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { ClinicClosureDto } from "#/shared/schemas/core/core-responses.schema";
 import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 
@@ -44,26 +41,16 @@ export interface AppointmentServiceSnapshot {
 	notes?: string | null;
 }
 
-export type CalendarVetKey = number | "UNASSIGNED";
-export type MobileVetFilterKey = "ALL" | CalendarVetKey;
-
 export interface AppointmentDayColumnModel {
-	veterinarianId: number | null;
-	vet: AppointmentVetSummaryDto | null;
 	columnLabel: string;
 	columnSubtitle: string;
 	appointments: readonly AppointmentItemDto[];
-	isAllVetsColumn: boolean;
-	isCollapsible?: boolean;
-	isCollapsed?: boolean;
-	onToggleCollapse?: () => void;
 }
 
 export interface AppointmentNewSheetPrefill {
 	appointmentDate?: string;
 	startMinuteOfDay?: number;
 	durationMinutes?: number;
-	veterinarianId?: number | null;
 	appointmentType?: AppointmentTypeDto;
 	bookingChannel?: AppointmentBookingChannelDto;
 	ownerId?: number;
@@ -78,7 +65,6 @@ export interface AppointmentNewSheetPrefill {
 
 export type AppointmentDetailDialogKind =
 	| "reschedule"
-	| "reassign-vet"
 	| "reminder"
 	| "no-show"
 	| "cancel"
@@ -87,7 +73,6 @@ export type AppointmentDetailDialogKind =
 export interface AppointmentDetailOpenOptions {
 	readonly initialDialog?: Exclude<AppointmentDetailDialogKind, null>;
 	readonly returnToImpactedAfterAction?: boolean;
-	readonly prefillReassignReason?: string;
 	readonly prefillRescheduleNotes?: string;
 	readonly prefillCancel?: {
 		readonly cancellationType: AppointmentCancellationTypeDto;
@@ -139,7 +124,6 @@ export interface AppointmentNewDraft {
 	appointmentDate: string;
 	startMinuteOfDay: number;
 	durationMinutes: number;
-	veterinarianId: number | null;
 	appointmentReason: string;
 	bookingChannel: AppointmentBookingChannelDto;
 	internalNotes: string;
@@ -158,19 +142,15 @@ export interface AppointmentRescheduleDraft {
 	originalDate: string;
 	originalStartMinute: number;
 	originalEndMinute: number;
-	originalVeterinarianId: number | null;
 	newDate: string;
 	newStartMinute: number;
 	newEndMinute: number;
-	newVeterinarianId: number | null;
 }
 
 export type CalendarDropColumnMeta =
 	| {
 			kind: "day";
 			appointmentDate: string;
-			veterinarianId: number | null;
-			isAllVetsColumn: boolean;
 	  }
 	| {
 			kind: "week";
@@ -185,7 +165,6 @@ export interface CalendarDragSource {
 export interface CalendarDropTargetPreview {
 	columnId: string;
 	appointmentDate: string;
-	veterinarianId: number | null;
 	startMinute: number;
 	endMinute: number;
 	isValid: boolean;

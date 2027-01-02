@@ -8,11 +8,8 @@ export function useAppointmentImpactedListBody() {
 		setCauseFilter,
 		pdpaPhoneOnly,
 		setPdpaPhoneOnly,
-		vetFilter,
-		setVetFilter,
 		hasActiveFilters,
 		resetFilters,
-		vetFilterOptions,
 		counts,
 		filteredCount,
 		dateGroups,
@@ -25,27 +22,13 @@ export function useAppointmentImpactedListBody() {
 			const next = nextValues[0];
 			if (
 				next === "ALL" ||
-				next === "VET_DISRUPTION" ||
+				next === "CLINIC_EXCEPTION" ||
 				next === "CLINIC_CLOSURE"
 			) {
 				setCauseFilter(next as ImpactedCauseFilter);
 			}
 		},
 		[setCauseFilter],
-	);
-
-	const handleVetFilterChange = useCallback(
-		(nextValue: string | null) => {
-			if (!nextValue || nextValue === "ALL") {
-				setVetFilter("ALL");
-				return;
-			}
-			const parsed = Number(nextValue);
-			if (Number.isFinite(parsed) && parsed > 0) {
-				setVetFilter(parsed);
-			}
-		},
-		[setVetFilter],
 	);
 
 	const handlePdpaToggleChange = useCallback(
@@ -58,15 +41,12 @@ export function useAppointmentImpactedListBody() {
 	return {
 		causeFilter,
 		pdpaPhoneOnly,
-		vetFilterValue: vetFilter === "ALL" ? "ALL" : String(vetFilter),
-		vetFilterOptions,
 		hasActiveFilters,
 		counts,
 		filteredCount,
 		dateGroups,
 		handleCauseFilterChange,
 		handlePdpaToggleChange,
-		handleVetFilterChange,
 		resetFilters,
 		handleOpenExceptions: openExceptionsSheet,
 		handleCloseSheet: closeSheet,

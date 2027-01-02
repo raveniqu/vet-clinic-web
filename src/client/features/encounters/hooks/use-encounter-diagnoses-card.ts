@@ -49,7 +49,6 @@ export function useEncounterDiagnosesCard() {
 	const {
 		merged,
 		permissions,
-		currentStaff,
 		addDiagnosis,
 		isAddingDiagnosis,
 		setPrimaryDiagnosis,
@@ -64,7 +63,6 @@ export function useEncounterDiagnosesCard() {
 		encounter.encounterStatus === "CLOSED" ||
 		encounter.encounterStatus === "CANCELLED";
 	const canManageDiagnoses = permissions.canCloseEncounter && !isTerminal;
-	const diagnosedByStaffId = currentStaff?.staffId ?? encounter.veterinarianId;
 
 	const form = useAppForm({
 		defaultValues: buildInitialDiagnosisFormValues(diagnoses.length),
@@ -79,7 +77,6 @@ export function useEncounterDiagnosesCard() {
 				diagnosisType: value.diagnosisType,
 				isPrimary: value.isPrimary || diagnoses.length === 0,
 				notes: value.notes.trim() || null,
-				diagnosedByStaffId,
 			});
 			setCatalogSearchQuery("");
 			form.reset(buildInitialDiagnosisFormValues(diagnoses.length + 1));

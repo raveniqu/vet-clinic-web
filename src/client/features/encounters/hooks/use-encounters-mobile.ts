@@ -26,7 +26,6 @@ export interface EncounterMobileCardPresentation {
 	readonly petCode: string;
 	readonly ownerName: string;
 	readonly encounterTypeLabel: string;
-	readonly veterinarianName: string;
 	readonly startedLabel: string;
 	readonly elapsedLabel: string;
 	readonly closedAtLabel: string;
@@ -53,7 +52,6 @@ function buildEncounterCardPresentation(params: {
 		petCode: item.petCode,
 		ownerName: item.ownerName,
 		encounterTypeLabel: ENCOUNTER_TYPE_LABEL_MAP[item.encounterType],
-		veterinarianName: item.veterinarianName,
 		startedLabel: formatEncounterStartedLabel(item.startedAt),
 		elapsedLabel: formatEncounterElapsedLabel({
 			startedAt: item.startedAt,
@@ -81,7 +79,6 @@ export function useEncountersMobile() {
 			search: apiSearch.search,
 			statuses: apiSearch.statuses,
 			encounterTypes: apiSearch.encounterTypes,
-			vetIds: apiSearch.vetIds,
 			closedTodayOnly: apiSearch.closedTodayOnly,
 		}),
 		[
@@ -90,7 +87,6 @@ export function useEncountersMobile() {
 			apiSearch.limit,
 			apiSearch.search,
 			apiSearch.statuses,
-			apiSearch.vetIds,
 		],
 	);
 

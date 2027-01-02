@@ -216,7 +216,6 @@ export const createPetChronicConditionInputSchema = z.object({
 	]),
 	dataSource: petClinicalDataSourceSchema,
 	diagnosedDate: z.iso.date().nullable().default(null),
-	diagnosedByStaffId: z.int().positive().nullable().optional().default(null),
 	diagnosedByName: trimNullableString(200),
 	externalClinicName: trimNullableString(200),
 	managementNotes: z
@@ -356,7 +355,6 @@ export const administerPetVaccineInputSchema = z
 		doseVolume: trimNullableString(60),
 		route: petAdministrationRouteSchema.nullable().default(null),
 		injectionSite: trimNullableString(150),
-		responsibleVeterinarianId: z.int().positive().nullable().default(null),
 		externalClinicName: trimNullableString(200),
 		externalVetName: trimNullableString(200),
 		nextDueDate: z.iso.date().nullable().default(null),
@@ -430,13 +428,6 @@ export const administerPetVaccineInputSchema = z
 						path: ["expiryDate"],
 					});
 				}
-			}
-			if (value.responsibleVeterinarianId === null) {
-				ctx.addIssue({
-					code: "custom",
-					message: "กรุณาระบุสัตวแพทย์ผู้รับผิดชอบรายการนี้",
-					path: ["responsibleVeterinarianId"],
-				});
 			}
 			if (value.category === "VACCINE" && value.vaccineCategory === null) {
 				ctx.addIssue({

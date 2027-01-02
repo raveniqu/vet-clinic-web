@@ -19,7 +19,6 @@ import type { EncounterListItemDto } from "#/shared/schemas/encounters/encounter
 import { DEFAULT_PAGE_SIZE } from "#/shared/schemas/pagination.schema";
 import { EncounterStatusHeaderFilter } from "../components/dashboard/encounter-status-header-filter";
 import { EncounterTypeHeaderFilter } from "../components/dashboard/encounter-type-header-filter";
-import { EncounterVetHeaderFilter } from "../components/dashboard/encounter-vet-header-filter";
 import { useEncountersDashboardContext } from "../contexts/encounters-dashboard.context";
 import {
 	formatEncounterClockLabel,
@@ -45,7 +44,6 @@ export interface EncounterRowPresentation {
 	readonly petSecondaryLabel: string;
 	readonly ownerName: string;
 	readonly encounterTypeLabel: string;
-	readonly veterinarianName: string;
 	readonly statusLabel: string;
 	readonly statusBadgeTone: EncounterStatusBadgeTone;
 	readonly startedLabel: string;
@@ -85,14 +83,6 @@ const encounterTableColumns = encounterColumnHelper.columns([
 		enableSorting: false,
 		meta: {
 			headClassName: "min-w-36",
-		},
-	}),
-	encounterColumnHelper.accessor("veterinarianName", {
-		id: "veterinarian",
-		header: () => createElement(EncounterVetHeaderFilter),
-		enableSorting: false,
-		meta: {
-			headClassName: "min-w-44",
 		},
 	}),
 	encounterColumnHelper.accessor("encounterStatus", {
@@ -229,7 +219,6 @@ export function useEncountersTable() {
 				petSecondaryLabel: item.speciesName,
 				ownerName: item.ownerName,
 				encounterTypeLabel: ENCOUNTER_TYPE_LABEL_MAP[item.encounterType],
-				veterinarianName: item.veterinarianName,
 				statusLabel: statusMeta.label,
 				statusBadgeTone: statusMeta.badgeTone,
 				startedLabel: formatEncounterStartedLabel(item.startedAt),

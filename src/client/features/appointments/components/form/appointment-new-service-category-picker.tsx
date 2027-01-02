@@ -348,7 +348,7 @@ export function AppointmentNewServiceCategoryPicker() {
 			<AppFieldDescription>
 				{isQuickAddCategoryEnabled
 					? "กรองรายการบริการตามหมวดหมู่หรือเพิ่มหมวดหมู่ใหม่ได้ทันที"
-					: "กรองรายการบริการตามหมวดหมู่ (การเพิ่มหมวดใหม่ถาวรรอเชื่อม Domain 00)"}
+					: "กรองรายการบริการตามหมวดหมู่"}
 			</AppFieldDescription>
 		</Field>
 	);

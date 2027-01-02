@@ -6,44 +6,20 @@ import type {
 	ImpactedAppointmentDateGroup,
 } from "#/client/features/appointments/models/appointment/appointment-impacted.model";
 import {
-	evaluateSlotAvailability,
 	getClinicClosuresForDate,
-	getVetExceptionsForDate,
-	getVetLeavesForDate,
+	getClinicExceptionsForDate,
 	SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES,
 } from "#/client/shared/helpers/appointment-slot-availability.helper";
-import {
-	addDaysToIsoDate,
-	getBangkokMinuteOfDay,
-} from "#/client/shared/helpers/bangkok-time.helper";
+import { addDaysToIsoDate } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import type { AppointmentCancellationTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type {
 	AppointmentItemDto,
-	AppointmentVetSummaryDto,
-	VeterinarianScheduleExceptionDto,
+	ClinicScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
-import type {
-	ClinicBusinessHourDto,
-	ClinicClosureDto,
-} from "#/shared/schemas/core/core-responses.schema";
-import type { EmployeeLeaveTypeDto } from "#/shared/schemas/employees/employee-enums.schema";
-import type {
-	VetApprovedLeaveDto,
-	VetWorkScheduleDto,
-} from "#/shared/schemas/employees/employee-responses.schema";
+import type { ClinicClosureDto } from "#/shared/schemas/core/core-responses.schema";
 
-export type AppointmentImpactKind =
-	| "CLINIC_CLOSURE"
-	| "VET_LEAVE"
-	| "SCHEDULE_BLOCK";
-
-export interface ReplacementVetOption {
-	readonly veterinarianId: number;
-	readonly fullName: string;
-	readonly shortName: string;
-	readonly licenseNumber: string | null;
-}
+export type AppointmentImpactKind = "CLINIC_CLOSURE" | "SCHEDULE_BLOCK";
 
 export interface ImpactedAppointmentItem {
 	readonly appointment: AppointmentItemDto;
@@ -52,20 +28,6 @@ export interface ImpactedAppointmentItem {
 	readonly conflictReason: string;
 	readonly suggestedCancellationType: AppointmentCancellationTypeDto;
 	readonly defaultCancelReason: string;
-	readonly availableReplacementVets: readonly ReplacementVetOption[];
-}
-
-function getLeaveTypeLabel(leaveType: EmployeeLeaveTypeDto): string {
-	switch (leaveType) {
-		case "SICK_LEAVE":
-			return "ลาป่วย";
-		case "PERSONAL_LEAVE":
-			return "ลากิจ";
-		case "ANNUAL_LEAVE":
-			return "ลาพักร้อน";
-		case "OTHER":
-			return "ลางาน";
-	}
 }
 
 function timestampsOverlap(
@@ -90,67 +52,11 @@ function isPreVisitAppointmentEligible(
 	);
 }
 
-function findAvailableReplacementVets(params: {
-	appointment: AppointmentItemDto;
-	vets: readonly AppointmentVetSummaryDto[];
-	businessHours: readonly ClinicBusinessHourDto[] | undefined;
-	closures: readonly ClinicClosureDto[];
-	workSchedules: readonly VetWorkScheduleDto[];
-	approvedLeaves: readonly VetApprovedLeaveDto[];
-	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
-	appointments: readonly AppointmentItemDto[];
-}): readonly ReplacementVetOption[] {
-	const { appointment } = params;
-	const startMinuteOfDay = getBangkokMinuteOfDay(appointment.scheduledStartAt);
-	const endMinuteOfDay = getBangkokMinuteOfDay(appointment.scheduledEndAt);
-	if (endMinuteOfDay <= startMinuteOfDay) {
-		return [];
-	}
-
-	const candidates: ReplacementVetOption[] = [];
-	for (const vet of params.vets) {
-		if (vet.status !== "ACTIVE") continue;
-		if (vet.employeeId === appointment.veterinarianId) continue;
-
-		const evaluation = evaluateSlotAvailability({
-			appointmentDate: appointment.appointmentDate,
-			startMinuteOfDay,
-			endMinuteOfDay,
-			veterinarianId: vet.employeeId,
-			petId: appointment.petId,
-			petStatus: appointment.petStatus,
-			appointmentType: appointment.appointmentType,
-			ignoreAppointmentId: appointment.appointmentId,
-			businessHours: params.businessHours,
-			closures: params.closures,
-			workSchedules: params.workSchedules,
-			approvedLeaves: params.approvedLeaves,
-			scheduleExceptions: params.scheduleExceptions,
-			appointments: params.appointments,
-		});
-
-		if (evaluation.isAvailable) {
-			candidates.push({
-				veterinarianId: vet.employeeId,
-				fullName: vet.fullName,
-				shortName: vet.shortName,
-				licenseNumber: vet.licenseNumber,
-			});
-		}
-	}
-
-	return candidates;
-}
-
 export function findAllImpactedAppointments(params: {
 	todayIso: string;
 	appointments: readonly AppointmentItemDto[];
-	vets: readonly AppointmentVetSummaryDto[];
-	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 	closures: readonly ClinicClosureDto[];
-	workSchedules: readonly VetWorkScheduleDto[];
-	approvedLeaves: readonly VetApprovedLeaveDto[];
-	scheduleExceptions: readonly VeterinarianScheduleExceptionDto[];
+	scheduleExceptions: readonly ClinicScheduleExceptionDto[];
 }): readonly ImpactedAppointmentItem[] {
 	const eligible = params.appointments
 		.filter((apt) => isPreVisitAppointmentEligible(apt, params.todayIso))
@@ -188,63 +94,15 @@ export function findAllImpactedAppointments(params: {
 					"วัน/เวลาที่นัดไว้ตรงกับวันปิดทำการคลินิก กรุณาเลื่อนนัดหรือยกเลิกนัดหมาย",
 				suggestedCancellationType: "CLINIC_CLOSURE",
 				defaultCancelReason: `คลินิกปิดทำการ (${matchingClosure.closureName})`,
-				availableReplacementVets: [],
 			});
 			continue;
 		}
 
-		if (appointment.veterinarianId === null) {
-			continue;
-		}
-
-		const vetLeaves = getVetLeavesForDate(
-			appointment.veterinarianId,
-			appointment.appointmentDate,
-			params.approvedLeaves,
-		);
-		const matchingLeave = vetLeaves.find((leave) =>
-			timestampsOverlap(
-				aptStartMs,
-				aptEndMs,
-				Date.parse(leave.startAt),
-				Date.parse(leave.endAt),
-			),
-		);
-		if (matchingLeave) {
-			const leaveLabel = getLeaveTypeLabel(matchingLeave.leaveType);
-			const replacementVets = findAvailableReplacementVets({
-				appointment,
-				vets: params.vets,
-				businessHours: params.businessHours,
-				closures: params.closures,
-				workSchedules: params.workSchedules,
-				approvedLeaves: params.approvedLeaves,
-				scheduleExceptions: params.scheduleExceptions,
-				appointments: params.appointments,
-			});
-
-			impacted.push({
-				appointment,
-				impactKind: "VET_LEAVE",
-				conflictTitle: `สัตวแพทย์${leaveLabel}ที่อนุมัติแล้ว`,
-				conflictReason:
-					matchingLeave.reason ??
-					"สัตวแพทย์ประจำเคสไม่สะดวกออกตรวจในช่วงเวลาดังกล่าว",
-				suggestedCancellationType: "VET_UNAVAILABLE",
-				defaultCancelReason: matchingLeave.reason
-					? `สัตวแพทย์${leaveLabel} (${matchingLeave.reason})`
-					: `สัตวแพทย์${leaveLabel}ในช่วงเวลานัด`,
-				availableReplacementVets: replacementVets,
-			});
-			continue;
-		}
-
-		const vetExceptions = getVetExceptionsForDate(
-			appointment.veterinarianId,
+		const exceptions = getClinicExceptionsForDate(
 			appointment.appointmentDate,
 			params.scheduleExceptions,
 		);
-		const blockingException = vetExceptions.find((exc) => {
+		const blockingException = exceptions.find((exc) => {
 			if (exc.exceptionType === "EXTRA_OPEN_SLOT") return false;
 			if (
 				exc.exceptionType === "SURGERY_BLOCK" &&
@@ -266,16 +124,6 @@ export function findAllImpactedAppointments(params: {
 			const typeLabel = getScheduleExceptionTypeLabel(
 				blockingException.exceptionType,
 			);
-			const replacementVets = findAvailableReplacementVets({
-				appointment,
-				vets: params.vets,
-				businessHours: params.businessHours,
-				closures: params.closures,
-				workSchedules: params.workSchedules,
-				approvedLeaves: params.approvedLeaves,
-				scheduleExceptions: params.scheduleExceptions,
-				appointments: params.appointments,
-			});
 
 			impacted.push({
 				appointment,
@@ -283,12 +131,11 @@ export function findAllImpactedAppointments(params: {
 				conflictTitle: `ชน${typeLabel}`,
 				conflictReason:
 					blockingException.reason ??
-					"ตารางเวลาสัตวแพทย์ถูกกันช่วงเวลาพิเศษทับซ้อนกับนัดหมายนี้",
-				suggestedCancellationType: "VET_UNAVAILABLE",
+					"ตารางเวลาคลินิกถูกกันช่วงเวลาพิเศษทับซ้อนกับนัดหมายนี้",
+				suggestedCancellationType: "PROVIDER_UNAVAILABLE",
 				defaultCancelReason: blockingException.reason
 					? `${typeLabel}: ${blockingException.reason}`
-					: `${typeLabel}ของสัตวแพทย์`,
-				availableReplacementVets: replacementVets,
+					: `${typeLabel}ของคลินิก`,
 			});
 		}
 	}
@@ -300,8 +147,6 @@ export function getImpactedCauseLabel(kind: AppointmentImpactKind): string {
 	switch (kind) {
 		case "CLINIC_CLOSURE":
 			return "คลินิกปิดทำการ";
-		case "VET_LEAVE":
-			return "สัตวแพทย์ลางาน";
 		case "SCHEDULE_BLOCK":
 			return "บล็อกเวลาพิเศษ";
 	}
@@ -313,23 +158,11 @@ export function matchesImpactedFilters(
 ): boolean {
 	if (filters.causeFilter === "CLINIC_CLOSURE") {
 		if (item.impactKind !== "CLINIC_CLOSURE") return false;
-	} else if (filters.causeFilter === "VET_DISRUPTION") {
-		if (
-			item.impactKind !== "VET_LEAVE" &&
-			item.impactKind !== "SCHEDULE_BLOCK"
-		) {
-			return false;
-		}
+	} else if (filters.causeFilter === "CLINIC_EXCEPTION") {
+		if (item.impactKind !== "SCHEDULE_BLOCK") return false;
 	}
 
 	if (filters.pdpaPhoneOnly && item.appointment.ownerAppointmentConsent) {
-		return false;
-	}
-
-	if (
-		filters.vetFilter !== "ALL" &&
-		item.appointment.veterinarianId !== filters.vetFilter
-	) {
 		return false;
 	}
 

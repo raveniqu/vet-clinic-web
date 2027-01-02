@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { coreKeys } from "#/client/caches/core/keys";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { RescheduleAppointmentInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
 import type { AppointmentMutationResponse } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { ClinicBusinessHourDto } from "#/shared/schemas/core/core-responses.schema";
@@ -14,7 +15,11 @@ export function useRescheduleAppointmentMutation() {
 			const businessHours = queryClient.getQueryData<
 				readonly ClinicBusinessHourDto[]
 			>(coreKeys.clinicBusinessHours());
-			return rescheduleAppointmentInStore(input, businessHours);
+			return rescheduleAppointmentInStore(
+				input,
+				businessHours,
+				readMockActorFromQueryClient(queryClient),
+			);
 		},
 		meta: {
 			successToast: (data) => {

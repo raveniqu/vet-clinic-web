@@ -17,7 +17,7 @@ import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/a
 export function useAppointmentEventBlock() {
 	const eventCtx = useAppointmentEventContext();
 	const { appointment, layoutMode } = eventCtx;
-	const { getVetShortName, calendarBounds } = useAppointmentsBoardData();
+	const { calendarBounds } = useAppointmentsBoardData();
 	const { openAppointmentDetail } = useAppointmentOverlayContext();
 	const { activeDrag } = useAppointmentDndContext();
 
@@ -92,8 +92,6 @@ export function useAppointmentEventBlock() {
 		typeMeta,
 		appointmentTypeLabel: typeMeta.label,
 		bookingMeta,
-		vetShortName: getVetShortName(appointment.veterinarianId),
-		showVetName: eventCtx.showVetName,
 		timeRangeLabel,
 		isSub30Min,
 		isCompactHeight,

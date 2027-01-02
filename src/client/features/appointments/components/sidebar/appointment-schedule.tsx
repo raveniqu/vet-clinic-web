@@ -99,7 +99,7 @@ export function AppointmentSchedule() {
 					<div className="flex flex-col gap-2">
 						<CardTitle className="flex items-center gap-2 text-muted-foreground">
 							<Clock className="size-4 shrink-0" aria-hidden="true" />
-							<span className="text-sm">บล็อก / ช่วงเวลาพิเศษของสัตวแพทย์</span>
+							<span className="text-sm">บล็อก / ช่วงเวลาพิเศษของคลินิก</span>
 						</CardTitle>
 						<ItemGroup className="gap-2">
 							{selectedDateScheduleBlocks.map((block) => {
@@ -156,8 +156,7 @@ export function AppointmentSchedule() {
 									ไม่มีนัดหมายในวันที่เลือก
 								</EmptyTitle>
 								<EmptyDescription className="text-sm leading-relaxed">
-									กดปุ่ม “จองนัดหมายวันนี้”
-									หรือสลับไปมุมมองรายชั่วโมงเพื่อดูตารางเวรของสัตวแพทย์
+									กดปุ่ม “จองนัดหมายวันนี้” หรือสลับไปมุมมองรายชั่วโมงเพื่อดูตารางนัดหมายคลินิก
 								</EmptyDescription>
 							</EmptyHeader>
 							<EmptyContent className="flex-row flex-wrap justify-center gap-2">
@@ -187,7 +186,6 @@ export function AppointmentSchedule() {
 									endMinute: 0,
 									columnIndex: 0,
 									columnCount: 1,
-									showVetName: true,
 								}}
 							>
 								<AppointmentEventBlock />

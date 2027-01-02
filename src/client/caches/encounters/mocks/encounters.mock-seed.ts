@@ -1,7 +1,4 @@
-import {
-	SEED_ASSISTANT_MINT_EMPLOYEE,
-	SEED_OWNER_EMPLOYEE,
-} from "#/client/caches/employees/mocks/employees.mock-seed";
+import { FALLBACK_MOCK_ACTOR } from "#/client/caches/shared/mock-actor.helper";
 import { getRealSeedParty } from "#/client/caches/shared/real-parties.mock-seed";
 import {
 	addDaysToIsoDate,
@@ -36,7 +33,6 @@ import type {
 	EncounterSurgeryRecordDto,
 	EncounterTabBadgeCountsDto,
 	EncounterTreatmentConsentDto,
-	EncounterVetSummaryDto,
 	EncounterVitalSignItemDto,
 	EncounterWeightSummaryDto,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
@@ -166,14 +162,6 @@ export const SEED_DIAGNOSTIC_CATALOG_DEFINITIONS: readonly SeedDiagnosticCatalog
 			status: "ACTIVE",
 		},
 	];
-
-export const SEED_ENCOUNTER_VETS: readonly EncounterVetSummaryDto[] = [
-	{
-		veterinarianId: SEED_OWNER_EMPLOYEE.employeeId,
-		fullName: SEED_OWNER_EMPLOYEE.fullName,
-		shortName: SEED_OWNER_EMPLOYEE.shortName,
-	},
-];
 
 export interface EncounterDetailSeedExtension {
 	readonly initialAllergyHistory: string | null;
@@ -442,10 +430,8 @@ export function createInitialEncountersSeed(
 	const yesterdayIso = addDaysToIsoDate(todayIso, -1);
 	const twoDaysAgoIso = addDaysToIsoDate(todayIso, -2);
 	const threeDaysAgoIso = addDaysToIsoDate(todayIso, -3);
-	const vetId = SEED_OWNER_EMPLOYEE.employeeId;
-	const vetName = SEED_OWNER_EMPLOYEE.fullName;
-	const assistantId = SEED_ASSISTANT_MINT_EMPLOYEE.employeeId;
-	const assistantName = SEED_ASSISTANT_MINT_EMPLOYEE.fullName;
+	const vetId = FALLBACK_MOCK_ACTOR.staffId;
+	const vetName = FALLBACK_MOCK_ACTOR.fullName;
 
 	const q2StartedAt = buildBangkokIsoDateTime(todayIso, 9 * 60 + 32);
 	const q3StartedAt = buildBangkokIsoDateTime(todayIso, 9 * 60 + 5);
@@ -475,8 +461,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0893214567",
 			ownerIsJuristic: false,
 			registrationCompleteness: "EMERGENCY_MINIMAL",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "EMERGENCY",
 			isEmergency: true,
 			chiefComplaint: "หอบหายใจเร็ว ซึม อ่อนแรงฉับพลันหลังโดนผึ้งต่อย",
@@ -511,8 +495,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0851112233",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "EMERGENCY",
 			isEmergency: true,
 			chiefComplaint: "ถูกรถเฉี่ยว มีแผลถลอกและหายใจเร็ว",
@@ -547,8 +529,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0849998877",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "GENERAL_CONSULTATION",
 			isEmergency: false,
 			chiefComplaint: "อาเจียน 3 ครั้งและซึมไม่ทานอาหารตั้งแต่เมื่อคืน",
@@ -583,8 +563,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0873334455",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "HEALTH_CHECK",
 			isEmergency: false,
 			chiefComplaint: "ตรวจสุขภาพทั่วไปและตัดเล็บ",
@@ -619,8 +597,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0834445566",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "PRE_SURGERY_EVAL",
 			isEmergency: false,
 			chiefComplaint: "ประเมินร่างกายและผลเลือดก่อนนัดทำหมันเพศเมีย",
@@ -655,8 +631,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0862223344",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "DENTAL",
 			isEmergency: false,
 			chiefComplaint: "มีกลิ่นปากแรงและเหงือกบวมแดงบริเวณกรามบนขวา",
@@ -691,8 +665,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0818889900",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "SURGERY_PROCEDURE",
 			isEmergency: false,
 			chiefComplaint: "ผ่าตัดเปิดฝีและล้างแผลบริเวณสะโพกซ้าย (Day Surgery)",
@@ -727,8 +699,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0923456789",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "VACCINATION",
 			isEmergency: false,
 			chiefComplaint: "รับวัคซีนรวมแมว + พิษสุนัขบ้าประจำปี",
@@ -763,8 +733,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0891112244",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "FOLLOW_UP",
 			isEmergency: false,
 			chiefComplaint: "ติดตามอาการผิวหนังอักเสบหลังครบคอร์สยาปฏิชีวนะ 14 วัน",
@@ -799,8 +767,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0845556677",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "GENERAL_CONSULTATION",
 			isEmergency: false,
 			chiefComplaint: "กินหญ้าลดลง อึเม็ดเล็กลงตั้งแต่เย็นวาน",
@@ -835,8 +801,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0814567891",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "VACCINATION",
 			isEmergency: false,
 			chiefComplaint: "ฉีดวัคซีนเข็มกระตุ้นรวม 5 โรค + ถ่ายพยาธิ",
@@ -871,8 +835,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0941234567",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "OTHER",
 			isEmergency: false,
 			chiefComplaint: "ส่องกล้องตรวจไรขี้เรื้อนและตัดฟันหน้ายาว",
@@ -907,8 +869,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0857891234",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "HEALTH_CHECK",
 			isEmergency: false,
 			chiefComplaint: "ตรวจสุขภาพประจำปีและอัลตราซาวด์กระเพาะปัสสาวะ",
@@ -943,8 +903,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "029876543",
 			ownerIsJuristic: true,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "FOLLOW_UP",
 			isEmergency: false,
 			chiefComplaint: "ตัดไหมแผลผ่าตัดช่องท้องหลังครบ 10 วัน",
@@ -979,8 +937,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0869871122",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "GENERAL_CONSULTATION",
 			isEmergency: false,
 			chiefComplaint: "ไอแห้งเป็นพักๆ ช่วงเช้าและตาแฉะ",
@@ -1015,8 +971,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0821119988",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "DENTAL",
 			isEmergency: false,
 			chiefComplaint: "ขูดหินปูนและถอนฟันน้ำนมค้าง 2 ซี่",
@@ -1051,8 +1005,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0912349876",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "HEALTH_CHECK",
 			isEmergency: false,
 			chiefComplaint: "ตรวจสุขภาพประจำปีและตรวจแคลเซียมกระดอง",
@@ -1087,8 +1039,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0876543219",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "VACCINATION",
 			isEmergency: false,
 			chiefComplaint: "ฉีดวัคซีนเข็มที่ 2 และหยดยาป้องกันพยาธิภายนอก",
@@ -1123,8 +1073,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0890001122",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "PRE_SURGERY_EVAL",
 			isEmergency: false,
 			chiefComplaint: "นัดตรวจประเมินก่อนผ่าตัดเนื้องอกผิวหนัง",
@@ -1159,8 +1107,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0812227788",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "SURGERY_PROCEDURE",
 			isEmergency: false,
 			chiefComplaint: "ทำหมันสุนัขเพศผู้และเฝ้าระวังหลังฟื้นยาสลบ",
@@ -1195,8 +1141,6 @@ export function createInitialEncountersSeed(
 			ownerPhone: "0856667788",
 			ownerIsJuristic: false,
 			registrationCompleteness: "COMPLETE",
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: "GENERAL_CONSULTATION",
 			isEmergency: false,
 			chiefComplaint: "ตรวจบาดแผลบริเวณใบหูและฉีดยาลดอักเสบ",
@@ -1223,8 +1167,6 @@ export function createInitialEncountersSeed(
 				"ผลการตรวจร่างกายทั่วไปปกติ ไม่พบอาการทางเดินหายใจผิดปกติ น้ำหนักตัว 120 กรัม เหมาะสมสำหรับการดูแลตามปกติ",
 			referredHospitalName: null,
 			issuedById: vetId,
-			issuedByVetName: vetName,
-			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
 			fileUrl: null,
 			issuedAt: q4CompletedAt,
 		},
@@ -1239,8 +1181,6 @@ export function createInitialEncountersSeed(
 				"ผ่าตัดเปิดฝีและล้างแผลบริเวณสะโพกซ้ายเรียบร้อย ให้ยาปฏิชีวนะ Amoxicillin-Clavulanate 7 วัน และใส่ปลอกคอกันเลียตลอด 24 ชม.",
 			referredHospitalName: null,
 			issuedById: vetId,
-			issuedByVetName: vetName,
-			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
 			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 50),
 		},
@@ -1255,8 +1195,6 @@ export function createInitialEncountersSeed(
 				"ประเมินสัญญาณชีพแรกรับและตรวจอัลตราซาวด์ช่องท้อง (FAST) ไม่พบภาวะเลือดออกในช่องอก ทำความสะอาดบาดแผลถลอกและเฝ้าระวังต่อเนื่อง",
 			referredHospitalName: null,
 			issuedById: vetId,
-			issuedByVetName: vetName,
-			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
 			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 45),
 		},
@@ -1271,8 +1209,6 @@ export function createInitialEncountersSeed(
 				"ได้รับวัคซีนรวมแมว (FVRCP) และวัคซีนพิษสุนัขบ้าประจำปีครบถ้วน นัดกระตุ้นซ้ำในอีก 12 เดือน",
 			referredHospitalName: null,
 			issuedById: vetId,
-			issuedByVetName: vetName,
-			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
 			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 50),
 		},
@@ -1287,8 +1223,6 @@ export function createInitialEncountersSeed(
 				"สรุปผลการรักษาผิวหนังอักเสบเรื้อรังและการทดสอบภูมิแพ้เบื้องต้น เพื่อส่งปรึกษาสัตวแพทย์เฉพาะทางโรคผิวหนัง",
 			referredHospitalName: "โรงพยาบาลสัตว์เฉพาะทางโรคผิวหนัง",
 			issuedById: vetId,
-			issuedByVetName: vetName,
-			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
 			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 35),
 		},
@@ -1303,8 +1237,6 @@ export function createInitialEncountersSeed(
 				"งดกระโดดและทำกิจกรรมหนัก 7 วัน ดูแลแผลผ่าตัดให้แห้งสะอาด และกลับมาตรวจแผลในวันที่ 7",
 			referredHospitalName: null,
 			issuedById: vetId,
-			issuedByVetName: vetName,
-			vetLicenseNumberSnapshot: "สพ.ว. 01-1234/2562",
 			fileUrl: null,
 			issuedAt: buildBangkokIsoDateTime(yesterdayIso, 16 * 60 + 15),
 		},
@@ -1332,7 +1264,7 @@ export function createInitialEncountersSeed(
 					"เจ้าของแจ้งว่าเคยมีผื่นลมพิษหลังทานยาแก้ปวด/ยาแก้อักเสบคลินิกเดิม",
 				initialMedicalHistory: "ไม่มีประวัติโรคประจำตัว",
 				safetyReviewedAt: enc.startedAt,
-				safetyReviewedByName: enc.veterinarianName,
+				safetyReviewedByName: FALLBACK_MOCK_ACTOR.fullName,
 				dischargeInstructions: null,
 				weightSummary: {
 					latestWeightKg: 4.4,
@@ -1370,7 +1302,7 @@ export function createInitialEncountersSeed(
 				initialAllergyHistory: "ไม่เคยพบอาการแพ้ยาหรือวัคซีน",
 				initialMedicalHistory: "ไม่พบโรคประจำตัว",
 				safetyReviewedAt: enc.startedAt,
-				safetyReviewedByName: enc.veterinarianName,
+				safetyReviewedByName: FALLBACK_MOCK_ACTOR.fullName,
 				dischargeInstructions: null,
 				weightSummary: {
 					latestWeightKg: 14.5,
@@ -1408,7 +1340,7 @@ export function createInitialEncountersSeed(
 				initialAllergyHistory: "ไม่เคยแพ้ยา",
 				initialMedicalHistory: "โรคไตเรื้อรังระยะที่ 2",
 				safetyReviewedAt: enc.startedAt,
-				safetyReviewedByName: enc.veterinarianName,
+				safetyReviewedByName: FALLBACK_MOCK_ACTOR.fullName,
 				dischargeInstructions: null,
 				weightSummary: {
 					latestWeightKg: 4.9,
@@ -1466,7 +1398,7 @@ export function createInitialEncountersSeed(
 							? "ไม่มีโรคประจำตัว"
 							: null,
 			safetyReviewedAt: isAssessed ? enc.startedAt : null,
-			safetyReviewedByName: isAssessed ? enc.veterinarianName : null,
+			safetyReviewedByName: isAssessed ? FALLBACK_MOCK_ACTOR.fullName : null,
 			dischargeInstructions: isClosed
 				? "รับประทานยาตามสั่งให้ครบคอร์ส และสังเกตอาการอย่างใกล้ชิดภายใน 48 ชั่วโมง"
 				: null,
@@ -1549,7 +1481,7 @@ export function createInitialEncountersSeed(
 					painScore: 2,
 					notes: "ตอบสนองดีขึ้นหลังได้รับยาลดบวมและพ่นออกซิเจน",
 					measuredAt: buildBangkokIsoDateTime(todayIso, 10 * 60 + 5),
-					recordedByName: enc.veterinarianName,
+					recordedByName: FALLBACK_MOCK_ACTOR.fullName,
 				},
 				{
 					vitalSignId: vitalSeq++,
@@ -1565,7 +1497,7 @@ export function createInitialEncountersSeed(
 					painScore: 4,
 					notes: "แรกรับมีอาการหน้าบวม ลมพิษขึ้นตามลำตัว และหายใจหอบ",
 					measuredAt: enc.startedAt,
-					recordedByName: enc.veterinarianName,
+					recordedByName: FALLBACK_MOCK_ACTOR.fullName,
 				},
 			];
 			clinicalNotesByEncounterId[enc.encounterId] = {
@@ -1590,7 +1522,7 @@ export function createInitialEncountersSeed(
 					diagnosisType: "SYMPTOMATIC",
 					isPrimary: true,
 					notes: "ตอบสนองต่อยาลดแพ้ได้ดี เฝ้าระวังซ้ำต่ออีก 30 นาที",
-					diagnosedByName: enc.veterinarianName,
+					diagnosedByName: FALLBACK_MOCK_ACTOR.fullName,
 					createdAt: enc.startedAt,
 				},
 				{
@@ -1600,7 +1532,7 @@ export function createInitialEncountersSeed(
 					diagnosisType: "CONFIRMED",
 					isPrimary: false,
 					notes: null,
-					diagnosedByName: enc.veterinarianName,
+					diagnosedByName: FALLBACK_MOCK_ACTOR.fullName,
 					createdAt: enc.startedAt,
 				},
 			];
@@ -1623,7 +1555,7 @@ export function createInitialEncountersSeed(
 					painScore: 5,
 					notes: "วัดสัญญาณชีพแรกรับฉุกเฉินหลังทำแผลห้ามเลือด",
 					measuredAt: enc.startedAt,
-					recordedByName: enc.veterinarianName,
+					recordedByName: FALLBACK_MOCK_ACTOR.fullName,
 				},
 			];
 			clinicalNotesByEncounterId[enc.encounterId] = {
@@ -1658,7 +1590,7 @@ export function createInitialEncountersSeed(
 					painScore: 2,
 					notes: "ขาดน้ำระดับปานกลาง เจาะเลือดส่งตรวจการทำงานของไตและตับ",
 					measuredAt: enc.startedAt,
-					recordedByName: enc.veterinarianName,
+					recordedByName: FALLBACK_MOCK_ACTOR.fullName,
 				},
 			];
 			clinicalNotesByEncounterId[enc.encounterId] = {
@@ -1682,7 +1614,7 @@ export function createInitialEncountersSeed(
 					diagnosisType: "PRELIMINARY",
 					isPrimary: true,
 					notes: "รอผลตรวจเลือดยืนยันค่าไตและอิเล็กโทรไลต์",
-					diagnosedByName: enc.veterinarianName,
+					diagnosedByName: FALLBACK_MOCK_ACTOR.fullName,
 					createdAt: enc.startedAt,
 				},
 				{
@@ -1692,7 +1624,7 @@ export function createInitialEncountersSeed(
 					diagnosisType: "CONFIRMED",
 					isPrimary: false,
 					notes: "โรคร่วมเดิมที่ต้องระวังในการเลือกใช้ยา",
-					diagnosedByName: enc.veterinarianName,
+					diagnosedByName: FALLBACK_MOCK_ACTOR.fullName,
 					createdAt: enc.startedAt,
 				},
 			];
@@ -1734,7 +1666,7 @@ export function createInitialEncountersSeed(
 						painScore: 0,
 						notes: null,
 						measuredAt: enc.startedAt,
-						recordedByName: enc.veterinarianName,
+						recordedByName: FALLBACK_MOCK_ACTOR.fullName,
 					},
 				];
 
@@ -1748,7 +1680,7 @@ export function createInitialEncountersSeed(
 			isSigned: isClosed,
 			signedAt: isClosed ? enc.closedAt : null,
 			signedByName: isClosed
-				? (enc.closedByName ?? enc.veterinarianName)
+				? (enc.closedByName ?? FALLBACK_MOCK_ACTOR.fullName)
 				: null,
 			updatedAt: enc.updatedAt,
 		};
@@ -1767,7 +1699,7 @@ export function createInitialEncountersSeed(
 							diagnosisType: "CONFIRMED",
 							isPrimary: true,
 							notes: null,
-							diagnosedByName: enc.veterinarianName,
+							diagnosedByName: FALLBACK_MOCK_ACTOR.fullName,
 							createdAt: enc.startedAt,
 						},
 					]
@@ -2537,10 +2469,6 @@ export function createInitialEncountersSeed(
 					treatmentConsentNumber: "TCN-202612-OP0001",
 					procedureCategory: "MINOR_PROCEDURE",
 					procedureName: "เปิดระบายฝี ล้างโพรงหนอง และเย็บแผลสะโพกซ้าย",
-					leadVeterinarianId: vetId,
-					leadVeterinarianName: vetName,
-					assistantStaffId: assistantId,
-					assistantStaffName: assistantName,
 					anesthesiaType: "LOCAL",
 					anestheticAgentsUsed:
 						"ยาชาเฉพาะที่ Lidocaine 2% 1.5 มล. ร่วมกับยาแก้ปวด Meloxicam ฉีดเข้าใต้ผิวหนัง",
@@ -2568,8 +2496,8 @@ export function createInitialEncountersSeed(
 							spo2Percent: 99,
 							temperatureC: 38.6,
 							notes: "สัตว์ตื่นตัว หายใจสะดวก ก่อนฉีดยาชาเฉพาะที่",
-							recordedById: assistantId,
-							recordedByName: assistantName,
+							recordedById: vetId,
+							recordedByName: vetName,
 						},
 						{
 							monitoringLogId: 2,
@@ -2581,8 +2509,8 @@ export function createInitialEncountersSeed(
 							spo2Percent: 98,
 							temperatureC: 38.5,
 							notes: "ให้ความร่วมมือดี ไม่มีอาการเจ็บปวดระหว่างล้างโพรงฝี",
-							recordedById: assistantId,
-							recordedByName: assistantName,
+							recordedById: vetId,
+							recordedByName: vetName,
 						},
 						{
 							monitoringLogId: 3,
@@ -2594,8 +2522,8 @@ export function createInitialEncountersSeed(
 							spo2Percent: 99,
 							temperatureC: 38.5,
 							notes: "แผลแห้งเรียบร้อย สัญญาณชีพปกติทุกรายการ",
-							recordedById: assistantId,
-							recordedByName: assistantName,
+							recordedById: vetId,
+							recordedByName: vetName,
 						},
 					],
 					createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 5),
@@ -2615,10 +2543,6 @@ export function createInitialEncountersSeed(
 					treatmentConsentNumber: "TCN-202612-OP0002",
 					procedureCategory: "SURGERY",
 					procedureName: "ผ่าตัดทำหมันสุนัขเพศผู้ (Orchiectomy)",
-					leadVeterinarianId: vetId,
-					leadVeterinarianName: vetName,
-					assistantStaffId: assistantId,
-					assistantStaffName: assistantName,
 					anesthesiaType: "GENERAL",
 					anestheticAgentsUsed:
 						"นำสลบ Propofol ทางหลอดเลือดดำ และคงสลบด้วยก๊าซ Isoflurane 1.8%",
@@ -2646,8 +2570,8 @@ export function createInitialEncountersSeed(
 							spo2Percent: 99,
 							temperatureC: 38.4,
 							notes: "ชั่งน้ำหนักและเปิดเส้นให้น้ำเกลือก่อนนำสลบ",
-							recordedById: assistantId,
-							recordedByName: assistantName,
+							recordedById: vetId,
+							recordedByName: vetName,
 						},
 						{
 							monitoringLogId: 5,
@@ -2659,8 +2583,8 @@ export function createInitialEncountersSeed(
 							spo2Percent: 98,
 							temperatureC: 37.8,
 							notes: "เปิดแผ่นให้ความอบอุ่น สัญญาณชีพคงที่ระหว่างดมยาสลบ",
-							recordedById: assistantId,
-							recordedByName: assistantName,
+							recordedById: vetId,
+							recordedByName: vetName,
 						},
 						{
 							monitoringLogId: 6,
@@ -2672,8 +2596,8 @@ export function createInitialEncountersSeed(
 							spo2Percent: 99,
 							temperatureC: 38.2,
 							notes: "ตื่นตัวเต็มที่ ยืนเดินมั่นคง พร้อมจำหน่ายกลับบ้าน",
-							recordedById: assistantId,
-							recordedByName: assistantName,
+							recordedById: vetId,
+							recordedByName: vetName,
 						},
 					],
 					createdAt: buildBangkokIsoDateTime(yesterdayIso, 14 * 60 + 10),

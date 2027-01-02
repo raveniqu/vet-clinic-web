@@ -12,7 +12,6 @@ export function WalkInEmergencyModal() {
 	const {
 		open,
 		handleOpenChange,
-		vetOptions,
 		handleQueueSubmit,
 		handleDuplicatePhoneJumpToWalkIn,
 	} = useWalkInEmergencyModal();
@@ -22,7 +21,6 @@ export function WalkInEmergencyModal() {
 			mode="queue"
 			open={open}
 			onOpenChange={handleOpenChange}
-			vetOptions={vetOptions}
 			onQueueSubmit={handleQueueSubmit}
 			onDuplicatePhoneJumpToWalkIn={handleDuplicatePhoneJumpToWalkIn}
 		>

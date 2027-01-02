@@ -208,7 +208,6 @@ export interface AllowedAppointmentActions {
 	canCheckIn: boolean;
 	canEditDetails: boolean;
 	canReschedule: boolean;
-	canReassignVet: boolean;
 	canMarkNoShow: boolean;
 	canCancel: boolean;
 	canSendReminder: boolean;
@@ -245,7 +244,6 @@ export function getAllowedAppointmentActions(
 		canCheckIn: isEditable,
 		canEditDetails: isEditable,
 		canReschedule,
-		canReassignVet: isEditable,
 		canMarkNoShow: isEditable,
 		canCancel: isEditable,
 		canSendReminder: isEditable,
@@ -283,7 +281,7 @@ export const CANCELLATION_TYPE_LABEL_MAP: Record<
 	string
 > = {
 	OWNER_REQUEST: "เจ้าของสัตว์ขอยกเลิก",
-	VET_UNAVAILABLE: "สัตวแพทย์ติดภารกิจ / ลาป่วย",
+	PROVIDER_UNAVAILABLE: "ผู้ให้บริการ/คลินิกไม่สะดวกให้บริการ",
 	CLINIC_CLOSURE: "คลินิกปิดให้บริการ / ฉุกเฉิน",
 	OTHER: "สาเหตุอื่น ๆ",
 };
@@ -294,7 +292,7 @@ export const REMINDER_TYPE_LABEL_MAP: Record<
 > = {
 	BEFORE_APPOINTMENT: "แจ้งเตือนล่วงหน้าก่อนวันนัด",
 	CONFIRMATION_FOLLOW_UP: "ติดตามยืนยันการมานัด",
-	APPOINTMENT_UPDATE: "แจ้งเปลี่ยนแปลงวัน-เวลา / สัตวแพทย์",
+	APPOINTMENT_UPDATE: "แจ้งเปลี่ยนแปลงวัน-เวลานัดหมาย",
 	APPOINTMENT_CANCELLATION: "แจ้งยกเลิกนัดหมาย",
 };
 

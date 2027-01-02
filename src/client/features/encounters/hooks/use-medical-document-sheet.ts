@@ -1,13 +1,10 @@
 import { useStore } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useMemo, useState } from "react";
-import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
 import { useCreateMedicalDocumentMutation } from "#/client/caches/encounters/mutates/create-medical-document.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabDocumentsContext } from "#/client/features/encounters/contexts/encounter-tab-documents.context";
 import { buildMedicalDocumentDraft } from "#/client/features/encounters/helpers/encounter-tab-documents.helper";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import type { MedicalDocumentSheetFormValues } from "#/client/features/encounters/models/encounters-documents-forms.model";
 import {
@@ -22,10 +19,9 @@ import type { EncounterDocumentTypeDto } from "#/shared/schemas/encounters/encou
 
 export function useMedicalDocumentSheet() {
 	const formId = useId();
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { medicalDocumentSheetTarget, closeMedicalDocumentSheet } =
 		useEncounterTabDocumentsContext();
-	const rosterQuery = useQuery(getEmployeeRosterQuery());
 
 	const createMutation = useCreateMedicalDocumentMutation();
 	const isSubmitting = createMutation.isPending;
@@ -33,23 +29,6 @@ export function useMedicalDocumentSheet() {
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
 	const { encounter } = merged.detail;
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: encounter.veterinarianId,
-	});
-
-	const vetLicenseSnapshot = useMemo(() => {
-		const licenses = rosterQuery.data?.vetLicenses ?? [];
-		const matched = licenses.find(
-			(item) =>
-				item.employeeId === actor.actorStaffId &&
-				item.licenseStatus === "ACTIVE",
-		);
-		if (matched) return matched.licenseNumber;
-		const fallback = licenses.find((item) => item.licenseStatus === "ACTIVE");
-		return fallback?.licenseNumber ?? null;
-	}, [actor.actorStaffId, rosterQuery.data?.vetLicenses]);
 
 	const documentTypeOptions = useMemo(
 		() =>
@@ -81,8 +60,6 @@ export function useMedicalDocumentSheet() {
 			try {
 				await createMutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					actorStaffId: actor.actorStaffId,
-					actorRole: actor.actorRole,
 					documentType: value.documentType,
 					title: value.title.trim(),
 					contentSummary: value.contentSummary.trim(),
@@ -186,7 +163,6 @@ export function useMedicalDocumentSheet() {
 		selectedDocumentType,
 		documentTypeOptions,
 		commonReferralHospitals: COMMON_REFERRAL_HOSPITALS,
-		vetLicenseSnapshot,
 		isSubmitting,
 		submitError,
 		clearSubmitError,

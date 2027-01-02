@@ -18,7 +18,7 @@ export const APPOINTMENT_DETAIL_CANCEL_FORM_ID =
 
 const CANCELLATION_TYPE_ORDER: readonly AppointmentCancellationTypeDto[] = [
 	"OWNER_REQUEST",
-	"VET_UNAVAILABLE",
+	"PROVIDER_UNAVAILABLE",
 	"CLINIC_CLOSURE",
 	"OTHER",
 ];
@@ -26,7 +26,7 @@ const CANCELLATION_TYPE_ORDER: readonly AppointmentCancellationTypeDto[] = [
 export const CANCEL_REASON_PRESETS = [
 	"เจ้าของสัตว์แจ้งขอยกเลิกนัดหมายเนื่องจากไม่สะดวก",
 	"นัดตรวจอาการดีขึ้นแล้ว จึงขอยกเลิกนัดติดตาม",
-	"สัตวแพทย์ติดภารกิจฉุกเฉินและลูกค้าไม่สะดวกรับหมอท่านอื่น",
+	"คลินิกติดภารกิจฉุกเฉินและลูกค้าไม่สะดวกเลื่อนนัด",
 ] as const;
 
 export function useAppointmentDetailCancelDialog() {

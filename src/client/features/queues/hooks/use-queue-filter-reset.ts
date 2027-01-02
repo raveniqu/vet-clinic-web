@@ -5,14 +5,12 @@ import { useQueueBoardData } from "./use-queues";
 
 export function useQueueFilterReset() {
 	const { sortedQueueEntries } = useQueueBoardData();
-	const { vetFilterId, priorityFilter, hasActiveFilters, resetFilters } =
+	const { priorityFilter, hasActiveFilters, resetFilters } =
 		useQueueFilterContext();
 
 	const visibleCount = useMemo(
-		() =>
-			filterQueueEntries(sortedQueueEntries, vetFilterId, priorityFilter)
-				.length,
-		[priorityFilter, sortedQueueEntries, vetFilterId],
+		() => filterQueueEntries(sortedQueueEntries, priorityFilter).length,
+		[priorityFilter, sortedQueueEntries],
 	);
 
 	return {

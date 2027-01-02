@@ -19,7 +19,7 @@ import type {
 	ScheduleExceptionSheetTab,
 } from "#/client/features/appointments/models/appointment/appointment-schedule-exception.model";
 import type { CreateScheduleExceptionInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
-import type { VeterinarianScheduleExceptionDto } from "#/shared/schemas/appointments/appointment-responses.schema";
+import type { ClinicScheduleExceptionDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 
 export interface ScheduleExceptionCreateFormFooterState {
 	readonly isBlocked: boolean;
@@ -38,8 +38,6 @@ interface AppointmentScheduleExceptionContextValue {
 	readonly setActiveTab: (tab: ScheduleExceptionSheetTab) => void;
 	readonly dateScope: ScheduleExceptionDateScope;
 	readonly setDateScope: (scope: ScheduleExceptionDateScope) => void;
-	readonly vetFilter: "ALL" | number;
-	readonly setVetFilter: (vetId: "ALL" | number) => void;
 	readonly intentFilter: ScheduleExceptionFilterIntent;
 	readonly setIntentFilter: (intent: ScheduleExceptionFilterIntent) => void;
 	readonly resetFilters: () => void;
@@ -47,12 +45,12 @@ interface AppointmentScheduleExceptionContextValue {
 	readonly openOptions: ScheduleExceptionSheetOpenOptions | null;
 	readonly draft: AppointmentScheduleExceptionFormValues | null;
 	readonly clearDraft: () => void;
-	readonly pendingCancelException: VeterinarianScheduleExceptionDto | null;
+	readonly pendingCancelException: ClinicScheduleExceptionDto | null;
 	readonly isCreatingScheduleException: boolean;
 	readonly createScheduleException: (
 		input: CreateScheduleExceptionInput,
 	) => Promise<{
-		readonly scheduleException: VeterinarianScheduleExceptionDto;
+		readonly scheduleException: ClinicScheduleExceptionDto;
 	}>;
 	readonly createFormFooterState: ScheduleExceptionCreateFormFooterState;
 	readonly updateCreateFormFooterState: (
@@ -60,7 +58,7 @@ interface AppointmentScheduleExceptionContextValue {
 	) => void;
 	readonly isCancellingException: boolean;
 	readonly requestCancelException: (
-		exception: VeterinarianScheduleExceptionDto,
+		exception: ClinicScheduleExceptionDto,
 	) => void;
 	readonly dismissCancelDialog: () => void;
 	readonly confirmCancelException: () => Promise<void>;
@@ -101,14 +99,13 @@ export function AppointmentScheduleExceptionProvider({
 
 	const [activeTab, setActiveTab] = useState<ScheduleExceptionSheetTab>("list");
 	const [dateScope, setDateScope] = useState<ScheduleExceptionDateScope>("all");
-	const [vetFilter, setVetFilter] = useState<"ALL" | number>("ALL");
 	const [intentFilter, setIntentFilter] =
 		useState<ScheduleExceptionFilterIntent>("ALL");
 	const [highlightedExceptionId, setHighlightedExceptionId] = useState<
 		number | null
 	>(null);
 	const [pendingCancelException, setPendingCancelException] =
-		useState<VeterinarianScheduleExceptionDto | null>(null);
+		useState<ClinicScheduleExceptionDto | null>(null);
 	const [createFormFooterState, setCreateFormFooterState] =
 		useState<ScheduleExceptionCreateFormFooterState>(
 			DEFAULT_CREATE_FORM_FOOTER_STATE,
@@ -124,7 +121,6 @@ export function AppointmentScheduleExceptionProvider({
 		const opts = scheduleExceptionOpenOptions;
 		setActiveTab(opts?.tab ?? "list");
 		setDateScope(opts?.initialDateScope ?? "all");
-		setVetFilter("ALL");
 		setIntentFilter("ALL");
 		setHighlightedExceptionId(opts?.highlightExceptionId ?? null);
 		setPendingCancelException(null);
@@ -133,7 +129,6 @@ export function AppointmentScheduleExceptionProvider({
 
 	const resetFilters = useCallback(() => {
 		setDateScope("all");
-		setVetFilter("ALL");
 		setIntentFilter("ALL");
 	}, []);
 
@@ -179,7 +174,6 @@ export function AppointmentScheduleExceptionProvider({
 		(createdExceptionId: number) => {
 			saveScheduleExceptionDraft(null);
 			setDateScope("all");
-			setVetFilter("ALL");
 			setIntentFilter("ALL");
 			setHighlightedExceptionId(createdExceptionId);
 			setActiveTab("list");
@@ -188,7 +182,7 @@ export function AppointmentScheduleExceptionProvider({
 	);
 
 	const requestCancelException = useCallback(
-		(exception: VeterinarianScheduleExceptionDto) => {
+		(exception: ClinicScheduleExceptionDto) => {
 			setPendingCancelException(exception);
 		},
 		[],
@@ -252,8 +246,6 @@ export function AppointmentScheduleExceptionProvider({
 			setActiveTab,
 			dateScope,
 			setDateScope,
-			vetFilter,
-			setVetFilter,
 			intentFilter,
 			setIntentFilter,
 			resetFilters,
@@ -302,7 +294,6 @@ export function AppointmentScheduleExceptionProvider({
 			scheduleExceptionOpen,
 			scheduleExceptionOpenOptions,
 			updateCreateFormFooterState,
-			vetFilter,
 		],
 	);
 

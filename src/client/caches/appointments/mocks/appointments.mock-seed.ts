@@ -1,7 +1,4 @@
-import {
-	OWNER_ACTOR_DISPLAY_NAME,
-	SEED_OWNER_EMPLOYEE,
-} from "#/client/caches/employees/mocks/employees.mock-seed";
+import { FALLBACK_MOCK_ACTOR } from "#/client/caches/shared/mock-actor.helper";
 import { getRealSeedParty } from "#/client/caches/shared/real-parties.mock-seed";
 import {
 	addDaysToIsoDate,
@@ -19,9 +16,9 @@ import type {
 	AppointmentItemDto,
 	AppointmentReminderItemDto,
 	AppointmentServiceSnapshotDto,
+	ClinicScheduleExceptionDto,
 	RecallFollowUpItemDto,
 	RecallVaccinePlanItemDto,
-	VeterinarianScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
@@ -30,8 +27,7 @@ import type {
 	PetTemperamentDto,
 } from "#/shared/schemas/pets/pet-enums.schema";
 
-export const APPOINTMENT_MOCK_STAFF_ACTOR_NAME = OWNER_ACTOR_DISPLAY_NAME;
-export const DEFAULT_OWNER_VET_ID = SEED_OWNER_EMPLOYEE.employeeId;
+export const APPOINTMENT_MOCK_STAFF_ACTOR_NAME = FALLBACK_MOCK_ACTOR.fullName;
 
 interface SeedPartyProfile {
 	ownerId: number;
@@ -659,7 +655,6 @@ function createSeedAppointment(params: {
 	appointmentDate: string;
 	startMinute: number;
 	endMinute: number;
-	veterinarianId: number | null;
 	appointmentReason: string;
 	bookingChannel: AppointmentBookingChannelDto;
 	bookingStatus: AppointmentBookingStatusDto;
@@ -718,7 +713,6 @@ function createSeedAppointment(params: {
 			params.appointmentDate,
 			params.endMinute,
 		),
-		veterinarianId: params.veterinarianId,
 		appointmentReason: params.appointmentReason,
 		bookingChannel: params.bookingChannel,
 		bookingStatus: params.bookingStatus,
@@ -753,7 +747,7 @@ function createSeedAppointment(params: {
 
 function buildSeedScheduleExceptions(
 	todayIso: string,
-): VeterinarianScheduleExceptionDto[] {
+): ClinicScheduleExceptionDto[] {
 	const tomorrowIso = addDaysToIsoDate(todayIso, 1);
 	const inTwoDaysIso = addDaysToIsoDate(todayIso, 2);
 	const inThreeDaysIso = addDaysToIsoDate(todayIso, 3);
@@ -762,7 +756,6 @@ function buildSeedScheduleExceptions(
 	return [
 		{
 			scheduleExceptionId: 1,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			exceptionType: "BREAK",
 			exceptionDate: todayIso,
 			startAt: buildBangkokIsoDateTime(todayIso, 12 * 60),
@@ -774,7 +767,6 @@ function buildSeedScheduleExceptions(
 		},
 		{
 			scheduleExceptionId: 2,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			exceptionType: "SURGERY_BLOCK",
 			exceptionDate: todayIso,
 			startAt: buildBangkokIsoDateTime(todayIso, 14 * 60),
@@ -786,7 +778,6 @@ function buildSeedScheduleExceptions(
 		},
 		{
 			scheduleExceptionId: 3,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			exceptionType: "EMERGENCY_BUFFER",
 			exceptionDate: todayIso,
 			startAt: buildBangkokIsoDateTime(todayIso, 18 * 60 + 30),
@@ -798,7 +789,6 @@ function buildSeedScheduleExceptions(
 		},
 		{
 			scheduleExceptionId: 4,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			exceptionType: "EXTRA_OPEN_SLOT",
 			exceptionDate: tomorrowIso,
 			startAt: buildBangkokIsoDateTime(tomorrowIso, 9 * 60),
@@ -810,7 +800,6 @@ function buildSeedScheduleExceptions(
 		},
 		{
 			scheduleExceptionId: 5,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			exceptionType: "NO_BOOKING_SLOT",
 			exceptionDate: inThreeDaysIso,
 			startAt: buildBangkokIsoDateTime(inThreeDaysIso, 14 * 60),
@@ -822,7 +811,6 @@ function buildSeedScheduleExceptions(
 		},
 		{
 			scheduleExceptionId: 6,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			exceptionType: "SURGERY_BLOCK",
 			exceptionDate: inTwoDaysIso,
 			startAt: buildBangkokIsoDateTime(inTwoDaysIso, 16 * 60 + 30),
@@ -834,7 +822,6 @@ function buildSeedScheduleExceptions(
 		},
 		{
 			scheduleExceptionId: 7,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			exceptionType: "BREAK",
 			exceptionDate: inFourDaysIso,
 			startAt: buildBangkokIsoDateTime(inFourDaysIso, 12 * 60),
@@ -866,7 +853,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 9 * 60 + 30,
 			endMinute: 10 * 60,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ตรวจสุขภาพประจำปีและตรวจเลือดคัดกรอง",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CHECKED_IN",
@@ -887,7 +873,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 10 * 60 + 30,
 			endMinute: 11 * 60,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ฉีดวัคซีนรวมแมวประจำปี",
 			bookingChannel: "PHONE",
 			bookingStatus: "CONFIRMED",
@@ -903,7 +888,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 13 * 60,
 			endMinute: 13 * 60 + 45,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ตรวจประเมินช่องปากและหินปูนก่อนนัดขูดหินปูน",
 			bookingChannel: "COUNTER",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -918,7 +902,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 8 * 60 + 30,
 			endMinute: 9 * 60,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ติดตามอาการหลังทำแผลและดูการกินอาหาร",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "NO_SHOW",
@@ -934,7 +917,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 11 * 60,
 			endMinute: 11 * 60 + 30,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ฉีดวัคซีนรวมแมวเข็มกระตุ้นที่ 2",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CONFIRMED",
@@ -950,7 +932,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 14 * 60,
 			endMinute: 15 * 60 + 30,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ผ่าตัดตรวจประเมินและตัดก้อนเนื้อ (ช่วงกันเวลาผ่าตัด)",
 			bookingChannel: "COUNTER",
 			bookingStatus: "CONFIRMED",
@@ -966,7 +947,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 16 * 60 + 30,
 			endMinute: 17 * 60,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ตรวจแผลผิวหนังและอาการคันบริเวณขาหลัง",
 			bookingChannel: "PHONE",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -982,7 +962,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 10 * 60,
 			endMinute: 10 * 60 + 30,
-			veterinarianId: null,
 			appointmentReason: "ตรวจสุขภาพทั่วไป (ยังไม่ระบุสัตวแพทย์)",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "PENDING_CONFIRMATION",
@@ -997,7 +976,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: todayIso,
 			startMinute: 17 * 60,
 			endMinute: 17 * 60 + 30,
-			veterinarianId: null,
 			appointmentReason: "ตรวจสุขภาพทั่วไปและตัดแต่งปลายเล็บ",
 			bookingChannel: "PHONE",
 			bookingStatus: "CONFIRMED",
@@ -1012,7 +990,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: tomorrowIso,
 			startMinute: 14 * 60,
 			endMinute: 14 * 60 + 30,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ตรวจติดตามหลังฉีดวัคซีน (ตรงช่วงหมอสมศักดิ์ลากิจช่วงบ่าย)",
 			bookingChannel: "COUNTER",
 			bookingStatus: "CONFIRMED",
@@ -1028,7 +1005,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: inThreeDaysIso,
 			startMinute: 14 * 60 + 30,
 			endMinute: 15 * 60,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ฉีดยาต่อเนื่องรักษาผิวหนัง (ตรงช่วงบล็อกประชุม)",
 			bookingChannel: "PHONE",
 			bookingStatus: "CONFIRMED",
@@ -1043,7 +1019,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: inFiveDaysIso,
 			startMinute: 10 * 60,
 			endMinute: 10 * 60 + 45,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ติดตามผลเอกซเรย์ช่องอก (ตรงวันปิดคลินิกบำรุงรักษา)",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "CONFIRMED",
@@ -1058,7 +1033,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: inTwoDaysIso,
 			startMinute: 11 * 60,
 			endMinute: 11 * 60 + 30,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ตรวจอาการเบื่ออาหารและชั่งน้ำหนักติดตาม",
 			bookingChannel: "COUNTER",
 			bookingStatus: "CONFIRMED",
@@ -1073,7 +1047,6 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			appointmentDate: yesterdayIso,
 			startMinute: 15 * 60,
 			endMinute: 15 * 60 + 30,
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			appointmentReason: "ตรวจร่างกายเตรียมความพร้อมก่อนขูดหินปูน",
 			bookingChannel: "COUNTER",
 			bookingStatus: "COMPLETED",
@@ -1158,7 +1131,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 1,
 			encounterId: 12,
 			encounterNumber: "ENC-202612-OP0012",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "VACCINE_NEXT",
 			recommendedDate: tomorrowIso,
 			reason: "ติดตามอาการหลังฉีดวัคซีนเข็มกระตุ้น",
@@ -1174,7 +1146,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 2,
 			encounterId: 7,
 			encounterNumber: "ENC-202612-OP0007",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "LAB_RECHECK",
 			recommendedDate: yesterdayIso,
 			reason: "นัดฟังผลตรวจผิวหนังและประเมินค่าตับหลังเริ่มยารักษา (เลยกำหนด 1 วัน)",
@@ -1193,7 +1164,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 3,
 			encounterId: 14,
 			encounterNumber: "ENC-202612-OP0014",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "PHONE_CHECK",
 			recommendedDate: todayIso,
 			reason: "โทรสอบถามอาการหายใจและปริมาณการกินอาหารหลังรับยา 3 วัน",
@@ -1212,7 +1182,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 4,
 			encounterId: 16,
 			encounterNumber: "ENC-202612-OP0016",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "RECHECK",
 			recommendedDate: tomorrowIso,
 			reason: "ตรวจซ้ำอาการเบื่ออาหารและประเมินการตอบสนองต่อยา",
@@ -1228,7 +1197,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 5,
 			encounterId: 11,
 			encounterNumber: "ENC-202612-OP0011",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "SUTURE_REMOVAL",
 			recommendedDate: addDaysToIsoDate(todayIso, 7),
 			reason: "นัดตัดไหมและประเมินแผลผ่าตัด (7 วันหลังผ่าตัด)",
@@ -1244,7 +1212,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 6,
 			encounterId: 13,
 			encounterNumber: "ENC-202612-OP0013",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "RECHECK",
 			recommendedDate: addDaysToIsoDate(todayIso, -4),
 			reason: "ตรวจซ้ำภาวะผิวหนังแห้งหลังปรับอาหารเสริม",
@@ -1263,7 +1230,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 7,
 			encounterId: 8,
 			encounterNumber: "ENC-202612-OP0008",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "PHONE_CHECK",
 			recommendedDate: addDaysToIsoDate(todayIso, -2),
 			reason: "โทรประเมินการกินอาหารและการขับถ่ายหลังปรับยา",
@@ -1282,7 +1248,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 8,
 			encounterId: 7,
 			encounterNumber: "ENC-202612-OP0007",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "RECHECK",
 			recommendedDate: addDaysToIsoDate(todayIso, 3),
 			reason: "นัดล้างแผลและตรวจดูแผลเปิดฝีสะโพกซ้าย (ครบ 3 วัน)",
@@ -1298,7 +1263,6 @@ function buildSeedFollowUps(todayIso: string): RecallFollowUpItemDto[] {
 			followUpId: 9,
 			encounterId: 20,
 			encounterNumber: "ENC-202612-HS0020",
-			veterinarianId: DEFAULT_OWNER_VET_ID,
 			followUpType: "SUTURE_REMOVAL",
 			recommendedDate: addDaysToIsoDate(todayIso, 6),
 			reason: "นัดตัดไหมและตรวจแผลผ่าตัดทำหมัน (ครบ 7 วันหลังผ่าตัด)",

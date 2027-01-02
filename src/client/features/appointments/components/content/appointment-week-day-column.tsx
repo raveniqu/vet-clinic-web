@@ -201,7 +201,6 @@ export function AppointmentWeekDayColumn() {
 							endMinute: positioned.endMinute,
 							columnIndex: positioned.columnIndex,
 							columnCount: positioned.columnCount,
-							showVetName: false,
 						}}
 					>
 						<AppointmentEventBlock />

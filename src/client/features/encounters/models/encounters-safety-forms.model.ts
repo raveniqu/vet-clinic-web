@@ -71,7 +71,7 @@ export const CLINICAL_DATA_SOURCE_OPTIONS: readonly (AppFormSelectOption & {
 	{ value: "OWNER_REPORTED", label: "คำบอกเล่าเจ้าของ" },
 ];
 
-export const VET_ASSISTANT_DATA_SOURCE_OPTIONS: readonly (AppFormSelectOption & {
+export const RESTRICTED_DATA_SOURCE_OPTIONS: readonly (AppFormSelectOption & {
 	value: Extract<
 		PetClinicalDataSourceDto,
 		"OWNER_REPORTED" | "EXTERNAL_RECORD"
@@ -323,7 +323,6 @@ export const chronicConditionFormSchema = z.object({
 	]),
 	dataSource: petClinicalDataSourceSchema,
 	diagnosedDate: z.string().trim(),
-	diagnosedByStaffId: z.string().trim(),
 	diagnosedByName: z.string().trim().max(200),
 	externalClinicName: z.string().trim().max(200),
 	managementNotes: z
@@ -416,7 +415,6 @@ export const vaccinationRecordFormSchema = z
 		doseVolume: z.string().trim().max(60),
 		route: petAdministrationRouteSchema.or(z.literal("")),
 		injectionSite: z.string().trim().max(150),
-		responsibleVeterinarianId: z.string().trim(),
 		externalClinicName: z.string().trim().max(200),
 		externalVetName: z.string().trim().max(200),
 		nextDueDate: z.string().trim(),
@@ -492,13 +490,6 @@ export const vaccinationRecordFormSchema = z
 						path: ["expiryDate"],
 					});
 				}
-			}
-			if (!value.responsibleVeterinarianId) {
-				ctx.addIssue({
-					code: "custom",
-					message: "กรุณาระบุสัตวแพทย์ผู้รับผิดชอบ",
-					path: ["responsibleVeterinarianId"],
-				});
 			}
 			if (value.category === "VACCINE" && !value.vaccineCategory) {
 				ctx.addIssue({
@@ -631,7 +622,6 @@ export function buildInitialAllergyRecordFormValues(params: {
 export function buildInitialChronicConditionFormValues(params: {
 	todayIso: string;
 	canConfirmSafety: boolean;
-	defaultVetId?: string;
 	conditionName?: string;
 	managementNotes?: string;
 }): ChronicConditionFormValues {
@@ -643,9 +633,6 @@ export function buildInitialChronicConditionFormValues(params: {
 			? "CLINICIAN_OBSERVED"
 			: "OWNER_REPORTED",
 		diagnosedDate: params.todayIso,
-		diagnosedByStaffId: params.canConfirmSafety
-			? (params.defaultVetId ?? "")
-			: "",
 		diagnosedByName: "",
 		externalClinicName: "",
 		managementNotes: params.managementNotes ?? "",
@@ -692,7 +679,6 @@ export function buildInitialVaccinationRecordFormValues(params?: {
 	lotNumber?: string;
 	expiryDate?: string;
 	manufacturer?: string;
-	responsibleVeterinarianId?: string;
 	nextDueDate?: string;
 	createNextPlan?: boolean;
 	nextPlanDoseSequence?: string;
@@ -716,7 +702,6 @@ export function buildInitialVaccinationRecordFormValues(params?: {
 		doseVolume: category === "VACCINE" ? "1.0 mL" : "",
 		route: category === "VACCINE" ? "SUBCUTANEOUS" : "ORAL",
 		injectionSite: "",
-		responsibleVeterinarianId: params?.responsibleVeterinarianId ?? "",
 		externalClinicName: "",
 		externalVetName: "",
 		nextDueDate: params?.nextDueDate ?? "",

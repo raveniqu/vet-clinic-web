@@ -51,14 +51,10 @@ export function useAppointmentScheduleExceptionCreateForm() {
 	const { selectedDateParam } = useAppointmentsHeaderContext();
 	const {
 		appointments,
-		vets,
 		businessHours,
 		calendarBounds,
 		closures,
-		workSchedules,
-		approvedLeaves,
 		scheduleExceptions,
-		getVetShortName,
 	} = useAppointmentsBoardData();
 
 	const [isDatePopoverOpen, setIsDatePopoverOpen] = useState(false);
@@ -69,22 +65,17 @@ export function useAppointmentScheduleExceptionCreateForm() {
 			onSubmit: appointmentScheduleExceptionFormSchema,
 		},
 		onSubmit: async ({ value }) => {
-			const vetId = Number(value.veterinarianId);
 			const startMin = Number(value.startMinuteOfDay);
 			const endMin = Number(value.endMinuteOfDay);
-			if (!Number.isFinite(vetId) || vetId <= 0) return;
 			if (!Number.isFinite(startMin) || !Number.isFinite(endMin)) return;
 
 			const evaluationCheck = evaluateScheduleExceptionCandidate({
-				veterinarianId: vetId,
 				exceptionType: value.exceptionType,
 				exceptionDate: value.exceptionDate,
 				startMinuteOfDay: startMin,
 				endMinuteOfDay: endMin,
 				businessHours,
 				closures,
-				workSchedules,
-				approvedLeaves,
 				scheduleExceptions,
 				appointments,
 			});
@@ -92,7 +83,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 
 			try {
 				const response = await createScheduleException({
-					veterinarianId: vetId,
 					exceptionType: value.exceptionType,
 					exceptionDate: value.exceptionDate,
 					startAt: buildBangkokIsoDateTime(value.exceptionDate, startMin),
@@ -128,7 +118,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 			return;
 		}
 
-		const defaultVetId = openOptions?.prefillVetId ?? vets[0]?.employeeId ?? 1;
 		const defaultDate = openOptions?.prefillDate ?? selectedDateParam;
 		const defaultStart = openOptions?.prefillStartMinute ?? 12 * 60;
 		const defaultEnd =
@@ -146,7 +135,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 			{
 				intent: defaultIntent,
 				exceptionType: defaultType,
-				veterinarianId: String(defaultVetId),
 				exceptionDate: defaultDate,
 				startMinuteOfDay: String(defaultStart),
 				endMinuteOfDay: String(defaultEnd),
@@ -162,7 +150,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		isOpen,
 		openOptions,
 		selectedDateParam,
-		vets,
 	]);
 
 	const values = useStore(
@@ -170,7 +157,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		(state): AppointmentScheduleExceptionFormValues => ({
 			intent: state.values.intent,
 			exceptionType: state.values.exceptionType,
-			veterinarianId: state.values.veterinarianId,
 			exceptionDate: state.values.exceptionDate,
 			startMinuteOfDay: state.values.startMinuteOfDay,
 			endMinuteOfDay: state.values.endMinuteOfDay,
@@ -178,7 +164,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		}),
 	);
 
-	const vetIdNum = Number(values.veterinarianId) || vets[0]?.employeeId || 1;
 	const startMinuteNum = Number(values.startMinuteOfDay) || 12 * 60;
 	const endMinuteNum = Number(values.endMinuteOfDay) || 13 * 60;
 
@@ -187,21 +172,17 @@ export function useAppointmentScheduleExceptionCreateForm() {
 			return null;
 		}
 		return evaluateScheduleExceptionCandidate({
-			veterinarianId: vetIdNum,
 			exceptionType: values.exceptionType,
 			exceptionDate: values.exceptionDate,
 			startMinuteOfDay: startMinuteNum,
 			endMinuteOfDay: endMinuteNum,
 			businessHours,
 			closures,
-			workSchedules,
-			approvedLeaves,
 			scheduleExceptions,
 			appointments,
 		});
 	}, [
 		appointments,
-		approvedLeaves,
 		businessHours,
 		closures,
 		endMinuteNum,
@@ -209,8 +190,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		startMinuteNum,
 		values.exceptionDate,
 		values.exceptionType,
-		vetIdNum,
-		workSchedules,
 	]);
 
 	const selectedDateObj = useMemo(
@@ -227,17 +206,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 				? formatThaiShortDate(values.exceptionDate)
 				: "เลือกวันที่",
 		[values.exceptionDate],
-	);
-
-	const vetOptions = useMemo(
-		() =>
-			vets.map((vet) => ({
-				value: String(vet.employeeId),
-				label: vet.licenseNumber
-					? `${vet.fullName} · ${vet.licenseNumber}`
-					: vet.fullName,
-			})),
-		[vets],
 	);
 
 	const startTimeOptions = useMemo(
@@ -372,13 +340,10 @@ export function useAppointmentScheduleExceptionCreateForm() {
 	const scheduleContextSummary = useMemo(() => {
 		if (!evaluation) {
 			return {
-				vetShortName: getVetShortName(vetIdNum),
 				businessHoursLabel: "—",
-				dutyLabel: "—",
 			};
 		}
 		return {
-			vetShortName: getVetShortName(vetIdNum),
 			businessHoursLabel:
 				businessHours === undefined
 					? "ไม่สามารถโหลดเวลาทำการได้"
@@ -386,12 +351,8 @@ export function useAppointmentScheduleExceptionCreateForm() {
 							evaluation.businessIntervals,
 							"ปิดทำการ (วันหยุดประจำสัปดาห์)",
 						),
-			dutyLabel: formatIntervalRangesSummary(
-				evaluation.dutyIntervals,
-				"ไม่มีตารางเวรปกติในวันนี้",
-			),
 		};
-	}, [businessHours, evaluation, getVetShortName, vetIdNum]);
+	}, [businessHours, evaluation]);
 
 	return {
 		formId: APPOINTMENT_SCHEDULE_EXCEPTION_FORM_ID,
@@ -402,7 +363,6 @@ export function useAppointmentScheduleExceptionCreateForm() {
 		exceptionType: values.exceptionType,
 		typeMeta,
 		blockTypeOptions,
-		vetOptions,
 		selectedDateObj,
 		selectedDateLabel,
 		isDatePopoverOpen,

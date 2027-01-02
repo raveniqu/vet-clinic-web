@@ -36,7 +36,6 @@ export function AppointmentDetailRescheduleDialog() {
 		selectedDateLabel,
 		timeSlotOptions,
 		durationOptions,
-		vetOptions,
 		slotEvaluation,
 		suggestedSlots,
 		hasPdpaConsent,
@@ -55,7 +54,7 @@ export function AppointmentDetailRescheduleDialog() {
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
 						<CalendarClock className="size-4 text-primary" aria-hidden="true" />
-						<span>เลื่อนนัดหมาย (วัน-เวลา / สัตวแพทย์)</span>
+						<span>เลื่อนนัดหมาย (วัน-เวลา)</span>
 					</DialogTitle>
 					<DialogDescription className="text-sm leading-relaxed">
 						ระบบจะออกเลขที่นัดหมายใหม่จาก{" "}
@@ -136,16 +135,6 @@ export function AppointmentDetailRescheduleDialog() {
 										)}
 									</form.AppField>
 								</div>
-
-								<form.AppField name="newVeterinarianId">
-									{(field) => (
-										<field.SelectField
-											label="สัตวแพทย์ผู้ตรวจ *"
-											disabled={isPending}
-											options={vetOptions}
-										/>
-									)}
-								</form.AppField>
 
 								{!slotEvaluation.isAvailable ? (
 									<AppAlert

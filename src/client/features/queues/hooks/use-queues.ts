@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { useCheckInAppointmentMutation } from "#/client/caches/queues/mutates/check-in-appointment.mutate";
 import { useCompleteEmergencyProfileMutation } from "#/client/caches/queues/mutates/complete-emergency-profile.mutate";
 import { useCreateEmergencyWalkInMutation } from "#/client/caches/queues/mutates/create-emergency-walk-in.mutate";
@@ -9,7 +9,6 @@ import { useTransitionQueueStatusMutation } from "#/client/caches/queues/mutates
 import { useUpdateQueueEntryMutation } from "#/client/caches/queues/mutates/update-queue-entry.mutate";
 import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
 import {
-	computeVetWorkloads,
 	formatQueueNumber,
 	sortQueueEntries,
 } from "#/client/features/queues/helpers/queue-status.helper";
@@ -21,7 +20,6 @@ import type {
 	QueueEmergencyClientRecordDto,
 	QueueEntryDto,
 	QueueTodayAppointmentDto,
-	QueueVetSummaryDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
 
 export function useQueueBoardData() {
@@ -35,22 +33,6 @@ export function useQueueBoardData() {
 				getBangkokMinuteOfDay(new Date().toISOString()),
 			),
 		[board.referenceTodayIso],
-	);
-
-	const vetsById = useMemo(() => {
-		const map = new Map<number, QueueVetSummaryDto>();
-		for (const vet of board.vets) {
-			map.set(vet.employeeId, vet);
-		}
-		return map;
-	}, [board.vets]);
-
-	const getVetDisplayName = useCallback(
-		(veterinarianId: number | null): string => {
-			if (veterinarianId === null) return "ยังไม่ระบุหมอ";
-			return vetsById.get(veterinarianId)?.shortName ?? "สัตวแพทย์";
-		},
-		[vetsById],
 	);
 
 	const sortedQueueEntries = useMemo(
@@ -80,11 +62,6 @@ export function useQueueBoardData() {
 					apt.bookingStatus === "CONFIRMED",
 			).length,
 		[board.todayAppointments],
-	);
-
-	const vetWorkloads = useMemo(
-		() => computeVetWorkloads(board.vets, board.queueEntries),
-		[board.queueEntries, board.vets],
 	);
 
 	const activeQueueByPetId = useMemo(() => {
@@ -133,10 +110,6 @@ export function useQueueBoardData() {
 		board,
 		referenceTodayIso: board.referenceTodayIso,
 		simulatedNowIso,
-		vets: board.vets,
-		vetsById,
-		vetWorkloads,
-		getVetDisplayName,
 		queueEntries: board.queueEntries,
 		sortedQueueEntries,
 		queueEntriesById,

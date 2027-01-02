@@ -2,7 +2,6 @@ import { useTransitionSurgeryStatusMutation } from "#/client/caches/encounters/m
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterSurgeryRecordItemContext } from "#/client/features/encounters/contexts/encounter-surgery-record-item.context";
 import { useEncounterTabSurgeryContext } from "#/client/features/encounters/contexts/encounter-tab-surgery.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import {
 	formatSurgeryPriceLabel,
 	SURGERY_ANESTHESIA_TYPE_LABELS,
@@ -15,8 +14,7 @@ import {
 } from "#/client/features/encounters/helpers/encounter-time.helper";
 
 export function useEncounterSurgeryRecordCard() {
-	const { merged, permissions, currentStaff, setActiveTab } =
-		useEncounterDetailContext();
+	const { currentStaff, setActiveTab } = useEncounterDetailContext();
 	const {
 		capabilities,
 		openEditSurgerySheet,
@@ -28,11 +26,7 @@ export function useEncounterSurgeryRecordCard() {
 	const { surgery, isHighlighted } = useEncounterSurgeryRecordItemContext();
 	const transitionMutation = useTransitionSurgeryStatusMutation();
 
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: merged.detail.encounter.veterinarianId,
-	});
+	const responsibleStaffName = currentStaff?.fullName ?? "ผู้ดูแลคลินิก";
 
 	const statusMeta = SURGERY_STATUS_META[surgery.surgeryStatus];
 	const categoryLabel =
@@ -64,8 +58,6 @@ export function useEncounterSurgeryRecordCard() {
 		await transitionMutation.mutateAsync({
 			payload: {
 				encounterId: surgery.encounterId,
-				actorStaffId: actor.actorStaffId,
-				actorRole: actor.actorRole,
 				surgeryRecordId: surgery.surgeryRecordId,
 				targetStatus: "IN_RECOVERY",
 				shouldUpdatePetNeutered: false,
@@ -76,6 +68,7 @@ export function useEncounterSurgeryRecordCard() {
 
 	return {
 		surgery,
+		responsibleStaffName,
 		isHighlighted,
 		statusMeta,
 		categoryLabel,

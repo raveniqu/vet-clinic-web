@@ -30,12 +30,9 @@ export function useAppointmentWeekView() {
 		businessHours,
 		calendarBounds,
 		closures,
-		workSchedules,
-		approvedLeaves,
 		scheduleExceptions,
 	} = useAppointmentsBoardData();
 	const {
-		visibleVetKeys,
 		showWeeklyHolidays,
 		setShowWeeklyHolidays,
 		showScheduleOverlays,
@@ -98,19 +95,6 @@ export function useAppointmentWeekView() {
 		(calendarBounds.endMinute - calendarBounds.startMinute) *
 		CALENDAR_PX_PER_MINUTE;
 
-	const visibleVetSet = useMemo(
-		() => new Set(visibleVetKeys),
-		[visibleVetKeys],
-	);
-
-	// Show vet schedule overlays in Week view when exactly 1 vet is visible (e.g., single-owner clinic or single filtered vet)
-	const singleOverlayVetId = useMemo(() => {
-		const selectedVetIds = visibleVetKeys.filter(
-			(key): key is number => typeof key === "number",
-		);
-		return selectedVetIds.length === 1 ? (selectedVetIds[0] ?? null) : null;
-	}, [visibleVetKeys]);
-
 	const currentTimeLine = useMemo(() => {
 		if (
 			currentMinuteOfDay < calendarBounds.startMinute ||
@@ -150,23 +134,17 @@ export function useAppointmentWeekView() {
 				) {
 					return false;
 				}
-				const vetKey =
-					item.veterinarianId === null ? "UNASSIGNED" : item.veterinarianId;
-				return visibleVetSet.has(vetKey);
+				return true;
 			});
 
 			const overlayZones = buildScheduleOverlayZones({
 				isoDate,
-				veterinarianId: singleOverlayVetId,
 				businessHours,
 				calendarBounds,
 				closures,
-				workSchedules,
-				approvedLeaves,
 				scheduleExceptions,
 				showBusinessHoursOverlay: showWeeklyHolidays,
-				showVetScheduleOverlays:
-					showScheduleOverlays && singleOverlayVetId !== null,
+				showExceptionOverlays: showScheduleOverlays,
 			});
 
 			const isToday = isoDate === todayDate;
@@ -189,7 +167,6 @@ export function useAppointmentWeekView() {
 		return columns;
 	}, [
 		appointments,
-		approvedLeaves,
 		businessHours,
 		calendarBounds,
 		closures,
@@ -199,11 +176,8 @@ export function useAppointmentWeekView() {
 		showInactiveAppointments,
 		showScheduleOverlays,
 		showWeeklyHolidays,
-		singleOverlayVetId,
 		todayDate,
-		visibleVetSet,
 		weekDates,
-		workSchedules,
 	]);
 
 	return {

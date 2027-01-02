@@ -19,10 +19,6 @@ import {
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import {
-	AppSelectContent,
-	AppSelectTrigger,
-} from "#/client/shared/components/app-select";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -35,12 +31,6 @@ import {
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
 import { ItemGroup } from "#/client/shared/shadcn/components/ui/item";
-import {
-	Select,
-	SelectGroup,
-	SelectItem,
-	SelectValue,
-} from "#/client/shared/shadcn/components/ui/select";
 import { Toggle } from "#/client/shared/shadcn/components/ui/toggle";
 import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import { AppointmentImpactedCard } from "./appointment-impacted-card";
@@ -52,15 +42,12 @@ export function AppointmentImpactedListBody() {
 	const {
 		causeFilter,
 		pdpaPhoneOnly,
-		vetFilterValue,
-		vetFilterOptions,
 		hasActiveFilters,
 		counts,
 		filteredCount,
 		dateGroups,
 		handleCauseFilterChange,
 		handlePdpaToggleChange,
-		handleVetFilterChange,
 		resetFilters,
 		handleOpenExceptions,
 		handleCloseSheet,
@@ -129,11 +116,11 @@ export function AppointmentImpactedListBody() {
 									ทั้งหมด ({counts.totalCount})
 								</AppToggleGroupItem>
 								<AppToggleGroupItem
-									value="VET_DISRUPTION"
+									value="CLINIC_EXCEPTION"
 									size="sm"
 									className={SEGMENTED_FILTER_ITEM_CLASS}
 								>
-									หมอลา / บล็อก
+									บล็อกเวลาคลินิก
 								</AppToggleGroupItem>
 								<AppToggleGroupItem
 									value="CLINIC_CLOSURE"
@@ -145,44 +132,19 @@ export function AppointmentImpactedListBody() {
 							</ToggleGroup>
 						</div>
 
-						<div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-							<Toggle
-								variant="outline"
-								size="sm"
-								pressed={pdpaPhoneOnly}
-								onPressedChange={handlePdpaToggleChange}
-								aria-label="เฉพาะเคสต้องโทรแจ้งเอง (ไม่รับข้อความอัตโนมัติ)"
-								className="w-full justify-center gap-2 rounded-xl text-xs aria-pressed:bg-warning/15 aria-pressed:text-foreground sm:w-auto"
-							>
-								<PhoneCall className="size-3" aria-hidden="true" />
-								<span className="tabular-nums">
-									ต้องโทรแจ้งเอง ({counts.pdpaPhoneCount})
-								</span>
-							</Toggle>
-
-							<Select
-								items={vetFilterOptions}
-								value={vetFilterValue}
-								onValueChange={handleVetFilterChange}
-							>
-								<AppSelectTrigger
-									id="impacted-vet-filter"
-									aria-label="กรองตามสัตวแพทย์"
-									className="w-full sm:w-48"
-								>
-									<SelectValue />
-								</AppSelectTrigger>
-								<AppSelectContent>
-									<SelectGroup>
-										{vetFilterOptions.map((option) => (
-											<SelectItem key={option.value} value={option.value}>
-												{option.label}
-											</SelectItem>
-										))}
-									</SelectGroup>
-								</AppSelectContent>
-							</Select>
-						</div>
+						<Toggle
+							variant="outline"
+							size="sm"
+							pressed={pdpaPhoneOnly}
+							onPressedChange={handlePdpaToggleChange}
+							aria-label="เฉพาะเคสต้องโทรแจ้งเอง (ไม่รับข้อความอัตโนมัติ)"
+							className="w-full justify-center gap-2 rounded-xl text-xs aria-pressed:bg-warning/15 aria-pressed:text-foreground sm:w-auto"
+						>
+							<PhoneCall className="size-3" aria-hidden="true" />
+							<span className="tabular-nums">
+								ต้องโทรแจ้งเอง ({counts.pdpaPhoneCount})
+							</span>
+						</Toggle>
 					</div>
 				</AppCardHeader>
 
@@ -224,7 +186,7 @@ export function AppointmentImpactedListBody() {
 											onClick={handleOpenExceptions}
 										>
 											<ClockAlert data-icon="inline-start" aria-hidden="true" />
-											<span>จัดการเวลาพิเศษหมอ</span>
+											<span>จัดการเวลาพิเศษคลินิก</span>
 										</Button>
 										<Button type="button" size="sm" onClick={handleCloseSheet}>
 											ปิดหน้าต่าง

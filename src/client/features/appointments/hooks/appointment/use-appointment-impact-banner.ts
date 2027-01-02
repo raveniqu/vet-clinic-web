@@ -5,50 +5,25 @@ import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/a
 
 export function useAppointmentImpactBanner() {
 	const { openImpactedSheet } = useAppointmentOverlayContext();
-	const {
-		todayIso,
-		appointments,
-		vets,
-		getVetShortName,
-		businessHours,
-		closures,
-		workSchedules,
-		approvedLeaves,
-		scheduleExceptions,
-	} = useAppointmentsBoardData();
+	const { todayIso, appointments, closures, scheduleExceptions } =
+		useAppointmentsBoardData();
 
 	const impactedItems = useMemo(
 		() =>
 			findAllImpactedAppointments({
 				todayIso,
 				appointments,
-				vets,
-				businessHours,
 				closures,
-				workSchedules,
-				approvedLeaves,
 				scheduleExceptions,
 			}),
-		[
-			appointments,
-			approvedLeaves,
-			businessHours,
-			closures,
-			scheduleExceptions,
-			todayIso,
-			vets,
-			workSchedules,
-		],
+		[appointments, closures, scheduleExceptions, todayIso],
 	);
 
 	const summaryDescription = useMemo(() => {
 		if (impactedItems.length === 0) return "";
 		const previewNames = impactedItems
 			.slice(0, 3)
-			.map(
-				(item) =>
-					`${item.appointment.petName} (${getVetShortName(item.appointment.veterinarianId)})`,
-			)
+			.map((item) => item.appointment.petName)
 			.join(", ");
 		const remaining = impactedItems.length - 3;
 		const noConsentCount = impactedItems.filter(
@@ -64,7 +39,7 @@ export function useAppointmentImpactBanner() {
 		]
 			.filter(Boolean)
 			.join(" · ");
-	}, [getVetShortName, impactedItems]);
+	}, [impactedItems]);
 
 	return {
 		impactCount: impactedItems.length,

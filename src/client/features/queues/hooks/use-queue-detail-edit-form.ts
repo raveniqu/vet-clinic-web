@@ -6,7 +6,7 @@ import { getPriorityImpactDescription } from "#/client/features/queues/helpers/q
 import type { QueueDetailEditFormValues } from "#/client/features/queues/models/queue-forms.model";
 import { queueDetailEditFormSchema } from "#/client/features/queues/models/queue-forms.model";
 import { useAppForm } from "#/client/shared/components/app-form";
-import { useQueueActions, useQueueBoardData } from "./use-queues";
+import { useQueueActions } from "./use-queues";
 
 export const QUEUE_DETAIL_EDIT_FORM_ID = "queue-detail-edit-form";
 
@@ -15,11 +15,6 @@ function buildDefaultValues(
 ): QueueDetailEditFormValues {
 	return {
 		priorityLevel: selectedEntry?.priorityLevel ?? "NORMAL",
-		veterinarianId:
-			selectedEntry?.veterinarianId !== null &&
-			selectedEntry?.veterinarianId !== undefined
-				? String(selectedEntry.veterinarianId)
-				: "UNASSIGNED",
 		visitReason: selectedEntry?.visitReason ?? "",
 		notes: selectedEntry?.notes ?? "",
 	};
@@ -28,7 +23,6 @@ function buildDefaultValues(
 export function useQueueDetailEditForm() {
 	const { selectedEntry, setIsDirty, completeSaveEditMode } =
 		useQueueDetailContext();
-	const { vetWorkloads } = useQueueBoardData();
 	const { updateQueueEntry, isUpdatingEntry } = useQueueActions();
 
 	const form = useAppForm({
@@ -72,22 +66,10 @@ export function useQueueDetailEditForm() {
 		[selectedPriority],
 	);
 
-	const vetOptions = useMemo(
-		() => [
-			{ value: "UNASSIGNED", label: "ยังไม่ระบุหมอ (จัดคิวรอตรวจ)" },
-			...vetWorkloads.map((vet) => ({
-				value: String(vet.employeeId),
-				label: `${vet.shortName} · ${vet.workloadSummary}`,
-			})),
-		],
-		[vetWorkloads],
-	);
-
 	return {
 		formId: QUEUE_DETAIL_EDIT_FORM_ID,
 		form,
 		isPending: isUpdatingEntry,
 		priorityImpactText,
-		vetOptions,
 	};
 }

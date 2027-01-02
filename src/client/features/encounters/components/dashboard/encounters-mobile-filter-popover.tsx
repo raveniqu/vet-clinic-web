@@ -16,10 +16,8 @@ export function EncountersMobileFilterPopover() {
 	const {
 		activeFilterCount,
 		typeOptions,
-		vetOptions,
 		statusOptions,
 		toggleEncounterTypeFilter,
-		toggleVetFilter,
 		toggleStatusFilter,
 		clearAllFilters,
 	} = useEncountersMobileFilterPopover();
@@ -111,33 +109,6 @@ export function EncountersMobileFilterPopover() {
 										onCheckedChange={() =>
 											toggleEncounterTypeFilter(option.value)
 										}
-									/>
-									<span className="min-w-0 flex-1 truncate">
-										{option.label}
-									</span>
-								</label>
-							);
-						})}
-					</div>
-
-					<Separator />
-
-					<div className="flex flex-col gap-1">
-						<span className="px-1 text-xs font-semibold text-muted-foreground">
-							สัตวแพทย์
-						</span>
-						{vetOptions.map((option) => {
-							const id = `${baseId}-vet-${option.value}`;
-							return (
-								<label
-									key={option.value}
-									htmlFor={id}
-									className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent"
-								>
-									<Checkbox
-										id={id}
-										checked={option.checked}
-										onCheckedChange={() => toggleVetFilter(option.value)}
 									/>
 									<span className="min-w-0 flex-1 truncate">
 										{option.label}

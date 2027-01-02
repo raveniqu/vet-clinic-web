@@ -1,6 +1,5 @@
 import type { Context, ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
-import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import type { EmergencyRegistrationResponse } from "#/shared/schemas/emergency-registrations/emergency-registration-responses.schema";
 import type {
 	EmergencyQueueSubmitPayload,
@@ -16,7 +15,6 @@ export interface EmergencyRegistrationProviderProps {
 	mode: EmergencyModalMode;
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
-	vetOptions?: readonly AppFormSelectOption[];
 	onQueueSubmit?: (payload: EmergencyQueueSubmitPayload) => Promise<void>;
 	onDuplicatePhoneJumpToWalkIn?: (phoneNumber: string) => void;
 	onStandaloneSuccess?: (registration: EmergencyRegistrationResponse) => void;
@@ -38,7 +36,6 @@ export function EmergencyRegistrationProvider({
 	mode,
 	open,
 	onOpenChange,
-	vetOptions,
 	onQueueSubmit,
 	onDuplicatePhoneJumpToWalkIn,
 	onStandaloneSuccess,
@@ -47,7 +44,6 @@ export function EmergencyRegistrationProvider({
 		mode,
 		controlledOpen: open,
 		onControlledOpenChange: onOpenChange,
-		vetOptions,
 		onQueueSubmit,
 		onDuplicatePhoneJumpToWalkIn,
 		onStandaloneSuccess,

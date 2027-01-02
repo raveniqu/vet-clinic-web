@@ -42,7 +42,6 @@ export function AppointmentScheduleExceptionCreateForm() {
 		exceptionType,
 		typeMeta,
 		blockTypeOptions,
-		vetOptions,
 		selectedDateObj,
 		selectedDateLabel,
 		isDatePopoverOpen,
@@ -142,70 +141,55 @@ export function AppointmentScheduleExceptionCreateForm() {
 					</FieldGroup>
 				</AppFieldSet>
 
-				{/* Section 2: Vet, Date & Time Range */}
+				{/* Section 2: Date & Time Range */}
 				<AppFieldSet className="gap-4">
 					<AppFieldLegend className="text-sm! sm:text-base!">
 						<Clock aria-hidden="true" />
-						<span>สัตวแพทย์ วัน และช่วงเวลา</span>
+						<span>วันและช่วงเวลา</span>
 					</AppFieldLegend>
 
 					<FieldGroup className="gap-4">
-						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-							<form.AppField name="veterinarianId">
-								{(field) => (
-									<field.SelectField
-										label="สัตวแพทย์"
-										placeholder="เลือกสัตวแพทย์"
-										options={vetOptions}
-										disabled={isSubmitting}
-									/>
-								)}
-							</form.AppField>
+						<form.Field name="exceptionDate">
+							{(field) => {
+								const firstError =
+									typeof field.state.meta.errors[0] === "string"
+										? field.state.meta.errors[0]
+										: undefined;
+								return (
+									<Field data-invalid={Boolean(firstError)} className="gap-2">
+										<AppFieldLabel htmlFor="exc-create-date-trigger">
+											วันที่
+										</AppFieldLabel>
+										<AppDatePicker
+											id="exc-create-date-trigger"
+											open={isDatePopoverOpen}
+											onOpenChange={setIsDatePopoverOpen}
+											valueLabel={selectedDateLabel}
+											selected={selectedDateObj}
+											defaultMonth={selectedDateObj}
+											onSelect={handleDateSelect}
+											disabled={isSubmitting}
+											invalid={Boolean(firstError)}
+										/>
+										{firstError ? (
+											<AppFieldError>{firstError}</AppFieldError>
+										) : null}
+									</Field>
+								);
+							}}
+						</form.Field>
 
-							<form.Field name="exceptionDate">
-								{(field) => {
-									const firstError =
-										typeof field.state.meta.errors[0] === "string"
-											? field.state.meta.errors[0]
-											: undefined;
-									return (
-										<Field data-invalid={Boolean(firstError)} className="gap-2">
-											<AppFieldLabel htmlFor="exc-create-date-trigger">
-												วันที่
-											</AppFieldLabel>
-											<AppDatePicker
-												id="exc-create-date-trigger"
-												open={isDatePopoverOpen}
-												onOpenChange={setIsDatePopoverOpen}
-												valueLabel={selectedDateLabel}
-												selected={selectedDateObj}
-												defaultMonth={selectedDateObj}
-												onSelect={handleDateSelect}
-												disabled={isSubmitting}
-												invalid={Boolean(firstError)}
-											/>
-											{firstError ? (
-												<AppFieldError>{firstError}</AppFieldError>
-											) : null}
-										</Field>
-									);
-								}}
-							</form.Field>
-						</div>
-
-						{/* Live Clinic & Vet Duty Context Card */}
+						{/* Live Clinic Context Card */}
 						<Item variant="muted" className="items-start gap-3 p-3">
 							<ItemMedia variant="icon">
 								<Info className="text-primary" aria-hidden="true" />
 							</ItemMedia>
 							<ItemContent className="min-w-0 gap-1">
 								<ItemTitle className="line-clamp-none text-sm font-medium text-foreground">
-									ข้อมูลตารางเวลาวันที่ {selectedDateLabel} (
-									{scheduleContextSummary.vetShortName})
+									ข้อมูลตารางเวลาคลินิกวันที่ {selectedDateLabel}
 								</ItemTitle>
 								<ItemDescription className="line-clamp-none text-xs leading-relaxed tabular-nums">
-									เวลาทำการคลินิก: {scheduleContextSummary.businessHoursLabel} ·
-									เวรปกติสัตวแพทย์: {scheduleContextSummary.dutyLabel}
+									เวลาทำการคลินิก: {scheduleContextSummary.businessHoursLabel}
 								</ItemDescription>
 							</ItemContent>
 						</Item>

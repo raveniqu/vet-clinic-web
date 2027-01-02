@@ -14,7 +14,6 @@ export interface ScheduleExceptionSheetOpenOptions {
 	readonly tab?: ScheduleExceptionSheetTab;
 	readonly highlightExceptionId?: number | null;
 	readonly prefillDate?: string;
-	readonly prefillVetId?: number | null;
 	readonly prefillStartMinute?: number;
 	readonly prefillEndMinute?: number;
 	readonly prefillIntent?: ScheduleExceptionIntent;
@@ -26,7 +25,6 @@ export interface AppointmentScheduleExceptionFormValues
 	extends Record<string, unknown> {
 	intent: ScheduleExceptionIntent;
 	exceptionType: ScheduleExceptionTypeDto;
-	veterinarianId: string;
 	exceptionDate: string;
 	startMinuteOfDay: string;
 	endMinuteOfDay: string;
@@ -37,7 +35,6 @@ export const INITIAL_SCHEDULE_EXCEPTION_FORM_VALUES: AppointmentScheduleExceptio
 	{
 		intent: "BLOCK",
 		exceptionType: "SURGERY_BLOCK",
-		veterinarianId: "",
 		exceptionDate: "",
 		startMinuteOfDay: String(12 * 60),
 		endMinuteOfDay: String(13 * 60),
@@ -48,7 +45,6 @@ export const appointmentScheduleExceptionFormSchema = z
 	.object({
 		intent: z.enum(["BLOCK", "EXTRA_OPEN"]),
 		exceptionType: scheduleExceptionTypeSchema,
-		veterinarianId: z.string().trim().min(1, "กรุณาเลือกสัตวแพทย์"),
 		exceptionDate: z.iso.date("กรุณาระบุวันที่"),
 		startMinuteOfDay: z.string().trim().min(1, "กรุณาเลือกเวลาเริ่มต้น"),
 		endMinuteOfDay: z.string().trim().min(1, "กรุณาเลือกเวลาสิ้นสุด"),

@@ -48,7 +48,6 @@ export interface UseEmergencyRegistrationControllerOptions {
 	readonly mode: EmergencyModalMode;
 	readonly controlledOpen?: boolean;
 	readonly onControlledOpenChange?: (open: boolean) => void;
-	readonly vetOptions?: readonly AppFormSelectOption[];
 	readonly onQueueSubmit?: (
 		payload: EmergencyQueueSubmitPayload,
 	) => Promise<void> | undefined;
@@ -70,7 +69,6 @@ export interface EmergencyRegistrationControllerState {
 	readonly isLoadingSpecies: boolean;
 	readonly isLoadSpeciesError: boolean;
 	readonly otherSpeciesOptions: readonly AppFormSelectOption[];
-	readonly vetOptions: readonly AppFormSelectOption[];
 	readonly conflictMessage: string | null;
 	readonly duplicateOwnerCandidate: DuplicatePhoneOwnerCandidate | null;
 	readonly openModal: () => void;
@@ -86,7 +84,6 @@ export function useEmergencyRegistrationController({
 	mode,
 	controlledOpen,
 	onControlledOpenChange,
-	vetOptions = [],
 	onQueueSubmit,
 	onDuplicatePhoneJumpToWalkIn,
 	onStandaloneSuccess,
@@ -163,15 +160,6 @@ export function useEmergencyRegistrationController({
 		};
 	}, []);
 
-	const nonUnassignedVetOptions = useMemo(
-		() => vetOptions.filter((option) => option.value !== "UNASSIGNED"),
-		[vetOptions],
-	);
-	const soleVetOptionValue =
-		nonUnassignedVetOptions.length === 1 && nonUnassignedVetOptions[0]
-			? nonUnassignedVetOptions[0].value
-			: null;
-
 	const form = useAppForm<
 		EmergencyRegistrationFormValues,
 		undefined,
@@ -186,11 +174,7 @@ export function useEmergencyRegistrationController({
 		undefined,
 		never
 	>({
-		defaultValues: {
-			...INITIAL_EMERGENCY_FORM_VALUES,
-			veterinarianId:
-				soleVetOptionValue ?? INITIAL_EMERGENCY_FORM_VALUES.veterinarianId,
-		},
+		defaultValues: INITIAL_EMERGENCY_FORM_VALUES,
 		validators: {
 			onSubmit: validateOnSubmit,
 		},
@@ -320,23 +304,11 @@ export function useEmergencyRegistrationController({
 
 	useEffect(() => {
 		if (!open) {
-			form.reset({
-				...INITIAL_EMERGENCY_FORM_VALUES,
-				veterinarianId:
-					soleVetOptionValue ?? INITIAL_EMERGENCY_FORM_VALUES.veterinarianId,
-			});
+			form.reset(INITIAL_EMERGENCY_FORM_VALUES);
 			setConflictMessage(null);
 			setConflictMatchedOwner(null);
-			return;
 		}
-		if (
-			soleVetOptionValue !== null &&
-			form.getFieldValue("veterinarianId") === "UNASSIGNED" &&
-			!form.getFieldMeta("veterinarianId")?.isDirty
-		) {
-			form.setFieldValue("veterinarianId", soleVetOptionValue);
-		}
-	}, [form, open, soleVetOptionValue]);
+	}, [form, open]);
 
 	useEffect(() => {
 		if (!open) return;
@@ -445,7 +417,6 @@ export function useEmergencyRegistrationController({
 		isLoadingSpecies: speciesQuery.isPending,
 		isLoadSpeciesError: speciesQuery.isError,
 		otherSpeciesOptions: speciesCatalog.otherSpeciesOptions,
-		vetOptions,
 		conflictMessage,
 		duplicateOwnerCandidate,
 		openModal,

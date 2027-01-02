@@ -16,7 +16,6 @@ import {
 	readLocalDiagnosticAttachmentFile,
 } from "#/client/features/encounters/helpers/encounter-tab-diagnostics.helper";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import type {
 	DiagnosticAttachmentDraftValues,
@@ -44,7 +43,7 @@ const ABNORMAL_FLAG_OPTIONS: readonly AppFormSelectOption[] = (
 }));
 
 export function useDiagnosticResultSheet() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged, currentStaff } = useEncounterDetailContext();
 	const {
 		capabilities,
 		resultTargetOrder,
@@ -97,16 +96,10 @@ export function useDiagnosticResultSheet() {
 			if (!resultTargetOrder || !canEditOrder || mutation.isPending) return;
 			const shouldFinalizeReview = reviewIntentRef.current && canFinalizeReview;
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					diagnosticOrderId: resultTargetOrder.diagnosticOrderId,
 					results: value.results.map((row) => {
 						const trimmed = row.resultValue.trim();
