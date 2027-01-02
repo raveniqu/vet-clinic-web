@@ -15,11 +15,8 @@ import { z } from "zod";
 import { useUpdateServiceCatalogMutation } from "#/client/caches/core/mutates/update-service-catalog.mutate";
 import { getClinicProfileQuery } from "#/client/caches/core/queries/get-clinic-profile.query";
 import { useAppForm } from "#/client/shared/components/app-form";
-import {
-	createStepFormSubmitValidator,
-	useFormErrors,
-	useFormValues,
-} from "#/client/shared/hooks/use-multi-step-form";
+import type { MultiStepFormApi } from "#/client/shared/hooks/use-multi-step-form";
+import { createStepFormSubmitValidator } from "#/client/shared/hooks/use-multi-step-form";
 import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.schema";
 import {
 	SERVICE_BUFFER_MAX_MINUTES,
@@ -30,15 +27,24 @@ import {
 } from "#/shared/schemas/core/core-enums.schema";
 import { updateServiceCatalogInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
-import { sanitizeIntegerInput } from "../helpers/clinic-services.helper";
+import type { ClinicServiceCategoryOption } from "../helpers/clinic-services.helper";
+import {
+	areServicesEqualForEdit,
+	sanitizeIntegerInput,
+} from "../helpers/clinic-services.helper";
 import {
 	CLINIC_SERVICE_EDIT_FORM_ID,
 	DURATION_PRESET_MINUTES,
 	SERVICE_CATALOG_STATUS_OPTIONS,
 } from "../models/clinic-services.model";
-import { useClinicServicesBrowserContext } from "./clinic-services-browser.context";
+import { useClinicServicesDataContext } from "./clinic-services-data.context";
+import {
+	useClinicServicesDetailEditActionsContext,
+	useClinicServicesDetailEditStateContext,
+} from "./clinic-services-detail-edit-state.context";
+import { useClinicServicesSheetContext } from "./clinic-services-sheet.context";
 
-type ServiceEditFormValues = {
+export type ServiceEditFormValues = {
 	serviceName: string;
 	serviceCategoryId: string;
 	description: string;
@@ -51,18 +57,10 @@ type ServiceEditFormValues = {
 	status: ServiceCatalogStatusDto;
 };
 
-const SERVICE_EDIT_FIELD_KEYS = [
-	"serviceName",
-	"serviceCategoryId",
-	"description",
-	"defaultDurationMinutes",
-	"preBufferMinutes",
-	"postBufferMinutes",
-	"requiresAppointment",
-	"requiresVeterinarian",
-	"isTaxable",
-	"status",
-] as const;
+export type ClinicServicesServiceEditFormApi =
+	MultiStepFormApi<ServiceEditFormValues>;
+
+export type ServiceEditFieldKey = keyof ServiceEditFormValues;
 
 function parseStrictNonNegativeInt(raw: string): number | null {
 	const trimmed = raw.trim();
@@ -182,17 +180,13 @@ function buildServiceEditBaseline(
 }
 
 interface ClinicServicesServiceEditFormContextValue {
+	form: ClinicServicesServiceEditFormApi;
 	formId: string;
 	service: ServiceCatalogItemDto | null;
-	values: ServiceEditFormValues;
-	errors: Partial<Record<(typeof SERVICE_EDIT_FIELD_KEYS)[number], string>>;
-	categoryOptions: readonly { value: string; label: string }[];
+	categoryOptions: readonly ClinicServiceCategoryOption[];
 	statusOptions: readonly { value: ServiceCatalogStatusDto; label: string }[];
-	activeStatusDescription: string;
 	durationPresets: typeof DURATION_PRESET_MINUTES;
-	totalDurationPreview: number;
 	vatStatusHint: string;
-	isCategoryMoved: boolean;
 	isAdvancedOpen: boolean;
 	setIsAdvancedOpen: (open: boolean) => void;
 	submitErrorMessage: string | null;
@@ -211,6 +205,11 @@ interface ClinicServicesServiceEditFormContextValue {
 	handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
+const STATUS_OPTIONS = SERVICE_CATALOG_STATUS_OPTIONS.map((opt) => ({
+	value: opt.value,
+	label: opt.label,
+}));
+
 const ClinicServicesServiceEditFormContext =
 	createContext<ClinicServicesServiceEditFormContextValue | null>(null);
 
@@ -219,16 +218,14 @@ export function ClinicServicesServiceEditFormProvider({
 }: {
 	children: ReactNode;
 }) {
-	const {
-		currentView,
-		categories,
-		catalogs,
-		serviceEditResetNonce,
-		isDetailFormEditing,
-		setIsDetailFormDirty,
-		setIsDetailFormPending,
-		completeDetailEditSave,
-	} = useClinicServicesBrowserContext();
+	const { categoriesById, catalogsById, categoryOptions } =
+		useClinicServicesDataContext();
+	const { currentView, completeDetailEditSave } =
+		useClinicServicesSheetContext();
+	const { isDetailFormEditing, serviceEditResetNonce } =
+		useClinicServicesDetailEditStateContext();
+	const { setIsDetailFormDirty, setIsDetailFormPending } =
+		useClinicServicesDetailEditActionsContext();
 	const { data: clinicProfile } = useQuery(getClinicProfileQuery());
 	const updateCatalogMutation = useUpdateServiceCatalogMutation();
 
@@ -237,14 +234,10 @@ export function ClinicServicesServiceEditFormProvider({
 			? currentView.serviceCatalogId
 			: null;
 
-	const service = useMemo(
-		() =>
-			serviceCatalogId !== null
-				? (catalogs.find((srv) => srv.serviceCatalogId === serviceCatalogId) ??
-					null)
-				: null,
-		[catalogs, serviceCatalogId],
-	);
+	const service =
+		serviceCatalogId !== null
+			? (catalogsById.get(serviceCatalogId) ?? null)
+			: null;
 
 	const baseline = useMemo(() => buildServiceEditBaseline(service), [service]);
 	const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -257,9 +250,7 @@ export function ClinicServicesServiceEditFormProvider({
 		[],
 	);
 
-	const syncedSignatureRef = useRef<string>(
-		service ? JSON.stringify(service) : "none",
-	);
+	const syncedServiceRef = useRef<ServiceCatalogItemDto | null>(service);
 
 	const form = useAppForm<
 		ServiceEditFormValues,
@@ -315,15 +306,15 @@ export function ClinicServicesServiceEditFormProvider({
 			setSubmitErrorMessage(null);
 			try {
 				await updateCatalogMutation.mutateAsync(parsed.data);
-				const updatedCategory = categories.find(
-					(cat) => cat.serviceCategoryId === parsed.data.serviceCategoryId,
+				const updatedCategory = categoriesById.get(
+					parsed.data.serviceCategoryId,
 				);
 				const updatedService: ServiceCatalogItemDto = {
 					...service,
 					...parsed.data,
 					categoryCode: updatedCategory?.categoryCode ?? service.categoryCode,
 				};
-				syncedSignatureRef.current = JSON.stringify(updatedService);
+				syncedServiceRef.current = updatedService;
 				form.reset(buildServiceEditBaseline(updatedService));
 				completeDetailEditSave();
 			} catch (error) {
@@ -334,19 +325,31 @@ export function ClinicServicesServiceEditFormProvider({
 		},
 	});
 
-	const values = useFormValues(form, SERVICE_EDIT_FIELD_KEYS);
-	const errors = useFormErrors(form, SERVICE_EDIT_FIELD_KEYS);
+	const isDirty = useStore(form.store, (state) => {
+		const v = state.values;
+		return (
+			v.serviceName !== baseline.serviceName ||
+			v.serviceCategoryId !== baseline.serviceCategoryId ||
+			v.description !== baseline.description ||
+			v.defaultDurationMinutes !== baseline.defaultDurationMinutes ||
+			v.preBufferMinutes !== baseline.preBufferMinutes ||
+			v.postBufferMinutes !== baseline.postBufferMinutes ||
+			v.requiresAppointment !== baseline.requiresAppointment ||
+			v.requiresVeterinarian !== baseline.requiresVeterinarian ||
+			v.isTaxable !== baseline.isTaxable ||
+			v.status !== baseline.status
+		);
+	});
 	const isFormSubmitting = useStore(form.store, (state) => state.isSubmitting);
 	const isPending = updateCatalogMutation.isPending || isFormSubmitting;
 	const isFormDisabled = !isDetailFormEditing || isPending;
 
-	const serviceSignature = service ? JSON.stringify(service) : "none";
 	useEffect(() => {
-		if (syncedSignatureRef.current === serviceSignature) return;
-		syncedSignatureRef.current = serviceSignature;
+		if (areServicesEqualForEdit(syncedServiceRef.current, service)) return;
+		syncedServiceRef.current = service;
 		form.reset(buildServiceEditBaseline(service));
 		setSubmitErrorMessage(null);
-	}, [form, service, serviceSignature]);
+	}, [form, service]);
 
 	const lastResetNonceRef = useRef(serviceEditResetNonce);
 	useEffect(() => {
@@ -355,21 +358,6 @@ export function ClinicServicesServiceEditFormProvider({
 		form.reset(baseline);
 		setSubmitErrorMessage(null);
 	}, [baseline, form, serviceEditResetNonce]);
-
-	const isDirty = useMemo(
-		() =>
-			values.serviceName !== baseline.serviceName ||
-			values.serviceCategoryId !== baseline.serviceCategoryId ||
-			values.description !== baseline.description ||
-			values.defaultDurationMinutes !== baseline.defaultDurationMinutes ||
-			values.preBufferMinutes !== baseline.preBufferMinutes ||
-			values.postBufferMinutes !== baseline.postBufferMinutes ||
-			values.requiresAppointment !== baseline.requiresAppointment ||
-			values.requiresVeterinarian !== baseline.requiresVeterinarian ||
-			values.isTaxable !== baseline.isTaxable ||
-			values.status !== baseline.status,
-		[baseline, values],
-	);
 
 	useEffect(() => {
 		setIsDetailFormDirty(isDirty);
@@ -388,7 +376,7 @@ export function ClinicServicesServiceEditFormProvider({
 	);
 
 	const clearFieldSubmitError = useCallback(
-		(field: (typeof SERVICE_EDIT_FIELD_KEYS)[number]) => {
+		(field: ServiceEditFieldKey) => {
 			const meta = form.getFieldMeta(field);
 			if (!meta?.errorMap?.onSubmit) return;
 			form.setFieldMeta(field, (prev) => ({
@@ -398,65 +386,6 @@ export function ClinicServicesServiceEditFormProvider({
 		},
 		[form],
 	);
-
-	const categoryOptions = useMemo(() => {
-		const categoriesById = new Map(
-			categories.map((cat) => [cat.serviceCategoryId, cat]),
-		);
-		return [...categories]
-			.sort((a, b) => {
-				if (a.displayOrder !== b.displayOrder) {
-					return a.displayOrder - b.displayOrder;
-				}
-				return a.serviceCategoryId - b.serviceCategoryId;
-			})
-			.map((cat) => {
-				const parent =
-					cat.parentCategoryId !== null
-						? categoriesById.get(cat.parentCategoryId)
-						: undefined;
-				return {
-					value: String(cat.serviceCategoryId),
-					label: parent
-						? `${parent.categoryName} → ${cat.categoryName}`
-						: cat.categoryName,
-				};
-			});
-	}, [categories]);
-
-	const statusOptions = useMemo(
-		() =>
-			SERVICE_CATALOG_STATUS_OPTIONS.map((opt) => ({
-				value: opt.value,
-				label: opt.label,
-			})),
-		[],
-	);
-
-	const activeStatusDescription = useMemo(
-		() =>
-			SERVICE_CATALOG_STATUS_OPTIONS.find((opt) => opt.value === values.status)
-				?.description ?? "",
-		[values.status],
-	);
-
-	const isCategoryMoved = useMemo(
-		() =>
-			service !== null &&
-			values.serviceCategoryId !== String(service.serviceCategoryId),
-		[service, values.serviceCategoryId],
-	);
-
-	const totalDurationPreview = useMemo(() => {
-		const base = Number(values.defaultDurationMinutes || "0");
-		const pre = Number(values.preBufferMinutes || "0");
-		const post = Number(values.postBufferMinutes || "0");
-		return base + pre + post;
-	}, [
-		values.defaultDurationMinutes,
-		values.postBufferMinutes,
-		values.preBufferMinutes,
-	]);
 
 	const vatStatusHint = useMemo(() => {
 		if (!clinicProfile) {
@@ -592,17 +521,13 @@ export function ClinicServicesServiceEditFormProvider({
 
 	const value = useMemo<ClinicServicesServiceEditFormContextValue>(
 		() => ({
+			form,
 			formId: CLINIC_SERVICE_EDIT_FORM_ID,
 			service,
-			values,
-			errors,
 			categoryOptions,
-			statusOptions,
-			activeStatusDescription,
+			statusOptions: STATUS_OPTIONS,
 			durationPresets: DURATION_PRESET_MINUTES,
-			totalDurationPreview,
 			vatStatusHint,
-			isCategoryMoved,
 			isAdvancedOpen,
 			setIsAdvancedOpen,
 			submitErrorMessage,
@@ -621,15 +546,10 @@ export function ClinicServicesServiceEditFormProvider({
 			handleSubmit,
 		}),
 		[
+			form,
 			service,
-			values,
-			errors,
 			categoryOptions,
-			statusOptions,
-			activeStatusDescription,
-			totalDurationPreview,
 			vatStatusHint,
-			isCategoryMoved,
 			isAdvancedOpen,
 			submitErrorMessage,
 			isFormDisabled,

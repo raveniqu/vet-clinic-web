@@ -9,6 +9,15 @@ export type PriceOverlapPreview =
 	| { readonly kind: "auto-close"; readonly replacedPrice: ServicePriceDto }
 	| { readonly kind: "conflict"; readonly conflictingPrice: ServicePriceDto };
 
+const PRICE_STATUS_SORT_RANK: Readonly<
+	Record<ServicePriceDto["status"], number>
+> = {
+	ACTIVE: 0,
+	DRAFT: 1,
+	ENDED: 2,
+	CANCELLED: 3,
+};
+
 function doIsoRangesOverlap(
 	startA: number,
 	endA: number | null,
@@ -20,54 +29,122 @@ function doIsoRangesOverlap(
 	return startA < effectiveEndB && startB < effectiveEndA;
 }
 
+export function buildPricesByIdMap(
+	prices: readonly ServicePriceDto[],
+): ReadonlyMap<number, ServicePriceDto> {
+	const map = new Map<number, ServicePriceDto>();
+	for (const price of prices) {
+		map.set(price.servicePriceId, price);
+	}
+	return map;
+}
+
+export function buildPricesByCatalogMap(
+	prices: readonly ServicePriceDto[],
+): ReadonlyMap<number, readonly ServicePriceDto[]> {
+	const map = new Map<number, ServicePriceDto[]>();
+	for (const price of prices) {
+		const bucket = map.get(price.serviceCatalogId);
+		if (bucket) {
+			bucket.push(price);
+		} else {
+			map.set(price.serviceCatalogId, [price]);
+		}
+	}
+	return map;
+}
+
+export function resolveEffectiveActivePriceFromList(
+	catalogPrices: readonly ServicePriceDto[],
+	nowMs = Date.now(),
+): ServicePriceDto | null {
+	let bestFallback: ServicePriceDto | null = null;
+	let bestFallbackStartMs = Number.NEGATIVE_INFINITY;
+
+	for (const price of catalogPrices) {
+		if (price.status !== "ACTIVE") continue;
+		const start = Date.parse(price.effectiveFrom);
+		const end = price.effectiveTo
+			? Date.parse(price.effectiveTo)
+			: Number.POSITIVE_INFINITY;
+
+		if (start <= nowMs && nowMs < end) {
+			return price;
+		}
+		if (start > bestFallbackStartMs) {
+			bestFallback = price;
+			bestFallbackStartMs = start;
+		}
+	}
+
+	return bestFallback;
+}
+
 export function resolveEffectiveActivePrice(
 	serviceCatalogId: number,
 	prices: readonly ServicePriceDto[],
 	nowMs = Date.now(),
 ): ServicePriceDto | null {
-	const activePrices = prices.filter(
-		(price) =>
-			price.serviceCatalogId === serviceCatalogId && price.status === "ACTIVE",
-	);
-	if (activePrices.length === 0) return null;
+	let bestFallback: ServicePriceDto | null = null;
+	let bestFallbackStartMs = Number.NEGATIVE_INFINITY;
 
-	const currentMatch = activePrices.find((price) => {
+	for (const price of prices) {
+		if (
+			price.serviceCatalogId !== serviceCatalogId ||
+			price.status !== "ACTIVE"
+		) {
+			continue;
+		}
 		const start = Date.parse(price.effectiveFrom);
 		const end = price.effectiveTo
 			? Date.parse(price.effectiveTo)
 			: Number.POSITIVE_INFINITY;
-		return start <= nowMs && nowMs < end;
-	});
-	if (currentMatch) return currentMatch;
 
-	const sorted = [...activePrices].sort(
-		(a, b) => Date.parse(b.effectiveFrom) - Date.parse(a.effectiveFrom),
-	);
-	return sorted[0] ?? null;
+		if (start <= nowMs && nowMs < end) {
+			return price;
+		}
+		if (start > bestFallbackStartMs) {
+			bestFallback = price;
+			bestFallbackStartMs = start;
+		}
+	}
+
+	return bestFallback;
+}
+
+export function sortServicePriceHistoryFromList(
+	catalogPrices: readonly ServicePriceDto[],
+): readonly ServicePriceDto[] {
+	if (catalogPrices.length <= 1) {
+		return catalogPrices;
+	}
+
+	return catalogPrices
+		.map((price) => ({
+			price,
+			statusRank: PRICE_STATUS_SORT_RANK[price.status],
+			effectiveFromMs: Date.parse(price.effectiveFrom),
+		}))
+		.sort((a, b) => {
+			if (a.statusRank !== b.statusRank) {
+				return a.statusRank - b.statusRank;
+			}
+			if (a.effectiveFromMs !== b.effectiveFromMs) {
+				return b.effectiveFromMs - a.effectiveFromMs;
+			}
+			return b.price.servicePriceId - a.price.servicePriceId;
+		})
+		.map((entry) => entry.price);
 }
 
 export function sortServicePriceHistory(
 	serviceCatalogId: number,
 	prices: readonly ServicePriceDto[],
 ): readonly ServicePriceDto[] {
-	const rank: Readonly<Record<ServicePriceDto["status"], number>> = {
-		ACTIVE: 0,
-		DRAFT: 1,
-		ENDED: 2,
-		CANCELLED: 3,
-	};
-
-	return prices
-		.filter((price) => price.serviceCatalogId === serviceCatalogId)
-		.sort((a, b) => {
-			if (rank[a.status] !== rank[b.status]) {
-				return rank[a.status] - rank[b.status];
-			}
-			const dateDiff =
-				Date.parse(b.effectiveFrom) - Date.parse(a.effectiveFrom);
-			if (dateDiff !== 0) return dateDiff;
-			return b.servicePriceId - a.servicePriceId;
-		});
+	const matching = prices.filter(
+		(price) => price.serviceCatalogId === serviceCatalogId,
+	);
+	return sortServicePriceHistoryFromList(matching);
 }
 
 export function detectActivePriceOverlapPreview(params: {
@@ -140,16 +217,31 @@ export function formatPriceEffectiveRange(price: ServicePriceDto): string {
 	return `${startLabel} – ${formatThaiShortDate(price.effectiveTo)}`;
 }
 
+export function buildActivePriceByCatalogMapFromIndex(
+	pricesByCatalogId: ReadonlyMap<number, readonly ServicePriceDto[]>,
+	nowMs = Date.now(),
+): ReadonlyMap<number, ServicePriceDto> {
+	const map = new Map<number, ServicePriceDto>();
+	for (const [serviceCatalogId, catalogPrices] of pricesByCatalogId) {
+		const active = resolveEffectiveActivePriceFromList(catalogPrices, nowMs);
+		if (active) {
+			map.set(serviceCatalogId, active);
+		}
+	}
+	return map;
+}
+
 export function buildActivePriceByCatalogMap(
 	catalogs: readonly ServiceCatalogItemDto[],
 	prices: readonly ServicePriceDto[],
+	nowMs = Date.now(),
 ): ReadonlyMap<number, ServicePriceDto> {
+	const pricesByCatalogId = buildPricesByCatalogMap(prices);
 	const map = new Map<number, ServicePriceDto>();
 	for (const catalog of catalogs) {
-		const active = resolveEffectiveActivePrice(
-			catalog.serviceCatalogId,
-			prices,
-		);
+		const catalogPrices = pricesByCatalogId.get(catalog.serviceCatalogId);
+		if (!catalogPrices) continue;
+		const active = resolveEffectiveActivePriceFromList(catalogPrices, nowMs);
 		if (active) {
 			map.set(catalog.serviceCatalogId, active);
 		}

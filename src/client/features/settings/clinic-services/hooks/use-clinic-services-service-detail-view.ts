@@ -1,6 +1,6 @@
-import { useCallback, useMemo } from "react";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
-import { resolveEffectiveActivePrice } from "../helpers/clinic-services-price.helper";
+import { useCallback } from "react";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 import type { ClinicServiceDetailTab } from "../models/clinic-services.model";
 
 function isClinicServiceDetailTab(
@@ -10,65 +10,40 @@ function isClinicServiceDetailTab(
 }
 
 export function useClinicServicesServiceDetailView() {
-	const {
-		currentView,
-		categories,
-		catalogs,
-		prices,
-		activeServiceTab,
-		setActiveServiceTab,
-		setIsDetailFormDirty,
-	} = useClinicServicesBrowserContext();
+	const { categoriesById, catalogsById, activePriceByCatalogId } =
+		useClinicServicesDataContext();
+	const { currentView, activeServiceTab, setActiveServiceTab } =
+		useClinicServicesSheetContext();
 
 	const serviceCatalogId =
 		currentView?.kind === "service-detail"
 			? currentView.serviceCatalogId
 			: null;
 
-	const service = useMemo(
-		() =>
-			serviceCatalogId !== null
-				? (catalogs.find((srv) => srv.serviceCatalogId === serviceCatalogId) ??
-					null)
-				: null,
-		[catalogs, serviceCatalogId],
-	);
+	const service =
+		serviceCatalogId !== null
+			? (catalogsById.get(serviceCatalogId) ?? null)
+			: null;
 
-	const category = useMemo(
-		() =>
-			service
-				? (categories.find(
-						(cat) => cat.serviceCategoryId === service.serviceCategoryId,
-					) ?? null)
-				: null,
-		[categories, service],
-	);
+	const category = service
+		? (categoriesById.get(service.serviceCategoryId) ?? null)
+		: null;
 
-	const parentCategory = useMemo(
-		() =>
-			category && category.parentCategoryId !== null
-				? (categories.find(
-						(cat) => cat.serviceCategoryId === category.parentCategoryId,
-					) ?? null)
-				: null,
-		[categories, category],
-	);
+	const parentCategory =
+		category && category.parentCategoryId !== null
+			? (categoriesById.get(category.parentCategoryId) ?? null)
+			: null;
 
-	const activePrice = useMemo(
-		() =>
-			service
-				? resolveEffectiveActivePrice(service.serviceCatalogId, prices)
-				: null,
-		[prices, service],
-	);
+	const activePrice = service
+		? (activePriceByCatalogId.get(service.serviceCatalogId) ?? null)
+		: null;
 
 	const handleTabChange = useCallback(
 		(nextValue: string) => {
 			if (!isClinicServiceDetailTab(nextValue)) return;
-			setIsDetailFormDirty(false);
 			setActiveServiceTab(nextValue);
 		},
-		[setActiveServiceTab, setIsDetailFormDirty],
+		[setActiveServiceTab],
 	);
 
 	return {

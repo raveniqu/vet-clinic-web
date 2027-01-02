@@ -81,13 +81,11 @@ export function inferApplicableSpeciesGroups(
 	const name = service.serviceName.toLowerCase();
 
 	if (hasAnyKeyword(name, EXOTIC_RODENT_KEYWORDS)) {
-		return hasAnyKeyword(name, EXOTIC_GENERAL_KEYWORDS)
-			? ["RABBIT", "HAMSTER", "AVIAN", "SNAKE", "TURTLE", "EXOTIC"]
-			: ["RABBIT", "HAMSTER", "EXOTIC"];
+		return ["EXOTIC"];
 	}
 
 	if (hasAnyKeyword(name, EXOTIC_GENERAL_KEYWORDS)) {
-		return ["RABBIT", "HAMSTER", "AVIAN", "SNAKE", "TURTLE", "EXOTIC"];
+		return ["EXOTIC"];
 	}
 
 	const isCanine = hasAnyKeyword(name, CANINE_KEYWORDS);

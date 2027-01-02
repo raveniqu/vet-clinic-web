@@ -1,46 +1,39 @@
-import { useCallback, useMemo } from "react";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
-import { resolveEffectiveActivePrice } from "../helpers/clinic-services-price.helper";
+import { useCallback } from "react";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import {
+	useClinicServicesDetailEditActionsContext,
+	useClinicServicesDetailEditStateContext,
+} from "../contexts/clinic-services-detail-edit-state.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 
 export function useClinicServicesServicePricingTab() {
-	const {
-		currentView,
-		catalogs,
-		prices,
-		isPricingRevisionOpen,
-		setIsPricingRevisionOpen,
-		isDetailFormPending,
-	} = useClinicServicesBrowserContext();
+	const { catalogsById, pricesByCatalogId, activePriceByCatalogId } =
+		useClinicServicesDataContext();
+	const { currentView } = useClinicServicesSheetContext();
+	const { isPricingRevisionOpen, isDetailFormPending } =
+		useClinicServicesDetailEditStateContext();
+	const { setIsPricingRevisionOpen } =
+		useClinicServicesDetailEditActionsContext();
 
 	const serviceCatalogId =
 		currentView?.kind === "service-detail"
 			? currentView.serviceCatalogId
 			: null;
 
-	const currentService = useMemo(
-		() =>
-			serviceCatalogId !== null
-				? (catalogs.find((srv) => srv.serviceCatalogId === serviceCatalogId) ??
-					null)
-				: null,
-		[catalogs, serviceCatalogId],
-	);
+	const currentService =
+		serviceCatalogId !== null
+			? (catalogsById.get(serviceCatalogId) ?? null)
+			: null;
 
-	const activePrice = useMemo(
-		() =>
-			serviceCatalogId !== null
-				? resolveEffectiveActivePrice(serviceCatalogId, prices)
-				: null,
-		[prices, serviceCatalogId],
-	);
+	const activePrice =
+		serviceCatalogId !== null
+			? (activePriceByCatalogId.get(serviceCatalogId) ?? null)
+			: null;
 
-	const hasPriceHistory = useMemo(
-		() =>
-			serviceCatalogId !== null
-				? prices.some((p) => p.serviceCatalogId === serviceCatalogId)
-				: false,
-		[prices, serviceCatalogId],
-	);
+	const hasPriceHistory =
+		serviceCatalogId !== null
+			? (pricesByCatalogId.get(serviceCatalogId)?.length ?? 0) > 0
+			: false;
 
 	const handleToggleRevisionForm = useCallback(() => {
 		setIsPricingRevisionOpen(!isPricingRevisionOpen);

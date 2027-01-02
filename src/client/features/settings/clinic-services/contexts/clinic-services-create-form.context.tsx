@@ -34,19 +34,21 @@ import {
 export type ClinicServicesCreateFormApi =
 	MultiStepFormApi<ClinicServiceCreateFormValues>;
 
+export type ClinicServicesCreatePresentation = "sheet" | "dialog";
+
 interface ClinicServicesCreateFormContextValue {
 	form: ClinicServicesCreateFormApi;
 	isOpen: boolean;
+	presentation: ClinicServicesCreatePresentation;
 	currentStep: WizardStepNumber;
 	isSubmitting: boolean;
 	isDraftSaving: boolean;
 	canSaveDraft: boolean;
-	isCreateCategoryMode: boolean;
-	isInlineCategoryPending: boolean;
-	setIsInlineCategoryPending: (pending: boolean) => void;
 	isDiscardDialogOpen: boolean;
 	openCreateSheet: (preselectedCategoryId?: number) => void;
+	openCreateDialog: (preselectedCategoryId?: number) => void;
 	handleSheetOpenChange: (nextOpen: boolean) => void;
+	handleDialogOpenChange: (nextOpen: boolean) => void;
 	confirmDiscardCreate: () => void;
 	handleDiscardDialogOpenChange: (nextOpen: boolean) => void;
 	setFieldValue: <TField extends keyof ClinicServiceCreateFormValues>(
@@ -58,9 +60,6 @@ interface ClinicServicesCreateFormContextValue {
 	goToStep: (step: WizardStepNumber) => void;
 	submitForm: () => Promise<void>;
 	saveAsDraft: () => Promise<boolean>;
-	openInPlaceCategoryCreate: () => void;
-	cancelInPlaceCategoryCreate: () => void;
-	handleCategoryCreatedInPlace: (categoryId: number) => void;
 }
 
 const ClinicServicesCreateFormContext =
@@ -74,10 +73,11 @@ export function ClinicServicesCreateFormProvider({
 	const createCatalogMutation = useCreateServiceCatalogMutation();
 
 	const [isOpen, setIsOpen] = useState(false);
-	const [isCreateCategoryMode, setIsCreateCategoryMode] = useState(false);
-	const [isInlineCategoryPending, setIsInlineCategoryPending] = useState(false);
+	const [presentation, setPresentation] =
+		useState<ClinicServicesCreatePresentation>("sheet");
 	const [isDraftSaving, setIsDraftSaving] = useState(false);
 	const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
+	const [canSaveDraft, setCanSaveDraft] = useState(false);
 	const baselineValuesRef = useRef<ClinicServiceCreateFormValues>(
 		INITIAL_CLINIC_SERVICE_CREATE_VALUES,
 	);
@@ -154,61 +154,55 @@ export function ClinicServicesCreateFormProvider({
 		}
 	};
 
-	const formValues = useStore(form.store, (state) => state.values);
 	const formIsSubmitting = useStore(form.store, (state) => state.isSubmitting);
 	const isSubmitting =
 		formIsSubmitting || isDraftSaving || createCatalogMutation.isPending;
 
-	const canSaveDraft = useMemo(() => {
-		if (isCreateCategoryMode) return false;
-		const parsedId = Number(formValues.serviceCategoryId);
-		return (
-			Number.isInteger(parsedId) &&
-			parsedId > 0 &&
-			formValues.serviceName.trim().length > 0
-		);
-	}, [
-		formValues.serviceCategoryId,
-		formValues.serviceName,
-		isCreateCategoryMode,
-	]);
-
-	const isDirty = useMemo(() => {
-		if (!isOpen) return false;
-		const base = baselineValuesRef.current;
-		return (Object.keys(base) as (keyof ClinicServiceCreateFormValues)[]).some(
-			(key) => !Object.is(formValues[key], base[key]),
-		);
-	}, [formValues, isOpen]);
-
 	submitHandlerRef.current = async (values: ClinicServiceCreateFormValues) => {
 		const payload = mapCreateFormValuesToInput(values, "ACTIVE");
 		await createCatalogMutation.mutateAsync(payload);
-		setIsCreateCategoryMode(false);
 		setIsDiscardDialogOpen(false);
+		setCanSaveDraft(false);
 		setIsOpen(false);
 		resetFormState(INITIAL_CLINIC_SERVICE_CREATE_VALUES);
 	};
 
-	const openCreateSheet = useCallback(
-		(preselectedCategoryId?: number) => {
+	const openWithPresentation = useCallback(
+		(
+			target: ClinicServicesCreatePresentation,
+			preselectedCategoryId?: number,
+		) => {
 			const initial = createInitialClinicServiceValues(preselectedCategoryId);
 			baselineValuesRef.current = initial;
 			resetFormState(initial);
 			if (preselectedCategoryId && preselectedCategoryId > 0) {
 				goToStep(2);
 			}
-			setIsCreateCategoryMode(false);
+			setPresentation(target);
 			setIsDiscardDialogOpen(false);
 			setIsOpen(true);
 		},
 		[goToStep, resetFormState],
 	);
 
+	const openCreateSheet = useCallback(
+		(preselectedCategoryId?: number) => {
+			openWithPresentation("sheet", preselectedCategoryId);
+		},
+		[openWithPresentation],
+	);
+
+	const openCreateDialog = useCallback(
+		(preselectedCategoryId?: number) => {
+			openWithPresentation("dialog", preselectedCategoryId);
+		},
+		[openWithPresentation],
+	);
+
 	const closeAndReset = useCallback(() => {
-		setIsCreateCategoryMode(false);
 		setIsDraftSaving(false);
 		setIsDiscardDialogOpen(false);
+		setCanSaveDraft(false);
 		setIsOpen(false);
 		baselineValuesRef.current = INITIAL_CLINIC_SERVICE_CREATE_VALUES;
 		resetFormState(INITIAL_CLINIC_SERVICE_CREATE_VALUES);
@@ -248,26 +242,46 @@ export function ClinicServicesCreateFormProvider({
 		validateStep,
 	]);
 
+	const requestCloseCreate = useCallback(() => {
+		if (isSubmitting) return;
+		const currentValues = form.store.state.values;
+		const base = baselineValuesRef.current;
+		const dirty = (
+			Object.keys(base) as (keyof ClinicServiceCreateFormValues)[]
+		).some((key) => !Object.is(currentValues[key], base[key]));
+		if (dirty) {
+			const parsedId = Number(currentValues.serviceCategoryId);
+			setCanSaveDraft(
+				Number.isInteger(parsedId) &&
+					parsedId > 0 &&
+					currentValues.serviceName.trim().length > 0,
+			);
+			setIsDiscardDialogOpen(true);
+			return;
+		}
+		closeAndReset();
+	}, [closeAndReset, form, isSubmitting]);
+
 	const handleSheetOpenChange = useCallback(
 		(nextOpen: boolean) => {
 			if (nextOpen) {
 				openCreateSheet();
 				return;
 			}
-			if (isSubmitting) return;
-			if (isDirty || isCreateCategoryMode) {
-				setIsDiscardDialogOpen(true);
+			requestCloseCreate();
+		},
+		[openCreateSheet, requestCloseCreate],
+	);
+
+	const handleDialogOpenChange = useCallback(
+		(nextOpen: boolean) => {
+			if (nextOpen) {
+				openCreateDialog();
 				return;
 			}
-			closeAndReset();
+			requestCloseCreate();
 		},
-		[
-			closeAndReset,
-			isCreateCategoryMode,
-			isDirty,
-			isSubmitting,
-			openCreateSheet,
-		],
+		[openCreateDialog, requestCloseCreate],
 	);
 
 	const confirmDiscardCreate = useCallback(() => {
@@ -280,36 +294,20 @@ export function ClinicServicesCreateFormProvider({
 		}
 	}, []);
 
-	const openInPlaceCategoryCreate = useCallback(() => {
-		setIsCreateCategoryMode(true);
-	}, []);
-
-	const cancelInPlaceCategoryCreate = useCallback(() => {
-		setIsCreateCategoryMode(false);
-	}, []);
-
-	const handleCategoryCreatedInPlace = useCallback(
-		(categoryId: number) => {
-			setFieldValue("serviceCategoryId", String(categoryId));
-			setIsCreateCategoryMode(false);
-		},
-		[setFieldValue],
-	);
-
 	const value = useMemo<ClinicServicesCreateFormContextValue>(
 		() => ({
 			form,
 			isOpen,
+			presentation,
 			currentStep,
 			isSubmitting,
 			isDraftSaving,
 			canSaveDraft,
-			isCreateCategoryMode,
-			isInlineCategoryPending,
-			setIsInlineCategoryPending,
 			isDiscardDialogOpen,
 			openCreateSheet,
+			openCreateDialog,
 			handleSheetOpenChange,
+			handleDialogOpenChange,
 			confirmDiscardCreate,
 			handleDiscardDialogOpenChange,
 			setFieldValue,
@@ -318,22 +316,20 @@ export function ClinicServicesCreateFormProvider({
 			goToStep,
 			submitForm,
 			saveAsDraft,
-			openInPlaceCategoryCreate,
-			cancelInPlaceCategoryCreate,
-			handleCategoryCreatedInPlace,
 		}),
 		[
 			form,
 			isOpen,
+			presentation,
 			currentStep,
 			isSubmitting,
 			isDraftSaving,
 			canSaveDraft,
-			isCreateCategoryMode,
-			isInlineCategoryPending,
 			isDiscardDialogOpen,
 			openCreateSheet,
+			openCreateDialog,
 			handleSheetOpenChange,
+			handleDialogOpenChange,
 			confirmDiscardCreate,
 			handleDiscardDialogOpenChange,
 			setFieldValue,
@@ -342,9 +338,6 @@ export function ClinicServicesCreateFormProvider({
 			goToStep,
 			submitForm,
 			saveAsDraft,
-			openInPlaceCategoryCreate,
-			cancelInPlaceCategoryCreate,
-			handleCategoryCreatedInPlace,
 		],
 	);
 

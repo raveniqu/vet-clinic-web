@@ -4,10 +4,10 @@ import type {
 	ServiceCategoryDto,
 	ServicePriceDto,
 } from "#/shared/schemas/core/core-responses.schema";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 import { isStandardSystemCategory } from "../helpers/clinic-services.helper";
-import { resolveEffectiveActivePrice } from "../helpers/clinic-services-price.helper";
 
 export interface CategoryServiceRow {
 	readonly service: ServiceCatalogItemDto;
@@ -22,70 +22,52 @@ export interface CategoryChildSummary {
 
 export function useClinicServicesCategorySheetView() {
 	const {
-		currentView,
-		categories,
-		catalogs,
-		prices,
-		drillIntoService,
-		drillIntoCategory,
-	} = useClinicServicesBrowserContext();
-	const { openCreateSheet } = useClinicServicesCreateFormContext();
+		categoriesById,
+		childrenByParentId,
+		catalogsByCategoryId,
+		directServiceCountByCategoryId,
+		activePriceByCatalogId,
+	} = useClinicServicesDataContext();
+	const { currentView, drillIntoService, drillIntoCategory } =
+		useClinicServicesSheetContext();
+	const { openCreateDialog } = useClinicServicesCreateFormContext();
 
 	const categoryId =
 		currentView?.kind === "category-services" ? currentView.categoryId : null;
 
-	const category = useMemo(
-		() =>
-			categoryId !== null
-				? (categories.find((cat) => cat.serviceCategoryId === categoryId) ??
-					null)
-				: null,
-		[categories, categoryId],
-	);
+	const category =
+		categoryId !== null ? (categoriesById.get(categoryId) ?? null) : null;
 
-	const parentCategory = useMemo(() => {
-		if (!category || category.parentCategoryId === null) return null;
-		return (
-			categories.find(
-				(cat) => cat.serviceCategoryId === category.parentCategoryId,
-			) ?? null
-		);
-	}, [categories, category]);
+	const parentCategory =
+		category && category.parentCategoryId !== null
+			? (categoriesById.get(category.parentCategoryId) ?? null)
+			: null;
 
 	const isStandardRoot = category ? isStandardSystemCategory(category) : false;
 
 	const subcategories = useMemo<readonly CategoryChildSummary[]>(() => {
 		if (!category) return [];
-		return categories
-			.filter((cat) => cat.parentCategoryId === category.serviceCategoryId)
-			.sort((a, b) => {
-				if (a.displayOrder !== b.displayOrder) {
-					return a.displayOrder - b.displayOrder;
-				}
-				return a.serviceCategoryId - b.serviceCategoryId;
-			})
-			.map((child) => ({
-				category: child,
-				serviceCount: catalogs.filter(
-					(srv) => srv.serviceCategoryId === child.serviceCategoryId,
-				).length,
-			}));
-	}, [categories, catalogs, category]);
+		const children = childrenByParentId.get(category.serviceCategoryId) ?? [];
+		return children.map((child) => ({
+			category: child,
+			serviceCount:
+				directServiceCountByCategoryId.get(child.serviceCategoryId) ?? 0,
+		}));
+	}, [category, childrenByParentId, directServiceCountByCategoryId]);
 
 	const services = useMemo<readonly CategoryServiceRow[]>(() => {
 		if (!category) return [];
-		return catalogs
-			.filter((srv) => srv.serviceCategoryId === category.serviceCategoryId)
-			.sort((a, b) => a.serviceCatalogId - b.serviceCatalogId)
-			.map((srv) => ({
-				service: srv,
-				activePrice: resolveEffectiveActivePrice(srv.serviceCatalogId, prices),
-				totalDurationMinutes:
-					srv.defaultDurationMinutes +
-					srv.preBufferMinutes +
-					srv.postBufferMinutes,
-			}));
-	}, [catalogs, category, prices]);
+		const catServices =
+			catalogsByCategoryId.get(category.serviceCategoryId) ?? [];
+		return catServices.map((srv) => ({
+			service: srv,
+			activePrice: activePriceByCatalogId.get(srv.serviceCatalogId) ?? null,
+			totalDurationMinutes:
+				srv.defaultDurationMinutes +
+				srv.preBufferMinutes +
+				srv.postBufferMinutes,
+		}));
+	}, [activePriceByCatalogId, catalogsByCategoryId, category]);
 
 	const handleSelectService = useCallback(
 		(serviceCatalogId: number) => {
@@ -103,8 +85,8 @@ export function useClinicServicesCategorySheetView() {
 
 	const handleAddServiceInCategory = useCallback(() => {
 		if (!category) return;
-		openCreateSheet(category.serviceCategoryId);
-	}, [category, openCreateSheet]);
+		openCreateDialog(category.serviceCategoryId);
+	}, [category, openCreateDialog]);
 
 	return {
 		category,

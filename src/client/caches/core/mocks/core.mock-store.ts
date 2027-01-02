@@ -190,7 +190,3 @@ export async function updateCoreClinicClosureStatus(
 export async function getCoreClosures(): Promise<ClinicClosureDto[]> {
 	return getCoreClosuresSnapshot();
 }
-
-export function resetCoreMockStore(): void {
-	coreMockState = createInitialCoreMockState();
-}

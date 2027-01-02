@@ -95,7 +95,7 @@ const ownerListItemCommonFields = {
 	acquisitionChannel: acquisitionChannelSchema,
 	defaultAddress: ownerSummaryAddressSchema.nullable(),
 	consents: ownerConsentsSchema,
-	petCount: z.int().min(0).optional(),
+	petCount: z.int().min(0),
 	createdAt: z.iso.datetime({ offset: true }),
 };
 

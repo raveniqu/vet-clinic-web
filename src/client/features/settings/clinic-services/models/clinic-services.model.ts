@@ -15,16 +15,21 @@ export type ClinicServicesSheetView =
 	| {
 			readonly kind: "service-detail";
 			readonly serviceCatalogId: number;
+	  };
+
+export type ClinicServicesCategoryDialogState =
+	| {
+			readonly mode: "create";
+			readonly source: "detail-sheet" | "create-wizard";
+			readonly defaultParentCategoryId: number | null;
 	  }
 	| {
-			readonly kind: "category-create";
-			readonly defaultParentCategoryId: number | null;
+			readonly mode: "edit";
+			readonly categoryId: number;
 	  };
 
 export const DURATION_PRESET_MINUTES = [15, 30, 45, 60, 90, 120] as const;
 
-export const CLINIC_SERVICE_INLINE_CATEGORY_FORM_ID =
-	"clinic-service-inline-category-form";
 export const CLINIC_SERVICE_CATEGORY_FORM_ID = "clinic-service-category-form";
 export const CLINIC_SERVICE_EDIT_FORM_ID = "clinic-service-edit-form";
 export const CLINIC_SERVICE_PRICE_FORM_ID = "clinic-service-price-form";
@@ -79,6 +84,21 @@ export const SERVICE_CATALOG_STATUS_LABELS: Readonly<
 	DISCONTINUED: "ยกเลิกให้บริการ",
 };
 
+export type ServiceCatalogBadgeTone =
+	| "success"
+	| "info"
+	| "warning"
+	| "negative";
+
+export const SERVICE_CATALOG_STATUS_BADGE_TONE: Readonly<
+	Record<ServiceCatalogStatusDto, ServiceCatalogBadgeTone>
+> = {
+	ACTIVE: "success",
+	DRAFT: "info",
+	SUSPENDED: "warning",
+	DISCONTINUED: "negative",
+};
+
 export const SERVICE_PRICE_STATUS_LABELS: Readonly<
 	Record<ServicePriceStatusDto, string>
 > = {
@@ -86,4 +106,15 @@ export const SERVICE_PRICE_STATUS_LABELS: Readonly<
 	ACTIVE: "ใช้งานอยู่",
 	ENDED: "สิ้นสุดแล้ว",
 	CANCELLED: "ยกเลิกแล้ว",
+};
+
+export type ServicePriceBadgeTone = "success" | "info" | "ghost" | "negative";
+
+export const SERVICE_PRICE_STATUS_BADGE_TONE: Readonly<
+	Record<ServicePriceStatusDto, ServicePriceBadgeTone>
+> = {
+	ACTIVE: "success",
+	DRAFT: "info",
+	ENDED: "ghost",
+	CANCELLED: "negative",
 };

@@ -22,7 +22,10 @@ import {
 	SERVICE_PRICE_REASON_MAX_LENGTH,
 } from "#/shared/schemas/core/core-enums.schema";
 import { createServicePriceInputSchema } from "#/shared/schemas/core/core-inputs.schema";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import { useClinicServicesDetailEditActionsContext } from "../contexts/clinic-services-detail-edit-state.context";
+import { useClinicServicesDialogsActionsContext } from "../contexts/clinic-services-dialogs.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 import {
 	buildBangkokEndIsoFromDate,
 	buildBangkokStartIsoFromDate,
@@ -138,15 +141,14 @@ const priceRevisionFormSchema: z.ZodType<PricingRevisionFormValues> = z
 	});
 
 export function useClinicServicesServicePricingForm() {
+	const { catalogsById, pricesByCatalogId } = useClinicServicesDataContext();
+	const { currentView } = useClinicServicesSheetContext();
 	const {
-		currentView,
-		catalogs,
-		prices,
 		setIsPricingRevisionOpen,
 		setIsDetailFormDirty,
 		setIsDetailFormPending,
-		openActivatePrompt,
-	} = useClinicServicesBrowserContext();
+	} = useClinicServicesDetailEditActionsContext();
+	const { openActivatePrompt } = useClinicServicesDialogsActionsContext();
 	const createPriceMutation = useCreateServicePriceMutation();
 
 	const serviceCatalogId =
@@ -154,22 +156,20 @@ export function useClinicServicesServicePricingForm() {
 			? currentView.serviceCatalogId
 			: null;
 
-	const currentService = useMemo(
+	const currentService =
+		serviceCatalogId !== null
+			? (catalogsById.get(serviceCatalogId) ?? null)
+			: null;
+
+	const catalogPrices = useMemo(
 		() =>
 			serviceCatalogId !== null
-				? (catalogs.find((srv) => srv.serviceCatalogId === serviceCatalogId) ??
-					null)
-				: null,
-		[catalogs, serviceCatalogId],
+				? (pricesByCatalogId.get(serviceCatalogId) ?? [])
+				: [],
+		[pricesByCatalogId, serviceCatalogId],
 	);
 
-	const hasPriceHistory = useMemo(
-		() =>
-			serviceCatalogId !== null
-				? prices.some((p) => p.serviceCatalogId === serviceCatalogId)
-				: false,
-		[prices, serviceCatalogId],
-	);
+	const hasPriceHistory = catalogPrices.length > 0;
 
 	const [isFromPopoverOpen, setIsFromPopoverOpen] = useState(false);
 	const [isToPopoverOpen, setIsToPopoverOpen] = useState(false);
@@ -334,7 +334,7 @@ export function useClinicServicesServicePricingForm() {
 		}
 		return detectActivePriceOverlapPreview({
 			serviceCatalogId,
-			prices,
+			prices: catalogPrices,
 			newEffectiveFromIso: buildBangkokStartIsoFromDate(
 				values.effectiveFromDate,
 			),
@@ -344,7 +344,7 @@ export function useClinicServicesServicePricingForm() {
 			newStatus: "ACTIVE",
 		});
 	}, [
-		prices,
+		catalogPrices,
 		serviceCatalogId,
 		values.effectiveFromDate,
 		values.effectiveToDate,

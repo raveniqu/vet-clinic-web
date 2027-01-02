@@ -91,7 +91,7 @@ export const petListItemSchema = z.object({
 	speciesCode: z.string().min(1).max(PET_SPECIES_CODE_MAX_LENGTH),
 	breedCode: z.string().max(PET_BREED_CODE_MAX_LENGTH).nullable(),
 	dateOfBirth: z.iso.date().nullable(),
-	isEstimatedDateOfBirth: z.boolean().default(false),
+	isEstimatedDateOfBirth: z.boolean(),
 	latestWeightKg: z.number().positive().max(PET_MAX_WEIGHT_KG).nullable(),
 	reproductiveStatus: petReproductiveStatusSchema,
 	status: petStatusSchema,

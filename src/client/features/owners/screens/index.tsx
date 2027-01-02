@@ -13,7 +13,6 @@ import {
 import { OwnersDeleteAlertDialog } from "../components/dashboard/owners-delete-alert-dialog";
 import { OwnersMobileView } from "../components/dashboard/owners-mobile-view";
 import { OwnersNewCustomers } from "../components/dashboard/owners-new-customers";
-import { OwnersRecentVisits } from "../components/dashboard/owners-recent-visits";
 import { OwnersTableView } from "../components/dashboard/owners-table-view";
 import { OwnersToolbar } from "../components/dashboard/owners-toolbar";
 import { OwnersTotalCustomers } from "../components/dashboard/owners-total-customers";
@@ -68,7 +67,6 @@ export function OwnersScreen() {
 									<div className="col-span-full flex flex-col gap-x-4 gap-y-6 xl:col-span-4">
 										<OwnersTotalCustomers />
 										<OwnersNewCustomers />
-										<OwnersRecentVisits />
 									</div>
 								</AppDashboardContent>
 							</AppDashboardRoot>

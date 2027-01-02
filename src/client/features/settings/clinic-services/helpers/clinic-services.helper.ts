@@ -27,7 +27,11 @@ import type {
 } from "#/shared/schemas/core/core-responses.schema";
 import type { ClinicServiceStatusFilter } from "../models/clinic-services.model";
 import type { ClinicServiceCreateFormValues } from "../models/clinic-services-create-form.model";
-import { buildActivePriceByCatalogMap } from "./clinic-services-price.helper";
+import {
+	buildActivePriceByCatalogMapFromIndex,
+	buildPricesByCatalogMap,
+	buildPricesByIdMap,
+} from "./clinic-services-price.helper";
 
 const THB_CURRENCY_FORMATTER = new Intl.NumberFormat("th-TH", {
 	minimumFractionDigits: 2,
@@ -47,6 +51,57 @@ export interface ServiceSearchHit {
 	readonly parentCategory: ServiceCategoryDto | null;
 	readonly activePrice: ServicePriceDto | null;
 	readonly totalDurationMinutes: number;
+}
+
+export interface ClinicServiceCategoryOption {
+	readonly value: string;
+	readonly label: string;
+}
+
+export interface ClinicServiceCatalogIndex {
+	readonly categories: readonly ServiceCategoryDto[];
+	readonly catalogs: readonly ServiceCatalogItemDto[];
+	readonly prices: readonly ServicePriceDto[];
+	readonly sortedCategories: readonly ServiceCategoryDto[];
+	readonly categoriesById: ReadonlyMap<number, ServiceCategoryDto>;
+	readonly roots: readonly ServiceCategoryDto[];
+	readonly childrenByParentId: ReadonlyMap<
+		number,
+		readonly ServiceCategoryDto[]
+	>;
+	readonly sortedCatalogs: readonly ServiceCatalogItemDto[];
+	readonly catalogsById: ReadonlyMap<number, ServiceCatalogItemDto>;
+	readonly catalogsByCategoryId: ReadonlyMap<
+		number,
+		readonly ServiceCatalogItemDto[]
+	>;
+	readonly directServiceCountByCategoryId: ReadonlyMap<number, number>;
+	readonly pricesById: ReadonlyMap<number, ServicePriceDto>;
+	readonly pricesByCatalogId: ReadonlyMap<number, readonly ServicePriceDto[]>;
+	readonly activePriceByCatalogId: ReadonlyMap<number, ServicePriceDto>;
+	readonly categoryOptions: readonly ClinicServiceCategoryOption[];
+}
+
+export function areServicesEqualForEdit(
+	a: ServiceCatalogItemDto | null,
+	b: ServiceCatalogItemDto | null,
+): boolean {
+	if (a === b) return true;
+	if (!a || !b) return false;
+	return (
+		a.serviceCatalogId === b.serviceCatalogId &&
+		a.serviceName === b.serviceName &&
+		a.serviceCategoryId === b.serviceCategoryId &&
+		a.categoryCode === b.categoryCode &&
+		a.description === b.description &&
+		a.defaultDurationMinutes === b.defaultDurationMinutes &&
+		a.preBufferMinutes === b.preBufferMinutes &&
+		a.postBufferMinutes === b.postBufferMinutes &&
+		a.requiresAppointment === b.requiresAppointment &&
+		a.requiresVeterinarian === b.requiresVeterinarian &&
+		a.isTaxable === b.isTaxable &&
+		a.status === b.status
+	);
 }
 
 export function formatThbCurrency(amount: number): string {
@@ -135,33 +190,14 @@ export function matchesCatalogStatusFilter(
 	return status !== "ACTIVE";
 }
 
-export function buildClinicServiceBrowserData(params: {
-	categories: readonly ServiceCategoryDto[];
-	catalogs: readonly ServiceCatalogItemDto[];
-	prices: readonly ServicePriceDto[];
-	searchQuery: string;
-	statusFilter: ClinicServiceStatusFilter;
-}): {
-	readonly rootNodes: readonly CategoryListNode[];
-	readonly serviceHits: readonly ServiceSearchHit[];
-	readonly isSearching: boolean;
-} {
-	const { categories, catalogs, prices, searchQuery, statusFilter } = params;
-	const trimmedQuery = searchQuery.trim().toLowerCase();
-	const isSearching = trimmedQuery.length > 0;
-
-	const categoriesById = new Map(
-		categories.map((cat) => [cat.serviceCategoryId, cat]),
-	);
-	const activePriceByCatalogId = buildActivePriceByCatalogMap(catalogs, prices);
-
-	const directCountsByCatId = new Map<number, number>();
-	for (const srv of catalogs) {
-		if (!matchesCatalogStatusFilter(srv.status, statusFilter)) continue;
-		directCountsByCatId.set(
-			srv.serviceCategoryId,
-			(directCountsByCatId.get(srv.serviceCategoryId) ?? 0) + 1,
-		);
+export function buildClinicServiceCatalogIndex(
+	categories: readonly ServiceCategoryDto[],
+	catalogs: readonly ServiceCatalogItemDto[],
+	prices: readonly ServicePriceDto[],
+): ClinicServiceCatalogIndex {
+	const categoriesById = new Map<number, ServiceCategoryDto>();
+	for (const cat of categories) {
+		categoriesById.set(cat.serviceCategoryId, cat);
 	}
 
 	const sortedCategories = [...categories].sort((a, b) => {
@@ -171,17 +207,105 @@ export function buildClinicServiceBrowserData(params: {
 		return a.serviceCategoryId - b.serviceCategoryId;
 	});
 
-	const childrenByParentId = new Map<number, ServiceCategoryDto[]>();
 	const roots: ServiceCategoryDto[] = [];
+	const childrenByParentId = new Map<number, ServiceCategoryDto[]>();
+	const categoryOptions: ClinicServiceCategoryOption[] = [];
 
 	for (const cat of sortedCategories) {
 		if (cat.parentCategoryId === null) {
 			roots.push(cat);
+			categoryOptions.push({
+				value: String(cat.serviceCategoryId),
+				label: cat.categoryName,
+			});
 		} else {
-			const bucket = childrenByParentId.get(cat.parentCategoryId) ?? [];
-			bucket.push(cat);
-			childrenByParentId.set(cat.parentCategoryId, bucket);
+			const bucket = childrenByParentId.get(cat.parentCategoryId);
+			if (bucket) {
+				bucket.push(cat);
+			} else {
+				childrenByParentId.set(cat.parentCategoryId, [cat]);
+			}
+			const parent = categoriesById.get(cat.parentCategoryId);
+			categoryOptions.push({
+				value: String(cat.serviceCategoryId),
+				label: parent
+					? `${parent.categoryName} → ${cat.categoryName}`
+					: cat.categoryName,
+			});
 		}
+	}
+
+	const sortedCatalogs = [...catalogs].sort(
+		(a, b) => a.serviceCatalogId - b.serviceCatalogId,
+	);
+	const catalogsById = new Map<number, ServiceCatalogItemDto>();
+	const catalogsByCategoryId = new Map<number, ServiceCatalogItemDto[]>();
+	const directServiceCountByCategoryId = new Map<number, number>();
+
+	for (const srv of sortedCatalogs) {
+		catalogsById.set(srv.serviceCatalogId, srv);
+		const catBucket = catalogsByCategoryId.get(srv.serviceCategoryId);
+		if (catBucket) {
+			catBucket.push(srv);
+		} else {
+			catalogsByCategoryId.set(srv.serviceCategoryId, [srv]);
+		}
+		directServiceCountByCategoryId.set(
+			srv.serviceCategoryId,
+			(directServiceCountByCategoryId.get(srv.serviceCategoryId) ?? 0) + 1,
+		);
+	}
+
+	const pricesById = buildPricesByIdMap(prices);
+	const pricesByCatalogId = buildPricesByCatalogMap(prices);
+	const activePriceByCatalogId =
+		buildActivePriceByCatalogMapFromIndex(pricesByCatalogId);
+
+	return {
+		categories,
+		catalogs,
+		prices,
+		sortedCategories,
+		categoriesById,
+		roots,
+		childrenByParentId,
+		sortedCatalogs,
+		catalogsById,
+		catalogsByCategoryId,
+		directServiceCountByCategoryId,
+		pricesById,
+		pricesByCatalogId,
+		activePriceByCatalogId,
+		categoryOptions,
+	};
+}
+
+export function filterClinicServiceBrowserData(params: {
+	index: ClinicServiceCatalogIndex;
+	searchQuery: string;
+	statusFilter: ClinicServiceStatusFilter;
+}): {
+	readonly rootNodes: readonly CategoryListNode[];
+	readonly serviceHits: readonly ServiceSearchHit[];
+	readonly isSearching: boolean;
+} {
+	const { index, searchQuery, statusFilter } = params;
+	const trimmedQuery = searchQuery.trim().toLowerCase();
+	const isSearching = trimmedQuery.length > 0;
+
+	let directCountsByCatId: ReadonlyMap<number, number>;
+	if (statusFilter === "ALL") {
+		directCountsByCatId = index.directServiceCountByCategoryId;
+	} else {
+		const filteredCounts = new Map<number, number>();
+		for (const srv of index.sortedCatalogs) {
+			if (!matchesCatalogStatusFilter(srv.status, statusFilter)) continue;
+			filteredCounts.set(
+				srv.serviceCategoryId,
+				(filteredCounts.get(srv.serviceCategoryId) ?? 0) + 1,
+			);
+		}
+		directCountsByCatId = filteredCounts;
 	}
 
 	const categoryMatchesText = (cat: ServiceCategoryDto): boolean => {
@@ -194,19 +318,17 @@ export function buildClinicServiceBrowserData(params: {
 	};
 
 	const rootNodes: CategoryListNode[] = [];
-	for (const root of roots) {
-		const childCats = childrenByParentId.get(root.serviceCategoryId) ?? [];
+	for (const root of index.roots) {
+		const childCats =
+			index.childrenByParentId.get(root.serviceCategoryId) ?? [];
 		const visibleChildren: CategoryListNode[] = [];
+		const rootTextMatches = isSearching ? categoryMatchesText(root) : true;
 
 		for (const child of childCats) {
-			const count = directCountsByCatId.get(child.serviceCategoryId) ?? 0;
-			if (
-				isSearching &&
-				!categoryMatchesText(child) &&
-				!categoryMatchesText(root)
-			) {
+			if (isSearching && !rootTextMatches && !categoryMatchesText(child)) {
 				continue;
 			}
+			const count = directCountsByCatId.get(child.serviceCategoryId) ?? 0;
 			visibleChildren.push({
 				category: child,
 				directServiceCount: count,
@@ -215,18 +337,16 @@ export function buildClinicServiceBrowserData(params: {
 			});
 		}
 
-		const directCount = directCountsByCatId.get(root.serviceCategoryId) ?? 0;
-		const rootTextMatches = categoryMatchesText(root);
 		const shouldIncludeRoot = isSearching
 			? rootTextMatches || visibleChildren.length > 0
 			: true;
-
 		if (!shouldIncludeRoot) continue;
 
-		const childrenTotal = visibleChildren.reduce(
-			(sum, child) => sum + child.totalServiceCount,
-			0,
-		);
+		const directCount = directCountsByCatId.get(root.serviceCategoryId) ?? 0;
+		let childrenTotal = 0;
+		for (const child of visibleChildren) {
+			childrenTotal += child.totalServiceCount;
+		}
 
 		rootNodes.push({
 			category: root,
@@ -236,21 +356,17 @@ export function buildClinicServiceBrowserData(params: {
 		});
 	}
 
-	const sortedCatalogs = [...catalogs].sort(
-		(a, b) => a.serviceCatalogId - b.serviceCatalogId,
-	);
-
 	const serviceHits: ServiceSearchHit[] = [];
 	const shouldCollectServiceHits =
 		isSearching || statusFilter === "INACTIVE_OR_DRAFT";
 	if (shouldCollectServiceHits) {
-		for (const srv of sortedCatalogs) {
+		for (const srv of index.sortedCatalogs) {
 			if (!matchesCatalogStatusFilter(srv.status, statusFilter)) continue;
-			const category = categoriesById.get(srv.serviceCategoryId) ?? null;
+			const category = index.categoriesById.get(srv.serviceCategoryId) ?? null;
 			const parentCategory =
 				category?.parentCategoryId !== null &&
 				category?.parentCategoryId !== undefined
-					? (categoriesById.get(category.parentCategoryId) ?? null)
+					? (index.categoriesById.get(category.parentCategoryId) ?? null)
 					: null;
 
 			const matchesService =
@@ -268,7 +384,8 @@ export function buildClinicServiceBrowserData(params: {
 				service: srv,
 				category,
 				parentCategory,
-				activePrice: activePriceByCatalogId.get(srv.serviceCatalogId) ?? null,
+				activePrice:
+					index.activePriceByCatalogId.get(srv.serviceCatalogId) ?? null,
 				totalDurationMinutes:
 					srv.defaultDurationMinutes +
 					srv.preBufferMinutes +
@@ -282,6 +399,29 @@ export function buildClinicServiceBrowserData(params: {
 		serviceHits,
 		isSearching,
 	};
+}
+
+export function buildClinicServiceBrowserData(params: {
+	categories: readonly ServiceCategoryDto[];
+	catalogs: readonly ServiceCatalogItemDto[];
+	prices: readonly ServicePriceDto[];
+	searchQuery: string;
+	statusFilter: ClinicServiceStatusFilter;
+}): {
+	readonly rootNodes: readonly CategoryListNode[];
+	readonly serviceHits: readonly ServiceSearchHit[];
+	readonly isSearching: boolean;
+} {
+	const index = buildClinicServiceCatalogIndex(
+		params.categories,
+		params.catalogs,
+		params.prices,
+	);
+	return filterClinicServiceBrowserData({
+		index,
+		searchQuery: params.searchQuery,
+		statusFilter: params.statusFilter,
+	});
 }
 
 export function mapCreateFormValuesToInput(

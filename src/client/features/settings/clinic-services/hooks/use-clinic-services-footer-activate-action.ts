@@ -1,10 +1,12 @@
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { useUpdateServiceCatalogMutation } from "#/client/caches/core/mutates/update-service-catalog.mutate";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 import { buildActivateServiceCatalogPayload } from "../helpers/clinic-services.helper";
 
 export function useClinicServicesFooterActivateAction() {
-	const { currentView, catalogs } = useClinicServicesBrowserContext();
+	const { catalogsById } = useClinicServicesDataContext();
+	const { currentView } = useClinicServicesSheetContext();
 	const updateCatalogMutation = useUpdateServiceCatalogMutation();
 
 	const serviceCatalogId =
@@ -12,14 +14,10 @@ export function useClinicServicesFooterActivateAction() {
 			? currentView.serviceCatalogId
 			: null;
 
-	const currentService = useMemo(
-		() =>
-			serviceCatalogId !== null
-				? (catalogs.find((srv) => srv.serviceCatalogId === serviceCatalogId) ??
-					null)
-				: null,
-		[catalogs, serviceCatalogId],
-	);
+	const currentService =
+		serviceCatalogId !== null
+			? (catalogsById.get(serviceCatalogId) ?? null)
+			: null;
 
 	const handleActivateService = useCallback(async () => {
 		if (!currentService || currentService.status === "ACTIVE") return;

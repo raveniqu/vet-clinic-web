@@ -5,7 +5,6 @@ import { CreateServicePriceUseCase } from "#/server/application/core/create-serv
 import { DeleteServiceCategoryUseCase } from "#/server/application/core/delete-service-category.use-case";
 import { GetClinicBusinessHoursUseCase } from "#/server/application/core/get-clinic-business-hours.use-case";
 import { GetClinicProfileUseCase } from "#/server/application/core/get-clinic-profile.use-case";
-import { GetServiceCatalogByIdUseCase } from "#/server/application/core/get-service-catalog-by-id.use-case";
 import { ListGeoDistrictsUseCase } from "#/server/application/core/list-geo-districts.use-case";
 import { ListGeoProvincesUseCase } from "#/server/application/core/list-geo-provinces.use-case";
 import { ListGeoSubdistrictsUseCase } from "#/server/application/core/list-geo-subdistricts.use-case";
@@ -56,9 +55,6 @@ export const deleteServiceCategoryUseCase = new DeleteServiceCategoryUseCase(
 	serviceCategoryRepository,
 );
 export const listServiceCatalogsUseCase = new ListServiceCatalogsUseCase(
-	serviceCatalogRepository,
-);
-export const getServiceCatalogByIdUseCase = new GetServiceCatalogByIdUseCase(
 	serviceCatalogRepository,
 );
 export const createServiceCatalogUseCase = new CreateServiceCatalogUseCase(

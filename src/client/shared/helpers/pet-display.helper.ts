@@ -29,34 +29,7 @@ export function resolveSpeciesGroupFromCode(
 export function resolveCoreSpeciesGroupFromCode(
 	speciesCode: string | null | undefined,
 ): CoreSpeciesGroupDto {
-	switch (speciesCode?.trim().toUpperCase()) {
-		case "CANINE":
-		case "DOG":
-		case "สุนัข":
-			return "CANINE";
-		case "FELINE":
-		case "CAT":
-		case "แมว":
-			return "FELINE";
-		case "RABBIT":
-		case "กระต่าย":
-			return "RABBIT";
-		case "HAMSTER":
-		case "แฮมสเตอร์":
-			return "HAMSTER";
-		case "AVIAN":
-		case "BIRD":
-		case "นก":
-			return "AVIAN";
-		case "SNAKE":
-		case "งู":
-			return "SNAKE";
-		case "TURTLE":
-		case "เต่า":
-			return "TURTLE";
-		default:
-			return "EXOTIC";
-	}
+	return resolveSpeciesGroupFromCode(speciesCode);
 }
 
 export function formatSpeciesDisplayLabel(

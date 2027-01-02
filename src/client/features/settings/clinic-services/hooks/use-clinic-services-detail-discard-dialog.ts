@@ -1,11 +1,11 @@
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 
 export function useClinicServicesDetailDiscardDialog() {
 	const {
 		isDiscardDialogOpen,
 		confirmDiscardDetail,
 		handleDiscardDialogOpenChange,
-	} = useClinicServicesBrowserContext();
+	} = useClinicServicesSheetContext();
 
 	return {
 		isOpen: isDiscardDialogOpen,

@@ -1,35 +1,32 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDeleteServiceCategoryMutation } from "#/client/caches/core/mutates/delete-service-category.mutate";
 import { getUserFriendlyErrorMessage } from "#/client/shared/helpers/rpc-error";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import {
+	useClinicServicesDialogsActionsContext,
+	useClinicServicesDialogsStateContext,
+} from "../contexts/clinic-services-dialogs.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 
 export function useClinicServicesCategoryDeleteDialog() {
-	const {
-		categories,
-		catalogs,
-		deleteTargetCategoryId,
-		closeDeleteCategoryDialog,
-		completeCategoryDelete,
-	} = useClinicServicesBrowserContext();
+	const { categoriesById, directServiceCountByCategoryId } =
+		useClinicServicesDataContext();
+	const { deleteTargetCategoryId } = useClinicServicesDialogsStateContext();
+	const { closeDeleteCategoryDialog, closeCategoryDialogIfMatches } =
+		useClinicServicesDialogsActionsContext();
+	const { removeDeletedCategoryFromStack } = useClinicServicesSheetContext();
 	const deleteMutation = useDeleteServiceCategoryMutation();
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-	const targetCategory = useMemo(
-		() =>
-			deleteTargetCategoryId !== null
-				? (categories.find(
-						(cat) => cat.serviceCategoryId === deleteTargetCategoryId,
-					) ?? null)
-				: null,
-		[categories, deleteTargetCategoryId],
-	);
+	const targetCategory =
+		deleteTargetCategoryId !== null
+			? (categoriesById.get(deleteTargetCategoryId) ?? null)
+			: null;
 
-	const linkedServiceCount = useMemo(() => {
-		if (deleteTargetCategoryId === null) return 0;
-		return catalogs.filter(
-			(srv) => srv.serviceCategoryId === deleteTargetCategoryId,
-		).length;
-	}, [catalogs, deleteTargetCategoryId]);
+	const linkedServiceCount =
+		deleteTargetCategoryId !== null
+			? (directServiceCountByCategoryId.get(deleteTargetCategoryId) ?? 0)
+			: 0;
 
 	useEffect(() => {
 		if (deleteTargetCategoryId === null) {
@@ -61,14 +58,16 @@ export function useClinicServicesCategoryDeleteDialog() {
 			await deleteMutation.mutateAsync({
 				serviceCategoryId: targetCategory.serviceCategoryId,
 			});
-			completeCategoryDelete(targetCategory.serviceCategoryId);
+			closeCategoryDialogIfMatches(targetCategory.serviceCategoryId);
+			removeDeletedCategoryFromStack(targetCategory.serviceCategoryId);
 		} catch (error) {
 			setErrorMessage(getUserFriendlyErrorMessage(error));
 		}
 	}, [
-		completeCategoryDelete,
+		closeCategoryDialogIfMatches,
 		deleteMutation,
 		linkedServiceCount,
+		removeDeletedCategoryFromStack,
 		targetCategory,
 	]);
 

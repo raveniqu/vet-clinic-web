@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from "react";
 import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.schema";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 import {
 	formatDurationSummary,
 	formatThbCurrency,
 	isStandardSystemCategory,
 } from "../helpers/clinic-services.helper";
-import { resolveEffectiveActivePrice } from "../helpers/clinic-services-price.helper";
 
 export interface ClinicServicesSheetHeaderMeta {
 	readonly title: string;
@@ -19,66 +19,14 @@ export interface ClinicServicesSheetHeaderMeta {
 }
 
 export function useClinicServicesDetailSheet() {
-	const {
-		sheetOpen,
-		currentView,
-		categories,
-		catalogs,
-		prices,
-		isDetailFormEditing,
-		setIsDetailFormEditing,
-		openCreateCategorySheet,
-		openDeleteCategoryDialog,
-		handleSheetOpenChange,
-	} = useClinicServicesBrowserContext();
+	const { categoriesById, catalogsById, activePriceByCatalogId } =
+		useClinicServicesDataContext();
+	const { sheetOpen, currentView, handleSheetOpenChange } =
+		useClinicServicesSheetContext();
 
-	const categoryViewId =
-		currentView?.kind === "category-services" ? currentView.categoryId : null;
-
-	const currentCategory = useMemo(
-		() =>
-			categoryViewId !== null
-				? (categories.find((cat) => cat.serviceCategoryId === categoryViewId) ??
-					null)
-				: null,
-		[categories, categoryViewId],
-	);
-
-	const linkedServiceCount = useMemo(() => {
-		if (categoryViewId === null) return 0;
-		return catalogs.filter((srv) => srv.serviceCategoryId === categoryViewId)
-			.length;
-	}, [catalogs, categoryViewId]);
-
-	const isInlineCategoryEditing =
-		currentView?.kind === "category-services" &&
-		currentCategory !== null &&
-		isDetailFormEditing;
 	const canShowCategoryActions =
-		currentView?.kind === "category-services" && currentCategory !== null;
-	const canAddSubcategory =
-		canShowCategoryActions && isStandardSystemCategory(currentCategory);
-	const canShowDeleteCategory =
-		canShowCategoryActions && currentCategory.isCustom;
-	const isDeleteCategoryDisabled = linkedServiceCount > 0;
-	const deleteCategoryDisabledReason = isDeleteCategoryDisabled
-		? `ไม่สามารถลบได้ เนื่องจากมีรายการบริการผูกอยู่ ${linkedServiceCount} รายการ`
-		: undefined;
-
-	const handleStartCategoryEdit = useCallback(() => {
-		if (!currentCategory) return;
-		setIsDetailFormEditing(true);
-	}, [currentCategory, setIsDetailFormEditing]);
-
-	const handleAddSubcategory = useCallback(() => {
-		if (!currentCategory || !isStandardSystemCategory(currentCategory)) return;
-		openCreateCategorySheet(currentCategory.serviceCategoryId);
-	}, [currentCategory, openCreateCategorySheet]);
-
-	const handleRequestDeleteCategory = useCallback(() => {
-		if (!currentCategory?.isCustom) return;
-		openDeleteCategoryDialog(currentCategory.serviceCategoryId);
-	}, [currentCategory, openDeleteCategoryDialog]);
+		currentView?.kind === "category-services" &&
+		categoriesById.has(currentView.categoryId);
 
 	const handleClose = useCallback(() => {
 		handleSheetOpenChange(false);
@@ -98,15 +46,11 @@ export function useClinicServicesDetailSheet() {
 		}
 
 		if (currentView.kind === "category-services") {
-			const category = categories.find(
-				(cat) => cat.serviceCategoryId === currentView.categoryId,
-			);
+			const category = categoriesById.get(currentView.categoryId);
 			const parentCategory =
 				category?.parentCategoryId !== null &&
 				category?.parentCategoryId !== undefined
-					? categories.find(
-							(cat) => cat.serviceCategoryId === category.parentCategoryId,
-						)
+					? categoriesById.get(category.parentCategoryId)
 					: undefined;
 
 			return {
@@ -124,70 +68,43 @@ export function useClinicServicesDetailSheet() {
 			};
 		}
 
-		if (currentView.kind === "service-detail") {
-			const service = catalogs.find(
-				(srv) => srv.serviceCatalogId === currentView.serviceCatalogId,
-			);
-			const category = service
-				? categories.find(
-						(cat) => cat.serviceCategoryId === service.serviceCategoryId,
-					)
+		const service = catalogsById.get(currentView.serviceCatalogId);
+		const category = service
+			? categoriesById.get(service.serviceCategoryId)
+			: undefined;
+		const parentCategory =
+			category?.parentCategoryId !== null &&
+			category?.parentCategoryId !== undefined
+				? categoriesById.get(category.parentCategoryId)
 				: undefined;
-			const parentCategory =
-				category?.parentCategoryId !== null &&
-				category?.parentCategoryId !== undefined
-					? categories.find(
-							(cat) => cat.serviceCategoryId === category.parentCategoryId,
-						)
-					: undefined;
-			const activePrice = service
-				? resolveEffectiveActivePrice(service.serviceCatalogId, prices)
-				: null;
+		const activePrice = service
+			? (activePriceByCatalogId.get(service.serviceCatalogId) ?? null)
+			: null;
 
-			const categoryTrail = parentCategory
-				? `${parentCategory.categoryName} → ${category?.categoryName ?? ""}`
-				: category?.categoryName;
-
-			return {
-				title: service?.serviceName ?? "รายละเอียดบริการ",
-				description: categoryTrail
-					? `หมวดหมู่: ${categoryTrail}`
-					: "จัดการข้อมูลบริการ ย้ายหมวดหมู่ และปรับปรุงประวัติราคา",
-				kindBadgeLabel: null,
-				isStandardRoot: false,
-				serviceStatus: service?.status ?? null,
-				activePriceText: activePrice
-					? formatThbCurrency(activePrice.unitPrice)
-					: "ยังไม่กำหนดราคา",
-				durationSummaryText: service ? formatDurationSummary(service) : null,
-			};
-		}
+		const categoryTrail = parentCategory
+			? `${parentCategory.categoryName} → ${category?.categoryName ?? ""}`
+			: category?.categoryName;
 
 		return {
-			title: "เพิ่มหมวดหมู่บริการใหม่",
-			description:
-				"สร้างหมวดย่อยภายใต้หมวดมาตรฐานคลินิกเพื่อจัดกลุ่มบริการให้ค้นหาได้สะดวกรวดเร็ว",
-			kindBadgeLabel: "หมวดย่อย",
+			title: service?.serviceName ?? "รายละเอียดบริการ",
+			description: categoryTrail
+				? `หมวดหมู่: ${categoryTrail}`
+				: "จัดการข้อมูลบริการ ย้ายหมวดหมู่ และปรับปรุงประวัติราคา",
+			kindBadgeLabel: null,
 			isStandardRoot: false,
-			serviceStatus: null,
-			activePriceText: null,
-			durationSummaryText: null,
+			serviceStatus: service?.status ?? null,
+			activePriceText: activePrice
+				? formatThbCurrency(activePrice.unitPrice)
+				: "ยังไม่กำหนดราคา",
+			durationSummaryText: service ? formatDurationSummary(service) : null,
 		};
-	}, [categories, catalogs, currentView, prices]);
+	}, [activePriceByCatalogId, catalogsById, categoriesById, currentView]);
 
 	return {
 		sheetOpen,
 		currentView,
 		sheetHeader,
-		isInlineCategoryEditing,
 		canShowCategoryActions,
-		canAddSubcategory,
-		canShowDeleteCategory,
-		isDeleteCategoryDisabled,
-		deleteCategoryDisabledReason,
-		handleStartCategoryEdit,
-		handleAddSubcategory,
-		handleRequestDeleteCategory,
 		onClose: handleClose,
 		onOpenChange: handleSheetOpenChange,
 	};

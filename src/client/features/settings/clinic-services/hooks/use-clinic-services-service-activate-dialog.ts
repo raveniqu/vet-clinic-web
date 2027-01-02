@@ -1,35 +1,32 @@
 import { useCallback, useMemo } from "react";
 import { useUpdateServiceCatalogMutation } from "#/client/caches/core/mutates/update-service-catalog.mutate";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import {
+	useClinicServicesDialogsActionsContext,
+	useClinicServicesDialogsStateContext,
+} from "../contexts/clinic-services-dialogs.context";
 import {
 	buildActivateServiceCatalogPayload,
 	formatThbCurrency,
 } from "../helpers/clinic-services.helper";
-import { resolveEffectiveActivePrice } from "../helpers/clinic-services-price.helper";
 
 export function useClinicServicesServiceActivateDialog() {
-	const { catalogs, prices, activatePromptServiceId, closeActivatePrompt } =
-		useClinicServicesBrowserContext();
+	const { catalogsById, activePriceByCatalogId } =
+		useClinicServicesDataContext();
+	const { activatePromptServiceId } = useClinicServicesDialogsStateContext();
+	const { closeActivatePrompt } = useClinicServicesDialogsActionsContext();
 	const updateCatalogMutation = useUpdateServiceCatalogMutation();
 
-	const service = useMemo(
-		() =>
-			activatePromptServiceId !== null
-				? (catalogs.find(
-						(srv) => srv.serviceCatalogId === activatePromptServiceId,
-					) ?? null)
-				: null,
-		[activatePromptServiceId, catalogs],
-	);
+	const service =
+		activatePromptServiceId !== null
+			? (catalogsById.get(activatePromptServiceId) ?? null)
+			: null;
 
 	const activePriceText = useMemo(() => {
 		if (activatePromptServiceId === null) return "";
-		const activePrice = resolveEffectiveActivePrice(
-			activatePromptServiceId,
-			prices,
-		);
+		const activePrice = activePriceByCatalogId.get(activatePromptServiceId);
 		return activePrice ? formatThbCurrency(activePrice.unitPrice) : "";
-	}, [activatePromptServiceId, prices]);
+	}, [activatePromptServiceId, activePriceByCatalogId]);
 
 	const onOpenChange = useCallback(
 		(nextOpen: boolean) => {
