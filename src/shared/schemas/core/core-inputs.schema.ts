@@ -30,7 +30,6 @@ import {
 	serviceCatalogStatusSchema,
 	servicePriceEditableStatusSchema,
 	servicePriceLifecycleStatusSchema,
-	servicePriceStatusSchema,
 } from "./core-enums.schema";
 
 function hasValidEffectiveRange(
@@ -236,21 +235,6 @@ export type ReorderServiceCategoriesInput = z.infer<
 	typeof reorderServiceCategoriesInputSchema
 >;
 
-export const listServiceCatalogsQueryInputSchema = z.object({
-	categoryId: z.int().positive().optional(),
-	status: serviceCatalogStatusSchema.optional(),
-});
-export type ListServiceCatalogsQueryInput = z.infer<
-	typeof listServiceCatalogsQueryInputSchema
->;
-
-export const getServiceCatalogByIdInputSchema = z.object({
-	serviceCatalogId: z.int().positive(),
-});
-export type GetServiceCatalogByIdInput = z.infer<
-	typeof getServiceCatalogByIdInputSchema
->;
-
 export const createInitialServicePriceInputSchema = z
 	.object({
 		unitPrice: z
@@ -362,14 +346,6 @@ export const updateServiceCatalogInputSchema = z.object({
 });
 export type UpdateServiceCatalogInput = z.infer<
 	typeof updateServiceCatalogInputSchema
->;
-
-export const listServicePricesQueryInputSchema = z.object({
-	serviceCatalogId: z.int().positive().optional(),
-	status: servicePriceStatusSchema.optional(),
-});
-export type ListServicePricesQueryInput = z.infer<
-	typeof listServicePricesQueryInputSchema
 >;
 
 export const createServicePriceInputSchema = z

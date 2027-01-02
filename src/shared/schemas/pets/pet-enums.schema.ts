@@ -16,11 +16,7 @@ export const petCodeSchema = z
 	.regex(PET_CODE_PATTERN);
 export type PetCodeDto = z.infer<typeof petCodeSchema>;
 
-export const petSpeciesGroupSchema = coreSpeciesGroupSchema.extract([
-	"CANINE",
-	"FELINE",
-	"EXOTIC",
-]);
+export const petSpeciesGroupSchema = coreSpeciesGroupSchema;
 export type PetSpeciesGroupDto = z.infer<typeof petSpeciesGroupSchema>;
 
 export const petSexSchema = z.enum(["MALE", "FEMALE", "UNKNOWN"]);

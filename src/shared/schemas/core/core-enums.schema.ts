@@ -57,16 +57,7 @@ export const servicePriceStatusSchema = z.enum([
 ]);
 export type ServicePriceStatusDto = z.infer<typeof servicePriceStatusSchema>;
 
-export const coreSpeciesGroupSchema = z.enum([
-	"CANINE",
-	"FELINE",
-	"RABBIT",
-	"HAMSTER",
-	"AVIAN",
-	"SNAKE",
-	"TURTLE",
-	"EXOTIC",
-]);
+export const coreSpeciesGroupSchema = z.enum(["CANINE", "FELINE", "EXOTIC"]);
 export type CoreSpeciesGroupDto = z.infer<typeof coreSpeciesGroupSchema>;
 
 export const standardServiceCategoryCodeSchema = z.enum([

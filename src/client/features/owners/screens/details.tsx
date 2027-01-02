@@ -1,10 +1,4 @@
-import {
-	Calendar,
-	CircleUserRound,
-	PawPrint,
-	Receipt,
-	Undo2,
-} from "lucide-react";
+import { CircleUserRound, PawPrint, Undo2 } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { PetFormProvider } from "#/client/features/pets/contexts/pet-form.context";
 import {
@@ -20,8 +14,6 @@ import {
 	TabsTrigger,
 } from "#/client/shared/shadcn/components/ui/tabs";
 import { OwnersDeleteAlertDialog } from "../components/dashboard/owners-delete-alert-dialog";
-import { OwnerAppointments } from "../components/details/owner-appointments";
-import { OwnerBillingRecords } from "../components/details/owner-billing-records";
 import { OwnerDetailsHeader } from "../components/details/owner-details-header";
 import { OwnerGeneralInfo } from "../components/details/owner-general-info";
 import { OwnerPetsOwned } from "../components/details/owner-pets-owned";
@@ -67,28 +59,12 @@ export function OwnerDetailsScreen() {
 										<PawPrint aria-hidden="true" />
 										<span>สัตว์เลี้ยง</span>
 									</TabsTrigger>
-									<TabsTrigger value="appointments">
-										<Calendar aria-hidden="true" />
-										<span>นัดหมาย</span>
-									</TabsTrigger>
-									<TabsTrigger value="billing-records">
-										<Receipt aria-hidden="true" />
-										<span>การชำระเงิน</span>
-									</TabsTrigger>
 								</TabsList>
 								<TabsContent value="general-info">
 									{activeTab === "general-info" ? <OwnerGeneralInfo /> : null}
 								</TabsContent>
 								<TabsContent value="pets-owned">
 									{activeTab === "pets-owned" ? <OwnerPetsOwned /> : null}
-								</TabsContent>
-								<TabsContent value="appointments">
-									{activeTab === "appointments" ? <OwnerAppointments /> : null}
-								</TabsContent>
-								<TabsContent value="billing-records">
-									{activeTab === "billing-records" ? (
-										<OwnerBillingRecords />
-									) : null}
 								</TabsContent>
 							</Tabs>
 						</AppDashboardContent>

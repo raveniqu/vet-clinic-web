@@ -1,13 +1,5 @@
-import type {
-	ServicePriceLifecycleStatusDto,
-	ServicePriceStatusDto,
-} from "#/shared/schemas/core/core-enums.schema";
+import type { ServicePriceLifecycleStatusDto } from "#/shared/schemas/core/core-enums.schema";
 import type { ServicePrice } from "../entities/service-price.entity";
-
-export interface ListServicePricesFilter {
-	readonly serviceCatalogId?: number;
-	readonly status?: ServicePriceStatusDto;
-}
 
 export interface CreateServicePriceCommand {
 	readonly price: ServicePrice;
@@ -21,7 +13,7 @@ export interface TransitionServicePriceStatusCommand {
 }
 
 export interface IServicePriceRepository {
-	findAll(filter?: ListServicePricesFilter): Promise<ServicePrice[]>;
+	findAll(): Promise<ServicePrice[]>;
 	create(command: CreateServicePriceCommand): Promise<number>;
 	updateDraft(price: ServicePrice): Promise<void>;
 	transitionStatus(command: TransitionServicePriceStatusCommand): Promise<void>;

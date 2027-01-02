@@ -3,7 +3,6 @@ import { ServiceCatalog } from "#/server/domain/core/entities/service-catalog.en
 import type {
 	CreatedServiceCatalogResult,
 	IServiceCatalogRepository,
-	ListServiceCatalogsFilter,
 } from "#/server/domain/core/interfaces/service-catalog.interface";
 import type { ApiClient } from "../http/api-client";
 import { assertPositiveIntId } from "../http/post-create-retry";
@@ -12,34 +11,18 @@ import {
 	createServiceCatalogApiRequestSchema,
 	createServiceCatalogApiResponseSchema,
 	getServiceCatalogsApiResponseSchema,
-	serviceCatalogApiItemSchema,
 	updateServiceCatalogApiRequestSchema,
 } from "./service-catalog-api.schemas";
 
 export class ApiServiceCatalogRepository implements IServiceCatalogRepository {
 	constructor(private readonly apiClient: ApiClient) {}
 
-	async findAll(filter?: ListServiceCatalogsFilter): Promise<ServiceCatalog[]> {
+	async findAll(): Promise<ServiceCatalog[]> {
 		const wire = await this.apiClient.getJson(
 			"/api/v1/clinic-settings/service-catalogs",
 			getServiceCatalogsApiResponseSchema,
-			{
-				query: {
-					category_id: filter?.categoryId,
-					status: filter?.status,
-				},
-			},
 		);
 		return wire.service_catalogs.map((item) => this.toEntity(item));
-	}
-
-	async findById(serviceCatalogId: number): Promise<ServiceCatalog | null> {
-		assertPositiveIntId(serviceCatalogId, "serviceCatalogId");
-		const wire = await this.apiClient.getOptionalJson(
-			`/api/v1/clinic-settings/service-catalogs/${serviceCatalogId}`,
-			serviceCatalogApiItemSchema,
-		);
-		return wire ? this.toEntity(wire) : null;
 	}
 
 	async create(catalog: ServiceCatalog): Promise<CreatedServiceCatalogResult> {

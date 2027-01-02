@@ -2,7 +2,6 @@ import { ServicePrice } from "#/server/domain/core/entities/service-price.entity
 import type {
 	CreateServicePriceCommand,
 	IServicePriceRepository,
-	ListServicePricesFilter,
 	TransitionServicePriceStatusCommand,
 } from "#/server/domain/core/interfaces/service-price.interface";
 import type { ApiClient } from "../http/api-client";
@@ -19,16 +18,10 @@ import {
 export class ApiServicePriceRepository implements IServicePriceRepository {
 	constructor(private readonly apiClient: ApiClient) {}
 
-	async findAll(filter?: ListServicePricesFilter): Promise<ServicePrice[]> {
+	async findAll(): Promise<ServicePrice[]> {
 		const wire = await this.apiClient.getJson(
 			"/api/v1/clinic-settings/service-prices",
 			getServicePricesApiResponseSchema,
-			{
-				query: {
-					service_catalog_id: filter?.serviceCatalogId,
-					status: filter?.status,
-				},
-			},
 		);
 		return wire.service_prices.map((item) => this.toEntity(item));
 	}
