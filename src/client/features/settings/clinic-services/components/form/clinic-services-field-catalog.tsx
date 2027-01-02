@@ -56,7 +56,6 @@ export function ClinicServicesFieldCatalog() {
 		handlePreBufferChange,
 		handlePostBufferChange,
 		handleRequiresAppointmentChange,
-		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,
 	} = useClinicServicesFieldCatalog();
 
@@ -182,26 +181,6 @@ export function ClinicServicesFieldCatalog() {
 							</FieldLabel>
 							<AppFieldDescription className="text-xs leading-relaxed">
 								ใช้แสดงเป็นตัวเลือกเมื่อสร้างคิวนัดหมายในปฏิทินคลินิก
-							</AppFieldDescription>
-						</FieldContent>
-					</Field>
-
-					<Field orientation="horizontal">
-						<Checkbox
-							id="create-service-requires-vet"
-							checked={values.requiresVeterinarian}
-							onCheckedChange={handleRequiresVeterinarianChange}
-							disabled={isSubmitting}
-						/>
-						<FieldContent className="gap-1">
-							<FieldLabel
-								htmlFor="create-service-requires-vet"
-								className="cursor-pointer text-sm leading-snug font-medium"
-							>
-								ต้องระบุสัตวแพทย์ผู้ดูแล
-							</FieldLabel>
-							<AppFieldDescription className="text-xs leading-relaxed">
-								บังคับมอบหมายสัตวแพทย์ผู้รับผิดชอบเมื่อให้บริการนี้
 							</AppFieldDescription>
 						</FieldContent>
 					</Field>

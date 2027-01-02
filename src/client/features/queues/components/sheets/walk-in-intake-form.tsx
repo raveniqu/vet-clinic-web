@@ -18,7 +18,6 @@ export function WalkInIntakeForm() {
 		selectedPriority,
 		priorityImpactText,
 		positionEstimate,
-		vetOptions,
 		visitReasonPresets,
 		applyVisitReasonPreset,
 	} = useWalkInIntakeForm();
@@ -89,16 +88,6 @@ export function WalkInIntakeForm() {
 							rows={3}
 							disabled={isDisabled}
 							placeholder="ระบุอาการที่สังเกตได้ ระยะเวลา หรือความต้องการรับบริการ..."
-						/>
-					)}
-				</form.AppField>
-
-				<form.AppField name="veterinarianId">
-					{(field) => (
-						<field.SelectField
-							label="มอบหมายสัตวแพทย์ผู้ตรวจ"
-							disabled={isDisabled}
-							options={vetOptions}
 						/>
 					)}
 				</form.AppField>

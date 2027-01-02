@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { RemoveEncounterClinicServiceInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { EncounterMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import { removeEncounterClinicServiceInStore } from "../mocks/encounters.mock-store";
@@ -9,7 +10,10 @@ export function useRemoveEncounterClinicServiceMutation() {
 
 	return useMutation({
 		mutationFn: (input: RemoveEncounterClinicServiceInput) =>
-			removeEncounterClinicServiceInStore(input),
+			removeEncounterClinicServiceInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as EncounterMutationResponse;

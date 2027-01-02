@@ -1,10 +1,6 @@
 import type { AuthStaffRoleDto } from "#/shared/schemas/auth/auth-enums.schema";
 
-export type EncounterClinicalStaffRole =
-	| AuthStaffRoleDto
-	| "CLINIC_OWNER"
-	| "VETERINARIAN"
-	| "VET_ASSISTANT";
+export type EncounterClinicalStaffRole = AuthStaffRoleDto;
 
 export interface EncounterRbacPermissions {
 	readonly canAccessEncounterWorkspace: boolean;
@@ -21,7 +17,6 @@ export interface EncounterRbacPermissions {
 	readonly canSkipVaccinePlan: boolean;
 	readonly canReportAdverseReaction: boolean;
 	readonly canRecordVaccination: boolean;
-	readonly mustAssignSupervisingVetForVaccine: boolean;
 	readonly canCloseEncounter: boolean;
 	readonly canMarkPetDeceased: boolean;
 	readonly canRecordVitalsAndIntake: boolean;
@@ -47,7 +42,7 @@ export interface EncounterRbacPermissions {
 export function getEncounterRbacPermissions(
 	role: EncounterClinicalStaffRole | null | undefined,
 ): EncounterRbacPermissions {
-	if (role === "ADMIN" || role === "CLINIC_OWNER" || role === "VETERINARIAN") {
+	if (role === "ADMIN") {
 		return {
 			canAccessEncounterWorkspace: true,
 			canViewEncounterDetail: true,
@@ -63,7 +58,6 @@ export function getEncounterRbacPermissions(
 			canSkipVaccinePlan: true,
 			canReportAdverseReaction: true,
 			canRecordVaccination: true,
-			mustAssignSupervisingVetForVaccine: false,
 			canCloseEncounter: true,
 			canMarkPetDeceased: true,
 			canRecordVitalsAndIntake: true,
@@ -87,43 +81,42 @@ export function getEncounterRbacPermissions(
 		};
 	}
 
-	if (role === "VET_ASSISTANT") {
+	if (role === "RECEPTIONIST") {
 		return {
 			canAccessEncounterWorkspace: true,
 			canViewEncounterDetail: true,
 			canCreateDirectEmergency: false,
-			canReceiveFromQueue: true,
+			canReceiveFromQueue: false,
 			canCancelEncounter: false,
 			canTransitionEncounterStatus: false,
 			canPivotEncounterType: false,
 			canConfirmSafety: false,
-			canWriteSafetySuspectedItems: true,
+			canWriteSafetySuspectedItems: false,
 			canVerifyOrResolveSafetyItem: false,
 			canManageMedicalAlerts: false,
 			canSkipVaccinePlan: false,
 			canReportAdverseReaction: false,
-			canRecordVaccination: true,
-			mustAssignSupervisingVetForVaccine: true,
+			canRecordVaccination: false,
 			canCloseEncounter: false,
 			canMarkPetDeceased: false,
-			canRecordVitalsAndIntake: true,
+			canRecordVitalsAndIntake: false,
 			canManageTab3Orders: false,
 			canOrderDiagnostics: false,
-			canEnterDiagnosticResults: true,
+			canEnterDiagnosticResults: false,
 			canReviewDiagnosticResults: false,
 			canCancelDiagnosticOrders: false,
-			canManageEstimates: true,
+			canManageEstimates: false,
 			canDecideEstimateOutcome: false,
 			canManageTreatmentConsents: false,
-			canAttachConsentEvidence: true,
+			canAttachConsentEvidence: false,
 			canManageSurgeryRecords: false,
-			canRecordAnesthesiaMonitoring: true,
+			canRecordAnesthesiaMonitoring: false,
 			canDeleteAnesthesiaMonitoring: false,
 			canManageFollowUps: false,
-			canCompletePhoneFollowUps: true,
+			canCompletePhoneFollowUps: false,
 			canIssueMedicalDocuments: false,
 			canCreateClinicalAmendments: false,
-			isReadOnlyMode: false,
+			isReadOnlyMode: true,
 		};
 	}
 
@@ -142,7 +135,6 @@ export function getEncounterRbacPermissions(
 		canSkipVaccinePlan: false,
 		canReportAdverseReaction: false,
 		canRecordVaccination: false,
-		mustAssignSupervisingVetForVaccine: false,
 		canCloseEncounter: false,
 		canMarkPetDeceased: false,
 		canRecordVitalsAndIntake: false,

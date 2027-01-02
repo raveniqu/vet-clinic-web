@@ -75,8 +75,6 @@ export const surgeryRecordSheetFormSchema = z.object({
 		.min(2, "กรุณาระบุชื่อหัตถการหรือการผ่าตัด")
 		.max(ENCOUNTER_SURGERY_NAME_MAX_LENGTH),
 	treatmentConsentId: z.string().trim(),
-	leadVeterinarianId: z.string().trim().min(1, "กรุณาเลือกสัตวแพทย์ผู้ทำหัตถการ"),
-	assistantStaffId: z.string().trim(),
 	anesthesiaType: surgeryAnesthesiaTypeSchema,
 	anestheticAgentsUsed: z
 		.string()

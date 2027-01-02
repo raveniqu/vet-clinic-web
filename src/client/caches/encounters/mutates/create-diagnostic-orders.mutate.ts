@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { CreateDiagnosticOrdersInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { EncounterMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import { createDiagnosticOrdersInStore } from "../mocks/encounters.mock-store";
@@ -9,7 +10,10 @@ export function useCreateDiagnosticOrdersMutation() {
 
 	return useMutation({
 		mutationFn: (input: CreateDiagnosticOrdersInput) =>
-			createDiagnosticOrdersInStore(input),
+			createDiagnosticOrdersInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as EncounterMutationResponse;

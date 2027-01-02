@@ -125,14 +125,6 @@ export function EncountersCardItem() {
 						</div>
 						<div className="flex items-baseline justify-between gap-4">
 							<dt className="shrink-0 text-xs text-muted-foreground">
-								สัตวแพทย์
-							</dt>
-							<dd className="min-w-0 truncate text-right text-foreground">
-								{card.veterinarianName}
-							</dd>
-						</div>
-						<div className="flex items-baseline justify-between gap-4">
-							<dt className="shrink-0 text-xs text-muted-foreground">
 								เปิดเคสเมื่อ
 							</dt>
 							<dd className="min-w-0 truncate text-right text-foreground tabular-nums">

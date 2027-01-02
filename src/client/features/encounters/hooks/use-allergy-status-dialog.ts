@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useUpdateEncounterPetAllergyStatusMutation } from "#/client/caches/encounters/mutates/update-encounter-pet-allergy-status.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import type { AllergyStatusDialogFormValues } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import { allergyStatusDialogFormSchema } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import { useAppForm } from "#/client/shared/components/app-form";
@@ -18,7 +17,7 @@ function buildDefaultValues(
 }
 
 export function useAllergyStatusDialog() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, allergyStatusTarget, closeAllergyStatusDialog } =
 		useEncounterTabSafetyContext();
 	const mutation = useUpdateEncounterPetAllergyStatusMutation();
@@ -41,15 +40,9 @@ export function useAllergyStatusDialog() {
 				return;
 			}
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					payload: {
 						petId: encounter.petId,
 						allergyId: allergyStatusTarget.allergy.allergyId,

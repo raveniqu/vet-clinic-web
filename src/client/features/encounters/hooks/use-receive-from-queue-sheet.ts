@@ -2,7 +2,6 @@ import { useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
 import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
 import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import { useAppForm } from "#/client/shared/components/app-form";
@@ -157,10 +156,6 @@ export function useReceiveFromQueueSheet() {
 		...getQueueBoardQuery(),
 		enabled: receiveFromQueueOpen,
 	});
-	const rosterQuery = useQuery({
-		...getEmployeeRosterQuery(),
-		enabled: receiveFromQueueOpen,
-	});
 
 	const waitingQueues = useMemo<readonly QueueEntryDto[]>(() => {
 		const entries = queueQuery.data?.queueEntries ?? [];
@@ -213,28 +208,6 @@ export function useReceiveFromQueueSheet() {
 		[nowMs, waitingQueues],
 	);
 
-	const vetOptions = useMemo<readonly AppFormSelectOption[]>(() => {
-		const activeRosterVets = (rosterQuery.data?.employees ?? [])
-			.filter(
-				(emp) =>
-					(emp.role === "CLINIC_OWNER" || emp.role === "VETERINARIAN") &&
-					emp.status === "ACTIVE",
-			)
-			.map((emp) => ({ value: String(emp.employeeId), label: emp.fullName }));
-
-		if (activeRosterVets.length > 0) {
-			return activeRosterVets;
-		}
-
-		return (queueQuery.data?.vets ?? []).map((vet) => ({
-			value: String(vet.employeeId),
-			label: vet.fullName,
-		}));
-	}, [queueQuery.data?.vets, rosterQuery.data?.employees]);
-
-	const soleVetOptionValue =
-		vetOptions.length === 1 && vetOptions[0] ? vetOptions[0].value : null;
-
 	const encounterTypeOptions = useMemo<readonly AppFormSelectOption[]>(
 		() =>
 			ENCOUNTER_TYPE_ORDER.map((type) => ({
@@ -265,7 +238,6 @@ export function useReceiveFromQueueSheet() {
 			try {
 				const result = await actionRef.current.receiveEncounterFromQueue({
 					queueEntryId: Number(value.queueEntryId),
-					veterinarianId: Number(value.veterinarianId),
 					encounterType: value.encounterType,
 					chiefComplaint: value.chiefComplaint.trim() || null,
 				});
@@ -293,12 +265,6 @@ export function useReceiveFromQueueSheet() {
 		(entry: QueueEntryDto) => {
 			form.setFieldValue("queueEntryId", String(entry.queueEntryId));
 			form.setFieldValue(
-				"veterinarianId",
-				entry.veterinarianId
-					? String(entry.veterinarianId)
-					: (soleVetOptionValue ?? ""),
-			);
-			form.setFieldValue(
 				"encounterType",
 				resolveDefaultEncounterTypeFromQueue({
 					priorityLevel: entry.priorityLevel,
@@ -308,7 +274,7 @@ export function useReceiveFromQueueSheet() {
 			form.setFieldValue("chiefComplaint", entry.visitReason ?? "");
 			setSubmitError(null);
 		},
-		[form, soleVetOptionValue],
+		[form],
 	);
 
 	useEffect(() => {
@@ -414,7 +380,6 @@ export function useReceiveFromQueueSheet() {
 		selectedQueueContext,
 		selectedQueueEntryId,
 		selectQueueEntry: applyQueueSelection,
-		vetOptions,
 		encounterTypeOptions,
 		submitError,
 		isSubmitting: isReceivingFromQueue,

@@ -11,7 +11,6 @@ import {
 	evaluateMedicationSafetyWarnings,
 	focusFirstInvalidFormControl,
 } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import type {
 	PrescriptionFormItemValues,
 	PrescriptionOrderFormValues,
@@ -25,7 +24,7 @@ import {
 import { useAppForm } from "#/client/shared/components/app-form";
 
 export function usePrescriptionOrderSheet() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const {
 		capabilities,
 		prescriptionProductOptions,
@@ -67,15 +66,9 @@ export function usePrescriptionOrderSheet() {
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canManageOrders || mutation.isPending) return;
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					notes: value.notes.trim() || null,
 					items: value.items.map((row) => ({
 						productId: Number(row.productId),

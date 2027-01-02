@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { CancelEncounterFollowUpInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { EncounterFollowUpMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import { cancelEncounterFollowUpInStore } from "../mocks/encounters.mock-store";
@@ -9,7 +10,10 @@ export function useCancelEncounterFollowUpMutation() {
 
 	return useMutation({
 		mutationFn: (input: CancelEncounterFollowUpInput) =>
-			cancelEncounterFollowUpInStore(input),
+			cancelEncounterFollowUpInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as EncounterFollowUpMutationResponse;

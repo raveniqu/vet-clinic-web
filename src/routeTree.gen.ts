@@ -39,9 +39,6 @@ import { Route as PrivateInventoryProductsIndexRouteImport } from './routes/_pri
 import { Route as PrivateInventoryPurchasingIndexRouteImport } from './routes/_private/inventory/purchasing/index'
 import { Route as PrivateInventoryStockControlIndexRouteImport } from './routes/_private/inventory/stock-control/index'
 import { Route as PrivateInventorySuppliersIndexRouteImport } from './routes/_private/inventory/suppliers/index'
-import { Route as PrivateStaffEmployeesIndexRouteImport } from './routes/_private/staff/employees/index'
-import { Route as PrivateStaffLeavesIndexRouteImport } from './routes/_private/staff/leaves/index'
-import { Route as PrivateStaffSchedulesIndexRouteImport } from './routes/_private/staff/schedules/index'
 
 const PrivateRouteRoute = PrivateRouteRouteImport.update({
   id: '/_private',
@@ -203,23 +200,6 @@ const PrivateInventorySuppliersIndexRoute =
     path: '/inventory/suppliers/',
     getParentRoute: () => PrivateRouteRoute,
   } as any)
-const PrivateStaffEmployeesIndexRoute =
-  PrivateStaffEmployeesIndexRouteImport.update({
-    id: '/staff/employees/',
-    path: '/staff/employees/',
-    getParentRoute: () => PrivateRouteRoute,
-  } as any)
-const PrivateStaffLeavesIndexRoute = PrivateStaffLeavesIndexRouteImport.update({
-  id: '/staff/leaves/',
-  path: '/staff/leaves/',
-  getParentRoute: () => PrivateRouteRoute,
-} as any)
-const PrivateStaffSchedulesIndexRoute =
-  PrivateStaffSchedulesIndexRouteImport.update({
-    id: '/staff/schedules/',
-    path: '/staff/schedules/',
-    getParentRoute: () => PrivateRouteRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PrivateIndexRoute
@@ -250,9 +230,6 @@ export interface FileRoutesByFullPath {
   '/inventory/purchasing/': typeof PrivateInventoryPurchasingIndexRoute
   '/inventory/stock-control/': typeof PrivateInventoryStockControlIndexRoute
   '/inventory/suppliers/': typeof PrivateInventorySuppliersIndexRoute
-  '/staff/employees/': typeof PrivateStaffEmployeesIndexRoute
-  '/staff/leaves/': typeof PrivateStaffLeavesIndexRoute
-  '/staff/schedules/': typeof PrivateStaffSchedulesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PrivateIndexRoute
@@ -283,9 +260,6 @@ export interface FileRoutesByTo {
   '/inventory/purchasing': typeof PrivateInventoryPurchasingIndexRoute
   '/inventory/stock-control': typeof PrivateInventoryStockControlIndexRoute
   '/inventory/suppliers': typeof PrivateInventorySuppliersIndexRoute
-  '/staff/employees': typeof PrivateStaffEmployeesIndexRoute
-  '/staff/leaves': typeof PrivateStaffLeavesIndexRoute
-  '/staff/schedules': typeof PrivateStaffSchedulesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -319,9 +293,6 @@ export interface FileRoutesById {
   '/_private/inventory/purchasing/': typeof PrivateInventoryPurchasingIndexRoute
   '/_private/inventory/stock-control/': typeof PrivateInventoryStockControlIndexRoute
   '/_private/inventory/suppliers/': typeof PrivateInventorySuppliersIndexRoute
-  '/_private/staff/employees/': typeof PrivateStaffEmployeesIndexRoute
-  '/_private/staff/leaves/': typeof PrivateStaffLeavesIndexRoute
-  '/_private/staff/schedules/': typeof PrivateStaffSchedulesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -354,9 +325,6 @@ export interface FileRouteTypes {
     | '/inventory/purchasing/'
     | '/inventory/stock-control/'
     | '/inventory/suppliers/'
-    | '/staff/employees/'
-    | '/staff/leaves/'
-    | '/staff/schedules/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -387,9 +355,6 @@ export interface FileRouteTypes {
     | '/inventory/purchasing'
     | '/inventory/stock-control'
     | '/inventory/suppliers'
-    | '/staff/employees'
-    | '/staff/leaves'
-    | '/staff/schedules'
   id:
     | '__root__'
     | '/_private'
@@ -422,9 +387,6 @@ export interface FileRouteTypes {
     | '/_private/inventory/purchasing/'
     | '/_private/inventory/stock-control/'
     | '/_private/inventory/suppliers/'
-    | '/_private/staff/employees/'
-    | '/_private/staff/leaves/'
-    | '/_private/staff/schedules/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -644,27 +606,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateInventorySuppliersIndexRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
-    '/_private/staff/employees/': {
-      id: '/_private/staff/employees/'
-      path: '/staff/employees'
-      fullPath: '/staff/employees/'
-      preLoaderRoute: typeof PrivateStaffEmployeesIndexRouteImport
-      parentRoute: typeof PrivateRouteRoute
-    }
-    '/_private/staff/leaves/': {
-      id: '/_private/staff/leaves/'
-      path: '/staff/leaves'
-      fullPath: '/staff/leaves/'
-      preLoaderRoute: typeof PrivateStaffLeavesIndexRouteImport
-      parentRoute: typeof PrivateRouteRoute
-    }
-    '/_private/staff/schedules/': {
-      id: '/_private/staff/schedules/'
-      path: '/staff/schedules'
-      fullPath: '/staff/schedules/'
-      preLoaderRoute: typeof PrivateStaffSchedulesIndexRouteImport
-      parentRoute: typeof PrivateRouteRoute
-    }
   }
 }
 
@@ -709,9 +650,6 @@ interface PrivateRouteRouteChildren {
   PrivateInventoryPurchasingIndexRoute: typeof PrivateInventoryPurchasingIndexRoute
   PrivateInventoryStockControlIndexRoute: typeof PrivateInventoryStockControlIndexRoute
   PrivateInventorySuppliersIndexRoute: typeof PrivateInventorySuppliersIndexRoute
-  PrivateStaffEmployeesIndexRoute: typeof PrivateStaffEmployeesIndexRoute
-  PrivateStaffLeavesIndexRoute: typeof PrivateStaffLeavesIndexRoute
-  PrivateStaffSchedulesIndexRoute: typeof PrivateStaffSchedulesIndexRoute
 }
 
 const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
@@ -740,9 +678,6 @@ const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateInventoryStockControlIndexRoute:
     PrivateInventoryStockControlIndexRoute,
   PrivateInventorySuppliersIndexRoute: PrivateInventorySuppliersIndexRoute,
-  PrivateStaffEmployeesIndexRoute: PrivateStaffEmployeesIndexRoute,
-  PrivateStaffLeavesIndexRoute: PrivateStaffLeavesIndexRoute,
-  PrivateStaffSchedulesIndexRoute: PrivateStaffSchedulesIndexRoute,
 }
 
 const PrivateRouteRouteWithChildren = PrivateRouteRoute._addFileChildren(

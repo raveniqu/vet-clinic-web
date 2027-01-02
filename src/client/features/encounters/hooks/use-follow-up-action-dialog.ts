@@ -4,7 +4,6 @@ import { useCompleteEncounterFollowUpMutation } from "#/client/caches/encounters
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabDocumentsContext } from "#/client/features/encounters/contexts/encounter-tab-documents.context";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import type { FollowUpActionDialogFormValues } from "#/client/features/encounters/models/encounters-documents-forms.model";
 import {
 	FOLLOW_UP_CANCEL_PRESETS,
@@ -16,7 +15,7 @@ import { useAppForm } from "#/client/shared/components/app-form";
 
 export function useFollowUpActionDialog() {
 	const formId = useId();
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { followUpActionTarget, closeFollowUpActionDialog } =
 		useEncounterTabDocumentsContext();
 
@@ -26,11 +25,6 @@ export function useFollowUpActionDialog() {
 
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const { encounter } = merged.detail;
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: encounter.veterinarianId,
-	});
 
 	const mode = followUpActionTarget?.mode ?? "complete";
 	const followUp = followUpActionTarget?.followUp ?? null;
@@ -59,16 +53,12 @@ export function useFollowUpActionDialog() {
 				if (mode === "complete") {
 					await completeMutation.mutateAsync({
 						encounterId: encounter.encounterId,
-						actorStaffId: actor.actorStaffId,
-						actorRole: actor.actorRole,
 						followUpId: followUp.followUpId,
 						completionNotes: trimmedNote || null,
 					});
 				} else {
 					await cancelMutation.mutateAsync({
 						encounterId: encounter.encounterId,
-						actorStaffId: actor.actorStaffId,
-						actorRole: actor.actorRole,
 						followUpId: followUp.followUpId,
 						cancellationReason: trimmedNote,
 					});

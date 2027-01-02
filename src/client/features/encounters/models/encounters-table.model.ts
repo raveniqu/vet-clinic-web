@@ -17,7 +17,6 @@ export type EncounterColumnKey =
 	| "encounter"
 	| "petOwner"
 	| "encounterType"
-	| "veterinarian"
 	| "status"
 	| "timing"
 	| "chiefComplaint"
@@ -25,14 +24,7 @@ export type EncounterColumnKey =
 	| "closedAt";
 
 export const DEFAULT_VISIBLE_ENCOUNTER_COLUMNS: readonly EncounterColumnKey[] =
-	[
-		"encounter",
-		"petOwner",
-		"encounterType",
-		"veterinarian",
-		"status",
-		"timing",
-	];
+	["encounter", "petOwner", "encounterType", "status", "timing"];
 
 export const LOCKED_ENCOUNTER_COLUMNS: ReadonlySet<EncounterColumnKey> =
 	new Set(["encounter"]);
@@ -53,11 +45,6 @@ export const ENCOUNTER_COLUMN_OPTIONS: readonly TableColumnDefinition<EncounterC
 		{
 			key: "encounterType",
 			label: "ประเภทเคส",
-			defaultVisible: true,
-		},
-		{
-			key: "veterinarian",
-			label: "สัตวแพทย์",
 			defaultVisible: true,
 		},
 		{

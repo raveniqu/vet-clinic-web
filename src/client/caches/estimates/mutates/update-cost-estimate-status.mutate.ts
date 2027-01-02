@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { UpdateCostEstimateStatusInput } from "#/shared/schemas/estimates/estimate-inputs.schema";
 import type { CostEstimateMutationResponse } from "#/shared/schemas/estimates/estimate-responses.schema";
 import { updateCostEstimateStatusInStore } from "../mocks/estimates.mock-store";
@@ -9,7 +10,10 @@ export function useUpdateCostEstimateStatusMutation() {
 
 	return useMutation({
 		mutationFn: (input: UpdateCostEstimateStatusInput) =>
-			updateCostEstimateStatusInStore(input),
+			updateCostEstimateStatusInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as CostEstimateMutationResponse;

@@ -24,7 +24,6 @@ export function AppointmentNewFieldDateTime() {
 		startTimeOptions,
 		durationOptions,
 		endTimeLabel,
-		vetOptions,
 		slotEvaluation,
 		nextAvailableSlots,
 		handleApplySuggestedSlot,
@@ -39,7 +38,7 @@ export function AppointmentNewFieldDateTime() {
 		<AppFieldSet className="gap-4">
 			<AppFieldLegend>
 				<Clock />
-				<span>วัน เวลา และสัตวแพทย์</span>
+				<span>วันและเวลา</span>
 			</AppFieldLegend>
 
 			<FieldGroup className="gap-4">
@@ -90,19 +89,6 @@ export function AppointmentNewFieldDateTime() {
 					</form.AppField>
 				</div>
 
-				<form.AppField
-					name="veterinarianId"
-					listeners={{ onChange: handleScheduleFieldEdited }}
-				>
-					{(field) => (
-						<field.SelectField
-							label="สัตวแพทย์ผู้รับตรวจ"
-							placeholder="เลือกสัตวแพทย์"
-							options={vetOptions}
-						/>
-					)}
-				</form.AppField>
-
 				{!slotEvaluation.isAvailable ? (
 					<AppAlert
 						alertType="negative"
@@ -119,14 +105,14 @@ export function AppointmentNewFieldDateTime() {
 										</span>
 										{nextAvailableSlots.map((slot) => (
 											<Button
-												key={`${slot.appointmentDate}-${slot.startMinuteOfDay}-${slot.veterinarianId}`}
+												key={`${slot.appointmentDate}-${slot.startMinuteOfDay}`}
 												type="button"
 												variant="outline"
 												size="xs"
 												onClick={() => handleApplySuggestedSlot(slot)}
 											>
 												{formatThaiShortDate(slot.appointmentDate)}{" "}
-												{slot.timeRangeLabel} ({slot.vetName})
+												{slot.timeRangeLabel}
 											</Button>
 										))}
 									</div>

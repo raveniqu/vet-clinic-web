@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useCancelDiagnosticOrderMutation } from "#/client/caches/encounters/mutates/cancel-diagnostic-order.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabDiagnosticsContext } from "#/client/features/encounters/contexts/encounter-tab-diagnostics.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import {
 	DIAGNOSTIC_CANCEL_REASON_PRESETS,
 	diagnosticCancelFormSchema,
@@ -11,7 +10,7 @@ import {
 import { useAppForm } from "#/client/shared/components/app-form";
 
 export function useDiagnosticCancelDialog() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, cancelTargetOrder, closeCancelDialog } =
 		useEncounterTabDiagnosticsContext();
 	const mutation = useCancelDiagnosticOrderMutation();
@@ -35,15 +34,9 @@ export function useDiagnosticCancelDialog() {
 				return;
 			}
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					diagnosticOrderId: cancelTargetOrder.diagnosticOrderId,
 					cancellationReason: value.cancellationReason.trim(),
 				});

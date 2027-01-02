@@ -49,7 +49,6 @@ export function ClinicServicesServiceEditTabDuration() {
 		handlePreBufferChange,
 		handlePostBufferChange,
 		handleRequiresAppointmentChange,
-		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,
 	} = useClinicServicesServiceEditTabDuration();
 
@@ -133,23 +132,6 @@ export function ClinicServicesServiceEditTabDuration() {
 							className="cursor-pointer text-sm leading-snug font-medium"
 						>
 							ต้องทำการนัดหมายล่วงหน้า
-						</FieldLabel>
-					</FieldContent>
-				</Field>
-
-				<Field orientation="horizontal">
-					<Checkbox
-						id="edit-service-requires-vet"
-						checked={values.requiresVeterinarian}
-						onCheckedChange={handleRequiresVeterinarianChange}
-						disabled={isFormDisabled}
-					/>
-					<FieldContent className="gap-1">
-						<FieldLabel
-							htmlFor="edit-service-requires-vet"
-							className="cursor-pointer text-sm leading-snug font-medium"
-						>
-							ต้องระบุสัตวแพทย์ผู้ดูแล
 						</FieldLabel>
 					</FieldContent>
 				</Field>

@@ -54,12 +54,6 @@ export function mapEmergencyClientToWalkInState(
 	};
 }
 
-export function parseSelectVetId(value: string): number | null {
-	if (!value || value === "UNASSIGNED") return null;
-	const parsed = Number(value);
-	return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}
-
 export function mapWalkInFormToInput(
 	selectedPet: SelectedPatientSnapshotState,
 	values: WalkInIntakeFormValues,
@@ -69,7 +63,6 @@ export function mapWalkInFormToInput(
 		petSnapshot: selectedPet.petSnapshot,
 		priorityLevel: values.priorityLevel,
 		visitReason: values.visitReason,
-		veterinarianId: parseSelectVetId(values.veterinarianId),
 		notes: values.notes.trim() || null,
 	});
 }
@@ -103,7 +96,6 @@ export function mapEmergencyRegistrationToQueueInput(
 		speciesGroup: resolveCoreSpeciesGroupFromCode(speciesCode),
 		verbalPrivacyAccepted: true,
 		visitReason: values.visitReason.trim(),
-		veterinarianId: parseSelectVetId(values.veterinarianId),
 		notes: values.notes.trim() || null,
 	});
 }
@@ -187,7 +179,6 @@ export function mapDetailEditFormToInput(
 	return updateQueueEntryInputSchema.parse({
 		queueEntryId,
 		priorityLevel: values.priorityLevel,
-		veterinarianId: parseSelectVetId(values.veterinarianId),
 		visitReason: values.visitReason,
 		notes: values.notes.trim() || null,
 	});

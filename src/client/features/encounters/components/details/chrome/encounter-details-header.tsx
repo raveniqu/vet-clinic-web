@@ -86,8 +86,6 @@ export function EncounterDetailsHeader() {
 						อาการสำคัญ: {encounter.chiefComplaint ?? "ยังไม่ระบุอาการสำคัญ"}
 					</span>
 					<span> · </span>
-					<span>{encounter.veterinarianName}</span>
-					<span> · </span>
 					<span className="tabular-nums">
 						เริ่ม {startedLabel} ({elapsedLabel})
 					</span>

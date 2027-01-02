@@ -221,8 +221,8 @@ export function EncounterVaccineHistoryCard() {
 													: ""}
 											</span>
 										) : null}
-										{record.responsibleVetName ? (
-											<span>สัตวแพทย์: {record.responsibleVetName}</span>
+										{record.administeredByName ? (
+											<span>ผู้ดำเนินการ: {record.administeredByName}</span>
 										) : record.externalClinicName ? (
 											<span>
 												คลินิกเดิม: {record.externalClinicName}

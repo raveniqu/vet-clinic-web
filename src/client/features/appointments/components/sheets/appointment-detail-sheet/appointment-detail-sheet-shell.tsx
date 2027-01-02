@@ -1,6 +1,5 @@
 import { AppointmentDetailCancelDialog } from "#/client/features/appointments/components/dialogs/appointment-detail-cancel-dialog";
 import { AppointmentDetailNoShowDialog } from "#/client/features/appointments/components/dialogs/appointment-detail-no-show-dialog";
-import { AppointmentDetailReassignVetDialog } from "#/client/features/appointments/components/dialogs/appointment-detail-reassign-vet-dialog";
 import { AppointmentDetailReminderDialog } from "#/client/features/appointments/components/dialogs/appointment-detail-reminder-dialog";
 import { AppointmentDetailRescheduleDialog } from "#/client/features/appointments/components/dialogs/appointment-detail-reschedule-dialog";
 import { AppointmentDetailEditForm } from "#/client/features/appointments/components/form/appointment-detail-edit-form";
@@ -69,7 +68,6 @@ export function AppointmentDetailSheetShell() {
 			/>
 
 			<AppointmentDetailRescheduleDialog />
-			<AppointmentDetailReassignVetDialog />
 			<AppointmentDetailReminderDialog />
 			<AppointmentDetailNoShowDialog />
 			<AppointmentDetailCancelDialog />

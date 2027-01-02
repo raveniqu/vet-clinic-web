@@ -35,10 +35,6 @@ export const encountersRouteSearchSchema = z.object({
 		normalizeArraySearchParam,
 		z.array(encounterTypeSchema).optional(),
 	),
-	vetIds: z.preprocess(
-		normalizeArraySearchParam,
-		z.array(z.coerce.number().int().positive()).optional(),
-	),
 	closedTodayOnly: z.preprocess(
 		normalizeBooleanSearchParam,
 		z.boolean().optional(),
@@ -61,10 +57,6 @@ export function pickEncountersApiSearchParams(
 		encounterTypes:
 			routeSearch.encounterTypes && routeSearch.encounterTypes.length > 0
 				? routeSearch.encounterTypes
-				: undefined,
-		vetIds:
-			routeSearch.vetIds && routeSearch.vetIds.length > 0
-				? routeSearch.vetIds
 				: undefined,
 		closedTodayOnly: routeSearch.closedTodayOnly ? true : undefined,
 	};

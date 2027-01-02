@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { EncounterUpdatePetChronicConditionStatusInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import type { EncounterMutationResponse } from "#/shared/schemas/encounters/encounter-responses.schema";
 import { updateEncounterChronicConditionStatusInStore } from "../mocks/encounters.mock-store";
@@ -9,7 +10,10 @@ export function useUpdateEncounterChronicConditionStatusMutation() {
 
 	return useMutation({
 		mutationFn: (input: EncounterUpdatePetChronicConditionStatusInput) =>
-			updateEncounterChronicConditionStatusInStore(input),
+			updateEncounterChronicConditionStatusInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as EncounterMutationResponse;

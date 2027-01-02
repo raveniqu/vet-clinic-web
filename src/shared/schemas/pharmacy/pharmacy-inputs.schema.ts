@@ -53,7 +53,6 @@ export const dispenseInClinicVaccineInputSchema = z.object({
 	petId: z.int().positive(),
 	vaccinationRecordId: z.int().positive(),
 	administeredDate: z.iso.date(),
-	dispensedByName: z.string().trim().min(1),
 	preventiveItemName: z.string().trim().min(1),
 });
 export type DispenseInClinicVaccineInput = z.infer<

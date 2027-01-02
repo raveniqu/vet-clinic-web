@@ -5,12 +5,8 @@ import { useClipboardCopy } from "#/client/shared/hooks/use-clipboard-copy";
 
 export function useAppointmentImpactedCard() {
 	const item = useAppointmentImpactedItemContext();
-	const {
-		openOverview,
-		openQuickReassignVet,
-		openQuickReschedule,
-		openQuickCancel,
-	} = useAppointmentImpactedContext();
+	const { openOverview, openQuickReschedule, openQuickCancel } =
+		useAppointmentImpactedContext();
 	const { copyValue, isCopied } = useClipboardCopy<"phone">();
 
 	const handleCopyPhone = useCallback(() => {
@@ -20,10 +16,6 @@ export function useAppointmentImpactedCard() {
 	const handleOpenOverview = useCallback(() => {
 		openOverview(item.appointmentId);
 	}, [item.appointmentId, openOverview]);
-
-	const handleReassignVet = useCallback(() => {
-		openQuickReassignVet(item.raw);
-	}, [item.raw, openQuickReassignVet]);
 
 	const handleReschedule = useCallback(() => {
 		openQuickReschedule(item.raw);
@@ -38,7 +30,6 @@ export function useAppointmentImpactedCard() {
 		isPhoneCopied: isCopied("phone"),
 		handleCopyPhone,
 		handleOpenOverview,
-		handleReassignVet,
 		handleReschedule,
 		handleCancel,
 	};

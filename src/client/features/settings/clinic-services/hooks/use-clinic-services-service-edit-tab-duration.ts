@@ -27,7 +27,6 @@ export function useClinicServicesServiceEditTabDuration() {
 		handlePreBufferChange,
 		handlePostBufferChange,
 		handleRequiresAppointmentChange,
-		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,
 	} = useClinicServicesServiceEditFormContext();
 
@@ -59,7 +58,6 @@ export function useClinicServicesServiceEditTabDuration() {
 		handlePreBufferChange,
 		handlePostBufferChange,
 		handleRequiresAppointmentChange,
-		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,
 	};
 }

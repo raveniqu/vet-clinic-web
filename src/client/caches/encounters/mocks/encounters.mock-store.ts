@@ -7,7 +7,6 @@ import {
 	upsertFollowUpFromClinicalInAppointmentStore,
 	upsertVaccinePlanFromClinicalInAppointmentStore,
 } from "#/client/caches/appointments/mocks/appointments.mock-store";
-import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
 import { getCostEstimateByIdSync } from "#/client/caches/estimates/mocks/estimates.mock-store";
 import {
 	confirmSafetyAssessmentInAllergyStore,
@@ -45,6 +44,8 @@ import {
 	syncQueueEntryPetDeceasedInStore,
 	syncQueueEntrySafetyFromEncounterInStore,
 } from "#/client/caches/queues/mocks/queues.mock-store";
+import type { MockSessionActor } from "#/client/caches/shared/mock-actor.helper";
+import { FALLBACK_MOCK_ACTOR } from "#/client/caches/shared/mock-actor.helper";
 import type { RealPatientHydrationMap } from "#/client/caches/shared/real-patient-hydration";
 import { registerPatientHydrationListener } from "#/client/caches/shared/real-patient-hydration";
 import { addDaysToIsoDate } from "#/client/shared/helpers/bangkok-time.helper";
@@ -79,7 +80,6 @@ import type {
 	CreateEncounterPrescriptionInput,
 	CreateMedicalDocumentInput,
 	CreateTreatmentConsentInput,
-	EncounterActorRoleDto,
 	EncounterAdministerPetVaccineInput,
 	EncounterCreatePetAllergyInput,
 	EncounterCreatePetChronicConditionInput,
@@ -187,7 +187,6 @@ import type {
 	EncounterSummaryResponse,
 	EncounterSurgeryRecordDto,
 	EncounterTreatmentConsentDto,
-	EncounterVetSummaryDto,
 	EncounterVitalSignItemDto,
 	MedicalDocumentMutationResponse,
 	PetEncounterNavigationTargetDto,
@@ -233,7 +232,6 @@ import {
 	SEED_DIAGNOSTIC_CATALOG_DEFINITIONS,
 	SEED_ENCOUNTER_FALLBACK_SERVICE_CATALOGS,
 	SEED_ENCOUNTER_FALLBACK_SERVICE_PRICES,
-	SEED_ENCOUNTER_VETS,
 	SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID,
 } from "./encounters.mock-seed";
 
@@ -539,43 +537,14 @@ function buildEncounterNumber(params: {
 	return `ENC-${yearMonth}-${code}${seq}`.slice(0, ENCOUNTER_NUMBER_MAX_LENGTH);
 }
 
-function resolveAvailableVets(
-	board?: QueueBoardResponse,
-): EncounterVetSummaryDto[] {
-	const vetMap = new Map<number, EncounterVetSummaryDto>();
-	for (const vet of SEED_ENCOUNTER_VETS) {
-		vetMap.set(vet.veterinarianId, structuredClone(vet));
-	}
-	if (board) {
-		for (const vet of board.vets) {
-			vetMap.set(vet.employeeId, {
-				veterinarianId: vet.employeeId,
-				fullName: vet.fullName,
-				shortName: vet.shortName,
-			});
-		}
-	}
-	return [...vetMap.values()];
-}
-
-function resolveVetName(
-	veterinarianId: number,
-	board?: QueueBoardResponse,
-): string {
-	const vets = resolveAvailableVets(board);
-	return (
-		vets.find((vet) => vet.veterinarianId === veterinarianId)?.fullName ??
-		SEED_ENCOUNTER_VETS[0]?.fullName ??
-		"น.สพ. สมศักดิ์ ใจดี"
-	);
+function resolveActor(actor?: MockSessionActor): MockSessionActor {
+	return actor ?? FALLBACK_MOCK_ACTOR;
 }
 
 function buildEncounterFromQueueEntry(params: {
 	encounterId: number;
 	encounterNumber: string;
 	entry: QueueEntryDto;
-	veterinarianId: number;
-	veterinarianName: string;
 	encounterType: EncounterTypeDto;
 	chiefComplaint: string | null;
 	startedAt: string;
@@ -602,8 +571,6 @@ function buildEncounterFromQueueEntry(params: {
 		ownerPhone: entry.ownerPhone,
 		ownerIsJuristic: entry.ownerIsJuristic,
 		registrationCompleteness: entry.registrationCompleteness,
-		veterinarianId: params.veterinarianId,
-		veterinarianName: params.veterinarianName,
 		encounterType: params.encounterType,
 		isEmergency: entry.priorityLevel === "EMERGENCY",
 		chiefComplaint: params.chiefComplaint,
@@ -624,7 +591,7 @@ function buildEncounterFromQueueEntry(params: {
 					: null,
 		closedByName:
 			entry.queueStatus === "COMPLETED" || entry.queueStatus === "CANCELLED"
-				? params.veterinarianName
+				? FALLBACK_MOCK_ACTOR.fullName
 				: null,
 		cancellationReason:
 			entry.queueStatus === "CANCELLED"
@@ -652,8 +619,7 @@ function syncEncountersFromQueueBoardInStore(board: QueueBoardResponse): void {
 			return existing;
 		}
 
-		const nextVetId = queueEntry.veterinarianId ?? existing.veterinarianId;
-		const nextVetName = resolveVetName(nextVetId, board);
+		const nextVetName = FALLBACK_MOCK_ACTOR.fullName;
 		let nextStatus = existing.encounterStatus;
 		let nextClosedAt = existing.closedAt;
 		let nextClosedByName = existing.closedByName;
@@ -693,8 +659,6 @@ function syncEncountersFromQueueBoardInStore(board: QueueBoardResponse): void {
 			ownerPhone: queueEntry.ownerPhone,
 			ownerIsJuristic: queueEntry.ownerIsJuristic,
 			registrationCompleteness: queueEntry.registrationCompleteness,
-			veterinarianId: nextVetId,
-			veterinarianName: nextVetName,
 			isEmergency:
 				existing.isEmergency || queueEntry.priorityLevel === "EMERGENCY",
 			allergyAssessmentStatus:
@@ -722,9 +686,6 @@ function syncEncountersFromQueueBoardInStore(board: QueueBoardResponse): void {
 			continue;
 		}
 
-		const vetId =
-			entry.veterinarianId ?? SEED_ENCOUNTER_VETS[0]?.veterinarianId ?? 1;
-		const vetName = resolveVetName(vetId, board);
 		const encounterId = mockState.nextEncounterId;
 		mockState.nextEncounterId += 1;
 		const encounterNumber = buildEncounterNumber({
@@ -737,8 +698,6 @@ function syncEncountersFromQueueBoardInStore(board: QueueBoardResponse): void {
 			encounterId,
 			encounterNumber,
 			entry,
-			veterinarianId: vetId,
-			veterinarianName: vetName,
 			encounterType: resolveDefaultEncounterTypeFromQueue({
 				priorityLevel: entry.priorityLevel,
 				appointmentType: entry.appointmentSummary?.appointmentType ?? null,
@@ -949,14 +908,6 @@ export async function getEncountersListInStore(
 			return false;
 		}
 
-		if (
-			parsed.vetIds &&
-			parsed.vetIds.length > 0 &&
-			!parsed.vetIds.includes(row.veterinarianId)
-		) {
-			return false;
-		}
-
 		if (parsed.closedTodayOnly) {
 			const isClosedToday =
 				row.encounterStatus === "CLOSED" &&
@@ -977,7 +928,6 @@ export async function getEncountersListInStore(
 				row.ownerName,
 				row.ownerCode,
 				row.ownerPhone ?? "",
-				row.veterinarianName,
 			]
 				.join(" ")
 				.toLowerCase();
@@ -1007,7 +957,6 @@ export async function getEncountersListInStore(
 		hasNext: safePage < totalPages,
 		hasPrev: safePage > 1,
 		data: pageItems,
-		vets: resolveAvailableVets(board),
 	});
 }
 
@@ -1043,7 +992,6 @@ export async function receiveEncounterFromQueueInStore(
 		isEmergency,
 		sequenceNumber: encounterId,
 	});
-	const veterinarianName = resolveVetName(parsed.veterinarianId, board);
 	const resolvedType =
 		parsed.encounterType ??
 		resolveDefaultEncounterTypeFromQueue({
@@ -1060,7 +1008,6 @@ export async function receiveEncounterFromQueueInStore(
 	try {
 		updatedQueueEntry = receiveQueueEntryIntoEncounterInStore({
 			queueEntryId: parsed.queueEntryId,
-			veterinarianId: parsed.veterinarianId,
 			linkedEncounter: {
 				encounterId,
 				encounterNumber,
@@ -1077,8 +1024,6 @@ export async function receiveEncounterFromQueueInStore(
 		encounterId,
 		encounterNumber,
 		entry: updatedQueueEntry,
-		veterinarianId: parsed.veterinarianId,
-		veterinarianName,
 		encounterType: resolvedType,
 		chiefComplaint: resolvedChiefComplaint,
 		startedAt: nowIso,
@@ -1102,7 +1047,6 @@ export async function createDirectEmergencyEncounterInStore(
 		throw new Error("ไม่สามารถเปิดเคสให้สัตว์เลี้ยงที่เสียชีวิตแล้วได้");
 	}
 
-	const board = getQueueBoardSnapshotSync();
 	const nowIso = getBangkokNowIso();
 	const encounterId = mockState.nextEncounterId;
 	mockState.nextEncounterId += 1;
@@ -1111,7 +1055,6 @@ export async function createDirectEmergencyEncounterInStore(
 		isEmergency: true,
 		sequenceNumber: encounterId,
 	});
-	const veterinarianName = resolveVetName(parsed.veterinarianId, board);
 
 	const createdEncounter = encounterListItemSchema.parse({
 		encounterId,
@@ -1134,8 +1077,6 @@ export async function createDirectEmergencyEncounterInStore(
 		ownerPhone: patientSnapshot.ownerPhone,
 		ownerIsJuristic: patientSnapshot.ownerIsJuristic,
 		registrationCompleteness: patientSnapshot.registrationCompleteness,
-		veterinarianId: parsed.veterinarianId,
-		veterinarianName,
 		encounterType: "EMERGENCY",
 		isEmergency: true,
 		chiefComplaint: parsed.chiefComplaint,
@@ -1159,7 +1100,9 @@ export async function createDirectEmergencyEncounterInStore(
 
 export async function cancelEncounterInStore(
 	rawInput: CancelEncounterInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = cancelEncounterInputSchema.parse(rawInput);
 	const existing = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -1180,7 +1123,7 @@ export async function cancelEncounterInStore(
 		encounterStatus: "CANCELLED",
 		cancellationReason: parsed.cancellationReason,
 		closedAt: nowIso,
-		closedByName: existing.veterinarianName,
+		closedByName: resolvedActor.fullName,
 		updatedAt: nowIso,
 	});
 
@@ -1218,21 +1161,6 @@ function getEncounterFollowUpsFromAppointmentStore(
 		);
 }
 
-function resolveVetLicenseSnapshot(staffId: number): string | null {
-	const roster = getEmployeeRosterSnapshotSync();
-	const activeForStaff = roster.vetLicenses.find(
-		(license) =>
-			license.employeeId === staffId && license.licenseStatus === "ACTIVE",
-	);
-	if (activeForStaff) {
-		return activeForStaff.licenseNumber;
-	}
-	const ownerFallback = roster.vetLicenses.find(
-		(license) => license.licenseStatus === "ACTIVE",
-	);
-	return ownerFallback?.licenseNumber ?? null;
-}
-
 function getOrInitializeDetailExtension(
 	encounter: EncounterListItemDto,
 	board: QueueBoardResponse,
@@ -1264,7 +1192,7 @@ function getOrInitializeDetailExtension(
 		initialAllergyHistory: null,
 		initialMedicalHistory: null,
 		safetyReviewedAt: isAssessed ? encounter.startedAt : null,
-		safetyReviewedByName: isAssessed ? encounter.veterinarianName : null,
+		safetyReviewedByName: isAssessed ? FALLBACK_MOCK_ACTOR.fullName : null,
 		dischargeInstructions: null,
 		weightSummary: {
 			latestWeightKg: queueEntry?.petDemographics?.initialWeightKg ?? null,
@@ -1527,7 +1455,6 @@ export async function getEncounterByIdInStore(
 			pendingOutsourcedLabCount,
 			activeSurgeryCount,
 		},
-		availableVets: resolveAvailableVets(board),
 		vitalSigns: structuredClone(vitalSigns),
 		clinicalNote: structuredClone(clinicalNote),
 		diagnoses: structuredClone(diagnoses),
@@ -1576,7 +1503,7 @@ function getOrInitializeClinicalNote(
 		isSigned: isClosed,
 		signedAt: isClosed ? encounter.closedAt : null,
 		signedByName: isClosed
-			? (encounter.closedByName ?? encounter.veterinarianName)
+			? (encounter.closedByName ?? FALLBACK_MOCK_ACTOR.fullName)
 			: null,
 		updatedAt: encounter.updatedAt,
 	};
@@ -1680,7 +1607,9 @@ export async function pivotEncounterTypeInStore(
 
 export async function confirmEncounterSafetyInStore(
 	rawInput: ConfirmEncounterSafetyInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = confirmEncounterSafetyInputSchema.parse(rawInput);
 	const existing = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -1690,7 +1619,7 @@ export async function confirmEncounterSafetyInStore(
 	}
 
 	const board = getQueueBoardSnapshotSync();
-	const reviewedByName = resolveVetName(parsed.reviewedByStaffId, board);
+	const reviewedByName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const updatedSafety = confirmSafetyAssessmentInAllergyStore({
@@ -1745,7 +1674,9 @@ export async function confirmEncounterSafetyInStore(
 
 export async function closeEncounterInStore(
 	rawInput: CloseEncounterInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = closeEncounterInputSchema.parse(rawInput);
 	const existing = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -1789,7 +1720,7 @@ export async function closeEncounterInStore(
 		...existingNote,
 		isSigned: true,
 		signedAt: nowIso,
-		signedByName: existing.veterinarianName,
+		signedByName: resolvedActor.fullName,
 		updatedAt: nowIso,
 	});
 
@@ -1797,7 +1728,7 @@ export async function closeEncounterInStore(
 		...existing,
 		encounterStatus: "CLOSED",
 		closedAt: nowIso,
-		closedByName: existing.veterinarianName,
+		closedByName: resolvedActor.fullName,
 		updatedAt: nowIso,
 	});
 
@@ -1878,7 +1809,9 @@ export async function markPetDeceasedFromEncounterInStore(
 
 export async function recordVitalSignInStore(
 	rawInput: RecordVitalSignInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = recordVitalSignInputSchema.parse(rawInput);
 	const existing = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -1895,7 +1828,7 @@ export async function recordVitalSignInStore(
 
 	const board = getQueueBoardSnapshotSync();
 	const nowIso = getBangkokNowIso();
-	const recordedByName = resolveVetName(parsed.recordedByStaffId, board);
+	const recordedByName = resolvedActor.fullName;
 	const currentVitals = getOrInitializeVitalSigns(existing);
 
 	const newRecord: EncounterVitalSignItemDto = {
@@ -2008,7 +1941,9 @@ export async function saveClinicalNoteInStore(
 
 export async function addEncounterDiagnosisInStore(
 	rawInput: AddEncounterDiagnosisInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = addEncounterDiagnosisInputSchema.parse(rawInput);
 	const existing = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -2025,7 +1960,7 @@ export async function addEncounterDiagnosisInStore(
 
 	const board = getQueueBoardSnapshotSync();
 	const nowIso = getBangkokNowIso();
-	const diagnosedByName = resolveVetName(parsed.diagnosedByStaffId, board);
+	const diagnosedByName = resolvedActor.fullName;
 	const currentDiagnoses = getOrInitializeDiagnoses(existing);
 
 	const nextBase = parsed.isPrimary
@@ -2208,29 +2143,15 @@ export async function syncEncounterPetWeightSummaryInStore(params: {
 	}
 }
 
-function resolveActorDisplayName(
-	staffId: number,
-	board: QueueBoardResponse,
-): string {
-	const roster = getEmployeeRosterSnapshotSync();
-	const matchedEmployee = roster.employees.find(
-		(emp) => emp.employeeId === staffId,
-	);
-	if (matchedEmployee) {
-		return matchedEmployee.fullName;
-	}
-	return resolveVetName(staffId, board);
+function isSafetyConfirmRole(role: MockSessionActor["role"]): boolean {
+	return role === "ADMIN";
 }
 
-function isSafetyConfirmRole(role: EncounterActorRoleDto): boolean {
-	return role === "ADMIN" || role === "CLINIC_OWNER" || role === "VETERINARIAN";
+function isSafetyWriteRole(role: MockSessionActor["role"]): boolean {
+	return role === "ADMIN";
 }
 
-function isSafetyWriteRole(role: EncounterActorRoleDto): boolean {
-	return isSafetyConfirmRole(role) || role === "VET_ASSISTANT";
-}
-
-function assertCanConfirmSafetyRole(role: EncounterActorRoleDto): void {
+function assertCanConfirmSafetyRole(role: MockSessionActor["role"]): void {
 	if (!isSafetyConfirmRole(role)) {
 		throw new Error(
 			"เฉพาะสัตวแพทย์หรือผู้มีสิทธิ์ดูแลระบบเท่านั้นที่สามารถยืนยันหรือปรับสถานะรายการความปลอดภัยได้",
@@ -2238,7 +2159,7 @@ function assertCanConfirmSafetyRole(role: EncounterActorRoleDto): void {
 	}
 }
 
-function assertCanWriteSafetyRole(role: EncounterActorRoleDto): void {
+function assertCanWriteSafetyRole(role: MockSessionActor["role"]): void {
 	if (!isSafetyWriteRole(role)) {
 		throw new Error("บทบาทปัจจุบันไม่มีสิทธิ์บันทึกข้อมูลในเวชระเบียน");
 	}
@@ -2386,33 +2307,19 @@ export async function getPetEncounterNavigationTargetInStore(
 
 export async function createEncounterPetAllergyInStore(
 	rawInput: EncounterCreatePetAllergyInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = encounterCreatePetAllergyInputSchema.parse(rawInput);
-	assertCanWriteSafetyRole(parsed.actorRole);
+	assertCanWriteSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
-	if (parsed.actorRole === "VET_ASSISTANT") {
-		if (parsed.payload.verificationStatus !== "SUSPECTED") {
-			throw new Error(
-				"ผู้ช่วยสัตวแพทย์สามารถบันทึกประวัติแพ้ได้เฉพาะสถานะรอยืนยัน (SUSPECTED)",
-			);
-		}
-		if (
-			parsed.payload.dataSource !== "OWNER_REPORTED" &&
-			parsed.payload.dataSource !== "EXTERNAL_RECORD"
-		) {
-			throw new Error(
-				"ผู้ช่วยสัตวแพทย์สามารถบันทึกแหล่งข้อมูลเฉพาะคำบอกเล่าเจ้าของหรือเอกสารจากคลินิกอื่นเท่านั้น",
-			);
-		}
-	}
-
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 	const isConfirmedByVet =
-		isSafetyConfirmRole(parsed.actorRole) &&
+		isSafetyConfirmRole(resolvedActor.role) &&
 		parsed.payload.verificationStatus === "CONFIRMED";
 
 	const matchedProduct =
@@ -2447,13 +2354,15 @@ export async function createEncounterPetAllergyInStore(
 
 export async function updateEncounterPetAllergyStatusInStore(
 	rawInput: EncounterUpdatePetAllergyStatusInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = encounterUpdatePetAllergyStatusInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const { snapshot } = updatePetAllergyStatusInAllergyStore({
@@ -2475,44 +2384,24 @@ export async function updateEncounterPetAllergyStatusInStore(
 
 export async function createEncounterChronicConditionInStore(
 	rawInput: EncounterCreatePetChronicConditionInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = encounterCreatePetChronicConditionInputSchema.parse(rawInput);
-	assertCanWriteSafetyRole(parsed.actorRole);
+	assertCanWriteSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
-	if (parsed.actorRole === "VET_ASSISTANT") {
-		if (parsed.payload.conditionStatus !== "SUSPECTED") {
-			throw new Error(
-				"ผู้ช่วยสัตวแพทย์สามารถบันทึกโรคประจำตัวเบื้องต้นได้เฉพาะสถานะสงสัย / รอยืนยัน",
-			);
-		}
-		if (
-			parsed.payload.dataSource !== "OWNER_REPORTED" &&
-			parsed.payload.dataSource !== "EXTERNAL_RECORD"
-		) {
-			throw new Error(
-				"ผู้ช่วยสัตวแพทย์สามารถบันทึกแหล่งข้อมูลเฉพาะคำบอกเล่าเจ้าของหรือเอกสารจากคลินิกอื่นเท่านั้น",
-			);
-		}
-	}
-
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
-	const isReviewedByVet = isSafetyConfirmRole(parsed.actorRole);
+	const isReviewedByVet = isSafetyConfirmRole(resolvedActor.role);
 	const isInClinicDataSource =
 		parsed.payload.dataSource === "CLINICIAN_OBSERVED" ||
 		parsed.payload.dataSource === "TEST_CONFIRMED";
 
-	const resolvedDiagnosedByStaffId = isInClinicDataSource
-		? (parsed.payload.diagnosedByStaffId ?? encounter.veterinarianId)
-		: null;
 	const resolvedDiagnosedByName = isInClinicDataSource
-		? resolveActorDisplayName(
-				resolvedDiagnosedByStaffId ?? encounter.veterinarianId,
-				board,
-			)
+		? resolvedActor.fullName
 		: parsed.payload.diagnosedByName;
 	const resolvedExternalClinicName = isInClinicDataSource
 		? null
@@ -2522,7 +2411,6 @@ export async function createEncounterChronicConditionInStore(
 		input: {
 			...parsed.payload,
 			petId: encounter.petId,
-			diagnosedByStaffId: resolvedDiagnosedByStaffId,
 			diagnosedByName: resolvedDiagnosedByName,
 			externalClinicName: resolvedExternalClinicName,
 			encounterCode: parsed.payload.encounterCode ?? encounter.encounterNumber,
@@ -2542,14 +2430,16 @@ export async function createEncounterChronicConditionInStore(
 
 export async function updateEncounterChronicConditionStatusInStore(
 	rawInput: EncounterUpdatePetChronicConditionStatusInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed =
 		encounterUpdatePetChronicConditionStatusInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const { snapshot } = updatePetChronicConditionStatusInAllergyStore({
@@ -2571,13 +2461,15 @@ export async function updateEncounterChronicConditionStatusInStore(
 
 export async function createEncounterMedicalAlertInStore(
 	rawInput: EncounterCreatePetMedicalAlertInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = encounterCreatePetMedicalAlertInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const { snapshot } = createPetMedicalAlertInAllergyStore({
@@ -2600,13 +2492,15 @@ export async function createEncounterMedicalAlertInStore(
 
 export async function deactivateEncounterMedicalAlertInStore(
 	rawInput: EncounterDeactivatePetMedicalAlertInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = encounterDeactivatePetMedicalAlertInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const { snapshot } = deactivatePetMedicalAlertInAllergyStore({
@@ -2628,13 +2522,15 @@ export async function deactivateEncounterMedicalAlertInStore(
 
 export async function createEncounterVaccinePlanInStore(
 	rawInput: EncounterCreatePetVaccinePlanInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = encounterCreatePetVaccinePlanInputSchema.parse(rawInput);
-	assertCanWriteSafetyRole(parsed.actorRole);
-	const { encounter, board } = requireEditableTab2Encounter({
+	assertCanWriteSafetyRole(resolvedActor.role);
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const { created } = createPetVaccinePlanInVaccineStore({
@@ -2677,9 +2573,11 @@ export async function createEncounterVaccinePlanInStore(
 
 export async function skipEncounterVaccinePlanInStore(
 	rawInput: EncounterSkipPetVaccinePlanInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = encounterSkipPetVaccinePlanInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -2716,22 +2614,16 @@ export async function skipEncounterVaccinePlanInStore(
 
 export async function administerEncounterVaccineInStore(
 	rawInput: EncounterAdministerPetVaccineInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = encounterAdministerPetVaccineInputSchema.parse(rawInput);
-	assertCanWriteSafetyRole(parsed.actorRole);
-	const { encounter, board } = requireEditableTab2Encounter({
+	assertCanWriteSafetyRole(resolvedActor.role);
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
-
-	const responsibleVetName =
-		parsed.payload.source === "IN_CLINIC" &&
-		parsed.payload.responsibleVeterinarianId !== null
-			? resolveVetName(parsed.payload.responsibleVeterinarianId, board)
-			: parsed.payload.source === "IN_CLINIC"
-				? encounter.veterinarianName
-				: null;
 
 	let serviceNameSnapshot: string | null = null;
 	let unitPriceSnapshot: number | null = null;
@@ -2795,7 +2687,6 @@ export async function administerEncounterVaccineInStore(
 		},
 		encounterCode: encounter.encounterNumber,
 		administeredByName: actorName,
-		responsibleVetName,
 		serviceNameSnapshot,
 		unitPriceSnapshot,
 		administeredAtIso: nowIso,
@@ -2808,17 +2699,19 @@ export async function administerEncounterVaccineInStore(
 		parsed.payload.qtyDispensed !== null
 	) {
 		try {
-			const dispenseResult = dispenseInClinicVaccineInPharmacyStore({
-				productId: parsed.payload.productId,
-				lotId: parsed.payload.lotId,
-				qtyDispensed: parsed.payload.qtyDispensed,
-				encounterId: encounter.encounterId,
-				petId: encounter.petId,
-				vaccinationRecordId: result.createdRecord.recordId,
-				administeredDate: parsed.payload.administeredDate,
-				dispensedByName: actorName,
-				preventiveItemName: parsed.payload.itemName,
-			});
+			const dispenseResult = dispenseInClinicVaccineInPharmacyStore(
+				{
+					productId: parsed.payload.productId,
+					lotId: parsed.payload.lotId,
+					qtyDispensed: parsed.payload.qtyDispensed,
+					encounterId: encounter.encounterId,
+					petId: encounter.petId,
+					vaccinationRecordId: result.createdRecord.recordId,
+					administeredDate: parsed.payload.administeredDate,
+					preventiveItemName: parsed.payload.itemName,
+				},
+				actorName,
+			);
 			attachPharmacyDispenseToVaccineRecordInVaccineStore({
 				petId: encounter.petId,
 				recordId: result.createdRecord.recordId,
@@ -2913,15 +2806,17 @@ export async function administerEncounterVaccineInStore(
 
 export async function reportEncounterVaccineAdverseReactionInStore(
 	rawInput: EncounterReportVaccineAdverseReactionInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed =
 		encounterReportVaccineAdverseReactionInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 		allowClosed: true,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const { updatedRecord } = reportAdverseReactionInVaccineStore({
@@ -2996,7 +2891,9 @@ function roundBahtAmount(value: number): number {
 	return Math.round(value * 100) / 100;
 }
 
-function assertCanManageMedicationOrderRole(role: EncounterActorRoleDto): void {
+function assertCanManageMedicationOrderRole(
+	role: MockSessionActor["role"],
+): void {
 	if (!isSafetyConfirmRole(role)) {
 		throw new Error(
 			"เฉพาะสัตวแพทย์หรือเจ้าของคลินิกเท่านั้นที่สามารถบันทึกบริการ ยาใช้ในห้องตรวจ หรือออกใบสั่งยาได้",
@@ -3032,13 +2929,15 @@ function buildPrescriptionNumber(
 
 export async function addEncounterClinicServiceInStore(
 	rawInput: AddEncounterClinicServiceInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = addEncounterClinicServiceInputSchema.parse(rawInput);
-	assertCanManageMedicationOrderRole(parsed.actorRole);
-	const { encounter, board } = requireEditableTab2Encounter({
+	assertCanManageMedicationOrderRole(resolvedActor.role);
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const serviceCatalog = SEED_ENCOUNTER_FALLBACK_SERVICE_CATALOGS.find(
@@ -3087,9 +2986,11 @@ export async function addEncounterClinicServiceInStore(
 
 export async function removeEncounterClinicServiceInStore(
 	rawInput: RemoveEncounterClinicServiceInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = removeEncounterClinicServiceInputSchema.parse(rawInput);
-	assertCanManageMedicationOrderRole(parsed.actorRole);
+	assertCanManageMedicationOrderRole(resolvedActor.role);
 	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -3117,13 +3018,15 @@ export async function removeEncounterClinicServiceInStore(
 
 export async function recordEncounterInClinicMedicationInStore(
 	rawInput: RecordEncounterInClinicMedicationInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = recordEncounterInClinicMedicationInputSchema.parse(rawInput);
-	assertCanManageMedicationOrderRole(parsed.actorRole);
-	const { encounter, board } = requireEditableTab2Encounter({
+	assertCanManageMedicationOrderRole(resolvedActor.role);
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const product = getPharmacyProductsSnapshotSync({ status: "ACTIVE" }).find(
@@ -3167,10 +3070,12 @@ export async function recordEncounterInClinicMedicationInStore(
 
 export async function toggleEncounterInClinicMedicationBillableInStore(
 	rawInput: ToggleEncounterInClinicMedicationBillableInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed =
 		toggleEncounterInClinicMedicationBillableInputSchema.parse(rawInput);
-	assertCanManageMedicationOrderRole(parsed.actorRole);
+	assertCanManageMedicationOrderRole(resolvedActor.role);
 	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -3209,9 +3114,11 @@ export async function toggleEncounterInClinicMedicationBillableInStore(
 
 export async function removeEncounterInClinicMedicationInStore(
 	rawInput: RemoveEncounterInClinicMedicationInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = removeEncounterInClinicMedicationInputSchema.parse(rawInput);
-	assertCanManageMedicationOrderRole(parsed.actorRole);
+	assertCanManageMedicationOrderRole(resolvedActor.role);
 	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -3241,13 +3148,15 @@ export async function removeEncounterInClinicMedicationInStore(
 
 export async function createEncounterPrescriptionInStore(
 	rawInput: CreateEncounterPrescriptionInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = createEncounterPrescriptionInputSchema.parse(rawInput);
-	assertCanManageMedicationOrderRole(parsed.actorRole);
-	const { encounter, board } = requireEditableTab2Encounter({
+	assertCanManageMedicationOrderRole(resolvedActor.role);
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 	const activeProducts = getPharmacyProductsSnapshotSync({ status: "ACTIVE" });
 
@@ -3292,7 +3201,7 @@ export async function createEncounterPrescriptionInStore(
 		prescriptionNumber,
 		encounterId: encounter.encounterId,
 		petId: encounter.petId,
-		prescribedById: parsed.actorStaffId,
+		prescribedById: resolvedActor.staffId,
 		prescribedByName: actorName,
 		prescribedAt: nowIso,
 		prescriptionStatus: "PENDING_DISPENSE",
@@ -3313,9 +3222,11 @@ export async function createEncounterPrescriptionInStore(
 
 export async function cancelEncounterPrescriptionInStore(
 	rawInput: CancelEncounterPrescriptionInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = cancelEncounterPrescriptionInputSchema.parse(rawInput);
-	assertCanManageMedicationOrderRole(parsed.actorRole);
+	assertCanManageMedicationOrderRole(resolvedActor.role);
 	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -3362,9 +3273,11 @@ export async function cancelEncounterPrescriptionInStore(
 
 export async function cancelEncounterPrescriptionItemInStore(
 	rawInput: CancelEncounterPrescriptionItemInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = cancelEncounterPrescriptionItemInputSchema.parse(rawInput);
-	assertCanManageMedicationOrderRole(parsed.actorRole);
+	assertCanManageMedicationOrderRole(resolvedActor.role);
 	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -3478,7 +3391,9 @@ export async function getDiagnosticCatalogsInStore(): Promise<DiagnosticCatalogL
 	return getDiagnosticCatalogsSnapshotSync();
 }
 
-function assertCanManageDiagnosticOrderRole(role: EncounterActorRoleDto): void {
+function assertCanManageDiagnosticOrderRole(
+	role: MockSessionActor["role"],
+): void {
 	if (!isSafetyConfirmRole(role)) {
 		throw new Error(
 			"เฉพาะสัตวแพทย์หรือเจ้าของคลินิกเท่านั้นที่สามารถสั่งตรวจหรือยกเลิกคำสั่งตรวจวินิจฉัยได้",
@@ -3534,14 +3449,16 @@ function commitDiagnosticMutation(params: {
 
 export async function createDiagnosticOrdersInStore(
 	rawInput: CreateDiagnosticOrdersInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = createDiagnosticOrdersInputSchema.parse(rawInput);
-	assertCanManageDiagnosticOrderRole(parsed.actorRole);
-	const { encounter, board } = requireEditableTab2Encounter({
+	assertCanManageDiagnosticOrderRole(resolvedActor.role);
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 	const catalogs = getDiagnosticCatalogsSnapshotSync().catalogs;
 	const createdOrders: DiagnosticOrderItemDto[] = [];
@@ -3577,7 +3494,7 @@ export async function createDiagnosticOrdersInStore(
 			executionMode: catalog.executionMode,
 			serviceCatalogId: catalog.serviceCatalogId,
 			unitPrice,
-			orderedById: parsed.actorStaffId,
+			orderedById: resolvedActor.staffId,
 			orderedByName: actorName,
 			orderedAt: nowIso,
 			externalLabName:
@@ -3610,9 +3527,11 @@ export async function createDiagnosticOrdersInStore(
 
 export async function advanceDiagnosticOrderStatusInStore(
 	rawInput: AdvanceDiagnosticOrderStatusInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = advanceDiagnosticOrderStatusInputSchema.parse(rawInput);
-	assertCanWriteSafetyRole(parsed.actorRole);
+	assertCanWriteSafetyRole(resolvedActor.role);
 	const { encounter, orders, targetOrder } = requireDiagnosticOrderEncounter({
 		encounterId: parsed.encounterId,
 		diagnosticOrderId: parsed.diagnosticOrderId,
@@ -3657,20 +3576,21 @@ export async function advanceDiagnosticOrderStatusInStore(
 
 export async function saveDiagnosticOrderResultsInStore(
 	rawInput: SaveDiagnosticOrderResultsInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = saveDiagnosticOrderResultsInputSchema.parse(rawInput);
-	assertCanWriteSafetyRole(parsed.actorRole);
-	if (parsed.finalizeReview && !isSafetyConfirmRole(parsed.actorRole)) {
+	assertCanWriteSafetyRole(resolvedActor.role);
+	if (parsed.finalizeReview && !isSafetyConfirmRole(resolvedActor.role)) {
 		throw new Error(
 			"เฉพาะสัตวแพทย์หรือเจ้าของคลินิกเท่านั้นที่สามารถบันทึกและรับรองผลตรวจทันทีได้",
 		);
 	}
 
-	const { encounter, board, orders, targetOrder } =
-		requireDiagnosticOrderEncounter({
-			encounterId: parsed.encounterId,
-			diagnosticOrderId: parsed.diagnosticOrderId,
-		});
+	const { encounter, orders, targetOrder } = requireDiagnosticOrderEncounter({
+		encounterId: parsed.encounterId,
+		diagnosticOrderId: parsed.diagnosticOrderId,
+	});
 
 	if (
 		targetOrder.orderStatus === "REVIEWED" ||
@@ -3679,7 +3599,7 @@ export async function saveDiagnosticOrderResultsInStore(
 		throw new Error("คำสั่งตรวจนี้รับรองผลหรือถูกยกเลิกไปแล้ว ไม่สามารถแก้ไขผลได้");
 	}
 
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 	const existingAttachmentMap = new Map(
 		targetOrder.attachments.map((att) => [att.attachmentId, att]),
@@ -3733,7 +3653,7 @@ export async function saveDiagnosticOrderResultsInStore(
 			parsed.summaryNotes !== undefined
 				? parsed.summaryNotes?.trim() || null
 				: targetOrder.summaryNotes,
-		reviewedById: parsed.finalizeReview ? parsed.actorStaffId : null,
+		reviewedById: parsed.finalizeReview ? resolvedActor.staffId : null,
 		reviewedByName: parsed.finalizeReview ? actorName : null,
 		reviewedAt: parsed.finalizeReview ? nowIso : null,
 		results: nextResults,
@@ -3753,17 +3673,18 @@ export async function saveDiagnosticOrderResultsInStore(
 
 export async function reviewDiagnosticOrderInStore(
 	rawInput: ReviewDiagnosticOrderInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = reviewDiagnosticOrderInputSchema.parse(rawInput);
-	if (!isSafetyConfirmRole(parsed.actorRole)) {
+	if (!isSafetyConfirmRole(resolvedActor.role)) {
 		throw new Error("เฉพาะสัตวแพทย์หรือเจ้าของคลินิกเท่านั้นที่สามารถรับรองผลตรวจวินิจฉัยได้");
 	}
 
-	const { encounter, board, orders, targetOrder } =
-		requireDiagnosticOrderEncounter({
-			encounterId: parsed.encounterId,
-			diagnosticOrderId: parsed.diagnosticOrderId,
-		});
+	const { encounter, orders, targetOrder } = requireDiagnosticOrderEncounter({
+		encounterId: parsed.encounterId,
+		diagnosticOrderId: parsed.diagnosticOrderId,
+	});
 
 	if (targetOrder.orderStatus === "REVIEWED") {
 		throw new Error("คำสั่งตรวจนี้ได้รับการรับรองผลไปแล้ว");
@@ -3786,14 +3707,14 @@ export async function reviewDiagnosticOrderInStore(
 		throw new Error("กรุณาบันทึกค่าผลตรวจ แนบไฟล์ หรือระบุคำอ่านสรุปผลก่อนกดรับรองผลตรวจ");
 	}
 
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
 	const updatedOrder = diagnosticOrderItemSchema.parse({
 		...targetOrder,
 		orderStatus: "REVIEWED",
 		summaryNotes: nextSummaryNotes,
-		reviewedById: parsed.actorStaffId,
+		reviewedById: resolvedActor.staffId,
 		reviewedByName: actorName,
 		reviewedAt: nowIso,
 	});
@@ -3811,9 +3732,11 @@ export async function reviewDiagnosticOrderInStore(
 
 export async function cancelDiagnosticOrderInStore(
 	rawInput: CancelDiagnosticOrderInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = cancelDiagnosticOrderInputSchema.parse(rawInput);
-	assertCanManageDiagnosticOrderRole(parsed.actorRole);
+	assertCanManageDiagnosticOrderRole(resolvedActor.role);
 	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -3946,9 +3869,11 @@ function commitSurgeryRecordState(params: {
 
 export async function createTreatmentConsentInStore(
 	rawInput: CreateTreatmentConsentInput,
+	actor?: MockSessionActor,
 ): Promise<TreatmentConsentMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = createTreatmentConsentInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -3984,7 +3909,7 @@ export async function createTreatmentConsentInStore(
 	);
 	mockState.nextTreatmentConsentSequenceNumber += 1;
 
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 
 	const created = encounterTreatmentConsentSchema.parse({
 		treatmentConsentId,
@@ -4002,7 +3927,7 @@ export async function createTreatmentConsentInStore(
 		signatureFileName: parsed.signatureFileName,
 		signatureMimeType: parsed.signatureMimeType,
 		signatureFileUrl: parsed.signatureFileUrl,
-		explainedById: parsed.actorStaffId,
+		explainedById: resolvedActor.staffId,
 		explainedByName: actorName,
 		signedAt: nowIso,
 		createdAt: nowIso,
@@ -4029,9 +3954,11 @@ export async function createTreatmentConsentInStore(
 
 export async function updateTreatmentConsentInStore(
 	rawInput: UpdateTreatmentConsentInput,
+	actor?: MockSessionActor,
 ): Promise<TreatmentConsentMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = updateTreatmentConsentInputSchema.parse(rawInput);
-	assertCanWriteSafetyRole(parsed.actorRole);
+	assertCanWriteSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -4045,7 +3972,7 @@ export async function updateTreatmentConsentInStore(
 		throw new Error("ไม่พบใบยินยอมการรักษาที่ต้องการแก้ไข");
 	}
 
-	const isVetUp = isSafetyConfirmRole(parsed.actorRole);
+	const isVetUp = isSafetyConfirmRole(resolvedActor.role);
 	const triesToEditClinicalFields =
 		parsed.costEstimateId !== undefined ||
 		parsed.procedureSummary !== undefined ||
@@ -4124,9 +4051,11 @@ export async function updateTreatmentConsentInStore(
 
 export async function startSurgeryRecordInStore(
 	rawInput: StartSurgeryRecordInput,
+	actor?: MockSessionActor,
 ): Promise<SurgeryRecordMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = startSurgeryRecordInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -4207,12 +4136,7 @@ export async function startSurgeryRecordInStore(
 	);
 	mockState.nextSurgerySequenceNumber += 1;
 
-	const leadVetName = resolveActorDisplayName(parsed.leadVeterinarianId, board);
-	const assistantStaffName =
-		parsed.assistantStaffId !== null
-			? resolveActorDisplayName(parsed.assistantStaffId, board)
-			: null;
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 
 	const serviceChargeId = mockState.nextServiceChargeId;
 	mockState.nextServiceChargeId += 1;
@@ -4254,10 +4178,6 @@ export async function startSurgeryRecordInStore(
 		treatmentConsentNumber: linkedConsent?.consentNumber ?? null,
 		procedureCategory: parsed.procedureCategory,
 		procedureName: parsed.procedureName,
-		leadVeterinarianId: parsed.leadVeterinarianId,
-		leadVeterinarianName: leadVetName,
-		assistantStaffId: parsed.assistantStaffId,
-		assistantStaffName,
 		anesthesiaType: parsed.anesthesiaType,
 		anestheticAgentsUsed: parsed.anestheticAgentsUsed,
 		startedAt: nowIso,
@@ -4298,9 +4218,11 @@ export async function startSurgeryRecordInStore(
 
 export async function updateSurgeryRecordNotesInStore(
 	rawInput: UpdateSurgeryRecordNotesInput,
+	actor?: MockSessionActor,
 ): Promise<SurgeryRecordMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = updateSurgeryRecordNotesInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -4317,20 +4239,9 @@ export async function updateSurgeryRecordNotesInStore(
 		throw new Error("ไม่สามารถแก้ไขบันทึกการผ่าตัดที่ถูกยกเลิกไปแล้วได้");
 	}
 
-	const nextAssistantId =
-		parsed.assistantStaffId !== undefined
-			? parsed.assistantStaffId
-			: target.assistantStaffId;
-	const nextAssistantName =
-		nextAssistantId !== null
-			? resolveActorDisplayName(nextAssistantId, board)
-			: null;
-
 	const nowIso = getBangkokNowIso();
 	const updated = encounterSurgeryRecordSchema.parse({
 		...target,
-		assistantStaffId: nextAssistantId,
-		assistantStaffName: nextAssistantName,
 		anestheticAgentsUsed:
 			parsed.anestheticAgentsUsed !== undefined
 				? parsed.anestheticAgentsUsed?.trim() || null
@@ -4377,9 +4288,11 @@ export async function updateSurgeryRecordNotesInStore(
 
 export async function transitionSurgeryStatusInStore(
 	rawInput: TransitionSurgeryStatusInput,
+	actor?: MockSessionActor,
 ): Promise<SurgeryRecordMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = transitionSurgeryStatusInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -4432,11 +4345,10 @@ export async function transitionSurgeryStatusInStore(
 		if (parsed.shouldCreateSutureRemovalFollowUp) {
 			const recommendedDate =
 				parsed.sutureRemovalDate ?? addDaysToIsoDate(todayIso, 7);
-			const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+			const actorName = resolvedActor.fullName;
 			createdFollowUp = upsertFollowUpFromClinicalInAppointmentStore({
 				encounterId: encounter.encounterId,
 				encounterNumber: encounter.encounterNumber,
-				veterinarianId: encounter.veterinarianId,
 				followUpType: "SUTURE_REMOVAL",
 				recommendedDate,
 				reason: `นัดตัดไหมและตรวจแผลหลัง${target.procedureName} (${target.surgeryNumber})`,
@@ -4483,11 +4395,7 @@ export async function transitionSurgeryStatusInStore(
 			title: `สรุปการผ่าตัดและคำแนะนำกลับบ้าน — ${encounter.petName}`,
 			contentSummary: docSummaryParts.join(" · "),
 			referredHospitalName: null,
-			issuedById: target.leadVeterinarianId,
-			issuedByVetName: target.leadVeterinarianName,
-			vetLicenseNumberSnapshot: resolveVetLicenseSnapshot(
-				target.leadVeterinarianId,
-			),
+			issuedById: resolvedActor.staffId,
 			fileUrl: null,
 			issuedAt: nowIso,
 		});
@@ -4589,11 +4497,7 @@ export async function transitionSurgeryStatusInStore(
 			title: `ใบส่งตัวรักษาต่อ (${parsed.referralHospitalName}) — ${encounter.petName}`,
 			contentSummary: compiledSummary,
 			referredHospitalName: parsed.referralHospitalName?.trim() || null,
-			issuedById: target.leadVeterinarianId,
-			issuedByVetName: target.leadVeterinarianName,
-			vetLicenseNumberSnapshot: resolveVetLicenseSnapshot(
-				target.leadVeterinarianId,
-			),
+			issuedById: resolvedActor.staffId,
 			fileUrl: null,
 			issuedAt: nowIso,
 		});
@@ -4663,9 +4567,11 @@ export async function transitionSurgeryStatusInStore(
 
 export async function recordAnesthesiaMonitoringLogInStore(
 	rawInput: RecordAnesthesiaMonitoringLogInput,
+	actor?: MockSessionActor,
 ): Promise<SurgeryRecordMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = recordAnesthesiaMonitoringLogInputSchema.parse(rawInput);
-	assertCanWriteSafetyRole(parsed.actorRole);
+	assertCanWriteSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -4691,7 +4597,7 @@ export async function recordAnesthesiaMonitoringLogInStore(
 	const monitoringLogId = mockState.nextMonitoringLogId;
 	mockState.nextMonitoringLogId += 1;
 
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const newLog = encounterAnesthesiaMonitoringLogSchema.parse({
 		monitoringLogId,
 		surgeryRecordId: target.surgeryRecordId,
@@ -4702,7 +4608,7 @@ export async function recordAnesthesiaMonitoringLogInStore(
 		spo2Percent: parsed.spo2Percent,
 		temperatureC: parsed.temperatureC,
 		notes: parsed.notes?.trim() || null,
-		recordedById: parsed.actorStaffId,
+		recordedById: resolvedActor.staffId,
 		recordedByName: actorName,
 	});
 
@@ -4739,9 +4645,11 @@ export async function recordAnesthesiaMonitoringLogInStore(
 
 export async function removeAnesthesiaMonitoringLogInStore(
 	rawInput: RemoveAnesthesiaMonitoringLogInput,
+	actor?: MockSessionActor,
 ): Promise<SurgeryRecordMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = removeAnesthesiaMonitoringLogInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
@@ -4827,16 +4735,18 @@ function syncEncounterDocumentsSummaryExtensions(params: {
 
 export async function createEncounterFollowUpInStore(
 	rawInput: CreateEncounterFollowUpInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterFollowUpMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = createEncounterFollowUpInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const { encounter, board } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 		allowClosed: true,
 	});
 
 	const nowIso = getBangkokNowIso();
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const party = parsed.partySnapshot ?? {
 		petId: encounter.petId,
 		petCode: encounter.petCode,
@@ -4853,7 +4763,6 @@ export async function createEncounterFollowUpInStore(
 	const created = upsertFollowUpFromClinicalInAppointmentStore({
 		encounterId: encounter.encounterId,
 		encounterNumber: encounter.encounterNumber,
-		veterinarianId: encounter.veterinarianId,
 		followUpType: parsed.followUpType,
 		recommendedDate: parsed.recommendedDate,
 		reason: parsed.reason,
@@ -4872,7 +4781,9 @@ export async function createEncounterFollowUpInStore(
 
 export async function completeEncounterFollowUpInStore(
 	rawInput: CompleteEncounterFollowUpInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterFollowUpMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = completeEncounterFollowUpInputSchema.parse(rawInput);
 	const board = getQueueBoardSnapshotSync();
 	syncEncountersFromQueueBoardInStore(board);
@@ -4894,11 +4805,7 @@ export async function completeEncounterFollowUpInStore(
 		throw new Error("ไม่พบรายการติดตามผลในเคสนี้");
 	}
 
-	const isVetOrAdmin = isSafetyConfirmRole(parsed.actorRole);
-	const isAssistantPhoneCheck =
-		parsed.actorRole === "VET_ASSISTANT" &&
-		existingFollowUp.followUpType === "PHONE_CHECK";
-	if (!isVetOrAdmin && !isAssistantPhoneCheck) {
+	if (!isSafetyConfirmRole(resolvedActor.role)) {
 		throw new Error(
 			"เฉพาะสัตวแพทย์หรือผู้มีสิทธิ์ดูแลระบบเท่านั้นที่สามารถบันทึกปิดงานรายการติดตามผลนี้ได้",
 		);
@@ -4921,9 +4828,11 @@ export async function completeEncounterFollowUpInStore(
 
 export async function cancelEncounterFollowUpInStore(
 	rawInput: CancelEncounterFollowUpInput,
+	actor?: MockSessionActor,
 ): Promise<EncounterFollowUpMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = cancelEncounterFollowUpInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const board = getQueueBoardSnapshotSync();
 	syncEncountersFromQueueBoardInStore(board);
 
@@ -4961,9 +4870,11 @@ export async function cancelEncounterFollowUpInStore(
 
 export async function createMedicalDocumentInStore(
 	rawInput: CreateMedicalDocumentInput,
+	actor?: MockSessionActor,
 ): Promise<MedicalDocumentMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = createMedicalDocumentInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const board = getQueueBoardSnapshotSync();
 	syncEncountersFromQueueBoardInStore(board);
 
@@ -4978,8 +4889,6 @@ export async function createMedicalDocumentInStore(
 	}
 
 	const nowIso = getBangkokNowIso();
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
-	const licenseSnapshot = resolveVetLicenseSnapshot(parsed.actorStaffId);
 
 	const documentId = mockState.nextDocumentId;
 	mockState.nextDocumentId += 1;
@@ -5002,9 +4911,7 @@ export async function createMedicalDocumentInStore(
 			parsed.documentType === "REFERRAL_LETTER"
 				? parsed.referredHospitalName?.trim() || null
 				: null,
-		issuedById: parsed.actorStaffId,
-		issuedByVetName: actorName,
-		vetLicenseNumberSnapshot: licenseSnapshot,
+		issuedById: resolvedActor.staffId,
 		fileUrl: null,
 		issuedAt: nowIso,
 	});
@@ -5021,9 +4928,11 @@ export async function createMedicalDocumentInStore(
 
 export async function createClinicalAmendmentInStore(
 	rawInput: CreateClinicalAmendmentInput,
+	actor?: MockSessionActor,
 ): Promise<ClinicalAmendmentMutationResponse> {
+	const resolvedActor = resolveActor(actor);
 	const parsed = createClinicalAmendmentInputSchema.parse(rawInput);
-	assertCanConfirmSafetyRole(parsed.actorRole);
+	assertCanConfirmSafetyRole(resolvedActor.role);
 	const board = getQueueBoardSnapshotSync();
 	syncEncountersFromQueueBoardInStore(board);
 
@@ -5041,7 +4950,7 @@ export async function createClinicalAmendmentInStore(
 	}
 
 	const nowIso = getBangkokNowIso();
-	const actorName = resolveActorDisplayName(parsed.actorStaffId, board);
+	const actorName = resolvedActor.fullName;
 	const amendmentId = mockState.nextAmendmentId;
 	mockState.nextAmendmentId += 1;
 

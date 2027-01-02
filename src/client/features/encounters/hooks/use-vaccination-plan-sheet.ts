@@ -11,7 +11,6 @@ import {
 	computeSuggestedNextVaccineDate,
 	findMatchingVaccineSafetyWarnings,
 	inferPreventiveCategoryFromProduct,
-	resolveEncounterSafetyActor,
 } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import {
@@ -24,7 +23,7 @@ import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type { PharmacyProductWithStockDto } from "#/shared/schemas/pharmacy/pharmacy-responses.schema";
 
 export function useVaccinationPlanSheet() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, vaccinePlanSheetOpen, setVaccinePlanSheetOpen } =
 		useEncounterTabSafetyContext();
 	const mutation = useCreateEncounterVaccinePlanMutation();
@@ -66,11 +65,6 @@ export function useVaccinationPlanSheet() {
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canPrepareVaccinePlan || mutation.isPending) return;
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounterRow.veterinarianId,
-			});
 			const productId =
 				value.productId && value.productId !== "NONE"
 					? Number(value.productId)
@@ -78,7 +72,6 @@ export function useVaccinationPlanSheet() {
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounterRow.encounterId,
-					...actor,
 					payload: {
 						petId: encounterRow.petId,
 						category: value.category,

@@ -1,6 +1,4 @@
-import { cn } from "cn";
-import { CalendarOff, Stethoscope } from "lucide-react";
-import { Fragment } from "react";
+import { CalendarOff } from "lucide-react";
 import { AppointmentDayColumnProvider } from "#/client/features/appointments/contexts/appointment/appointment-day-column.context";
 import { useAppointmentDayView } from "#/client/features/appointments/hooks/appointment/use-appointment-day-view";
 import {
@@ -9,81 +7,25 @@ import {
 	AlertTitle,
 } from "#/client/shared/shadcn/components/ui/alert";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "#/client/shared/shadcn/components/ui/empty";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
-import { AppointmentDayVetColumn } from "./appointment-day-vet-column";
+import { AppointmentDayClinicColumn } from "./appointment-day-clinic-column";
 
 export function AppointmentByDate() {
 	const {
-		isMobile,
 		timelineScrollRef,
 		dayClosure,
 		hourMarks,
 		hourHeightPx,
 		totalGridHeightPx,
-		columns,
-		hasNoColumnsSelected,
-		selectAllVets,
+		clinicColumn,
 		goToNextOpenDay,
 		showCurrentTimeLine,
 		currentTimeTopPx,
 		currentTimeLabel,
-		mobileVetFilter,
-		setMobileVetFilter,
-		mobileFilterOptions,
 	} = useAppointmentDayView();
-
-	if (hasNoColumnsSelected) {
-		return (
-			<Empty className="min-h-0 flex-1 overflow-y-auto py-12">
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						<Stethoscope aria-hidden="true" />
-					</EmptyMedia>
-					<EmptyTitle className="text-base">
-						ยังไม่ได้เลือกแสดงตารางสัตวแพทย์
-					</EmptyTitle>
-					<EmptyDescription className="text-sm leading-relaxed">
-						เลือกสัตวแพทย์อย่างน้อย 1 ท่านจากตัวกรองด้านล่าง เพื่อดูตารางนัดหมายและช่วงเวลาว่าง
-					</EmptyDescription>
-				</EmptyHeader>
-				<EmptyContent>
-					<Button type="button" size="sm" onClick={selectAllVets}>
-						แสดงสัตวแพทย์ทั้งหมด
-					</Button>
-				</EmptyContent>
-			</Empty>
-		);
-	}
 
 	return (
 		<div className="flex h-full min-h-0 flex-1 flex-col gap-4">
-			{isMobile && mobileFilterOptions.length > 1 ? (
-				<div className="flex shrink-0 flex-wrap items-center gap-1">
-					{mobileFilterOptions.map((option) => (
-						<Button
-							key={String(option.key)}
-							type="button"
-							size="xs"
-							variant={mobileVetFilter === option.key ? "secondary" : "ghost"}
-							className={cn(
-								mobileVetFilter === option.key && "font-semibold text-primary",
-							)}
-							onClick={() => setMobileVetFilter(option.key)}
-						>
-							{option.label}
-						</Button>
-					))}
-				</div>
-			) : null}
-
 			{dayClosure ? (
 				<div className="shrink-0">
 					<Alert variant="destructive" className="gap-2 has-[>svg]:gap-x-4">
@@ -146,24 +88,11 @@ export function AppointmentByDate() {
 
 					<Separator orientation="vertical" />
 
-					{/* Vet Columns + Current Time Indicator */}
+					{/* Single Full-Width Clinic Column + Current Time Indicator */}
 					<div className="relative flex min-w-0 flex-1 items-stretch">
-						{columns.map((col, idx) => (
-							<Fragment
-								key={
-									col.isAllVetsColumn
-										? "ALL"
-										: col.veterinarianId === null
-											? "UNASSIGNED"
-											: col.veterinarianId
-								}
-							>
-								{idx > 0 ? <Separator orientation="vertical" /> : null}
-								<AppointmentDayColumnProvider value={col}>
-									<AppointmentDayVetColumn />
-								</AppointmentDayColumnProvider>
-							</Fragment>
-						))}
+						<AppointmentDayColumnProvider value={clinicColumn}>
+							<AppointmentDayClinicColumn />
+						</AppointmentDayColumnProvider>
 
 						{showCurrentTimeLine ? (
 							<div

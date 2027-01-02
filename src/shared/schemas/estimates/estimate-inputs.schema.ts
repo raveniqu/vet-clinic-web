@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { encounterActorRoleSchema } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import {
 	DEFAULT_PAGE,
 	DEFAULT_PAGE_SIZE,
@@ -10,11 +9,6 @@ import {
 	ESTIMATE_ITEM_NAME_MAX_LENGTH,
 	ESTIMATE_NOTES_MAX_LENGTH,
 } from "./estimate-enums.schema";
-
-const estimateActorFields = {
-	actorStaffId: z.int().positive(),
-	actorRole: encounterActorRoleSchema,
-};
 
 export const costEstimateLineInputSchema = z
 	.object({
@@ -59,7 +53,6 @@ export const costEstimateLineInputSchema = z
 export type CostEstimateLineInput = z.infer<typeof costEstimateLineInputSchema>;
 
 export const createCostEstimateInputSchema = z.object({
-	...estimateActorFields,
 	encounterId: z.int().positive().nullable().default(null),
 	ownerId: z.int().positive(),
 	petId: z.int().positive(),
@@ -83,7 +76,6 @@ export type CreateCostEstimateInput = z.infer<
 >;
 
 export const updateCostEstimateStatusInputSchema = z.object({
-	...estimateActorFields,
 	costEstimateId: z.int().positive(),
 	targetStatus: costEstimateStatusSchema,
 	notes: z

@@ -5,7 +5,6 @@ import { useUpdateSurgeryRecordNotesMutation } from "#/client/caches/encounters/
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSurgeryContext } from "#/client/features/encounters/contexts/encounter-tab-surgery.context";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import {
 	evaluateSurgeryConsentGate,
 	formatSurgeryPriceLabel,
@@ -24,13 +23,11 @@ import type {
 
 export function useSurgeryRecordSheet() {
 	const formId = useId();
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const {
 		capabilities,
 		treatmentConsents,
 		surgicalServiceOptions,
-		vetSelectOptions,
-		assistantSelectOptions,
 		surgerySheetTarget,
 		closeSurgerySheet,
 		openCreateConsentSheet,
@@ -43,11 +40,6 @@ export function useSurgeryRecordSheet() {
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
 	const { encounter } = merged.detail;
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: encounter.veterinarianId,
-	});
 
 	const isEditMode = surgerySheetTarget?.mode === "edit";
 
@@ -107,8 +99,6 @@ export function useSurgeryRecordSheet() {
 			procedureCategory: "SURGERY",
 			procedureName: "",
 			treatmentConsentId: "NONE",
-			leadVeterinarianId: String(encounter.veterinarianId),
-			assistantStaffId: "NONE",
 			anesthesiaType: "GENERAL",
 			anestheticAgentsUsed: "",
 			operativeFindings: "",
@@ -130,13 +120,7 @@ export function useSurgeryRecordSheet() {
 				if (surgerySheetTarget.mode === "edit" && surgerySheetTarget.surgery) {
 					await updateMutation.mutateAsync({
 						encounterId: encounter.encounterId,
-						actorStaffId: actor.actorStaffId,
-						actorRole: actor.actorRole,
 						surgeryRecordId: surgerySheetTarget.surgery.surgeryRecordId,
-						assistantStaffId:
-							value.assistantStaffId !== "NONE"
-								? Number(value.assistantStaffId)
-								: null,
 						anestheticAgentsUsed: value.anestheticAgentsUsed.trim() || null,
 						operativeFindings: value.operativeFindings.trim() || null,
 						complications: value.complications.trim() || null,
@@ -146,8 +130,6 @@ export function useSurgeryRecordSheet() {
 				} else {
 					await startMutation.mutateAsync({
 						encounterId: encounter.encounterId,
-						actorStaffId: actor.actorStaffId,
-						actorRole: actor.actorRole,
 						serviceCatalogId: Number(value.serviceCatalogId),
 						treatmentConsentId:
 							value.treatmentConsentId !== "NONE"
@@ -155,11 +137,6 @@ export function useSurgeryRecordSheet() {
 								: null,
 						procedureCategory: value.procedureCategory,
 						procedureName: value.procedureName.trim(),
-						leadVeterinarianId: Number(value.leadVeterinarianId),
-						assistantStaffId:
-							value.assistantStaffId !== "NONE"
-								? Number(value.assistantStaffId)
-								: null,
 						anesthesiaType: value.anesthesiaType,
 						anestheticAgentsUsed: value.anestheticAgentsUsed.trim() || null,
 						operativeFindings: value.operativeFindings.trim() || null,
@@ -246,11 +223,6 @@ export function useSurgeryRecordSheet() {
 					existing.treatmentConsentId !== null
 						? String(existing.treatmentConsentId)
 						: "NONE",
-				leadVeterinarianId: String(existing.leadVeterinarianId),
-				assistantStaffId:
-					existing.assistantStaffId !== null
-						? String(existing.assistantStaffId)
-						: "NONE",
 				anesthesiaType: existing.anesthesiaType,
 				anestheticAgentsUsed: existing.anestheticAgentsUsed ?? "",
 				operativeFindings: existing.operativeFindings ?? "",
@@ -279,9 +251,6 @@ export function useSurgeryRecordSheet() {
 		const defaultAnesthesia: SurgeryAnesthesiaTypeDto =
 			defaultCategory === "MINOR_PROCEDURE" ? "LOCAL" : "GENERAL";
 
-		const firstAssistant = assistantSelectOptions.find(
-			(item) => item.value !== "NONE",
-		);
 		const initialServiceId = preferredService
 			? String(preferredService.serviceCatalogId)
 			: "";
@@ -295,8 +264,6 @@ export function useSurgeryRecordSheet() {
 			treatmentConsentId: firstGrantedConsent
 				? String(firstGrantedConsent.treatmentConsentId)
 				: "NONE",
-			leadVeterinarianId: String(encounter.veterinarianId),
-			assistantStaffId: firstAssistant?.value ?? "NONE",
 			anesthesiaType: defaultAnesthesia,
 			anestheticAgentsUsed: "",
 			operativeFindings: "",
@@ -305,10 +272,8 @@ export function useSurgeryRecordSheet() {
 			homeCareInstructions: "",
 		});
 	}, [
-		assistantSelectOptions,
 		encounter.chiefComplaint,
 		encounter.encounterType,
-		encounter.veterinarianId,
 		form,
 		surgerySheetTarget,
 		surgicalServiceOptions,
@@ -346,8 +311,6 @@ export function useSurgeryRecordSheet() {
 		procedureCategoryOptions,
 		anesthesiaOptions,
 		grantedConsentOptions,
-		vetSelectOptions,
-		assistantSelectOptions,
 		consentGate,
 		isBlockedByMissingConsent,
 		canManageSurgery: capabilities.canManageSurgeryRecords,

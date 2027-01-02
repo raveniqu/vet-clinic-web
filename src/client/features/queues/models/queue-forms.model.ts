@@ -38,7 +38,6 @@ const queueFormNotesSchema = z
 export const walkInIntakeFormSchema = z.object({
 	priorityLevel: queuePriorityLevelSchema,
 	visitReason: queueVisitReasonSchema,
-	veterinarianId: z.string(),
 	notes: queueFormNotesSchema,
 });
 export type WalkInIntakeFormValues = z.infer<typeof walkInIntakeFormSchema>;
@@ -46,27 +45,17 @@ export type WalkInIntakeFormValues = z.infer<typeof walkInIntakeFormSchema>;
 export const INITIAL_WALK_IN_INTAKE_VALUES: WalkInIntakeFormValues = {
 	priorityLevel: "NORMAL",
 	visitReason: "",
-	veterinarianId: "UNASSIGNED",
 	notes: "",
 };
 
 export const queueDetailEditFormSchema = z.object({
 	priorityLevel: queuePriorityLevelSchema,
-	veterinarianId: z.string(),
 	visitReason: queueVisitReasonSchema,
 	notes: queueFormNotesSchema,
 });
 export type QueueDetailEditFormValues = z.infer<
 	typeof queueDetailEditFormSchema
 >;
-
-export const assignVetFormSchema = z.object({
-	veterinarianId: z
-		.string()
-		.trim()
-		.min(1, "กรุณาเลือกสัตวแพทย์ผู้รับผิดชอบก่อนส่งเข้าห้องตรวจ"),
-});
-export type AssignVetFormValues = z.infer<typeof assignVetFormSchema>;
 
 export const reasonConfirmFormSchema = z.object({
 	reason: queueCancellationReasonSchema,

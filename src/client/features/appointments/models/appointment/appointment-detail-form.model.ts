@@ -11,7 +11,6 @@ import {
 
 export const appointmentDetailEditFormSchema = z.object({
 	appointmentType: appointmentTypeSchema,
-	veterinarianId: z.string().trim().min(1),
 	bookingChannel: appointmentBookingChannelSchema,
 	appointmentReason: z
 		.string()
@@ -31,7 +30,6 @@ export type AppointmentDetailEditFormValues = z.infer<
 export const INITIAL_APPOINTMENT_DETAIL_EDIT_FORM_VALUES: AppointmentDetailEditFormValues =
 	{
 		appointmentType: "CONSULTATION",
-		veterinarianId: "UNASSIGNED",
 		bookingChannel: "COUNTER",
 		appointmentReason: "",
 		internalNotes: "",
@@ -43,7 +41,6 @@ export const appointmentDetailRescheduleFormSchema = z.object({
 	newAppointmentDate: z.iso.date("กรุณาระบุวันที่นัดหมายใหม่"),
 	newStartMinuteOfDay: z.string().trim().min(1, "กรุณาเลือกเวลาเริ่มใหม่"),
 	durationMinutes: z.string().trim().min(1, "กรุณาเลือกระยะเวลา"),
-	newVeterinarianId: z.string().trim().min(1),
 	resetConfirmationToPending: z.boolean(),
 	sendReminderUpdate: z.boolean(),
 	reminderChannel: appointmentReminderChannelSchema,
@@ -58,29 +55,10 @@ export const INITIAL_APPOINTMENT_DETAIL_RESCHEDULE_VALUES: AppointmentDetailResc
 		newAppointmentDate: "",
 		newStartMinuteOfDay: "540",
 		durationMinutes: "30",
-		newVeterinarianId: "UNASSIGNED",
 		resetConfirmationToPending: true,
 		sendReminderUpdate: false,
 		reminderChannel: "PHONE",
 		rescheduleNotes: "",
-	};
-
-export const appointmentDetailReassignVetFormSchema = z.object({
-	newVeterinarianId: z.string().trim().min(1, "กรุณาเลือกสัตวแพทย์ผู้รับช่วงต่อ"),
-	reason: z.string().max(500, "สาเหตุต้องไม่เกิน 500 ตัวอักษร"),
-	sendNoticeIfConsented: z.boolean(),
-	noticeChannel: appointmentReminderChannelSchema,
-});
-export type AppointmentDetailReassignVetFormValues = z.infer<
-	typeof appointmentDetailReassignVetFormSchema
->;
-
-export const INITIAL_APPOINTMENT_DETAIL_REASSIGN_VET_VALUES: AppointmentDetailReassignVetFormValues =
-	{
-		newVeterinarianId: "",
-		reason: "",
-		sendNoticeIfConsented: true,
-		noticeChannel: "LINE_OA",
 	};
 
 export const reminderScheduleModeSchema = z.enum(["IMMEDIATE", "SCHEDULED"]);

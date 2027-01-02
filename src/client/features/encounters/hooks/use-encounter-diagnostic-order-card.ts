@@ -13,11 +13,10 @@ import {
 	formatDiagnosticAmountLabel,
 	isImagingDiagnosticType,
 } from "#/client/features/encounters/helpers/encounter-tab-diagnostics.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { formatEncounterStartedLabel } from "#/client/features/encounters/helpers/encounter-time.helper";
 
 export function useEncounterDiagnosticOrderCard() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, openResultSheet, openReviewDialog, openCancelDialog } =
 		useEncounterTabDiagnosticsContext();
 	const { order, isHighlighted } = useEncounterDiagnosticOrderItemContext();
@@ -59,14 +58,8 @@ export function useEncounterDiagnosticOrderCard() {
 		targetStatus: "SPECIMEN_COLLECTED" | "IN_PROGRESS",
 	) => {
 		if (!canAdvanceProgress || advanceMutation.isPending) return;
-		const actor = resolveEncounterSafetyActor({
-			currentStaff,
-			permissions,
-			fallbackVetId: encounter.veterinarianId,
-		});
 		await advanceMutation.mutateAsync({
 			encounterId: encounter.encounterId,
-			...actor,
 			diagnosticOrderId: order.diagnosticOrderId,
 			targetStatus,
 		});

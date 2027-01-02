@@ -9,7 +9,6 @@ export function useAppointmentScheduleExceptionFooter() {
 	const {
 		activeTab,
 		dateScope,
-		vetFilter,
 		intentFilter,
 		isCreatingScheduleException,
 		isCancellingException,
@@ -29,7 +28,6 @@ export function useAppointmentScheduleExceptionFooter() {
 			matchesScheduleExceptionListFilters(item, {
 				dateScope,
 				selectedDateParam,
-				vetFilter,
 				intentFilter,
 			}),
 		).length;
@@ -37,16 +35,9 @@ export function useAppointmentScheduleExceptionFooter() {
 			totalActiveCount: activeItems.length,
 			filteredActiveCount: filteredCount,
 		};
-	}, [
-		dateScope,
-		intentFilter,
-		scheduleExceptions,
-		selectedDateParam,
-		vetFilter,
-	]);
+	}, [dateScope, intentFilter, scheduleExceptions, selectedDateParam]);
 
-	const hasActiveFilters =
-		dateScope !== "all" || vetFilter !== "ALL" || intentFilter !== "ALL";
+	const hasActiveFilters = dateScope !== "all" || intentFilter !== "ALL";
 
 	return {
 		activeTab,

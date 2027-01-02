@@ -1,16 +1,9 @@
 import type { EncounterRbacPermissions } from "#/client/features/encounters/helpers/encounter-rbac.helper";
-import type { AppFormSelectOption } from "#/client/shared/components/app-form";
-import type { AuthenticatedStaffDto } from "#/shared/schemas/auth/auth-responses.schema";
 import type {
 	ServiceCatalogItemDto,
 	ServicePriceDto,
 } from "#/shared/schemas/core/core-responses.schema";
-import type { EncounterActorRoleDto } from "#/shared/schemas/encounters/encounter-inputs.schema";
-import { encounterActorRoleSchema } from "#/shared/schemas/encounters/encounter-inputs.schema";
-import type {
-	EncounterListItemDto,
-	EncounterVetSummaryDto,
-} from "#/shared/schemas/encounters/encounter-responses.schema";
+import type { EncounterListItemDto } from "#/shared/schemas/encounters/encounter-responses.schema";
 import type { PetPreventiveCategoryDto } from "#/shared/schemas/pets/pet-enums.schema";
 import type {
 	PetAllergyDto,
@@ -186,32 +179,6 @@ export function formatBahtAmount(amount: number | null): string {
 		minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
 		maximumFractionDigits: 2,
 	})} บาท`;
-}
-
-export function resolveEncounterSafetyActor(params: {
-	currentStaff: AuthenticatedStaffDto | null;
-	permissions: EncounterRbacPermissions;
-	fallbackVetId: number;
-}): {
-	readonly actorStaffId: number;
-	readonly actorRole: EncounterActorRoleDto;
-} {
-	const actorStaffId = params.currentStaff?.staffId ?? params.fallbackVetId;
-	const parsedRole = encounterActorRoleSchema.safeParse(
-		params.currentStaff?.role,
-	);
-	const actorRole: EncounterActorRoleDto = parsedRole.success
-		? parsedRole.data
-		: params.permissions.mustAssignSupervisingVetForVaccine
-			? "VET_ASSISTANT"
-			: params.permissions.canConfirmSafety
-				? "VETERINARIAN"
-				: "RECEPTIONIST";
-
-	return {
-		actorStaffId,
-		actorRole,
-	};
 }
 
 export function formatPharmacyStorageConditionLabel(
@@ -403,32 +370,6 @@ function hasSafetyTokenOverlap(
 	if (candidateTokens.length === 0) return false;
 	const normalizedRecord = recordText.toLowerCase();
 	return candidateTokens.some((token) => normalizedRecord.includes(token));
-}
-
-export function buildVetSelectOptionsAndDefault(params: {
-	availableVets: readonly EncounterVetSummaryDto[];
-	fallbackVetId: number;
-}): {
-	readonly vetSelectOptions: readonly AppFormSelectOption[];
-	readonly defaultVetId: string;
-} {
-	const vetSelectOptions = params.availableVets.map((vet) => ({
-		value: String(vet.veterinarianId),
-		label: vet.fullName,
-	}));
-	const hasFallbackVet = params.availableVets.some(
-		(vet) => vet.veterinarianId === params.fallbackVetId,
-	);
-	const defaultVetId = hasFallbackVet
-		? String(params.fallbackVetId)
-		: params.availableVets[0]
-			? String(params.availableVets[0].veterinarianId)
-			: "";
-
-	return {
-		vetSelectOptions,
-		defaultVetId,
-	};
 }
 
 export function findMatchingVaccineSafetyWarnings(params: {

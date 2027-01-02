@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { CreateAppointmentReminderInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
 import type {
 	AppointmentBoardResponse,
@@ -12,7 +13,10 @@ export function useCreateAppointmentReminderMutation() {
 
 	return useMutation({
 		mutationFn: (input: CreateAppointmentReminderInput) =>
-			createAppointmentReminderInStore(input),
+			createAppointmentReminderInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: (data) => {
 				const result = data as {

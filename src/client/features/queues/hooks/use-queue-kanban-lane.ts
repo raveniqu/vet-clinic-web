@@ -12,8 +12,7 @@ import { useQueueBoardData } from "./use-queues";
 export function useQueueKanbanLane() {
 	const { lane, dndScope } = useQueueLaneContext();
 	const { sortedQueueEntries } = useQueueBoardData();
-	const { vetFilterId, priorityFilter, hasActiveFilters } =
-		useQueueFilterContext();
+	const { priorityFilter, hasActiveFilters } = useQueueFilterContext();
 	const { activeDropLaneId } = useQueueBoardDndContext();
 
 	const { setNodeRef } = useDroppable({
@@ -23,12 +22,10 @@ export function useQueueKanbanLane() {
 
 	const entries = useMemo(
 		() =>
-			filterQueueEntries(
-				sortedQueueEntries,
-				vetFilterId,
-				priorityFilter,
-			).filter((entry) => mapQueueStatusToLane(entry.queueStatus) === lane.id),
-		[lane.id, priorityFilter, sortedQueueEntries, vetFilterId],
+			filterQueueEntries(sortedQueueEntries, priorityFilter).filter(
+				(entry) => mapQueueStatusToLane(entry.queueStatus) === lane.id,
+			),
+		[lane.id, priorityFilter, sortedQueueEntries],
 	);
 	const isDragOver = activeDropLaneId === lane.id;
 

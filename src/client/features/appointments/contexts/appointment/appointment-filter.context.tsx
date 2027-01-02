@@ -1,24 +1,7 @@
 import type { ReactNode } from "react";
-import {
-	createContext,
-	useCallback,
-	useContext,
-	useEffect,
-	useMemo,
-	useState,
-} from "react";
-import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
-import type {
-	CalendarVetKey,
-	MobileVetFilterKey,
-} from "#/client/features/appointments/models/appointment/appointment.model";
+import { createContext, useContext, useMemo, useState } from "react";
 
 interface AppointmentFilterContextValue {
-	visibleVetKeys: readonly CalendarVetKey[];
-	toggleVisibleVetKey: (key: CalendarVetKey) => void;
-	selectAllVets: () => void;
-	mobileVetFilter: MobileVetFilterKey;
-	setMobileVetFilter: (key: MobileVetFilterKey) => void;
 	showWeeklyHolidays: boolean;
 	setShowWeeklyHolidays: (show: boolean) => void;
 	showScheduleOverlays: boolean;
@@ -35,50 +18,13 @@ export function AppointmentFilterProvider({
 }: {
 	children: ReactNode;
 }) {
-	const { vets } = useAppointmentsBoardData();
-
-	const defaultVetKeys = useMemo<readonly CalendarVetKey[]>(
-		() => [...vets.map((vet) => vet.employeeId), "UNASSIGNED"],
-		[vets],
-	);
-
-	const [visibleVetKeys, setVisibleVetKeys] = useState<
-		readonly CalendarVetKey[]
-	>(() => defaultVetKeys);
-	const [mobileVetFilter, setMobileVetFilter] =
-		useState<MobileVetFilterKey>("ALL");
 	const [showWeeklyHolidays, setShowWeeklyHolidays] = useState(true);
 	const [showScheduleOverlays, setShowScheduleOverlays] = useState(true);
 	const [showInactiveAppointments, setShowInactiveAppointments] =
 		useState(false);
 
-	// Keep newly added vets in sync when roster loads/updates without clobbering manual deselections
-	useEffect(() => {
-		setVisibleVetKeys((prev) => {
-			if (prev.length === 0) return prev;
-			const validSet = new Set<CalendarVetKey>(defaultVetKeys);
-			const next = prev.filter((k) => validSet.has(k));
-			return next.length === prev.length ? prev : next;
-		});
-	}, [defaultVetKeys]);
-
-	const toggleVisibleVetKey = useCallback((key: CalendarVetKey) => {
-		setVisibleVetKeys((prev) =>
-			prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
-		);
-	}, []);
-
-	const selectAllVets = useCallback(() => {
-		setVisibleVetKeys(defaultVetKeys);
-	}, [defaultVetKeys]);
-
 	const value = useMemo<AppointmentFilterContextValue>(
 		() => ({
-			visibleVetKeys,
-			toggleVisibleVetKey,
-			selectAllVets,
-			mobileVetFilter,
-			setMobileVetFilter,
 			showWeeklyHolidays,
 			setShowWeeklyHolidays,
 			showScheduleOverlays,
@@ -86,15 +32,7 @@ export function AppointmentFilterProvider({
 			showInactiveAppointments,
 			setShowInactiveAppointments,
 		}),
-		[
-			mobileVetFilter,
-			selectAllVets,
-			showInactiveAppointments,
-			showScheduleOverlays,
-			showWeeklyHolidays,
-			toggleVisibleVetKey,
-			visibleVetKeys,
-		],
+		[showInactiveAppointments, showScheduleOverlays, showWeeklyHolidays],
 	);
 
 	return (

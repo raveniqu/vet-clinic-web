@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { readMockActorFromQueryClient } from "#/client/caches/shared/mock-actor.helper";
 import type { ToggleEncounterInClinicMedicationBillableInput } from "#/shared/schemas/encounters/encounter-inputs.schema";
 import { toggleEncounterInClinicMedicationBillableInStore } from "../mocks/encounters.mock-store";
 import { syncEncountersCache } from "./sync-encounters-cache";
@@ -8,7 +9,10 @@ export function useToggleEncounterInClinicMedicationBillableMutation() {
 
 	return useMutation({
 		mutationFn: (input: ToggleEncounterInClinicMedicationBillableInput) =>
-			toggleEncounterInClinicMedicationBillableInStore(input),
+			toggleEncounterInClinicMedicationBillableInStore(
+				input,
+				readMockActorFromQueryClient(queryClient),
+			),
 		meta: {
 			successToast: "ปรับสถานะการคิดเงินรายการใช้ในห้องตรวจเรียบร้อยแล้ว",
 		},

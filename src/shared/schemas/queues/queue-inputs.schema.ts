@@ -65,7 +65,6 @@ export const createWalkInQueueInputSchema = z.object({
 	petSnapshot: walkInPetSnapshotInputSchema,
 	priorityLevel: queuePriorityLevelSchema.default("NORMAL"),
 	visitReason: queueVisitReasonSchema,
-	veterinarianId: z.int().positive().nullable().default(null),
 	notes: queueNotesSchema.default(null),
 });
 export type CreateWalkInQueueInput = z.infer<
@@ -94,7 +93,6 @@ export const createEmergencyWalkInInputSchema = z.object({
 		error: "กรุณายืนยันการรับทราบการบันทึกข้อมูลทางวาจาสำหรับกรณีฉุกเฉิน",
 	}),
 	visitReason: queueVisitReasonSchema,
-	veterinarianId: z.int().positive().nullable().default(null),
 	notes: queueNotesSchema.default(null),
 });
 export type CreateEmergencyWalkInInput = z.infer<
@@ -121,7 +119,6 @@ export type CompleteEmergencyProfileInput = z.infer<
 export const checkInAppointmentInputSchema = z.object({
 	appointmentId: z.int().positive(),
 	priorityLevel: queuePriorityLevelSchema.default("NORMAL"),
-	veterinarianId: z.int().positive().nullable().optional(),
 	notes: queueNotesSchema.default(null),
 });
 export type CheckInAppointmentInput = z.infer<
@@ -140,7 +137,6 @@ export const transitionQueueStatusInputSchema = z
 	.object({
 		queueEntryId: z.int().positive(),
 		targetStatus: queueStatusSchema,
-		veterinarianId: z.int().positive().nullable().optional(),
 		cancellationReason: z.string().trim().max(500).nullable().optional(),
 	})
 	.superRefine((val, ctx) => {
@@ -162,7 +158,6 @@ export type TransitionQueueStatusInput = z.infer<
 export const updateQueueEntryInputSchema = z.object({
 	queueEntryId: z.int().positive(),
 	priorityLevel: queuePriorityLevelSchema,
-	veterinarianId: z.int().positive().nullable(),
 	visitReason: queueVisitReasonSchema,
 	notes: queueNotesSchema,
 });

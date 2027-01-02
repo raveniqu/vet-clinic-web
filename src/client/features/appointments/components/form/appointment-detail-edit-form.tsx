@@ -24,7 +24,6 @@ export function AppointmentDetailEditForm() {
 		selectedServicesContextValue,
 		appointmentTypeOptions,
 		bookingChannelOptions,
-		vetOptions,
 		serviceConsistency,
 		handleSwitchSuggestedType,
 	} = useAppointmentDetailEditForm();
@@ -71,17 +70,6 @@ export function AppointmentDetailEditForm() {
 									)}
 								</form.AppField>
 							</div>
-
-							<form.AppField name="veterinarianId">
-								{(field) => (
-									<field.SelectField
-										label="สัตวแพทย์ผู้ตรวจ *"
-										disabled={isPending}
-										options={vetOptions}
-										description="หากต้องการย้ายวันหรือเวลา กรุณาใช้เมนู จัดการนัดหมาย -> เลื่อนนัดหมาย"
-									/>
-								)}
-							</form.AppField>
 
 							<form.AppField name="appointmentReason">
 								{(field) => (

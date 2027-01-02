@@ -4,10 +4,6 @@ import { useAppointmentNewBookingContext } from "#/client/features/appointments/
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
 import { buildTimeSlotMinutes } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
-import {
-	formatVeterinarianFieldValue,
-	parseVeterinarianFieldValue,
-} from "#/client/features/appointments/models/appointment/appointment-new-form.model";
 import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import {
 	formatDateToIsoDate,
@@ -35,12 +31,9 @@ export function useAppointmentNewFieldDateTime() {
 	} = useAppointmentNewBookingContext();
 	const {
 		appointments,
-		vets,
 		businessHours,
 		calendarBounds,
 		closures,
-		workSchedules,
-		approvedLeaves,
 		scheduleExceptions,
 	} = useAppointmentsBoardData();
 
@@ -51,7 +44,6 @@ export function useAppointmentNewFieldDateTime() {
 		"appointmentDate",
 		"startMinuteOfDay",
 		"durationMinutes",
-		"veterinarianId",
 	] as const);
 
 	const scheduleFieldError =
@@ -61,7 +53,6 @@ export function useAppointmentNewFieldDateTime() {
 
 	const startMinuteNum = Number(values.startMinuteOfDay) || 9 * 60;
 	const durationMinutesNum = Number(values.durationMinutes) || 30;
-	const vetIdNum = parseVeterinarianFieldValue(values.veterinarianId);
 
 	const selectedDateObj = useMemo(
 		() =>
@@ -91,14 +82,11 @@ export function useAppointmentNewFieldDateTime() {
 				appointmentDate: values.appointmentDate,
 				startMinuteOfDay: min,
 				endMinuteOfDay: min + durationMinutesNum,
-				veterinarianId: vetIdNum,
 				petId: values.petId,
 				petStatus: values.selectedPatient?.petStatus ?? null,
 				appointmentType: values.appointmentType,
 				businessHours,
 				closures,
-				workSchedules,
-				approvedLeaves,
 				scheduleExceptions,
 				appointments,
 			});
@@ -110,7 +98,6 @@ export function useAppointmentNewFieldDateTime() {
 		});
 	}, [
 		appointments,
-		approvedLeaves,
 		businessHours,
 		calendarBounds.endMinute,
 		calendarBounds.startMinute,
@@ -122,8 +109,6 @@ export function useAppointmentNewFieldDateTime() {
 		values.appointmentType,
 		values.petId,
 		values.selectedPatient?.petStatus,
-		vetIdNum,
-		workSchedules,
 	]);
 
 	const durationOptions = useMemo(() => {
@@ -138,64 +123,6 @@ export function useAppointmentNewFieldDateTime() {
 				label: `${mins} นาที`,
 			}));
 	}, [durationMinutesNum]);
-
-	const vetOptions = useMemo(
-		() => [
-			{
-				value: "UNASSIGNED",
-				label: "ยังไม่ระบุสัตวแพทย์",
-				disabled: false,
-			},
-			...vets.map((vet) => {
-				const baseLabel = vet.licenseNumber
-					? `${vet.fullName} (${vet.licenseNumber})`
-					: vet.fullName;
-				if (!open || !values.appointmentDate) {
-					return {
-						value: String(vet.employeeId),
-						label: baseLabel,
-						disabled: false,
-					};
-				}
-				const evalVet = evaluateSlotAvailability({
-					appointmentDate: values.appointmentDate,
-					startMinuteOfDay: startMinuteNum,
-					endMinuteOfDay: startMinuteNum + durationMinutesNum,
-					veterinarianId: vet.employeeId,
-					petId: values.petId,
-					petStatus: values.selectedPatient?.petStatus ?? null,
-					appointmentType: values.appointmentType,
-					businessHours,
-					closures,
-					workSchedules,
-					approvedLeaves,
-					scheduleExceptions,
-					appointments,
-				});
-				return {
-					value: String(vet.employeeId),
-					label: evalVet.isAvailable ? baseLabel : `${baseLabel} (ไม่ว่าง)`,
-					disabled: false,
-				};
-			}),
-		],
-		[
-			appointments,
-			approvedLeaves,
-			businessHours,
-			closures,
-			durationMinutesNum,
-			open,
-			scheduleExceptions,
-			startMinuteNum,
-			values.appointmentDate,
-			values.appointmentType,
-			values.petId,
-			values.selectedPatient?.petStatus,
-			vets,
-			workSchedules,
-		],
-	);
 
 	const handleDateSelect = useCallback(
 		(date: Date | undefined) => {
@@ -226,7 +153,6 @@ export function useAppointmentNewFieldDateTime() {
 			setMultipleFields({
 				appointmentDate: suggestion.appointmentDate,
 				startMinuteOfDay: String(suggestion.startMinuteOfDay),
-				veterinarianId: formatVeterinarianFieldValue(suggestion.veterinarianId),
 			});
 		},
 		[clearFieldError, setMultipleFields],
@@ -247,7 +173,6 @@ export function useAppointmentNewFieldDateTime() {
 		startTimeOptions,
 		durationOptions,
 		endTimeLabel,
-		vetOptions,
 		slotEvaluation,
 		nextAvailableSlots,
 		handleApplySuggestedSlot,

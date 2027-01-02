@@ -114,13 +114,6 @@ export function AppointmentScheduleExceptionCard() {
 					) : null}
 
 					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-						<span className="inline-flex items-center gap-1 font-medium text-foreground">
-							<Stethoscope
-								className="size-4 shrink-0 text-primary"
-								aria-hidden="true"
-							/>
-							<span>{item.vetFullName}</span>
-						</span>
 						<span className="inline-flex items-center gap-1 tabular-nums">
 							<Clock className="size-3 shrink-0" aria-hidden="true" />
 							<span>
@@ -171,7 +164,7 @@ export function AppointmentScheduleExceptionCard() {
 					variant="ghost"
 					size="icon-sm"
 					disabled={isCancellingException}
-					aria-label={`ยกเลิก ${item.typeLabel} ของ ${item.vetShortName}`}
+					aria-label={`ยกเลิก ${item.typeLabel} วันที่ ${item.dateLabel}`}
 					onClick={handleRequestCancel}
 				>
 					<Trash2 className="text-destructive" aria-hidden="true" />

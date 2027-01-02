@@ -7,7 +7,6 @@ import {
 	appointmentTypeSchema,
 } from "../appointments/appointment-enums.schema";
 import { coreSpeciesGroupSchema } from "../core/core-enums.schema";
-import { employeeStatusSchema } from "../employees/employee-enums.schema";
 import { encounterStatusSchema } from "../encounters/encounter-enums.schema";
 import { ownerRegistrationCompletenessSchema } from "../owners/owner-enums.schema";
 import { petStatusSchema } from "../pets/pet-enums.schema";
@@ -21,15 +20,6 @@ import {
 	queuePriorityLevelSchema,
 	queueStatusSchema,
 } from "./queue-enums.schema";
-
-export const queueVetSummarySchema = z.object({
-	employeeId: z.int().positive(),
-	fullName: z.string().trim().min(1).max(200),
-	shortName: z.string().trim().min(1).max(100),
-	licenseNumber: z.string().trim().max(50).nullable(),
-	status: employeeStatusSchema,
-});
-export type QueueVetSummaryDto = z.infer<typeof queueVetSummarySchema>;
 
 export const queueLinkedEncounterSchema = z.object({
 	encounterId: z.int().positive(),
@@ -88,7 +78,6 @@ export const queueEntrySchema = z.object({
 	petDemographics: petDemographicsSchema,
 	clinicalSafety: petClinicalSafetySchema,
 	registrationCompleteness: ownerRegistrationCompletenessSchema,
-	veterinarianId: z.int().positive().nullable(),
 	priorityLevel: queuePriorityLevelSchema,
 	visitReason: z.string().trim().max(1000),
 	queueStatus: queueStatusSchema,
@@ -122,7 +111,6 @@ export const queueTodayAppointmentSchema = z.object({
 	petStatus: petStatusSchema,
 	petDemographics: petDemographicsSchema,
 	clinicalSafety: petClinicalSafetySchema,
-	veterinarianId: z.int().positive().nullable(),
 	appointmentReason: z.string().trim().max(1000),
 	bookingChannel: appointmentBookingChannelSchema,
 	bookingStatus: appointmentBookingStatusSchema,
@@ -159,7 +147,6 @@ export type QueueEmergencyClientRecordDto = z.infer<
 
 export const queueBoardResponseSchema = z.object({
 	referenceTodayIso: z.iso.date(),
-	vets: z.array(queueVetSummarySchema),
 	queueEntries: z.array(queueEntrySchema),
 	todayAppointments: z.array(queueTodayAppointmentSchema),
 	emergencyClients: z.array(queueEmergencyClientRecordSchema),

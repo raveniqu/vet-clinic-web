@@ -46,7 +46,6 @@ export function ChronicConditionDiagnosisFieldset() {
 		activeDataSource,
 		isInClinicDataSource,
 		handleDataSourceChange,
-		vetSelectOptions,
 		statusOptions,
 		dataSourceOptions,
 		clearSubmitError,
@@ -100,7 +99,7 @@ export function ChronicConditionDiagnosisFieldset() {
 					)}
 				</form.AppField>
 
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				{isInClinicDataSource ? (
 					<form.AppField name="diagnosedDate">
 						{(field) => (
 							<field.DateField
@@ -110,20 +109,18 @@ export function ChronicConditionDiagnosisFieldset() {
 							/>
 						)}
 					</form.AppField>
-
-					{isInClinicDataSource ? (
-						<form.AppField name="diagnosedByStaffId">
+				) : (
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<form.AppField name="diagnosedDate">
 							{(field) => (
-								<field.SelectField
-									label="สัตวแพทย์ผู้วินิจฉัย (ในคลินิก)"
-									options={vetSelectOptions}
-									placeholder="เลือกสัตวแพทย์ผู้วินิจฉัย"
-									description="ตั้งค่าเริ่มต้นจากสัตวแพทย์ประจำเคสปัจจุบัน"
+								<field.DateField
+									label="วันที่วินิจฉัยหรือทราบอาการ"
+									disableFuture
 									disabled={isSubmitting}
 								/>
 							)}
 						</form.AppField>
-					) : (
+
 						<form.AppField name="diagnosedByName">
 							{(field) => (
 								<field.TextField
@@ -133,8 +130,8 @@ export function ChronicConditionDiagnosisFieldset() {
 								/>
 							)}
 						</form.AppField>
-					)}
-				</div>
+					</div>
+				)}
 
 				{!isInClinicDataSource ? (
 					<form.AppField name="externalClinicName">

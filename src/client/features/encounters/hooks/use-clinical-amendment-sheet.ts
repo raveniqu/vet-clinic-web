@@ -4,7 +4,6 @@ import { useCreateClinicalAmendmentMutation } from "#/client/caches/encounters/m
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabDocumentsContext } from "#/client/features/encounters/contexts/encounter-tab-documents.context";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import type { ClinicalAmendmentSheetFormValues } from "#/client/features/encounters/models/encounters-documents-forms.model";
 import {
@@ -18,7 +17,7 @@ import { useAppForm } from "#/client/shared/components/app-form";
 
 export function useClinicalAmendmentSheet() {
 	const formId = useId();
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { amendmentSheetOpen, closeAmendmentSheet } =
 		useEncounterTabDocumentsContext();
 
@@ -27,11 +26,6 @@ export function useClinicalAmendmentSheet() {
 
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const { encounter } = merged.detail;
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: encounter.veterinarianId,
-	});
 
 	const targetSectionOptions = useMemo(
 		() =>
@@ -62,8 +56,6 @@ export function useClinicalAmendmentSheet() {
 			try {
 				await createMutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					actorStaffId: actor.actorStaffId,
-					actorRole: actor.actorRole,
 					targetSection: value.targetSection,
 					amendmentReason: value.amendmentReason.trim(),
 					amendmentContent: value.amendmentContent.trim(),

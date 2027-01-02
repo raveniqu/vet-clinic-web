@@ -47,8 +47,6 @@ export function AppointmentEventBlock() {
 		typeMeta,
 		appointmentTypeLabel,
 		bookingMeta,
-		vetShortName,
-		showVetName,
 		timeRangeLabel,
 		isSub30Min,
 		isCompactHeight,
@@ -147,7 +145,6 @@ export function AppointmentEventBlock() {
 							<TypeIcon className="size-3 shrink-0" aria-hidden="true" />
 							<span className="truncate">{appointmentTypeLabel}</span>
 						</span>
-						<span className="shrink-0">{vetShortName}</span>
 					</div>
 				</div>
 			</button>
@@ -167,7 +164,7 @@ export function AppointmentEventBlock() {
 					? "ลากเพื่อเลื่อนนัดหมาย หรือคลิกเพื่อดูรายละเอียด"
 					: (dragDisabledReason ?? undefined)
 			}
-			aria-label={`${appointment.petName} เวลา ${timeRangeLabel} ${appointmentTypeLabel} ${vetShortName} สถานะ ${bookingMeta.label}`}
+			aria-label={`${appointment.petName} เวลา ${timeRangeLabel} ${appointmentTypeLabel} สถานะ ${bookingMeta.label}`}
 			className={cn(
 				"group/event absolute z-10 flex items-stretch gap-2 overflow-hidden rounded-xl text-left shadow-xs transition-[opacity,transform] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
 				canDrag
@@ -224,8 +221,7 @@ export function AppointmentEventBlock() {
 					</div>
 
 					<span className="truncate text-xs text-muted-foreground tabular-nums">
-						{timeRangeLabel}
-						{showVetName ? ` · ${vetShortName}` : ` · ${appointmentTypeLabel}`}
+						{timeRangeLabel} · {appointmentTypeLabel}
 					</span>
 				</div>
 			) : (
@@ -256,11 +252,7 @@ export function AppointmentEventBlock() {
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<span className="inline-flex min-w-0 items-center gap-1 truncate text-xs text-foreground/80">
 							<TypeIcon className="size-3 shrink-0" aria-hidden="true" />
-							<span className="truncate">
-								{layoutMode === "week" || showVetName
-									? `${appointmentTypeLabel} · ${vetShortName}`
-									: appointmentTypeLabel}
-							</span>
+							<span className="truncate">{appointmentTypeLabel}</span>
 						</span>
 
 						{statusBadgeNode}

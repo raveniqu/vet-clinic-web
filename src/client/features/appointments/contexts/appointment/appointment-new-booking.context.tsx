@@ -42,9 +42,7 @@ import type { AppointmentNewFormValues } from "#/client/features/appointments/mo
 import {
 	APPOINTMENT_NEW_STEP_SCHEMAS,
 	appointmentNewFormFullSchema,
-	formatVeterinarianFieldValue,
 	INITIAL_APPOINTMENT_NEW_FORM_VALUES,
-	parseVeterinarianFieldValue,
 	resolveAppointmentNewFieldStep,
 } from "#/client/features/appointments/models/appointment/appointment-new-form.model";
 import { useAppForm } from "#/client/shared/components/app-form";
@@ -79,8 +77,6 @@ export interface SuggestedSlotOption {
 	appointmentDate: string;
 	startMinuteOfDay: number;
 	endMinuteOfDay: number;
-	veterinarianId: number | null;
-	vetName: string;
 	timeRangeLabel: string;
 }
 
@@ -144,13 +140,9 @@ export function AppointmentNewBookingProvider({
 	} = useAppointmentClientRegistrationContext();
 	const {
 		appointments,
-		vets,
-		getVetShortName,
 		businessHours,
 		calendarBounds,
 		closures,
-		workSchedules,
-		approvedLeaves,
 		scheduleExceptions,
 	} = useAppointmentsBoardData();
 	const { createAppointment, isCreatingAppointment } = useAppointmentActions();
@@ -223,26 +215,20 @@ export function AppointmentNewBookingProvider({
 
 	const openDefaultsRef = useRef({
 		selectedDateParam,
-		vets,
 		appointments,
 		businessHours,
 		calendarBounds,
 		closures,
-		workSchedules,
-		approvedLeaves,
 		scheduleExceptions,
 		serviceCategories,
 		serviceCatalogs,
 	});
 	openDefaultsRef.current = {
 		selectedDateParam,
-		vets,
 		appointments,
 		businessHours,
 		calendarBounds,
 		closures,
-		workSchedules,
-		approvedLeaves,
 		scheduleExceptions,
 		serviceCategories,
 		serviceCatalogs,
@@ -273,10 +259,6 @@ export function AppointmentNewBookingProvider({
 		linkedVaccinePlanIdRef.current = prefill?.linkedVaccinePlanId ?? null;
 		const defaults = openDefaultsRef.current;
 		const targetDate = prefill?.appointmentDate ?? defaults.selectedDateParam;
-		const targetVetId =
-			prefill?.veterinarianId !== undefined
-				? prefill.veterinarianId
-				: (defaults.vets[0]?.employeeId ?? null);
 		const targetType = prefill?.appointmentType ?? "CONSULTATION";
 		const prefillServiceIds = prefill?.selectedServiceIds
 			? [...prefill.selectedServiceIds]
@@ -309,13 +291,10 @@ export function AppointmentNewBookingProvider({
 						appointmentDate: targetDate,
 						startMinuteOfDay: slotMin,
 						endMinuteOfDay: slotMin + targetDuration,
-						veterinarianId: targetVetId,
 						petId: prefill?.petId ?? null,
 						appointmentType: targetType,
 						businessHours: defaults.businessHours,
 						closures: defaults.closures,
-						workSchedules: defaults.workSchedules,
-						approvedLeaves: defaults.approvedLeaves,
 						scheduleExceptions: defaults.scheduleExceptions,
 						appointments: defaults.appointments,
 					}).isAvailable,
@@ -331,7 +310,6 @@ export function AppointmentNewBookingProvider({
 			appointmentDate: targetDate,
 			startMinuteOfDay: String(initialStartMinute),
 			durationMinutes: String(targetDuration),
-			veterinarianId: formatVeterinarianFieldValue(targetVetId),
 			appointmentReason: prefill?.appointmentReason ?? "",
 			bookingChannel: prefill?.bookingChannel ?? "COUNTER",
 			internalNotes: "",
@@ -444,7 +422,6 @@ export function AppointmentNewBookingProvider({
 			"appointmentDate",
 			"startMinuteOfDay",
 			"durationMinutes",
-			"veterinarianId",
 			"selectedServiceIds",
 			"serviceOverrides",
 		] as const,
@@ -452,7 +429,6 @@ export function AppointmentNewBookingProvider({
 
 	const startMinuteNum = Number(watched.startMinuteOfDay) || 9 * 60;
 	const durationMinutesNum = Number(watched.durationMinutes) || 30;
-	const vetIdNum = parseVeterinarianFieldValue(watched.veterinarianId);
 
 	const selectedServices = useMemo<readonly ServiceCatalogItemDto[]>(() => {
 		const resolved: ServiceCatalogItemDto[] = [];
@@ -496,31 +472,25 @@ export function AppointmentNewBookingProvider({
 			appointmentDate: watched.appointmentDate,
 			startMinuteOfDay: startMinuteNum,
 			endMinuteOfDay: startMinuteNum + durationMinutesNum,
-			veterinarianId: vetIdNum,
 			petId: watched.petId,
 			petStatus: watched.selectedPatient?.petStatus ?? null,
 			appointmentType: watched.appointmentType,
 			businessHours,
 			closures,
-			workSchedules,
-			approvedLeaves,
 			scheduleExceptions,
 			appointments,
 		});
 	}, [
 		appointments,
-		approvedLeaves,
 		businessHours,
 		closures,
 		durationMinutesNum,
 		scheduleExceptions,
 		startMinuteNum,
-		vetIdNum,
 		watched.appointmentDate,
 		watched.appointmentType,
 		watched.petId,
 		watched.selectedPatient?.petStatus,
-		workSchedules,
 	]);
 
 	const nextAvailableSlots = useMemo<readonly SuggestedSlotOption[]>(() => {
@@ -531,44 +501,34 @@ export function AppointmentNewBookingProvider({
 			startBoundMinute: calendarBounds.startMinute,
 			endBoundMinute: calendarBounds.endMinute,
 			durationMinutes: durationMinutesNum,
-			veterinarianId: vetIdNum,
 			petId: watched.petId,
 			petStatus: watched.selectedPatient?.petStatus ?? null,
 			appointmentType: watched.appointmentType,
 			businessHours,
 			closures,
-			workSchedules,
-			approvedLeaves,
 			scheduleExceptions,
 			appointments,
 			limit: 3,
 		});
-		const vetLabel = getVetShortName(vetIdNum);
 		return slots.map((slot) => ({
 			appointmentDate: watched.appointmentDate,
 			startMinuteOfDay: slot.startMinuteOfDay,
 			endMinuteOfDay: slot.endMinuteOfDay,
-			veterinarianId: vetIdNum,
-			vetName: vetLabel,
 			timeRangeLabel: `${formatMinutesToHhMm(slot.startMinuteOfDay)} - ${formatMinutesToHhMm(slot.endMinuteOfDay)} น.`,
 		}));
 	}, [
 		appointments,
-		approvedLeaves,
 		businessHours,
 		calendarBounds,
 		closures,
 		durationMinutesNum,
-		getVetShortName,
 		scheduleExceptions,
 		slotEvaluation.isAvailable,
 		startMinuteNum,
-		vetIdNum,
 		watched.appointmentDate,
 		watched.appointmentType,
 		watched.petId,
 		watched.selectedPatient?.petStatus,
-		workSchedules,
 	]);
 
 	const validateStep1CustomGuards = useCallback((): boolean => {
@@ -684,7 +644,6 @@ export function AppointmentNewBookingProvider({
 
 		const sMin = Number(values.startMinuteOfDay) || 9 * 60;
 		const dMin = Number(values.durationMinutes) || 30;
-		const vId = parseVeterinarianFieldValue(values.veterinarianId);
 
 		const mappedServices = values.selectedServiceIds
 			.map((id) => serviceCatalogsById.get(id))
@@ -722,7 +681,6 @@ export function AppointmentNewBookingProvider({
 				values.appointmentDate,
 				sMin + dMin,
 			),
-			veterinarianId: vId,
 			appointmentReason: values.appointmentReason.trim(),
 			bookingChannel: values.bookingChannel,
 			internalNotes: values.internalNotes.trim() || null,

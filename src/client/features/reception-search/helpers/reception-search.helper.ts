@@ -54,12 +54,6 @@ export interface ReceptionSearchResultSet {
 	readonly isFiltered: boolean;
 }
 
-export interface ReceptionSearchVetNameSource {
-	readonly employeeId: number;
-	readonly fullName: string;
-	readonly shortName: string;
-}
-
 const DEFAULT_HIGHLIGHT_APPOINTMENT_LIMIT = 8;
 const DEFAULT_HIGHLIGHT_QUEUE_LIMIT = 4;
 const MAX_DISPLAYED_FILTERED_HITS = 24;
@@ -118,10 +112,7 @@ function formatAppointmentDateBadge(isoDate: string, todayIso: string): string {
 	return formatThaiShortDate(isoDate, isoDate);
 }
 
-function mapQueueHit(
-	entry: QueueEntryDto,
-	getVetName: (veterinarianId: number | null) => string,
-): ReceptionSearchHit {
+function mapQueueHit(entry: QueueEntryDto): ReceptionSearchHit {
 	return {
 		id: `queue-${entry.queueEntryId}`,
 		kind: "QUEUE",
@@ -129,7 +120,7 @@ function mapQueueHit(
 		codeLabel: entry.queueNumber,
 		titleLabel: `${entry.petName} · ${entry.ownerName}`,
 		subtitleLabel: entry.visitReason || "เข้ารับบริการในระบบคิววันนี้",
-		metaLabel: `${getVetName(entry.veterinarianId)} · ${formatPhoneNumber(entry.ownerPhone)} · ${entry.petCode}`,
+		metaLabel: `${formatPhoneNumber(entry.ownerPhone)} · ${entry.petCode}`,
 		speciesGroup: entry.speciesGroup,
 		dateBadgeLabel: "คิววันนี้",
 		isToday: true,
@@ -145,7 +136,6 @@ function mapQueueHit(
 function mapAppointmentHit(
 	appointment: AppointmentItemDto,
 	todayIso: string,
-	getVetName: (veterinarianId: number | null) => string,
 ): ReceptionSearchHit {
 	const typeLabel = getAppointmentTypeLabel(appointment.appointmentType);
 	const bookingMeta = BOOKING_STATUS_META_MAP[appointment.bookingStatus];
@@ -169,7 +159,7 @@ function mapAppointmentHit(
 			: serviceNames
 				? `${typeLabel} · ${serviceNames}`
 				: typeLabel,
-		metaLabel: `${timeLabel} · ${getVetName(appointment.veterinarianId)} · ${formatPhoneNumber(appointment.ownerPhone)}`,
+		metaLabel: `${timeLabel} · ${formatPhoneNumber(appointment.ownerPhone)}`,
 		speciesGroup: appointment.speciesGroup,
 		dateBadgeLabel: formatAppointmentDateBadge(
 			appointment.appointmentDate,
@@ -218,20 +208,10 @@ export function searchReceptionAppointmentsAndQueues(params: {
 	todayIso: string;
 	appointments: readonly AppointmentItemDto[];
 	queueEntries: readonly QueueEntryDto[];
-	vets: readonly ReceptionSearchVetNameSource[];
 }): ReceptionSearchResultSet {
 	const trimmed = params.query.trim();
 	const queryLower = trimmed.toLowerCase();
 	const queryDigits = trimmed.replace(/\D/g, "");
-
-	const vetById = new Map<number, ReceptionSearchVetNameSource>();
-	for (const vet of params.vets) {
-		vetById.set(vet.employeeId, vet);
-	}
-	const getVetName = (vetId: number | null) =>
-		vetId === null
-			? "ยังไม่ระบุหมอ"
-			: (vetById.get(vetId)?.shortName ?? "สัตวแพทย์");
 
 	if (!trimmed) {
 		const activeAppointments = params.appointments
@@ -244,11 +224,11 @@ export function searchReceptionAppointmentsAndQueues(params: {
 
 		const appointmentHits = activeAppointments
 			.slice(0, DEFAULT_HIGHLIGHT_APPOINTMENT_LIMIT)
-			.map((apt) => mapAppointmentHit(apt, params.todayIso, getVetName));
+			.map((apt) => mapAppointmentHit(apt, params.todayIso));
 
 		const queueHits = activeQueues
 			.slice(0, DEFAULT_HIGHLIGHT_QUEUE_LIMIT)
-			.map((entry) => mapQueueHit(entry, getVetName));
+			.map((entry) => mapQueueHit(entry));
 
 		const counts = {
 			all: activeAppointments.length + activeQueues.length,
@@ -287,8 +267,6 @@ export function searchReceptionAppointmentsAndQueues(params: {
 
 	const matchedAppointments = params.appointments
 		.filter((apt) => {
-			const assignedVet =
-				apt.veterinarianId !== null ? vetById.get(apt.veterinarianId) : null;
 			const dateText = formatThaiShortDate(apt.appointmentDate, "");
 			const serviceText = apt.services
 				.map((srv) => srv.serviceNameSnapshot)
@@ -307,8 +285,6 @@ export function searchReceptionAppointmentsAndQueues(params: {
 					apt.appointmentReason,
 					apt.internalNotes,
 					serviceText,
-					assignedVet?.fullName,
-					assignedVet?.shortName,
 					dateText,
 					apt.appointmentDate,
 				],
@@ -319,10 +295,6 @@ export function searchReceptionAppointmentsAndQueues(params: {
 
 	const matchedQueues = [...params.queueEntries]
 		.filter((entry) => {
-			const assignedVet =
-				entry.veterinarianId !== null
-					? vetById.get(entry.veterinarianId)
-					: null;
 			return matchesTextOrDigits(
 				queryLower,
 				queryDigits,
@@ -335,8 +307,6 @@ export function searchReceptionAppointmentsAndQueues(params: {
 					entry.ownerCode,
 					entry.visitReason,
 					entry.notes,
-					assignedVet?.fullName,
-					assignedVet?.shortName,
 				],
 				entry.ownerPhone,
 			);
@@ -349,11 +319,9 @@ export function searchReceptionAppointmentsAndQueues(params: {
 		});
 
 	const appointmentHits = matchedAppointments.map((apt) =>
-		mapAppointmentHit(apt, params.todayIso, getVetName),
+		mapAppointmentHit(apt, params.todayIso),
 	);
-	const queueHits = matchedQueues.map((entry) =>
-		mapQueueHit(entry, getVetName),
-	);
+	const queueHits = matchedQueues.map((entry) => mapQueueHit(entry));
 
 	const scoped = selectScopeHits({
 		scope: params.scope,

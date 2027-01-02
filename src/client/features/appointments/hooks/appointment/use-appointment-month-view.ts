@@ -11,7 +11,6 @@ import {
 	getClinicBusinessIntervalsForDate,
 	getClinicClosuresForDate,
 } from "#/client/shared/helpers/appointment-slot-availability.helper";
-import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 
 const THAI_WEEKDAY_HEADERS = [
@@ -25,21 +24,11 @@ const THAI_WEEKDAY_HEADERS = [
 ] as const;
 
 export function useAppointmentMonthView() {
-	const isMobile = useIsMobile();
 	const { selectedDateParam, todayDate, setSelectedDate } =
 		useAppointmentsHeaderContext();
 	const { appointments, businessHours, closures } = useAppointmentsBoardData();
-	const {
-		visibleVetKeys,
-		mobileVetFilter,
-		showWeeklyHolidays,
-		showInactiveAppointments,
-	} = useAppointmentFilterContext();
-
-	const visibleVetSet = useMemo(
-		() => new Set(visibleVetKeys),
-		[visibleVetKeys],
-	);
+	const { showWeeklyHolidays, showInactiveAppointments } =
+		useAppointmentFilterContext();
 
 	const filteredAppointments = useMemo(() => {
 		return appointments.filter((item) => {
@@ -49,25 +38,9 @@ export function useAppointmentMonthView() {
 			) {
 				return false;
 			}
-
-			if (isMobile && mobileVetFilter !== "ALL") {
-				if (mobileVetFilter === "UNASSIGNED") {
-					return item.veterinarianId === null;
-				}
-				return item.veterinarianId === mobileVetFilter;
-			}
-
-			const vetKey =
-				item.veterinarianId === null ? "UNASSIGNED" : item.veterinarianId;
-			return visibleVetSet.has(vetKey);
+			return true;
 		});
-	}, [
-		appointments,
-		isMobile,
-		mobileVetFilter,
-		showInactiveAppointments,
-		visibleVetSet,
-	]);
+	}, [appointments, showInactiveAppointments]);
 
 	const appointmentsByDate = useMemo(() => {
 		const map = new Map<string, AppointmentItemDto[]>();

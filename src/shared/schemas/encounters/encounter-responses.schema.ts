@@ -74,13 +74,6 @@ import {
 	ENCOUNTER_SURGERY_TEXT_MAX_LENGTH,
 } from "./encounter-inputs.schema";
 
-export const encounterVetSummarySchema = z.object({
-	veterinarianId: z.int().positive(),
-	fullName: z.string().trim().min(1).max(200),
-	shortName: z.string().trim().min(1).max(100),
-});
-export type EncounterVetSummaryDto = z.infer<typeof encounterVetSummarySchema>;
-
 export const encounterListItemSchema = z.object({
 	encounterId: z.int().positive(),
 	encounterNumber: encounterNumberSchema,
@@ -102,8 +95,6 @@ export const encounterListItemSchema = z.object({
 	ownerPhone: z.string().trim().max(30).nullable(),
 	ownerIsJuristic: z.boolean(),
 	registrationCompleteness: ownerRegistrationCompletenessSchema,
-	veterinarianId: z.int().positive(),
-	veterinarianName: z.string().trim().min(1).max(255),
 	encounterType: encounterTypeSchema,
 	isEmergency: z.boolean(),
 	chiefComplaint: z
@@ -137,9 +128,7 @@ export type EncounterSummaryResponse = z.infer<typeof encounterSummarySchema>;
 
 export const encounterListResponseSchema = createPaginatedResultSchema(
 	encounterListItemSchema,
-).extend({
-	vets: z.array(encounterVetSummarySchema),
-});
+);
 export type EncounterListResponse = z.infer<typeof encounterListResponseSchema>;
 
 export const encounterMedicalDocumentSchema = z.object({
@@ -157,8 +146,6 @@ export const encounterMedicalDocumentSchema = z.object({
 		.nullable()
 		.default(null),
 	issuedById: z.int().positive().nullable().default(null),
-	issuedByVetName: z.string().trim().min(1).max(255),
-	vetLicenseNumberSnapshot: z.string().trim().max(100).nullable().default(null),
 	fileUrl: z.string().trim().nullable().default(null),
 	issuedAt: z.string(),
 });
@@ -601,10 +588,6 @@ export const encounterSurgeryRecordSchema = z.object({
 		.trim()
 		.min(1)
 		.max(ENCOUNTER_SURGERY_NAME_MAX_LENGTH),
-	leadVeterinarianId: z.int().positive(),
-	leadVeterinarianName: z.string().trim().min(1).max(200),
-	assistantStaffId: z.int().positive().nullable().default(null),
-	assistantStaffName: z.string().trim().max(200).nullable().default(null),
 	anesthesiaType: surgeryAnesthesiaTypeSchema,
 	anestheticAgentsUsed: z
 		.string()
@@ -713,7 +696,6 @@ export const encounterDetailResponseSchema = z.object({
 	dischargeInstructions: z.string().nullable(),
 	tabCounts: encounterTabBadgeCountsSchema,
 	closeReadiness: encounterCloseReadinessSchema,
-	availableVets: z.array(encounterVetSummarySchema),
 	vitalSigns: z.array(encounterVitalSignItemSchema),
 	clinicalNote: encounterClinicalNoteSchema,
 	diagnoses: z.array(encounterDiagnosisItemSchema),

@@ -15,7 +15,6 @@ import {
 } from "#/client/shared/components/app-card";
 import { AppCollapsibleArchivedFooter } from "#/client/shared/components/app-collapsible-archived-footer";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { AppSelectContent } from "#/client/shared/components/app-select";
 import { AppToggleGroupItem } from "#/client/shared/components/app-toggle-group";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -28,13 +27,6 @@ import {
 	EmptyTitle,
 } from "#/client/shared/shadcn/components/ui/empty";
 import { ItemGroup } from "#/client/shared/shadcn/components/ui/item";
-import {
-	Select,
-	SelectGroup,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "#/client/shared/shadcn/components/ui/select";
 import { ToggleGroup } from "#/client/shared/shadcn/components/ui/toggle-group";
 import { AppointmentScheduleExceptionCard } from "./appointment-schedule-exception-card";
 
@@ -45,8 +37,6 @@ export function AppointmentScheduleExceptionListTab() {
 	const {
 		dateScope,
 		selectedDateLabel,
-		vetFilterValue,
-		vetFilterOptions,
 		intentFilter,
 		hasActiveFilters,
 		totalActiveCount,
@@ -55,7 +45,6 @@ export function AppointmentScheduleExceptionListTab() {
 		extraOpenCount,
 		archivedItems,
 		handleDateScopeChange,
-		handleVetFilterChange,
 		handleIntentFilterChange,
 		resetFilters,
 		openCreateTab,
@@ -166,29 +155,6 @@ export function AppointmentScheduleExceptionListTab() {
 								</ToggleGroup>
 							</div>
 						</div>
-
-						<Select
-							items={vetFilterOptions}
-							value={vetFilterValue}
-							onValueChange={handleVetFilterChange}
-						>
-							<SelectTrigger
-								id="exc-list-vet-filter"
-								aria-label="กรองตามสัตวแพทย์"
-								className={`w-full sm:w-48 ${BUTTON_TRANSLUCENT_HOVER}`}
-							>
-								<SelectValue />
-							</SelectTrigger>
-							<AppSelectContent>
-								<SelectGroup>
-									{vetFilterOptions.map((option) => (
-										<SelectItem key={option.value} value={option.value}>
-											{option.label}
-										</SelectItem>
-									))}
-								</SelectGroup>
-							</AppSelectContent>
-						</Select>
 					</div>
 				</AppCardHeader>
 
@@ -207,7 +173,7 @@ export function AppointmentScheduleExceptionListTab() {
 								<EmptyDescription className="text-sm leading-relaxed">
 									{hasActiveFilters && totalActiveCount > 0
 										? "ลองล้างตัวกรองเพื่อดูรายการทั้งหมด หรือเพิ่มช่วงเวลาพิเศษใหม่"
-										: "เพิ่มช่วงกันเวลาผ่าตัด เวลาพัก หรือเปิดรับนัดเพิ่มพิเศษให้สัตวแพทย์ได้ทันที"}
+										: "เพิ่มช่วงกันเวลาผ่าตัด เวลาพัก หรือเปิดรับนัดเพิ่มพิเศษให้คลินิกได้ทันที"}
 								</EmptyDescription>
 							</EmptyHeader>
 							<EmptyContent className="flex-row flex-wrap justify-center gap-2">

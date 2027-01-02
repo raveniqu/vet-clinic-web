@@ -9,7 +9,6 @@ import {
 	formatDiagnosticAmountLabel,
 } from "#/client/features/encounters/helpers/encounter-tab-diagnostics.helper";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import type { DiagnosticOrderFormValues } from "#/client/features/encounters/models/encounters-diagnostics-forms.model";
 import {
@@ -35,7 +34,7 @@ export const DIAGNOSTIC_CATALOG_MODE_FILTER_OPTIONS: readonly {
 ];
 
 export function useDiagnosticOrderSheet() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const {
 		capabilities,
 		catalogs,
@@ -86,15 +85,9 @@ export function useDiagnosticOrderSheet() {
 		onSubmit: async ({ value }) => {
 			if (!capabilities.canManageNewOrders || mutation.isPending) return;
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					items: value.items.map((row) => ({
 						diagnosticCatalogId: row.diagnosticCatalogId,
 						clinicalIndication: row.clinicalIndication.trim() || null,

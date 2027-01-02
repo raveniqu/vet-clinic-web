@@ -5,7 +5,6 @@ import { useCancelEncounterPrescriptionItemMutation } from "#/client/caches/enco
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabMedicationsContext } from "#/client/features/encounters/contexts/encounter-tab-medications.context";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import {
 	CANCEL_PRESCRIPTION_REASON_PRESETS,
 	cancelPrescriptionFormSchema,
@@ -13,7 +12,7 @@ import {
 import { useAppForm } from "#/client/shared/components/app-form";
 
 export function useCancelPrescriptionDialog() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, cancelTarget, closeCancelPrescriptionDialog } =
 		useEncounterTabMedicationsContext();
 	const cancelPrescriptionMutation = useCancelEncounterPrescriptionMutation();
@@ -38,23 +37,16 @@ export function useCancelPrescriptionDialog() {
 		onSubmit: async ({ value }) => {
 			if (!cancelTarget || !capabilities.canManageOrders || isPending) return;
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				if (cancelTarget.kind === "PRESCRIPTION") {
 					await cancelPrescriptionMutation.mutateAsync({
 						encounterId: encounter.encounterId,
-						...actor,
 						prescriptionId: cancelTarget.prescription.prescriptionId,
 						cancellationReason: value.cancellationReason.trim(),
 					});
 				} else {
 					await cancelItemMutation.mutateAsync({
 						encounterId: encounter.encounterId,
-						...actor,
 						prescriptionId: cancelTarget.prescription.prescriptionId,
 						prescriptionItemId: cancelTarget.item.prescriptionItemId,
 						cancellationReason: value.cancellationReason.trim(),

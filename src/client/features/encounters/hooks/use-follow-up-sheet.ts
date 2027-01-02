@@ -4,7 +4,6 @@ import { useCreateEncounterFollowUpMutation } from "#/client/caches/encounters/m
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabDocumentsContext } from "#/client/features/encounters/contexts/encounter-tab-documents.context";
 import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpers/encounter-tab-medications.helper";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
 import type { FollowUpSheetFormValues } from "#/client/features/encounters/models/encounters-documents-forms.model";
 import {
@@ -21,7 +20,7 @@ import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 
 export function useFollowUpSheet() {
 	const formId = useId();
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { followUpSheetOpen, closeFollowUpSheet } =
 		useEncounterTabDocumentsContext();
 
@@ -30,11 +29,6 @@ export function useFollowUpSheet() {
 
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const { encounter } = merged.detail;
-	const actor = resolveEncounterSafetyActor({
-		currentStaff,
-		permissions,
-		fallbackVetId: encounter.veterinarianId,
-	});
 
 	const todayIso = getTodayBangkokIsoDate();
 	const defaultRecommendedDate = addDaysToIsoDate(todayIso, 7);
@@ -77,8 +71,6 @@ export function useFollowUpSheet() {
 			try {
 				await createMutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					actorStaffId: actor.actorStaffId,
-					actorRole: actor.actorRole,
 					followUpType: value.followUpType,
 					recommendedDate: value.recommendedDate,
 					reason: value.reason.trim(),

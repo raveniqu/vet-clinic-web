@@ -390,7 +390,6 @@ export async function createWalkInQueueInStore(
 		petDemographics: petSnapshot.petDemographics,
 		clinicalSafety: petSnapshot.clinicalSafety,
 		registrationCompleteness: petSnapshot.registrationCompleteness,
-		veterinarianId: parsed.veterinarianId,
 		priorityLevel: parsed.priorityLevel,
 		visitReason: parsed.visitReason,
 		queueStatus: "WAITING",
@@ -499,7 +498,6 @@ export async function createEmergencyWalkInInStore(
 		petDemographics: emergencyClient.petDemographics,
 		clinicalSafety: emergencyClient.clinicalSafety,
 		registrationCompleteness: "EMERGENCY_MINIMAL",
-		veterinarianId: parsed.veterinarianId,
 		priorityLevel: "EMERGENCY",
 		visitReason: parsed.visitReason,
 		queueStatus: "WAITING",
@@ -639,7 +637,6 @@ function mapAppointmentItemToQueueTodayAppointment(
 			chronicConditions: [],
 			criticalAlerts: [],
 		},
-		veterinarianId: item.veterinarianId,
 		appointmentReason: item.appointmentReason,
 		bookingChannel: item.bookingChannel,
 		bookingStatus: item.bookingStatus,
@@ -725,10 +722,6 @@ export async function checkInAppointmentInStore(
 		petDemographics: appointment.petDemographics,
 		clinicalSafety: appointment.clinicalSafety,
 		registrationCompleteness: "COMPLETE",
-		veterinarianId:
-			parsed.veterinarianId !== undefined
-				? parsed.veterinarianId
-				: appointment.veterinarianId,
 		priorityLevel: parsed.priorityLevel,
 		visitReason: appointment.appointmentReason,
 		queueStatus: "WAITING",
@@ -771,7 +764,6 @@ export async function checkInAppointmentInStore(
 		appointmentId: appointment.appointmentId,
 		queueEntryId,
 		queueNumber,
-		veterinarianId: createdEntry.veterinarianId,
 	});
 
 	notifyQueueBoardSyncListeners();
@@ -839,15 +831,6 @@ export async function transitionQueueStatusInStore(
 		throw new Error("ไม่พบรายการคิวที่ต้องการอัปเดตสถานะ");
 	}
 
-	const resolvedVetId =
-		parsed.veterinarianId !== undefined
-			? parsed.veterinarianId
-			: existing.veterinarianId;
-
-	if (parsed.targetStatus === "IN_SERVICE" && resolvedVetId === null) {
-		throw new Error("กรุณาระบุสัตวแพทย์ผู้รับผิดชอบก่อนส่งเข้าห้องตรวจ");
-	}
-
 	const nowIso = getBangkokNowIso();
 	let nextServiceStartedAt = existing.serviceStartedAt;
 	let nextCompletedAt = existing.completedAt;
@@ -892,7 +875,6 @@ export async function transitionQueueStatusInStore(
 
 	const updatedEntry: QueueEntryDto = {
 		...existing,
-		veterinarianId: resolvedVetId,
 		queueStatus: parsed.targetStatus,
 		serviceStartedAt: nextServiceStartedAt,
 		completedAt: nextCompletedAt,
@@ -960,7 +942,6 @@ export async function transitionQueueStatusInStore(
 				bookingStatus: "CONFIRMED",
 				queueEntryId: null,
 				queueNumber: null,
-				veterinarianId: updatedEntry.veterinarianId,
 			});
 		} else {
 			const nextAptStatus =
@@ -977,7 +958,6 @@ export async function transitionQueueStatusInStore(
 				bookingStatus: nextAptStatus,
 				queueEntryId: existing.queueEntryId,
 				queueNumber: existing.queueNumber,
-				veterinarianId: updatedEntry.veterinarianId,
 				cancellationReason: updatedEntry.cancellationReason,
 			});
 		}
@@ -1006,15 +986,11 @@ export async function updateQueueEntryInStore(
 	) {
 		throw new Error("ไม่สามารถแก้ไขรายการคิวที่เสร็จสิ้นหรือยกเลิกไปแล้วได้");
 	}
-	if (existing.queueStatus === "IN_SERVICE" && parsed.veterinarianId === null) {
-		throw new Error("คิวที่กำลังตรวจอยู่ต้องระบุสัตวแพทย์รับผิดชอบเสมอ");
-	}
 
 	const nowIso = getBangkokNowIso();
 	const updatedEntry: QueueEntryDto = {
 		...existing,
 		priorityLevel: parsed.priorityLevel,
-		veterinarianId: parsed.veterinarianId,
 		visitReason: parsed.visitReason,
 		notes: parsed.notes,
 		updatedAt: nowIso,
@@ -1057,7 +1033,6 @@ export function attachLinkedEncounterToQueueEntryInStore(params: {
 
 export function receiveQueueEntryIntoEncounterInStore(params: {
 	queueEntryId: number;
-	veterinarianId: number;
 	linkedEncounter: QueueLinkedEncounterDto;
 }): QueueEntryDto {
 	const existing = mockState.board.queueEntries.find(
@@ -1076,7 +1051,6 @@ export function receiveQueueEntryIntoEncounterInStore(params: {
 	const nowIso = getBangkokNowIso();
 	const updatedEntry: QueueEntryDto = {
 		...existing,
-		veterinarianId: params.veterinarianId,
 		queueStatus: "IN_SERVICE",
 		serviceStartedAt: existing.serviceStartedAt ?? nowIso,
 		completedAt: null,
@@ -1115,7 +1089,6 @@ export function receiveQueueEntryIntoEncounterInStore(params: {
 			bookingStatus: "IN_SERVICE",
 			queueEntryId: existing.queueEntryId,
 			queueNumber: existing.queueNumber,
-			veterinarianId: params.veterinarianId,
 		});
 	}
 
@@ -1185,7 +1158,6 @@ export function syncQueueEntryFromEncounterCancellationInStore(params: {
 			bookingStatus: "CANCELLED",
 			queueEntryId: existing.queueEntryId,
 			queueNumber: existing.queueNumber,
-			veterinarianId: existing.veterinarianId,
 			cancellationReason: params.cancellationReason,
 		});
 	}
@@ -1269,7 +1241,6 @@ export function syncQueueEntryFromEncounterStatusInStore(params: {
 			bookingStatus: nextAptBookingStatus,
 			queueEntryId: existing.queueEntryId,
 			queueNumber: existing.queueNumber,
-			veterinarianId: existing.veterinarianId,
 		});
 	}
 }

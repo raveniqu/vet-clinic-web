@@ -30,7 +30,6 @@ export interface EmergencyRegistrationFormValues
 	petSpeciesId: string;
 	verbalPrivacyAccepted: boolean;
 	visitReason: string;
-	veterinarianId: string;
 	notes: string;
 }
 
@@ -43,7 +42,6 @@ export const INITIAL_EMERGENCY_FORM_VALUES: EmergencyRegistrationFormValues = {
 	petSpeciesId: "",
 	verbalPrivacyAccepted: true,
 	visitReason: "",
-	veterinarianId: "UNASSIGNED",
 	notes: "",
 };
 
@@ -56,7 +54,6 @@ const emergencyFormBaseShape = {
 	petSpeciesId: z.string(),
 	verbalPrivacyAccepted: z.boolean(),
 	visitReason: z.string(),
-	veterinarianId: z.string(),
 	notes: z.string(),
 };
 

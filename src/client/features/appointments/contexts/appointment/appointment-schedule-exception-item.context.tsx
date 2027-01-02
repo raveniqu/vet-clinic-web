@@ -3,16 +3,14 @@ import { createContext, useContext } from "react";
 import type { ScheduleExceptionIntent } from "#/client/features/appointments/models/appointment/appointment-schedule-exception.model";
 import type {
 	AppointmentItemDto,
-	VeterinarianScheduleExceptionDto,
+	ClinicScheduleExceptionDto,
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 
 export interface ScheduleExceptionListItemView {
-	readonly raw: VeterinarianScheduleExceptionDto;
+	readonly raw: ClinicScheduleExceptionDto;
 	readonly intent: ScheduleExceptionIntent;
 	readonly typeLabel: string;
 	readonly badgeTone: "warning" | "info" | "ghost";
-	readonly vetShortName: string;
-	readonly vetFullName: string;
 	readonly dateLabel: string;
 	readonly timeRangeLabel: string;
 	readonly durationLabel: string;

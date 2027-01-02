@@ -1,6 +1,5 @@
 import { QueueBoardDndProvider } from "#/client/features/queues/contexts/queue-board-dnd.context";
 import { QueueDetailProvider } from "#/client/features/queues/contexts/queue-detail.context";
-import { AssignVetDialog } from "../dialogs/assign-vet-dialog";
 import { CancelQueueDialog } from "../dialogs/cancel-queue-dialog";
 import { CloseQueueDialog } from "../dialogs/close-queue-dialog";
 import { NoShowDialog } from "../dialogs/no-show-dialog";
@@ -22,7 +21,6 @@ export function QueueWorkspace() {
 			<QueueDetailProvider>
 				<QueueDetailOwnerHost />
 			</QueueDetailProvider>
-			<AssignVetDialog />
 			<CloseQueueDialog />
 			<CancelQueueDialog />
 			<NoShowDialog />

@@ -1,7 +1,4 @@
-import type {
-	QueueLaneId,
-	VetWorkloadView,
-} from "#/client/features/queues/models/queue-board.model";
+import type { QueueLaneId } from "#/client/features/queues/models/queue-board.model";
 import type { EncounterStatusDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import type {
 	QueueEntryTypeDto,
@@ -11,7 +8,6 @@ import type {
 import type {
 	QueueEntryDto,
 	QueueServiceSnapshotDto,
-	QueueVetSummaryDto,
 } from "#/shared/schemas/queues/queue-responses.schema";
 
 const PRIORITY_SORT_WEIGHT: Record<QueuePriorityLevelDto, number> = {
@@ -57,21 +53,12 @@ export function mapQueueStatusToLane(status: QueueStatusDto): QueueLaneId {
 
 export function filterQueueEntries(
 	entries: readonly QueueEntryDto[],
-	vetFilterId: number | "ALL",
 	priorityFilter: QueuePriorityLevelDto | "ALL",
 ): readonly QueueEntryDto[] {
-	if (vetFilterId === "ALL" && priorityFilter === "ALL") {
+	if (priorityFilter === "ALL") {
 		return entries;
 	}
-	return entries.filter((entry) => {
-		if (priorityFilter !== "ALL" && entry.priorityLevel !== priorityFilter) {
-			return false;
-		}
-		if (vetFilterId !== "ALL" && entry.veterinarianId !== vetFilterId) {
-			return false;
-		}
-		return true;
-	});
+	return entries.filter((entry) => entry.priorityLevel === priorityFilter);
 }
 
 export function groupQueueEntriesByLane(
@@ -267,36 +254,6 @@ export function computeEstimatedQueuePosition(
 		waitingRank: aheadCount + 1,
 		totalWaitingAfterAdd: waitingEntries.length + 1,
 	};
-}
-
-export function computeVetWorkloads(
-	vets: readonly QueueVetSummaryDto[],
-	queueEntries: readonly QueueEntryDto[],
-): readonly VetWorkloadView[] {
-	return vets.map((vet) => {
-		let inServiceCount = 0;
-		let waitingCount = 0;
-
-		for (const item of queueEntries) {
-			if (item.veterinarianId !== vet.employeeId) continue;
-			if (item.queueStatus === "IN_SERVICE") {
-				inServiceCount += 1;
-			} else if (item.queueStatus === "WAITING") {
-				waitingCount += 1;
-			}
-		}
-
-		const statusLabel =
-			inServiceCount > 0 ? `กำลังตรวจ ${inServiceCount}` : "ห้องตรวจว่าง";
-		const queueLabel = waitingCount > 0 ? `รอ ${waitingCount} เคส` : "ไม่มีคิวรอ";
-
-		return {
-			...vet,
-			inServiceCount,
-			waitingCount,
-			workloadSummary: `${statusLabel} · ${queueLabel}`,
-		};
-	});
 }
 
 export interface QueueSummaryMetrics {

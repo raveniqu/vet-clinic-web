@@ -12,14 +12,12 @@ import { focusFirstInvalidFormControl } from "#/client/features/encounters/helpe
 import {
 	buildCorePreventiveServiceOptions,
 	buildSuggestedTargetDiseasesFromProduct,
-	buildVetSelectOptionsAndDefault,
 	computeSuggestedNextVaccineDate,
 	evaluatePharmacyLotsForDate,
 	findMatchingVaccineSafetyWarnings,
 	formatBahtAmount,
 	formatPharmacyQuantity,
 	inferPreventiveCategoryFromProduct,
-	resolveEncounterSafetyActor,
 	suggestCoreServiceCatalogIdForVaccine,
 } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import { useEncounterSheetDiscardGuard } from "#/client/features/encounters/hooks/use-encounter-sheet-discard-guard";
@@ -41,7 +39,7 @@ import type { PetVaccinationSourceDto } from "#/shared/schemas/pets/pet-enums.sc
 import type { PharmacyProductWithStockDto } from "#/shared/schemas/pharmacy/pharmacy-responses.schema";
 
 export function useVaccinationRecordSheet() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, vaccinationSheetState, setVaccinationSheetOpen } =
 		useEncounterTabSafetyContext();
 	const mutation = useAdministerEncounterVaccineMutation();
@@ -74,7 +72,7 @@ export function useVaccinationRecordSheet() {
 	);
 
 	const { detail, allergyRecords, vaccineBook } = merged;
-	const { encounter: encounterRow, availableVets } = detail;
+	const { encounter: encounterRow } = detail;
 	const todayIso = getTodayBangkokIsoDate();
 
 	const serviceSelectOptions = useMemo(
@@ -86,19 +84,9 @@ export function useVaccinationRecordSheet() {
 		[coreServices],
 	);
 
-	const { vetSelectOptions, defaultVetId } = useMemo(
-		() =>
-			buildVetSelectOptionsAndDefault({
-				availableVets,
-				fallbackVetId: encounterRow.veterinarianId,
-			}),
-		[availableVets, encounterRow.veterinarianId],
-	);
-
 	const form = useAppForm({
 		defaultValues: buildInitialVaccinationRecordFormValues({
 			administeredDate: todayIso,
-			responsibleVeterinarianId: defaultVetId,
 		}),
 		validators: {
 			onSubmit: vaccinationRecordFormSchema,
@@ -165,25 +153,14 @@ export function useVaccinationRecordSheet() {
 					? (allLots.find((lot) => lot.lotId === parsedLotId) ?? null)
 					: null;
 
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounterRow.veterinarianId,
-			});
-
 			const serviceCatalogId =
 				value.source === "IN_CLINIC" && value.serviceCatalogId
 					? Number(value.serviceCatalogId)
-					: null;
-			const responsibleVeterinarianId =
-				value.source === "IN_CLINIC" && value.responsibleVeterinarianId
-					? Number(value.responsibleVeterinarianId)
 					: null;
 
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounterRow.encounterId,
-					...actor,
 					payload: {
 						petId: encounterRow.petId,
 						fulfilledPlanId:
@@ -217,7 +194,6 @@ export function useVaccinationRecordSheet() {
 						doseVolume: value.doseVolume.trim() || null,
 						route: value.route ? value.route : null,
 						injectionSite: value.injectionSite.trim() || null,
-						responsibleVeterinarianId,
 						externalClinicName:
 							value.source === "IN_CLINIC"
 								? null
@@ -311,7 +287,6 @@ export function useVaccinationRecordSheet() {
 					manufacturer: canPreselectInventory
 						? (prelinkedProduct.manufacturerName ?? "")
 						: "",
-					responsibleVeterinarianId: defaultVetId,
 					nextDueDate: suggestedNextDate,
 					createNextPlan: true,
 					nextPlanDoseSequence: "เข็มกระตุ้นรอบถัดไป",
@@ -331,13 +306,11 @@ export function useVaccinationRecordSheet() {
 				entryMode: "inventory",
 				administeredDate: todayIso,
 				serviceCatalogId: fallbackServiceId,
-				responsibleVeterinarianId: defaultVetId,
 			}),
 		);
 	}, [
 		allLots,
 		coreServices,
-		defaultVetId,
 		form,
 		preventiveProducts,
 		todayIso,
@@ -721,7 +694,6 @@ export function useVaccinationRecordSheet() {
 		qtyExceedsStock,
 		projectedRemainingQty,
 		safetyWarnings,
-		mustAssignSupervisingVet: permissions.mustAssignSupervisingVetForVaccine,
 		categoryOptions: PREVENTIVE_CATEGORY_OPTIONS,
 		entryModeOptions: VACCINATION_ENTRY_MODE_OPTIONS,
 		sourceOptions: VACCINATION_SOURCE_OPTIONS,
@@ -736,7 +708,6 @@ export function useVaccinationRecordSheet() {
 		setProductSearchQuery,
 		selectProductOption,
 		serviceSelectOptions,
-		vetSelectOptions,
 		lotSelectOptions,
 		handleProductChange,
 		handleLotChange,

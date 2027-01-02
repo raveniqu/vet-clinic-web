@@ -22,7 +22,6 @@ export function useEncounterSafetyStrip() {
 	const {
 		merged,
 		permissions,
-		currentStaff,
 		activeTab,
 		activeSafetySection,
 		setActiveTab,
@@ -169,7 +168,6 @@ export function useEncounterSafetyStrip() {
 				encounter.allergyAssessmentStatus === "UNASSESSED",
 			confirmNoKnownConditions:
 				encounter.conditionAssessmentStatus === "UNASSESSED",
-			reviewedByStaffId: currentStaff?.staffId ?? encounter.veterinarianId,
 		});
 	};
 

@@ -30,12 +30,7 @@ import {
 	appointmentDetailEditFormSchema,
 	INITIAL_APPOINTMENT_DETAIL_EDIT_FORM_VALUES,
 } from "#/client/features/appointments/models/appointment/appointment-detail-form.model";
-import {
-	formatVeterinarianFieldValue,
-	parseVeterinarianFieldValue,
-} from "#/client/features/appointments/models/appointment/appointment-new-form.model";
 import { useAppForm } from "#/client/shared/components/app-form";
-import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
 import { flattenServiceCategoryTree } from "#/client/shared/helpers/service-category-tree.helper";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
@@ -59,7 +54,6 @@ function buildDefaultEditValues(
 	}
 	return {
 		appointmentType: appointment.appointmentType,
-		veterinarianId: formatVeterinarianFieldValue(appointment.veterinarianId),
 		bookingChannel: appointment.bookingChannel,
 		appointmentReason: appointment.appointmentReason,
 		internalNotes: appointment.internalNotes ?? "",
@@ -76,7 +70,6 @@ function areEditValuesEqual(
 ): boolean {
 	if (
 		a.appointmentType !== b.appointmentType ||
-		a.veterinarianId !== b.veterinarianId ||
 		a.bookingChannel !== b.bookingChannel ||
 		a.appointmentReason !== b.appointmentReason ||
 		a.internalNotes !== b.internalNotes ||
@@ -105,13 +98,6 @@ function areEditValuesEqual(
 export function useAppointmentDetailEditForm() {
 	const {
 		appointment,
-		appointments,
-		vets,
-		workSchedules,
-		approvedLeaves,
-		businessHours,
-		closures,
-		scheduleExceptions,
 		isEditMode,
 		setIsEditDirty,
 		exitEditModeImmediately,
@@ -182,7 +168,6 @@ export function useAppointmentDetailEditForm() {
 			await updateAppointment({
 				appointmentId: current.appointmentId,
 				appointmentType: value.appointmentType,
-				veterinarianId: parseVeterinarianFieldValue(value.veterinarianId),
 				appointmentReason: value.appointmentReason.trim(),
 				bookingChannel: value.bookingChannel,
 				internalNotes: value.internalNotes.trim() || null,
@@ -350,65 +335,6 @@ export function useAppointmentDetailEditForm() {
 		return { startMin, endMin };
 	}, [appointment]);
 
-	const vetOptions = useMemo(() => {
-		if (!appointment || !slotMinuteBounds) {
-			return [
-				{
-					value: "UNASSIGNED",
-					label: "ไม่ระบุสัตวแพทย์ (จัดคิวรอหมอว่าง)",
-				},
-			];
-		}
-
-		return [
-			{
-				value: "UNASSIGNED",
-				label: "ไม่ระบุสัตวแพทย์ (จัดคิวรอหมอว่าง)",
-			},
-			...vets.map((vet) => {
-				const evaluation = evaluateSlotAvailability({
-					appointmentDate: appointment.appointmentDate,
-					startMinuteOfDay: slotMinuteBounds.startMin,
-					endMinuteOfDay: slotMinuteBounds.endMin,
-					veterinarianId: vet.employeeId,
-					petId: appointment.petId,
-					petStatus: appointment.petStatus,
-					appointmentType: currentValues.appointmentType,
-					businessHours,
-					closures,
-					workSchedules,
-					approvedLeaves,
-					scheduleExceptions,
-					appointments,
-					ignoreAppointmentId: appointment.appointmentId,
-				});
-				const isCurrentAssignedVet =
-					appointment.veterinarianId === vet.employeeId;
-				const firstConflict = evaluation.hardConflicts[0];
-				const suffix =
-					!evaluation.isAvailable && firstConflict
-						? ` (${firstConflict.message})`
-						: "";
-				return {
-					value: String(vet.employeeId),
-					label: `${vet.fullName}${suffix}`,
-					disabled: !evaluation.isAvailable && !isCurrentAssignedVet,
-				};
-			}),
-		];
-	}, [
-		appointment,
-		appointments,
-		approvedLeaves,
-		businessHours,
-		closures,
-		currentValues.appointmentType,
-		scheduleExceptions,
-		slotMinuteBounds,
-		vets,
-		workSchedules,
-	]);
-
 	const serviceConsistency = useMemo(
 		() =>
 			evaluateServiceConsistency({
@@ -564,7 +490,6 @@ export function useAppointmentDetailEditForm() {
 		selectedServicesContextValue,
 		appointmentTypeOptions,
 		bookingChannelOptions,
-		vetOptions,
 		serviceConsistency,
 		handleSwitchSuggestedType,
 		handleCancelEdit: requestCancelEdit,

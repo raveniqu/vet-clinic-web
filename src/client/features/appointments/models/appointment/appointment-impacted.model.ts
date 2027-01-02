@@ -1,12 +1,11 @@
 import type { BookingStatusBadgeMeta } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import type { ImpactedAppointmentItem } from "#/client/features/appointments/helpers/appointment/appointment-impact.helper";
 
-export type ImpactedCauseFilter = "ALL" | "VET_DISRUPTION" | "CLINIC_CLOSURE";
+export type ImpactedCauseFilter = "ALL" | "CLINIC_EXCEPTION" | "CLINIC_CLOSURE";
 
 export interface AppointmentImpactedFilterCriteria {
 	readonly causeFilter: ImpactedCauseFilter;
 	readonly pdpaPhoneOnly: boolean;
-	readonly vetFilter: "ALL" | number;
 }
 
 export interface AppointmentImpactedItemView {
@@ -25,14 +24,10 @@ export interface AppointmentImpactedItemView {
 	readonly rawPhone: string;
 	readonly formattedPhone: string;
 	readonly hasPdpaConsent: boolean;
-	readonly currentVetName: string;
 	readonly appointmentTypeLabel: string;
 	readonly appointmentReason: string;
 	readonly bookingStatusMeta: BookingStatusBadgeMeta;
 	readonly causeLabel: string;
-	readonly replacementVetSummary: string;
-	readonly canReassignVet: boolean;
-	readonly replacementCount: number;
 }
 
 export interface ImpactedAppointmentDateGroup {

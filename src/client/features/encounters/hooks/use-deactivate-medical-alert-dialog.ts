@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useDeactivateEncounterMedicalAlertMutation } from "#/client/caches/encounters/mutates/deactivate-encounter-medical-alert.mutate";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
 import { useEncounterTabSafetyContext } from "#/client/features/encounters/contexts/encounter-tab-safety.context";
-import { resolveEncounterSafetyActor } from "#/client/features/encounters/helpers/encounter-tab-safety.helper";
 import type { DeactivateAlertDialogFormValues } from "#/client/features/encounters/models/encounters-safety-forms.model";
 import {
 	DEACTIVATE_ALERT_REASON_PRESETS,
@@ -16,7 +15,7 @@ const INITIAL_VALUES: DeactivateAlertDialogFormValues = {
 };
 
 export function useDeactivateMedicalAlertDialog() {
-	const { merged, permissions, currentStaff } = useEncounterDetailContext();
+	const { merged } = useEncounterDetailContext();
 	const { capabilities, deactivateAlertTarget, closeDeactivateAlertDialog } =
 		useEncounterTabSafetyContext();
 	const mutation = useDeactivateEncounterMedicalAlertMutation();
@@ -39,15 +38,9 @@ export function useDeactivateMedicalAlertDialog() {
 				return;
 			}
 			setSubmitError(null);
-			const actor = resolveEncounterSafetyActor({
-				currentStaff,
-				permissions,
-				fallbackVetId: encounter.veterinarianId,
-			});
 			try {
 				await mutation.mutateAsync({
 					encounterId: encounter.encounterId,
-					...actor,
 					payload: {
 						petId: encounter.petId,
 						alertId: deactivateAlertTarget.alertId,

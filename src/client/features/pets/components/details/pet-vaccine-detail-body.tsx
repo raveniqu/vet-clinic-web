@@ -189,17 +189,9 @@ export function PetVaccineDetailBody() {
 				<ItemGroup className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 					{selectedRecord.source === "IN_CLINIC" ? (
 						<>
-							<Item size="xs" className="gap-2 p-0">
+							<Item size="xs" className="gap-2 p-0 sm:col-span-2">
 								<ItemContent className="gap-2">
-									<ItemDescription>สัตวแพทย์ผู้รับผิดชอบ</ItemDescription>
-									<ItemTitle>
-										{selectedRecord.responsibleVetName ?? "—"}
-									</ItemTitle>
-								</ItemContent>
-							</Item>
-							<Item size="xs" className="gap-2 p-0">
-								<ItemContent className="gap-2">
-									<ItemDescription>ผู้ดำเนินการให้วัคซีน/ยา</ItemDescription>
+									<ItemDescription>ผู้ดำเนินการ / ผู้รับผิดชอบ</ItemDescription>
 									<ItemTitle>
 										{selectedRecord.administeredByName ?? "—"}
 									</ItemTitle>

@@ -9,14 +9,10 @@ import { useQueueBoardData } from "./use-queues";
 
 export function useQueueSummaryMetrics(): QueueSummaryMetrics {
 	const { queueEntries } = useQueueBoardData();
-	const { vetFilterId, priorityFilter } = useQueueFilterContext();
+	const { priorityFilter } = useQueueFilterContext();
 
 	return useMemo(() => {
-		const filtered = filterQueueEntries(
-			queueEntries,
-			vetFilterId,
-			priorityFilter,
-		);
+		const filtered = filterQueueEntries(queueEntries, priorityFilter);
 		return computeQueueSummaryMetrics(filtered);
-	}, [priorityFilter, queueEntries, vetFilterId]);
+	}, [priorityFilter, queueEntries]);
 }

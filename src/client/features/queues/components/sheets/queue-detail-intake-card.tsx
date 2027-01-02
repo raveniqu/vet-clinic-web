@@ -1,13 +1,6 @@
-import {
-	Ban,
-	ClipboardList,
-	Stethoscope,
-	StickyNote,
-	UsersRoundCollaboration,
-} from "lucide-react";
+import { Ban, ClipboardList, Stethoscope, StickyNote } from "lucide-react";
 import { useQueueDetailIntake } from "#/client/features/queues/hooks/use-queue-detail-intake";
 import {
-	GhostBadge,
 	InfoBadge,
 	NegativeBadge,
 	SuccessBadge,
@@ -15,16 +8,12 @@ import {
 } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
-	AppCardAction,
 	AppCardContent,
 	AppCardDescription,
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
-import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Item, ItemContent } from "#/client/shared/shadcn/components/ui/item";
-import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 
 const ENCOUNTER_BADGE_MAP = {
 	info: InfoBadge,
@@ -34,15 +23,9 @@ const ENCOUNTER_BADGE_MAP = {
 } as const;
 
 export function QueueDetailIntakeCard() {
-	const isMobile = useIsMobile();
-
 	const {
 		selectedEntry,
-		vetDisplayName,
-		vetLicenseNumber,
-		hasUnassignedVet,
-		canAssignVet,
-		handleOpenAssignVet,
+		responsibleName,
 		encounterMeta,
 		encounterStartedLabel,
 		encounterClosedLabel,
@@ -64,27 +47,11 @@ export function QueueDetailIntakeCard() {
 						className="size-4 shrink-0 stroke-primary"
 						aria-hidden="true"
 					/>
-					<span>อาการเบื้องต้นและสัตวแพทย์ผู้ดูแล</span>
+					<span>อาการเบื้องต้นและผู้ดูแล</span>
 				</AppCardTitle>
 				<AppCardDescription>
 					ข้อมูลการคัดกรองเบื้องต้นและสถานะการดูแลในห้องตรวจ
 				</AppCardDescription>
-				{canAssignVet ? (
-					<AppCardAction>
-						<Button
-							type="button"
-							variant="ghost"
-							size={isMobile ? "xs" : "sm"}
-							onClick={handleOpenAssignVet}
-							className={BUTTON_TRANSLUCENT_HOVER}
-						>
-							<UsersRoundCollaboration className="size-4" aria-hidden="true" />
-							<span>
-								{hasUnassignedVet ? "มอบหมายสัตวแพทย์" : "เปลี่ยนสัตวแพทย์"}
-							</span>
-						</Button>
-					</AppCardAction>
-				) : null}
 			</AppCardHeader>
 
 			<AppCardContent className="gap-4">
@@ -99,20 +66,13 @@ export function QueueDetailIntakeCard() {
 
 				<Item variant="muted" size="xs" className="gap-3 px-3 py-3">
 					<ItemContent className="gap-1">
-						<div className="flex flex-wrap items-center justify-between gap-2">
-							<span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
-								<Stethoscope
-									className="size-4 shrink-0 text-primary"
-									aria-hidden="true"
-								/>
-								<span>{vetDisplayName}</span>
-							</span>
-							{hasUnassignedVet ? (
-								<WarningBadge>ยังไม่ระบุสัตวแพทย์</WarningBadge>
-							) : vetLicenseNumber ? (
-								<GhostBadge>{vetLicenseNumber}</GhostBadge>
-							) : null}
-						</div>
+						<span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+							<Stethoscope
+								className="size-4 shrink-0 text-primary"
+								aria-hidden="true"
+							/>
+							<span>{responsibleName}</span>
+						</span>
 					</ItemContent>
 				</Item>
 

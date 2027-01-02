@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import {
 	AlertTriangle,
-	ArrowRightLeft,
 	Ban,
 	CalendarClock,
 	CalendarX2,
@@ -29,11 +28,6 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/client/shared/shadcn/components/ui/item";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "#/client/shared/shadcn/components/ui/tooltip";
 
 export function AppointmentImpactedCard() {
 	const {
@@ -41,7 +35,6 @@ export function AppointmentImpactedCard() {
 		isPhoneCopied,
 		handleCopyPhone,
 		handleOpenOverview,
-		handleReassignVet,
 		handleReschedule,
 		handleCancel,
 	} = useAppointmentImpactedCard();
@@ -152,29 +145,11 @@ export function AppointmentImpactedCard() {
 									·
 								</span>
 								<span className="text-muted-foreground">
-									หมอเดิม:{" "}
-									<strong className="font-medium text-foreground">
-										{item.currentVetName}
-									</strong>
-								</span>
-								<span className="text-muted-foreground" aria-hidden="true">
-									·
-								</span>
-								<span className="text-muted-foreground">
 									{item.appointmentTypeLabel} — {item.appointmentReason}
 								</span>
 							</div>
 							<span className="text-muted-foreground">
 								{item.raw.conflictReason}
-							</span>
-							<span
-								className={
-									item.canReassignVet
-										? "font-medium text-primary"
-										: "text-muted-foreground"
-								}
-							>
-								{item.replacementVetSummary}
 							</span>
 						</div>
 					</ItemContent>
@@ -195,42 +170,6 @@ export function AppointmentImpactedCard() {
 			</div>
 
 			<div className="flex flex-wrap items-center justify-end gap-2">
-				{item.canReassignVet ? (
-					<Button
-						type="button"
-						variant="secondary"
-						size="sm"
-						onClick={handleReassignVet}
-						className="gap-2"
-					>
-						<ArrowRightLeft className="size-4" aria-hidden="true" />
-						<span className="tabular-nums">
-							โอนให้หมออื่น ({item.replacementCount})
-						</span>
-					</Button>
-				) : (
-					<Tooltip>
-						<TooltipTrigger
-							render={
-								<Button
-									type="button"
-									variant="secondary"
-									size="sm"
-									aria-disabled="true"
-									className="cursor-not-allowed gap-2 text-muted-foreground opacity-50 hover:bg-secondary active:translate-y-0"
-								>
-									<ArrowRightLeft className="size-4" aria-hidden="true" />
-									<span>โอนให้หมออื่น</span>
-								</Button>
-							}
-						/>
-						<TooltipContent>
-							{item.replacementVetSummary ||
-								"ต้องมีสัตวแพทย์ที่ปฏิบัติงานมากกว่า 1 ท่านจึงจะโอนเคสได้"}
-						</TooltipContent>
-					</Tooltip>
-				)}
-
 				<Button
 					type="button"
 					variant="outline"

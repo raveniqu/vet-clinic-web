@@ -108,13 +108,6 @@ export function useClinicServicesFieldCatalog() {
 		[setFieldValue],
 	);
 
-	const handleRequiresVeterinarianChange = useCallback(
-		(checked: boolean) => {
-			setFieldValue("requiresVeterinarian", checked);
-		},
-		[setFieldValue],
-	);
-
 	const handleIsTaxableChange = useCallback(
 		(checked: boolean) => {
 			setFieldValue("isTaxable", checked);
@@ -138,7 +131,6 @@ export function useClinicServicesFieldCatalog() {
 		handlePreBufferChange,
 		handlePostBufferChange,
 		handleRequiresAppointmentChange,
-		handleRequiresVeterinarianChange,
 		handleIsTaxableChange,
 	};
 }

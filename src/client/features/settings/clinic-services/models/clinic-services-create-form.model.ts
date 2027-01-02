@@ -42,7 +42,7 @@ export function createInitialClinicServiceValues(
 		preBufferMinutes: "0",
 		postBufferMinutes: "0",
 		requiresAppointment: true,
-		requiresVeterinarian: true,
+		requiresVeterinarian: false,
 		isTaxable: false,
 		initialUnitPrice: "",
 		effectiveFromDate: getTodayBangkokIsoDate(),

@@ -113,23 +113,6 @@ export function useEncountersSearch() {
 		});
 	}, [updateSearch]);
 
-	const toggleVetFilter = useCallback(
-		(veterinarianId: number) => {
-			updateSearch({
-				vetIds: toggleArrayItem(routeSearch.vetIds, veterinarianId),
-				page: 1,
-			});
-		},
-		[routeSearch.vetIds, updateSearch],
-	);
-
-	const clearVetFilter = useCallback(() => {
-		updateSearch({
-			vetIds: undefined,
-			page: 1,
-		});
-	}, [updateSearch]);
-
 	const toggleClosedTodayFilter = useCallback(() => {
 		const nextClosedToday = routeSearch.closedTodayOnly ? undefined : true;
 		updateSearch({
@@ -144,7 +127,6 @@ export function useEncountersSearch() {
 			search: undefined,
 			statuses: undefined,
 			encounterTypes: undefined,
-			vetIds: undefined,
 			closedTodayOnly: undefined,
 			page: 1,
 		});
@@ -153,7 +135,6 @@ export function useEncountersSearch() {
 	const activePopoverFilterCount =
 		(routeSearch.statuses?.length ?? 0) +
 		(routeSearch.encounterTypes?.length ?? 0) +
-		(routeSearch.vetIds?.length ?? 0) +
 		(routeSearch.closedTodayOnly ? 1 : 0);
 
 	const hasActiveFilters =
@@ -168,8 +149,6 @@ export function useEncountersSearch() {
 		clearStatusFilter,
 		toggleEncounterTypeFilter,
 		clearEncounterTypeFilter,
-		toggleVetFilter,
-		clearVetFilter,
 		toggleClosedTodayFilter,
 		clearAllFilters,
 		activePopoverFilterCount,

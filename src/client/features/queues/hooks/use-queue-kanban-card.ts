@@ -29,7 +29,7 @@ export function useQueueKanbanCard() {
 		dragHandleAttributes,
 		dragHandleListeners,
 	} = useQueueCardContext();
-	const { getVetDisplayName, simulatedNowIso } = useQueueBoardData();
+	const { simulatedNowIso } = useQueueBoardData();
 	const { openQueueDetail } = useQueueOverlayContext();
 	const { requestTransition } = useQueueStatusTransition();
 	const { openOpd, isOpeningOpd } = useOpenQueueOpd();
@@ -37,8 +37,6 @@ export function useQueueKanbanCard() {
 	const isInService = entry.queueStatus === "IN_SERVICE";
 	const isPendingProfileCompletion =
 		entry.registrationCompleteness === "EMERGENCY_MINIMAL";
-	const hasUnassignedVet = entry.veterinarianId === null;
-	const vetDisplayName = getVetDisplayName(entry.veterinarianId);
 	const hasNotes = Boolean(entry.notes?.trim());
 
 	const statusSubBadgeKind =
@@ -154,8 +152,6 @@ export function useQueueKanbanCard() {
 		isOpeningOpd,
 		openOpdAriaLabel: `เปิดเวชระเบียนคิว ${entry.queueNumber} ${entry.petName}`,
 		isPendingProfileCompletion,
-		hasUnassignedVet,
-		vetDisplayName,
 		hasNotes,
 		detailTriggerAriaLabel: `เปิดรายละเอียดคิว ${entry.queueNumber} ${entry.petName}`,
 		primaryAction,

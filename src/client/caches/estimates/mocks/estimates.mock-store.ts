@@ -1,4 +1,5 @@
-import { getEmployeeRosterSnapshotSync } from "#/client/caches/employees/mocks/employees.mock-store";
+import type { MockSessionActor } from "#/client/caches/shared/mock-actor.helper";
+import { FALLBACK_MOCK_ACTOR } from "#/client/caches/shared/mock-actor.helper";
 import type {
 	CreateCostEstimateInput,
 	EstimateListQueryInput,
@@ -78,13 +79,8 @@ export function resetCostEstimatesMockStore(): void {
 	mockState = createInitialState();
 }
 
-function resolveActorName(staffId: number): string {
-	const roster = getEmployeeRosterSnapshotSync();
-	return (
-		roster.employees.find((emp) => emp.employeeId === staffId)?.fullName ??
-		roster.employees[0]?.fullName ??
-		"น.สพ. สมศักดิ์ ใจดี"
-	);
+function resolveActor(actor?: MockSessionActor): MockSessionActor {
+	return actor ?? FALLBACK_MOCK_ACTOR;
 }
 
 function buildEstimateNumber(nowIso: string, sequenceNumber: number): string {
@@ -173,21 +169,15 @@ export async function createCostEstimateInStore(
 		readonly petName: string;
 		readonly encounterNumber: string | null;
 	},
+	actor?: MockSessionActor,
 ): Promise<CostEstimateMutationResponse> {
 	const parsed = createCostEstimateInputSchema.parse(rawInput);
+	const resolvedActor = resolveActor(actor);
 	if (
-		parsed.actorRole === "RECEPTIONIST" &&
+		resolvedActor.role === "RECEPTIONIST" &&
 		parsed.initialStatus === "ACCEPTED"
 	) {
-		throw new Error("เฉพาะสัตวแพทย์หรือผู้ช่วยสัตวแพทย์เท่านั้นที่ยืนยันสถานะใบประเมินได้");
-	}
-	if (
-		parsed.actorRole === "VET_ASSISTANT" &&
-		parsed.initialStatus === "ACCEPTED"
-	) {
-		throw new Error(
-			"ผู้ช่วยสัตวแพทย์สามารถบันทึกเป็นฉบับร่างหรือเสนอเจ้าของได้ กรุณาให้สัตวแพทย์เป็นผู้ยืนยันการตกลง",
-		);
+		throw new Error("เฉพาะผู้ดูแลระบบ (ADMIN) เท่านั้นที่ยืนยันสถานะใบประเมินได้");
 	}
 
 	const nowIso = getBangkokNowIso();
@@ -199,8 +189,6 @@ export async function createCostEstimateInStore(
 		mockState.nextEstimateSequenceNumber,
 	);
 	mockState.nextEstimateSequenceNumber += 1;
-
-	const actorName = resolveActorName(parsed.actorStaffId);
 
 	let estimatedMinTotal = 0;
 	let estimatedMaxTotal = 0;
@@ -244,10 +232,10 @@ export async function createCostEstimateInStore(
 		notes: parsed.notes?.trim() || null,
 		createdAt: nowIso,
 		updatedAt: nowIso,
-		createdBy: parsed.actorStaffId,
-		createdByName: actorName,
-		updatedBy: parsed.actorStaffId,
-		updatedByName: actorName,
+		createdBy: resolvedActor.staffId,
+		createdByName: resolvedActor.fullName,
+		updatedBy: resolvedActor.staffId,
+		updatedByName: resolvedActor.fullName,
 		items,
 	});
 
@@ -260,18 +248,12 @@ export async function createCostEstimateInStore(
 
 export async function updateCostEstimateStatusInStore(
 	rawInput: UpdateCostEstimateStatusInput,
+	actor?: MockSessionActor,
 ): Promise<CostEstimateMutationResponse> {
 	const parsed = updateCostEstimateStatusInputSchema.parse(rawInput);
-	if (parsed.actorRole === "RECEPTIONIST") {
+	const resolvedActor = resolveActor(actor);
+	if (resolvedActor.role === "RECEPTIONIST") {
 		throw new Error("บทบาทพนักงานต้อนรับไม่สามารถปรับสถานะใบประเมินทางคลินิกได้");
-	}
-	if (
-		parsed.actorRole === "VET_ASSISTANT" &&
-		(parsed.targetStatus === "ACCEPTED" || parsed.targetStatus === "DECLINED")
-	) {
-		throw new Error(
-			"การบันทึกผลตัดสินใจของเจ้าของรับ/ปฏิเสธการรักษาสงวนสิทธิ์สำหรับสัตวแพทย์หรือเจ้าของคลินิก",
-		);
 	}
 
 	const existing = mockState.estimates.find(
@@ -285,7 +267,6 @@ export async function updateCostEstimateStatusInStore(
 	}
 
 	const nowIso = getBangkokNowIso();
-	const actorName = resolveActorName(parsed.actorStaffId);
 
 	const updated = costEstimateRecordSchema.parse({
 		...existing,
@@ -295,8 +276,8 @@ export async function updateCostEstimateStatusInStore(
 				? parsed.notes?.trim() || null
 				: existing.notes,
 		updatedAt: nowIso,
-		updatedBy: parsed.actorStaffId,
-		updatedByName: actorName,
+		updatedBy: resolvedActor.staffId,
+		updatedByName: resolvedActor.fullName,
 	});
 
 	mockState.estimates = mockState.estimates.map((item) =>

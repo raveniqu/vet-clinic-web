@@ -10,18 +10,18 @@ import { useQueueBoardData } from "./use-queues";
 
 export function useQueueMobileTabs() {
 	const { sortedQueueEntries } = useQueueBoardData();
-	const { vetFilterId, priorityFilter } = useQueueFilterContext();
+	const { priorityFilter } = useQueueFilterContext();
 	const { activeMobileLane, setActiveMobileLane } = useQueueOverlayContext();
 
 	const lanes = useMemo(() => {
 		const grouped = groupQueueEntriesByLane(
-			filterQueueEntries(sortedQueueEntries, vetFilterId, priorityFilter),
+			filterQueueEntries(sortedQueueEntries, priorityFilter),
 		);
 		return QUEUE_LANES.map((lane) => ({
 			...lane,
 			count: grouped[lane.id].length,
 		}));
-	}, [priorityFilter, sortedQueueEntries, vetFilterId]);
+	}, [priorityFilter, sortedQueueEntries]);
 
 	const activeLane = useMemo(
 		() =>

@@ -26,6 +26,7 @@ import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 export function EncounterSurgeryRecordCard() {
 	const {
 		surgery,
+		responsibleStaffName,
 		isHighlighted,
 		statusMeta,
 		categoryLabel,
@@ -76,10 +77,7 @@ export function EncounterSurgeryRecordCard() {
 
 					<p className="text-xs leading-relaxed text-muted-foreground tabular-nums">
 						รายการบริการ: {surgery.serviceNameSnapshot} ({priceLabel}) ·
-						สัตวแพทย์ผู้ทำหัตถการ: {surgery.leadVeterinarianName}
-						{surgery.assistantStaffName
-							? ` · ผู้ช่วยผ่าตัด: ${surgery.assistantStaffName}`
-							: ""}
+						ผู้รับผิดชอบ: {responsibleStaffName}
 						{` · เริ่ม ${startedAtLabel} – สิ้นสุด ${endedClockLabel}`}
 					</p>
 

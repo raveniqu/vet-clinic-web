@@ -9,12 +9,6 @@ import {
 } from "react";
 import type { QueueLaneId } from "#/client/features/queues/models/queue-board.model";
 
-export interface AssignVetTargetState {
-	readonly queueEntryId: number;
-	readonly autoMoveToInService: boolean;
-	readonly openOpdAfterAssign?: boolean;
-}
-
 interface QueueOverlayContextValue {
 	todaySheetOpen: boolean;
 	setTodaySheetOpen: (open: boolean) => void;
@@ -27,12 +21,6 @@ interface QueueOverlayContextValue {
 	selectedQueueId: number | null;
 	openQueueDetail: (queueEntryId: number) => void;
 	closeQueueDetail: () => void;
-	assignVetTarget: AssignVetTargetState | null;
-	openAssignVetDialog: (
-		queueEntryId: number,
-		options?: { autoMoveToInService?: boolean; openOpdAfterAssign?: boolean },
-	) => void;
-	closeAssignVetDialog: () => void;
 	closeQueueTargetId: number | null;
 	openCloseQueueDialog: (queueEntryId: number) => void;
 	closeCloseQueueDialog: () => void;
@@ -59,8 +47,6 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 	const [todaySheetOpen, setTodaySheetOpen] = useState(false);
 	const [walkInSheetOpen, setWalkInSheetOpen] = useState(false);
 	const [selectedQueueId, setSelectedQueueId] = useState<number | null>(null);
-	const [assignVetTarget, setAssignVetTarget] =
-		useState<AssignVetTargetState | null>(null);
 	const [closeQueueTargetId, setCloseQueueTargetId] = useState<number | null>(
 		null,
 	);
@@ -105,23 +91,6 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 		});
 	}, []);
 
-	const openAssignVetDialog = useCallback(
-		(
-			queueEntryId: number,
-			options?: { autoMoveToInService?: boolean; openOpdAfterAssign?: boolean },
-		) => {
-			setAssignVetTarget({
-				queueEntryId,
-				autoMoveToInService: options?.autoMoveToInService ?? false,
-				openOpdAfterAssign: options?.openOpdAfterAssign ?? false,
-			});
-		},
-		[],
-	);
-	const closeAssignVetDialog = useCallback(() => {
-		setAssignVetTarget(null);
-	}, []);
-
 	const openCloseQueueDialog = useCallback((queueEntryId: number) => {
 		setCloseQueueTargetId(queueEntryId);
 	}, []);
@@ -156,9 +125,6 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 			selectedQueueId,
 			openQueueDetail,
 			closeQueueDetail,
-			assignVetTarget,
-			openAssignVetDialog,
-			closeAssignVetDialog,
 			closeQueueTargetId,
 			openCloseQueueDialog,
 			closeCloseQueueDialog,
@@ -175,9 +141,7 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 		}),
 		[
 			activeMobileLane,
-			assignVetTarget,
 			cancelTargetQueueId,
-			closeAssignVetDialog,
 			closeCancelQueueDialog,
 			closeCloseQueueDialog,
 			closeNoShowDialog,
@@ -186,7 +150,6 @@ export function QueueOverlayProvider({ children }: { children: ReactNode }) {
 			closeTodaySheet,
 			closeWalkInSheet,
 			noShowTargetAppointmentId,
-			openAssignVetDialog,
 			openCancelQueueDialog,
 			openCloseQueueDialog,
 			openNoShowDialog,

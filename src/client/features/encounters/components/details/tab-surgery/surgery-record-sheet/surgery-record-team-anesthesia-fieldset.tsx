@@ -7,45 +7,17 @@ import {
 import { FieldContent } from "#/client/shared/shadcn/components/ui/field";
 
 export function SurgeryRecordTeamAnesthesiaFieldset() {
-	const {
-		form,
-		isEditMode,
-		vetSelectOptions,
-		assistantSelectOptions,
-		anesthesiaOptions,
-		isSubmitting,
-	} = useSurgeryRecordFormContext();
+	const { form, isEditMode, anesthesiaOptions, isSubmitting } =
+		useSurgeryRecordFormContext();
 
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>
 				<Syringe aria-hidden="true" />
-				<span>ทีมผ่าตัดและการระงับความรู้สึก</span>
+				<span>การระงับความรู้สึก</span>
 			</AppFieldLegend>
 
 			<FieldContent className="flex flex-col gap-4">
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<form.AppField name="leadVeterinarianId">
-						{(field) => (
-							<field.SelectField
-								label="สัตวแพทย์ผู้ทำหัตถการ"
-								options={vetSelectOptions}
-								disabled={isSubmitting || isEditMode}
-							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="assistantStaffId">
-						{(field) => (
-							<field.SelectField
-								label="ผู้ช่วยผ่าตัด"
-								options={assistantSelectOptions}
-								disabled={isSubmitting}
-							/>
-						)}
-					</form.AppField>
-				</div>
-
 				<form.AppField name="anesthesiaType">
 					{(field) => (
 						<field.SelectField

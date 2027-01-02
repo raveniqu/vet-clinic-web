@@ -9,7 +9,6 @@ export interface AppointmentEventContextValue {
 	endMinute: number;
 	columnIndex: number;
 	columnCount: number;
-	showVetName: boolean;
 }
 
 const AppointmentEventContext =

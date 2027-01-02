@@ -21,7 +21,6 @@ import type {
 
 export interface SlotActionPopoverTarget {
 	appointmentDate: string;
-	veterinarianId: number | null;
 	startMinuteOfDay: number;
 }
 

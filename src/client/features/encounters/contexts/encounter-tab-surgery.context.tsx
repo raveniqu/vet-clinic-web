@@ -9,7 +9,6 @@ import {
 } from "react";
 import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-service-catalogs.query";
 import { listServicePricesQuery } from "#/client/caches/core/queries/list-service-prices.query";
-import { getEmployeeRosterQuery } from "#/client/caches/employees/queries/get-employee-roster.query";
 import { getEncounterEstimatesQuery } from "#/client/caches/estimates/queries/get-encounter-estimates.query";
 import { listPharmacyProductsQuery } from "#/client/caches/pharmacy/queries/list-pharmacy-products.query";
 import { useEncounterDetailContext } from "#/client/features/encounters/contexts/encounter-detail.context";
@@ -25,7 +24,6 @@ import {
 	resolveEncounterTabSurgeryCapabilities,
 } from "#/client/features/encounters/helpers/encounter-tab-surgery.helper";
 import type { SurgeryRecordsFilter } from "#/client/features/encounters/models/encounters-surgery-forms.model";
-import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import type {
 	EncounterAnesthesiaMonitoringLogDto,
 	EncounterSurgeryRecordDto,
@@ -63,8 +61,6 @@ export interface EncounterTabSurgeryContextValue {
 	readonly setSurgeryFilter: (next: SurgeryRecordsFilter) => void;
 	readonly surgicalServiceOptions: readonly SurgeryServiceOption[];
 	readonly estimatePickableOptions: readonly EstimatePickableItemOption[];
-	readonly vetSelectOptions: readonly AppFormSelectOption[];
-	readonly assistantSelectOptions: readonly AppFormSelectOption[];
 	readonly latestAnesthesiaLog: EncounterAnesthesiaMonitoringLogDto | null;
 	readonly estimateSheetOpen: boolean;
 	readonly openEstimateSheet: () => void;
@@ -116,7 +112,6 @@ export function EncounterTabSurgeryProvider({
 	const catalogsQuery = useQuery(listServiceCatalogsQuery());
 	const pricesQuery = useQuery(listServicePricesQuery());
 	const productsQuery = useQuery(listPharmacyProductsQuery());
-	const rosterQuery = useQuery(getEmployeeRosterQuery());
 
 	const capabilities = useMemo(
 		() =>
@@ -159,45 +154,6 @@ export function EncounterTabSurgeryProvider({
 			}),
 		[catalogsQuery.data, pricesQuery.data, productsQuery.data],
 	);
-
-	const vetSelectOptions = useMemo<readonly AppFormSelectOption[]>(() => {
-		const activeVets = (rosterQuery.data?.employees ?? [])
-			.filter(
-				(emp) =>
-					emp.status === "ACTIVE" &&
-					(emp.role === "CLINIC_OWNER" || emp.role === "VETERINARIAN"),
-			)
-			.map((emp) => ({
-				value: String(emp.employeeId),
-				label: emp.fullName,
-			}));
-		if (activeVets.length > 0) return activeVets;
-		return merged.detail.availableVets.map((vet) => ({
-			value: String(vet.veterinarianId),
-			label: vet.fullName,
-		}));
-	}, [merged.detail.availableVets, rosterQuery.data?.employees]);
-
-	const assistantSelectOptions = useMemo<readonly AppFormSelectOption[]>(() => {
-		const activeStaff = (rosterQuery.data?.employees ?? [])
-			.filter(
-				(emp) =>
-					emp.status === "ACTIVE" &&
-					(emp.role === "VET_ASSISTANT" ||
-						emp.role === "VETERINARIAN" ||
-						emp.role === "CLINIC_OWNER"),
-			)
-			.sort((a, b) => {
-				if (a.role === "VET_ASSISTANT" && b.role !== "VET_ASSISTANT") return -1;
-				if (a.role !== "VET_ASSISTANT" && b.role === "VET_ASSISTANT") return 1;
-				return a.employeeId - b.employeeId;
-			})
-			.map((emp) => ({
-				value: String(emp.employeeId),
-				label: `${emp.fullName} · ${emp.roleLabel}`,
-			}));
-		return [{ value: "NONE", label: "ไม่ระบุผู้ช่วยผ่าตัด" }, ...activeStaff];
-	}, [rosterQuery.data?.employees]);
 
 	const latestAnesthesiaLog = useMemo(() => {
 		const allLogs = surgeryRecords.flatMap((record) => record.monitoringLogs);
@@ -404,8 +360,6 @@ export function EncounterTabSurgeryProvider({
 			setSurgeryFilter,
 			surgicalServiceOptions,
 			estimatePickableOptions,
-			vetSelectOptions,
-			assistantSelectOptions,
 			latestAnesthesiaLog,
 			estimateSheetOpen,
 			openEstimateSheet,
@@ -436,7 +390,6 @@ export function EncounterTabSurgeryProvider({
 		}),
 		[
 			anesthesiaTargetSurgery,
-			assistantSelectOptions,
 			cancelTargetSurgery,
 			capabilities,
 			closeAnesthesiaLogSheet,
@@ -471,7 +424,6 @@ export function EncounterTabSurgeryProvider({
 			surgerySheetTarget,
 			surgicalServiceOptions,
 			treatmentConsents,
-			vetSelectOptions,
 		],
 	);
 

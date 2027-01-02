@@ -155,14 +155,6 @@ export function EncountersTableView() {
 						);
 					}
 
-					if (cell.column.id === "veterinarian") {
-						return (
-							<span className="text-sm text-foreground">
-								{rowView.veterinarianName}
-							</span>
-						);
-					}
-
 					if (cell.column.id === "status") {
 						const BadgeComponent = STATUS_BADGE_MAP[rowView.statusBadgeTone];
 						const StatusIcon = STATUS_ICON_MAP[item.encounterStatus];

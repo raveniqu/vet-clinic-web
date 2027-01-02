@@ -55,9 +55,6 @@ function buildServiceMetadataSummary(service: {
 	if (service.requiresAppointment) {
 		parts.push("ต้องนัดหมาย");
 	}
-	if (service.requiresVeterinarian) {
-		parts.push("ระบุสัตวแพทย์");
-	}
 	if (service.isTaxable) {
 		parts.push("คิด VAT");
 	}
