@@ -28,8 +28,6 @@ export function useClinicServicesCategorySheetView() {
 		prices,
 		drillIntoService,
 		drillIntoCategory,
-		openEditCategorySheet,
-		openCreateCategorySheet,
 	} = useClinicServicesBrowserContext();
 	const { openCreateSheet } = useClinicServicesCreateFormContext();
 
@@ -103,18 +101,6 @@ export function useClinicServicesCategorySheetView() {
 		[drillIntoCategory],
 	);
 
-	const handleEditCategory = useCallback(() => {
-		if (!category) return;
-		openEditCategorySheet(category.serviceCategoryId);
-	}, [category, openEditCategorySheet]);
-
-	const handleAddSubcategory = useCallback(() => {
-		if (!category) return;
-		const rootParentId =
-			category.parentCategoryId ?? category.serviceCategoryId;
-		openCreateCategorySheet(rootParentId);
-	}, [category, openCreateCategorySheet]);
-
 	const handleAddServiceInCategory = useCallback(() => {
 		if (!category) return;
 		openCreateSheet(category.serviceCategoryId);
@@ -128,8 +114,6 @@ export function useClinicServicesCategorySheetView() {
 		services,
 		handleSelectService,
 		handleOpenSubcategory,
-		handleEditCategory,
-		handleAddSubcategory,
 		handleAddServiceInCategory,
 	};
 }

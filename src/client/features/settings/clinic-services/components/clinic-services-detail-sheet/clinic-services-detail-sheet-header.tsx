@@ -1,4 +1,4 @@
-import { ArrowLeft, FolderOpenDot } from "lucide-react";
+import { FolderOpenDot, X } from "lucide-react";
 import { useClinicServicesDetailSheet } from "#/client/features/settings/clinic-services/hooks/use-clinic-services-detail-sheet";
 import { SERVICE_CATALOG_STATUS_LABELS } from "#/client/features/settings/clinic-services/models/clinic-services.model";
 import {
@@ -15,7 +15,14 @@ import {
 	AppSheetTitle,
 } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/client/shared/shadcn/components/ui/tooltip";
 import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.schema";
+import { ClinicServicesDetailSheetHeaderCategoryEdit } from "./clinic-services-detail-sheet-header-category-edit";
+import { ClinicServicesDetailSheetHeaderCategoryMenu } from "./clinic-services-detail-sheet-header-category-menu";
 
 function renderHeaderServiceStatusBadge(status: ServiceCatalogStatusDto) {
 	const label = SERVICE_CATALOG_STATUS_LABELS[status];
@@ -32,57 +39,88 @@ function renderHeaderServiceStatusBadge(status: ServiceCatalogStatusDto) {
 }
 
 export function ClinicServicesDetailSheetHeader() {
-	const { canGoBack, sheetHeader, onBack } = useClinicServicesDetailSheet();
+	const {
+		sheetHeader,
+		isInlineCategoryEditing,
+		canShowCategoryActions,
+		onClose,
+	} = useClinicServicesDetailSheet();
 
-	return (
-		<AppSheetHeader className="bg-background pr-12">
-			{canGoBack && (
-				<div className="flex items-center pb-1">
+	const hasHeaderBadges =
+		Boolean(sheetHeader.serviceStatus) || Boolean(sheetHeader.kindBadgeLabel);
+
+	const closeButton = (
+		<Tooltip>
+			<TooltipTrigger
+				render={
 					<Button
 						type="button"
 						variant="ghost"
-						size="xs"
-						onClick={onBack}
+						size="icon-sm"
+						aria-label="ปิดหน้าต่าง"
+						onClick={onClose}
 						className={BUTTON_TRANSLUCENT_HOVER}
-					>
-						<ArrowLeft data-icon="inline-start" aria-hidden="true" />
-						<span>ย้อนกลับ</span>
-					</Button>
-				</div>
-			)}
+					/>
+				}
+			>
+				<X aria-hidden="true" />
+			</TooltipTrigger>
+			<TooltipContent>ปิดหน้าต่าง</TooltipContent>
+		</Tooltip>
+	);
 
-			<div className="flex flex-wrap items-center gap-2">
-				{sheetHeader.serviceStatus &&
-					renderHeaderServiceStatusBadge(sheetHeader.serviceStatus)}
+	return (
+		<AppSheetHeader className="bg-background">
+			{isInlineCategoryEditing ? (
+				<ClinicServicesDetailSheetHeaderCategoryEdit />
+			) : (
+				<>
+					<div className="flex items-start justify-between gap-4">
+						<div className="flex min-w-0 flex-1 flex-col gap-2">
+							<AppSheetTitle icon={FolderOpenDot}>
+								<span>{sheetHeader.title}</span>
+								{sheetHeader.isStandardRoot && (
+									<InfoBadge>หมวดมาตรฐานระบบ</InfoBadge>
+								)}
+								{sheetHeader.kindBadgeLabel && (
+									<GhostBadge>{sheetHeader.kindBadgeLabel}</GhostBadge>
+								)}
+								{hasHeaderBadges &&
+									sheetHeader.serviceStatus &&
+									renderHeaderServiceStatusBadge(sheetHeader.serviceStatus)}
+							</AppSheetTitle>
 
-				{sheetHeader.isStandardRoot && <InfoBadge>หมวดมาตรฐานระบบ</InfoBadge>}
+							<AppSheetDescription className="text-sm leading-relaxed">
+								{sheetHeader.description}
+							</AppSheetDescription>
+						</div>
 
-				{sheetHeader.kindBadgeLabel && (
-					<GhostBadge>{sheetHeader.kindBadgeLabel}</GhostBadge>
-				)}
-			</div>
+						<div className="flex shrink-0 items-center gap-2">
+							{canShowCategoryActions && (
+								<ClinicServicesDetailSheetHeaderCategoryMenu />
+							)}
 
-			<AppSheetTitle icon={FolderOpenDot}>{sheetHeader.title}</AppSheetTitle>
+							{closeButton}
+						</div>
+					</div>
 
-			<AppSheetDescription className="text-sm leading-relaxed">
-				{sheetHeader.description}
-			</AppSheetDescription>
-
-			{(sheetHeader.activePriceText || sheetHeader.durationSummaryText) && (
-				<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-					{sheetHeader.durationSummaryText ? (
-						<span className="text-xs text-muted-foreground tabular-nums">
-							ระยะเวลา: {sheetHeader.durationSummaryText}
-						</span>
-					) : (
-						<span />
+					{(sheetHeader.activePriceText || sheetHeader.durationSummaryText) && (
+						<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+							{sheetHeader.durationSummaryText ? (
+								<span className="text-xs text-muted-foreground tabular-nums">
+									ระยะเวลา: {sheetHeader.durationSummaryText}
+								</span>
+							) : (
+								<span />
+							)}
+							{sheetHeader.activePriceText && (
+								<span className="text-base font-semibold text-foreground tabular-nums">
+									{sheetHeader.activePriceText}
+								</span>
+							)}
+						</div>
 					)}
-					{sheetHeader.activePriceText && (
-						<span className="text-base font-semibold text-foreground tabular-nums">
-							{sheetHeader.activePriceText}
-						</span>
-					)}
-				</div>
+				</>
 			)}
 		</AppSheetHeader>
 	);

@@ -1,26 +1,28 @@
-import { Check, FileEdit, Loader2, Plus, Save } from "lucide-react";
+import { ArrowLeft, Check, FileEdit, Loader2, Save } from "lucide-react";
 import { useClinicServicesDetailFooter } from "#/client/features/settings/clinic-services/hooks/use-clinic-services-detail-footer";
+import { useClinicServicesFooterActivateAction } from "#/client/features/settings/clinic-services/hooks/use-clinic-services-footer-activate-action";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 
 export function ClinicServicesDetailSheetFooterServiceDetail() {
 	const {
+		canGoBack,
 		activeServiceTab,
 		isDetailFormPending,
 		isPricingRevisionOpen,
 		canActivateService,
-		isActivatingService,
-		pricingActionLabel,
 		pricingSubmitLabel,
 		servicePriceFormId,
-		handleOpenPricingRevision,
+		handleBack,
 		handleCancelPricingRevision,
-		handleActivateService,
-		handleClose,
 	} = useClinicServicesDetailFooter();
-	return (
-		activeServiceTab === "pricing" &&
-		(isPricingRevisionOpen ? (
+	const { isActivatingService, handleActivateService } =
+		useClinicServicesFooterActivateAction();
+
+	if (activeServiceTab !== "pricing") return null;
+
+	if (isPricingRevisionOpen) {
+		return (
 			<>
 				<Button
 					type="button"
@@ -65,68 +67,60 @@ export function ClinicServicesDetailSheetFooterServiceDetail() {
 					</Button>
 				</div>
 			</>
-		) : canActivateService ? (
+		);
+	}
+
+	if (canActivateService) {
+		return (
 			<>
-				<Button
-					type="button"
-					variant="ghost"
-					size="sm"
-					disabled={isActivatingService || isDetailFormPending}
-					onClick={handleOpenPricingRevision}
-					className={BUTTON_TRANSLUCENT_HOVER}
-				>
-					<Plus data-icon="inline-start" aria-hidden="true" />
-					<span>{pricingActionLabel}</span>
-				</Button>
-				<div className="flex flex-wrap items-center gap-2">
+				{canGoBack ? (
 					<Button
 						type="button"
-						variant="ghost"
-						size="sm"
-						disabled={isActivatingService}
-						onClick={handleClose}
-						className={BUTTON_TRANSLUCENT_HOVER}
-					>
-						ปิดหน้าต่าง
-					</Button>
-					<Button
-						type="button"
+						variant="outline"
 						size="sm"
 						disabled={isActivatingService || isDetailFormPending}
-						onClick={() => void handleActivateService()}
-					>
-						{isActivatingService ? (
-							<Loader2
-								className="animate-spin"
-								data-icon="inline-start"
-								aria-hidden="true"
-							/>
-						) : (
-							<Check data-icon="inline-start" aria-hidden="true" />
-						)}
-						<span>เปิดใช้งานบริการ</span>
-					</Button>
-				</div>
-			</>
-		) : (
-			<>
-				<span />
-				<div className="flex flex-wrap items-center gap-2">
-					<Button
-						type="button"
-						variant="ghost"
-						size="sm"
-						onClick={handleClose}
+						onClick={handleBack}
 						className={BUTTON_TRANSLUCENT_HOVER}
 					>
-						ปิดหน้าต่าง
+						<ArrowLeft data-icon="inline-start" aria-hidden="true" />
+						<span>ย้อนกลับ</span>
 					</Button>
-					<Button type="button" size="sm" onClick={handleOpenPricingRevision}>
-						<Plus data-icon="inline-start" aria-hidden="true" />
-						<span>{pricingActionLabel}</span>
-					</Button>
-				</div>
+				) : (
+					<span />
+				)}
+				<Button
+					type="button"
+					size="sm"
+					disabled={isActivatingService || isDetailFormPending}
+					onClick={() => void handleActivateService()}
+				>
+					{isActivatingService ? (
+						<Loader2
+							className="animate-spin"
+							data-icon="inline-start"
+							aria-hidden="true"
+						/>
+					) : (
+						<Check data-icon="inline-start" aria-hidden="true" />
+					)}
+					<span>เปิดใช้งานบริการ</span>
+				</Button>
 			</>
-		))
+		);
+	}
+
+	if (!canGoBack) return null;
+
+	return (
+		<Button
+			type="button"
+			variant="outline"
+			size="sm"
+			onClick={handleBack}
+			className={BUTTON_TRANSLUCENT_HOVER}
+		>
+			<ArrowLeft data-icon="inline-start" aria-hidden="true" />
+			<span>ย้อนกลับ</span>
+		</Button>
 	);
 }

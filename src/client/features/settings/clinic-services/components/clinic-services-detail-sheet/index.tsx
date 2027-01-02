@@ -12,24 +12,33 @@ import { ClinicServicesDetailSheetHeader } from "./clinic-services-detail-sheet-
 import { ClinicServicesCategorySheetView } from "./clinic-services-detail-sheet-view";
 
 export function ClinicServicesDetailSheet() {
-	const { sheetOpen, currentView, onOpenChange } =
+	const { sheetOpen, currentView, isInlineCategoryEditing, onOpenChange } =
 		useClinicServicesDetailSheet();
 
 	return (
 		<>
 			<Sheet open={sheetOpen} onOpenChange={onOpenChange}>
-				<AppSheetContent className="flex h-full flex-col gap-0 overflow-hidden p-0">
+				<AppSheetContent
+					className="flex h-full flex-col gap-0 overflow-hidden p-0"
+					showCloseButton={false}
+				>
 					<ClinicServicesDetailSheetHeader />
 
-					<div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
+					<div
+						inert={isInlineCategoryEditing}
+						className={
+							isInlineCategoryEditing
+								? "min-h-0 flex-1 overflow-y-auto p-4 opacity-50 transition-opacity md:p-6"
+								: "min-h-0 flex-1 overflow-y-auto p-4 transition-opacity md:p-6"
+						}
+					>
 						{currentView?.kind === "category-services" && (
 							<ClinicServicesCategorySheetView />
 						)}
 						{currentView?.kind === "service-detail" && (
 							<ClinicServicesServiceDetailView />
 						)}
-						{(currentView?.kind === "category-create" ||
-							currentView?.kind === "category-edit") && (
+						{currentView?.kind === "category-create" && (
 							<ClinicServicesCategoryFormView />
 						)}
 					</div>

@@ -65,7 +65,7 @@ function renderAbnormalServiceStatusBadge(status: ServiceCatalogStatusDto) {
 }
 
 export function ClinicServicesDetailSheetViewCatalogs() {
-	const { services, handleSelectService } =
+	const { services, handleSelectService, handleAddServiceInCategory } =
 		useClinicServicesCategorySheetView();
 
 	return (
@@ -80,11 +80,13 @@ export function ClinicServicesDetailSheetViewCatalogs() {
 				</AppCardTitle>
 				<AppCardAction>
 					<Button
-						variant="ghost"
+						type="button"
+						variant="outline"
 						className={BUTTON_TRANSLUCENT_HOVER}
-						size="xs"
+						size="sm"
+						onClick={handleAddServiceInCategory}
 					>
-						<Plus className="shrink-0" />
+						<Plus data-icon="inline-start" aria-hidden="true" />
 						<span>เพิ่มบริการ</span>
 					</Button>
 				</AppCardAction>
@@ -95,7 +97,7 @@ export function ClinicServicesDetailSheetViewCatalogs() {
 					<AppAlert
 						alertType="info"
 						title="ยังไม่มีรายการบริการในหมวดนี้"
-						description='กดปุ่ม "เพิ่มบริการในหมวดนี้" ที่แถบด้านล่างเพื่อเพิ่มรายการบริการและราคามาตรฐาน'
+						description='กดปุ่ม "เพิ่มบริการ" ที่มุมขวาบนของการ์ดนี้เพื่อเพิ่มรายการบริการและราคามาตรฐาน'
 					/>
 				) : (
 					<ItemGroup className="gap-2">

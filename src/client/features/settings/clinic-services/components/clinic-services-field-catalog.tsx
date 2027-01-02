@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { ChevronDown, Clock, FolderTree } from "lucide-react";
 import {
 	AppFieldDescription,
@@ -12,7 +13,10 @@ import {
 	AppInputGroupInput,
 	AppTextarea,
 } from "#/client/shared/components/app-input-group";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_HOVER,
+	BUTTON_TRANSLUCENT_IDLE,
+} from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Checkbox } from "#/client/shared/shadcn/components/ui/checkbox";
 import {
@@ -109,7 +113,7 @@ export function ClinicServicesFieldCatalog() {
 					<AppFieldLabel htmlFor="create-service-duration">
 						ระยะเวลาบริการมาตรฐาน
 					</AppFieldLabel>
-					<div className="flex flex-col gap-2">
+					<div className="flex flex-col gap-4">
 						<div className="flex flex-wrap gap-2">
 							{durationPresets.map((minutes) => {
 								const isSelected =
@@ -119,10 +123,13 @@ export function ClinicServicesFieldCatalog() {
 										key={minutes}
 										type="button"
 										size="xs"
-										variant={isSelected ? "default" : "ghost"}
-										className={
-											isSelected ? undefined : BUTTON_TRANSLUCENT_HOVER
-										}
+										variant={isSelected ? "outline" : "ghost"}
+										className={cn(
+											"min-w-16",
+											isSelected
+												? BUTTON_TRANSLUCENT_IDLE
+												: BUTTON_TRANSLUCENT_HOVER,
+										)}
 										disabled={isSubmitting}
 										onClick={() => handleDurationPresetSelect(minutes)}
 									>

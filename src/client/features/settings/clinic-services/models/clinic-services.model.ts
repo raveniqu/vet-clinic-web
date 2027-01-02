@@ -19,10 +19,6 @@ export type ClinicServicesSheetView =
 	| {
 			readonly kind: "category-create";
 			readonly defaultParentCategoryId: number | null;
-	  }
-	| {
-			readonly kind: "category-edit";
-			readonly categoryId: number;
 	  };
 
 export const DURATION_PRESET_MINUTES = [15, 30, 45, 60, 90, 120] as const;

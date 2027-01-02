@@ -84,7 +84,6 @@ interface ClinicServicesBrowserContextValue {
 		initialTab?: ClinicServiceDetailTab,
 	) => void;
 	openCreateCategorySheet: (defaultParentCategoryId?: number | null) => void;
-	openEditCategorySheet: (categoryId: number) => void;
 	requestNavigateBackInSheet: () => void;
 	handleSheetOpenChange: (nextOpen: boolean) => void;
 	forcePopOrCloseAfterSave: () => void;
@@ -280,21 +279,6 @@ export function ClinicServicesBrowserProvider({
 		[sheetOpen],
 	);
 
-	const openEditCategorySheet = useCallback(
-		(categoryId: number) => {
-			setIsDetailFormDirty(false);
-			setIsDetailFormEditing(false);
-			setPendingGuardAction(null);
-			setViewStack((prev) =>
-				sheetOpen
-					? [...prev, { kind: "category-edit", categoryId }]
-					: [{ kind: "category-edit", categoryId }],
-			);
-			setSheetOpen(true);
-		},
-		[sheetOpen],
-	);
-
 	const performClose = useCallback(() => {
 		setIsDetailFormDirty(false);
 		setIsDetailFormPending(false);
@@ -333,8 +317,7 @@ export function ClinicServicesBrowserProvider({
 			const remaining = prev.filter(
 				(view) =>
 					!(
-						(view.kind === "category-services" ||
-							view.kind === "category-edit") &&
+						view.kind === "category-services" &&
 						view.categoryId === deletedCategoryId
 					),
 			);
@@ -476,7 +459,6 @@ export function ClinicServicesBrowserProvider({
 			openServiceDirect,
 			drillIntoService,
 			openCreateCategorySheet,
-			openEditCategorySheet,
 			requestNavigateBackInSheet,
 			handleSheetOpenChange,
 			forcePopOrCloseAfterSave,
@@ -526,7 +508,6 @@ export function ClinicServicesBrowserProvider({
 			openServiceDirect,
 			drillIntoService,
 			openCreateCategorySheet,
-			openEditCategorySheet,
 			requestNavigateBackInSheet,
 			handleSheetOpenChange,
 			forcePopOrCloseAfterSave,

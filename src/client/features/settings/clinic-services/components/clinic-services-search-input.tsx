@@ -14,7 +14,6 @@ import {
 	AppSearchInput,
 } from "#/client/shared/components/app-search-input";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { useClinicServicesListItems } from "../hooks/use-clinic-services-list-items";
 import { useClinicServicesSearchInput } from "../hooks/use-clinic-services-search-input";
 
 export function ClinicServicesSearchInput() {
@@ -24,15 +23,14 @@ export function ClinicServicesSearchInput() {
 		statusFilter,
 		hasSearchTerm,
 		hasActiveFilters,
+		totalCategoriesCount,
+		totalCatalogsCount,
 		statusFilterOptions,
 		handleSearchChange,
 		handleClearSearch,
 		handleStatusFilterChange,
 		handleResetAllFilters,
 	} = useClinicServicesSearchInput();
-
-	const { totalCategoriesCount, totalCatalogsCount } =
-		useClinicServicesListItems();
 
 	return (
 		<AppCard className="h-fit w-full shrink-0">

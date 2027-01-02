@@ -43,7 +43,7 @@ export function AppStepFormActions({
 						key={`${keyPrefix}-prev-step`}
 						type="button"
 						variant="outline"
-						size={buttonSize}
+						size="sm"
 						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={onPrevStep}
 						disabled={isSubmitting}

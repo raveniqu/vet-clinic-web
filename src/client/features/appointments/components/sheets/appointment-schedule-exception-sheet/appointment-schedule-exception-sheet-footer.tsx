@@ -25,12 +25,13 @@ export function AppointmentScheduleExceptionSheetFooter() {
 			<AppSheetFooter className="flex-row flex-wrap items-center justify-between gap-2 bg-card/50 px-4 py-4 sm:px-6">
 				<Button
 					type="button"
-					variant="ghost"
+					variant="outline"
+					size="sm"
 					disabled={isCreatingException}
 					onClick={handleBackToList}
 					className={BUTTON_TRANSLUCENT_HOVER}
 				>
-					<ArrowLeft className="size-4" aria-hidden="true" />
+					<ArrowLeft data-icon="inline-start" aria-hidden="true" />
 					<span>กลับหน้ารายการ</span>
 				</Button>
 
