@@ -211,9 +211,16 @@ export function AppointmentEventBlock() {
 							>
 								{appointment.petName}
 							</span>
-							{!isNarrowOverlap && appointment.linkedQueueNumber ? (
+							{!isNarrowOverlap && appointment.source === "WALK_IN" ? (
+								<GhostBadge className="shrink-0">Walk-in</GhostBadge>
+							) : null}
+							{!isNarrowOverlap && appointment.priorityLevel === "EMERGENCY" ? (
+								<NegativeBadge className="shrink-0">ฉุกเฉิน</NegativeBadge>
+							) : !isNarrowOverlap && appointment.priorityLevel === "URGENT" ? (
+								<WarningBadge className="shrink-0">เร่งด่วน</WarningBadge>
+							) : !isNarrowOverlap && appointment.linkedEncounterNumber ? (
 								<InfoBadge className="shrink-0 font-mono">
-									{appointment.linkedQueueNumber}
+									{appointment.linkedEncounterNumber}
 								</InfoBadge>
 							) : null}
 						</div>
@@ -236,9 +243,17 @@ export function AppointmentEventBlock() {
 								<span className="truncate text-sm font-semibold text-foreground">
 									{appointment.petName}
 								</span>
-								{appointment.linkedQueueNumber ? (
+								{appointment.source === "WALK_IN" ? (
+									<GhostBadge className="shrink-0">Walk-in</GhostBadge>
+								) : null}
+								{appointment.priorityLevel === "EMERGENCY" ? (
+									<NegativeBadge className="shrink-0">ฉุกเฉิน</NegativeBadge>
+								) : appointment.priorityLevel === "URGENT" ? (
+									<WarningBadge className="shrink-0">เร่งด่วน</WarningBadge>
+								) : null}
+								{appointment.linkedEncounterNumber ? (
 									<InfoBadge className="shrink-0 font-mono">
-										{appointment.linkedQueueNumber}
+										{appointment.linkedEncounterNumber}
 									</InfoBadge>
 								) : null}
 							</div>

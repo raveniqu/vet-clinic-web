@@ -39,7 +39,9 @@ const EMPTY_ALLOWED_ACTIONS: AllowedAppointmentActions = {
 	canDrag: false,
 	canConfirmBooking: false,
 	canUpdateConfirmation: false,
-	canCheckIn: false,
+	canStartService: false,
+	canCompleteCase: false,
+	canOpenEncounter: false,
 	canEditDetails: false,
 	canReschedule: false,
 	canMarkNoShow: false,
@@ -73,6 +75,8 @@ interface AppointmentDetailContextValue {
 	requestCancelEdit: () => void;
 	isDiscardDialogOpen: boolean;
 	setIsDiscardDialogOpen: (open: boolean) => void;
+	isCompleteCaseDialogOpen: boolean;
+	setIsCompleteCaseDialogOpen: (open: boolean) => void;
 	pendingDiscardAction: PendingDiscardAction;
 	confirmDiscardEdit: () => void;
 	requestCloseSheet: () => void;
@@ -85,15 +89,18 @@ interface AppointmentDetailContextValue {
 	closeDialog: () => void;
 	completeRescheduleDialog: (newAppointmentId: number) => void;
 	isUpdatingConfirmation: boolean;
-	isCheckingInAppointment: boolean;
+	isStartingService: boolean;
+	isCompletingAppointment: boolean;
 	isUpdatingAppointment: boolean;
 	isMutating: boolean;
 	handleConfirmBooking: () => Promise<void>;
 	handleUpdateConfirmationStatus: (
 		status: AppointmentConfirmationStatusDto,
 	) => Promise<void>;
-	handleCheckIn: () => Promise<void>;
-	handleOpenQueueBoard: () => void;
+	handleStartService: () => Promise<void>;
+	requestCompleteCase: () => void;
+	confirmCompleteCase: () => Promise<void>;
+	handleOpenEncounter: () => void;
 	handleOpenAppointmentById: (targetAppointmentId: number) => void;
 	handleRebookAppointment: () => void;
 }
@@ -128,8 +135,10 @@ export function AppointmentDetailProvider({
 	const {
 		updateConfirmation,
 		isUpdatingConfirmation,
-		checkInAppointment,
-		isCheckingInAppointment,
+		startAppointmentService,
+		isStartingService,
+		completeAppointment,
+		isCompletingAppointment,
 		isUpdatingAppointment,
 		isReschedulingAppointment,
 		isCreatingAppointmentReminder,
@@ -140,6 +149,8 @@ export function AppointmentDetailProvider({
 	const [isEditMode, setIsEditMode] = useState(false);
 	const [isEditDirty, setIsEditDirty] = useState(false);
 	const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
+	const [isCompleteCaseDialogOpen, setIsCompleteCaseDialogOpen] =
+		useState(false);
 	const [pendingDiscardAction, setPendingDiscardAction] =
 		useState<PendingDiscardAction>(null);
 	const [activeDialog, setActiveDialog] =
@@ -160,13 +171,13 @@ export function AppointmentDetailProvider({
 		[appointments, selectedAppointmentId],
 	);
 
-	// Reset local sheet UI state whenever switched to a different appointment or closed
 	useEffect(() => {
 		if (lastResetAppointmentIdRef.current === selectedAppointmentId) return;
 		lastResetAppointmentIdRef.current = selectedAppointmentId;
 		setIsEditMode(false);
 		setIsEditDirty(false);
 		setIsDiscardDialogOpen(false);
+		setIsCompleteCaseDialogOpen(false);
 		setPendingDiscardAction(null);
 		setActiveDialog(
 			selectedAppointmentId !== null
@@ -220,7 +231,8 @@ export function AppointmentDetailProvider({
 
 	const isMutating =
 		isUpdatingConfirmation ||
-		isCheckingInAppointment ||
+		isStartingService ||
+		isCompletingAppointment ||
 		isUpdatingAppointment ||
 		isReschedulingAppointment ||
 		isCreatingAppointmentReminder ||
@@ -258,6 +270,7 @@ export function AppointmentDetailProvider({
 		setIsEditMode(false);
 		setIsEditDirty(false);
 		setActiveDialog(null);
+		setIsCompleteCaseDialogOpen(false);
 		closeAppointmentDetail();
 	}, [closeAppointmentDetail, isEditDirty, isEditMode, isMutating]);
 
@@ -276,11 +289,11 @@ export function AppointmentDetailProvider({
 	const handleSheetOpenChange = useCallback(
 		(nextOpen: boolean) => {
 			if (!nextOpen) {
-				if (activeDialog !== null) return;
+				if (activeDialog !== null || isCompleteCaseDialogOpen) return;
 				requestCloseSheet();
 			}
 		},
-		[activeDialog, requestCloseSheet],
+		[activeDialog, isCompleteCaseDialogOpen, requestCloseSheet],
 	);
 
 	const registerEditSubmitHandler = useCallback(
@@ -318,6 +331,7 @@ export function AppointmentDetailProvider({
 			setIsEditMode(false);
 			setIsEditDirty(false);
 			setActiveDialog(null);
+			setIsCompleteCaseDialogOpen(false);
 			openAppointmentDetail(targetAppointmentId);
 		},
 		[openAppointmentDetail],
@@ -360,23 +374,43 @@ export function AppointmentDetailProvider({
 		[allowedActions.canUpdateConfirmation, appointment, updateConfirmation],
 	);
 
-	const handleCheckIn = useCallback(async () => {
-		if (!appointment || !allowedActions.canCheckIn) return;
-		await checkInAppointment({
+	const handleStartService = useCallback(async () => {
+		if (!appointment || !allowedActions.canStartService) return;
+		await startAppointmentService({
 			appointmentId: appointment.appointmentId,
-			priorityLevel: "NORMAL",
-			notes: null,
 		});
-	}, [allowedActions.canCheckIn, appointment, checkInAppointment]);
+	}, [allowedActions.canStartService, appointment, startAppointmentService]);
 
-	const handleOpenQueueBoard = useCallback(() => {
-		const queueId = appointment?.linkedQueueEntryId;
+	const confirmCompleteCase = useCallback(async () => {
+		if (!appointment || !allowedActions.canCompleteCase) return;
+		setIsCompleteCaseDialogOpen(false);
+		await completeAppointment({
+			appointmentId: appointment.appointmentId,
+		});
+	}, [allowedActions.canCompleteCase, appointment, completeAppointment]);
+
+	const requestCompleteCase = useCallback(() => {
+		if (!appointment || !allowedActions.canCompleteCase) return;
+		const hasOpenEncounter =
+			appointment.linkedEncounterId !== null &&
+			(appointment.linkedEncounterStatus === "IN_PROGRESS" ||
+				appointment.linkedEncounterStatus === "WAITING_RESULTS");
+		if (hasOpenEncounter) {
+			setIsCompleteCaseDialogOpen(true);
+			return;
+		}
+		void confirmCompleteCase();
+	}, [allowedActions.canCompleteCase, appointment, confirmCompleteCase]);
+
+	const handleOpenEncounter = useCallback(() => {
+		const encounterId = appointment?.linkedEncounterId;
+		if (!encounterId) return;
 		closeAppointmentDetail();
 		void navigate({
-			to: "/queues",
-			search: queueId ? { queueId } : {},
+			to: "/encounters/$encounterId",
+			params: { encounterId: String(encounterId) },
 		});
-	}, [appointment?.linkedQueueEntryId, closeAppointmentDetail, navigate]);
+	}, [appointment?.linkedEncounterId, closeAppointmentDetail, navigate]);
 
 	const handleRebookAppointment = useCallback(() => {
 		if (!appointment) return;
@@ -460,6 +494,8 @@ export function AppointmentDetailProvider({
 			requestCancelEdit,
 			isDiscardDialogOpen,
 			setIsDiscardDialogOpen,
+			isCompleteCaseDialogOpen,
+			setIsCompleteCaseDialogOpen,
 			pendingDiscardAction,
 			confirmDiscardEdit,
 			requestCloseSheet,
@@ -472,13 +508,16 @@ export function AppointmentDetailProvider({
 			closeDialog,
 			completeRescheduleDialog,
 			isUpdatingConfirmation,
-			isCheckingInAppointment,
+			isStartingService,
+			isCompletingAppointment,
 			isUpdatingAppointment,
 			isMutating,
 			handleConfirmBooking,
 			handleUpdateConfirmationStatus,
-			handleCheckIn,
-			handleOpenQueueBoard,
+			handleStartService,
+			requestCompleteCase,
+			confirmCompleteCase,
+			handleOpenEncounter,
 			handleOpenAppointmentById,
 			handleRebookAppointment,
 		}),
@@ -493,17 +532,19 @@ export function AppointmentDetailProvider({
 			closures,
 			closeDialog,
 			completeRescheduleDialog,
+			confirmCompleteCase,
 			confirmDiscardEdit,
 			enterEditMode,
 			exitEditModeImmediately,
-			handleCheckIn,
 			handleConfirmBooking,
 			handleOpenAppointmentById,
-			handleOpenQueueBoard,
+			handleOpenEncounter,
 			handleRebookAppointment,
 			handleSheetOpenChange,
+			handleStartService,
 			handleUpdateConfirmationStatus,
-			isCheckingInAppointment,
+			isCompleteCaseDialogOpen,
+			isCompletingAppointment,
 			isDiscardDialogOpen,
 			isEditDirty,
 			isEditMode,
@@ -511,6 +552,7 @@ export function AppointmentDetailProvider({
 			isMutating,
 			isPastAppointment,
 			isSameDayAsToday,
+			isStartingService,
 			isUpdatingAppointment,
 			isUpdatingConfirmation,
 			linkedFollowUp,
@@ -520,6 +562,7 @@ export function AppointmentDetailProvider({
 			registerEditSubmitHandler,
 			requestCancelEdit,
 			requestCloseSheet,
+			requestCompleteCase,
 			scheduleExceptions,
 			selectedAppointmentId,
 			todayIso,

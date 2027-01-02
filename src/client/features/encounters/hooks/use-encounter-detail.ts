@@ -1,5 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
 import { useAddEncounterDiagnosisMutation } from "#/client/caches/encounters/mutates/add-encounter-diagnosis.mutate";
 import { useCloseEncounterMutation } from "#/client/caches/encounters/mutates/close-encounter.mutate";
 import { useConfirmEncounterSafetyMutation } from "#/client/caches/encounters/mutates/confirm-encounter-safety.mutate";
@@ -18,7 +19,6 @@ import { getPetByIdQuery } from "#/client/caches/pets/queries/get-pet-by-id.quer
 import { getPetVaccineBookQuery } from "#/client/caches/pets/queries/get-pet-vaccine-book.query";
 import { getPetWeightsQuery } from "#/client/caches/pets/queries/get-pet-weights.query";
 import { getSyntheticPetWeightsQuery } from "#/client/caches/pets/queries/get-synthetic-pet-weights.query";
-import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
 import {
 	isSyntheticMockOwner,
 	isSyntheticMockPet,
@@ -57,7 +57,7 @@ export function useEncounterDetail(encounterId: number) {
 	const vaccineBookQuery = useQuery(
 		getPetVaccineBookQuery(baseDetail.encounter.petId),
 	);
-	const queueBoardQuery = useQuery(getQueueBoardQuery());
+	const appointmentsBoardQuery = useQuery(getAppointmentsBoardQuery());
 
 	const merged = useMemo(
 		() =>
@@ -68,14 +68,14 @@ export function useEncounterDetail(encounterId: number) {
 				ownerDetail: ownerQuery.data,
 				allergyRecords: allergyQuery.data,
 				vaccineBook: vaccineBookQuery.data,
-				queueBoard: queueBoardQuery.data,
+				appointmentsBoard: appointmentsBoardQuery.data,
 			}),
 		[
 			allergyQuery.data,
+			appointmentsBoardQuery.data,
 			baseDetail,
 			ownerQuery.data,
 			petQuery.data,
-			queueBoardQuery.data,
 			vaccineBookQuery.data,
 			weightsQuery.data,
 		],

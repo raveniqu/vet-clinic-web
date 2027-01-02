@@ -148,9 +148,8 @@ export const BOOKING_STATUS_META_MAP: Record<
 > = {
 	PENDING_CONFIRMATION: { label: "รอยืนยันนัด", tone: "warning" },
 	CONFIRMED: { label: "ยืนยันนัดแล้ว", tone: "info" },
-	CHECKED_IN: { label: "มาถึงคลินิกแล้ว", tone: "info" },
-	IN_SERVICE: { label: "กำลังรับบริการ", tone: "info" },
-	COMPLETED: { label: "เสร็จสิ้น", tone: "success" },
+	IN_SERVICE: { label: "เข้าตรวจ", tone: "info" },
+	COMPLETED: { label: "ปิดเคส", tone: "success" },
 	CANCELLED: { label: "ยกเลิกนัด", tone: "negative" },
 	NO_SHOW: { label: "ไม่มาตามนัด", tone: "negative" },
 	RESCHEDULED: { label: "เลื่อนนัดแล้ว", tone: "ghost" },
@@ -205,7 +204,9 @@ export interface AllowedAppointmentActions {
 	canDrag: boolean;
 	canConfirmBooking: boolean;
 	canUpdateConfirmation: boolean;
-	canCheckIn: boolean;
+	canStartService: boolean;
+	canCompleteCase: boolean;
+	canOpenEncounter: boolean;
 	canEditDetails: boolean;
 	canReschedule: boolean;
 	canMarkNoShow: boolean;
@@ -221,16 +222,15 @@ const NON_DRAGGABLE_REASON_MAP: Record<
 > = {
 	PENDING_CONFIRMATION: null,
 	CONFIRMED: null,
-	CHECKED_IN: "เช็คอินเข้าคิวแล้ว ไม่สามารถลากย้ายเวลานัดได้",
-	IN_SERVICE: "กำลังรับบริการในห้องตรวจ ไม่สามารถย้ายเวลานัดได้",
-	COMPLETED: "รับบริการเสร็จสิ้นแล้ว",
+	IN_SERVICE: "เข้าตรวจแล้ว ไม่สามารถลากย้ายเวลานัดได้",
+	COMPLETED: "ปิดเคสเรียบร้อยแล้ว",
 	CANCELLED: "นัดหมายถูกยกเลิกแล้ว",
 	NO_SHOW: "บันทึกไม่มาตามนัดแล้ว",
 	RESCHEDULED: "ถูกเลื่อนไปใบนัดใหม่แล้ว",
 };
 
 export function getAllowedAppointmentActions(
-	appointment: Pick<AppointmentItemDto, "bookingStatus">,
+	appointment: Pick<AppointmentItemDto, "bookingStatus" | "linkedEncounterId">,
 ): AllowedAppointmentActions {
 	const status = appointment.bookingStatus;
 	const isEditable =
@@ -241,7 +241,9 @@ export function getAllowedAppointmentActions(
 		canDrag: isEditable,
 		canConfirmBooking: status === "PENDING_CONFIRMATION",
 		canUpdateConfirmation: isEditable,
-		canCheckIn: isEditable,
+		canStartService: isEditable,
+		canCompleteCase: status === "IN_SERVICE",
+		canOpenEncounter: appointment.linkedEncounterId !== null,
 		canEditDetails: isEditable,
 		canReschedule,
 		canMarkNoShow: isEditable,
@@ -305,13 +307,35 @@ export const REMINDER_DELIVERY_META_MAP: Record<
 	AppointmentReminderDeliveryStatusDto,
 	ReminderDeliveryMeta
 > = {
-	PENDING: { label: "รอจัดส่ง", tone: "warning" },
-	SENT: { label: "ส่งข้อความแล้ว", tone: "info" },
-	DELIVERED: { label: "ส่งถึงผู้รับแล้ว", tone: "success" },
+	PENDING: { label: "รอส่ง", tone: "warning" },
+	SENT: { label: "ส่งแล้ว", tone: "info" },
+	DELIVERED: { label: "ส่งถึงแล้ว", tone: "success" },
 	FAILED: { label: "ส่งไม่สำเร็จ", tone: "negative" },
 	CANCELLED: { label: "ยกเลิกการส่ง", tone: "ghost" },
-	BLOCKED_NO_CONSENT: { label: "ระงับอัตโนมัติ (ลูกค้าไม่รับข้อความ)", tone: "warning" },
+	BLOCKED_NO_CONSENT: { label: "ระงับอัตโนมัติ", tone: "warning" },
 };
+
+const PHONE_REMINDER_DELIVERY_META_MAP: Record<
+	AppointmentReminderDeliveryStatusDto,
+	ReminderDeliveryMeta
+> = {
+	PENDING: { label: "รอติดต่อ", tone: "warning" },
+	SENT: { label: "บันทึกการโทรแล้ว", tone: "info" },
+	DELIVERED: { label: "ติดต่อได้", tone: "success" },
+	FAILED: { label: "ไม่รับสาย / ติดต่อไม่ได้", tone: "negative" },
+	CANCELLED: { label: "ยกเลิกแล้ว", tone: "ghost" },
+	BLOCKED_NO_CONSENT: { label: "ระงับอัตโนมัติ", tone: "warning" },
+};
+
+export function getReminderDeliveryMeta(
+	channel: AppointmentReminderChannelDto,
+	status: AppointmentReminderDeliveryStatusDto,
+): ReminderDeliveryMeta {
+	if (channel === "PHONE") {
+		return PHONE_REMINDER_DELIVERY_META_MAP[status];
+	}
+	return REMINDER_DELIVERY_META_MAP[status];
+}
 
 export interface PetTemperamentBadgeMeta {
 	label: string;

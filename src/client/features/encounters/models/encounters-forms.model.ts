@@ -54,7 +54,9 @@ const positiveNumericIdStringSchema = (message: string) =>
 		}, message);
 
 export const receiveFromQueueFormSchema = z.object({
-	queueEntryId: positiveNumericIdStringSchema("กรุณาเลือกคิวที่ต้องการรับเข้าห้องตรวจ"),
+	appointmentId: positiveNumericIdStringSchema(
+		"กรุณาเลือกนัดหมายที่ต้องการรับเข้าห้องตรวจ",
+	),
 	encounterType: encounterTypeSchema,
 	chiefComplaint: z
 		.string()
@@ -70,7 +72,7 @@ export type ReceiveFromQueueFormValues = z.infer<
 
 export const INITIAL_RECEIVE_FROM_QUEUE_FORM_VALUES: ReceiveFromQueueFormValues =
 	{
-		queueEntryId: "",
+		appointmentId: "",
 		encounterType: "GENERAL_CONSULTATION",
 		chiefComplaint: "",
 	};

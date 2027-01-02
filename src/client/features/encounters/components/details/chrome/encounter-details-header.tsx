@@ -26,7 +26,7 @@ export function EncounterDetailsHeader() {
 		encounterTypeLabel,
 		startedLabel,
 		elapsedLabel,
-		hasQueue,
+		hasAppointment,
 		isMobile,
 	} = useEncounterDetailsHeader();
 
@@ -70,9 +70,9 @@ export function EncounterDetailsHeader() {
 						</NegativeBadge>
 					) : null}
 
-					{hasQueue ? (
+					{hasAppointment ? (
 						<InfoBadge className="font-mono tabular-nums">
-							คิว {encounter.queueNumber}
+							นัดหมาย {encounter.appointmentNumber}
 						</InfoBadge>
 					) : (
 						<WarningBadge>เปิดเคสตรง</WarningBadge>

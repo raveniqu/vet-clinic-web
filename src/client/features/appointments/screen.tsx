@@ -4,11 +4,15 @@ import { AppDashboardRoot } from "#/client/shared/components/app-dashboard";
 import { DashboardFooter } from "./components/dashboard/dashboard-footer";
 import { DashboardHeader } from "./components/dashboard/dashboard-header";
 import { DashboardWorkSpace } from "./components/dashboard/dashboard-workspace";
+import { AppointmentEmergencyModal } from "./components/dialogs/appointment-emergency-modal";
 import { AppointmentRescheduleConfirmDialog } from "./components/dialogs/appointment-reschedule-confirm-dialog";
 import { AppointmentDetailSheet } from "./components/sheets/appointment-detail-sheet";
 import { AppointmentImpactedSheet } from "./components/sheets/appointment-impacted-sheet";
+import { AppointmentNewSheet } from "./components/sheets/appointment-new-sheet";
 import { AppointmentRecallSheet } from "./components/sheets/appointment-recall-sheet";
 import { AppointmentScheduleExceptionSheet } from "./components/sheets/appointment-schedule-exception-sheet";
+import { AppointmentTodaySheet } from "./components/sheets/appointment-today-sheet";
+import { AppointmentWalkInSheet } from "./components/sheets/appointment-walk-in-sheet";
 import { AppointmentBookingProviders } from "./contexts/appointment/appointment-booking-providers";
 import { AppointmentDndProvider } from "./contexts/appointment/appointment-dnd.context";
 import { AppointmentFilterProvider } from "./contexts/appointment/appointment-filter.context";
@@ -32,6 +36,10 @@ export function AppointmentsScreen() {
 											<DashboardFooter />
 										</AppDashboardRoot>
 										<AppointmentRescheduleConfirmDialog />
+										<AppointmentNewSheet />
+										<AppointmentTodaySheet />
+										<AppointmentWalkInSheet />
+										<AppointmentEmergencyModal />
 										<AppointmentDetailSheet />
 										<AppointmentImpactedSheet />
 										<AppointmentRecallSheet />

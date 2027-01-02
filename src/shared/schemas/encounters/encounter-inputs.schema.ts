@@ -97,8 +97,8 @@ export type EncounterListQueryInput = z.infer<
 	typeof encounterListQueryInputSchema
 >;
 
-export const receiveEncounterFromQueueInputSchema = z.object({
-	queueEntryId: z.int().positive(),
+export const receiveEncounterFromAppointmentInputSchema = z.object({
+	appointmentId: z.int().positive(),
 	encounterType: encounterTypeSchema.optional(),
 	chiefComplaint: z
 		.string()
@@ -107,8 +107,8 @@ export const receiveEncounterFromQueueInputSchema = z.object({
 		.nullable()
 		.optional(),
 });
-export type ReceiveEncounterFromQueueInput = z.infer<
-	typeof receiveEncounterFromQueueInputSchema
+export type ReceiveEncounterFromAppointmentInput = z.infer<
+	typeof receiveEncounterFromAppointmentInputSchema
 >;
 
 export const createDirectEmergencyEncounterInputSchema = z.object({

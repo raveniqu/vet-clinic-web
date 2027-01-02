@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appointmentNumberSchema } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { recallFollowUpItemSchema } from "#/shared/schemas/appointments/appointment-responses.schema";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
 import { costEstimateNumberSchema } from "#/shared/schemas/estimates/estimate-enums.schema";
@@ -16,7 +17,6 @@ import {
 } from "#/shared/schemas/pets/pet-enums.schema";
 import { petDemographicsSchema } from "#/shared/schemas/pets/pet-responses.schema";
 import { pharmacyProductCategorySchema } from "#/shared/schemas/pharmacy/pharmacy-enums.schema";
-import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
 	anesthesiaMonitoringPhaseSchema,
 	consentRelationshipToPetSchema,
@@ -77,11 +77,8 @@ import {
 export const encounterListItemSchema = z.object({
 	encounterId: z.int().positive(),
 	encounterNumber: encounterNumberSchema,
-	queueEntryId: z.int().positive().nullable(),
-	queueDate: z.string().nullable(),
-	queueNumber: queueNumberSchema.nullable(),
-	queueSequenceNumber: z.int().positive().nullable(),
 	appointmentId: z.int().positive().nullable(),
+	appointmentNumber: appointmentNumberSchema.nullable(),
 	petId: z.int().positive(),
 	petCode: z.string().trim().min(1).max(PET_CODE_MAX_LENGTH),
 	petName: z.string().trim().min(1).max(PET_NAME_MAX_LENGTH),

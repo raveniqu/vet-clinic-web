@@ -30,7 +30,6 @@ export function EncounterOwnerContextCard() {
 		hasPhone,
 		canNavigateOwnerProfile,
 		hasIncompleteEmergencyProfile,
-		queueEntry,
 		linkedAppointment,
 		appointmentTimeLabel,
 		isPhoneCopied,
@@ -103,12 +102,12 @@ export function EncounterOwnerContextCard() {
 							นัดหมาย {appointmentTimeLabel} (
 							{linkedAppointment.appointmentNumber})
 						</span>
-					) : queueEntry ? (
+					) : encounter.appointmentNumber ? (
 						<span className="tabular-nums">
-							รับจากคิว {queueEntry.queueNumber}
+							นัดหมาย {encounter.appointmentNumber}
 						</span>
 					) : (
-						<span>เปิดเคสฉุกเฉินตรง (ไม่มีคิวหน้าร้าน)</span>
+						<span>เปิดเคสฉุกเฉินตรง (ไม่มีใบนัดหมาย)</span>
 					)}
 
 					{hasIncompleteEmergencyProfile ? (

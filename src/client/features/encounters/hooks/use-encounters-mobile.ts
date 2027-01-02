@@ -45,7 +45,7 @@ function buildEncounterCardPresentation(params: {
 		encounterId: item.encounterId,
 		encounterNumber: item.encounterNumber,
 		isEmergency: item.isEmergency,
-		queueBadgeLabel: item.queueNumber ?? "ไม่มีคิว",
+		queueBadgeLabel: item.appointmentNumber ?? "เปิดเคสตรง",
 		statusLabel: statusMeta.label,
 		statusBadgeTone: statusMeta.badgeTone,
 		petSummaryLabel: `${item.petName} (${item.speciesName})`,

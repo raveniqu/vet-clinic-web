@@ -2,25 +2,21 @@ import { useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
+import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
 import type { AppFormSelectOption } from "#/client/shared/components/app-form";
 import { useAppForm } from "#/client/shared/components/app-form";
+import { formatThaiTimeRange } from "#/client/shared/helpers/bangkok-time.helper";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import {
-	formatPetSexLabel,
-	formatReproductiveStatusLabel,
 	formatTemperamentGuidance,
 	formatTemperamentLabel,
 	getPetTemperamentMeta,
 } from "#/client/shared/helpers/pet-display.helper";
-import { resolveDefaultEncounterTypeFromQueue } from "#/shared/helpers/encounter-queue-type.helper";
-import type { QueuePriorityLevelDto } from "#/shared/schemas/queues/queue-enums.schema";
-import type { QueueEntryDto } from "#/shared/schemas/queues/queue-responses.schema";
+import { getAppointmentTypeLabel } from "#/client/shared/helpers/reception-display.helper";
+import { resolveDefaultEncounterTypeFromAppointment } from "#/shared/helpers/encounter-appointment-type.helper";
+import type { AppointmentPriorityLevelDto } from "#/shared/schemas/appointments/appointment-enums.schema";
+import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import { useEncountersOverlayContext } from "../contexts/encounters-overlay.context";
-import {
-	formatEncounterClockLabel,
-	formatEncounterElapsedLabel,
-} from "../helpers/encounter-time.helper";
 import {
 	INITIAL_RECEIVE_FROM_QUEUE_FORM_VALUES,
 	receiveFromQueueFormSchema,
@@ -31,29 +27,30 @@ import {
 } from "../models/encounters-table.model";
 import { useEncounterActions } from "./use-encounters";
 
-const PRIORITY_SORT_ORDER: Record<QueuePriorityLevelDto, number> = {
+const PRIORITY_SORT_ORDER: Record<AppointmentPriorityLevelDto, number> = {
 	EMERGENCY: 0,
 	URGENT: 1,
 	NORMAL: 2,
 };
 
-export const RECEIVE_FROM_QUEUE_FORM_ID = "receive-from-queue-form";
+export const RECEIVE_FROM_QUEUE_FORM_ID = "receive-from-appointment-form";
 
-export interface ReceiveQueueItemPresentation {
-	readonly queueEntryId: number;
-	readonly queueNumber: string;
+export interface ReceiveAppointmentItemPresentation {
+	readonly appointmentId: number;
+	readonly appointmentNumber: string;
+	readonly appointmentTypeLabel: string;
 	readonly petName: string;
 	readonly speciesBreedLabel: string;
 	readonly ownerName: string;
 	readonly formattedOwnerPhone: string;
 	readonly visitReasonLabel: string;
-	readonly arrivedClockLabel: string;
-	readonly waitDurationLabel: string;
-	readonly priorityLevel: QueuePriorityLevelDto;
-	readonly entryType: QueueEntryDto["entryType"];
-	readonly hasSafetyRisk: boolean;
+	readonly timeRangeLabel: string;
+	readonly priorityLevel: AppointmentPriorityLevelDto;
+	readonly isWalkIn: boolean;
+	readonly isConfirmed: boolean;
 	readonly safetyBadgeLabel: string | null;
-	readonly entry: QueueEntryDto;
+	readonly hasSafetyRisk: boolean;
+	readonly appointment: AppointmentItemDto;
 }
 
 export interface ReceiveBookedServiceItem {
@@ -62,150 +59,85 @@ export interface ReceiveBookedServiceItem {
 	readonly durationMinutes: number;
 }
 
-export interface ReceiveSelectedQueueContext {
-	readonly queueNumber: string;
+export interface ReceiveSelectedAppointmentContext {
+	readonly appointmentNumber: string;
+	readonly appointmentTypeLabel: string;
 	readonly petName: string;
 	readonly speciesBreedLabel: string;
-	readonly sexReproLabel: string;
 	readonly ageLabel: string;
-	readonly weightLabel: string | null;
 	readonly ownerName: string;
 	readonly formattedOwnerPhone: string;
-	readonly entryType: QueueEntryDto["entryType"];
+	readonly isWalkIn: boolean;
 	readonly bookedServices: readonly ReceiveBookedServiceItem[];
-	readonly arrivedClockLabel: string;
-	readonly waitDurationLabel: string;
-	readonly safetyAlert: {
-		readonly shouldRender: boolean;
-		readonly tone: "destructive" | "warning";
-		readonly temperamentCautionLabel: string | null;
-		readonly criticalAlerts: readonly string[];
-		readonly allergies: readonly string[];
-		readonly chronicConditions: readonly string[];
-		readonly needsAllergyAssessmentNotice: boolean;
-		readonly isPendingProfileCompletion: boolean;
-	};
-}
-
-function buildQueueSafetySummary(entry: QueueEntryDto) {
-	const isPendingProfileCompletion =
-		entry.registrationCompleteness === "EMERGENCY_MINIMAL";
-	const temperamentMeta = getPetTemperamentMeta(
-		entry.petDemographics.temperament,
-	);
-	const temperamentCautionLabel = temperamentMeta.requiresCaution
-		? `${formatTemperamentLabel(entry.petDemographics.temperament)} — ${formatTemperamentGuidance(entry.petDemographics.temperament)}`
-		: null;
-	const {
-		allergies,
-		chronicConditions,
-		criticalAlerts,
-		allergyAssessmentStatus,
-	} = entry.clinicalSafety;
-	const needsAllergyAssessmentNotice = allergyAssessmentStatus === "UNASSESSED";
-
-	const shouldRender =
-		isPendingProfileCompletion ||
-		temperamentCautionLabel !== null ||
-		allergies.length > 0 ||
-		chronicConditions.length > 0 ||
-		criticalAlerts.length > 0 ||
-		needsAllergyAssessmentNotice;
-
-	const tone: "destructive" | "warning" =
-		criticalAlerts.length > 0 ||
-		allergies.length > 0 ||
-		temperamentMeta.tone === "negative"
-			? "destructive"
-			: "warning";
-
-	return {
-		shouldRender,
-		tone,
-		temperamentCautionLabel,
-		criticalAlerts,
-		allergies,
-		chronicConditions,
-		needsAllergyAssessmentNotice,
-		isPendingProfileCompletion,
-	};
+	readonly timeRangeLabel: string;
+	readonly temperamentCautionLabel: string | null;
+	readonly isTemperamentNegative: boolean;
 }
 
 export function useReceiveFromQueueSheet() {
 	const navigate = useNavigate();
 	const { receiveFromQueueOpen, setReceiveFromQueueOpen } =
 		useEncountersOverlayContext();
-	const { receiveEncounterFromQueue, isReceivingFromQueue } =
+	const { receiveEncounterFromAppointment, isReceivingFromAppointment } =
 		useEncounterActions();
 
 	const [submitError, setSubmitError] = useState<string | null>(null);
-	const [nowMs, setNowMs] = useState(() => Date.now());
 
-	useEffect(() => {
-		if (!receiveFromQueueOpen) return;
-		setNowMs(Date.now());
-		const timer = window.setInterval(() => {
-			setNowMs(Date.now());
-		}, 60_000);
-		return () => {
-			window.clearInterval(timer);
-		};
-	}, [receiveFromQueueOpen]);
-
-	const queueQuery = useQuery({
-		...getQueueBoardQuery(),
+	const boardQuery = useQuery({
+		...getAppointmentsBoardQuery(),
 		enabled: receiveFromQueueOpen,
 	});
 
-	const waitingQueues = useMemo<readonly QueueEntryDto[]>(() => {
-		const entries = queueQuery.data?.queueEntries ?? [];
-		return entries
-			.filter((entry) => entry.queueStatus === "WAITING")
+	const waitingAppointments = useMemo<readonly AppointmentItemDto[]>(() => {
+		const todayIso = boardQuery.data?.referenceTodayIso;
+		const items = boardQuery.data?.appointments ?? [];
+		return items
+			.filter(
+				(apt) =>
+					apt.appointmentDate === todayIso &&
+					(apt.bookingStatus === "PENDING_CONFIRMATION" ||
+						apt.bookingStatus === "CONFIRMED"),
+			)
 			.sort((a, b) => {
 				const prioDiff =
 					PRIORITY_SORT_ORDER[a.priorityLevel] -
 					PRIORITY_SORT_ORDER[b.priorityLevel];
 				if (prioDiff !== 0) return prioDiff;
-				return a.sequenceNumber - b.sequenceNumber;
+				return a.scheduledStartAt.localeCompare(b.scheduledStartAt);
 			});
-	}, [queueQuery.data?.queueEntries]);
+	}, [boardQuery.data?.appointments, boardQuery.data?.referenceTodayIso]);
 
-	const waitingQueueItems = useMemo<readonly ReceiveQueueItemPresentation[]>(
+	const waitingAppointmentItems = useMemo<
+		readonly ReceiveAppointmentItemPresentation[]
+	>(
 		() =>
-			waitingQueues.map((entry) => {
-				const safety = buildQueueSafetySummary(entry);
-				const hasAllergyOrCritical =
-					safety.allergies.length > 0 || safety.criticalAlerts.length > 0;
-				const safetyBadgeLabel = hasAllergyOrCritical
-					? "มีประวัติเสี่ยง/แพ้"
-					: safety.temperamentCautionLabel !== null
-						? formatTemperamentLabel(entry.petDemographics.temperament)
-						: null;
-
+			waitingAppointments.map((apt) => {
+				const temperamentMeta = getPetTemperamentMeta(apt.petTemperament);
 				return {
-					queueEntryId: entry.queueEntryId,
-					queueNumber: entry.queueNumber,
-					petName: entry.petName,
-					speciesBreedLabel: `${entry.speciesName} · ${entry.breedName}`,
-					ownerName: entry.ownerName,
-					formattedOwnerPhone:
-						formatPhoneNumber(entry.ownerPhone) || "ไม่ระบุเบอร์",
-					visitReasonLabel: entry.visitReason?.trim() || "ยังไม่ระบุอาการเบื้องต้น",
-					arrivedClockLabel: formatEncounterClockLabel(entry.arrivedAt),
-					waitDurationLabel: formatEncounterElapsedLabel({
-						startedAt: entry.arrivedAt,
-						closedAt: null,
-						encounterStatus: "IN_PROGRESS",
-						nowMs,
-					}).replace("เปิดมาแล้ว", "รอแล้ว"),
-					priorityLevel: entry.priorityLevel,
-					entryType: entry.entryType,
-					hasSafetyRisk: safety.tone === "destructive",
-					safetyBadgeLabel,
-					entry,
+					appointmentId: apt.appointmentId,
+					appointmentNumber: apt.appointmentNumber,
+					appointmentTypeLabel: getAppointmentTypeLabel(apt.appointmentType),
+					petName: apt.petName,
+					speciesBreedLabel: `${apt.speciesName} · ${apt.breedName}`,
+					ownerName: apt.ownerName,
+					formattedOwnerPhone: formatPhoneNumber(apt.ownerPhone) || "ไม่ระบุเบอร์",
+					visitReasonLabel:
+						apt.appointmentReason?.trim() || "ยังไม่ระบุอาการเบื้องต้น",
+					timeRangeLabel: formatThaiTimeRange(
+						apt.scheduledStartAt,
+						apt.scheduledEndAt,
+					),
+					priorityLevel: apt.priorityLevel,
+					isWalkIn: apt.source === "WALK_IN",
+					isConfirmed: apt.bookingStatus === "CONFIRMED",
+					safetyBadgeLabel: temperamentMeta.requiresCaution
+						? formatTemperamentLabel(apt.petTemperament)
+						: null,
+					hasSafetyRisk: temperamentMeta.tone === "negative",
+					appointment: apt,
 				};
 			}),
-		[nowMs, waitingQueues],
+		[waitingAppointments],
 	);
 
 	const encounterTypeOptions = useMemo<readonly AppFormSelectOption[]>(
@@ -218,12 +150,12 @@ export function useReceiveFromQueueSheet() {
 	);
 
 	const actionRef = useRef({
-		receiveEncounterFromQueue,
+		receiveEncounterFromAppointment,
 		setReceiveFromQueueOpen,
 		navigate,
 	});
 	actionRef.current = {
-		receiveEncounterFromQueue,
+		receiveEncounterFromAppointment,
 		setReceiveFromQueueOpen,
 		navigate,
 	};
@@ -236,8 +168,8 @@ export function useReceiveFromQueueSheet() {
 		onSubmit: async ({ value }) => {
 			setSubmitError(null);
 			try {
-				const result = await actionRef.current.receiveEncounterFromQueue({
-					queueEntryId: Number(value.queueEntryId),
+				const result = await actionRef.current.receiveEncounterFromAppointment({
+					appointmentId: Number(value.appointmentId),
 					encounterType: value.encounterType,
 					chiefComplaint: value.chiefComplaint.trim() || null,
 				});
@@ -248,30 +180,34 @@ export function useReceiveFromQueueSheet() {
 				});
 			} catch (error) {
 				setSubmitError(
-					error instanceof Error ? error.message : "ไม่สามารถรับคิวเข้าตรวจได้",
+					error instanceof Error
+						? error.message
+						: "ไม่สามารถรับนัดหมายเข้าห้องตรวจได้",
 				);
 			}
 		},
 	});
 
-	const selectedQueueEntryIdStr = useStore(
+	const selectedAppointmentIdStr = useStore(
 		form.store,
-		(state) => state.values.queueEntryId,
+		(state) => state.values.appointmentId,
 	);
-	const selectedQueueEntryId =
-		selectedQueueEntryIdStr.length > 0 ? Number(selectedQueueEntryIdStr) : null;
+	const selectedAppointmentId =
+		selectedAppointmentIdStr.length > 0
+			? Number(selectedAppointmentIdStr)
+			: null;
 
-	const applyQueueSelection = useCallback(
-		(entry: QueueEntryDto) => {
-			form.setFieldValue("queueEntryId", String(entry.queueEntryId));
+	const applyAppointmentSelection = useCallback(
+		(apt: AppointmentItemDto) => {
+			form.setFieldValue("appointmentId", String(apt.appointmentId));
 			form.setFieldValue(
 				"encounterType",
-				resolveDefaultEncounterTypeFromQueue({
-					priorityLevel: entry.priorityLevel,
-					appointmentType: entry.appointmentSummary?.appointmentType ?? null,
+				resolveDefaultEncounterTypeFromAppointment({
+					priorityLevel: apt.priorityLevel,
+					appointmentType: apt.appointmentType,
 				}),
 			);
-			form.setFieldValue("chiefComplaint", entry.visitReason ?? "");
+			form.setFieldValue("chiefComplaint", apt.appointmentReason ?? "");
 			setSubmitError(null);
 		},
 		[form],
@@ -284,87 +220,78 @@ export function useReceiveFromQueueSheet() {
 			return;
 		}
 
-		if (waitingQueues.length > 0 && waitingQueues[0]) {
-			const stillExists = waitingQueues.some(
-				(item) => item.queueEntryId === selectedQueueEntryId,
+		if (waitingAppointments.length > 0 && waitingAppointments[0]) {
+			const stillExists = waitingAppointments.some(
+				(item) => item.appointmentId === selectedAppointmentId,
 			);
 			if (!stillExists) {
-				applyQueueSelection(waitingQueues[0]);
+				applyAppointmentSelection(waitingAppointments[0]);
 			}
 		}
 	}, [
-		applyQueueSelection,
+		applyAppointmentSelection,
 		form,
 		receiveFromQueueOpen,
-		selectedQueueEntryId,
-		waitingQueues,
+		selectedAppointmentId,
+		waitingAppointments,
 	]);
 
-	const selectedQueue = useMemo(
+	const selectedAppointment = useMemo(
 		() =>
-			waitingQueues.find(
-				(entry) => entry.queueEntryId === selectedQueueEntryId,
+			waitingAppointments.find(
+				(apt) => apt.appointmentId === selectedAppointmentId,
 			) ?? null,
-		[selectedQueueEntryId, waitingQueues],
+		[selectedAppointmentId, waitingAppointments],
 	);
 
-	const selectedQueueContext =
-		useMemo<ReceiveSelectedQueueContext | null>(() => {
-			if (!selectedQueue) return null;
-
-			const sexLabel = formatPetSexLabel(selectedQueue.petDemographics.sex);
-			const reproLabel = formatReproductiveStatusLabel(
-				selectedQueue.petDemographics.reproductiveStatus,
+	const selectedAppointmentContext =
+		useMemo<ReceiveSelectedAppointmentContext | null>(() => {
+			if (!selectedAppointment) return null;
+			const temperamentMeta = getPetTemperamentMeta(
+				selectedAppointment.petTemperament,
 			);
-			const weightLabel =
-				selectedQueue.petDemographics.initialWeightKg !== null
-					? `${selectedQueue.petDemographics.initialWeightKg} กก.`
-					: null;
-
-			const bookedServices: ReceiveBookedServiceItem[] = (
-				selectedQueue.appointmentSummary?.services ?? []
-			).map((srv) => ({
-				id: srv.serviceCatalogId,
-				name: srv.serviceNameSnapshot,
-				durationMinutes: srv.durationMinutes,
-			}));
-
 			return {
-				queueNumber: selectedQueue.queueNumber,
-				petName: selectedQueue.petName,
-				speciesBreedLabel: `${selectedQueue.speciesName} · ${selectedQueue.breedName}`,
-				sexReproLabel: `${sexLabel} (${reproLabel})`,
-				ageLabel: selectedQueue.petDemographics.ageLabel,
-				weightLabel,
-				ownerName: selectedQueue.ownerName,
+				appointmentNumber: selectedAppointment.appointmentNumber,
+				appointmentTypeLabel: getAppointmentTypeLabel(
+					selectedAppointment.appointmentType,
+				),
+				petName: selectedAppointment.petName,
+				speciesBreedLabel: `${selectedAppointment.speciesName} · ${selectedAppointment.breedName}`,
+				ageLabel: selectedAppointment.petAgeLabel,
+				ownerName: selectedAppointment.ownerName,
 				formattedOwnerPhone:
-					formatPhoneNumber(selectedQueue.ownerPhone) || "ไม่ระบุเบอร์",
-				entryType: selectedQueue.entryType,
-				bookedServices,
-				arrivedClockLabel: formatEncounterClockLabel(selectedQueue.arrivedAt),
-				waitDurationLabel: formatEncounterElapsedLabel({
-					startedAt: selectedQueue.arrivedAt,
-					closedAt: null,
-					encounterStatus: "IN_PROGRESS",
-					nowMs,
-				}).replace("เปิดมาแล้ว", "รอแล้ว"),
-				safetyAlert: buildQueueSafetySummary(selectedQueue),
+					formatPhoneNumber(selectedAppointment.ownerPhone) || "ไม่ระบุเบอร์",
+				isWalkIn: selectedAppointment.source === "WALK_IN",
+				bookedServices: selectedAppointment.services.map((srv) => ({
+					id: srv.serviceCatalogId,
+					name: srv.serviceNameSnapshot,
+					durationMinutes: srv.durationMinutes,
+				})),
+				timeRangeLabel: formatThaiTimeRange(
+					selectedAppointment.scheduledStartAt,
+					selectedAppointment.scheduledEndAt,
+				),
+				temperamentCautionLabel: temperamentMeta.requiresCaution
+					? `${formatTemperamentLabel(selectedAppointment.petTemperament)} — ${formatTemperamentGuidance(selectedAppointment.petTemperament)}`
+					: null,
+				isTemperamentNegative: temperamentMeta.tone === "negative",
 			};
-		}, [nowMs, selectedQueue]);
+		}, [selectedAppointment]);
 
-	const goToQueueBoard = useCallback(() => {
+	const goToAppointments = useCallback(() => {
 		setReceiveFromQueueOpen(false);
 		void navigate({
-			to: "/queues",
+			to: "/appointments",
+			search: { range: "day" },
 		});
 	}, [navigate, setReceiveFromQueueOpen]);
 
 	const handleOpenChange = useCallback(
 		(nextOpen: boolean) => {
-			if (isReceivingFromQueue && !nextOpen) return;
+			if (isReceivingFromAppointment && !nextOpen) return;
 			setReceiveFromQueueOpen(nextOpen);
 		},
-		[isReceivingFromQueue, setReceiveFromQueueOpen],
+		[isReceivingFromAppointment, setReceiveFromQueueOpen],
 	);
 
 	return {
@@ -372,18 +299,18 @@ export function useReceiveFromQueueSheet() {
 		form,
 		open: receiveFromQueueOpen,
 		onOpenChange: handleOpenChange,
-		isLoading: queueQuery.isPending,
-		isError: queueQuery.isError,
-		waitingQueues,
-		waitingQueueItems,
-		selectedQueue,
-		selectedQueueContext,
-		selectedQueueEntryId,
-		selectQueueEntry: applyQueueSelection,
+		isLoading: boardQuery.isPending,
+		isError: boardQuery.isError,
+		waitingAppointments,
+		waitingAppointmentItems,
+		selectedAppointment,
+		selectedAppointmentContext,
+		selectedAppointmentId,
+		selectAppointment: applyAppointmentSelection,
 		encounterTypeOptions,
 		submitError,
-		isSubmitting: isReceivingFromQueue,
-		goToQueueBoard,
-		refetch: () => void queueQuery.refetch(),
+		isSubmitting: isReceivingFromAppointment,
+		goToAppointments,
+		refetch: () => void boardQuery.refetch(),
 	};
 }

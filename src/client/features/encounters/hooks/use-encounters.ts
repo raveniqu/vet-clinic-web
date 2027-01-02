@@ -8,7 +8,7 @@ import {
 import { useMemo } from "react";
 import { useCancelEncounterMutation } from "#/client/caches/encounters/mutates/cancel-encounter.mutate";
 import { useCreateDirectEmergencyEncounterMutation } from "#/client/caches/encounters/mutates/create-direct-emergency-encounter.mutate";
-import { useReceiveEncounterFromQueueMutation } from "#/client/caches/encounters/mutates/receive-encounter-from-queue.mutate";
+import { useReceiveEncounterFromAppointmentMutation } from "#/client/caches/encounters/mutates/receive-encounter-from-appointment.mutate";
 import {
 	getEncountersInfiniteQuery,
 	getEncountersQuery,
@@ -166,14 +166,15 @@ export function useEncountersInfinite(
 }
 
 export function useEncounterActions() {
-	const receiveFromQueueMutation = useReceiveEncounterFromQueueMutation();
+	const receiveFromAppointmentMutation =
+		useReceiveEncounterFromAppointmentMutation();
 	const createDirectEmergencyMutation =
 		useCreateDirectEmergencyEncounterMutation();
 	const cancelEncounterMutation = useCancelEncounterMutation();
 
 	return {
-		receiveEncounterFromQueue: receiveFromQueueMutation.mutateAsync,
-		isReceivingFromQueue: receiveFromQueueMutation.isPending,
+		receiveEncounterFromAppointment: receiveFromAppointmentMutation.mutateAsync,
+		isReceivingFromAppointment: receiveFromAppointmentMutation.isPending,
 		createDirectEmergencyEncounter: createDirectEmergencyMutation.mutateAsync,
 		isCreatingDirectEmergency: createDirectEmergencyMutation.isPending,
 		cancelEncounter: cancelEncounterMutation.mutateAsync,

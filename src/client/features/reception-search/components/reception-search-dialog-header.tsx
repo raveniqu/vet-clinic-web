@@ -38,10 +38,10 @@ export function ReceptionSearchDialogHeader() {
 			<DialogHeader className="gap-1 pr-8">
 				<DialogTitle className="flex items-center gap-2 text-base font-semibold">
 					<Search className="size-4 text-primary" aria-hidden="true" />
-					<span>ค้นหานัดหมายและคิว</span>
+					<span>ค้นหานัดหมาย</span>
 				</DialogTitle>
 				<DialogDescription className="text-xs leading-relaxed text-muted-foreground">
-					ค้นหาใบนัดหมายทุกวัน สัตว์เลี้ยง เจ้าของ เบอร์โทร รวมถึงคิวตรวจประจำวัน
+					ค้นหาใบนัดหมายทุกวัน สัตว์เลี้ยง เจ้าของ เบอร์โทร หรือเลขเวชระเบียน
 				</DialogDescription>
 			</DialogHeader>
 
@@ -55,8 +55,8 @@ export function ReceptionSearchDialogHeader() {
 					value={query}
 					onChange={handleQueryChange}
 					onKeyDown={handleInputKeyDown}
-					placeholder="ชื่อสัตว์, เจ้าของ, เบอร์โทร, เลขนัด (APT-...) หรือเลขคิว (Q-...)"
-					aria-label="ค้นหานัดหมายทั้งหมดและคิวตรวจ"
+					placeholder="ชื่อสัตว์, เจ้าของ, เบอร์โทร, เลขนัด (APT-...) หรือเวชระเบียน (ENC-...)"
+					aria-label="ค้นหานัดหมายทั้งหมด"
 					className="text-xs placeholder:text-xs md:text-sm md:placeholder:text-sm"
 				/>
 				{hasQuery ? (
@@ -85,15 +85,9 @@ export function ReceptionSearchDialogHeader() {
 						value="APPOINTMENTS"
 						className="gap-2 text-xs md:text-sm"
 					>
-						<span>นัดหมาย</span>
+						<span>วันนี้</span>
 						<Badge variant="secondary" className="tabular-nums">
-							{counts.appointments}
-						</Badge>
-					</AppTabsTrigger>
-					<AppTabsTrigger value="QUEUES" className="gap-2 text-xs md:text-sm">
-						<span>คิววันนี้</span>
-						<Badge variant="secondary" className="tabular-nums">
-							{counts.queues}
+							{counts.today}
 						</Badge>
 					</AppTabsTrigger>
 				</AppTabsList>

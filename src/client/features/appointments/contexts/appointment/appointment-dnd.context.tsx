@@ -20,6 +20,7 @@ import {
 	createContext,
 	useCallback,
 	useContext,
+	useId,
 	useMemo,
 	useRef,
 	useState,
@@ -71,6 +72,7 @@ function isDropColumnMeta(value: unknown): value is CalendarDropColumnMeta {
 }
 
 export function AppointmentDndProvider({ children }: { children: ReactNode }) {
+	const dndContextId = useId();
 	const {
 		appointments,
 		businessHours,
@@ -275,6 +277,7 @@ export function AppointmentDndProvider({ children }: { children: ReactNode }) {
 	return (
 		<AppointmentDndContext.Provider value={value}>
 			<DndContext
+				id={dndContextId}
 				sensors={sensors}
 				collisionDetection={calendarCollisionDetection}
 				onDragStart={handleDragStart}

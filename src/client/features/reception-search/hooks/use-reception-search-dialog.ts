@@ -3,10 +3,9 @@ import { useNavigate } from "@tanstack/react-router";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import { useCallback, useMemo } from "react";
 import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
-import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
 import { useReceptionSearchContext } from "#/client/features/reception-search/contexts/reception-search.context";
 import type { ReceptionSearchHit } from "#/client/features/reception-search/helpers/reception-search.helper";
-import { searchReceptionAppointmentsAndQueues } from "#/client/features/reception-search/helpers/reception-search.helper";
+import { searchReceptionAppointments } from "#/client/features/reception-search/helpers/reception-search.helper";
 
 export function useReceptionSearchDialog() {
 	const navigate = useNavigate();
@@ -26,22 +25,19 @@ export function useReceptionSearchDialog() {
 	} = useReceptionSearchContext();
 
 	const appointmentsBoardQuery = useQuery(getAppointmentsBoardQuery());
-	const queueBoardQuery = useQuery(getQueueBoardQuery());
 
 	const resultSet = useMemo(
 		() =>
-			searchReceptionAppointmentsAndQueues({
+			searchReceptionAppointments({
 				query,
 				scope,
 				todayIso: appointmentsBoardQuery.data.referenceTodayIso,
 				appointments: appointmentsBoardQuery.data.appointments,
-				queueEntries: queueBoardQuery.data.queueEntries,
 			}),
 		[
 			appointmentsBoardQuery.data.appointments,
 			appointmentsBoardQuery.data.referenceTodayIso,
 			query,
-			queueBoardQuery.data.queueEntries,
 			scope,
 		],
 	);
@@ -76,11 +72,7 @@ export function useReceptionSearchDialog() {
 
 	const handleScopeChange = useCallback(
 		(nextValue: unknown) => {
-			if (
-				nextValue === "ALL" ||
-				nextValue === "APPOINTMENTS" ||
-				nextValue === "QUEUES"
-			) {
+			if (nextValue === "ALL" || nextValue === "APPOINTMENTS") {
 				setScope(nextValue);
 				setActiveIndex(0);
 				requestAnimationFrame(() => {
@@ -94,23 +86,12 @@ export function useReceptionSearchDialog() {
 	const handleSelectHit = useCallback(
 		(hit: ReceptionSearchHit) => {
 			closeSearch();
-
-			if (hit.kind === "APPOINTMENT") {
-				void navigate({
-					to: "/appointments",
-					search: {
-						date: hit.appointmentDate,
-						range: "day",
-						appointmentId: hit.appointmentId,
-					},
-				});
-				return;
-			}
-
 			void navigate({
-				to: "/queues",
+				to: "/appointments",
 				search: {
-					queueId: hit.queueEntryId,
+					date: hit.appointmentDate,
+					range: "day",
+					appointmentId: hit.appointmentId,
 				},
 			});
 		},

@@ -62,7 +62,7 @@ const encounterColumnHelper = createAppColumnHelper<EncounterListItemDto>();
 const encounterTableColumns = encounterColumnHelper.columns([
 	encounterColumnHelper.accessor("encounterNumber", {
 		id: "encounter",
-		header: "เลขเคส & คิว/ฉุกเฉิน",
+		header: "เลขเคส & นัดหมาย/ฉุกเฉิน",
 		enableSorting: false,
 		enableHiding: false,
 		meta: {
@@ -214,7 +214,7 @@ export function useEncountersTable() {
 			map.set(item.encounterId, {
 				encounterNumber: item.encounterNumber,
 				isEmergency: item.isEmergency,
-				queueBadgeLabel: item.queueNumber ?? "ไม่มีคิว",
+				queueBadgeLabel: item.appointmentNumber ?? "เปิดเคสตรง",
 				petName: item.petName,
 				petSecondaryLabel: item.speciesName,
 				ownerName: item.ownerName,

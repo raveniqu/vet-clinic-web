@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import {
 	CheckCircle,
 	MessageCircleExclamationPoint,
@@ -16,6 +17,7 @@ interface AppAlertProps {
 	title: React.ReactNode | string;
 	description?: React.ReactNode | string;
 	actions?: React.ReactNode | string;
+	actionLayout?: "inline" | "bottom" | "top-right";
 }
 
 const ALERT_CLASSES = {
@@ -51,23 +53,53 @@ export function AppAlert({
 	title,
 	description,
 	actions,
+	actionLayout = "inline",
 }: AppAlertProps) {
 	const appearanceClasses = ALERT_CLASSES[alertType].appearance;
 	const textClasses = ALERT_CLASSES[alertType].text;
 	const Icon = ALERT_CLASSES[alertType].icon;
+	const isBottomActions = actionLayout === "bottom" && Boolean(actions);
+	const isTopRightActions = actionLayout === "top-right" && Boolean(actions);
 
 	return (
 		<Alert
-			className={`m-px gap-2 rounded-xl border-0 ring ${appearanceClasses} ${textClasses}`}
+			className={cn(
+				"m-px gap-2 rounded-xl border-0 ring",
+				appearanceClasses,
+				textClasses,
+				isBottomActions && "gap-y-2 has-data-[slot=alert-action]:pr-4",
+				isTopRightActions &&
+					"gap-y-2 has-data-[slot=alert-action]:pr-4 has-[>svg]:grid-cols-[auto_minmax(0,1fr)_auto]",
+			)}
 		>
-			<Icon className="shrink-0" />
-			<AlertTitle className="font-semibold lg:text-base">{title}</AlertTitle>
+			<Icon className="shrink-0" aria-hidden="true" />
+			<AlertTitle className="leading-snug font-semibold lg:text-base">
+				{title}
+			</AlertTitle>
 			{description ? (
-				<AlertDescription className={textClasses}>
+				<AlertDescription
+					className={cn(
+						"leading-relaxed",
+						textClasses,
+						isTopRightActions && "col-span-2",
+					)}
+				>
 					{description}
 				</AlertDescription>
 			) : null}
-			{actions ? <AlertAction>{actions}</AlertAction> : null}
+			{actions ? (
+				isBottomActions ? (
+					<AlertAction className="static col-start-2 mt-2 flex flex-wrap items-center gap-2">
+						{actions}
+					</AlertAction>
+				) : isTopRightActions ? (
+					<AlertAction className="static col-start-3 row-start-1 self-start justify-self-end">
+						{actions}
+					</AlertAction>
+				) : (
+					<AlertAction>{actions}</AlertAction>
+				)
+			) : null}
 		</Alert>
 	);
 }

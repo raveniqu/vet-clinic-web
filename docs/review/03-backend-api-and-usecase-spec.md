@@ -1,5 +1,8 @@
 # 03 — สเปกฐานข้อมูล Use Cases และ REST API สำหรับทีม Backend (Domain 02)
 
+> [!NOTE]
+> **อัปเดตล่าสุด (ถอดระบบ Queue):** ระบบยกเลิกหน้า `/queues`, ตาราง `appointment.queue_entries`, บัตรคิว `Q-xxx` และสถานะ `CHECKED_IN` แล้ว โดยรวม Flow เข้าหน้า `/appointments` (ปุ่ม "นัดหมายวันนี้" และ Split Button "สร้างนัดหมายใหม่ ▾" → Walk-in / รับเคสฉุกเฉินด่วน) และใช้ 4 ขั้นตอน `จองนัด → ยืนยันนัด → เข้าตรวจ → ปิดเคส` เชื่อมตรงกับ `Encounter` ดูสเปกล่าสุดที่ [02.Appointment_Management.md](../BusinessDomain/02.Appointment_Management.md) และ [02.appointment.md](../Database/02.appointment.md)
+
 > **มาตรฐานการออกแบบ API (อ้างอิงจาก `vet-clinic-server` Domain 01 OpenAPI Spec):**
 > - **Protocol & Path:** `REST JSON` ภายใต้ `/api/v1/*`, ใช้ชื่อฟิลด์ `snake_case` ทั้ง Request/Response
 > - **Authentication & RBAC:** ตรวจสอบ Cookie `session_id` (`401 Unauthorized`) และสิทธิ์บทบาท (`403 Forbidden` — Solo-Vet ใช้บัญชี `CLINIC_OWNER` ที่มีสิทธิ์ 100%)
@@ -10,13 +13,13 @@
 
 ## 1. Step 0: การปรับแก้ Database Schema Domain 02 & ข้อมูลตั้งต้น (Prerequisites)
 
-### 1.1 รายการ Database Schema Domain 02 (ตรงกับ [`02.appointment_and_queue.md`](../Database/02.appointment_and_queue.md) ที่อัปเดตแล้ว)
+### 1.1 รายการ Database Schema Domain 02 (ตรงกับ [`02.appointment.md`](../Database/02.appointment.md) ที่อัปเดตแล้ว)
 
-ให้สร้าง Migration ทั้ง 5 ตารางใน Schema `appointment` พร้อมกันใน Step 0 โดยอ้างอิงสเปกใน [`02.appointment_and_queue.md`](../Database/02.appointment_and_queue.md) (อัปเดตให้ตรงตามข้อตกลง **DEC-07** แล้ว) ดังนี้:
+ให้สร้าง Migration ทั้ง 5 ตารางใน Schema `appointment` พร้อมกันใน Step 0 โดยอ้างอิงสเปกใน [`02.appointment.md`](../Database/02.appointment.md) (อัปเดตให้ตรงตามข้อตกลง **DEC-07** แล้ว) ดังนี้:
 
 | ตาราง | รายละเอียด Schema ตามข้อตกลง DEC-06 / DEC-07 | เหตุผลและข้อกำหนด PostgreSQL |
 | :--- | :--- | :--- |
-| **`appointment.appointments`** | ใช้ `appointment_type` ENUM **12 ค่า** แยกจาก `core.service_categories.category_code` | ตรงกับ `appointmentTypeSchema` (`CONSULTATION`, `HEALTH_CHECK`, `VACCINATION`, `FOLLOW_UP`, `MEDICAL_TREATMENT`, `SURGERY`, `DENTAL`, `LABORATORY`, `DIAGNOSTIC`, `PREVENTIVE_CARE`, `WOUND_CARE`, `OTHER`) — **คงแยกจาก `category_code` (D00)** เพื่อรองรับ `FOLLOW_UP` (Visit Intent), 1 นัดหลายหมวดบริการ, และกฎ `SURGERY_BLOCK`/สีปฏิทินโดยไม่ต้อง Join ข้ามโดเมน *(ดูรายละเอียดใน [`02.appointment_and_queue.md`](../Database/02.appointment_and_queue.md) และ [`01-cross-domain-boundary-map.md` §3 ข้อ 9](./01-cross-domain-boundary-map.md))* |
+| **`appointment.appointments`** | ใช้ `appointment_type` ENUM **12 ค่า** แยกจาก `core.service_categories.category_code` | ตรงกับ `appointmentTypeSchema` (`CONSULTATION`, `HEALTH_CHECK`, `VACCINATION`, `FOLLOW_UP`, `MEDICAL_TREATMENT`, `SURGERY`, `DENTAL`, `LABORATORY`, `DIAGNOSTIC`, `PREVENTIVE_CARE`, `WOUND_CARE`, `OTHER`) — **คงแยกจาก `category_code` (D00)** เพื่อรองรับ `FOLLOW_UP` (Visit Intent), 1 นัดหลายหมวดบริการ, และกฎ `SURGERY_BLOCK`/สีปฏิทินโดยไม่ต้อง Join ข้ามโดเมน *(ดูรายละเอียดใน [`02.appointment.md`](../Database/02.appointment.md) และ [`01-cross-domain-boundary-map.md` §3 ข้อ 9](./01-cross-domain-boundary-map.md))* |
 | **`appointment.queue_entries`** | 1. ปรับ `queue_status` ENUM เหลือ **5 ค่า** (ตัด `'SKIPPED'` ออก)<br>2. **เพิ่มคอลัมน์ `cancellation_reason TEXT NULL`**<br>3. **เพิ่ม Partial UNIQUE Index `uniq_queue_active_pet`** | 1. ตรงตาม `queueStatusSchema` (`WAITING`, `IN_SERVICE`, `ON_HOLD`, `COMPLETED`, `CANCELLED`)<br>2. ใช้เก็บเหตุผลเมื่อ `queue_status = 'CANCELLED'` พร้อม `CHECK (queue_status <> 'CANCELLED' OR (cancellation_reason IS NOT NULL AND length(btrim(cancellation_reason)) > 0))`<br>3. `CREATE UNIQUE INDEX uniq_queue_active_pet ON appointment.queue_entries (pet_id) WHERE queue_status IN ('WAITING', 'IN_SERVICE', 'ON_HOLD');` ป้องกันสัตว์ตัวเดียวกันมีคิวค้างพร้อมกัน 2 ใบ |
 | **`appointment.appointment_reminders`** | ปรับ `channel` ENUM เหลือ **2 ค่า**: `'PHONE'`, `'LINE_OA'` | ตัด `'SMS'` และ `'EMAIL'` ออกตามข้อตกลง **DEC-06** *(หากไม่ต้องการแก้ ENUM Type ในอนาคต ให้บังคับ Allow-list ในชั้น Backend Validation เป็น `['PHONE', 'LINE_OA']`)* |
 | **`appointment.appointments` & `queue_entries`** | คำนวณ **`registration_completeness`** แบบ Dynamic จาก D01 | **ไม่เพิ่มคอลัมน์ใน D02** — Backend Query JOIN กับ `owner.owners`, `owner.owner_addresses`, `owner.owner_consents`: ถือว่า `'EMERGENCY_MINIMAL'` เมื่อ `o.tax_id IS NULL` หรือไม่มี `RESIDENTIAL` address ที่ active หรือไม่มี `owner_consents` ประเภท `'PRIVACY_POLICY'` ที่ `is_granted = TRUE` |

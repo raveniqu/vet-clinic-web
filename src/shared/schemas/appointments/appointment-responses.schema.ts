@@ -1,11 +1,14 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
 import {
+	encounterNumberSchema,
+	encounterStatusSchema,
+} from "#/shared/schemas/encounters/encounter-enums.schema";
+import {
 	petPreventiveCategorySchema,
 	petStatusSchema,
 	petTemperamentSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
-import { queueNumberSchema } from "#/shared/schemas/queues/queue-enums.schema";
 import {
 	appointmentBookingChannelSchema,
 	appointmentBookingStatusSchema,
@@ -14,9 +17,11 @@ import {
 	appointmentFollowUpStatusSchema,
 	appointmentFollowUpTypeSchema,
 	appointmentNumberSchema,
+	appointmentPriorityLevelSchema,
 	appointmentReminderChannelSchema,
 	appointmentReminderDeliveryStatusSchema,
 	appointmentReminderTypeSchema,
+	appointmentSourceSchema,
 	appointmentTypeSchema,
 	scheduleExceptionStatusSchema,
 	scheduleExceptionTypeSchema,
@@ -79,9 +84,13 @@ export const appointmentItemSchema = z.object({
 	appointmentReason: z.string().trim().max(1000),
 	bookingChannel: appointmentBookingChannelSchema,
 	bookingStatus: appointmentBookingStatusSchema,
+	source: appointmentSourceSchema,
+	priorityLevel: appointmentPriorityLevelSchema,
 	internalNotes: z.string().nullable(),
 	confirmationStatus: appointmentConfirmationStatusSchema,
 	confirmedAt: z.iso.datetime({ offset: true }).nullable(),
+	inServiceAt: z.iso.datetime({ offset: true }).nullable(),
+	completedAt: z.iso.datetime({ offset: true }).nullable(),
 	cancellationType: appointmentCancellationTypeSchema.nullable(),
 	cancellationReason: z.string().nullable(),
 	cancelledAt: z.iso.datetime({ offset: true }).nullable(),
@@ -89,8 +98,9 @@ export const appointmentItemSchema = z.object({
 	noShowMarkedAt: z.iso.datetime({ offset: true }).nullable(),
 	noShowNotes: z.string().nullable(),
 	services: z.array(appointmentServiceSnapshotSchema),
-	linkedQueueEntryId: z.int().positive().nullable(),
-	linkedQueueNumber: queueNumberSchema.nullable(),
+	linkedEncounterId: z.int().positive().nullable(),
+	linkedEncounterNumber: encounterNumberSchema.nullable(),
+	linkedEncounterStatus: encounterStatusSchema.nullable(),
 	linkedFollowUpId: z.int().positive().nullable(),
 	linkedVaccinePlanId: z.int().positive().nullable(),
 	createdAt: z.iso.datetime({ offset: true }),

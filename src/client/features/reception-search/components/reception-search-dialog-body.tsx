@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { ArrowRight, CalendarDays, ClipboardList, Search } from "lucide-react";
+import { ArrowRight, CalendarDays, Search } from "lucide-react";
 import { useReceptionSearchDialog } from "#/client/features/reception-search/hooks/use-reception-search-dialog";
 import {
 	GhostBadge,
@@ -62,12 +62,12 @@ export function ReceptionSearchDialogBody() {
 						</EmptyMedia>
 						<EmptyTitle className="text-sm font-semibold">
 							{isFiltered
-								? "ไม่พบนัดหมายหรือคิวที่ตรงกับคำค้นหา"
+								? "ไม่พบนัดหมายที่ตรงกับคำค้นหา"
 								: "ยังไม่มีรายการแนะนำในหมวดนี้"}
 						</EmptyTitle>
 						<EmptyDescription className="text-xs leading-relaxed">
 							{isFiltered
-								? "ลองค้นด้วยชื่อสัตว์เลี้ยง ชื่อเจ้าของ เบอร์โทรศัพท์ 3-4 ตัวท้าย หรือรหัส APT / Q"
+								? "ลองค้นด้วยชื่อสัตว์เลี้ยง ชื่อเจ้าของ เบอร์โทรศัพท์ 3-4 ตัวท้าย หรือรหัส APT / ENC"
 								: "พิมพ์คำค้นหาด้านบนเพื่อค้นหานัดหมายย้อนหลังและล่วงหน้าทั้งหมด"}
 						</EmptyDescription>
 					</EmptyHeader>
@@ -121,14 +121,7 @@ export function ReceptionSearchDialogBody() {
 									<div className="flex flex-wrap items-center justify-between gap-2">
 										<div className="flex min-w-0 flex-wrap items-center gap-2">
 											<GhostBadge className="shrink-0 gap-1 font-mono text-xs tabular-nums">
-												{hit.kind === "QUEUE" ? (
-													<ClipboardList
-														className="size-3"
-														aria-hidden="true"
-													/>
-												) : (
-													<CalendarDays className="size-3" aria-hidden="true" />
-												)}
+												<CalendarDays className="size-3" aria-hidden="true" />
 												<span>{hit.codeLabel}</span>
 											</GhostBadge>
 

@@ -1,49 +1,19 @@
 import { cn } from "cn";
-import {
-	ArrowRight,
-	Bell,
-	CalendarClock,
-	CalendarPlus,
-	Check,
-	CheckCircle2,
-	ClipboardCheck,
-	ExternalLink,
-	UserX,
-} from "lucide-react";
+import { Check, PhoneCall, UserX } from "lucide-react";
 import { Fragment } from "react";
 import type { NextActionButtonKind } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-stepper";
 import { useAppointmentDetailStepper } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-stepper";
+import { AppAlert } from "#/client/shared/components/app-alert";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemMedia,
-	ItemTitle,
-} from "#/client/shared/shadcn/components/ui/item";
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
-function renderActionIcon(kind: NextActionButtonKind | null) {
+function renderActionIcon(kind: NextActionButtonKind) {
 	switch (kind) {
-		case "confirm":
-			return <CheckCircle2 className="size-4" aria-hidden="true" />;
-		case "check-in":
-			return <ClipboardCheck className="size-4" aria-hidden="true" />;
-		case "open-queue":
-		case "open-rescheduled":
-			return <ExternalLink className="size-4" aria-hidden="true" />;
-		case "reschedule":
-			return <CalendarClock className="size-4" aria-hidden="true" />;
-		case "reminder":
-			return <Bell className="size-4" aria-hidden="true" />;
+		case "update-confirmation":
+			return <PhoneCall aria-hidden="true" />;
 		case "no-show":
-			return <UserX className="size-4" aria-hidden="true" />;
-		case "rebook":
-			return <CalendarPlus className="size-4" aria-hidden="true" />;
-		default:
-			return <ArrowRight className="size-4" aria-hidden="true" />;
+			return <UserX aria-hidden="true" />;
 	}
 }
 
@@ -59,12 +29,14 @@ export function AppointmentDetailWorkflowStepper() {
 
 	if (!hasAppointment || !nextAction || isEditMode) return null;
 
+	const alertAction = nextAction.action;
+
 	return (
 		<div className="flex flex-col gap-3">
 			{steps ? (
 				<nav
 					aria-label="ความคืบหน้านัดหมาย"
-					className="flex items-center gap-2 rounded-xl bg-muted/40 px-3 py-2"
+					className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/40 px-3 py-2"
 				>
 					{steps.map((step, index) => (
 						<Fragment key={step.key}>
@@ -100,87 +72,34 @@ export function AppointmentDetailWorkflowStepper() {
 								</span>
 							</div>
 							{index < steps.length - 1 ? (
-								<Separator className="min-w-2 flex-1" />
+								<Separator className="hidden min-w-2 flex-1 sm:block" />
 							) : null}
 						</Fragment>
 					))}
 				</nav>
 			) : null}
 
-			<Item
-				variant={
-					nextAction.tone === "negative"
-						? "default"
-						: nextAction.tone === "neutral"
-							? "muted"
-							: "default"
-				}
-				className={cn(
-					"flex-col items-stretch gap-3 p-4 ring sm:flex-row sm:items-center",
-					nextAction.tone === "warning" && "bg-warning/10 ring-warning/30",
-					nextAction.tone === "info" && "bg-info/10 ring-info/30",
-					nextAction.tone === "success" && "bg-success/10 ring-success/30",
-					nextAction.tone === "negative" &&
-						"bg-destructive/10 ring-destructive/30",
-				)}
-			>
-				<ItemMedia variant="icon">
-					{renderActionIcon(nextAction.primaryActionKind)}
-				</ItemMedia>
-
-				<ItemContent className="gap-1">
-					<ItemTitle className="text-sm font-semibold text-foreground">
-						{nextAction.title}
-					</ItemTitle>
-					<ItemDescription className="text-xs leading-relaxed text-muted-foreground">
-						{nextAction.description}
-					</ItemDescription>
-					{nextAction.metaDescription ? (
-						<ItemDescription className="text-xs leading-relaxed text-muted-foreground tabular-nums">
-							{nextAction.metaDescription}
-						</ItemDescription>
-					) : null}
-				</ItemContent>
-
-				{nextAction.primaryActionKind && nextAction.primaryActionLabel ? (
-					<ItemActions className="flex flex-wrap items-center gap-2">
-						{nextAction.secondaryActionKind &&
-						nextAction.secondaryActionLabel ? (
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								disabled={isActionPending}
-								onClick={() => {
-									if (nextAction.secondaryActionKind) {
-										triggerAction(nextAction.secondaryActionKind);
-									}
-								}}
-								className={BUTTON_TRANSLUCENT_HOVER}
-							>
-								{renderActionIcon(nextAction.secondaryActionKind)}
-								<span>{nextAction.secondaryActionLabel}</span>
-							</Button>
-						) : null}
-
+			<AppAlert
+				alertType="info"
+				title={nextAction.title}
+				description={nextAction.description}
+				actionLayout="top-right"
+				actions={
+					alertAction ? (
 						<Button
 							type="button"
-							variant="ghost"
-							size="sm"
-							className={BUTTON_TRANSLUCENT_HOVER}
+							variant={alertAction.variant}
+							size="xs"
 							disabled={isActionPending}
-							onClick={() => {
-								if (nextAction.primaryActionKind) {
-									triggerAction(nextAction.primaryActionKind);
-								}
-							}}
+							onClick={() => triggerAction(alertAction.kind)}
+							className={`shrink-0 ${BUTTON_TRANSLUCENT_HOVER}`}
 						>
-							{renderActionIcon(nextAction.primaryActionKind)}
-							<span>{nextAction.primaryActionLabel}</span>
+							{renderActionIcon(alertAction.kind)}
+							<span>{alertAction.label}</span>
 						</Button>
-					</ItemActions>
-				) : null}
-			</Item>
+					) : undefined
+				}
+			/>
 		</div>
 	);
 }

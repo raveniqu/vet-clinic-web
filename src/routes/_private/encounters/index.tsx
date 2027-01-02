@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
 import { getEncountersQuery } from "#/client/caches/encounters/queries/get-encounters.query";
 import { getEncountersSummaryQuery } from "#/client/caches/encounters/queries/get-encounters-summary.query";
-import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
 import {
 	encountersRouteSearchSchema,
 	pickEncountersApiSearchParams,
@@ -24,7 +24,9 @@ export const Route = createFileRoute("/_private/encounters/")({
 				context.queryClient
 					.query(getEncountersSummaryQuery())
 					.catch(() => undefined),
-				context.queryClient.query(getQueueBoardQuery()).catch(() => undefined),
+				context.queryClient
+					.query(getAppointmentsBoardQuery())
+					.catch(() => undefined),
 			]);
 			return;
 		}
@@ -32,7 +34,7 @@ export const Route = createFileRoute("/_private/encounters/")({
 		await Promise.all([
 			context.queryClient.query(getEncountersQuery(deps)),
 			context.queryClient.query(getEncountersSummaryQuery()),
-			context.queryClient.query(getQueueBoardQuery()),
+			context.queryClient.query(getAppointmentsBoardQuery()),
 		]);
 	},
 	component: EncountersScreen,

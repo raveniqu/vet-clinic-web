@@ -1,24 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { getQueueBoardQuery } from "#/client/caches/queues/queries/get-queue-board.query";
+import { getAppointmentsBoardQuery } from "#/client/caches/appointments/queries/get-appointments-board.query";
 import { useEncountersOverlayContext } from "../contexts/encounters-overlay.context";
 import { useEncountersScreen } from "./use-encounters-screen";
 
 export function useEncounterReceiveQueueTrigger() {
 	const { isMobile, permissions } = useEncountersScreen();
 	const { openReceiveFromQueue } = useEncountersOverlayContext();
-	const queueQuery = useQuery({
-		...getQueueBoardQuery(),
+	const boardQuery = useQuery({
+		...getAppointmentsBoardQuery(),
 		enabled: permissions.canReceiveFromQueue,
 	});
 
-	const waitingCount = useMemo(
-		() =>
-			(queueQuery.data?.queueEntries ?? []).filter(
-				(entry) => entry.queueStatus === "WAITING",
-			).length,
-		[queueQuery.data?.queueEntries],
-	);
+	const waitingCount = useMemo(() => {
+		const todayIso = boardQuery.data?.referenceTodayIso;
+		return (boardQuery.data?.appointments ?? []).filter(
+			(apt) =>
+				apt.appointmentDate === todayIso &&
+				(apt.bookingStatus === "PENDING_CONFIRMATION" ||
+					apt.bookingStatus === "CONFIRMED"),
+		).length;
+	}, [boardQuery.data?.appointments, boardQuery.data?.referenceTodayIso]);
 
 	return {
 		isVisible: permissions.canReceiveFromQueue,

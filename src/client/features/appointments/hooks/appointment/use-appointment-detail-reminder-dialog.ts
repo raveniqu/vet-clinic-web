@@ -229,8 +229,10 @@ export function useAppointmentDetailReminderDialog() {
 		form.store,
 		(state) => state.values.scheduledMinuteOfDay,
 	);
-	const hasPdpaConsent = appointment?.ownerAppointmentConsent ?? true;
-	const canScheduleReminder = hasPdpaConsent && selectedChannel === "LINE_OA";
+	const hasAutoNotificationConsent =
+		appointment?.ownerAppointmentConsent ?? true;
+	const canScheduleReminder =
+		hasAutoNotificationConsent && selectedChannel === "LINE_OA";
 	const isScheduledMode =
 		canScheduleReminder && selectedScheduleMode === "SCHEDULED";
 
@@ -396,7 +398,7 @@ export function useAppointmentDetailReminderDialog() {
 		formId: APPOINTMENT_DETAIL_REMINDER_FORM_ID,
 		form,
 		appointment,
-		hasPdpaConsent,
+		hasAutoNotificationConsent,
 		selectedChannel,
 		canScheduleReminder,
 		isScheduledMode,

@@ -1,5 +1,8 @@
 # 01 — Personas, Cast of Characters & Role Permission Blueprint
 
+> [!NOTE]
+> **อัปเดตล่าสุด (ถอดระบบ Queue):** ระบบยกเลิกหน้า `/queues`, ตาราง `appointment.queue_entries`, บัตรคิว `Q-xxx` และสถานะ `CHECKED_IN` แล้ว โดยรวม Flow เข้าหน้า `/appointments` (ปุ่ม "นัดหมายวันนี้" และ Split Button "สร้างนัดหมายใหม่ ▾" → Walk-in / รับเคสฉุกเฉินด่วน) และใช้ 4 ขั้นตอน `จองนัด → ยืนยันนัด → เข้าตรวจ → ปิดเคส` เชื่อมตรงกับ `Encounter` ดูสเปกล่าสุดที่ [02.Appointment_Management.md](../BusinessDomain/02.Appointment_Management.md) และ [02.appointment.md](../Database/02.appointment.md)
+
 > **วัตถุประสงค์:** นิยามกลุ่มผู้ใช้งาน (Personas), ตัวละครสมมติชุดกลาง (Shared Cast of Characters) สำหรับใช้อ้างอิงต่อเนื่องตลอดทั้ง 12 Journeys (`J-01` – `J-12`), โครงสร้างสิทธิ์ตามบทบาท (`3 + 1 Fixed Roles`) และบริบทด้านสภาพแวดล้อมการทำงาน (UX & Ergonomics Context)
 >
 > **ความสอดคล้องกับฐานข้อมูล:** อ้างอิงโครงสร้าง `staff.employees.role` ใน [`docs/Database/06.staff_and_clinic_operations.md`](../Database/06.staff_and_clinic_operations.md) และขอบเขตสิทธิ์รายโดเมนจาก [`docs/BusinessDomain/01`–`06`](../BusinessDomain/)

@@ -1,13 +1,20 @@
 import { z } from "zod";
 import { coreSpeciesGroupSchema } from "#/shared/schemas/core/core-enums.schema";
+import { ownerRegistrationCompletenessSchema } from "#/shared/schemas/owners/owner-enums.schema";
 import {
+	PET_NAME_MAX_LENGTH,
 	petStatusSchema,
 	petTemperamentSchema,
 } from "#/shared/schemas/pets/pet-enums.schema";
 import {
+	petClinicalSafetySchema,
+	petDemographicsSchema,
+} from "#/shared/schemas/pets/pet-responses.schema";
+import {
 	appointmentBookingChannelSchema,
 	appointmentCancellationTypeSchema,
 	appointmentConfirmationStatusSchema,
+	appointmentPriorityLevelSchema,
 	appointmentRangeSchema,
 	appointmentReminderChannelSchema,
 	appointmentReminderTypeSchema,
@@ -226,3 +233,101 @@ export const cancelFollowUpInputSchema = z.object({
 	reason: z.string().trim().min(1, "กรุณาระบุเหตุผลในการปิดรายการ").max(500),
 });
 export type CancelFollowUpInput = z.infer<typeof cancelFollowUpInputSchema>;
+
+export const appointmentVisitReasonSchema = z
+	.string()
+	.trim()
+	.min(1, "กรุณาระบุอาการเบื้องต้นหรือเหตุผลที่มาคลินิก")
+	.max(1000, "รายละเอียดต้องไม่เกิน 1,000 ตัวอักษร");
+
+export const appointmentIntakeNotesSchema = z
+	.string()
+	.trim()
+	.max(500, "หมายเหตุต้องไม่เกิน 500 ตัวอักษร")
+	.nullable();
+
+export const appointmentPhoneNumberSchema = z
+	.string()
+	.trim()
+	.regex(/^[0-9]{9,10}$/, "กรุณากรอกเบอร์โทรศัพท์ 9-10 หลักให้ถูกต้อง");
+
+export const walkInPetSnapshotInputSchema = z.object({
+	petId: z.int().positive(),
+	petCode: z.string().trim().min(1).max(30),
+	petName: z.string().trim().min(1).max(150),
+	speciesName: z.string().trim().min(1).max(100),
+	speciesGroup: coreSpeciesGroupSchema,
+	breedName: z.string().trim().min(1).max(150),
+	petStatus: petStatusSchema,
+	petDemographics: petDemographicsSchema,
+	clinicalSafety: petClinicalSafetySchema,
+	ownerId: z.int().positive(),
+	ownerCode: z.string().trim().min(1).max(30),
+	ownerName: z.string().trim().min(1).max(255),
+	ownerPhone: z.string().trim().min(1).max(30),
+	ownerIsJuristic: z.boolean().default(false),
+	registrationCompleteness: ownerRegistrationCompletenessSchema,
+});
+export type WalkInPetSnapshotInput = z.infer<
+	typeof walkInPetSnapshotInputSchema
+>;
+
+export const createWalkInAppointmentInputSchema = z.object({
+	petSource: z.enum(["REGISTRY", "EMERGENCY_MOCK"]),
+	petSnapshot: walkInPetSnapshotInputSchema,
+	appointmentType: appointmentTypeSchema.default("CONSULTATION"),
+	priorityLevel: appointmentPriorityLevelSchema.default("NORMAL"),
+	visitReason: appointmentVisitReasonSchema,
+	notes: appointmentIntakeNotesSchema.default(null),
+});
+export type CreateWalkInAppointmentInput = z.infer<
+	typeof createWalkInAppointmentInputSchema
+>;
+
+export const createEmergencyWalkInAppointmentInputSchema = z.object({
+	ownerId: z.int().positive().optional(),
+	petId: z.int().positive().optional(),
+	ownerCode: z.string().trim().min(1).max(30).optional(),
+	petCode: z.string().trim().min(1).max(30).optional(),
+	ownerName: z
+		.string()
+		.trim()
+		.min(1, "กรุณากรอกชื่อเจ้าของหรือผู้นำส่งสัตว์")
+		.max(255, "ชื่อเจ้าของต้องไม่เกิน 255 ตัวอักษร"),
+	phoneNumber: appointmentPhoneNumberSchema,
+	petName: z
+		.string()
+		.trim()
+		.min(1, "กรุณากรอกชื่อสัตว์เลี้ยง")
+		.max(
+			PET_NAME_MAX_LENGTH,
+			`ชื่อสัตว์เลี้ยงต้องไม่เกิน ${PET_NAME_MAX_LENGTH} ตัวอักษร`,
+		),
+	speciesName: z.string().trim().min(1).max(100).optional(),
+	speciesGroup: coreSpeciesGroupSchema,
+	verbalPrivacyAccepted: z.literal(true, {
+		error: "กรุณายืนยันการรับทราบการบันทึกข้อมูลทางวาจาสำหรับกรณีฉุกเฉิน",
+	}),
+	visitReason: appointmentVisitReasonSchema,
+	notes: appointmentIntakeNotesSchema.default(null),
+});
+export type CreateEmergencyWalkInAppointmentInput = z.infer<
+	typeof createEmergencyWalkInAppointmentInputSchema
+>;
+
+export const startAppointmentServiceInputSchema = z.object({
+	appointmentId: z.int().positive(),
+	priorityLevel: appointmentPriorityLevelSchema.optional(),
+	notes: appointmentIntakeNotesSchema.optional(),
+});
+export type StartAppointmentServiceInput = z.infer<
+	typeof startAppointmentServiceInputSchema
+>;
+
+export const completeAppointmentInputSchema = z.object({
+	appointmentId: z.int().positive(),
+	notes: appointmentIntakeNotesSchema.optional(),
+});
+export type CompleteAppointmentInput = z.infer<
+	typeof completeAppointmentInputSchema
+>;

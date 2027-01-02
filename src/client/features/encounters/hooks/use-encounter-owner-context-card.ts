@@ -6,7 +6,7 @@ import { formatEncounterStartedLabel } from "../helpers/encounter-detail-labels.
 export function useEncounterOwnerContextCard() {
 	const { merged } = useEncounterDetailContext();
 	const { encounter } = merged.detail;
-	const { linkedAppointment, queueEntry } = merged;
+	const { linkedAppointment } = merged;
 	const { copyValue, isCopied } = useClipboardCopy<"ownerPhone">();
 
 	const formattedPhone = encounter.ownerPhone
@@ -28,7 +28,6 @@ export function useEncounterOwnerContextCard() {
 		hasPhone: Boolean(encounter.ownerPhone?.trim()),
 		canNavigateOwnerProfile: merged.canNavigateOwnerProfile,
 		hasIncompleteEmergencyProfile: merged.hasIncompleteEmergencyProfile,
-		queueEntry,
 		linkedAppointment,
 		appointmentTimeLabel,
 		isPhoneCopied: isCopied("ownerPhone"),

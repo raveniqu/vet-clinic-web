@@ -9,6 +9,7 @@ import {
 } from "#/client/shared/helpers/bangkok-time.helper";
 import type {
 	AppointmentBookingStatusDto,
+	AppointmentSourceDto,
 	AppointmentTypeDto,
 	ScheduleExceptionTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
@@ -27,7 +28,7 @@ export const SLOT_CALENDAR_START_MINUTE = 8 * 60;
 export const SLOT_CALENDAR_END_MINUTE = 21 * 60;
 
 export const ACTIVE_CONFLICT_STATUSES: ReadonlySet<AppointmentBookingStatusDto> =
-	new Set(["PENDING_CONFIRMATION", "CONFIRMED", "CHECKED_IN", "IN_SERVICE"]);
+	new Set(["PENDING_CONFIRMATION", "CONFIRMED", "IN_SERVICE"]);
 
 export const SURGERY_BLOCK_COMPATIBLE_APPOINTMENT_TYPES: ReadonlySet<AppointmentTypeDto> =
 	new Set(["SURGERY", "DENTAL"]);
@@ -90,6 +91,7 @@ export interface EvaluateSlotAvailabilityInput {
 	petId: number | null;
 	petStatus?: PetStatusDto | null;
 	appointmentType?: AppointmentTypeDto | null;
+	source?: AppointmentSourceDto | null;
 	ignoreAppointmentId?: number | null;
 	businessHours: readonly ClinicBusinessHourDto[] | undefined;
 	closures: readonly ClinicClosureDto[];
@@ -506,6 +508,14 @@ export function evaluateSlotAvailability(
 			code: "PET_DECEASED",
 			message: "ไม่สามารถจองนัดหมายให้สัตว์เลี้ยงที่เสียชีวิตแล้ว",
 		});
+	}
+
+	if (input.source === "WALK_IN") {
+		return {
+			isAvailable: hardConflicts.length === 0,
+			hardConflicts,
+			advisories,
+		};
 	}
 
 	const candidateStartMs = Date.parse(

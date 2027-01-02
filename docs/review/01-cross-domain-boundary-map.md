@@ -1,5 +1,8 @@
 # 01 — แผนที่เส้นแบ่งข้าม Domain บนหน้า `/appointments` และคู่มือตอบคำถามทีม Backend
 
+> [!NOTE]
+> **อัปเดตล่าสุด (ถอดระบบ Queue):** ระบบยกเลิกหน้า `/queues`, ตาราง `appointment.queue_entries`, บัตรคิว `Q-xxx` และสถานะ `CHECKED_IN` แล้ว โดยรวม Flow เข้าหน้า `/appointments` (ปุ่ม "นัดหมายวันนี้" และ Split Button "สร้างนัดหมายใหม่ ▾" → Walk-in / รับเคสฉุกเฉินด่วน) และใช้ 4 ขั้นตอน `จองนัด → ยืนยันนัด → เข้าตรวจ → ปิดเคส` เชื่อมตรงกับ `Encounter` ดูสเปกล่าสุดที่ [02.Appointment_Management.md](../BusinessDomain/02.Appointment_Management.md) และ [02.appointment.md](../Database/02.appointment.md)
+
 > **เป้าหมายของเอกสารนี้:** ตอบคำถามข้อแรกของผู้พัฒนาให้ชัดเจน 100% ว่า **"บนหน้าจอ `/appointments` มีชิ้นส่วนใดบ้างที่ไม่ใช่ของ Domain 02"** พร้อมจัดทำ **"Backend Defense Cheat Sheet"** เพื่อใช้อธิบายกับทีม Backend ได้ทันทีว่าแต่ละจุด *คืออะไร / อยู่ตรงไหน / ทำไมต้องมี / ลบออกได้ไหม / ใครเป็นเจ้าของข้อมูล (SSOT)*
 
 ---
@@ -10,7 +13,7 @@
 
 | โดเมนเจ้าของ (SSOT) | สถานะปัจจุบันของ Backend | บทบาทต่อหน้า `/appointments` | แนวทางในรอบ Domain 02 |
 | :--- | :--- | :--- | :--- |
-| **Domain 02: Appointment & Queue** (`appointment.*` 5 ตาราง) | **Mock 100%** (เป้าหมายพัฒนา) | เจ้าของข้อมูลนัดหมาย, บริการในนัด, ช่วงเวลาพิเศษของหมอ, คิวรายวัน, ประวัติแจ้งเตือน | **Backend พัฒนาเต็มรูปแบบ** ตาม Phase 1–3 |
+| **Domain 02: Appointment Management** (`appointment.*` 5 ตาราง) | **Mock 100%** (เป้าหมายพัฒนา) | เจ้าของข้อมูลนัดหมาย, บริการในนัด, ช่วงเวลาพิเศษของหมอ, คิวรายวัน, ประวัติแจ้งเตือน | **Backend พัฒนาเต็มรูปแบบ** ตาม Phase 1–3 |
 | **Domain 01: Owner & Pet** (`owner.*`) | **Real API เสร็จแล้ว** | ค้นหา/สร้างเจ้าของและสัตว์, ลงทะเบียนฉุกเฉิน 15 วิ, เติมประวัติให้ครบ, PDPA consent, สถานะสัตว์, นิสัย (`temperament`), ประวัติแพ้ยาเบื้องต้น (`initial_*`) | **ใช้งานต่อจาก API จริงที่มีอยู่แล้ว** (และเติมกฎ Cross-Domain Guard เช่น ห้ามจองให้สัตว์ `DECEASED`) |
 | **Domain 00: Core Config** (`core.*`) | **Mock 100%** (`/settings` ยังไม่ทำ) | เวลาทำการคลินิก, วันปิดคลินิก, หมวดและรายการบริการ, Audit Logs, (และปุ่มเพิ่มหมวด/บริการแบบ Inline) | **Seed + Read-Only API** ใน Step 0; ปุ่มสร้างหมวด/บริการใหม่ให้ **`Disabled` + Muted + Tooltip** รอ D00 |
 | **Domain 06: Staff & Ops** (`staff.*`) | **Mock 100%** (`/staff/*` ยังไม่ทำ) | รายชื่อสัตวแพทย์, ตารางเวรปกติ (`work_schedules`), วันลา (`staff_leaves`) | **Seed หมอ 1 คน + Read-Only API** ใน Step 0; คงโครงสร้างเผื่อ Multi-Vet แต่ Auto-default เป็นหมอคนเดียว |

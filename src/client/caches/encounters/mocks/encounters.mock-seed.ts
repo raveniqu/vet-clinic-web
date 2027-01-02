@@ -308,9 +308,9 @@ export const SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID: Readonly<
 
 const LEGACY_PET_ID_TO_REAL_PET_ID: Readonly<Record<number, number>> = {
 	9141: 176, // เฉาก๊วย (Direct Emergency)
-	9105: 178, // โอติส (Q-002)
-	9106: 192, // ลัคกี้ (Q-003)
-	9107: 194, // ลูฟี่ (Q-004)
+	9105: 178, // โอติส (APT-202612-EM0115)
+	9106: 192, // ลัคกี้ (APT-202612-WK0116)
+	9107: 194, // ลูฟี่ (APT-202612-WK0117)
 	9150: 183, // โมจิ
 	9151: 187, // ไมโล (สุนัข)
 	9152: 185, // โคโค่ (matches followUp #2, #8)
@@ -439,15 +439,12 @@ export function createInitialEncountersSeed(
 	const q4CompletedAt = buildBangkokIsoDateTime(todayIso, 8 * 60 + 48);
 
 	const encounters: EncounterListItemDto[] = [
-		// #1: IN_PROGRESS #1 (Direct Emergency — no queue entry, pinned first)
+		// #1: IN_PROGRESS #1 (Direct Emergency — no appointment, pinned first)
 		{
 			encounterId: 1,
 			encounterNumber: "ENC-202612-EM0014",
-			queueEntryId: null,
-			queueDate: null,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9141,
 			petCode: "PET-202612-EM0041",
 			petName: "เฉาก๊วย",
@@ -473,15 +470,12 @@ export function createInitialEncountersSeed(
 			cancellationReason: null,
 			updatedAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 48),
 		},
-		// #2: IN_PROGRESS #2 (Queue Emergency — synced with Q-002)
+		// #2: IN_PROGRESS #2 (Walk-in Emergency — synced with APT-202612-EM0115)
 		{
 			encounterId: 2,
 			encounterNumber: "ENC-202612-WK0002",
-			queueEntryId: 2,
-			queueDate: todayIso,
-			queueNumber: "Q-002",
-			queueSequenceNumber: 2,
-			appointmentId: null,
+			appointmentId: 115,
+			appointmentNumber: "APT-202612-EM0115",
 			petId: 9105,
 			petCode: "PET-202612-WK0005",
 			petName: "เจ้าโชค",
@@ -507,15 +501,12 @@ export function createInitialEncountersSeed(
 			cancellationReason: null,
 			updatedAt: q2StartedAt,
 		},
-		// #3: WAITING_RESULTS #1 (Synced with Q-003)
+		// #3: WAITING_RESULTS #1 (Walk-in Urgent — synced with APT-202612-WK0116)
 		{
 			encounterId: 3,
 			encounterNumber: "ENC-202612-WK0003",
-			queueEntryId: 3,
-			queueDate: todayIso,
-			queueNumber: "Q-003",
-			queueSequenceNumber: 3,
-			appointmentId: null,
+			appointmentId: 116,
+			appointmentNumber: "APT-202612-WK0116",
 			petId: 9106,
 			petCode: "PET-202612-WK0006",
 			petName: "ลัคกี้",
@@ -541,15 +532,12 @@ export function createInitialEncountersSeed(
 			cancellationReason: null,
 			updatedAt: q3StartedAt,
 		},
-		// #4: CLOSED TODAY #1 (Synced with Q-004)
+		// #4: CLOSED TODAY #1 (Walk-in Normal — synced with APT-202612-WK0117)
 		{
 			encounterId: 4,
 			encounterNumber: "ENC-202612-WK0004",
-			queueEntryId: 4,
-			queueDate: todayIso,
-			queueNumber: "Q-004",
-			queueSequenceNumber: 4,
-			appointmentId: null,
+			appointmentId: 117,
+			appointmentNumber: "APT-202612-WK0117",
 			petId: 9107,
 			petCode: "PET-202612-WK0007",
 			petName: "กีวี่",
@@ -575,15 +563,12 @@ export function createInitialEncountersSeed(
 			cancellationReason: null,
 			updatedAt: q4CompletedAt,
 		},
-		// #5: Historical IN_PROGRESS (decoupled from today's queue board)
+		// #5: Historical IN_PROGRESS (historical)
 		{
 			encounterId: 5,
 			encounterNumber: "ENC-202612-OP0005",
-			queueEntryId: null,
-			queueDate: yesterdayIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9150,
 			petCode: "PET-202612-AA0150",
 			petName: "โมจิ",
@@ -609,15 +594,12 @@ export function createInitialEncountersSeed(
 			cancellationReason: null,
 			updatedAt: buildBangkokIsoDateTime(yesterdayIso, 16 * 60 + 10),
 		},
-		// #6: Historical WAITING_RESULTS (decoupled from today's queue board)
+		// #6: Historical WAITING_RESULTS (historical)
 		{
 			encounterId: 6,
 			encounterNumber: "ENC-202612-OP0006",
-			queueEntryId: null,
-			queueDate: yesterdayIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9151,
 			petCode: "PET-202612-AA0151",
 			petName: "สมชาย",
@@ -643,15 +625,12 @@ export function createInitialEncountersSeed(
 			cancellationReason: null,
 			updatedAt: buildBangkokIsoDateTime(yesterdayIso, 15 * 60 + 25),
 		},
-		// #7: Historical READY_FOR_DISCHARGE (decoupled from today's queue board)
+		// #7: Historical READY_FOR_DISCHARGE (historical)
 		{
 			encounterId: 7,
 			encounterNumber: "ENC-202612-OP0007",
-			queueEntryId: null,
-			queueDate: yesterdayIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9152,
 			petCode: "PET-202612-AA0152",
 			petName: "คอปเตอร์",
@@ -681,11 +660,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 8,
 			encounterNumber: "ENC-202612-OP0008",
-			queueEntryId: null,
-			queueDate: yesterdayIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9153,
 			petCode: "PET-202612-AA0153",
 			petName: "ซูชิ",
@@ -715,11 +691,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 9,
 			encounterNumber: "ENC-202612-OP0009",
-			queueEntryId: null,
-			queueDate: yesterdayIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9154,
 			petCode: "PET-202612-AA0154",
 			petName: "บิ๊กไบค์",
@@ -749,11 +722,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 10,
 			encounterNumber: "ENC-202612-OP0010",
-			queueEntryId: null,
-			queueDate: twoDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9155,
 			petCode: "PET-202612-AA0155",
 			petName: "มิลค์เชค",
@@ -783,11 +753,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 11,
 			encounterNumber: "ENC-202612-OP0011",
-			queueEntryId: null,
-			queueDate: twoDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9156,
 			petCode: "PET-202612-AA0156",
 			petName: "ข้าวปั้น",
@@ -817,11 +784,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 12,
 			encounterNumber: "ENC-202612-OP0012",
-			queueEntryId: null,
-			queueDate: twoDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9157,
 			petCode: "PET-202612-AA0157",
 			petName: "มัฟฟิน",
@@ -851,11 +815,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 13,
 			encounterNumber: "ENC-202612-OP0013",
-			queueEntryId: null,
-			queueDate: twoDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9158,
 			petCode: "PET-202612-AA0158",
 			petName: "ทองหยอด",
@@ -885,11 +846,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 14,
 			encounterNumber: "ENC-202612-OP0014",
-			queueEntryId: null,
-			queueDate: twoDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9159,
 			petCode: "PET-202612-AA0159",
 			petName: "โกโก้",
@@ -919,11 +877,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 15,
 			encounterNumber: "ENC-202612-OP0015",
-			queueEntryId: null,
-			queueDate: threeDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9160,
 			petCode: "PET-202612-AA0160",
 			petName: "โอริโอ้",
@@ -953,11 +908,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 16,
 			encounterNumber: "ENC-202612-OP0016",
-			queueEntryId: null,
-			queueDate: threeDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9161,
 			petCode: "PET-202612-AA0161",
 			petName: "เต้าหู้",
@@ -987,11 +939,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 17,
 			encounterNumber: "ENC-202612-OP0017",
-			queueEntryId: null,
-			queueDate: threeDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9162,
 			petCode: "PET-202612-AA0162",
 			petName: "กระดิ่ง",
@@ -1021,11 +970,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 18,
 			encounterNumber: "ENC-202612-OP0018",
-			queueEntryId: null,
-			queueDate: threeDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9163,
 			petCode: "PET-202612-AA0163",
 			petName: "เปาเปา",
@@ -1055,11 +1001,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 19,
 			encounterNumber: "ENC-202612-CN0019",
-			queueEntryId: null,
-			queueDate: threeDaysAgoIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9164,
 			petCode: "PET-202612-AA0164",
 			petName: "โซดา",
@@ -1089,11 +1032,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 20,
 			encounterNumber: "ENC-202612-HS0020",
-			queueEntryId: null,
-			queueDate: yesterdayIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9165,
 			petCode: "PET-202612-AA0165",
 			petName: "สิงโต",
@@ -1123,11 +1063,8 @@ export function createInitialEncountersSeed(
 		{
 			encounterId: 21,
 			encounterNumber: "ENC-202612-HS0021",
-			queueEntryId: null,
-			queueDate: yesterdayIso,
-			queueNumber: null,
-			queueSequenceNumber: null,
 			appointmentId: null,
+			appointmentNumber: null,
 			petId: 9166,
 			petCode: "PET-202612-AA0166",
 			petName: "มินนี่",

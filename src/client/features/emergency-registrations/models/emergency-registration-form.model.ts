@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { PREFIX_LABEL_MAP } from "#/client/shared/helpers/owner-display.helper";
+import { appointmentVisitReasonSchema } from "#/shared/schemas/appointments/appointment-inputs.schema";
 import type { OwnerIndividualPrefixDto } from "#/shared/schemas/owners/owner-enums.schema";
 import { ownerIndividualPrefixSchema } from "#/shared/schemas/owners/owner-enums.schema";
 import { PET_NAME_MAX_LENGTH } from "#/shared/schemas/pets/pet-enums.schema";
-import { queueVisitReasonSchema } from "#/shared/schemas/queues/queue-inputs.schema";
 
-export type EmergencyModalMode = "standalone" | "queue";
+export type EmergencyModalMode = "standalone" | "walk-in";
 
 export const emergencySpeciesQuickPickSchema = z.enum(["DOG", "CAT", "OTHER"]);
 export type EmergencySpeciesQuickPick = z.infer<
@@ -128,7 +128,9 @@ export const emergencyQueueFormSchema = z
 	.superRefine((values, ctx) => {
 		validateEmergencyCoreFields(values, ctx);
 
-		const reasonResult = queueVisitReasonSchema.safeParse(values.visitReason);
+		const reasonResult = appointmentVisitReasonSchema.safeParse(
+			values.visitReason,
+		);
 		if (!reasonResult.success) {
 			ctx.addIssue({
 				code: "custom",

@@ -1,5 +1,8 @@
 # 04 — แผนปรับแก้ Frontend `/appointments`, Solo-Vet UX และแนวทางเชื่อม Real API
 
+> [!NOTE]
+> **อัปเดตล่าสุด (ถอดระบบ Queue):** ระบบยกเลิกหน้า `/queues`, ตาราง `appointment.queue_entries`, บัตรคิว `Q-xxx` และสถานะ `CHECKED_IN` แล้ว โดยรวม Flow เข้าหน้า `/appointments` (ปุ่ม "นัดหมายวันนี้" และ Split Button "สร้างนัดหมายใหม่ ▾" → Walk-in / รับเคสฉุกเฉินด่วน) และใช้ 4 ขั้นตอน `จองนัด → ยืนยันนัด → เข้าตรวจ → ปิดเคส` เชื่อมตรงกับ `Encounter` ดูสเปกล่าสุดที่ [02.Appointment_Management.md](../BusinessDomain/02.Appointment_Management.md) และ [02.appointment.md](../Database/02.appointment.md)
+
 > [!IMPORTANT]
 > **อัปเดตตาม `DEC-09`:** แนวคิดคง `veterinarian_id` และ Disabled UI จาก `DEC-04` ในหมวด 2 ถูกแทนที่ด้วยการลบ UI เลือก/โอน/กรองสัตวแพทย์ โมดูล `employees` และ Route `/staff/*` ออกทั้งหมด โดยใช้ **User ที่ Sign-in ปัจจุบัน (`currentStaff`)** และ **`clinic_schedule_exceptions`** ระดับคลินิกแทน (ดูรายละเอียดใน [00-overview-and-roadmap.md](./00-overview-and-roadmap.md))
 
@@ -63,7 +66,7 @@
     - `update-queue-entry.fn.ts`
     - `transition-queue-status.fn.ts`
     - `mark-appointment-no-show.fn.ts`
-  - อัปเดต `src/client/caches/queues/` ให้เรียก Server Functions จริงและลบ `complete-emergency-profile.mutate.ts` (ใช้ `invalidateQueries(queueKeys.board())` หลัง `OwnerFormDialog`/`PetFormDialog` อัปเดต Domain 1 สำเร็จแทน)
+  - อัปเดต `src/client/caches/queues/` ให้เรียก Server Functions จริงและลบ `complete-emergency-profile.mutate.ts` (ใช้ `invalidateQueries(appointmentKeys.board())` หลัง `OwnerFormDialog`/`PetFormDialog` อัปเดต Domain 1 สำเร็จแทน)
 - [ ] **WAIT BACKEND — Phase 2 (Appointment Calendar & Schedule Exceptions Cutover):**
   - สร้าง `src/server/domain/appointments/`, `application/appointments/`, `infrastructure/appointments/appointment-api.repository.ts`, `composition/appointments.container.ts` และ `src/server-functions/appointments/*.fn.ts`:
     - `get-appointments-board.fn.ts`

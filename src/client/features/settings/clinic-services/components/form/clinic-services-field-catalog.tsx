@@ -180,7 +180,7 @@ export function ClinicServicesFieldCatalog() {
 								ต้องทำการนัดหมายล่วงหน้า
 							</FieldLabel>
 							<AppFieldDescription className="text-xs leading-relaxed">
-								ใช้แสดงเป็นตัวเลือกเมื่อสร้างคิวนัดหมายในปฏิทินคลินิก
+								ใช้แสดงเป็นตัวเลือกเมื่อสร้างนัดหมายในปฏิทินคลินิก
 							</AppFieldDescription>
 						</FieldContent>
 					</Field>

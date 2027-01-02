@@ -2,12 +2,10 @@ import type {
 	AppointmentBookingChannelDto,
 	AppointmentBookingStatusDto,
 	AppointmentConfirmationStatusDto,
+	AppointmentPriorityLevelDto,
+	AppointmentSourceDto,
 	AppointmentTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
-import type {
-	QueuePriorityLevelDto,
-	QueueStatusDto,
-} from "#/shared/schemas/queues/queue-enums.schema";
 
 export type ReceptionStatusBadgeTone =
 	| "warning"
@@ -21,6 +19,12 @@ export interface BookingStatusBadgeMeta {
 	tone: ReceptionStatusBadgeTone;
 }
 
+export interface ConfirmationStatusMeta {
+	label: string;
+	shortLabel: string;
+	tone: Exclude<ReceptionStatusBadgeTone, "info">;
+}
+
 export const INACTIVE_BOOKING_STATUSES: ReadonlySet<AppointmentBookingStatusDto> =
 	new Set(["COMPLETED", "CANCELLED", "NO_SHOW", "RESCHEDULED"]);
 
@@ -30,12 +34,29 @@ export const BOOKING_STATUS_META_MAP: Record<
 > = {
 	PENDING_CONFIRMATION: { label: "รอยืนยันนัด", tone: "warning" },
 	CONFIRMED: { label: "ยืนยันนัดแล้ว", tone: "info" },
-	CHECKED_IN: { label: "มาถึงคลินิกแล้ว", tone: "info" },
-	IN_SERVICE: { label: "กำลังรับบริการ", tone: "info" },
-	COMPLETED: { label: "เสร็จสิ้น", tone: "success" },
+	IN_SERVICE: { label: "เข้าตรวจ", tone: "info" },
+	COMPLETED: { label: "ปิดเคส", tone: "success" },
 	CANCELLED: { label: "ยกเลิกนัด", tone: "negative" },
 	NO_SHOW: { label: "ไม่มาตามนัด", tone: "negative" },
 	RESCHEDULED: { label: "เลื่อนนัดแล้ว", tone: "ghost" },
+};
+
+export const CONFIRMATION_STATUS_META_MAP: Record<
+	AppointmentConfirmationStatusDto,
+	ConfirmationStatusMeta
+> = {
+	PENDING: { label: "รอติดต่อยืนยัน", shortLabel: "รอติดต่อ", tone: "warning" },
+	CONFIRMED: { label: "ลูกค้ายืนยันมา", shortLabel: "ยืนยันมา", tone: "success" },
+	NO_RESPONSE: {
+		label: "ติดต่อไม่ได้ / ไม่รับสาย",
+		shortLabel: "ไม่รับสาย",
+		tone: "ghost",
+	},
+	DECLINED: {
+		label: "ลูกค้าปฏิเสธ / ขอเลื่อน",
+		shortLabel: "ปฏิเสธ",
+		tone: "negative",
+	},
 };
 
 export function getAppointmentTypeLabel(type: AppointmentTypeDto): string {
@@ -76,10 +97,16 @@ export function getBookingChannelLabel(
 		case "PHONE":
 			return "โทรศัพท์";
 		case "LINE_OA":
-			return "ไลน์คลินิก";
+			return "LINE OA";
 		case "OTHER":
-			return "ช่องทางอื่น ๆ";
+			return "ช่องทางอื่น";
 	}
+}
+
+export function getAppointmentSourceLabel(
+	source: AppointmentSourceDto,
+): string {
+	return source === "WALK_IN" ? "Walk-in" : "นัดล่วงหน้า";
 }
 
 export function getBookingStatusLabel(
@@ -91,19 +118,12 @@ export function getBookingStatusLabel(
 export function getConfirmationStatusLabel(
 	status: AppointmentConfirmationStatusDto,
 ): string {
-	switch (status) {
-		case "PENDING":
-			return "รอติดต่อยืนยัน";
-		case "CONFIRMED":
-			return "ลูกค้ายืนยันมา";
-		case "DECLINED":
-			return "ลูกค้าปฏิเสธนัด";
-		case "NO_RESPONSE":
-			return "ติดต่อไม่ได้";
-	}
+	return CONFIRMATION_STATUS_META_MAP[status].label;
 }
 
-export function getPriorityLabel(priority: QueuePriorityLevelDto): string {
+export function getPriorityLabel(
+	priority: AppointmentPriorityLevelDto,
+): string {
 	switch (priority) {
 		case "NORMAL":
 			return "ปกติ";
@@ -111,36 +131,5 @@ export function getPriorityLabel(priority: QueuePriorityLevelDto): string {
 			return "เร่งด่วน";
 		case "EMERGENCY":
 			return "ฉุกเฉิน";
-	}
-}
-
-export function getQueueStatusLabel(status: QueueStatusDto): string {
-	switch (status) {
-		case "WAITING":
-			return "รอเรียกคิว";
-		case "IN_SERVICE":
-			return "กำลังตรวจ";
-		case "ON_HOLD":
-			return "รอผลตรวจ";
-		case "COMPLETED":
-			return "เสร็จสิ้น";
-		case "CANCELLED":
-			return "ยกเลิกคิว";
-	}
-}
-
-export function getQueueStatusTone(
-	status: QueueStatusDto,
-): ReceptionStatusBadgeTone {
-	switch (status) {
-		case "WAITING":
-		case "ON_HOLD":
-			return "warning";
-		case "IN_SERVICE":
-			return "info";
-		case "COMPLETED":
-			return "success";
-		case "CANCELLED":
-			return "negative";
 	}
 }
