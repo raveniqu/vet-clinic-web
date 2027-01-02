@@ -8,12 +8,12 @@ import {
 	formatSpeciesDisplayLabel,
 	resolveCoreSpeciesGroupFromCode,
 } from "#/client/shared/helpers/pet-display.helper";
+import type { WalkInPetSnapshotInput } from "#/shared/schemas/appointments/appointment-inputs.schema";
 import type { OwnerListItem } from "#/shared/schemas/owners/owner-responses.schema";
 import type {
 	PetDetailResponse,
 	PetListItem,
 } from "#/shared/schemas/pets/pet-responses.schema";
-import type { WalkInPetSnapshotInput } from "#/shared/schemas/queues/queue-inputs.schema";
 
 export interface SelectedPatientSnapshotState {
 	readonly petSource: "REGISTRY" | "EMERGENCY_MOCK";

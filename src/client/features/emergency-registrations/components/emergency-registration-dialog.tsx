@@ -75,13 +75,13 @@ export function EmergencyRegistrationDialog() {
 							<Siren className="size-5 text-destructive" aria-hidden="true" />
 							<span>
 								{isQueueMode
-									? "เปิดคิวฉุกเฉินด่วน (Emergency Fast-Track)"
+									? "รับเคสฉุกเฉินด่วน (Emergency Fast-Track)"
 									: "ลงทะเบียนเจ้าของและสัตว์ฉุกเฉิน"}
 							</span>
 						</DialogTitle>
 						<DialogDescription className="text-sm leading-relaxed">
 							{isQueueMode
-								? "กรอกข้อมูลเร่งด่วนเพื่อลัดคิวเข้าอันดับสูงสุดทันที และสามารถเติมข้อมูลเจ้าของสัตว์ให้ครบภายหลังได้"
+								? "กรอกข้อมูลเร่งด่วนเพื่อเปิดนัดหมายฉุกเฉินและเริ่มเวชระเบียนเข้าตรวจทันที สามารถเติมข้อมูลเจ้าของสัตว์ให้ครบภายหลังได้"
 								: "กรอกข้อมูลเร่งด่วนเพื่อเปิดประวัติเจ้าของและสัตว์เลี้ยงเบื้องต้น และสามารถเติมข้อมูลให้ครบภายหลังได้"}
 						</DialogDescription>
 					</DialogHeader>
@@ -323,8 +323,8 @@ export function EmergencyRegistrationDialog() {
 									<span>
 										{isQueueMode
 											? isPending || isSubmitting
-												? "กำลังเปิดคิวฉุกเฉิน..."
-												: "เปิดคิวฉุกเฉินทันที"
+												? "กำลังเปิดเคสฉุกเฉิน..."
+												: "เปิดเคสฉุกเฉินทันที"
 											: isPending || isSubmitting
 												? "กำลังลงทะเบียนฉุกเฉิน..."
 												: "ลงทะเบียนฉุกเฉิน"}

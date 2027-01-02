@@ -17,12 +17,12 @@ export function EncounterReceiveQueueTrigger() {
 			onClick={onTrigger}
 			aria-label={
 				waitingCount > 0
-					? `รับเคสจากคิวรอตรวจ (${waitingCount} คิวรอ)`
-					: "รับเคสจากคิวรอตรวจ"
+					? `รับเคสจากนัดหมายวันนี้ (${waitingCount} รอเข้าตรวจ)`
+					: "รับเคสจากนัดหมายวันนี้"
 			}
 		>
 			<Stethoscope aria-hidden="true" />
-			<span className="sr-only md:not-sr-only">รับเคสจากคิวรอตรวจ</span>
+			<span className="sr-only md:not-sr-only">รับเคสจากนัดหมายวันนี้</span>
 		</Button>
 	);
 }

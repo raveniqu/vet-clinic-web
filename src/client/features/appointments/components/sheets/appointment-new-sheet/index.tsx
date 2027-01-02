@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import { CalendarPlus } from "lucide-react";
 import { useAppointmentNewSheet } from "#/client/features/appointments/hooks/appointment/use-appointment-new-sheet";
 import { AppConfirmDialog } from "#/client/shared/components/app-confirm-dialog";
@@ -8,9 +7,7 @@ import {
 	AppSheetFooter,
 	AppSheetHeader,
 	AppSheetTitle,
-	AppSheetTrigger,
 } from "#/client/shared/components/app-sheet";
-import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { AppointmentFormActions } from "./appointment-form-actions";
 import { AppointmentFormBody } from "./appointment-form-body";
@@ -18,8 +15,6 @@ import { AppointmentNewSheetStepsTrack } from "./appointment-new-sheet-steps-tra
 
 export function AppointmentNewSheet() {
 	const {
-		isSidebarOpen,
-		isMobile,
 		open,
 		formId,
 		isDiscardDialogOpen,
@@ -32,26 +27,6 @@ export function AppointmentNewSheet() {
 	return (
 		<>
 			<Sheet open={open} onOpenChange={handleSheetOpenChange}>
-				<AppSheetTrigger
-					render={
-						<Button
-							variant="default"
-							size={isMobile ? "icon-sm" : isSidebarOpen ? "icon" : "default"}
-							className={cn("md:min-w-38", {
-								"gap-2 md:min-w-0 lg:min-w-38": isSidebarOpen,
-							})}
-						/>
-					}
-				>
-					<CalendarPlus />
-					<span
-						className={cn("sr-only md:not-sr-only", {
-							"md:sr-only lg:not-sr-only": isSidebarOpen,
-						})}
-					>
-						สร้างนัดหมายใหม่
-					</span>
-				</AppSheetTrigger>
 				<AppSheetContent>
 					<form
 						id={formId}

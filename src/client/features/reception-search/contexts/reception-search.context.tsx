@@ -1,4 +1,3 @@
-import { useLocation } from "@tanstack/react-router";
 import type { ReactNode, RefObject } from "react";
 import {
 	createContext,
@@ -30,13 +29,12 @@ interface ReceptionSearchContextValue {
 const ReceptionSearchContext =
 	createContext<ReceptionSearchContextValue | null>(null);
 
-function resolveDefaultScope(pathname: string): ReceptionSearchScope {
-	return pathname.startsWith("/queues") ? "QUEUES" : "APPOINTMENTS";
+function resolveDefaultScope(): ReceptionSearchScope {
+	return "ALL";
 }
 
 export function ReceptionSearchProvider({ children }: { children: ReactNode }) {
-	const location = useLocation();
-	const defaultScope = resolveDefaultScope(location.pathname);
+	const defaultScope = resolveDefaultScope();
 
 	const [isOpen, setIsOpen] = useState(false);
 	const [query, setQuery] = useState("");

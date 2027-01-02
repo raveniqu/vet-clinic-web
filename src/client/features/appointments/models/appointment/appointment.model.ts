@@ -64,6 +64,7 @@ export interface AppointmentNewSheetPrefill {
 }
 
 export type AppointmentDetailDialogKind =
+	| "confirmation"
 	| "reschedule"
 	| "reminder"
 	| "no-show"

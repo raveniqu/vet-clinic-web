@@ -10,13 +10,20 @@ import {
 	evaluateScheduleExceptionCandidate,
 	evaluateSlotAvailability,
 } from "#/client/shared/helpers/appointment-slot-availability.helper";
-import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
+import {
+	addDaysToIsoDate,
+	buildBangkokIsoDateTime,
+	getBangkokMinuteOfDay,
+} from "#/client/shared/helpers/bangkok-time.helper";
+import { formatSpeciesDisplayLabel } from "#/client/shared/helpers/pet-display.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	AppointmentBookingStatusDto,
 	AppointmentFollowUpTypeDto,
+	AppointmentPriorityLevelDto,
 	AppointmentReminderChannelDto,
 	AppointmentReminderTypeDto,
+	AppointmentTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type {
 	AppointmentServiceInput,
@@ -25,7 +32,9 @@ import type {
 	CancelScheduleExceptionInput,
 	CreateAppointmentInput,
 	CreateAppointmentReminderInput,
+	CreateEmergencyWalkInAppointmentInput,
 	CreateScheduleExceptionInput,
+	CreateWalkInAppointmentInput,
 	MarkNoShowInput,
 	RecordFollowUpContactInput,
 	RecordVaccinePlanContactInput,
@@ -40,7 +49,9 @@ import {
 	cancelScheduleExceptionInputSchema,
 	createAppointmentInputSchema,
 	createAppointmentReminderInputSchema,
+	createEmergencyWalkInAppointmentInputSchema,
 	createScheduleExceptionInputSchema,
+	createWalkInAppointmentInputSchema,
 	markNoShowInputSchema,
 	recordFollowUpContactInputSchema,
 	recordVaccinePlanContactInputSchema,
@@ -64,6 +75,7 @@ import type {
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type { ClinicBusinessHourDto } from "#/shared/schemas/core/core-responses.schema";
+import type { EncounterStatusDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import type { PetStatusDto } from "#/shared/schemas/pets/pet-enums.schema";
 import type { PetVaccinePlanDto } from "#/shared/schemas/pets/pet-responses.schema";
 import {
@@ -219,7 +231,7 @@ function createAutoReminderItem(params: {
 		sentByName: blocked
 			? null
 			: (params.actor?.fullName ?? APPOINTMENT_MOCK_STAFF_ACTOR_NAME),
-		lastError: blocked ? "Owner did not consent to automated reminders" : null,
+		lastError: blocked ? "ลูกค้าไม่รับข้อความอัตโนมัติ" : null,
 		createdAt: params.nowIso,
 	};
 }
@@ -455,9 +467,13 @@ export async function createAppointmentInStore(
 		bookingStatus: parsed.confirmImmediately
 			? "CONFIRMED"
 			: "PENDING_CONFIRMATION",
+		source: "SCHEDULED",
+		priorityLevel: "NORMAL",
 		internalNotes: parsed.internalNotes,
 		confirmationStatus: parsed.confirmImmediately ? "CONFIRMED" : "PENDING",
 		confirmedAt: parsed.confirmImmediately ? nowIso : null,
+		inServiceAt: null,
+		completedAt: null,
 		cancellationType: null,
 		cancellationReason: null,
 		cancelledAt: null,
@@ -465,8 +481,9 @@ export async function createAppointmentInStore(
 		noShowMarkedAt: null,
 		noShowNotes: null,
 		services: resolvedServices,
-		linkedQueueEntryId: null,
-		linkedQueueNumber: null,
+		linkedEncounterId: null,
+		linkedEncounterNumber: null,
+		linkedEncounterStatus: null,
 		linkedFollowUpId: parsed.linkedFollowUpId,
 		linkedVaccinePlanId: parsed.linkedVaccinePlanId,
 		createdAt: nowIso,
@@ -631,8 +648,11 @@ export async function rescheduleAppointmentInStore(
 		internalNotes: parsed.rescheduleNotes
 			? `${existing.internalNotes ? `${existing.internalNotes}\n` : ""}เลื่อนนัด: ${parsed.rescheduleNotes}`
 			: existing.internalNotes,
-		linkedQueueEntryId: null,
-		linkedQueueNumber: null,
+		inServiceAt: null,
+		completedAt: null,
+		linkedEncounterId: null,
+		linkedEncounterNumber: null,
+		linkedEncounterStatus: null,
 		noShowMarkedAt: null,
 		noShowNotes: null,
 		createdAt: nowIso,
@@ -942,7 +962,7 @@ export async function createAppointmentReminderInStore(
 			blocked || isScheduledPending
 				? null
 				: (actor?.fullName ?? APPOINTMENT_MOCK_STAFF_ACTOR_NAME),
-		lastError: blocked ? "Owner did not consent to automated reminders" : null,
+		lastError: blocked ? "ลูกค้าไม่รับข้อความอัตโนมัติ" : null,
 		createdAt: nowIso,
 	};
 
@@ -1185,10 +1205,182 @@ export function getAppointmentByIdFromStore(
 	return found ? structuredClone(found) : null;
 }
 
-export function markAppointmentCheckedInFromQueueInStore(params: {
+export function createWalkInAppointmentRecordInStore(
+	rawInput: CreateWalkInAppointmentInput,
+): AppointmentItemDto {
+	const parsed = createWalkInAppointmentInputSchema.parse(rawInput);
+	const { petSnapshot } = parsed;
+	if (petSnapshot.petStatus !== "ACTIVE") {
+		throw new Error("ไม่สามารถเปิดเคสให้สัตว์เลี้ยงที่มีสถานะเสียชีวิต สูญหาย หรือไม่ใช้งานได้");
+	}
+
+	const nowIso = getBangkokNowIso();
+	const todayIso = getTodayBangkokIsoDate();
+	const startMinute = Math.min(22 * 60 + 30, getBangkokMinuteOfDay(nowIso));
+	const endMinute = Math.min(23 * 60 + 45, startMinute + 30);
+	const appointmentId = mockState.nextAppointmentId;
+	const seq = mockState.nextAppointmentSeq;
+	const appointmentNumber = formatAppointmentNumber(todayIso, seq);
+	mockState.nextAppointmentId += 1;
+	mockState.nextAppointmentSeq += 1;
+
+	const created: AppointmentItemDto = {
+		appointmentId,
+		appointmentNumber,
+		rescheduledFromAppointmentId: null,
+		rescheduledFromAppointmentNumber: null,
+		rescheduledToAppointmentId: null,
+		rescheduledToAppointmentNumber: null,
+		ownerId: petSnapshot.ownerId,
+		ownerCode: petSnapshot.ownerCode,
+		ownerName: petSnapshot.ownerName,
+		ownerPhone: petSnapshot.ownerPhone,
+		ownerLineId: null,
+		ownerEmail: null,
+		ownerAppointmentConsent: true,
+		petId: petSnapshot.petId,
+		petCode: petSnapshot.petCode,
+		petName: petSnapshot.petName,
+		speciesName: petSnapshot.speciesName,
+		speciesGroup: petSnapshot.speciesGroup,
+		breedName: petSnapshot.breedName,
+		petAgeLabel: petSnapshot.petDemographics.ageLabel,
+		petStatus: petSnapshot.petStatus,
+		petTemperament: petSnapshot.petDemographics.temperament,
+		appointmentType: parsed.appointmentType,
+		appointmentDate: todayIso,
+		scheduledStartAt: buildBangkokIsoDateTime(todayIso, startMinute),
+		scheduledEndAt: buildBangkokIsoDateTime(todayIso, endMinute),
+		appointmentReason: parsed.visitReason,
+		bookingChannel: "COUNTER",
+		bookingStatus: "IN_SERVICE",
+		source: "WALK_IN",
+		priorityLevel: parsed.priorityLevel,
+		internalNotes: parsed.notes,
+		confirmationStatus: "CONFIRMED",
+		confirmedAt: nowIso,
+		inServiceAt: nowIso,
+		completedAt: null,
+		cancellationType: null,
+		cancellationReason: null,
+		cancelledAt: null,
+		cancelledByName: null,
+		noShowMarkedAt: null,
+		noShowNotes: null,
+		services: resolveServiceSnapshots([
+			{ serviceCatalogId: 1, durationMinutes: 30, notes: null },
+		]),
+		linkedEncounterId: null,
+		linkedEncounterNumber: null,
+		linkedEncounterStatus: null,
+		linkedFollowUpId: null,
+		linkedVaccinePlanId: null,
+		createdAt: nowIso,
+		updatedAt: nowIso,
+	};
+
+	mockState.board = {
+		...mockState.board,
+		appointments: [...mockState.board.appointments, created],
+	};
+	notifyAppointmentsChanged();
+	return structuredClone(created);
+}
+
+export function createEmergencyWalkInAppointmentRecordInStore(
+	rawInput: CreateEmergencyWalkInAppointmentInput,
+): AppointmentItemDto {
+	const parsed = createEmergencyWalkInAppointmentInputSchema.parse(rawInput);
+	const nowIso = getBangkokNowIso();
+	const todayIso = getTodayBangkokIsoDate();
+	const startMinute = Math.min(22 * 60 + 30, getBangkokMinuteOfDay(nowIso));
+	const endMinute = Math.min(23 * 60 + 45, startMinute + 45);
+	const appointmentId = mockState.nextAppointmentId;
+	const seq = mockState.nextAppointmentSeq;
+	const appointmentNumber = formatAppointmentNumber(todayIso, seq);
+	mockState.nextAppointmentId += 1;
+	mockState.nextAppointmentSeq += 1;
+
+	const ownerId = parsed.ownerId ?? 9500 + appointmentId;
+	const petId = parsed.petId ?? 9600 + appointmentId;
+	const ownerCode =
+		parsed.ownerCode ??
+		`OWN-202612-EM${String(ownerId % 10000).padStart(4, "0")}`;
+	const petCode =
+		parsed.petCode ?? `PET-202612-EM${String(petId % 10000).padStart(4, "0")}`;
+	const speciesName =
+		parsed.speciesName ?? formatSpeciesDisplayLabel(parsed.speciesGroup);
+
+	const created: AppointmentItemDto = {
+		appointmentId,
+		appointmentNumber,
+		rescheduledFromAppointmentId: null,
+		rescheduledFromAppointmentNumber: null,
+		rescheduledToAppointmentId: null,
+		rescheduledToAppointmentNumber: null,
+		ownerId,
+		ownerCode,
+		ownerName: parsed.ownerName,
+		ownerPhone: parsed.phoneNumber,
+		ownerLineId: null,
+		ownerEmail: null,
+		ownerAppointmentConsent: true,
+		petId,
+		petCode,
+		petName: parsed.petName,
+		speciesName,
+		speciesGroup: parsed.speciesGroup,
+		breedName: "ไม่ระบุ",
+		petAgeLabel: "ไม่ระบุอายุ",
+		petStatus: "ACTIVE",
+		petTemperament: "DOCILE",
+		appointmentType: "CONSULTATION" as AppointmentTypeDto,
+		appointmentDate: todayIso,
+		scheduledStartAt: buildBangkokIsoDateTime(todayIso, startMinute),
+		scheduledEndAt: buildBangkokIsoDateTime(todayIso, endMinute),
+		appointmentReason: parsed.visitReason,
+		bookingChannel: "COUNTER",
+		bookingStatus: "IN_SERVICE",
+		source: "WALK_IN",
+		priorityLevel: "EMERGENCY",
+		internalNotes: parsed.notes,
+		confirmationStatus: "CONFIRMED",
+		confirmedAt: nowIso,
+		inServiceAt: nowIso,
+		completedAt: null,
+		cancellationType: null,
+		cancellationReason: null,
+		cancelledAt: null,
+		cancelledByName: null,
+		noShowMarkedAt: null,
+		noShowNotes: null,
+		services: resolveServiceSnapshots([
+			{ serviceCatalogId: 1, durationMinutes: 45, notes: "เคสฉุกเฉินด่วน" },
+		]),
+		linkedEncounterId: null,
+		linkedEncounterNumber: null,
+		linkedEncounterStatus: null,
+		linkedFollowUpId: null,
+		linkedVaccinePlanId: null,
+		createdAt: nowIso,
+		updatedAt: nowIso,
+	};
+
+	mockState.board = {
+		...mockState.board,
+		appointments: [...mockState.board.appointments, created],
+	};
+	notifyAppointmentsChanged();
+	return structuredClone(created);
+}
+
+export function markAppointmentInServiceInStore(params: {
 	appointmentId: number;
-	queueEntryId: number;
-	queueNumber: string;
+	encounterId: number;
+	encounterNumber: string;
+	encounterStatus: EncounterStatusDto;
+	priorityLevel?: AppointmentPriorityLevelDto;
+	notes?: string | null;
 }): AppointmentItemDto | null {
 	const existing = mockState.board.appointments.find(
 		(item) => item.appointmentId === params.appointmentId,
@@ -1198,11 +1390,20 @@ export function markAppointmentCheckedInFromQueueInStore(params: {
 	const nowIso = getBangkokNowIso();
 	const updated: AppointmentItemDto = {
 		...existing,
-		bookingStatus: "CHECKED_IN",
+		bookingStatus: "IN_SERVICE",
 		confirmationStatus: "CONFIRMED",
 		confirmedAt: existing.confirmedAt ?? nowIso,
-		linkedQueueEntryId: params.queueEntryId,
-		linkedQueueNumber: params.queueNumber,
+		inServiceAt: existing.inServiceAt ?? nowIso,
+		priorityLevel: params.priorityLevel ?? existing.priorityLevel,
+		internalNotes:
+			params.notes !== undefined && params.notes !== null
+				? existing.internalNotes
+					? `${existing.internalNotes}\n${params.notes}`
+					: params.notes
+				: existing.internalNotes,
+		linkedEncounterId: params.encounterId,
+		linkedEncounterNumber: params.encounterNumber,
+		linkedEncounterStatus: params.encounterStatus,
 		updatedAt: nowIso,
 	};
 
@@ -1212,26 +1413,35 @@ export function markAppointmentCheckedInFromQueueInStore(params: {
 			item.appointmentId === params.appointmentId ? updated : item,
 		),
 	};
-
+	notifyAppointmentsChanged();
 	return structuredClone(updated);
 }
 
-export function syncAppointmentNoShowFromQueueInStore(params: {
+export function markAppointmentCompletedInStore(params: {
 	appointmentId: number;
-	noShowNotes: string | null;
-	noShowMarkedAt: string;
+	notes?: string | null;
+	closedAt?: string;
 }): AppointmentItemDto | null {
 	const existing = mockState.board.appointments.find(
 		(item) => item.appointmentId === params.appointmentId,
 	);
 	if (!existing) return null;
 
+	const closedAt = params.closedAt ?? getBangkokNowIso();
 	const updated: AppointmentItemDto = {
 		...existing,
-		bookingStatus: "NO_SHOW",
-		noShowMarkedAt: params.noShowMarkedAt,
-		noShowNotes: params.noShowNotes,
-		updatedAt: params.noShowMarkedAt,
+		bookingStatus: "COMPLETED",
+		completedAt: closedAt,
+		internalNotes:
+			params.notes !== undefined && params.notes !== null
+				? existing.internalNotes
+					? `${existing.internalNotes}\n${params.notes}`
+					: params.notes
+				: existing.internalNotes,
+		linkedEncounterStatus: existing.linkedEncounterId
+			? "CLOSED"
+			: existing.linkedEncounterStatus,
+		updatedAt: closedAt,
 	};
 
 	mockState.board = {
@@ -1239,43 +1449,17 @@ export function syncAppointmentNoShowFromQueueInStore(params: {
 		appointments: mockState.board.appointments.map((item) =>
 			item.appointmentId === params.appointmentId ? updated : item,
 		),
-		followUps:
-			existing.linkedFollowUpId === null
-				? mockState.board.followUps
-				: mockState.board.followUps.map((item) =>
-						item.followUpId === existing.linkedFollowUpId &&
-						item.linkedAppointmentId === existing.appointmentId
-							? {
-									...item,
-									status: item.status === "SCHEDULED" ? "PENDING" : item.status,
-									linkedAppointmentId: null,
-									linkedAppointmentNumber: null,
-								}
-							: item,
-					),
-		vaccinePlans:
-			existing.linkedVaccinePlanId === null
-				? mockState.board.vaccinePlans
-				: mockState.board.vaccinePlans.map((item) =>
-						item.vaccinationPlanId === existing.linkedVaccinePlanId &&
-						item.linkedAppointmentId === existing.appointmentId
-							? {
-									...item,
-									linkedAppointmentId: null,
-									linkedAppointmentNumber: null,
-								}
-							: item,
-					),
 	};
-
+	notifyAppointmentsChanged();
 	return structuredClone(updated);
 }
 
-export function syncAppointmentStatusFromQueueInStore(params: {
+export function syncAppointmentFromEncounterStatusInStore(params: {
 	appointmentId: number;
-	bookingStatus: AppointmentBookingStatusDto;
-	queueEntryId: number | null;
-	queueNumber: string | null;
+	encounterId: number;
+	encounterNumber: string;
+	encounterStatus: EncounterStatusDto;
+	closedAt?: string | null;
 	cancellationReason?: string | null;
 }): AppointmentItemDto | null {
 	const existing = mockState.board.appointments.find(
@@ -1283,20 +1467,48 @@ export function syncAppointmentStatusFromQueueInStore(params: {
 	);
 	if (!existing) return null;
 
-	const nowIso = getBangkokNowIso();
+	const nowIso = params.closedAt ?? getBangkokNowIso();
+	let nextBookingStatus: AppointmentBookingStatusDto = existing.bookingStatus;
+	if (params.encounterStatus === "CLOSED") {
+		nextBookingStatus = "COMPLETED";
+	} else if (params.encounterStatus === "CANCELLED") {
+		nextBookingStatus = "CANCELLED";
+	} else if (
+		existing.bookingStatus === "PENDING_CONFIRMATION" ||
+		existing.bookingStatus === "CONFIRMED"
+	) {
+		nextBookingStatus = "IN_SERVICE";
+	}
+
 	const updated: AppointmentItemDto = {
 		...existing,
-		bookingStatus: params.bookingStatus,
-		linkedQueueEntryId: params.queueEntryId,
-		linkedQueueNumber: params.queueNumber,
-		...(params.bookingStatus === "CANCELLED"
+		bookingStatus: nextBookingStatus,
+		confirmationStatus:
+			nextBookingStatus === "IN_SERVICE" || nextBookingStatus === "COMPLETED"
+				? "CONFIRMED"
+				: existing.confirmationStatus,
+		confirmedAt:
+			nextBookingStatus === "IN_SERVICE" || nextBookingStatus === "COMPLETED"
+				? (existing.confirmedAt ?? nowIso)
+				: existing.confirmedAt,
+		inServiceAt:
+			nextBookingStatus === "IN_SERVICE" || nextBookingStatus === "COMPLETED"
+				? (existing.inServiceAt ?? nowIso)
+				: existing.inServiceAt,
+		completedAt:
+			params.encounterStatus === "CLOSED" ? nowIso : existing.completedAt,
+		...(params.encounterStatus === "CANCELLED"
 			? {
 					cancellationType: "OWNER_REQUEST" as const,
-					cancellationReason: params.cancellationReason ?? "ยกเลิกคิวรับบริการ",
+					cancellationReason:
+						params.cancellationReason ?? "ยกเลิกเวชระเบียนจากห้องตรวจ",
 					cancelledAt: nowIso,
 					cancelledByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
 				}
 			: {}),
+		linkedEncounterId: params.encounterId,
+		linkedEncounterNumber: params.encounterNumber,
+		linkedEncounterStatus: params.encounterStatus,
 		updatedAt: nowIso,
 	};
 
@@ -1306,8 +1518,12 @@ export function syncAppointmentStatusFromQueueInStore(params: {
 			item.appointmentId === params.appointmentId ? updated : item,
 		),
 	};
-
+	notifyAppointmentsChanged();
 	return structuredClone(updated);
+}
+
+export function getNextWalkInStartIsoDate(): string {
+	return addDaysToIsoDate(getTodayBangkokIsoDate(), 0);
 }
 
 export function syncAppointmentPetDeceasedInStore(params: {

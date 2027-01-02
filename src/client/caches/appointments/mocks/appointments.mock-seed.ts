@@ -8,7 +8,10 @@ import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import type {
 	AppointmentBookingChannelDto,
 	AppointmentBookingStatusDto,
+	AppointmentCancellationTypeDto,
 	AppointmentConfirmationStatusDto,
+	AppointmentPriorityLevelDto,
+	AppointmentSourceDto,
 	AppointmentTypeDto,
 } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type {
@@ -22,6 +25,7 @@ import type {
 } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
 import type { ServiceCatalogItemDto } from "#/shared/schemas/core/core-responses.schema";
+import type { EncounterStatusDto } from "#/shared/schemas/encounters/encounter-enums.schema";
 import type {
 	PetStatusDto,
 	PetTemperamentDto,
@@ -659,41 +663,79 @@ function createSeedAppointment(params: {
 	bookingChannel: AppointmentBookingChannelDto;
 	bookingStatus: AppointmentBookingStatusDto;
 	confirmationStatus: AppointmentConfirmationStatusDto;
+	source?: AppointmentSourceDto;
+	priorityLevel?: AppointmentPriorityLevelDto;
 	services: readonly AppointmentServiceSnapshotDto[];
 	internalNotes?: string | null;
 	noShowNotes?: string | null;
+	cancellationType?: AppointmentCancellationTypeDto | null;
 	cancellationReason?: string | null;
-	linkedQueueEntryId?: number | null;
-	linkedQueueNumber?: string | null;
+	ownerAppointmentConsentOverride?: boolean;
+	rescheduledFromAppointmentId?: number | null;
+	rescheduledFromAppointmentNumber?: string | null;
+	rescheduledToAppointmentId?: number | null;
+	rescheduledToAppointmentNumber?: string | null;
+	inServiceAt?: string | null;
+	completedAt?: string | null;
+	linkedEncounterId?: number | null;
+	linkedEncounterNumber?: string | null;
+	linkedEncounterStatus?: EncounterStatusDto | null;
 	linkedFollowUpId?: number | null;
 	linkedVaccinePlanId?: number | null;
 	createdDayOffset?: number;
+	createdMinute?: number;
 }): AppointmentItemDto {
 	const party = resolveSeedParty(params.petId);
+	const source = params.source ?? "SCHEDULED";
 	const createdIsoDate = addDaysToIsoDate(
 		params.appointmentDate,
-		params.createdDayOffset ?? -2,
+		params.createdDayOffset ?? (source === "WALK_IN" ? 0 : -2),
 	);
-	const createdAt = buildBangkokIsoDateTime(createdIsoDate, 10 * 60);
+	const createdAt = buildBangkokIsoDateTime(
+		createdIsoDate,
+		params.createdMinute ??
+			(source === "WALK_IN" ? params.startMinute : 10 * 60),
+	);
 	const confirmedAt =
 		params.confirmationStatus === "CONFIRMED"
-			? buildBangkokIsoDateTime(createdIsoDate, 14 * 60)
+			? source === "WALK_IN"
+				? createdAt
+				: buildBangkokIsoDateTime(createdIsoDate, 14 * 60)
 			: null;
+	const inServiceAt =
+		params.inServiceAt !== undefined
+			? params.inServiceAt
+			: params.bookingStatus === "IN_SERVICE" ||
+					params.bookingStatus === "COMPLETED"
+				? buildBangkokIsoDateTime(
+						params.appointmentDate,
+						params.startMinute + 2,
+					)
+				: null;
+	const completedAt =
+		params.completedAt !== undefined
+			? params.completedAt
+			: params.bookingStatus === "COMPLETED"
+				? buildBangkokIsoDateTime(params.appointmentDate, params.endMinute)
+				: null;
 
 	return {
 		appointmentId: params.appointmentId,
 		appointmentNumber: params.appointmentNumber,
-		rescheduledFromAppointmentId: null,
-		rescheduledFromAppointmentNumber: null,
-		rescheduledToAppointmentId: null,
-		rescheduledToAppointmentNumber: null,
+		rescheduledFromAppointmentId: params.rescheduledFromAppointmentId ?? null,
+		rescheduledFromAppointmentNumber:
+			params.rescheduledFromAppointmentNumber ?? null,
+		rescheduledToAppointmentId: params.rescheduledToAppointmentId ?? null,
+		rescheduledToAppointmentNumber:
+			params.rescheduledToAppointmentNumber ?? null,
 		ownerId: party.ownerId,
 		ownerCode: party.ownerCode,
 		ownerName: party.ownerName,
 		ownerPhone: party.ownerPhone,
 		ownerLineId: party.ownerLineId,
 		ownerEmail: party.ownerEmail,
-		ownerAppointmentConsent: party.ownerAppointmentConsent,
+		ownerAppointmentConsent:
+			params.ownerAppointmentConsentOverride ?? party.ownerAppointmentConsent,
 		petId: party.petId,
 		petCode: party.petCode,
 		petName: party.petName,
@@ -716,11 +758,17 @@ function createSeedAppointment(params: {
 		appointmentReason: params.appointmentReason,
 		bookingChannel: params.bookingChannel,
 		bookingStatus: params.bookingStatus,
+		source,
+		priorityLevel: params.priorityLevel ?? "NORMAL",
 		internalNotes: params.internalNotes ?? null,
 		confirmationStatus: params.confirmationStatus,
 		confirmedAt,
+		inServiceAt,
+		completedAt,
 		cancellationType:
-			params.bookingStatus === "CANCELLED" ? "OWNER_REQUEST" : null,
+			params.bookingStatus === "CANCELLED"
+				? (params.cancellationType ?? "OWNER_REQUEST")
+				: null,
 		cancellationReason: params.cancellationReason ?? null,
 		cancelledAt:
 			params.bookingStatus === "CANCELLED"
@@ -736,12 +784,13 @@ function createSeedAppointment(params: {
 				: null,
 		noShowNotes: params.noShowNotes ?? null,
 		services: [...params.services],
-		linkedQueueEntryId: params.linkedQueueEntryId ?? null,
-		linkedQueueNumber: params.linkedQueueNumber ?? null,
+		linkedEncounterId: params.linkedEncounterId ?? null,
+		linkedEncounterNumber: params.linkedEncounterNumber ?? null,
+		linkedEncounterStatus: params.linkedEncounterStatus ?? null,
 		linkedFollowUpId: params.linkedFollowUpId ?? null,
 		linkedVaccinePlanId: params.linkedVaccinePlanId ?? null,
 		createdAt,
-		updatedAt: createdAt,
+		updatedAt: completedAt ?? inServiceAt ?? confirmedAt ?? createdAt,
 	};
 }
 
@@ -848,22 +897,20 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 101,
 			appointmentNumber: "APT-202612-AA0101",
-			petId: 179, // มะลิ (ชิวาวา) — checked-in Q-001
+			petId: 179, // มะลิ (ชิวาวา) — วันนี้ พร้อมส่งเข้าตรวจ
 			appointmentType: "HEALTH_CHECK",
 			appointmentDate: todayIso,
 			startMinute: 9 * 60 + 30,
 			endMinute: 10 * 60,
 			appointmentReason: "ตรวจสุขภาพประจำปีและตรวจเลือดคัดกรอง",
 			bookingChannel: "LINE_OA",
-			bookingStatus: "CHECKED_IN",
+			bookingStatus: "CONFIRMED",
 			confirmationStatus: "CONFIRMED",
 			internalNotes: "เจ้าของแจ้งว่าอดอาหารมาตั้งแต่ 22:00 น.",
 			services: [
 				buildServiceSnapshot(5, 20, "เจาะเลือดตรวจ CBC + เคมีตับไตหลังอดอาหาร"),
 				buildServiceSnapshot(12, 10, "ลูกค้าต้องการรับใบรับรองฉบับภาษาอังกฤษ"),
 			],
-			linkedQueueEntryId: 1,
-			linkedQueueNumber: "Q-001",
 		}),
 		createSeedAppointment({
 			appointmentId: 102,
@@ -883,7 +930,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 103,
 			appointmentNumber: "APT-202612-AA0103",
-			petId: 188, // ไข่เจียว (แมว)
+			petId: 188, // ไข่เจียว (แมว) — ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ
 			appointmentType: "DENTAL",
 			appointmentDate: todayIso,
 			startMinute: 13 * 60,
@@ -892,6 +939,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			bookingChannel: "COUNTER",
 			bookingStatus: "PENDING_CONFIRMATION",
 			confirmationStatus: "PENDING",
+			ownerAppointmentConsentOverride: false,
 			services: [buildServiceSnapshot(10, 45)],
 		}),
 		createSeedAppointment({
@@ -942,7 +990,7 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 107,
 			appointmentNumber: "APT-202612-RK0107",
-			petId: 185, // โคโค่ (สุนัข AGGRESSIVE)
+			petId: 185, // โคโค่ (สุนัข AGGRESSIVE) — โทรไม่รับสาย
 			appointmentType: "CONSULTATION",
 			appointmentDate: todayIso,
 			startMinute: 16 * 60 + 30,
@@ -957,15 +1005,16 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 108,
 			appointmentNumber: "APT-202612-UN0108",
-			petId: 189, // ตาหวาน (แมว)
+			petId: 189, // ตาหวาน (แมว) — ลูกค้าปฏิเสธ/ขอเลื่อน
 			appointmentType: "HEALTH_CHECK",
 			appointmentDate: todayIso,
 			startMinute: 10 * 60,
 			endMinute: 10 * 60 + 30,
-			appointmentReason: "ตรวจสุขภาพทั่วไป (ยังไม่ระบุสัตวแพทย์)",
+			appointmentReason: "ตรวจสุขภาพทั่วไปและชั่งน้ำหนักติดตาม",
 			bookingChannel: "LINE_OA",
 			bookingStatus: "PENDING_CONFIRMATION",
-			confirmationStatus: "PENDING",
+			confirmationStatus: "DECLINED",
+			internalNotes: "ลูกค้าแจ้งว่าติดธุระ รอโทรตกลงวันนัดใหม่",
 			services: [buildServiceSnapshot(5, 30)],
 		}),
 		createSeedAppointment({
@@ -985,15 +1034,17 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 		createSeedAppointment({
 			appointmentId: 110,
 			appointmentNumber: "APT-202612-LV0110",
-			petId: 182, // โซเฟีย (แมว)
+			petId: 182, // โซเฟีย (แมว) — เลื่อนมาจาก 119
 			appointmentType: "FOLLOW_UP",
 			appointmentDate: tomorrowIso,
 			startMinute: 14 * 60,
 			endMinute: 14 * 60 + 30,
-			appointmentReason: "ตรวจติดตามหลังฉีดวัคซีน (ตรงช่วงหมอสมศักดิ์ลากิจช่วงบ่าย)",
+			appointmentReason: "ตรวจติดตามหลังฉีดวัคซีนเข็มกระตุ้น",
 			bookingChannel: "COUNTER",
 			bookingStatus: "CONFIRMED",
 			confirmationStatus: "CONFIRMED",
+			rescheduledFromAppointmentId: 119,
+			rescheduledFromAppointmentNumber: "APT-202612-RC0119",
 			services: [buildServiceSnapshot(6, 30)],
 			linkedFollowUpId: 1,
 		}),
@@ -1053,12 +1104,139 @@ function buildSeedAppointments(todayIso: string): AppointmentItemDto[] {
 			confirmationStatus: "CONFIRMED",
 			services: [buildServiceSnapshot(5, 30)],
 		}),
+		createSeedAppointment({
+			appointmentId: 115,
+			appointmentNumber: "APT-202612-EM0115",
+			petId: 178, // โอติส (สุนัข) — Walk-in EMERGENCY synced with ENC #2
+			appointmentType: "CONSULTATION",
+			appointmentDate: todayIso,
+			startMinute: 9 * 60 + 30,
+			endMinute: 10 * 60 + 15,
+			appointmentReason: "ถูกรถเฉี่ยว มีแผลถลอกและหายใจเร็ว",
+			bookingChannel: "COUNTER",
+			bookingStatus: "IN_SERVICE",
+			confirmationStatus: "CONFIRMED",
+			source: "WALK_IN",
+			priorityLevel: "EMERGENCY",
+			internalNotes: "เคส Walk-in ฉุกเฉิน ส่งเข้าห้องตรวจทันที",
+			services: [buildServiceSnapshot(1, 45)],
+			inServiceAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 32),
+			linkedEncounterId: 2,
+			linkedEncounterNumber: "ENC-202612-WK0002",
+			linkedEncounterStatus: "IN_PROGRESS",
+		}),
+		createSeedAppointment({
+			appointmentId: 116,
+			appointmentNumber: "APT-202612-WK0116",
+			petId: 192, // ลัคกี้ (สุนัข) — Walk-in URGENT WAITING_RESULTS synced with ENC #3
+			appointmentType: "CONSULTATION",
+			appointmentDate: todayIso,
+			startMinute: 9 * 60,
+			endMinute: 9 * 60 + 45,
+			appointmentReason: "อาเจียน 3 ครั้งและซึมไม่ทานอาหารตั้งแต่เมื่อคืน",
+			bookingChannel: "COUNTER",
+			bookingStatus: "IN_SERVICE",
+			confirmationStatus: "CONFIRMED",
+			source: "WALK_IN",
+			priorityLevel: "URGENT",
+			internalNotes: "กำลังรอผลตรวจทางห้องปฏิบัติการ",
+			services: [buildServiceSnapshot(1, 45)],
+			inServiceAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 5),
+			linkedEncounterId: 3,
+			linkedEncounterNumber: "ENC-202612-WK0003",
+			linkedEncounterStatus: "WAITING_RESULTS",
+		}),
+		createSeedAppointment({
+			appointmentId: 117,
+			appointmentNumber: "APT-202612-WK0117",
+			petId: 194, // ลูฟี่ — Walk-in NORMAL COMPLETED synced with ENC #4
+			appointmentType: "HEALTH_CHECK",
+			appointmentDate: todayIso,
+			startMinute: 8 * 60 + 15,
+			endMinute: 8 * 60 + 48,
+			appointmentReason: "ตรวจสุขภาพประจำเดือนและชั่งน้ำหนัก",
+			bookingChannel: "COUNTER",
+			bookingStatus: "COMPLETED",
+			confirmationStatus: "CONFIRMED",
+			source: "WALK_IN",
+			priorityLevel: "NORMAL",
+			services: [buildServiceSnapshot(2, 33)],
+			inServiceAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 20),
+			completedAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 48),
+			linkedEncounterId: 4,
+			linkedEncounterNumber: "ENC-202612-WK0004",
+			linkedEncounterStatus: "CLOSED",
+		}),
+		createSeedAppointment({
+			appointmentId: 118,
+			appointmentNumber: "APT-202612-CN0118",
+			petId: 176, // เฉาก๊วย — ยกเลิกนัด
+			appointmentType: "CONSULTATION",
+			appointmentDate: todayIso,
+			startMinute: 15 * 60,
+			endMinute: 15 * 60 + 30,
+			appointmentReason: "ตรวจอาการไอแห้งตอนกลางคืน",
+			bookingChannel: "PHONE",
+			bookingStatus: "CANCELLED",
+			confirmationStatus: "DECLINED",
+			cancellationType: "OWNER_REQUEST",
+			cancellationReason: "เจ้าของติดภารกิจต่างจังหวัด ขอนัดใหม่สัปดาห์หน้า",
+			services: [buildServiceSnapshot(1, 30)],
+		}),
+		createSeedAppointment({
+			appointmentId: 119,
+			appointmentNumber: "APT-202612-RC0119",
+			petId: 182, // โซเฟีย — ใบนัดเดิมที่ถูกเลื่อนไป 110
+			appointmentType: "FOLLOW_UP",
+			appointmentDate: todayIso,
+			startMinute: 11 * 60 + 30,
+			endMinute: 12 * 60,
+			appointmentReason: "ตรวจติดตามหลังฉีดวัคซีนเข็มกระตุ้น (เลื่อนไปวันพรุ่งนี้)",
+			bookingChannel: "COUNTER",
+			bookingStatus: "RESCHEDULED",
+			confirmationStatus: "CONFIRMED",
+			rescheduledToAppointmentId: 110,
+			rescheduledToAppointmentNumber: "APT-202612-LV0110",
+			services: [buildServiceSnapshot(6, 30)],
+		}),
+		createSeedAppointment({
+			appointmentId: 120,
+			appointmentNumber: "APT-202612-OV0120",
+			petId: 186, // โอริโอ้ — เลยกำหนดนัดเมื่อวาน
+			appointmentType: "WOUND_CARE",
+			appointmentDate: yesterdayIso,
+			startMinute: 10 * 60,
+			endMinute: 10 * 60 + 30,
+			appointmentReason: "ทำแผลต่อเนื่องบริเวณอุ้งเท้าหน้า",
+			bookingChannel: "PHONE",
+			bookingStatus: "CONFIRMED",
+			confirmationStatus: "CONFIRMED",
+			internalNotes: "เลยวันนัดแล้วยังไม่ได้บันทึกเข้าตรวจ กรุณาเลื่อนนัดหรือบันทึกไม่มาตามนัด",
+			services: [buildServiceSnapshot(6, 30)],
+		}),
+		createSeedAppointment({
+			appointmentId: 121,
+			appointmentNumber: "APT-202612-FU0121",
+			petId: 191, // ซานตี้ — นัดล่วงหน้ารอยืนยัน
+			appointmentType: "HEALTH_CHECK",
+			appointmentDate: inTwoDaysIso,
+			startMinute: 15 * 60,
+			endMinute: 15 * 60 + 30,
+			appointmentReason: "ตรวจสุขภาพแมวสูงอายุประจำครึ่งปี",
+			bookingChannel: "LINE_OA",
+			bookingStatus: "PENDING_CONFIRMATION",
+			confirmationStatus: "PENDING",
+			services: [buildServiceSnapshot(2, 30)],
+		}),
 	];
 }
 
 function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 	const sofia = resolveSeedParty(182);
 	const coco = resolveSeedParty(185);
+	const khaijiao = resolveSeedParty(188);
+	const taWan = resolveSeedParty(189);
+	const chaoKuai = resolveSeedParty(176);
 
 	return [
 		{
@@ -1068,7 +1246,7 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			reminderType: "BEFORE_APPOINTMENT",
 			channel: "LINE_OA",
 			recipient: `${sofia.ownerName} (น้อง${sofia.petName})`,
-			messageContent: `แจ้งเตือนนัดหมายฉีดวัคซีนน้อง${sofia.petName} วันนี้เวลา 11:00 น. กับ น.สพ. สมศักดิ์ ใจดี`,
+			messageContent: `แจ้งเตือนนัดหมายฉีดวัคซีนน้อง${sofia.petName} วันนี้เวลา 11:00 น.`,
 			scheduledAt: buildBangkokIsoDateTime(
 				addDaysToIsoDate(todayIso, -1),
 				17 * 60,
@@ -1090,14 +1268,14 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			appointmentId: 107,
 			ownerId: coco.ownerId,
 			reminderType: "CONFIRMATION_FOLLOW_UP",
-			channel: "LINE_OA",
-			recipient: `${coco.ownerName} (น้อง${coco.petName})`,
-			messageContent: `แจ้งเตือนนัดหมายตรวจสุขภาพน้อง${coco.petName}`,
+			channel: "PHONE",
+			recipient: `${coco.ownerName} (${coco.ownerPhone})`,
+			messageContent: "โทรยืนยันนัดหมายรอบเช้า ไม่รับสาย 2 ครั้ง จะโทรติดตามช่วงบ่ายอีกครั้ง",
 			scheduledAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
-			sentAt: null,
-			deliveryStatus: "PENDING",
-			sentByName: null,
-			lastError: null,
+			sentAt: buildBangkokIsoDateTime(todayIso, 9 * 60 + 5),
+			deliveryStatus: "FAILED",
+			sentByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+			lastError: "ไม่มีผู้รับสาย",
 			createdAt: buildBangkokIsoDateTime(todayIso, 9 * 60),
 		},
 		{
@@ -1107,7 +1285,7 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			reminderType: "BEFORE_APPOINTMENT",
 			channel: "LINE_OA",
 			recipient: `${sofia.ownerName} (น้อง${sofia.petName})`,
-			messageContent: `แจ้งเตือนนัดตรวจติดตามหลังฉีดวัคซีนน้อง${sofia.petName} วันพรุ่งนี้เวลา 14:00 น. กับ น.สพ. สมศักดิ์ ใจดี`,
+			messageContent: `แจ้งเตือนนัดตรวจติดตามหลังฉีดวัคซีนน้อง${sofia.petName} วันพรุ่งนี้เวลา 14:00 น.`,
 			scheduledAt: buildBangkokIsoDateTime(
 				addDaysToIsoDate(todayIso, 1),
 				9 * 60,
@@ -1117,6 +1295,51 @@ function buildSeedReminders(todayIso: string): AppointmentReminderItemDto[] {
 			sentByName: null,
 			lastError: null,
 			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 30),
+		},
+		{
+			reminderId: 4,
+			appointmentId: 103,
+			ownerId: khaijiao.ownerId,
+			reminderType: "BEFORE_APPOINTMENT",
+			channel: "LINE_OA",
+			recipient: `${khaijiao.ownerName} (น้อง${khaijiao.petName})`,
+			messageContent: "ลูกค้าไม่ยินยอมรับแจ้งเตือนอัตโนมัติ",
+			scheduledAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
+			sentAt: null,
+			deliveryStatus: "BLOCKED_NO_CONSENT",
+			sentByName: null,
+			lastError: null,
+			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60),
+		},
+		{
+			reminderId: 5,
+			appointmentId: 108,
+			ownerId: taWan.ownerId,
+			reminderType: "CONFIRMATION_FOLLOW_UP",
+			channel: "PHONE",
+			recipient: `${taWan.ownerName} (${taWan.ownerPhone})`,
+			messageContent: "ลูกค้าแจ้งว่าติดธุระด่วน ขอเลื่อนนัดไปช่วงปลายสัปดาห์ ยังไม่ยืนยันวัน",
+			scheduledAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 45),
+			sentAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 45),
+			deliveryStatus: "SENT",
+			sentByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+			lastError: null,
+			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 45),
+		},
+		{
+			reminderId: 6,
+			appointmentId: 118,
+			ownerId: chaoKuai.ownerId,
+			reminderType: "APPOINTMENT_CANCELLATION",
+			channel: "LINE_OA",
+			recipient: `${chaoKuai.ownerName} (น้อง${chaoKuai.petName})`,
+			messageContent: "แจ้งยืนยันการยกเลิกนัดหมาย APT-202612-CN0118 เรียบร้อยแล้ว",
+			scheduledAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 5),
+			sentAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 5),
+			deliveryStatus: "DELIVERED",
+			sentByName: APPOINTMENT_MOCK_STAFF_ACTOR_NAME,
+			lastError: null,
+			createdAt: buildBangkokIsoDateTime(todayIso, 8 * 60 + 5),
 		},
 	];
 }

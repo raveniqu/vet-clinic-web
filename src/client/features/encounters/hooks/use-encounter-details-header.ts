@@ -22,7 +22,7 @@ export function useEncounterDetailsHeader() {
 		encounterStatus: encounter.encounterStatus,
 	});
 
-	const hasQueue = encounter.queueNumber !== null;
+	const hasAppointment = encounter.appointmentNumber !== null;
 	const isTerminal =
 		encounter.encounterStatus === "CLOSED" ||
 		encounter.encounterStatus === "CANCELLED";
@@ -33,7 +33,7 @@ export function useEncounterDetailsHeader() {
 		encounterTypeLabel,
 		startedLabel,
 		elapsedLabel,
-		hasQueue,
+		hasAppointment,
 		isTerminal,
 		isMobile,
 		permissions,

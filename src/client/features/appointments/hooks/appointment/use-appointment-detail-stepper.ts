@@ -1,42 +1,38 @@
 import { useCallback, useMemo } from "react";
 import { useAppointmentDetailContext } from "#/client/features/appointments/contexts/appointment/appointment-detail.context";
-import {
-	CANCELLATION_TYPE_LABEL_MAP,
-	CONFIRMATION_STATUS_META_MAP,
-} from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
+import { CANCELLATION_TYPE_LABEL_MAP } from "#/client/features/appointments/helpers/appointment/appointment-display.helper";
 import {
 	formatThaiDateTimeLabel,
 	parseIsoDateToUtcNoon,
 } from "#/client/shared/helpers/bangkok-time.helper";
+import { CONFIRMATION_STATUS_META_MAP } from "#/client/shared/helpers/reception-display.helper";
 
 export type AppointmentStepperNodeStatus = "done" | "current" | "upcoming";
 
 export interface AppointmentStepperNode {
-	readonly key: "booked" | "confirmed" | "queue";
+	readonly key: "booked" | "confirmed" | "in-service" | "completed";
 	readonly stepNumber: number;
 	readonly label: string;
 	readonly status: AppointmentStepperNodeStatus;
 }
 
-export type NextActionButtonKind =
-	| "confirm"
-	| "check-in"
-	| "open-queue"
-	| "reschedule"
-	| "reminder"
-	| "no-show"
-	| "rebook"
-	| "open-rescheduled";
+export type NextActionButtonKind = "update-confirmation" | "no-show";
+
+export interface StepperAlertActionItem {
+	readonly kind: NextActionButtonKind;
+	readonly label: string;
+	readonly variant:
+		| "default"
+		| "secondary"
+		| "outline"
+		| "ghost"
+		| "destructive";
+}
 
 export interface AppointmentNextActionBanner {
-	readonly tone: "warning" | "info" | "success" | "negative" | "neutral";
 	readonly title: string;
 	readonly description: string;
-	readonly metaDescription?: string | null;
-	readonly primaryActionKind: NextActionButtonKind | null;
-	readonly primaryActionLabel: string | null;
-	readonly secondaryActionKind: NextActionButtonKind | null;
-	readonly secondaryActionLabel: string | null;
+	readonly action: StepperAlertActionItem | null;
 }
 
 export function useAppointmentDetailStepper() {
@@ -48,13 +44,9 @@ export function useAppointmentDetailStepper() {
 		isFutureAppointment,
 		isPastAppointment,
 		isUpdatingConfirmation,
-		isCheckingInAppointment,
+		isStartingService,
+		isCompletingAppointment,
 		openDialog,
-		handleConfirmBooking,
-		handleCheckIn,
-		handleOpenQueueBoard,
-		handleOpenAppointmentById,
-		handleRebookAppointment,
 	} = useAppointmentDetailContext();
 
 	const steps = useMemo<readonly AppointmentStepperNode[] | null>(() => {
@@ -69,24 +61,31 @@ export function useAppointmentDetailStepper() {
 		}
 
 		const isCompleted = status === "COMPLETED";
+		const isWalkIn = appointment.source === "WALK_IN";
 		const activeIndex =
 			status === "PENDING_CONFIRMATION"
 				? 1
-				: status === "CONFIRMED" ||
-						status === "CHECKED_IN" ||
-						status === "IN_SERVICE"
+				: status === "CONFIRMED" || status === "IN_SERVICE"
 					? 2
-					: 3;
+					: 4;
 
 		const defs: readonly {
 			key: AppointmentStepperNode["key"];
 			stepNumber: number;
 			label: string;
-		}[] = [
-			{ key: "booked", stepNumber: 1, label: "จองนัด" },
-			{ key: "confirmed", stepNumber: 2, label: "ยืนยันนัด" },
-			{ key: "queue", stepNumber: 3, label: "เช็คอิน / คิว" },
-		];
+		}[] = isWalkIn
+			? [
+					{ key: "booked", stepNumber: 1, label: "เปิดเคส Walk-in" },
+					{ key: "confirmed", stepNumber: 2, label: "รับเข้าตรวจ" },
+					{ key: "in-service", stepNumber: 3, label: "เข้าตรวจ" },
+					{ key: "completed", stepNumber: 4, label: "ปิดเคส" },
+				]
+			: [
+					{ key: "booked", stepNumber: 1, label: "จองนัด" },
+					{ key: "confirmed", stepNumber: 2, label: "ยืนยันนัด" },
+					{ key: "in-service", stepNumber: 3, label: "เข้าตรวจ" },
+					{ key: "completed", stepNumber: 4, label: "ปิดเคส" },
+				];
 
 		return defs.map((def, idx) => ({
 			...def,
@@ -104,36 +103,35 @@ export function useAppointmentDetailStepper() {
 		if (!appointment) return null;
 		const confirmationLabel =
 			CONFIRMATION_STATUS_META_MAP[appointment.confirmationStatus].label;
+		const noConsentNote = !appointment.ownerAppointmentConsent
+			? " · เจ้าของสัตว์ไม่ยินยอมรับแจ้งเตือนอัตโนมัติ กรุณาโทรติดต่อโดยตรง"
+			: "";
 
 		switch (appointment.bookingStatus) {
 			case "PENDING_CONFIRMATION":
 				return {
-					tone: "warning",
 					title: isSameDayAsToday
-						? "นัดหมายวันนี้: รอยืนยันและเช็คอินเข้าคิว"
+						? "ขั้นตอนถัดไป: ยืนยันผลติดต่อ"
 						: "ขั้นตอนถัดไป: ติดต่อและยืนยันนัดหมาย",
-					description: isSameDayAsToday
-						? `สถานะติดต่อ: ${confirmationLabel} — กดยืนยันนัดหรือเช็คอินเข้าคิวทันทีเมื่อลูกค้ามาถึงคลินิก`
-						: `สถานะติดต่อ: ${confirmationLabel} — ติดต่อเจ้าของเพื่อยืนยันนัดล่วงหน้าก่อนวันรับบริการ`,
-					primaryActionKind: isSameDayAsToday ? "check-in" : "confirm",
-					primaryActionLabel: isSameDayAsToday ? "เช็คอินเข้าคิวเลย" : "ยืนยันนัดหมาย",
-					secondaryActionKind: isSameDayAsToday ? "confirm" : "reminder",
-					secondaryActionLabel: isSameDayAsToday
-						? "ยืนยันนัดอย่างเดียว"
-						: "บันทึกติดต่อ / แจ้งเตือน",
+					description: `สถานะติดต่อ: ${confirmationLabel} — กดอัปเดตผลติดต่อทันทีหลังโทรเพื่อไม่ให้ตกหล่น${noConsentNote}`,
+					action: {
+						kind: "update-confirmation",
+						label: "อัปเดตผลติดต่อ",
+						variant: "outline",
+					},
 				};
 
-			case "CONFIRMED":
+			case "CONFIRMED": {
 				if (isSameDayAsToday) {
 					return {
-						tone: "info",
-						title: "นัดหมายวันนี้พร้อมรับบริการ",
+						title: "พร้อมส่งเข้าตรวจ",
 						description:
-							"ลูกค้ายืนยันนัดแล้ว เมื่อเจ้าของพาสัตว์เลี้ยงมาถึงคลินิก กดเช็คอินเพื่อออกบัตรคิวและส่งเข้าห้องตรวจ",
-						primaryActionKind: "check-in",
-						primaryActionLabel: "เช็คอินเข้าคิว",
-						secondaryActionKind: null,
-						secondaryActionLabel: null,
+							"ลูกค้ายืนยันนัดเรียบร้อยแล้ว เมื่อพาสัตว์เลี้ยงมาถึงคลินิกกดส่งเข้าตรวจที่แถบด้านล่าง",
+						action: {
+							kind: "update-confirmation",
+							label: "อัปเดตผลติดต่อ",
+							variant: "outline",
+						},
 					};
 				}
 				if (isFutureAppointment) {
@@ -149,127 +147,99 @@ export function useAppointmentDetailStepper() {
 								)
 							: 1;
 					return {
-						tone: "info",
 						title: `นัดหมายล่วงหน้า (อีก ${daysAhead} วัน)`,
 						description:
-							"ยืนยันนัดหมายเรียบร้อยแล้ว สามารถส่งแจ้งเตือนล่วงหน้าหรือปรับเปลี่ยนวัน-เวลาเมื่อลูกค้าขอเลื่อน",
-						primaryActionKind: "reschedule",
-						primaryActionLabel: "เลื่อนนัดหมาย",
-						secondaryActionKind: "reminder",
-						secondaryActionLabel: "แจ้งเตือน / ติดต่อ",
+							"ยืนยันนัดหมายแล้ว หากลูกค้าขอเปลี่ยนวัน-เวลาสามารถเลื่อนนัดได้ที่แถบด้านล่าง",
+						action: {
+							kind: "update-confirmation",
+							label: "อัปเดตผลติดต่อ",
+							variant: "outline",
+						},
 					};
 				}
 				return {
-					tone: "warning",
 					title: "เลยกำหนดเวลานัดหมายแล้ว",
 					description: isPastAppointment
-						? "เลยวันนัดโดยยังไม่มีการเช็คอินเข้าคิว กรุณาเลื่อนนัดใหม่หรือบันทึกว่าไม่มาตามนัด"
-						: "ตรวจสอบสถานะการมาตามนัดของลูกค้า",
-					primaryActionKind: "reschedule",
-					primaryActionLabel: "เลื่อนนัดหมายใหม่",
-					secondaryActionKind: "no-show",
-					secondaryActionLabel: "บันทึกไม่มาตามนัด",
-				};
-
-			case "CHECKED_IN":
-			case "IN_SERVICE":
-				return {
-					tone: "success",
-					title: appointment.linkedQueueNumber
-						? `เช็คอินเข้าคิวแล้ว (${appointment.linkedQueueNumber})`
-						: "เช็คอินเข้าสู่ระบบคิวแล้ว",
-					description:
-						appointment.bookingStatus === "IN_SERVICE"
-							? "สัตว์เลี้ยงกำลังเข้ารับบริการในห้องตรวจ เปิดบอร์ดคิวเพื่อติดตามและอัปเดตสถานะต่อ"
-							: "สัตว์เลี้ยงอยู่ในคิวรอตรวจของวันนี้ สามารถเปิดดูหรือเรียกตรวจต่อได้ในบอร์ดคิว",
-					primaryActionKind: "open-queue",
-					primaryActionLabel: "เปิดดูในบอร์ดคิว",
-					secondaryActionKind: null,
-					secondaryActionLabel: null,
-				};
-
-			case "COMPLETED":
-				return {
-					tone: "success",
-					title: "รับบริการตามนัดเสร็จสิ้นแล้ว",
-					description: appointment.linkedQueueNumber
-						? `ดำเนินการผ่านคิว ${appointment.linkedQueueNumber} เรียบร้อยแล้ว`
-						: "นัดหมายนี้ดำเนินการเสร็จสิ้นเรียบร้อยแล้ว",
-					primaryActionKind: appointment.linkedQueueEntryId
-						? "open-queue"
-						: null,
-					primaryActionLabel: appointment.linkedQueueEntryId
-						? "เปิดดูในบอร์ดคิว"
-						: null,
-					secondaryActionKind: null,
-					secondaryActionLabel: null,
-				};
-
-			case "NO_SHOW": {
-				const noShowMeta = appointment.noShowMarkedAt
-					? `บันทึกเมื่อ ${formatThaiDateTimeLabel(appointment.noShowMarkedAt)}`
-					: null;
-				return {
-					tone: "negative",
-					title: "บันทึกไม่มาตามนัด",
-					description: appointment.noShowNotes
-						? `หมายเหตุ: ${appointment.noShowNotes}`
-						: "ลูกค้าไม่มาตามนัดหมาย สามารถสร้างใบนัดใหม่โดยดึงข้อมูลเดิมหรือเลื่อนนัดจากใบนี้",
-					metaDescription: noShowMeta,
-					primaryActionKind: "rebook",
-					primaryActionLabel: "สร้างใบนัดหมายใหม่",
-					secondaryActionKind: "reschedule",
-					secondaryActionLabel: "เลื่อนนัดจากใบนี้",
+						? "เลยวันนัดโดยยังไม่มีการส่งเข้าตรวจ กรุณาเลื่อนนัดใหม่ที่แถบด้านล่างหรือบันทึกไม่มาตามนัด"
+						: "กรุณาตรวจสอบสถานะการมาตามนัด",
+					action: {
+						kind: "no-show",
+						label: "บันทึกไม่มาตามนัด",
+						variant: "outline",
+					},
 				};
 			}
 
+			case "IN_SERVICE": {
+				const isWaitingResults =
+					appointment.linkedEncounterStatus === "WAITING_RESULTS";
+				return {
+					title: isWaitingResults ? "กำลังเข้าตรวจ · รอผลตรวจ" : "กำลังเข้าตรวจ",
+					description: isWaitingResults
+						? appointment.linkedEncounterNumber
+							? `เวชระเบียน ${appointment.linkedEncounterNumber} อยู่ระหว่างรอผลตรวจ สามารถเปิดห้องตรวจเพื่อบันทึกผลต่อ หรือปิดเคสเมื่อเสร็จสมบูรณ์`
+							: "อยู่ระหว่างรอผลตรวจ สามารถเปิดห้องตรวจเพื่อบันทึกผลต่อ หรือปิดเคสเมื่อเสร็จสมบูรณ์"
+						: appointment.linkedEncounterNumber
+							? `สัตว์เลี้ยงกำลังเข้ารับบริการในห้องตรวจ (${appointment.linkedEncounterNumber}) เมื่อเสร็จสิ้นสามารถปิดเคสได้จากแถบด้านล่าง`
+							: "สัตว์เลี้ยงกำลังเข้ารับบริการในห้องตรวจ เมื่อเสร็จสิ้นสามารถปิดเคสได้จากแถบด้านล่าง",
+					action: null,
+				};
+			}
+
+			case "COMPLETED":
+				return {
+					title: "ปิดเคสเรียบร้อยแล้ว",
+					description: appointment.linkedEncounterNumber
+						? `ดำเนินการและบันทึกเวชระเบียน ${appointment.linkedEncounterNumber} เสร็จสมบูรณ์แล้ว`
+						: "นัดหมายนี้ดำเนินการเสร็จสิ้นเรียบร้อยแล้ว",
+					action: null,
+				};
+
+			case "NO_SHOW":
+				return {
+					title: "บันทึกไม่มาตามนัด",
+					description: [
+						appointment.noShowNotes
+							? `หมายเหตุ: ${appointment.noShowNotes}`
+							: "ลูกค้าไม่มาตามนัดหมาย สามารถสร้างใบนัดใหม่ที่แถบด้านล่างหรือเลื่อนนัดจากเมนูเพิ่มเติม",
+						appointment.noShowMarkedAt
+							? `บันทึกเมื่อ ${formatThaiDateTimeLabel(appointment.noShowMarkedAt)}`
+							: null,
+					]
+						.filter(Boolean)
+						.join(" · "),
+					action: null,
+				};
+
 			case "RESCHEDULED":
 				return {
-					tone: "neutral",
 					title: "ใบนัดนี้ถูกเลื่อนไปยังใบนัดใหม่แล้ว",
 					description: appointment.rescheduledToAppointmentNumber
 						? `ย้ายไปที่ ${appointment.rescheduledToAppointmentNumber} (ใบนัดเดิมถูกล็อกเป็นแบบอ่านอย่างเดียว)`
 						: "ใบนัดเดิมถูกล็อกเป็นแบบอ่านอย่างเดียว",
-					primaryActionKind: appointment.rescheduledToAppointmentId
-						? "open-rescheduled"
-						: null,
-					primaryActionLabel: appointment.rescheduledToAppointmentNumber
-						? `เปิดดู ${appointment.rescheduledToAppointmentNumber}`
-						: appointment.rescheduledToAppointmentId
-							? "เปิดดูใบนัดใหม่"
-							: null,
-					secondaryActionKind: null,
-					secondaryActionLabel: null,
+					action: null,
 				};
 
-			case "CANCELLED": {
-				const cancelledMetaParts: string[] = [];
-				if (appointment.cancelledAt) {
-					cancelledMetaParts.push(
-						`ยกเลิกเมื่อ ${formatThaiDateTimeLabel(appointment.cancelledAt)}`,
-					);
-				}
-				if (appointment.cancelledByName?.trim()) {
-					cancelledMetaParts.push(`โดย ${appointment.cancelledByName.trim()}`);
-				}
-				const cancelledMeta =
-					cancelledMetaParts.length > 0 ? cancelledMetaParts.join(" · ") : null;
-
+			case "CANCELLED":
 				return {
-					tone: "negative",
 					title: appointment.cancellationType
 						? `ยกเลิกนัดแล้ว (${CANCELLATION_TYPE_LABEL_MAP[appointment.cancellationType]})`
 						: "ยกเลิกนัดหมายแล้ว",
-					description: appointment.cancellationReason
-						? `สาเหตุ: ${appointment.cancellationReason}`
-						: "นัดหมายถูกยกเลิกแล้ว สามารถสร้างใบนัดใหม่จากข้อมูลเดิมได้",
-					metaDescription: cancelledMeta,
-					primaryActionKind: "rebook",
-					primaryActionLabel: "สร้างใบนัดหมายใหม่",
-					secondaryActionKind: null,
-					secondaryActionLabel: null,
+					description: [
+						appointment.cancellationReason
+							? `สาเหตุ: ${appointment.cancellationReason}`
+							: "นัดหมายถูกยกเลิกแล้ว สามารถสร้างใบนัดใหม่จากข้อมูลเดิมได้ที่แถบด้านล่าง",
+						appointment.cancelledAt
+							? `ยกเลิกเมื่อ ${formatThaiDateTimeLabel(appointment.cancelledAt)}`
+							: null,
+						appointment.cancelledByName?.trim()
+							? `โดย ${appointment.cancelledByName.trim()}`
+							: null,
+					]
+						.filter(Boolean)
+						.join(" · "),
+					action: null,
 				};
-			}
 		}
 	}, [
 		appointment,
@@ -281,44 +251,13 @@ export function useAppointmentDetailStepper() {
 
 	const triggerAction = useCallback(
 		(kind: NextActionButtonKind) => {
-			switch (kind) {
-				case "confirm":
-					void handleConfirmBooking();
-					return;
-				case "check-in":
-					void handleCheckIn();
-					return;
-				case "open-queue":
-					handleOpenQueueBoard();
-					return;
-				case "reschedule":
-					openDialog("reschedule");
-					return;
-				case "reminder":
-					openDialog("reminder");
-					return;
-				case "no-show":
-					openDialog("no-show");
-					return;
-				case "rebook":
-					handleRebookAppointment();
-					return;
-				case "open-rescheduled":
-					if (appointment?.rescheduledToAppointmentId) {
-						handleOpenAppointmentById(appointment.rescheduledToAppointmentId);
-					}
-					return;
+			if (kind === "update-confirmation") {
+				openDialog("confirmation");
+				return;
 			}
+			openDialog("no-show");
 		},
-		[
-			appointment?.rescheduledToAppointmentId,
-			handleCheckIn,
-			handleConfirmBooking,
-			handleOpenAppointmentById,
-			handleOpenQueueBoard,
-			handleRebookAppointment,
-			openDialog,
-		],
+		[openDialog],
 	);
 
 	return {
@@ -326,7 +265,8 @@ export function useAppointmentDetailStepper() {
 		isEditMode,
 		steps,
 		nextAction,
-		isActionPending: isUpdatingConfirmation || isCheckingInAppointment,
+		isActionPending:
+			isUpdatingConfirmation || isStartingService || isCompletingAppointment,
 		triggerAction,
 	};
 }

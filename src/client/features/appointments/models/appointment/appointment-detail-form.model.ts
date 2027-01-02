@@ -154,3 +154,28 @@ export const INITIAL_APPOINTMENT_DETAIL_CANCEL_VALUES: AppointmentDetailCancelFo
 		sendCancellationNotice: false,
 		noticeChannel: "PHONE",
 	};
+
+export const appointmentConfirmationChoiceSchema = z.enum([
+	"CONFIRMED",
+	"NO_RESPONSE",
+	"DECLINED",
+]);
+export type AppointmentConfirmationChoice = z.infer<
+	typeof appointmentConfirmationChoiceSchema
+>;
+
+export const appointmentDetailConfirmationFormSchema = z.object({
+	confirmationStatus: appointmentConfirmationChoiceSchema
+		.or(z.literal(""))
+		.refine((val): val is AppointmentConfirmationChoice => val !== "", {
+			message: "กรุณาเลือกผลการติดต่อ",
+		}),
+});
+export type AppointmentDetailConfirmationFormValues = {
+	confirmationStatus: AppointmentConfirmationChoice | "";
+};
+
+export const INITIAL_APPOINTMENT_DETAIL_CONFIRMATION_VALUES: AppointmentDetailConfirmationFormValues =
+	{
+		confirmationStatus: "",
+	};

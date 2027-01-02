@@ -43,7 +43,6 @@ export type AppointmentBookingChannelDto = z.infer<
 export const appointmentBookingStatusSchema = z.enum([
 	"PENDING_CONFIRMATION",
 	"CONFIRMED",
-	"CHECKED_IN",
 	"IN_SERVICE",
 	"COMPLETED",
 	"CANCELLED",
@@ -52,6 +51,18 @@ export const appointmentBookingStatusSchema = z.enum([
 ]);
 export type AppointmentBookingStatusDto = z.infer<
 	typeof appointmentBookingStatusSchema
+>;
+
+export const appointmentSourceSchema = z.enum(["SCHEDULED", "WALK_IN"]);
+export type AppointmentSourceDto = z.infer<typeof appointmentSourceSchema>;
+
+export const appointmentPriorityLevelSchema = z.enum([
+	"NORMAL",
+	"URGENT",
+	"EMERGENCY",
+]);
+export type AppointmentPriorityLevelDto = z.infer<
+	typeof appointmentPriorityLevelSchema
 >;
 
 export const appointmentReminderTypeSchema = z.enum([

@@ -12,6 +12,10 @@ import {
 	resolveCoreSpeciesGroupFromCode,
 } from "#/client/shared/helpers/pet-display.helper";
 import type {
+	AppointmentBoardResponse,
+	AppointmentItemDto,
+} from "#/shared/schemas/appointments/appointment-responses.schema";
+import type {
 	EncounterDetailResponse,
 	EncounterWeightSummaryDto,
 } from "#/shared/schemas/encounters/encounter-responses.schema";
@@ -23,11 +27,6 @@ import type {
 	PetWeightItemDto,
 	PetWeightListResponse,
 } from "#/shared/schemas/pets/pet-responses.schema";
-import type {
-	QueueAppointmentSummaryDto,
-	QueueBoardResponse,
-	QueueEntryDto,
-} from "#/shared/schemas/queues/queue-responses.schema";
 
 export interface MergeEncounterDetailParams {
 	readonly baseDetail: EncounterDetailResponse;
@@ -36,7 +35,7 @@ export interface MergeEncounterDetailParams {
 	readonly ownerDetail?: OwnerDetailsResponse;
 	readonly allergyRecords?: PetAllergyRecordsResponse;
 	readonly vaccineBook?: PetVaccineBookResponse;
-	readonly queueBoard?: QueueBoardResponse;
+	readonly appointmentsBoard?: AppointmentBoardResponse;
 }
 
 export interface MergedEncounterDetailView {
@@ -45,8 +44,7 @@ export interface MergedEncounterDetailView {
 	readonly allergyRecords: PetAllergyRecordsResponse | null;
 	readonly vaccineBook: PetVaccineBookResponse | null;
 	readonly recentWeights: readonly PetWeightItemDto[];
-	readonly queueEntry: QueueEntryDto | null;
-	readonly linkedAppointment: QueueAppointmentSummaryDto | null;
+	readonly linkedAppointment: AppointmentItemDto | null;
 	readonly isSyntheticPet: boolean;
 	readonly isSyntheticOwner: boolean;
 	readonly canNavigatePetProfile: boolean;
@@ -102,7 +100,8 @@ function resolveMergedWeightSummary(params: {
 export function mergeEncounterDetailData(
 	params: MergeEncounterDetailParams,
 ): MergedEncounterDetailView {
-	const { baseDetail, petDetail, petWeights, ownerDetail, queueBoard } = params;
+	const { baseDetail, petDetail, petWeights, ownerDetail, appointmentsBoard } =
+		params;
 	const allergyRecords = params.allergyRecords ?? null;
 	const vaccineBook = params.vaccineBook ?? null;
 
@@ -115,14 +114,12 @@ export function mergeEncounterDetailData(
 		ownerCode: baseDetail.encounter.ownerCode,
 	});
 
-	const queueEntry =
-		baseDetail.encounter.queueEntryId !== null && queueBoard
-			? (queueBoard.queueEntries.find(
-					(entry) => entry.queueEntryId === baseDetail.encounter.queueEntryId,
+	const linkedAppointment =
+		baseDetail.encounter.appointmentId !== null && appointmentsBoard
+			? (appointmentsBoard.appointments.find(
+					(apt) => apt.appointmentId === baseDetail.encounter.appointmentId,
 				) ?? null)
 			: null;
-
-	const linkedAppointment = queueEntry?.appointmentSummary ?? null;
 
 	const hasIncompleteOwner = ownerDetail
 		? isIncompleteEmergencyOwner(ownerDetail)
@@ -278,7 +275,6 @@ export function mergeEncounterDetailData(
 		allergyRecords,
 		vaccineBook,
 		recentWeights,
-		queueEntry,
 		linkedAppointment,
 		isSyntheticPet,
 		isSyntheticOwner,

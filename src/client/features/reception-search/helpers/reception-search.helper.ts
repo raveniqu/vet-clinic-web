@@ -6,20 +6,21 @@ import {
 import type { ReceptionStatusBadgeTone } from "#/client/shared/helpers/reception-display.helper";
 import {
 	BOOKING_STATUS_META_MAP,
+	getAppointmentSourceLabel,
 	getAppointmentTypeLabel,
 	getPriorityLabel,
-	getQueueStatusLabel,
-	getQueueStatusTone,
 	INACTIVE_BOOKING_STATUSES,
 } from "#/client/shared/helpers/reception-display.helper";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
 import type { CoreSpeciesGroupDto } from "#/shared/schemas/core/core-enums.schema";
-import type { QueueEntryDto } from "#/shared/schemas/queues/queue-responses.schema";
 
-export type ReceptionSearchScope = "ALL" | "APPOINTMENTS" | "QUEUES";
+export type ReceptionSearchScope = "ALL" | "APPOINTMENTS";
 
-interface ReceptionSearchHitBase {
+export interface ReceptionSearchHit {
 	readonly id: string;
+	readonly kind: "APPOINTMENT";
+	readonly appointmentId: number;
+	readonly appointmentDate: string;
 	readonly codeLabel: string;
 	readonly titleLabel: string;
 	readonly subtitleLabel: string;
@@ -32,35 +33,18 @@ interface ReceptionSearchHitBase {
 	readonly badgeHint: string | null;
 }
 
-export type ReceptionSearchHit =
-	| (ReceptionSearchHitBase & {
-			readonly kind: "APPOINTMENT";
-			readonly appointmentId: number;
-			readonly appointmentDate: string;
-	  })
-	| (ReceptionSearchHitBase & {
-			readonly kind: "QUEUE";
-			readonly queueEntryId: number;
-	  });
-
 export interface ReceptionSearchResultSet {
 	readonly hits: readonly ReceptionSearchHit[];
 	readonly totalMatchedCount: number;
 	readonly counts: {
 		readonly all: number;
-		readonly appointments: number;
-		readonly queues: number;
+		readonly today: number;
 	};
 	readonly isFiltered: boolean;
 }
 
-const DEFAULT_HIGHLIGHT_APPOINTMENT_LIMIT = 8;
-const DEFAULT_HIGHLIGHT_QUEUE_LIMIT = 4;
+const DEFAULT_HIGHLIGHT_APPOINTMENT_LIMIT = 10;
 const MAX_DISPLAYED_FILTERED_HITS = 24;
-
-function isInactiveQueueStatus(status: QueueEntryDto["queueStatus"]): boolean {
-	return status === "COMPLETED" || status === "CANCELLED";
-}
 
 function matchesTextOrDigits(
 	queryLower: string,
@@ -112,27 +96,6 @@ function formatAppointmentDateBadge(isoDate: string, todayIso: string): string {
 	return formatThaiShortDate(isoDate, isoDate);
 }
 
-function mapQueueHit(entry: QueueEntryDto): ReceptionSearchHit {
-	return {
-		id: `queue-${entry.queueEntryId}`,
-		kind: "QUEUE",
-		queueEntryId: entry.queueEntryId,
-		codeLabel: entry.queueNumber,
-		titleLabel: `${entry.petName} · ${entry.ownerName}`,
-		subtitleLabel: entry.visitReason || "เข้ารับบริการในระบบคิววันนี้",
-		metaLabel: `${formatPhoneNumber(entry.ownerPhone)} · ${entry.petCode}`,
-		speciesGroup: entry.speciesGroup,
-		dateBadgeLabel: "คิววันนี้",
-		isToday: true,
-		statusLabel: getQueueStatusLabel(entry.queueStatus),
-		statusTone: getQueueStatusTone(entry.queueStatus),
-		badgeHint:
-			entry.priorityLevel !== "NORMAL"
-				? getPriorityLabel(entry.priorityLevel)
-				: (entry.appointmentSummary?.appointmentNumber ?? null),
-	};
-}
-
 function mapAppointmentHit(
 	appointment: AppointmentItemDto,
 	todayIso: string,
@@ -146,6 +109,17 @@ function mapAppointmentHit(
 	const serviceNames = appointment.services
 		.map((srv) => srv.serviceNameSnapshot)
 		.join(", ");
+
+	const badgeHintParts: string[] = [];
+	if (appointment.source === "WALK_IN") {
+		badgeHintParts.push(getAppointmentSourceLabel(appointment.source));
+	}
+	if (appointment.priorityLevel !== "NORMAL") {
+		badgeHintParts.push(getPriorityLabel(appointment.priorityLevel));
+	}
+	if (appointment.linkedEncounterNumber) {
+		badgeHintParts.push(appointment.linkedEncounterNumber);
+	}
 
 	return {
 		id: `apt-${appointment.appointmentId}`,
@@ -168,46 +142,15 @@ function mapAppointmentHit(
 		isToday: appointment.appointmentDate === todayIso,
 		statusLabel: bookingMeta.label,
 		statusTone: bookingMeta.tone,
-		badgeHint: appointment.linkedQueueNumber
-			? `คิว ${appointment.linkedQueueNumber}`
-			: null,
+		badgeHint: badgeHintParts.length > 0 ? badgeHintParts.join(" · ") : null,
 	};
 }
 
-function selectScopeHits(params: {
-	scope: ReceptionSearchScope;
-	appointmentHits: readonly ReceptionSearchHit[];
-	queueHits: readonly ReceptionSearchHit[];
-	limit: number;
-}): {
-	readonly hits: readonly ReceptionSearchHit[];
-	readonly totalMatchedCount: number;
-} {
-	if (params.scope === "APPOINTMENTS") {
-		return {
-			hits: params.appointmentHits.slice(0, params.limit),
-			totalMatchedCount: params.appointmentHits.length,
-		};
-	}
-	if (params.scope === "QUEUES") {
-		return {
-			hits: params.queueHits.slice(0, params.limit),
-			totalMatchedCount: params.queueHits.length,
-		};
-	}
-	const combined = [...params.appointmentHits, ...params.queueHits];
-	return {
-		hits: combined.slice(0, params.limit),
-		totalMatchedCount: combined.length,
-	};
-}
-
-export function searchReceptionAppointmentsAndQueues(params: {
+export function searchReceptionAppointments(params: {
 	query: string;
 	scope: ReceptionSearchScope;
 	todayIso: string;
 	appointments: readonly AppointmentItemDto[];
-	queueEntries: readonly QueueEntryDto[];
 }): ReceptionSearchResultSet {
 	const trimmed = params.query.trim();
 	const queryLower = trimmed.toLowerCase();
@@ -217,50 +160,26 @@ export function searchReceptionAppointmentsAndQueues(params: {
 		const activeAppointments = params.appointments
 			.filter((apt) => !INACTIVE_BOOKING_STATUSES.has(apt.bookingStatus))
 			.sort((a, b) => compareAppointmentRelevance(a, b, params.todayIso));
+		const todayCount = activeAppointments.filter(
+			(apt) => apt.appointmentDate === params.todayIso,
+		).length;
 
-		const activeQueues = [...params.queueEntries]
-			.filter((entry) => !isInactiveQueueStatus(entry.queueStatus))
-			.sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+		const pool =
+			params.scope === "APPOINTMENTS"
+				? activeAppointments.filter(
+						(apt) => apt.appointmentDate === params.todayIso,
+					)
+				: activeAppointments;
 
-		const appointmentHits = activeAppointments
-			.slice(0, DEFAULT_HIGHLIGHT_APPOINTMENT_LIMIT)
-			.map((apt) => mapAppointmentHit(apt, params.todayIso));
-
-		const queueHits = activeQueues
-			.slice(0, DEFAULT_HIGHLIGHT_QUEUE_LIMIT)
-			.map((entry) => mapQueueHit(entry));
-
-		const counts = {
-			all: activeAppointments.length + activeQueues.length,
-			appointments: activeAppointments.length,
-			queues: activeQueues.length,
-		};
-
-		if (params.scope === "APPOINTMENTS") {
-			return {
-				hits: appointmentHits,
-				totalMatchedCount: counts.appointments,
-				counts,
-				isFiltered: false,
-			};
-		}
-		if (params.scope === "QUEUES") {
-			return {
-				hits: queueHits,
-				totalMatchedCount: counts.queues,
-				counts,
-				isFiltered: false,
-			};
-		}
-
-		const combinedDefault = [
-			...appointmentHits.slice(0, 6),
-			...queueHits.slice(0, 3),
-		];
 		return {
-			hits: combinedDefault,
-			totalMatchedCount: counts.all,
-			counts,
+			hits: pool
+				.slice(0, DEFAULT_HIGHLIGHT_APPOINTMENT_LIMIT)
+				.map((apt) => mapAppointmentHit(apt, params.todayIso)),
+			totalMatchedCount: pool.length,
+			counts: {
+				all: activeAppointments.length,
+				today: todayCount,
+			},
 			isFiltered: false,
 		};
 	}
@@ -277,7 +196,7 @@ export function searchReceptionAppointmentsAndQueues(params: {
 				queryDigits,
 				[
 					apt.appointmentNumber,
-					apt.linkedQueueNumber,
+					apt.linkedEncounterNumber,
 					apt.petName,
 					apt.petCode,
 					apt.ownerName,
@@ -293,50 +212,20 @@ export function searchReceptionAppointmentsAndQueues(params: {
 		})
 		.sort((a, b) => compareAppointmentRelevance(a, b, params.todayIso));
 
-	const matchedQueues = [...params.queueEntries]
-		.filter((entry) => {
-			return matchesTextOrDigits(
-				queryLower,
-				queryDigits,
-				[
-					entry.queueNumber,
-					entry.appointmentSummary?.appointmentNumber,
-					entry.petName,
-					entry.petCode,
-					entry.ownerName,
-					entry.ownerCode,
-					entry.visitReason,
-					entry.notes,
-				],
-				entry.ownerPhone,
-			);
-		})
-		.sort((a, b) => {
-			const aInactive = isInactiveQueueStatus(a.queueStatus) ? 1 : 0;
-			const bInactive = isInactiveQueueStatus(b.queueStatus) ? 1 : 0;
-			if (aInactive !== bInactive) return aInactive - bInactive;
-			return a.sequenceNumber - b.sequenceNumber;
-		});
-
-	const appointmentHits = matchedAppointments.map((apt) =>
-		mapAppointmentHit(apt, params.todayIso),
+	const todayMatches = matchedAppointments.filter(
+		(apt) => apt.appointmentDate === params.todayIso,
 	);
-	const queueHits = matchedQueues.map((entry) => mapQueueHit(entry));
-
-	const scoped = selectScopeHits({
-		scope: params.scope,
-		appointmentHits,
-		queueHits,
-		limit: MAX_DISPLAYED_FILTERED_HITS,
-	});
+	const pool =
+		params.scope === "APPOINTMENTS" ? todayMatches : matchedAppointments;
 
 	return {
-		hits: scoped.hits,
-		totalMatchedCount: scoped.totalMatchedCount,
+		hits: pool
+			.slice(0, MAX_DISPLAYED_FILTERED_HITS)
+			.map((apt) => mapAppointmentHit(apt, params.todayIso)),
+		totalMatchedCount: pool.length,
 		counts: {
-			all: appointmentHits.length + queueHits.length,
-			appointments: appointmentHits.length,
-			queues: queueHits.length,
+			all: matchedAppointments.length,
+			today: todayMatches.length,
 		},
 		isFiltered: true,
 	};

@@ -30,9 +30,10 @@ export interface ClinicHighlightItem {
 
 export const CLINIC_HIGHLIGHTS: readonly ClinicHighlightItem[] = [
 	{
-		id: "queue-appointments",
-		title: "จัดการคิวตรวจและนัดหมายหน้าเคาน์เตอร์",
-		description: "ติดตามคิวรอตรวจ การนัดหมายวัคซีน และสถานะห้องตรวจแบบเรียลไทม์",
+		id: "appointments",
+		title: "จัดการนัดหมายและการเข้าตรวจหน้าเคาน์เตอร์",
+		description:
+			"ติดตามนัดหมายวันนี้ เคส Walk-in การนัดวัคซีน และสถานะห้องตรวจแบบเรียลไทม์",
 		icon: CalendarClock,
 	},
 	{

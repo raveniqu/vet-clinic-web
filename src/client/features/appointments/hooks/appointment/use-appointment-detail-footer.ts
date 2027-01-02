@@ -5,13 +5,18 @@ import type { AppointmentDetailDialogKind } from "#/client/features/appointments
 export const APPOINTMENT_DETAIL_EDIT_FORM_ID = "appointment-detail-edit-form";
 
 export type DetailFooterPrimaryKind =
-	| "confirm"
-	| "check-in"
-	| "open-queue"
+	| "start-service"
+	| "open-encounter"
+	| "complete-case"
 	| "open-rescheduled"
 	| "rebook"
-	| "reschedule"
-	| "reminder";
+	| "reschedule";
+
+export interface DetailFooterAction {
+	readonly kind: DetailFooterPrimaryKind;
+	readonly label: string;
+	readonly isPending: boolean;
+}
 
 export interface DetailFooterOverflowAction {
 	readonly kind: Exclude<AppointmentDetailDialogKind, null>;
@@ -30,76 +35,65 @@ export function useAppointmentDetailFooter() {
 		isSameDayAsToday,
 		isPastAppointment,
 		isUpdatingAppointment,
-		isUpdatingConfirmation,
-		isCheckingInAppointment,
+		isStartingService,
+		isCompletingAppointment,
 		isMutating,
 		enterEditMode,
 		requestCancelEdit,
 		requestCloseSheet,
 		openDialog,
-		handleConfirmBooking,
-		handleCheckIn,
-		handleOpenQueueBoard,
+		handleStartService,
+		requestCompleteCase,
+		handleOpenEncounter,
 		handleOpenAppointmentById,
 		handleRebookAppointment,
 	} = useAppointmentDetailContext();
 
-	const primaryAction = useMemo<{
-		kind: DetailFooterPrimaryKind;
-		label: string;
-		isPending: boolean;
-	} | null>(() => {
+	const primaryAction = useMemo<DetailFooterAction | null>(() => {
 		if (!appointment) return null;
 
 		switch (appointment.bookingStatus) {
 			case "PENDING_CONFIRMATION":
-				if (isSameDayAsToday) {
-					return {
-						kind: "check-in",
-						label: "เช็คอินเข้าคิว",
-						isPending: isCheckingInAppointment,
-					};
-				}
-				return {
-					kind: "confirm",
-					label: "ยืนยันนัดหมาย",
-					isPending: isUpdatingConfirmation,
-				};
+				return isSameDayAsToday
+					? {
+							kind: "start-service",
+							label: "ส่งเข้าตรวจ",
+							isPending: isStartingService,
+						}
+					: null;
 
 			case "CONFIRMED":
 				if (isSameDayAsToday) {
 					return {
-						kind: "check-in",
-						label: "เช็คอินเข้าคิว",
-						isPending: isCheckingInAppointment,
-					};
-				}
-				if (isPastAppointment) {
-					return {
-						kind: "reschedule",
-						label: "เลื่อนนัดหมายใหม่",
-						isPending: false,
+						kind: "start-service",
+						label: "ส่งเข้าตรวจ",
+						isPending: isStartingService,
 					};
 				}
 				return {
-					kind: "reminder",
-					label: "ส่งแจ้งเตือน / ติดต่อ",
+					kind: "reschedule",
+					label: isPastAppointment ? "เลื่อนนัดหมายใหม่" : "เลื่อนนัดหมาย",
 					isPending: false,
 				};
 
-			case "CHECKED_IN":
 			case "IN_SERVICE":
-				return {
-					kind: "open-queue",
-					label: "เปิดดูในบอร์ดคิว",
-					isPending: false,
-				};
+				return allowedActions.canOpenEncounter
+					? {
+							kind: "open-encounter",
+							label: "เปิดดูห้องตรวจ",
+							isPending: false,
+						}
+					: {
+							kind: "complete-case",
+							label: "ปิดเคส",
+							isPending: isCompletingAppointment,
+						};
 
 			case "COMPLETED":
-				return appointment.linkedQueueEntryId
+				return allowedActions.canOpenEncounter
 					? {
-							kind: "open-queue",
-							label: "เปิดดูในบอร์ดคิว",
+							kind: "open-encounter",
+							label: "เปิดดูเวชระเบียน",
 							isPending: false,
 						}
 					: null;
@@ -122,18 +116,42 @@ export function useAppointmentDetailFooter() {
 					: null;
 		}
 	}, [
+		allowedActions.canOpenEncounter,
 		appointment,
-		isCheckingInAppointment,
+		isCompletingAppointment,
 		isPastAppointment,
 		isSameDayAsToday,
-		isUpdatingConfirmation,
+		isStartingService,
+	]);
+
+	const secondaryAction = useMemo<DetailFooterAction | null>(() => {
+		if (!appointment) return null;
+		if (
+			appointment.bookingStatus === "IN_SERVICE" &&
+			allowedActions.canOpenEncounter &&
+			allowedActions.canCompleteCase
+		) {
+			return {
+				kind: "complete-case",
+				label: "ปิดเคส",
+				isPending: isCompletingAppointment,
+			};
+		}
+		return null;
+	}, [
+		allowedActions.canCompleteCase,
+		allowedActions.canOpenEncounter,
+		appointment,
+		isCompletingAppointment,
 	]);
 
 	const overflowActions = useMemo<readonly DetailFooterOverflowAction[]>(() => {
 		if (!appointment) return [];
 		const list: DetailFooterOverflowAction[] = [];
+		const isOverdueConfirmed =
+			appointment.bookingStatus === "CONFIRMED" && isPastAppointment;
 
-		if (allowedActions.canReschedule) {
+		if (allowedActions.canReschedule && primaryAction?.kind !== "reschedule") {
 			list.push({
 				kind: "reschedule",
 				label: "เลื่อนนัดหมาย (วัน/เวลา)",
@@ -147,7 +165,7 @@ export function useAppointmentDetailFooter() {
 				destructive: false,
 			});
 		}
-		if (allowedActions.canMarkNoShow) {
+		if (allowedActions.canMarkNoShow && !isOverdueConfirmed) {
 			list.push({
 				kind: "no-show",
 				label: "บันทึกไม่มาตามนัด",
@@ -162,19 +180,19 @@ export function useAppointmentDetailFooter() {
 			});
 		}
 		return list;
-	}, [allowedActions, appointment]);
+	}, [allowedActions, appointment, isPastAppointment, primaryAction?.kind]);
 
 	const handlePrimaryClick = useCallback(() => {
 		if (!primaryAction || isMutating) return;
 		switch (primaryAction.kind) {
-			case "confirm":
-				void handleConfirmBooking();
+			case "start-service":
+				void handleStartService();
 				return;
-			case "check-in":
-				void handleCheckIn();
+			case "open-encounter":
+				handleOpenEncounter();
 				return;
-			case "open-queue":
-				handleOpenQueueBoard();
+			case "complete-case":
+				requestCompleteCase();
 				return;
 			case "open-rescheduled":
 				if (appointment?.rescheduledToAppointmentId) {
@@ -187,21 +205,25 @@ export function useAppointmentDetailFooter() {
 			case "reschedule":
 				openDialog("reschedule");
 				return;
-			case "reminder":
-				openDialog("reminder");
-				return;
 		}
 	}, [
 		appointment?.rescheduledToAppointmentId,
-		handleCheckIn,
-		handleConfirmBooking,
 		handleOpenAppointmentById,
-		handleOpenQueueBoard,
+		handleOpenEncounter,
 		handleRebookAppointment,
+		handleStartService,
 		isMutating,
 		openDialog,
 		primaryAction,
+		requestCompleteCase,
 	]);
+
+	const handleSecondaryClick = useCallback(() => {
+		if (!secondaryAction || isMutating) return;
+		if (secondaryAction.kind === "complete-case") {
+			requestCompleteCase();
+		}
+	}, [isMutating, requestCompleteCase, secondaryAction]);
 
 	return {
 		hasAppointment: Boolean(appointment),
@@ -212,12 +234,14 @@ export function useAppointmentDetailFooter() {
 		isMutating,
 		canEditDetails: allowedActions.canEditDetails,
 		primaryAction,
+		secondaryAction,
 		overflowActions,
 		hasOverflowActions: overflowActions.length > 0,
 		handleEnterEdit: enterEditMode,
 		handleCancelEdit: requestCancelEdit,
 		handleClose: requestCloseSheet,
 		handlePrimaryClick,
+		handleSecondaryClick,
 		openDialog,
 	};
 }

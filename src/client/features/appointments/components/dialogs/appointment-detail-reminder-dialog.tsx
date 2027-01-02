@@ -32,7 +32,7 @@ export function AppointmentDetailReminderDialog() {
 		formId,
 		form,
 		appointment,
-		hasPdpaConsent,
+		hasAutoNotificationConsent,
 		selectedChannel,
 		canScheduleReminder,
 		isScheduledMode,
@@ -84,7 +84,7 @@ export function AppointmentDetailReminderDialog() {
 								void form.handleSubmit();
 							}}
 						>
-							{!hasPdpaConsent ? (
+							{!hasAutoNotificationConsent ? (
 								<AppAlert
 									alertType="warning"
 									title="ลูกค้าไม่รับข้อความอัตโนมัติ"

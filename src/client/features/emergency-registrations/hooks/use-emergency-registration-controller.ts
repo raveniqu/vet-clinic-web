@@ -38,18 +38,26 @@ import {
 	INITIAL_EMERGENCY_FORM_VALUES,
 } from "../models/emergency-registration-form.model";
 
-export interface EmergencyQueueSubmitPayload {
-	readonly registration: EmergencyRegistrationResponse;
-	readonly values: EmergencyRegistrationFormValues;
-	readonly resolvedSpeciesCode: string | null;
+export interface EmergencyWalkInSubmitPayload {
+	readonly ownerId?: number;
+	readonly petId?: number;
+	readonly ownerCode?: string;
+	readonly petCode?: string;
+	readonly ownerName: string;
+	readonly phoneNumber: string;
+	readonly petName: string;
+	readonly speciesName?: string;
+	readonly speciesGroup: "CANINE" | "FELINE" | "EXOTIC";
+	readonly visitReason: string;
+	readonly notes: string | null;
 }
 
 export interface UseEmergencyRegistrationControllerOptions {
 	readonly mode: EmergencyModalMode;
 	readonly controlledOpen?: boolean;
 	readonly onControlledOpenChange?: (open: boolean) => void;
-	readonly onQueueSubmit?: (
-		payload: EmergencyQueueSubmitPayload,
+	readonly onWalkInSubmit?: (
+		payload: EmergencyWalkInSubmitPayload,
 	) => Promise<void> | undefined;
 	readonly onDuplicatePhoneJumpToWalkIn?: (phoneNumber: string) => void;
 	readonly onStandaloneSuccess?: (
@@ -84,12 +92,12 @@ export function useEmergencyRegistrationController({
 	mode,
 	controlledOpen,
 	onControlledOpenChange,
-	onQueueSubmit,
+	onWalkInSubmit,
 	onDuplicatePhoneJumpToWalkIn,
 	onStandaloneSuccess,
 }: UseEmergencyRegistrationControllerOptions): EmergencyRegistrationControllerState {
 	const queryClient = useQueryClient();
-	const isQueueMode = mode === "queue";
+	const isQueueMode = mode === "walk-in";
 	const [localOpen, setLocalOpen] = useState(false);
 	const [conflictMessage, setConflictMessage] = useState<string | null>(null);
 	const [conflictMatchedOwner, setConflictMatchedOwner] =
@@ -101,8 +109,8 @@ export function useEmergencyRegistrationController({
 
 	const onControlledOpenChangeRef = useRef(onControlledOpenChange);
 	onControlledOpenChangeRef.current = onControlledOpenChange;
-	const onQueueSubmitRef = useRef(onQueueSubmit);
-	onQueueSubmitRef.current = onQueueSubmit;
+	const onWalkInSubmitRef = useRef(onWalkInSubmit);
+	onWalkInSubmitRef.current = onWalkInSubmit;
 	const onJumpRef = useRef(onDuplicatePhoneJumpToWalkIn);
 	onJumpRef.current = onDuplicatePhoneJumpToWalkIn;
 	const onStandaloneSuccessRef = useRef(onStandaloneSuccess);
@@ -187,17 +195,29 @@ export function useEmergencyRegistrationController({
 				const registration =
 					await registerEmergencyMutation.mutateAsync(registerInput);
 
-				if (isQueueMode && onQueueSubmitRef.current) {
+				if (isQueueMode && onWalkInSubmitRef.current) {
 					setIsQueueSubmitting(true);
 					try {
+						const speciesGroup =
+							value.speciesQuickPick === "CAT"
+								? ("FELINE" as const)
+								: value.speciesQuickPick === "DOG"
+									? ("CANINE" as const)
+									: ("EXOTIC" as const);
 						const resolvedSpeciesCode =
 							speciesCatalogRef.current.speciesCodeById.get(
 								registerInput.petSpeciesId,
-							) ?? null;
-						await onQueueSubmitRef.current({
-							registration,
-							values: value,
-							resolvedSpeciesCode,
+							) ?? undefined;
+						await onWalkInSubmitRef.current({
+							ownerId: registration.ownerId,
+							petId: registration.petId,
+							ownerName: value.firstName.trim(),
+							phoneNumber: registerInput.phoneNumber,
+							petName: value.petName.trim(),
+							speciesName: resolvedSpeciesCode,
+							speciesGroup,
+							visitReason: value.visitReason.trim(),
+							notes: value.notes.trim() || null,
 						});
 					} finally {
 						setIsQueueSubmitting(false);

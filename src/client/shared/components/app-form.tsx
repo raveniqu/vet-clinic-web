@@ -20,6 +20,7 @@ import {
 import { AppDatePicker } from "./app-date-picker";
 import { AppFieldDescription, AppFieldError, AppFieldLabel } from "./app-field";
 import { AppInput, AppTextarea } from "./app-input-group";
+import type { AppRadioCardIconTone } from "./app-radio-group";
 import { AppRadioCard, AppRadioGroup } from "./app-radio-group";
 import { AppSelectContent, AppSelectTrigger } from "./app-select";
 import type { AppToggleTone } from "./app-toggle-group";
@@ -530,6 +531,7 @@ export interface AppFormRadioGroupOption<TValue extends string = string> {
 	label: string;
 	description?: string;
 	icon?: LucideIcon;
+	iconTone?: AppRadioCardIconTone;
 	badge?: ReactNode;
 	disabled?: boolean;
 }
@@ -606,6 +608,7 @@ export function AppFormRadioGroupField<TValue extends string = string>({
 						title={option.label}
 						description={option.description}
 						icon={option.icon}
+						iconTone={option.iconTone}
 						badge={option.badge}
 						disabled={isFieldDisabled || option.disabled}
 						className={cardClassName}

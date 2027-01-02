@@ -33,10 +33,10 @@ export function EncountersMobileEmptyState() {
 				icon: Stethoscope,
 				title: "ยังไม่มีเคสตรวจรักษาในระบบ",
 				description:
-					"เริ่มต้นด้วยการรับเคสจากคิวรอตรวจ หรือเปิดเคสฉุกเฉินตรงเมื่อมีสัตว์ป่วยวิกฤต",
+					"เริ่มต้นด้วยการรับเคสจากนัดหมายวันนี้ หรือเปิดเคสฉุกเฉินตรงเมื่อมีสัตว์ป่วยวิกฤต",
 				actionIcon: permissions.canReceiveFromQueue ? Stethoscope : RefreshCw,
 				actionLabel: permissions.canReceiveFromQueue
-					? "รับเคสจากคิวรอตรวจ"
+					? "รับเคสจากนัดหมายวันนี้"
 					: "โหลดข้อมูลใหม่",
 				onAction: permissions.canReceiveFromQueue
 					? openReceiveFromQueue

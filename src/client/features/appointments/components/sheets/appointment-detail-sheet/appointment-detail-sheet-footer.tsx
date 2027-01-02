@@ -1,4 +1,16 @@
-import { Check, Loader2, MoreHorizontal, Pencil, Save, X } from "lucide-react";
+import {
+	CalendarClock,
+	CalendarPlus,
+	Check,
+	ExternalLink,
+	Loader2,
+	MoreHorizontal,
+	Pencil,
+	Save,
+	Stethoscope,
+	X,
+} from "lucide-react";
+import type { DetailFooterPrimaryKind } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-footer";
 import { useAppointmentDetailFooter } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-footer";
 import { AppDropdownMenuContent } from "#/client/shared/components/app-dropdown-menu";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
@@ -16,6 +28,22 @@ import {
 	TooltipTrigger,
 } from "#/client/shared/shadcn/components/ui/tooltip";
 
+function renderFooterActionIcon(kind: DetailFooterPrimaryKind) {
+	switch (kind) {
+		case "start-service":
+			return <Stethoscope className="size-4" aria-hidden="true" />;
+		case "open-encounter":
+		case "open-rescheduled":
+			return <ExternalLink className="size-4" aria-hidden="true" />;
+		case "rebook":
+			return <CalendarPlus className="size-4" aria-hidden="true" />;
+		case "reschedule":
+			return <CalendarClock className="size-4" aria-hidden="true" />;
+		case "complete-case":
+			return <Check className="size-4" aria-hidden="true" />;
+	}
+}
+
 export function AppointmentDetailSheetFooter() {
 	const {
 		hasAppointment,
@@ -25,12 +53,14 @@ export function AppointmentDetailSheetFooter() {
 		isMutating,
 		canEditDetails,
 		primaryAction,
+		secondaryAction,
 		overflowActions,
 		hasOverflowActions,
 		handleEnterEdit,
 		handleCancelEdit,
 		handleClose,
 		handlePrimaryClick,
+		handleSecondaryClick,
 		openDialog,
 	} = useAppointmentDetailFooter();
 
@@ -164,7 +194,7 @@ export function AppointmentDetailSheetFooter() {
 				</Button>
 			</div>
 
-			<div className="flex items-center gap-2">
+			<div className="flex w-full items-center justify-between gap-2">
 				{canEditDetails ? (
 					<Button
 						type="button"
@@ -178,6 +208,23 @@ export function AppointmentDetailSheetFooter() {
 					</Button>
 				) : null}
 
+				{secondaryAction ? (
+					<Button
+						type="button"
+						variant="outline"
+						disabled={isMutating || secondaryAction.isPending}
+						onClick={handleSecondaryClick}
+						className={BUTTON_TRANSLUCENT_HOVER}
+					>
+						{secondaryAction.isPending ? (
+							<Loader2 className="size-4 animate-spin" aria-hidden="true" />
+						) : (
+							renderFooterActionIcon(secondaryAction.kind)
+						)}
+						<span>{secondaryAction.label}</span>
+					</Button>
+				) : null}
+
 				{primaryAction ? (
 					<Button
 						type="button"
@@ -188,7 +235,7 @@ export function AppointmentDetailSheetFooter() {
 						{primaryAction.isPending ? (
 							<Loader2 className="size-4 animate-spin" aria-hidden="true" />
 						) : (
-							<Check className="size-4" aria-hidden="true" />
+							renderFooterActionIcon(primaryAction.kind)
 						)}
 						<span>{primaryAction.label}</span>
 					</Button>

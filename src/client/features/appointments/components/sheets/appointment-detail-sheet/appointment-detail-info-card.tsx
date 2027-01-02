@@ -1,23 +1,12 @@
-import {
-	CalendarClock,
-	ClockArrowRight,
-	FileText,
-	Lock,
-	Pencil,
-	Tag,
-	User,
-} from "lucide-react";
+import { FileText, Lock, Tag } from "lucide-react";
 import { useAppointmentDetailInfo } from "#/client/features/appointments/hooks/appointment/use-appointment-detail-info";
 import {
 	AppCard,
-	AppCardAction,
 	AppCardContent,
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
-import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
 	ItemContent,
@@ -26,14 +15,7 @@ import {
 import { Separator } from "#/client/shared/shadcn/components/ui/separator";
 
 export function AppointmentDetailInfoCard() {
-	const {
-		hasAppointment,
-		infoView,
-		canEditDetails,
-		canReschedule,
-		handleEnterEdit,
-		handleOpenReschedule,
-	} = useAppointmentDetailInfo();
+	const { hasAppointment, infoView } = useAppointmentDetailInfo();
 
 	if (!hasAppointment || !infoView) return null;
 
@@ -44,81 +26,34 @@ export function AppointmentDetailInfoCard() {
 					<FileText className="size-4 text-primary" aria-hidden="true" />
 					<span>ข้อมูลนัดหมายและรายการบริการ</span>
 				</AppCardTitle>
-
-				{canEditDetails ? (
-					<AppCardAction>
-						<Button
-							type="button"
-							variant="ghost"
-							size="xs"
-							onClick={handleEnterEdit}
-							className={BUTTON_TRANSLUCENT_HOVER}
-						>
-							<Pencil aria-hidden="true" />
-							<span>แก้ไขข้อมูล</span>
-						</Button>
-					</AppCardAction>
-				) : null}
 			</AppCardHeader>
 
 			<AppCardContent>
-				<div className="flex flex-col gap-2">
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<div className="flex items-center gap-2 text-sm">
-							<CalendarClock
-								className="size-4 shrink-0 text-muted-foreground"
-								aria-hidden="true"
-							/>
-							<span className="font-medium text-foreground">
-								{infoView.dateLabel}
-							</span>
-							<span className="text-muted-foreground tabular-nums">
-								{infoView.timeRangeLabel}
-							</span>
-							<Badge variant="secondary" className="tabular-nums">
-								{infoView.durationMinutes} นาที
-							</Badge>
-						</div>
-
-						{canReschedule ? (
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								onClick={handleOpenReschedule}
-								className={BUTTON_TRANSLUCENT_HOVER}
-							>
-								<ClockArrowRight aria-hidden="true" />
-								<span>เลื่อนนัด</span>
-							</Button>
-						) : null}
-					</div>
-
-					<div className="flex items-center gap-2 text-sm">
-						<User
-							className="size-4 shrink-0 text-muted-foreground"
+				<div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+					<span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+						<span
+							className={`size-2 shrink-0 rounded-full ${infoView.typeMeta.badgeDotClass}`}
 							aria-hidden="true"
 						/>
-						<span className="text-muted-foreground">ผู้รับผิดชอบ:</span>
-						<span className="font-medium text-foreground">
-							{infoView.responsibleStaffName}
-						</span>
-					</div>
+						<span>{infoView.typeMeta.label}</span>
+					</span>
 
-					<div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-						<Tag className="size-3 shrink-0" aria-hidden="true" />
-						<span>ช่องทางจอง:</span>
-						<span className="font-medium text-foreground">
-							{infoView.bookingChannelLabel}
+					{!infoView.isWalkIn ? (
+						<span className="inline-flex items-center gap-1">
+							<Tag className="size-3 shrink-0" aria-hidden="true" />
+							<span>ช่องทางจอง:</span>
+							<span className="font-medium text-foreground">
+								{infoView.bookingChannelLabel}
+							</span>
 						</span>
-					</div>
+					) : null}
 				</div>
 
 				<Separator />
 
 				<div className="flex flex-col gap-1">
 					<span className="text-xs font-medium text-muted-foreground">
-						เหตุผลการนัดหมาย / อาการเบื้องต้น
+						{infoView.isWalkIn ? "อาการสำคัญ" : "เหตุผลการนัดหมาย / อาการเบื้องต้น"}
 					</span>
 					<p className="text-sm leading-relaxed text-foreground">
 						{infoView.appointmentReason || "— ไม่ได้ระบุรายละเอียด —"}
@@ -128,7 +63,9 @@ export function AppointmentDetailInfoCard() {
 				<div className="flex flex-col gap-2">
 					<div className="flex items-center justify-between gap-2">
 						<span className="text-xs font-medium text-muted-foreground">
-							บริการที่นัดไว้ ({infoView.services.length} รายการ)
+							{infoView.isWalkIn
+								? `รายการบริการ (${infoView.services.length} รายการ)`
+								: `บริการที่นัดไว้ (${infoView.services.length} รายการ)`}
 						</span>
 						{infoView.totalServiceDuration > 0 ? (
 							<Badge variant="ghost" className="tabular-nums">

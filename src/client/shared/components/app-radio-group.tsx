@@ -62,11 +62,31 @@ export function AppRadioGroup<TValue extends string = string>({
 	);
 }
 
+export type AppRadioCardIconTone =
+	| "default"
+	| "success"
+	| "info"
+	| "warning"
+	| "destructive";
+
+const APP_RADIO_ICON_TONE_CLASSES: Record<AppRadioCardIconTone, string> = {
+	default:
+		"bg-muted text-muted-foreground group-has-data-checked/field-label:bg-primary group-has-data-checked/field-label:text-primary-foreground",
+	success:
+		"bg-success/10 text-success group-has-data-checked/field-label:bg-success group-has-data-checked/field-label:text-success-foreground",
+	info: "bg-info/10 text-info group-has-data-checked/field-label:bg-info group-has-data-checked/field-label:text-info-foreground",
+	warning:
+		"bg-warning/10 text-warning group-has-data-checked/field-label:bg-warning group-has-data-checked/field-label:text-warning-foreground",
+	destructive:
+		"bg-destructive/10 text-destructive group-has-data-checked/field-label:bg-destructive group-has-data-checked/field-label:text-destructive-foreground",
+};
+
 export interface AppRadioCardProps {
 	value: string;
 	title: ReactNode;
 	description?: ReactNode;
 	icon?: LucideIcon;
+	iconTone?: AppRadioCardIconTone;
 	badge?: ReactNode;
 	disabled?: boolean;
 	id?: string;
@@ -79,6 +99,7 @@ export function AppRadioCard({
 	title,
 	description,
 	icon: Icon,
+	iconTone = "default",
 	badge,
 	disabled = false,
 	id,
@@ -103,7 +124,12 @@ export function AppRadioCard({
 			>
 				<div className="flex min-w-0 flex-1 items-center gap-3">
 					{Icon ? (
-						<div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-has-data-checked/field-label:bg-primary group-has-data-checked/field-label:text-primary-foreground">
+						<div
+							className={cn(
+								"flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
+								APP_RADIO_ICON_TONE_CLASSES[iconTone],
+							)}
+						>
 							<Icon className="size-4" aria-hidden="true" />
 						</div>
 					) : null}

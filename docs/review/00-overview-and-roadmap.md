@@ -1,10 +1,13 @@
-# 00 — ภาพรวมการพัฒนา Domain 02 (Appointment & Queue Management) และแผนการส่งมอบสำหรับคลินิกหมอคนเดียว
+# 00 — ภาพรวมการพัฒนา Domain 02 (Appointment Management) และแผนการส่งมอบสำหรับคลินิกหมอคนเดียว
 
-> **วัตถุประสงค์:** เอกสารแม่บทสำหรับการทบทวนขอบเขต การแยกโดเมนบนหน้าจอ `/appointments` และการจัดลำดับการพัฒนา Backend API **Domain 02 (Appointment & Queue Management)** ต่อจาก **Domain 01 (Owners & Pets)** ในบริบท **คลินิกเจ้าของคนเดียวและสัตวแพทย์คนเดียว (Solo-Vet / Mode 1)** โดยใช้ตอบคำถามเชิงเทคนิคและป้องกันการตัดขอบเขตสำคัญออกผิดจุดระหว่างคุยกับทีม Backend
+> [!NOTE]
+> **อัปเดตล่าสุด (ถอดระบบ Queue):** ระบบยกเลิกหน้า `/queues`, ตาราง `appointment.queue_entries`, บัตรคิว `Q-xxx` และสถานะ `CHECKED_IN` แล้ว โดยรวม Flow เข้าหน้า `/appointments` (ปุ่ม "นัดหมายวันนี้" และ Split Button "สร้างนัดหมายใหม่ ▾" → Walk-in / รับเคสฉุกเฉินด่วน) และใช้ 4 ขั้นตอน `จองนัด → ยืนยันนัด → เข้าตรวจ → ปิดเคส` เชื่อมตรงกับ `Encounter` ดูสเปกล่าสุดที่ [02.Appointment_Management.md](../BusinessDomain/02.Appointment_Management.md) และ [02.appointment.md](../Database/02.appointment.md)
+
+> **วัตถุประสงค์:** เอกสารแม่บทสำหรับการทบทวนขอบเขต การแยกโดเมนบนหน้าจอ `/appointments` และการจัดลำดับการพัฒนา Backend API **Domain 02 (Appointment Management)** ต่อจาก **Domain 01 (Owners & Pets)** ในบริบท **คลินิกเจ้าของคนเดียวและสัตวแพทย์คนเดียว (Solo-Vet / Mode 1)** โดยใช้ตอบคำถามเชิงเทคนิคและป้องกันการตัดขอบเขตสำคัญออกผิดจุดระหว่างคุยกับทีม Backend
 >
 > **อ้างอิงเอกสารต้นทาง:**
-> - ข้อกำหนดธุรกิจ: [`02.Appointment_and_Queue_Management.md`](../BusinessDomain/02.Appointment_and_Queue_Management.md)
-> - โครงสร้างฐานข้อมูล: [`02.appointment_and_queue.md`](../Database/02.appointment_and_queue.md)
+> - ข้อกำหนดธุรกิจ: [`02.Appointment_Management.md`](../BusinessDomain/02.Appointment_Management.md)
+> - โครงสร้างฐานข้อมูล: [`02.appointment.md`](../Database/02.appointment.md)
 > - เส้นทางผู้ใช้งาน: [`00-master-journey-map.md`](../UserJourneys/00-master-journey-map.md), [`01-personas-and-roles.md`](../UserJourneys/01-personas-and-roles.md) และ `J-01`, `J-03`, `J-05`–`J-10`, `J-12`
 > - มาตรฐาน Backend API (จาก Domain 01): `vet-clinic-server` OpenAPI 3.1.0 (`REST /api/v1/*`, `snake_case`, `session_id` cookie, `error_message` JSON, `uow.run`)
 
@@ -33,7 +36,7 @@ flowchart TB
     UI["หน้า /appointments (2 โหมด: Queue + Appointment)"]
 
     D01["Domain 01: Owner & Pet<br/>(Backend เสร็จแล้ว — Real API)"]
-    D02["Domain 02: Appointment & Queue<br/>(เป้าหมายหลัก — 5 ตาราง — Mock 100%)"]
+    D02["Domain 02: Appointment Management<br/>(เป้าหมายหลัก — 5 ตาราง — Mock 100%)"]
     D00["Domain 00: Core Config<br/>(Prerequisite — Mock 100%)"]
     D06["Domain 06: Staff & Schedules<br/>(Prerequisite — Mock 100%)"]
     D03["Domain 03: Clinical & Recall<br/>(Future Domain — Mock ปะปนใน D02 Store)"]

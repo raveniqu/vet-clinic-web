@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 import { useAppointmentImpactedContext } from "#/client/features/appointments/contexts/appointment/appointment-impacted.context";
-import type { ImpactedCauseFilter } from "#/client/features/appointments/models/appointment/appointment-impacted.model";
 
 export function useAppointmentImpactedListBody() {
 	const {
@@ -18,14 +17,13 @@ export function useAppointmentImpactedListBody() {
 	} = useAppointmentImpactedContext();
 
 	const handleCauseFilterChange = useCallback(
-		(nextValues: readonly unknown[]) => {
-			const next = nextValues[0];
+		(nextValue: unknown) => {
 			if (
-				next === "ALL" ||
-				next === "CLINIC_EXCEPTION" ||
-				next === "CLINIC_CLOSURE"
+				nextValue === "ALL" ||
+				nextValue === "CLINIC_EXCEPTION" ||
+				nextValue === "CLINIC_CLOSURE"
 			) {
-				setCauseFilter(next as ImpactedCauseFilter);
+				setCauseFilter(nextValue);
 			}
 		},
 		[setCauseFilter],
@@ -41,6 +39,7 @@ export function useAppointmentImpactedListBody() {
 	return {
 		causeFilter,
 		pdpaPhoneOnly,
+		showPhoneFilter: counts.pdpaPhoneCount > 0 || pdpaPhoneOnly,
 		hasActiveFilters,
 		counts,
 		filteredCount,

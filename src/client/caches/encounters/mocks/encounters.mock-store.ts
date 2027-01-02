@@ -1,7 +1,13 @@
 import {
 	cancelFollowUpInStore,
 	completeFollowUpFromClinicalInAppointmentStore,
+	createEmergencyWalkInAppointmentRecordInStore,
+	createWalkInAppointmentRecordInStore,
+	getAppointmentByIdFromStore,
 	getAppointmentsBoardSnapshotSync,
+	markAppointmentCompletedInStore,
+	markAppointmentInServiceInStore,
+	syncAppointmentFromEncounterStatusInStore,
 	syncAppointmentPetDeceasedInStore,
 	syncVaccinePlanStatusFromClinicalInAppointmentStore,
 	upsertFollowUpFromClinicalInAppointmentStore,
@@ -34,24 +40,28 @@ import {
 	getPharmacyProductsSnapshotSync,
 	validateInClinicVaccineDispenseInPharmacyStore,
 } from "#/client/caches/pharmacy/mocks/pharmacy.mock-store";
-import {
-	attachLinkedEncounterToQueueEntryInStore,
-	getQueueBoardSnapshotSync,
-	receiveQueueEntryIntoEncounterInStore,
-	registerQueueBoardSyncListener,
-	syncQueueEntryFromEncounterCancellationInStore,
-	syncQueueEntryFromEncounterStatusInStore,
-	syncQueueEntryPetDeceasedInStore,
-	syncQueueEntrySafetyFromEncounterInStore,
-} from "#/client/caches/queues/mocks/queues.mock-store";
 import type { MockSessionActor } from "#/client/caches/shared/mock-actor.helper";
 import { FALLBACK_MOCK_ACTOR } from "#/client/caches/shared/mock-actor.helper";
 import type { RealPatientHydrationMap } from "#/client/caches/shared/real-patient-hydration";
 import { registerPatientHydrationListener } from "#/client/caches/shared/real-patient-hydration";
 import { addDaysToIsoDate } from "#/client/shared/helpers/bangkok-time.helper";
 import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
-import { resolveDefaultEncounterTypeFromQueue } from "#/shared/helpers/encounter-queue-type.helper";
-import type { RecallFollowUpItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
+import { resolveDefaultEncounterTypeFromAppointment } from "#/shared/helpers/encounter-appointment-type.helper";
+import type {
+	CompleteAppointmentInput,
+	CreateEmergencyWalkInAppointmentInput,
+	CreateWalkInAppointmentInput,
+	StartAppointmentServiceInput,
+} from "#/shared/schemas/appointments/appointment-inputs.schema";
+import {
+	completeAppointmentInputSchema,
+	startAppointmentServiceInputSchema,
+} from "#/shared/schemas/appointments/appointment-inputs.schema";
+import type {
+	AppointmentItemDto,
+	AppointmentMutationResponse,
+	RecallFollowUpItemDto,
+} from "#/shared/schemas/appointments/appointment-responses.schema";
 import type {
 	DiagnosticTypeDto,
 	EncounterDocumentTypeDto,
@@ -94,7 +104,7 @@ import type {
 	EncounterUpdatePetChronicConditionStatusInput,
 	MarkPetDeceasedFromEncounterInput,
 	PivotEncounterTypeInput,
-	ReceiveEncounterFromQueueInput,
+	ReceiveEncounterFromAppointmentInput,
 	RecordAnesthesiaMonitoringLogInput,
 	RecordEncounterInClinicMedicationInput,
 	RecordVitalSignInput,
@@ -147,7 +157,7 @@ import {
 	encounterUpdatePetChronicConditionStatusInputSchema,
 	markPetDeceasedFromEncounterInputSchema,
 	pivotEncounterTypeInputSchema,
-	receiveEncounterFromQueueInputSchema,
+	receiveEncounterFromAppointmentInputSchema,
 	recordAnesthesiaMonitoringLogInputSchema,
 	recordEncounterInClinicMedicationInputSchema,
 	recordVitalSignInputSchema,
@@ -222,10 +232,6 @@ import type {
 	PetAllergyRecordsResponse,
 	PetDemographicsDto,
 } from "#/shared/schemas/pets/pet-responses.schema";
-import type {
-	QueueBoardResponse,
-	QueueEntryDto,
-} from "#/shared/schemas/queues/queue-responses.schema";
 import type { EncounterDetailSeedExtension } from "./encounters.mock-seed";
 import {
 	createInitialEncountersSeed,
@@ -282,7 +288,6 @@ interface EncountersMockState {
 	nextSurgeryRecordId: number;
 	nextSurgerySequenceNumber: number;
 	nextMonitoringLogId: number;
-	isSyncingWithQueue: boolean;
 }
 
 function getBangkokNowIso(): string {
@@ -520,7 +525,6 @@ function createInitialMockState(): EncountersMockState {
 		nextSurgeryRecordId: maxSurgeryRecordId + 1,
 		nextSurgerySequenceNumber: 10,
 		nextMonitoringLogId: maxMonitoringLogId + 1,
-		isSyncingWithQueue: false,
 	};
 }
 
@@ -541,188 +545,46 @@ function resolveActor(actor?: MockSessionActor): MockSessionActor {
 	return actor ?? FALLBACK_MOCK_ACTOR;
 }
 
-function buildEncounterFromQueueEntry(params: {
+function buildEncounterFromAppointment(params: {
 	encounterId: number;
 	encounterNumber: string;
-	entry: QueueEntryDto;
+	appointment: AppointmentItemDto;
 	encounterType: EncounterTypeDto;
 	chiefComplaint: string | null;
 	startedAt: string;
 }): EncounterListItemDto {
-	const { entry } = params;
+	const { appointment } = params;
 	return encounterListItemSchema.parse({
 		encounterId: params.encounterId,
 		encounterNumber: params.encounterNumber,
-		queueEntryId: entry.queueEntryId,
-		queueDate: entry.queueDate,
-		queueNumber: entry.queueNumber,
-		queueSequenceNumber: entry.sequenceNumber,
-		appointmentId: entry.appointmentSummary?.appointmentId ?? null,
-		petId: entry.petId,
-		petCode: entry.petCode,
-		petName: entry.petName,
-		speciesName: entry.speciesName,
-		speciesGroup: entry.speciesGroup,
-		breedName: entry.breedName,
-		petStatus: entry.petStatus,
-		ownerId: entry.ownerId,
-		ownerCode: entry.ownerCode,
-		ownerName: entry.ownerName,
-		ownerPhone: entry.ownerPhone,
-		ownerIsJuristic: entry.ownerIsJuristic,
-		registrationCompleteness: entry.registrationCompleteness,
+		appointmentId: appointment.appointmentId,
+		appointmentNumber: appointment.appointmentNumber,
+		petId: appointment.petId,
+		petCode: appointment.petCode,
+		petName: appointment.petName,
+		speciesName: appointment.speciesName,
+		speciesGroup: appointment.speciesGroup,
+		breedName: appointment.breedName,
+		petStatus: appointment.petStatus,
+		ownerId: appointment.ownerId,
+		ownerCode: appointment.ownerCode,
+		ownerName: appointment.ownerName,
+		ownerPhone: appointment.ownerPhone,
+		ownerIsJuristic: false,
+		registrationCompleteness: "COMPLETE",
 		encounterType: params.encounterType,
-		isEmergency: entry.priorityLevel === "EMERGENCY",
+		isEmergency: appointment.priorityLevel === "EMERGENCY",
 		chiefComplaint: params.chiefComplaint,
-		allergyAssessmentStatus: entry.clinicalSafety.allergyAssessmentStatus,
-		conditionAssessmentStatus: entry.clinicalSafety.conditionAssessmentStatus,
-		encounterStatus:
-			entry.queueStatus === "COMPLETED"
-				? "CLOSED"
-				: entry.queueStatus === "CANCELLED"
-					? "CANCELLED"
-					: "IN_PROGRESS",
+		allergyAssessmentStatus: "UNASSESSED",
+		conditionAssessmentStatus: "UNASSESSED",
+		encounterStatus: "IN_PROGRESS",
 		startedAt: params.startedAt,
-		closedAt:
-			entry.queueStatus === "COMPLETED"
-				? (entry.completedAt ?? params.startedAt)
-				: entry.queueStatus === "CANCELLED"
-					? entry.updatedAt
-					: null,
-		closedByName:
-			entry.queueStatus === "COMPLETED" || entry.queueStatus === "CANCELLED"
-				? FALLBACK_MOCK_ACTOR.fullName
-				: null,
-		cancellationReason:
-			entry.queueStatus === "CANCELLED"
-				? (entry.cancellationReason ?? "ยกเลิกจากคิวตรวจ")
-				: null,
+		closedAt: null,
+		closedByName: null,
+		cancellationReason: null,
 		updatedAt: params.startedAt,
 	});
 }
-
-function syncEncountersFromQueueBoardInStore(board: QueueBoardResponse): void {
-	if (mockState.isSyncingWithQueue) {
-		return;
-	}
-
-	const entriesById = new Map<number, QueueEntryDto>(
-		board.queueEntries.map((entry) => [entry.queueEntryId, entry]),
-	);
-
-	mockState.encounters = mockState.encounters.map((existing) => {
-		if (existing.queueEntryId === null) {
-			return existing;
-		}
-		const queueEntry = entriesById.get(existing.queueEntryId);
-		if (!queueEntry) {
-			return existing;
-		}
-
-		const nextVetName = FALLBACK_MOCK_ACTOR.fullName;
-		let nextStatus = existing.encounterStatus;
-		let nextClosedAt = existing.closedAt;
-		let nextClosedByName = existing.closedByName;
-		let nextCancellationReason = existing.cancellationReason;
-		let nextUpdatedAt = existing.updatedAt;
-
-		if (
-			queueEntry.queueStatus === "CANCELLED" &&
-			existing.encounterStatus !== "CLOSED" &&
-			existing.encounterStatus !== "CANCELLED"
-		) {
-			nextStatus = "CANCELLED";
-			nextClosedAt = queueEntry.updatedAt;
-			nextClosedByName = nextVetName;
-			nextCancellationReason =
-				queueEntry.cancellationReason ?? "ยกเลิกจากคิวตรวจ";
-			nextUpdatedAt = queueEntry.updatedAt;
-		} else if (
-			queueEntry.queueStatus === "COMPLETED" &&
-			existing.encounterStatus !== "CLOSED" &&
-			existing.encounterStatus !== "CANCELLED"
-		) {
-			nextStatus = "CLOSED";
-			nextClosedAt = queueEntry.completedAt ?? queueEntry.updatedAt;
-			nextClosedByName = nextVetName;
-			nextUpdatedAt = queueEntry.updatedAt;
-		}
-
-		return {
-			...existing,
-			petName: queueEntry.petName,
-			speciesName: queueEntry.speciesName,
-			speciesGroup: queueEntry.speciesGroup,
-			breedName: queueEntry.breedName,
-			petStatus: queueEntry.petStatus,
-			ownerName: queueEntry.ownerName,
-			ownerPhone: queueEntry.ownerPhone,
-			ownerIsJuristic: queueEntry.ownerIsJuristic,
-			registrationCompleteness: queueEntry.registrationCompleteness,
-			isEmergency:
-				existing.isEmergency || queueEntry.priorityLevel === "EMERGENCY",
-			allergyAssessmentStatus:
-				queueEntry.clinicalSafety.allergyAssessmentStatus,
-			conditionAssessmentStatus:
-				queueEntry.clinicalSafety.conditionAssessmentStatus,
-			encounterStatus: nextStatus,
-			closedAt: nextClosedAt,
-			closedByName: nextClosedByName,
-			cancellationReason: nextCancellationReason,
-			updatedAt: nextUpdatedAt,
-		};
-	});
-
-	for (const entry of board.queueEntries) {
-		if (entry.queueStatus !== "IN_SERVICE") {
-			continue;
-		}
-		const hasLinkedEncounter = mockState.encounters.some(
-			(item) =>
-				item.queueEntryId === entry.queueEntryId &&
-				item.encounterStatus !== "CANCELLED",
-		);
-		if (hasLinkedEncounter) {
-			continue;
-		}
-
-		const encounterId = mockState.nextEncounterId;
-		mockState.nextEncounterId += 1;
-		const encounterNumber = buildEncounterNumber({
-			todayIso: mockState.referenceTodayIso,
-			isEmergency: entry.priorityLevel === "EMERGENCY",
-			sequenceNumber: encounterId,
-		});
-		const startedAt = entry.serviceStartedAt ?? entry.updatedAt;
-		const encounter = buildEncounterFromQueueEntry({
-			encounterId,
-			encounterNumber,
-			entry,
-			encounterType: resolveDefaultEncounterTypeFromQueue({
-				priorityLevel: entry.priorityLevel,
-				appointmentType: entry.appointmentSummary?.appointmentType ?? null,
-			}),
-			chiefComplaint: entry.visitReason,
-			startedAt,
-		});
-
-		mockState.encounters.unshift(encounter);
-		attachLinkedEncounterToQueueEntryInStore({
-			queueEntryId: entry.queueEntryId,
-			linkedEncounter: {
-				encounterId: encounter.encounterId,
-				encounterNumber: encounter.encounterNumber,
-				encounterStatus: encounter.encounterStatus,
-				startedAt: encounter.startedAt,
-				closedAt: encounter.closedAt,
-			},
-		});
-	}
-}
-
-registerQueueBoardSyncListener((board) => {
-	syncEncountersFromQueueBoardInStore(board);
-});
 
 let isEncountersHydrationApplied = false;
 
@@ -828,16 +690,10 @@ function compareEncountersEmergencyFirst(
 		return b.encounterId - a.encounterId;
 	}
 
-	const aDate = a.queueDate ?? a.startedAt.slice(0, 10);
-	const bDate = b.queueDate ?? b.startedAt.slice(0, 10);
+	const aDate = a.startedAt.slice(0, 10);
+	const bDate = b.startedAt.slice(0, 10);
 	if (aDate !== bDate) {
 		return bDate.localeCompare(aDate);
-	}
-
-	const aSeq = a.queueSequenceNumber ?? Number.MAX_SAFE_INTEGER;
-	const bSeq = b.queueSequenceNumber ?? Number.MAX_SAFE_INTEGER;
-	if (aSeq !== bSeq) {
-		return aSeq - bSeq;
 	}
 
 	const startedDiff = Date.parse(b.startedAt) - Date.parse(a.startedAt);
@@ -878,16 +734,12 @@ function computeEncountersSummary(): EncounterSummaryResponse {
 }
 
 export async function getEncountersSummaryInStore(): Promise<EncounterSummaryResponse> {
-	syncEncountersFromQueueBoardInStore(getQueueBoardSnapshotSync());
 	return computeEncountersSummary();
 }
 
 export async function getEncountersListInStore(
 	rawInput?: EncounterListQueryInput,
 ): Promise<EncounterListResponse> {
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
-
 	const parsed = encounterListQueryInputSchema.parse(rawInput ?? {});
 	const normalizedSearch = parsed.search?.trim().toLowerCase() ?? "";
 
@@ -920,7 +772,7 @@ export async function getEncountersListInStore(
 		if (normalizedSearch.length > 0) {
 			const haystack = [
 				row.encounterNumber,
-				row.queueNumber ?? "",
+				row.appointmentNumber ?? "",
 				row.petName,
 				row.petCode,
 				row.speciesName,
@@ -960,33 +812,35 @@ export async function getEncountersListInStore(
 	});
 }
 
-export async function receiveEncounterFromQueueInStore(
-	rawInput: ReceiveEncounterFromQueueInput,
+export async function receiveEncounterFromAppointmentInStore(
+	rawInput: ReceiveEncounterFromAppointmentInput,
 ): Promise<EncounterMutationResponse> {
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
+	const parsed = receiveEncounterFromAppointmentInputSchema.parse(rawInput);
+	const appointment = getAppointmentByIdFromStore(parsed.appointmentId);
+	if (!appointment) {
+		throw new Error("ไม่พบนัดหมายที่ต้องการส่งเข้าตรวจ");
+	}
+	if (
+		appointment.bookingStatus === "CANCELLED" ||
+		appointment.bookingStatus === "NO_SHOW" ||
+		appointment.bookingStatus === "RESCHEDULED"
+	) {
+		throw new Error("ไม่สามารถส่งเข้าตรวจนัดหมายในสถานะปัจจุบันได้");
+	}
 
-	const parsed = receiveEncounterFromQueueInputSchema.parse(rawInput);
 	const existingActive = mockState.encounters.find(
 		(row) =>
-			row.queueEntryId === parsed.queueEntryId &&
+			row.appointmentId === parsed.appointmentId &&
 			row.encounterStatus !== "CANCELLED",
 	);
 	if (existingActive) {
-		throw new Error("คิวนี้มีเคสตรวจรักษาที่เปิดอยู่แล้ว");
-	}
-
-	const queueEntry = board.queueEntries.find(
-		(entry) => entry.queueEntryId === parsed.queueEntryId,
-	);
-	if (!queueEntry) {
-		throw new Error("ไม่พบรายการคิวรอตรวจที่ต้องการรับเข้าห้องตรวจ");
+		throw new Error("นัดหมายนี้มีเวชระเบียนที่เปิดอยู่แล้ว");
 	}
 
 	const nowIso = getBangkokNowIso();
 	const encounterId = mockState.nextEncounterId;
 	mockState.nextEncounterId += 1;
-	const isEmergency = queueEntry.priorityLevel === "EMERGENCY";
+	const isEmergency = appointment.priorityLevel === "EMERGENCY";
 	const encounterNumber = buildEncounterNumber({
 		todayIso: mockState.referenceTodayIso,
 		isEmergency,
@@ -994,47 +848,312 @@ export async function receiveEncounterFromQueueInStore(
 	});
 	const resolvedType =
 		parsed.encounterType ??
-		resolveDefaultEncounterTypeFromQueue({
-			priorityLevel: queueEntry.priorityLevel,
-			appointmentType: queueEntry.appointmentSummary?.appointmentType ?? null,
+		resolveDefaultEncounterTypeFromAppointment({
+			priorityLevel: appointment.priorityLevel,
+			appointmentType: appointment.appointmentType,
 		});
 	const resolvedChiefComplaint =
 		parsed.chiefComplaint !== undefined
 			? parsed.chiefComplaint
-			: queueEntry.visitReason;
+			: appointment.appointmentReason;
 
-	let updatedQueueEntry: QueueEntryDto;
-	mockState.isSyncingWithQueue = true;
-	try {
-		updatedQueueEntry = receiveQueueEntryIntoEncounterInStore({
-			queueEntryId: parsed.queueEntryId,
-			linkedEncounter: {
-				encounterId,
-				encounterNumber,
-				encounterStatus: "IN_PROGRESS",
-				startedAt: nowIso,
-				closedAt: null,
-			},
-		});
-	} finally {
-		mockState.isSyncingWithQueue = false;
-	}
-
-	const createdEncounter = buildEncounterFromQueueEntry({
+	const updatedAppointment = markAppointmentInServiceInStore({
+		appointmentId: appointment.appointmentId,
 		encounterId,
 		encounterNumber,
-		entry: updatedQueueEntry,
+		encounterStatus: "IN_PROGRESS",
+	});
+	if (!updatedAppointment) {
+		throw new Error("ไม่สามารถอัปเดตสถานะนัดหมายได้");
+	}
+
+	const createdEncounter = buildEncounterFromAppointment({
+		encounterId,
+		encounterNumber,
+		appointment: updatedAppointment,
 		encounterType: resolvedType,
 		chiefComplaint: resolvedChiefComplaint,
 		startedAt: nowIso,
 	});
-
 	mockState.encounters.unshift(createdEncounter);
 
 	return encounterMutationResponseSchema.parse({
 		encounter: structuredClone(createdEncounter),
 		summary: computeEncountersSummary(),
 	});
+}
+
+export async function startEncounterFromAppointmentInStore(
+	rawInput: StartAppointmentServiceInput,
+): Promise<AppointmentMutationResponse & { encounter: EncounterListItemDto }> {
+	const parsed = startAppointmentServiceInputSchema.parse(rawInput);
+	const appointment = getAppointmentByIdFromStore(parsed.appointmentId);
+	if (!appointment) {
+		throw new Error("ไม่พบนัดหมายที่ต้องการส่งเข้าตรวจ");
+	}
+	if (
+		appointment.bookingStatus === "CANCELLED" ||
+		appointment.bookingStatus === "NO_SHOW" ||
+		appointment.bookingStatus === "RESCHEDULED"
+	) {
+		throw new Error("ไม่สามารถส่งเข้าตรวจนัดหมายในสถานะปัจจุบันได้");
+	}
+
+	const existingEncounter = mockState.encounters.find(
+		(row) =>
+			(appointment.linkedEncounterId !== null &&
+				row.encounterId === appointment.linkedEncounterId) ||
+			(row.appointmentId === appointment.appointmentId &&
+				row.encounterStatus !== "CANCELLED"),
+	);
+	if (existingEncounter) {
+		const updatedAppointment = markAppointmentInServiceInStore({
+			appointmentId: appointment.appointmentId,
+			encounterId: existingEncounter.encounterId,
+			encounterNumber: existingEncounter.encounterNumber,
+			encounterStatus: existingEncounter.encounterStatus,
+			priorityLevel: parsed.priorityLevel,
+			notes: parsed.notes,
+		});
+		return {
+			appointment: updatedAppointment ?? appointment,
+			encounter: structuredClone(existingEncounter),
+			board: getAppointmentsBoardSnapshotSync(),
+		};
+	}
+
+	const nowIso = getBangkokNowIso();
+	const encounterId = mockState.nextEncounterId;
+	mockState.nextEncounterId += 1;
+	const priorityLevel = parsed.priorityLevel ?? appointment.priorityLevel;
+	const isEmergency = priorityLevel === "EMERGENCY";
+	const encounterNumber = buildEncounterNumber({
+		todayIso: mockState.referenceTodayIso,
+		isEmergency,
+		sequenceNumber: encounterId,
+	});
+
+	const updatedAppointment = markAppointmentInServiceInStore({
+		appointmentId: appointment.appointmentId,
+		encounterId,
+		encounterNumber,
+		encounterStatus: "IN_PROGRESS",
+		priorityLevel,
+		notes: parsed.notes,
+	});
+	if (!updatedAppointment) {
+		throw new Error("ไม่สามารถอัปเดตสถานะนัดหมายได้");
+	}
+
+	const createdEncounter = buildEncounterFromAppointment({
+		encounterId,
+		encounterNumber,
+		appointment: updatedAppointment,
+		encounterType: resolveDefaultEncounterTypeFromAppointment({
+			priorityLevel,
+			appointmentType: appointment.appointmentType,
+		}),
+		chiefComplaint: appointment.appointmentReason,
+		startedAt: nowIso,
+	});
+	mockState.encounters.unshift(createdEncounter);
+
+	return {
+		appointment: updatedAppointment,
+		encounter: structuredClone(createdEncounter),
+		board: getAppointmentsBoardSnapshotSync(),
+	};
+}
+
+export async function createWalkInCaseInStore(
+	rawInput: CreateWalkInAppointmentInput,
+): Promise<AppointmentMutationResponse & { encounter: EncounterListItemDto }> {
+	const createdAppointment = createWalkInAppointmentRecordInStore(rawInput);
+	const nowIso = getBangkokNowIso();
+	const encounterId = mockState.nextEncounterId;
+	mockState.nextEncounterId += 1;
+	const isEmergency = createdAppointment.priorityLevel === "EMERGENCY";
+	const encounterNumber = buildEncounterNumber({
+		todayIso: mockState.referenceTodayIso,
+		isEmergency,
+		sequenceNumber: encounterId,
+	});
+
+	const updatedAppointment = markAppointmentInServiceInStore({
+		appointmentId: createdAppointment.appointmentId,
+		encounterId,
+		encounterNumber,
+		encounterStatus: "IN_PROGRESS",
+	});
+	const finalAppointment = updatedAppointment ?? createdAppointment;
+
+	const createdEncounter = encounterListItemSchema.parse({
+		encounterId,
+		encounterNumber,
+		appointmentId: finalAppointment.appointmentId,
+		appointmentNumber: finalAppointment.appointmentNumber,
+		petId: rawInput.petSnapshot.petId,
+		petCode: rawInput.petSnapshot.petCode,
+		petName: rawInput.petSnapshot.petName,
+		speciesName: rawInput.petSnapshot.speciesName,
+		speciesGroup: rawInput.petSnapshot.speciesGroup,
+		breedName: rawInput.petSnapshot.breedName,
+		petStatus: rawInput.petSnapshot.petStatus,
+		ownerId: rawInput.petSnapshot.ownerId,
+		ownerCode: rawInput.petSnapshot.ownerCode,
+		ownerName: rawInput.petSnapshot.ownerName,
+		ownerPhone: rawInput.petSnapshot.ownerPhone,
+		ownerIsJuristic: rawInput.petSnapshot.ownerIsJuristic,
+		registrationCompleteness: rawInput.petSnapshot.registrationCompleteness,
+		encounterType: resolveDefaultEncounterTypeFromAppointment({
+			priorityLevel: finalAppointment.priorityLevel,
+			appointmentType: finalAppointment.appointmentType,
+		}),
+		isEmergency,
+		chiefComplaint: rawInput.visitReason,
+		allergyAssessmentStatus:
+			rawInput.petSnapshot.clinicalSafety.allergyAssessmentStatus,
+		conditionAssessmentStatus:
+			rawInput.petSnapshot.clinicalSafety.conditionAssessmentStatus,
+		encounterStatus: "IN_PROGRESS",
+		startedAt: nowIso,
+		closedAt: null,
+		closedByName: null,
+		cancellationReason: null,
+		updatedAt: nowIso,
+	});
+	mockState.encounters.unshift(createdEncounter);
+
+	return {
+		appointment: finalAppointment,
+		encounter: structuredClone(createdEncounter),
+		board: getAppointmentsBoardSnapshotSync(),
+	};
+}
+
+export async function createEmergencyWalkInCaseInStore(
+	rawInput: CreateEmergencyWalkInAppointmentInput,
+): Promise<AppointmentMutationResponse & { encounter: EncounterListItemDto }> {
+	const createdAppointment =
+		createEmergencyWalkInAppointmentRecordInStore(rawInput);
+	const nowIso = getBangkokNowIso();
+	const encounterId = mockState.nextEncounterId;
+	mockState.nextEncounterId += 1;
+	const encounterNumber = buildEncounterNumber({
+		todayIso: mockState.referenceTodayIso,
+		isEmergency: true,
+		sequenceNumber: encounterId,
+	});
+
+	const updatedAppointment = markAppointmentInServiceInStore({
+		appointmentId: createdAppointment.appointmentId,
+		encounterId,
+		encounterNumber,
+		encounterStatus: "IN_PROGRESS",
+	});
+	const finalAppointment = updatedAppointment ?? createdAppointment;
+
+	const createdEncounter = encounterListItemSchema.parse({
+		encounterId,
+		encounterNumber,
+		appointmentId: finalAppointment.appointmentId,
+		appointmentNumber: finalAppointment.appointmentNumber,
+		petId: finalAppointment.petId,
+		petCode: finalAppointment.petCode,
+		petName: finalAppointment.petName,
+		speciesName: finalAppointment.speciesName,
+		speciesGroup: finalAppointment.speciesGroup,
+		breedName: finalAppointment.breedName,
+		petStatus: finalAppointment.petStatus,
+		ownerId: finalAppointment.ownerId,
+		ownerCode: finalAppointment.ownerCode,
+		ownerName: finalAppointment.ownerName,
+		ownerPhone: finalAppointment.ownerPhone,
+		ownerIsJuristic: false,
+		registrationCompleteness: "EMERGENCY_MINIMAL",
+		encounterType: "EMERGENCY",
+		isEmergency: true,
+		chiefComplaint: rawInput.visitReason,
+		allergyAssessmentStatus: "UNASSESSED",
+		conditionAssessmentStatus: "UNASSESSED",
+		encounterStatus: "IN_PROGRESS",
+		startedAt: nowIso,
+		closedAt: null,
+		closedByName: null,
+		cancellationReason: null,
+		updatedAt: nowIso,
+	});
+	mockState.encounters.unshift(createdEncounter);
+
+	return {
+		appointment: finalAppointment,
+		encounter: structuredClone(createdEncounter),
+		board: getAppointmentsBoardSnapshotSync(),
+	};
+}
+
+export async function closeEncounterFromAppointmentInStore(
+	rawInput: CompleteAppointmentInput,
+	actor?: MockSessionActor,
+): Promise<AppointmentMutationResponse> {
+	const parsed = completeAppointmentInputSchema.parse(rawInput);
+	const appointment = getAppointmentByIdFromStore(parsed.appointmentId);
+	if (!appointment) {
+		throw new Error("ไม่พบนัดหมายที่ต้องการปิดเคส");
+	}
+	if (appointment.bookingStatus === "COMPLETED") {
+		return {
+			appointment,
+			board: getAppointmentsBoardSnapshotSync(),
+		};
+	}
+
+	const nowIso = getBangkokNowIso();
+	const resolvedActor = resolveActor(actor);
+
+	if (appointment.linkedEncounterId !== null) {
+		const linked = mockState.encounters.find(
+			(row) => row.encounterId === appointment.linkedEncounterId,
+		);
+		if (
+			linked &&
+			linked.encounterStatus !== "CLOSED" &&
+			linked.encounterStatus !== "CANCELLED"
+		) {
+			const existingNote = getOrInitializeClinicalNote(linked);
+			mockState.clinicalNotesByEncounterId.set(linked.encounterId, {
+				...existingNote,
+				isSigned: true,
+				signedAt: nowIso,
+				signedByName: resolvedActor.fullName,
+				updatedAt: nowIso,
+			});
+			const closedEncounter = encounterListItemSchema.parse({
+				...linked,
+				encounterStatus: "CLOSED",
+				closedAt: nowIso,
+				closedByName: resolvedActor.fullName,
+				updatedAt: nowIso,
+			});
+			mockState.encounters = mockState.encounters.map((row) =>
+				row.encounterId === linked.encounterId ? closedEncounter : row,
+			);
+		}
+	}
+
+	const updatedAppointment = markAppointmentCompletedInStore({
+		appointmentId: parsed.appointmentId,
+		notes: parsed.notes,
+		closedAt: nowIso,
+	});
+	if (!updatedAppointment) {
+		throw new Error("ไม่สามารถอัปเดตสถานะนัดหมายได้");
+	}
+
+	return {
+		appointment: updatedAppointment,
+		board: getAppointmentsBoardSnapshotSync(),
+	};
 }
 
 export async function createDirectEmergencyEncounterInStore(
@@ -1059,11 +1178,8 @@ export async function createDirectEmergencyEncounterInStore(
 	const createdEncounter = encounterListItemSchema.parse({
 		encounterId,
 		encounterNumber,
-		queueEntryId: null,
-		queueDate: null,
-		queueNumber: null,
-		queueSequenceNumber: null,
 		appointmentId: null,
+		appointmentNumber: null,
 		petId: patientSnapshot.petId,
 		petCode: patientSnapshot.petCode,
 		petName: patientSnapshot.petName,
@@ -1131,17 +1247,15 @@ export async function cancelEncounterInStore(
 		row.encounterId === parsed.encounterId ? updatedEncounter : row,
 	);
 
-	if (existing.queueEntryId !== null) {
-		mockState.isSyncingWithQueue = true;
-		try {
-			syncQueueEntryFromEncounterCancellationInStore({
-				queueEntryId: existing.queueEntryId,
-				cancellationReason: parsed.cancellationReason,
-				closedAt: nowIso,
-			});
-		} finally {
-			mockState.isSyncingWithQueue = false;
-		}
+	if (existing.appointmentId !== null) {
+		syncAppointmentFromEncounterStatusInStore({
+			appointmentId: existing.appointmentId,
+			encounterId: existing.encounterId,
+			encounterNumber: existing.encounterNumber,
+			encounterStatus: "CANCELLED",
+			closedAt: nowIso,
+			cancellationReason: parsed.cancellationReason,
+		});
 	}
 
 	return encounterMutationResponseSchema.parse({
@@ -1163,7 +1277,6 @@ function getEncounterFollowUpsFromAppointmentStore(
 
 function getOrInitializeDetailExtension(
 	encounter: EncounterListItemDto,
-	board: QueueBoardResponse,
 ): EncounterDetailSeedExtension {
 	const existing = mockState.detailExtensionsByEncounterId.get(
 		encounter.encounterId,
@@ -1171,13 +1284,6 @@ function getOrInitializeDetailExtension(
 	if (existing) {
 		return existing;
 	}
-
-	const queueEntry =
-		encounter.queueEntryId !== null
-			? board.queueEntries.find(
-					(entry) => entry.queueEntryId === encounter.queueEntryId,
-				)
-			: undefined;
 	const docCount = mockState.medicalDocuments.filter(
 		(doc) => doc.encounterId === encounter.encounterId,
 	).length;
@@ -1195,12 +1301,10 @@ function getOrInitializeDetailExtension(
 		safetyReviewedByName: isAssessed ? FALLBACK_MOCK_ACTOR.fullName : null,
 		dischargeInstructions: null,
 		weightSummary: {
-			latestWeightKg: queueEntry?.petDemographics?.initialWeightKg ?? null,
+			latestWeightKg: null,
 			previousWeightKg: null,
 			deltaKg: null,
-			latestMeasuredAt: queueEntry?.petDemographics?.initialWeightKg
-				? encounter.startedAt
-				: null,
+			latestMeasuredAt: null,
 		},
 		tabCounts: {
 			safetyRiskCount:
@@ -1239,24 +1343,9 @@ export function setSyntheticPetReproductiveStatusInStore(
 
 function resolveFallbackPetDemographics(
 	encounter: EncounterListItemDto,
-	board: QueueBoardResponse,
 ): PetDemographicsDto {
 	const overrideReproductiveStatus =
 		mockState.syntheticReproductiveStatusByPetId.get(encounter.petId);
-	const queueEntry =
-		encounter.queueEntryId !== null
-			? board.queueEntries.find(
-					(entry) => entry.queueEntryId === encounter.queueEntryId,
-				)
-			: undefined;
-	if (queueEntry?.petDemographics) {
-		return {
-			...structuredClone(queueEntry.petDemographics),
-			reproductiveStatus:
-				overrideReproductiveStatus ??
-				queueEntry.petDemographics.reproductiveStatus,
-		};
-	}
 
 	const syntheticDemo =
 		SEED_SYNTHETIC_PET_DEMOGRAPHICS_BY_PET_ID[encounter.petId];
@@ -1287,8 +1376,6 @@ export async function getEncounterByIdInStore(
 	const { encounterId } = encounterIdParamSchema.parse({
 		encounterId: rawEncounterId,
 	});
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
 
 	const encounter = mockState.encounters.find(
 		(row) => row.encounterId === encounterId,
@@ -1297,7 +1384,7 @@ export async function getEncounterByIdInStore(
 		throw new Error("ENCOUNTER_NOT_FOUND");
 	}
 
-	const ext = getOrInitializeDetailExtension(encounter, board);
+	const ext = getOrInitializeDetailExtension(encounter);
 	const allergyRecords = getPetAllergyRecordsSnapshotSync(encounter.petId);
 	const vaccineBook = getPetVaccineBookSnapshotSync(encounter.petId);
 	const encounterDocuments = [...mockState.medicalDocuments]
@@ -1419,10 +1506,7 @@ export async function getEncounterByIdInStore(
 
 	return encounterDetailResponseSchema.parse({
 		encounter: structuredClone(reconciledEncounter),
-		patientDemographics: resolveFallbackPetDemographics(
-			reconciledEncounter,
-			board,
-		),
+		patientDemographics: resolveFallbackPetDemographics(reconciledEncounter),
 		weightSummary: structuredClone(ext.weightSummary),
 		initialAllergyHistory: ext.initialAllergyHistory,
 		initialMedicalHistory: ext.initialMedicalHistory,
@@ -1552,16 +1636,13 @@ export async function transitionEncounterStatusInStore(
 		row.encounterId === parsed.encounterId ? updatedEncounter : row,
 	);
 
-	if (existing.queueEntryId !== null) {
-		mockState.isSyncingWithQueue = true;
-		try {
-			syncQueueEntryFromEncounterStatusInStore({
-				queueEntryId: existing.queueEntryId,
-				targetStatus: parsed.targetStatus,
-			});
-		} finally {
-			mockState.isSyncingWithQueue = false;
-		}
+	if (existing.appointmentId !== null) {
+		syncAppointmentFromEncounterStatusInStore({
+			appointmentId: existing.appointmentId,
+			encounterId: existing.encounterId,
+			encounterNumber: existing.encounterNumber,
+			encounterStatus: parsed.targetStatus,
+		});
 	}
 
 	return encounterMutationResponseSchema.parse({
@@ -1618,7 +1699,6 @@ export async function confirmEncounterSafetyInStore(
 		throw new Error("ENCOUNTER_NOT_FOUND");
 	}
 
-	const board = getQueueBoardSnapshotSync();
 	const reviewedByName = resolvedActor.fullName;
 	const nowIso = getBangkokNowIso();
 
@@ -1629,7 +1709,7 @@ export async function confirmEncounterSafetyInStore(
 		reviewedByName,
 	});
 
-	const existingExt = getOrInitializeDetailExtension(existing, board);
+	const existingExt = getOrInitializeDetailExtension(existing);
 	mockState.detailExtensionsByEncounterId.set(existing.encounterId, {
 		...existingExt,
 		safetyReviewedAt: nowIso,
@@ -1652,19 +1732,6 @@ export async function confirmEncounterSafetyInStore(
 	mockState.encounters = mockState.encounters.map((row) =>
 		row.encounterId === parsed.encounterId ? updatedEncounter : row,
 	);
-
-	if (existing.queueEntryId !== null) {
-		mockState.isSyncingWithQueue = true;
-		try {
-			syncQueueEntrySafetyFromEncounterInStore({
-				queueEntryId: existing.queueEntryId,
-				allergyAssessmentStatus: updatedSafety.allergyAssessmentStatus,
-				conditionAssessmentStatus: updatedSafety.conditionAssessmentStatus,
-			});
-		} finally {
-			mockState.isSyncingWithQueue = false;
-		}
-	}
 
 	return encounterMutationResponseSchema.parse({
 		encounter: structuredClone(updatedEncounter),
@@ -1704,9 +1771,8 @@ export async function closeEncounterInStore(
 		);
 	}
 
-	const board = getQueueBoardSnapshotSync();
 	const nowIso = getBangkokNowIso();
-	const existingExt = getOrInitializeDetailExtension(existing, board);
+	const existingExt = getOrInitializeDetailExtension(existing);
 	mockState.detailExtensionsByEncounterId.set(existing.encounterId, {
 		...existingExt,
 		dischargeInstructions:
@@ -1736,17 +1802,14 @@ export async function closeEncounterInStore(
 		row.encounterId === parsed.encounterId ? updatedEncounter : row,
 	);
 
-	if (existing.queueEntryId !== null) {
-		mockState.isSyncingWithQueue = true;
-		try {
-			syncQueueEntryFromEncounterStatusInStore({
-				queueEntryId: existing.queueEntryId,
-				targetStatus: "CLOSED",
-				closedAt: nowIso,
-			});
-		} finally {
-			mockState.isSyncingWithQueue = false;
-		}
+	if (existing.appointmentId !== null) {
+		syncAppointmentFromEncounterStatusInStore({
+			appointmentId: existing.appointmentId,
+			encounterId: existing.encounterId,
+			encounterNumber: existing.encounterNumber,
+			encounterStatus: "CLOSED",
+			closedAt: nowIso,
+		});
 	}
 
 	return encounterMutationResponseSchema.parse({
@@ -1787,19 +1850,10 @@ export async function markPetDeceasedFromEncounterInStore(
 	syncPetStatusInAllergyStore(existing.petId, "DECEASED");
 	syncPetStatusInVaccineStore(existing.petId, "DECEASED");
 
-	mockState.isSyncingWithQueue = true;
-	try {
-		syncAppointmentPetDeceasedInStore({
-			petId: existing.petId,
-			reason: parsed.reason,
-		});
-		syncQueueEntryPetDeceasedInStore({
-			petId: existing.petId,
-			closedAt: nowIso,
-		});
-	} finally {
-		mockState.isSyncingWithQueue = false;
-	}
+	syncAppointmentPetDeceasedInStore({
+		petId: existing.petId,
+		reason: parsed.reason,
+	});
 
 	return encounterMutationResponseSchema.parse({
 		encounter: structuredClone(updatedEncounter),
@@ -1826,7 +1880,6 @@ export async function recordVitalSignInStore(
 		throw new Error("ไม่สามารถบันทึกสัญญาณชีพในเคสที่ปิดหรือยกเลิกแล้วได้");
 	}
 
-	const board = getQueueBoardSnapshotSync();
 	const nowIso = getBangkokNowIso();
 	const recordedByName = resolvedActor.fullName;
 	const currentVitals = getOrInitializeVitalSigns(existing);
@@ -1853,7 +1906,7 @@ export async function recordVitalSignInStore(
 		...currentVitals,
 	]);
 
-	const ext = getOrInitializeDetailExtension(existing, board);
+	const ext = getOrInitializeDetailExtension(existing);
 	mockState.detailExtensionsByEncounterId.set(existing.encounterId, {
 		...ext,
 		closeReadiness: {
@@ -1895,7 +1948,6 @@ export async function saveClinicalNoteInStore(
 		throw new Error("เวชระเบียนถูกลงนามรับรองแล้ว กรุณาใช้บันทึกแก้ไขเพิ่มเติมในแท็บเอกสาร");
 	}
 
-	const board = getQueueBoardSnapshotSync();
 	const nowIso = getBangkokNowIso();
 
 	const updatedNote: EncounterClinicalNoteDto = {
@@ -1908,7 +1960,7 @@ export async function saveClinicalNoteInStore(
 	};
 	mockState.clinicalNotesByEncounterId.set(existing.encounterId, updatedNote);
 
-	const ext = getOrInitializeDetailExtension(existing, board);
+	const ext = getOrInitializeDetailExtension(existing);
 	const hasSoapContent = Boolean(
 		updatedNote.subjective?.trim() ||
 			updatedNote.objective?.trim() ||
@@ -1958,7 +2010,6 @@ export async function addEncounterDiagnosisInStore(
 		throw new Error("ไม่สามารถเพิ่มคำวินิจฉัยในเคสที่ปิดหรือยกเลิกแล้วได้");
 	}
 
-	const board = getQueueBoardSnapshotSync();
 	const nowIso = getBangkokNowIso();
 	const diagnosedByName = resolvedActor.fullName;
 	const currentDiagnoses = getOrInitializeDiagnoses(existing);
@@ -1983,7 +2034,7 @@ export async function addEncounterDiagnosisInStore(
 		...nextBase,
 	]);
 
-	const ext = getOrInitializeDetailExtension(existing, board);
+	const ext = getOrInitializeDetailExtension(existing);
 	mockState.detailExtensionsByEncounterId.set(existing.encounterId, {
 		...ext,
 		closeReadiness: {
@@ -2084,9 +2135,8 @@ export async function removeEncounterDiagnosisInStore(
 
 	mockState.diagnosesByEncounterId.set(existing.encounterId, nextList);
 
-	const board = getQueueBoardSnapshotSync();
 	const nowIso = getBangkokNowIso();
-	const ext = getOrInitializeDetailExtension(existing, board);
+	const ext = getOrInitializeDetailExtension(existing);
 	mockState.detailExtensionsByEncounterId.set(existing.encounterId, {
 		...ext,
 		closeReadiness: {
@@ -2115,12 +2165,11 @@ export async function syncEncounterPetWeightSummaryInStore(params: {
 	newWeightKg: number;
 	measuredAt: string;
 }): Promise<void> {
-	const board = getQueueBoardSnapshotSync();
 	for (const enc of mockState.encounters) {
 		if (enc.petId !== params.petId && enc.encounterId !== params.encounterId) {
 			continue;
 		}
-		const ext = getOrInitializeDetailExtension(enc, board);
+		const ext = getOrInitializeDetailExtension(enc);
 		const prevLatest = ext.weightSummary.latestWeightKg;
 		const previousWeightKg =
 			prevLatest !== null && Math.abs(prevLatest - params.newWeightKg) > 0.0005
@@ -2170,11 +2219,7 @@ function requireEditableTab2Encounter(params: {
 	allowClosed?: boolean;
 }): {
 	readonly encounter: EncounterListItemDto;
-	readonly board: QueueBoardResponse;
 } {
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
-
 	const encounter = mockState.encounters.find(
 		(row) => row.encounterId === params.encounterId,
 	);
@@ -2196,20 +2241,16 @@ function requireEditableTab2Encounter(params: {
 		throw new Error("สัตว์เลี้ยงมีสถานะเสียชีวิตแล้ว ระบบปิดการบันทึกรายการใหม่");
 	}
 
-	return { encounter, board };
+	return { encounter };
 }
 
 function commitSafetySideEffects(params: {
 	encounter: EncounterListItemDto;
-	board: QueueBoardResponse;
 	safetySnapshot: PetAllergyRecordsResponse;
 	reviewedByName: string | null;
 	nowIso: string;
 }): EncounterMutationResponse {
-	const existingExt = getOrInitializeDetailExtension(
-		params.encounter,
-		params.board,
-	);
+	const existingExt = getOrInitializeDetailExtension(params.encounter);
 
 	mockState.detailExtensionsByEncounterId.set(params.encounter.encounterId, {
 		...existingExt,
@@ -2238,20 +2279,6 @@ function commitSafetySideEffects(params: {
 		row.encounterId === params.encounter.encounterId ? updatedEncounter : row,
 	);
 
-	if (params.encounter.queueEntryId !== null) {
-		mockState.isSyncingWithQueue = true;
-		try {
-			syncQueueEntrySafetyFromEncounterInStore({
-				queueEntryId: params.encounter.queueEntryId,
-				allergyAssessmentStatus: params.safetySnapshot.allergyAssessmentStatus,
-				conditionAssessmentStatus:
-					params.safetySnapshot.conditionAssessmentStatus,
-			});
-		} finally {
-			mockState.isSyncingWithQueue = false;
-		}
-	}
-
 	return encounterMutationResponseSchema.parse({
 		encounter: structuredClone(updatedEncounter),
 		summary: computeEncountersSummary(),
@@ -2262,8 +2289,6 @@ export async function getPetEncounterNavigationTargetInStore(
 	rawInput: EncounterPetNavigationTargetQueryInput,
 ): Promise<PetEncounterNavigationTargetDto> {
 	const parsed = encounterPetNavigationTargetQuerySchema.parse(rawInput);
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
 
 	if (parsed.encounterCode) {
 		const matchedByCode = mockState.encounters.find(
@@ -2312,7 +2337,7 @@ export async function createEncounterPetAllergyInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = encounterCreatePetAllergyInputSchema.parse(rawInput);
 	assertCanWriteSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -2345,7 +2370,6 @@ export async function createEncounterPetAllergyInStore(
 
 	return commitSafetySideEffects({
 		encounter,
-		board,
 		safetySnapshot: snapshot,
 		reviewedByName: isConfirmedByVet ? actorName : null,
 		nowIso,
@@ -2359,7 +2383,7 @@ export async function updateEncounterPetAllergyStatusInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = encounterUpdatePetAllergyStatusInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 	const actorName = resolvedActor.fullName;
@@ -2375,7 +2399,6 @@ export async function updateEncounterPetAllergyStatusInStore(
 
 	return commitSafetySideEffects({
 		encounter,
-		board,
 		safetySnapshot: snapshot,
 		reviewedByName: actorName,
 		nowIso,
@@ -2389,7 +2412,7 @@ export async function createEncounterChronicConditionInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = encounterCreatePetChronicConditionInputSchema.parse(rawInput);
 	assertCanWriteSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -2421,7 +2444,6 @@ export async function createEncounterChronicConditionInStore(
 
 	return commitSafetySideEffects({
 		encounter,
-		board,
 		safetySnapshot: snapshot,
 		reviewedByName: isReviewedByVet ? actorName : null,
 		nowIso,
@@ -2436,7 +2458,7 @@ export async function updateEncounterChronicConditionStatusInStore(
 	const parsed =
 		encounterUpdatePetChronicConditionStatusInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 	const actorName = resolvedActor.fullName;
@@ -2452,7 +2474,6 @@ export async function updateEncounterChronicConditionStatusInStore(
 
 	return commitSafetySideEffects({
 		encounter,
-		board,
 		safetySnapshot: snapshot,
 		reviewedByName: actorName,
 		nowIso,
@@ -2466,7 +2487,7 @@ export async function createEncounterMedicalAlertInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = encounterCreatePetMedicalAlertInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 	const actorName = resolvedActor.fullName;
@@ -2483,7 +2504,6 @@ export async function createEncounterMedicalAlertInStore(
 
 	return commitSafetySideEffects({
 		encounter,
-		board,
 		safetySnapshot: snapshot,
 		reviewedByName: actorName,
 		nowIso,
@@ -2497,7 +2517,7 @@ export async function deactivateEncounterMedicalAlertInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = encounterDeactivatePetMedicalAlertInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 	const actorName = resolvedActor.fullName;
@@ -2513,7 +2533,6 @@ export async function deactivateEncounterMedicalAlertInStore(
 
 	return commitSafetySideEffects({
 		encounter,
-		board,
 		safetySnapshot: snapshot,
 		reviewedByName: actorName,
 		nowIso,
@@ -2812,7 +2831,7 @@ export async function reportEncounterVaccineAdverseReactionInStore(
 	const parsed =
 		encounterReportVaccineAdverseReactionInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 		allowClosed: true,
 	});
@@ -2880,7 +2899,6 @@ export async function reportEncounterVaccineAdverseReactionInStore(
 
 	return commitSafetySideEffects({
 		encounter,
-		board,
 		safetySnapshot: latestSafety,
 		reviewedByName: actorName,
 		nowIso,
@@ -3406,13 +3424,9 @@ function requireDiagnosticOrderEncounter(params: {
 	diagnosticOrderId: number;
 }): {
 	readonly encounter: EncounterListItemDto;
-	readonly board: QueueBoardResponse;
 	readonly orders: DiagnosticOrderItemDto[];
 	readonly targetOrder: DiagnosticOrderItemDto;
 } {
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
-
 	const encounter = mockState.encounters.find(
 		(row) => row.encounterId === params.encounterId,
 	);
@@ -3432,7 +3446,7 @@ function requireDiagnosticOrderEncounter(params: {
 		throw new Error("ไม่พบคำสั่งตรวจวินิจฉัยที่ระบุในเคสนี้");
 	}
 
-	return { encounter, board, orders, targetOrder };
+	return { encounter, orders, targetOrder };
 }
 
 function commitDiagnosticMutation(params: {
@@ -3822,9 +3836,8 @@ function formatClockFromIso(iso: string): string {
 
 function syncEncounterSurgerySummaryExtensions(params: {
 	encounter: EncounterListItemDto;
-	board: QueueBoardResponse;
 }): void {
-	const ext = getOrInitializeDetailExtension(params.encounter, params.board);
+	const ext = getOrInitializeDetailExtension(params.encounter);
 	const surgeries =
 		mockState.surgeryRecordsByEncounterId.get(params.encounter.encounterId) ??
 		[];
@@ -3857,12 +3870,10 @@ function syncEncounterSurgerySummaryExtensions(params: {
 
 function commitSurgeryRecordState(params: {
 	encounter: EncounterListItemDto;
-	board: QueueBoardResponse;
 	nowIso: string;
 }): EncounterMutationResponse {
 	syncEncounterSurgerySummaryExtensions({
 		encounter: params.encounter,
-		board: params.board,
 	});
 	return commitEncounterMedicationMutation(params.encounter, params.nowIso);
 }
@@ -3874,7 +3885,7 @@ export async function createTreatmentConsentInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = createTreatmentConsentInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -3942,7 +3953,6 @@ export async function createTreatmentConsentInStore(
 
 	const mutationMeta = commitSurgeryRecordState({
 		encounter,
-		board,
 		nowIso,
 	});
 
@@ -3959,7 +3969,7 @@ export async function updateTreatmentConsentInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = updateTreatmentConsentInputSchema.parse(rawInput);
 	assertCanWriteSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -4039,7 +4049,6 @@ export async function updateTreatmentConsentInStore(
 
 	const mutationMeta = commitSurgeryRecordState({
 		encounter,
-		board,
 		nowIso,
 	});
 
@@ -4056,7 +4065,7 @@ export async function startSurgeryRecordInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = startSurgeryRecordInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -4204,7 +4213,6 @@ export async function startSurgeryRecordInStore(
 
 	const mutationMeta = commitSurgeryRecordState({
 		encounter,
-		board,
 		nowIso,
 	});
 
@@ -4223,7 +4231,7 @@ export async function updateSurgeryRecordNotesInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = updateSurgeryRecordNotesInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -4274,7 +4282,6 @@ export async function updateSurgeryRecordNotesInStore(
 
 	const mutationMeta = commitSurgeryRecordState({
 		encounter,
-		board,
 		nowIso,
 	});
 
@@ -4293,7 +4300,7 @@ export async function transitionSurgeryStatusInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = transitionSurgeryStatusInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -4330,7 +4337,7 @@ export async function transitionSurgeryStatusInStore(
 
 	if (parsed.targetStatus === "DISCHARGED_HOME") {
 		if (nextHomeCare) {
-			const ext = getOrInitializeDetailExtension(encounter, board);
+			const ext = getOrInitializeDetailExtension(encounter);
 			mockState.detailExtensionsByEncounterId.set(encounter.encounterId, {
 				...ext,
 				dischargeInstructions:
@@ -4551,7 +4558,6 @@ export async function transitionSurgeryStatusInStore(
 
 	const mutationMeta = commitSurgeryRecordState({
 		encounter,
-		board,
 		nowIso,
 	});
 
@@ -4572,7 +4578,7 @@ export async function recordAnesthesiaMonitoringLogInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = recordAnesthesiaMonitoringLogInputSchema.parse(rawInput);
 	assertCanWriteSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -4631,7 +4637,6 @@ export async function recordAnesthesiaMonitoringLogInStore(
 
 	const mutationMeta = commitSurgeryRecordState({
 		encounter,
-		board,
 		nowIso,
 	});
 
@@ -4650,7 +4655,7 @@ export async function removeAnesthesiaMonitoringLogInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = removeAnesthesiaMonitoringLogInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 	});
 
@@ -4695,7 +4700,6 @@ export async function removeAnesthesiaMonitoringLogInStore(
 
 	const mutationMeta = commitSurgeryRecordState({
 		encounter,
-		board,
 		nowIso,
 	});
 
@@ -4709,9 +4713,8 @@ export async function removeAnesthesiaMonitoringLogInStore(
 
 function syncEncounterDocumentsSummaryExtensions(params: {
 	encounter: EncounterListItemDto;
-	board: QueueBoardResponse;
 }): void {
-	const ext = getOrInitializeDetailExtension(params.encounter, params.board);
+	const ext = getOrInitializeDetailExtension(params.encounter);
 	const docCount = mockState.medicalDocuments.filter(
 		(doc) => doc.encounterId === params.encounter.encounterId,
 	).length;
@@ -4740,7 +4743,7 @@ export async function createEncounterFollowUpInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = createEncounterFollowUpInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const { encounter, board } = requireEditableTab2Encounter({
+	const { encounter } = requireEditableTab2Encounter({
 		encounterId: parsed.encounterId,
 		allowClosed: true,
 	});
@@ -4770,7 +4773,7 @@ export async function createEncounterFollowUpInStore(
 		party,
 	});
 
-	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	syncEncounterDocumentsSummaryExtensions({ encounter });
 	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
 
 	return encounterFollowUpMutationResponseSchema.parse({
@@ -4785,8 +4788,6 @@ export async function completeEncounterFollowUpInStore(
 ): Promise<EncounterFollowUpMutationResponse> {
 	const resolvedActor = resolveActor(actor);
 	const parsed = completeEncounterFollowUpInputSchema.parse(rawInput);
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
 
 	const encounter = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -4817,7 +4818,7 @@ export async function completeEncounterFollowUpInStore(
 	});
 
 	const nowIso = getBangkokNowIso();
-	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	syncEncounterDocumentsSummaryExtensions({ encounter });
 	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
 
 	return encounterFollowUpMutationResponseSchema.parse({
@@ -4833,8 +4834,6 @@ export async function cancelEncounterFollowUpInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = cancelEncounterFollowUpInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
 
 	const encounter = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -4859,7 +4858,7 @@ export async function cancelEncounterFollowUpInStore(
 	});
 
 	const nowIso = getBangkokNowIso();
-	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	syncEncounterDocumentsSummaryExtensions({ encounter });
 	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
 
 	return encounterFollowUpMutationResponseSchema.parse({
@@ -4875,8 +4874,6 @@ export async function createMedicalDocumentInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = createMedicalDocumentInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
 
 	const encounter = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -4917,7 +4914,7 @@ export async function createMedicalDocumentInStore(
 	});
 
 	mockState.medicalDocuments = [created, ...mockState.medicalDocuments];
-	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	syncEncounterDocumentsSummaryExtensions({ encounter });
 	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
 
 	return medicalDocumentMutationResponseSchema.parse({
@@ -4933,8 +4930,6 @@ export async function createClinicalAmendmentInStore(
 	const resolvedActor = resolveActor(actor);
 	const parsed = createClinicalAmendmentInputSchema.parse(rawInput);
 	assertCanConfirmSafetyRole(resolvedActor.role);
-	const board = getQueueBoardSnapshotSync();
-	syncEncountersFromQueueBoardInStore(board);
 
 	const encounter = mockState.encounters.find(
 		(row) => row.encounterId === parsed.encounterId,
@@ -4971,7 +4966,7 @@ export async function createClinicalAmendmentInStore(
 		...existing,
 	]);
 
-	syncEncounterDocumentsSummaryExtensions({ encounter, board });
+	syncEncounterDocumentsSummaryExtensions({ encounter });
 	const mutationMeta = commitEncounterMedicationMutation(encounter, nowIso);
 
 	return clinicalAmendmentMutationResponseSchema.parse({

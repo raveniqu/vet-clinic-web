@@ -26,7 +26,6 @@ import { Route as PrivateOwnersOwnerIdRouteImport } from './routes/_private/owne
 import { Route as PrivatePetsIndexRouteImport } from './routes/_private/pets/index'
 import { Route as PrivatePetsPetIdRouteImport } from './routes/_private/pets/$petId'
 import { Route as PrivatePosIndexRouteImport } from './routes/_private/pos/index'
-import { Route as PrivateQueuesIndexRouteImport } from './routes/_private/queues/index'
 import { Route as PrivateReportsIndexRouteImport } from './routes/_private/reports/index'
 import { Route as PrivateSettingsClinicBusinessHoursRouteImport } from './routes/_private/settings/clinic-business-hours'
 import { Route as PrivateSettingsClinicProfileRouteImport } from './routes/_private/settings/clinic-profile'
@@ -125,11 +124,6 @@ const PrivatePosIndexRoute = PrivatePosIndexRouteImport.update({
   path: '/pos/',
   getParentRoute: () => PrivateRouteRoute,
 } as any)
-const PrivateQueuesIndexRoute = PrivateQueuesIndexRouteImport.update({
-  id: '/queues/',
-  path: '/queues/',
-  getParentRoute: () => PrivateRouteRoute,
-} as any)
 const PrivateReportsIndexRoute = PrivateReportsIndexRouteImport.update({
   id: '/reports/',
   path: '/reports/',
@@ -220,7 +214,6 @@ export interface FileRoutesByFullPath {
   '/owners/': typeof PrivateOwnersIndexRoute
   '/pets/': typeof PrivatePetsIndexRoute
   '/pos/': typeof PrivatePosIndexRoute
-  '/queues/': typeof PrivateQueuesIndexRoute
   '/reports/': typeof PrivateReportsIndexRoute
   '/surgeries/': typeof PrivateSurgeriesIndexRoute
   '/billing/daily-closing/': typeof PrivateBillingDailyClosingIndexRoute
@@ -250,7 +243,6 @@ export interface FileRoutesByTo {
   '/owners': typeof PrivateOwnersIndexRoute
   '/pets': typeof PrivatePetsIndexRoute
   '/pos': typeof PrivatePosIndexRoute
-  '/queues': typeof PrivateQueuesIndexRoute
   '/reports': typeof PrivateReportsIndexRoute
   '/surgeries': typeof PrivateSurgeriesIndexRoute
   '/billing/daily-closing': typeof PrivateBillingDailyClosingIndexRoute
@@ -283,7 +275,6 @@ export interface FileRoutesById {
   '/_private/owners/': typeof PrivateOwnersIndexRoute
   '/_private/pets/': typeof PrivatePetsIndexRoute
   '/_private/pos/': typeof PrivatePosIndexRoute
-  '/_private/queues/': typeof PrivateQueuesIndexRoute
   '/_private/reports/': typeof PrivateReportsIndexRoute
   '/_private/surgeries/': typeof PrivateSurgeriesIndexRoute
   '/_private/billing/daily-closing/': typeof PrivateBillingDailyClosingIndexRoute
@@ -315,7 +306,6 @@ export interface FileRouteTypes {
     | '/owners/'
     | '/pets/'
     | '/pos/'
-    | '/queues/'
     | '/reports/'
     | '/surgeries/'
     | '/billing/daily-closing/'
@@ -345,7 +335,6 @@ export interface FileRouteTypes {
     | '/owners'
     | '/pets'
     | '/pos'
-    | '/queues'
     | '/reports'
     | '/surgeries'
     | '/billing/daily-closing'
@@ -377,7 +366,6 @@ export interface FileRouteTypes {
     | '/_private/owners/'
     | '/_private/pets/'
     | '/_private/pos/'
-    | '/_private/queues/'
     | '/_private/reports/'
     | '/_private/surgeries/'
     | '/_private/billing/daily-closing/'
@@ -515,13 +503,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivatePosIndexRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
-    '/_private/queues/': {
-      id: '/_private/queues/'
-      path: '/queues'
-      fullPath: '/queues/'
-      preLoaderRoute: typeof PrivateQueuesIndexRouteImport
-      parentRoute: typeof PrivateRouteRoute
-    }
     '/_private/reports/': {
       id: '/_private/reports/'
       path: '/reports'
@@ -640,7 +621,6 @@ interface PrivateRouteRouteChildren {
   PrivateOwnersIndexRoute: typeof PrivateOwnersIndexRoute
   PrivatePetsIndexRoute: typeof PrivatePetsIndexRoute
   PrivatePosIndexRoute: typeof PrivatePosIndexRoute
-  PrivateQueuesIndexRoute: typeof PrivateQueuesIndexRoute
   PrivateReportsIndexRoute: typeof PrivateReportsIndexRoute
   PrivateSurgeriesIndexRoute: typeof PrivateSurgeriesIndexRoute
   PrivateBillingDailyClosingIndexRoute: typeof PrivateBillingDailyClosingIndexRoute
@@ -667,7 +647,6 @@ const PrivateRouteRouteChildren: PrivateRouteRouteChildren = {
   PrivateOwnersIndexRoute: PrivateOwnersIndexRoute,
   PrivatePetsIndexRoute: PrivatePetsIndexRoute,
   PrivatePosIndexRoute: PrivatePosIndexRoute,
-  PrivateQueuesIndexRoute: PrivateQueuesIndexRoute,
   PrivateReportsIndexRoute: PrivateReportsIndexRoute,
   PrivateSurgeriesIndexRoute: PrivateSurgeriesIndexRoute,
   PrivateBillingDailyClosingIndexRoute: PrivateBillingDailyClosingIndexRoute,

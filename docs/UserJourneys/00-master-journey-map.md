@@ -1,5 +1,8 @@
 # 00 — Master User Journey Map & Domain Coverage Blueprint
 
+> [!NOTE]
+> **อัปเดตล่าสุด (ถอดระบบ Queue):** ระบบยกเลิกหน้า `/queues`, ตาราง `appointment.queue_entries`, บัตรคิว `Q-xxx` และสถานะ `CHECKED_IN` แล้ว โดยรวม Flow เข้าหน้า `/appointments` (ปุ่ม "นัดหมายวันนี้" และ Split Button "สร้างนัดหมายใหม่ ▾" → Walk-in / รับเคสฉุกเฉินด่วน) และใช้ 4 ขั้นตอน `จองนัด → ยืนยันนัด → เข้าตรวจ → ปิดเคส` เชื่อมตรงกับ `Encounter` ดูสเปกล่าสุดที่ [02.Appointment_Management.md](../BusinessDomain/02.Appointment_Management.md) และ [02.appointment.md](../Database/02.appointment.md)
+
 > **วัตถุประสงค์:** เอกสารแม่บท (Master Map) สำหรับวางแผน ออกแบบประสบการณ์ผู้ใช้ (UX) และเชื่อมโยงกระบวนการทำงานข้ามโดเมนของระบบบริหารจัดการคลินิกสัตวแพทย์ เพื่อใช้เป็น **Product & UX Roadmap** ก่อนการพัฒนาหน้าจอและ API ในแต่ละเฟส
 >
 > **ขอบเขตระบบ (System Scope):** คลินิกสัตวแพทย์เดี่ยว 1 สาขา — **Staff-only 100%** (ไม่มีพอร์ทัลลูกค้าล็อกอิน) • **No IPD** (ไม่รองรับสัตว์ป่วยในค้างคืน หากวิกฤตให้ออกใบส่งต่อโรงพยาบาลสัตว์ภายนอก) • **No Grooming** (โฟกัสบริการทางการแพทย์) • **Full Payment POS** (ชำระเต็มจำนวนหน้างาน รองรับ Split Payment ไม่มีมัดจำ/ลูกหนี้/แต้มสะสม)

@@ -17,7 +17,10 @@ import {
 	SuccessBadge,
 	WarningBadge,
 } from "#/client/shared/components/app-badge";
-import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import {
+	BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER,
+	BUTTON_TRANSLUCENT_HOVER,
+} from "#/client/shared/components/app-link";
 import { AppSpeciesIcon } from "#/client/shared/components/app-species-icon";
 import { Badge } from "#/client/shared/shadcn/components/ui/badge";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
@@ -175,7 +178,7 @@ export function AppointmentImpactedCard() {
 					variant="outline"
 					size="sm"
 					onClick={handleReschedule}
-					className="gap-2"
+					className={BUTTON_TRANSLUCENT_HOVER}
 				>
 					<CalendarClock className="size-4" aria-hidden="true" />
 					<span>เลื่อนนัด</span>
@@ -183,10 +186,10 @@ export function AppointmentImpactedCard() {
 
 				<Button
 					type="button"
-					variant="ghost"
+					variant="destructive"
 					size="sm"
 					onClick={handleCancel}
-					className="gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+					className={BUTTON_TRANSLUCENT_DESTRUCTIVE_HOVER}
 				>
 					<Ban className="size-4" aria-hidden="true" />
 					<span>ยกเลิกนัด</span>
