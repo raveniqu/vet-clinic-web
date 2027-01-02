@@ -1,50 +1,50 @@
-import { useCallback, useMemo } from "react";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
-import { resolveEffectiveActivePrice } from "../helpers/clinic-services-price.helper";
+import { useCallback } from "react";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import {
+	useClinicServicesDetailEditActionsContext,
+	useClinicServicesDetailEditStateContext,
+} from "../contexts/clinic-services-detail-edit-state.context";
+import { useClinicServicesSheetContext } from "../contexts/clinic-services-sheet.context";
 import {
 	CLINIC_SERVICE_EDIT_FORM_ID,
 	CLINIC_SERVICE_PRICE_FORM_ID,
 } from "../models/clinic-services.model";
 
 export function useClinicServicesDetailFooter() {
+	const { catalogsById, pricesByCatalogId, activePriceByCatalogId } =
+		useClinicServicesDataContext();
 	const {
 		currentView,
 		canGoBack,
-		catalogs,
-		prices,
 		activeServiceTab,
+		requestCancelDetailEdit,
+		requestNavigateBackInSheet,
+	} = useClinicServicesSheetContext();
+	const {
 		isDetailFormDirty,
 		isDetailFormPending,
 		isDetailFormEditing,
-		setIsDetailFormEditing,
 		isPricingRevisionOpen,
-		setIsPricingRevisionOpen,
-		requestCancelDetailEdit,
-		requestNavigateBackInSheet,
-	} = useClinicServicesBrowserContext();
+	} = useClinicServicesDetailEditStateContext();
+	const { setIsDetailFormEditing, setIsPricingRevisionOpen } =
+		useClinicServicesDetailEditActionsContext();
 
 	const serviceCatalogId =
 		currentView?.kind === "service-detail"
 			? currentView.serviceCatalogId
 			: null;
 
-	const currentService = useMemo(
-		() =>
-			serviceCatalogId !== null
-				? (catalogs.find((srv) => srv.serviceCatalogId === serviceCatalogId) ??
-					null)
-				: null,
-		[catalogs, serviceCatalogId],
-	);
+	const currentService =
+		serviceCatalogId !== null
+			? (catalogsById.get(serviceCatalogId) ?? null)
+			: null;
 
 	const hasPriceHistory =
 		serviceCatalogId !== null
-			? prices.some((p) => p.serviceCatalogId === serviceCatalogId)
+			? (pricesByCatalogId.get(serviceCatalogId)?.length ?? 0) > 0
 			: false;
 	const hasActivePrice =
-		serviceCatalogId !== null
-			? resolveEffectiveActivePrice(serviceCatalogId, prices) !== null
-			: false;
+		serviceCatalogId !== null && activePriceByCatalogId.has(serviceCatalogId);
 	const canActivateService =
 		currentService !== null &&
 		currentService.status !== "ACTIVE" &&

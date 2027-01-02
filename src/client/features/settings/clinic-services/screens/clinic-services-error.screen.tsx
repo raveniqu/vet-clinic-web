@@ -1,6 +1,6 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { ClinicServicesErrorCard } from "../components/clinic-services-error-card";
-import { ClinicServicesErrorHeader } from "../components/clinic-services-error-header";
+import { ClinicServicesErrorCard } from "../components/errors/clinic-services-error-card";
+import { ClinicServicesErrorHeader } from "../components/errors/clinic-services-error-header";
 import { ClinicServicesErrorProvider } from "../contexts/clinic-services-error.context";
 
 export function ClinicServicesErrorScreen({

@@ -7,8 +7,13 @@ import {
 	createServiceCategoryInputSchema,
 	updateServiceCategoryInputSchema,
 } from "#/shared/schemas/core/core-inputs.schema";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import {
+	useClinicServicesDialogsActionsContext,
+	useClinicServicesDialogsStateContext,
+} from "../contexts/clinic-services-dialogs.context";
+import { useClinicServicesFilterContext } from "../contexts/clinic-services-filter.context";
 import { isStandardSystemCategory } from "../helpers/clinic-services.helper";
 import { CLINIC_SERVICE_CATEGORY_FORM_ID } from "../models/clinic-services.model";
 
@@ -55,8 +60,10 @@ function resolveErrorField(
 }
 
 export function useClinicServicesCategoryFormDialog() {
-	const { categories, categoryDialog, closeCategoryDialog, expandCategory } =
-		useClinicServicesBrowserContext();
+	const { categoriesById, roots } = useClinicServicesDataContext();
+	const { expandCategory } = useClinicServicesFilterContext();
+	const { categoryDialog } = useClinicServicesDialogsStateContext();
+	const { closeCategoryDialog } = useClinicServicesDialogsActionsContext();
 	const { setFieldValue } = useClinicServicesCreateFormContext();
 
 	const createMutation = useCreateServiceCategoryMutation();
@@ -67,15 +74,10 @@ export function useClinicServicesCategoryFormDialog() {
 	const createSource =
 		categoryDialog?.mode === "create" ? categoryDialog.source : null;
 
-	const editingCategory = useMemo(
-		() =>
-			categoryDialog?.mode === "edit"
-				? (categories.find(
-						(cat) => cat.serviceCategoryId === categoryDialog.categoryId,
-					) ?? null)
-				: null,
-		[categories, categoryDialog],
-	);
+	const editingCategory =
+		categoryDialog?.mode === "edit"
+			? (categoriesById.get(categoryDialog.categoryId) ?? null)
+			: null;
 
 	const isOpen =
 		categoryDialog !== null &&
@@ -87,19 +89,17 @@ export function useClinicServicesCategoryFormDialog() {
 
 	const standardRootOptions = useMemo<readonly StandardRootOption[]>(
 		() =>
-			categories
+			roots
 				.filter(
 					(cat) =>
-						cat.parentCategoryId === null &&
 						!cat.isCustom &&
 						cat.serviceCategoryId !== editingCategory?.serviceCategoryId,
 				)
-				.sort((a, b) => a.displayOrder - b.displayOrder)
 				.map((cat) => ({
 					value: String(cat.serviceCategoryId),
 					label: cat.categoryName,
 				})),
-		[categories, editingCategory?.serviceCategoryId],
+		[roots, editingCategory?.serviceCategoryId],
 	);
 
 	const [baseline, setBaseline] = useState<CategoryDialogFormState>({

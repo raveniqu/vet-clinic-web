@@ -10,7 +10,11 @@ import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { getUserFriendlyErrorMessage } from "#/client/shared/helpers/rpc-error";
 import type { ServicePriceEditableStatusDto } from "#/shared/schemas/core/core-enums.schema";
 import { updateServicePriceInputSchema } from "#/shared/schemas/core/core-inputs.schema";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import {
+	useClinicServicesDialogsActionsContext,
+	useClinicServicesDialogsStateContext,
+} from "../contexts/clinic-services-dialogs.context";
 import {
 	buildBangkokEndIsoFromDate,
 	buildBangkokStartIsoFromDate,
@@ -24,35 +28,30 @@ const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONEY_DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
 
 export function useClinicServicesPriceEditDialog() {
-	const {
-		catalogs,
-		prices,
-		editingPriceId,
-		closeEditPriceDialog,
-		openActivatePrompt,
-	} = useClinicServicesBrowserContext();
+	const { catalogsById, pricesById, pricesByCatalogId } =
+		useClinicServicesDataContext();
+	const { editingPriceId } = useClinicServicesDialogsStateContext();
+	const { closeEditPriceDialog, openActivatePrompt } =
+		useClinicServicesDialogsActionsContext();
 	const updatePriceMutation = useUpdateServicePriceMutation();
 	const updatePriceStatusMutation = useUpdateServicePriceStatusMutation();
 	const isMutationPending =
 		updatePriceMutation.isPending || updatePriceStatusMutation.isPending;
 
-	const editingPrice = useMemo(
-		() =>
-			editingPriceId !== null
-				? (prices.find((price) => price.servicePriceId === editingPriceId) ??
-					null)
-				: null,
-		[editingPriceId, prices],
-	);
+	const editingPrice =
+		editingPriceId !== null ? (pricesById.get(editingPriceId) ?? null) : null;
 
-	const targetService = useMemo(
+	const targetService =
+		editingPrice !== null
+			? (catalogsById.get(editingPrice.serviceCatalogId) ?? null)
+			: null;
+
+	const catalogPrices = useMemo(
 		() =>
 			editingPrice !== null
-				? (catalogs.find(
-						(srv) => srv.serviceCatalogId === editingPrice.serviceCatalogId,
-					) ?? null)
-				: null,
-		[catalogs, editingPrice],
+				? (pricesByCatalogId.get(editingPrice.serviceCatalogId) ?? [])
+				: [],
+		[editingPrice, pricesByCatalogId],
 	);
 
 	const isOpen = editingPrice !== null && editingPrice.status === "DRAFT";
@@ -132,7 +131,7 @@ export function useClinicServicesPriceEditDialog() {
 		}
 		return detectActivePriceOverlapPreview({
 			serviceCatalogId: editingPrice.serviceCatalogId,
-			prices,
+			prices: catalogPrices,
 			newEffectiveFromIso: buildBangkokStartIsoFromDate(effectiveFromDate),
 			newEffectiveToIso: hasEffectiveEnd
 				? buildBangkokEndIsoFromDate(effectiveToDate)
@@ -141,12 +140,12 @@ export function useClinicServicesPriceEditDialog() {
 			excludePriceId: editingPrice.servicePriceId,
 		});
 	}, [
+		catalogPrices,
 		editingPrice,
 		effectiveFromDate,
 		effectiveToDate,
 		hasEffectiveEnd,
 		isOpen,
-		prices,
 	]);
 
 	const handleUnitPriceChange = useCallback(

@@ -84,6 +84,21 @@ export const SERVICE_CATALOG_STATUS_LABELS: Readonly<
 	DISCONTINUED: "ยกเลิกให้บริการ",
 };
 
+export type ServiceCatalogBadgeTone =
+	| "success"
+	| "info"
+	| "warning"
+	| "negative";
+
+export const SERVICE_CATALOG_STATUS_BADGE_TONE: Readonly<
+	Record<ServiceCatalogStatusDto, ServiceCatalogBadgeTone>
+> = {
+	ACTIVE: "success",
+	DRAFT: "info",
+	SUSPENDED: "warning",
+	DISCONTINUED: "negative",
+};
+
 export const SERVICE_PRICE_STATUS_LABELS: Readonly<
 	Record<ServicePriceStatusDto, string>
 > = {
@@ -91,4 +106,15 @@ export const SERVICE_PRICE_STATUS_LABELS: Readonly<
 	ACTIVE: "ใช้งานอยู่",
 	ENDED: "สิ้นสุดแล้ว",
 	CANCELLED: "ยกเลิกแล้ว",
+};
+
+export type ServicePriceBadgeTone = "success" | "info" | "ghost" | "negative";
+
+export const SERVICE_PRICE_STATUS_BADGE_TONE: Readonly<
+	Record<ServicePriceStatusDto, ServicePriceBadgeTone>
+> = {
+	ACTIVE: "success",
+	DRAFT: "info",
+	ENDED: "ghost",
+	CANCELLED: "negative",
 };

@@ -98,16 +98,35 @@ export function useClinicServicesSubcategorySortList() {
 		[childIds, onReorderChildren, parentCategoryId],
 	);
 
+	const childItemValues = useMemo(
+		() =>
+			orderedChildren.map((child) => ({
+				node: child,
+				parentCategoryId,
+				canReorderChild: canReorderSiblingChildren,
+				onOpenCategory,
+			})),
+		[
+			orderedChildren,
+			parentCategoryId,
+			canReorderSiblingChildren,
+			onOpenCategory,
+		],
+	);
+
+	const activeDragOverlayValue = useMemo(
+		() => (activeDragChildNode ? { node: activeDragChildNode } : null),
+		[activeDragChildNode],
+	);
+
 	return {
-		children: orderedChildren,
-		parentCategoryId,
+		childItemValues,
 		childIds,
 		canReorderSiblingChildren,
-		activeDragChildNode,
+		activeDragOverlayValue,
 		sensors,
 		dndContextId,
 		childAccessibility,
-		onOpenCategory,
 		handleChildDragStart,
 		handleChildDragCancel,
 		handleChildDragEnd,

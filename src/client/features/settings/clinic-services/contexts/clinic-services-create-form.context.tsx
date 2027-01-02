@@ -77,6 +77,7 @@ export function ClinicServicesCreateFormProvider({
 		useState<ClinicServicesCreatePresentation>("sheet");
 	const [isDraftSaving, setIsDraftSaving] = useState(false);
 	const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
+	const [canSaveDraft, setCanSaveDraft] = useState(false);
 	const baselineValuesRef = useRef<ClinicServiceCreateFormValues>(
 		INITIAL_CLINIC_SERVICE_CREATE_VALUES,
 	);
@@ -153,32 +154,15 @@ export function ClinicServicesCreateFormProvider({
 		}
 	};
 
-	const formValues = useStore(form.store, (state) => state.values);
 	const formIsSubmitting = useStore(form.store, (state) => state.isSubmitting);
 	const isSubmitting =
 		formIsSubmitting || isDraftSaving || createCatalogMutation.isPending;
-
-	const canSaveDraft = useMemo(() => {
-		const parsedId = Number(formValues.serviceCategoryId);
-		return (
-			Number.isInteger(parsedId) &&
-			parsedId > 0 &&
-			formValues.serviceName.trim().length > 0
-		);
-	}, [formValues.serviceCategoryId, formValues.serviceName]);
-
-	const isDirty = useMemo(() => {
-		if (!isOpen) return false;
-		const base = baselineValuesRef.current;
-		return (Object.keys(base) as (keyof ClinicServiceCreateFormValues)[]).some(
-			(key) => !Object.is(formValues[key], base[key]),
-		);
-	}, [formValues, isOpen]);
 
 	submitHandlerRef.current = async (values: ClinicServiceCreateFormValues) => {
 		const payload = mapCreateFormValuesToInput(values, "ACTIVE");
 		await createCatalogMutation.mutateAsync(payload);
 		setIsDiscardDialogOpen(false);
+		setCanSaveDraft(false);
 		setIsOpen(false);
 		resetFormState(INITIAL_CLINIC_SERVICE_CREATE_VALUES);
 	};
@@ -218,6 +202,7 @@ export function ClinicServicesCreateFormProvider({
 	const closeAndReset = useCallback(() => {
 		setIsDraftSaving(false);
 		setIsDiscardDialogOpen(false);
+		setCanSaveDraft(false);
 		setIsOpen(false);
 		baselineValuesRef.current = INITIAL_CLINIC_SERVICE_CREATE_VALUES;
 		resetFormState(INITIAL_CLINIC_SERVICE_CREATE_VALUES);
@@ -259,12 +244,23 @@ export function ClinicServicesCreateFormProvider({
 
 	const requestCloseCreate = useCallback(() => {
 		if (isSubmitting) return;
-		if (isDirty) {
+		const currentValues = form.store.state.values;
+		const base = baselineValuesRef.current;
+		const dirty = (
+			Object.keys(base) as (keyof ClinicServiceCreateFormValues)[]
+		).some((key) => !Object.is(currentValues[key], base[key]));
+		if (dirty) {
+			const parsedId = Number(currentValues.serviceCategoryId);
+			setCanSaveDraft(
+				Number.isInteger(parsedId) &&
+					parsedId > 0 &&
+					currentValues.serviceName.trim().length > 0,
+			);
 			setIsDiscardDialogOpen(true);
 			return;
 		}
 		closeAndReset();
-	}, [closeAndReset, isDirty, isSubmitting]);
+	}, [closeAndReset, form, isSubmitting]);
 
 	const handleSheetOpenChange = useCallback(
 		(nextOpen: boolean) => {

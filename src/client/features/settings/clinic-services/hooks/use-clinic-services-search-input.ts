@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 import { useCallback, useRef } from "react";
-import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
+import { useClinicServicesDataContext } from "../contexts/clinic-services-data.context";
+import { useClinicServicesFilterContext } from "../contexts/clinic-services-filter.context";
 import type { ClinicServiceStatusFilter } from "../models/clinic-services.model";
 import { SERVICE_STATUS_FILTER_OPTIONS } from "../models/clinic-services.model";
 
@@ -11,15 +12,14 @@ function isClinicServiceStatusFilter(
 }
 
 export function useClinicServicesSearchInput() {
+	const { categories, catalogs } = useClinicServicesDataContext();
 	const {
-		categories,
-		catalogs,
 		searchQuery,
 		setSearchQuery,
 		statusFilter,
 		setStatusFilter,
 		browserData,
-	} = useClinicServicesBrowserContext();
+	} = useClinicServicesFilterContext();
 
 	const inputRef = useRef<HTMLInputElement>(null);
 
