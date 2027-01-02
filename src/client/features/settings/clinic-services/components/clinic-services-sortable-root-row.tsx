@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ChevronDown, GripVertical } from "lucide-react";
-import { GhostBadge, WarningBadge } from "#/client/shared/components/app-badge";
+import { GhostBadge } from "#/client/shared/components/app-badge";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
@@ -85,9 +85,6 @@ export function ClinicServicesSortableRootRow() {
 						<ItemTitle className="text-sm font-medium text-foreground">
 							{node.category.categoryName}
 						</ItemTitle>
-						{!node.category.isActive && (
-							<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
-						)}
 					</div>
 					{node.category.description && (
 						<ItemDescription className="text-xs leading-relaxed">

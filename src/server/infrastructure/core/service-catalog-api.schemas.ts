@@ -8,10 +8,7 @@ import {
 	serviceCatalogStatusSchema,
 	standardServiceCategoryCodeSchema,
 } from "#/shared/schemas/core/core-enums.schema";
-import {
-	createInitialServicePriceApiRequestSchema,
-	servicePriceApiItemSchema,
-} from "./service-price-api.schemas";
+import { createInitialServicePriceApiRequestSchema } from "./service-price-api.schemas";
 
 export const serviceCatalogApiItemSchema = z.object({
 	id: z.int().positive(),
@@ -61,10 +58,10 @@ export type CreateServiceCatalogApiRequest = z.infer<
 	typeof createServiceCatalogApiRequestSchema
 >;
 
-export const createServiceCatalogApiResponseSchema =
-	serviceCatalogApiItemSchema.extend({
-		initial_price: servicePriceApiItemSchema,
-	});
+export const createServiceCatalogApiResponseSchema = z.object({
+	id: z.int().positive(),
+	initial_price_id: z.int().positive(),
+});
 export type CreateServiceCatalogApiResponse = z.infer<
 	typeof createServiceCatalogApiResponseSchema
 >;

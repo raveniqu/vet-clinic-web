@@ -13,6 +13,7 @@ import {
 export function useClinicServicesDetailFooter() {
 	const {
 		currentView,
+		categories,
 		catalogs,
 		prices,
 		activeServiceTab,
@@ -24,6 +25,7 @@ export function useClinicServicesDetailFooter() {
 		setIsPricingRevisionOpen,
 		requestCancelDetailEdit,
 		openEditCategorySheet,
+		openDeleteCategoryDialog,
 		requestNavigateBackInSheet,
 		handleSheetOpenChange,
 	} = useClinicServicesBrowserContext();
@@ -31,11 +33,38 @@ export function useClinicServicesDetailFooter() {
 	const updateCatalogMutation = useUpdateServiceCatalogMutation();
 
 	const categoryId =
-		currentView?.kind === "category-services" ? currentView.categoryId : null;
+		currentView?.kind === "category-services" ||
+		currentView?.kind === "category-edit"
+			? currentView.categoryId
+			: null;
 	const serviceCatalogId =
 		currentView?.kind === "service-detail"
 			? currentView.serviceCatalogId
 			: null;
+
+	const currentCategory = useMemo(
+		() =>
+			categoryId !== null
+				? (categories.find((cat) => cat.serviceCategoryId === categoryId) ??
+					null)
+				: null,
+		[categories, categoryId],
+	);
+
+	const linkedServiceCount = useMemo(() => {
+		if (categoryId === null) return 0;
+		return catalogs.filter((srv) => srv.serviceCategoryId === categoryId)
+			.length;
+	}, [catalogs, categoryId]);
+
+	const canShowDeleteCategory =
+		currentCategory?.isCustom === true &&
+		(currentView?.kind === "category-services" ||
+			(currentView?.kind === "category-edit" && !isDetailFormEditing));
+	const isDeleteCategoryDisabled = linkedServiceCount > 0;
+	const deleteCategoryDisabledReason = isDeleteCategoryDisabled
+		? `ไม่สามารถลบได้ เนื่องจากมีรายการบริการผูกอยู่ ${linkedServiceCount} รายการ`
+		: undefined;
 
 	const currentService = useMemo(
 		() =>
@@ -63,6 +92,11 @@ export function useClinicServicesDetailFooter() {
 		if (categoryId === null) return;
 		openEditCategorySheet(categoryId);
 	}, [categoryId, openEditCategorySheet]);
+
+	const handleRequestDeleteCategory = useCallback(() => {
+		if (categoryId === null || !currentCategory?.isCustom) return;
+		openDeleteCategoryDialog(categoryId);
+	}, [categoryId, currentCategory?.isCustom, openDeleteCategoryDialog]);
 
 	const handleAddServiceInCategory = useCallback(() => {
 		if (categoryId === null) return;
@@ -106,6 +140,9 @@ export function useClinicServicesDetailFooter() {
 		isDetailFormPending,
 		isDetailFormEditing,
 		isPricingRevisionOpen,
+		canShowDeleteCategory,
+		isDeleteCategoryDisabled,
+		deleteCategoryDisabledReason,
 		canActivateService,
 		isActivatingService: updateCatalogMutation.isPending,
 		pricingActionLabel: hasPriceHistory ? "ปรับราคาใหม่" : "กำหนดราคา",
@@ -114,6 +151,7 @@ export function useClinicServicesDetailFooter() {
 		editFormId,
 		servicePriceFormId: CLINIC_SERVICE_PRICE_FORM_ID,
 		handleEditCategory,
+		handleRequestDeleteCategory,
 		handleAddServiceInCategory,
 		handleCancelCategoryForm: requestNavigateBackInSheet,
 		handleStartDetailEdit,

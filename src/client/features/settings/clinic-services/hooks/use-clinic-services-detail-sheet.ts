@@ -12,7 +12,6 @@ export interface ClinicServicesSheetHeaderMeta {
 	readonly title: string;
 	readonly description: string;
 	readonly kindBadgeLabel: string | null;
-	readonly categoryIsActive: boolean | null;
 	readonly isStandardRoot: boolean;
 	readonly serviceStatus: ServiceCatalogStatusDto | null;
 	readonly activePriceText: string | null;
@@ -37,7 +36,6 @@ export function useClinicServicesDetailSheet() {
 				title: "รายละเอียดบริการและหมวดหมู่",
 				description: "ดูและจัดการข้อมูลบริการหรือหมวดหมู่ของคลินิก",
 				kindBadgeLabel: null,
-				categoryIsActive: null,
 				isStandardRoot: false,
 				serviceStatus: null,
 				activePriceText: null,
@@ -65,7 +63,6 @@ export function useClinicServicesDetailSheet() {
 						? `หมวดย่อยภายใต้ "${parentCategory.categoryName}"`
 						: "รายการบริการและหมวดย่อยภายใต้หมวดหมู่นี้"),
 				kindBadgeLabel: parentCategory ? "หมวดย่อย" : null,
-				categoryIsActive: category?.isActive ?? null,
 				isStandardRoot: category ? isStandardSystemCategory(category) : false,
 				serviceStatus: null,
 				activePriceText: null,
@@ -103,7 +100,6 @@ export function useClinicServicesDetailSheet() {
 					? `หมวดหมู่: ${categoryTrail}`
 					: "จัดการข้อมูลบริการ ย้ายหมวดหมู่ และปรับปรุงประวัติราคา",
 				kindBadgeLabel: null,
-				categoryIsActive: null,
 				isStandardRoot: false,
 				serviceStatus: service?.status ?? null,
 				activePriceText: activePrice
@@ -119,7 +115,6 @@ export function useClinicServicesDetailSheet() {
 				description:
 					"สร้างหมวดย่อยภายใต้หมวดมาตรฐานคลินิกเพื่อจัดกลุ่มบริการให้ค้นหาได้สะดวกรวดเร็ว",
 				kindBadgeLabel: "หมวดย่อย",
-				categoryIsActive: null,
 				isStandardRoot: false,
 				serviceStatus: null,
 				activePriceText: null,
@@ -134,9 +129,8 @@ export function useClinicServicesDetailSheet() {
 			title: editingCategory
 				? `แก้ไขหมวด "${editingCategory.categoryName}"`
 				: "แก้ไขหมวดหมู่บริการ",
-			description: "ปรับปรุงชื่อ คำอธิบาย หรือสถานะการใช้งานของหมวดหมู่",
+			description: "ปรับปรุงชื่อ คำอธิบาย หรือหมวดหมู่หลักที่สังกัด",
 			kindBadgeLabel: null,
-			categoryIsActive: editingCategory?.isActive ?? null,
 			isStandardRoot: editingCategory
 				? isStandardSystemCategory(editingCategory)
 				: false,

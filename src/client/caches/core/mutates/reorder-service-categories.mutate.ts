@@ -5,20 +5,27 @@ import {
 	SERVICE_DISPLAY_ORDER_STEP,
 } from "#/shared/schemas/core/core-enums.schema";
 import type { ReorderServiceCategoriesInput } from "#/shared/schemas/core/core-inputs.schema";
-import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
+import type {
+	ServiceCategoryDto,
+	ServiceCategoryTreeNodeDto,
+} from "#/shared/schemas/core/core-responses.schema";
 import { coreKeys } from "../keys";
 
-function applyOptimisticCategoryOrder(
-	categories: readonly ServiceCategoryDto[],
-	input: ReorderServiceCategoriesInput,
-): ServiceCategoryDto[] {
-	const orderedSet = new Set(input.sortedIds);
-	const remainingSiblings = categories
-		.filter(
-			(cat) =>
-				cat.parentCategoryId === input.parentCategoryId &&
-				!orderedSet.has(cat.serviceCategoryId),
-		)
+function sortSiblingsByOrder<T extends ServiceCategoryDto>(
+	items: readonly T[],
+	sortedIds: readonly number[],
+): T[] {
+	const orderedSet = new Set(sortedIds);
+	const byId = new Map(items.map((item) => [item.serviceCategoryId, item]));
+	const ordered: T[] = [];
+
+	for (const id of sortedIds) {
+		const matched = byId.get(id);
+		if (matched) ordered.push(matched);
+	}
+
+	const remaining = items
+		.filter((item) => !orderedSet.has(item.serviceCategoryId))
 		.sort((a, b) => {
 			if (a.displayOrder !== b.displayOrder) {
 				return a.displayOrder - b.displayOrder;
@@ -26,27 +33,30 @@ function applyOptimisticCategoryOrder(
 			return a.serviceCategoryId - b.serviceCategoryId;
 		});
 
-	const nextDisplayOrderById = new Map<number, number>();
-	const combinedSiblingIds = [
-		...input.sortedIds,
-		...remainingSiblings.map((cat) => cat.serviceCategoryId),
-	];
-	for (let index = 0; index < combinedSiblingIds.length; index += 1) {
-		nextDisplayOrderById.set(
-			combinedSiblingIds[index],
-			Math.min(
-				(index + 1) * SERVICE_DISPLAY_ORDER_STEP,
-				SERVICE_DISPLAY_ORDER_MAX,
-			),
-		);
+	return [...ordered, ...remaining].map((item, index) => ({
+		...item,
+		displayOrder: Math.min(
+			(index + 1) * SERVICE_DISPLAY_ORDER_STEP,
+			SERVICE_DISPLAY_ORDER_MAX,
+		),
+	}));
+}
+
+function applyOptimisticCategoryTreeOrder(
+	tree: readonly ServiceCategoryTreeNodeDto[],
+	input: ReorderServiceCategoriesInput,
+): ServiceCategoryTreeNodeDto[] {
+	if (input.parentCategoryId === null) {
+		return sortSiblingsByOrder(tree, input.sortedIds);
 	}
 
-	return categories.map((cat) => {
-		const nextOrder = nextDisplayOrderById.get(cat.serviceCategoryId);
-		if (nextOrder === undefined) return cat;
+	return tree.map((root) => {
+		if (root.serviceCategoryId !== input.parentCategoryId) {
+			return root;
+		}
 		return {
-			...cat,
-			displayOrder: nextOrder,
+			...root,
+			subcategories: sortSiblingsByOrder(root.subcategories, input.sortedIds),
 		};
 	});
 }
@@ -64,20 +74,20 @@ export function useReorderServiceCategoriesMutation() {
 			void queryClient.cancelQueries({
 				queryKey: coreKeys.serviceCategories(),
 			});
-			const previousCategories = queryClient.getQueryData<ServiceCategoryDto[]>(
-				coreKeys.serviceCategories(),
-			);
+			const previousCategories = queryClient.getQueryData<
+				ServiceCategoryTreeNodeDto[]
+			>(coreKeys.serviceCategories());
 			if (previousCategories) {
-				queryClient.setQueryData<ServiceCategoryDto[]>(
+				queryClient.setQueryData<ServiceCategoryTreeNodeDto[]>(
 					coreKeys.serviceCategories(),
-					applyOptimisticCategoryOrder(previousCategories, input),
+					applyOptimisticCategoryTreeOrder(previousCategories, input),
 				);
 			}
 			return { previousCategories };
 		},
 		onError: (_error, _input, context) => {
 			if (context?.previousCategories) {
-				queryClient.setQueryData<ServiceCategoryDto[]>(
+				queryClient.setQueryData<ServiceCategoryTreeNodeDto[]>(
 					coreKeys.serviceCategories(),
 					context.previousCategories,
 				);

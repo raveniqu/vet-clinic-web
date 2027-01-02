@@ -31,7 +31,7 @@ export function ClinicServicesSearchInput() {
 		handleResetAllFilters,
 	} = useClinicServicesSearchInput();
 
-	const { totalActiveCategoriesCount, totalCatalogsCount } =
+	const { totalCategoriesCount, totalCatalogsCount } =
 		useClinicServicesListItems();
 
 	return (
@@ -58,7 +58,7 @@ export function ClinicServicesSearchInput() {
 						</Button>
 					)}
 					<InfoBadge className="flex min-h-6 items-center">
-						<span>{totalActiveCategoriesCount} หมวด</span>
+						<span>{totalCategoriesCount} หมวด</span>
 						<Dot />
 						<span>{totalCatalogsCount} บริการ</span>
 					</InfoBadge>

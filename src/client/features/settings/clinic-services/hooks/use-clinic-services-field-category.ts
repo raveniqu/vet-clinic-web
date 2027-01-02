@@ -39,14 +39,12 @@ export function useClinicServicesFieldCategory() {
 
 	const activeCategories = useMemo(
 		() =>
-			categories
-				.filter((cat) => cat.isActive)
-				.sort((a, b) => {
-					if (a.displayOrder !== b.displayOrder) {
-						return a.displayOrder - b.displayOrder;
-					}
-					return a.serviceCategoryId - b.serviceCategoryId;
-				}),
+			[...categories].sort((a, b) => {
+				if (a.displayOrder !== b.displayOrder) {
+					return a.displayOrder - b.displayOrder;
+				}
+				return a.serviceCategoryId - b.serviceCategoryId;
+			}),
 		[categories],
 	);
 

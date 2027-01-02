@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo } from "react";
+import { useCallback, useId } from "react";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
 import { useClinicServicesCategoryReorder } from "./use-clinic-services-category-reorder";
@@ -44,10 +44,7 @@ export function useClinicServicesListItems() {
 	const canReorderRoots = !hasActiveFilters && orderedRootNodes.length > 1;
 	const canReorderSubcategories = !hasActiveFilters;
 
-	const totalActiveCategoriesCount = useMemo(
-		() => categories.filter((cat) => cat.isActive).length,
-		[categories],
-	);
+	const totalCategoriesCount = categories.length;
 
 	const totalCatalogsCount = catalogs.length;
 
@@ -101,7 +98,7 @@ export function useClinicServicesListItems() {
 		sensors,
 		dndContextId,
 		rootAccessibility,
-		totalActiveCategoriesCount,
+		totalCategoriesCount,
 		totalCatalogsCount,
 		handleOpenCategory,
 		handleCategoryOpenChange,

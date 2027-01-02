@@ -117,11 +117,7 @@ export function useClinicServicesServiceEditTab() {
 		const categoriesById = new Map(
 			categories.map((cat) => [cat.serviceCategoryId, cat]),
 		);
-		return categories
-			.filter(
-				(cat) =>
-					cat.isActive || cat.serviceCategoryId === service?.serviceCategoryId,
-			)
+		return [...categories]
 			.sort((a, b) => {
 				if (a.displayOrder !== b.displayOrder) {
 					return a.displayOrder - b.displayOrder;
@@ -133,15 +129,14 @@ export function useClinicServicesServiceEditTab() {
 					cat.parentCategoryId !== null
 						? categoriesById.get(cat.parentCategoryId)
 						: undefined;
-				const inactiveTag = !cat.isActive ? " (ปิดใช้งาน)" : "";
 				return {
 					value: String(cat.serviceCategoryId),
 					label: parent
-						? `${parent.categoryName} → ${cat.categoryName}${inactiveTag}`
-						: `${cat.categoryName}${inactiveTag}`,
+						? `${parent.categoryName} → ${cat.categoryName}`
+						: cat.categoryName,
 				};
 			});
-	}, [categories, service?.serviceCategoryId]);
+	}, [categories]);
 
 	const statusOptions = useMemo(
 		() =>

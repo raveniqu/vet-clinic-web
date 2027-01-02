@@ -8,7 +8,10 @@ import type {
 	AppointmentSelectedServiceRow,
 	AppointmentSelectedServicesContextValue,
 } from "#/client/features/appointments/contexts/appointment/appointment-selected-services.context";
-import type { AppointmentServicesPickerContextValue } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
+import type {
+	AppointmentServicesPickerContextValue,
+	CreatedAppointmentServiceRef,
+} from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import {
 	BOOKING_CHANNEL_LABEL_MAP,
 	getAppointmentTypeVisualMeta,
@@ -34,6 +37,7 @@ import {
 import { useAppForm } from "#/client/shared/components/app-form";
 import { evaluateSlotAvailability } from "#/client/shared/helpers/appointment-slot-availability.helper";
 import { getBangkokMinuteOfDay } from "#/client/shared/helpers/bangkok-time.helper";
+import { flattenServiceCategoryTree } from "#/client/shared/helpers/service-category-tree.helper";
 import type { AppointmentTypeDto } from "#/shared/schemas/appointments/appointment-enums.schema";
 import { appointmentBookingChannelSchema } from "#/shared/schemas/appointments/appointment-enums.schema";
 import type { AppointmentItemDto } from "#/shared/schemas/appointments/appointment-responses.schema";
@@ -118,7 +122,10 @@ export function useAppointmentDetailEditForm() {
 	const serviceCatalogsQuery = useQuery(listServiceCatalogsQuery());
 	const serviceCategoriesQuery = useQuery(listServiceCategoriesQuery());
 	const serviceCatalogs = serviceCatalogsQuery.data ?? [];
-	const serviceCategories = serviceCategoriesQuery.data ?? [];
+	const serviceCategories = useMemo(
+		() => flattenServiceCategoryTree(serviceCategoriesQuery.data ?? []),
+		[serviceCategoriesQuery.data],
+	);
 
 	const [selectedCategoryId, setSelectedCategoryId] = useState<number | "ALL">(
 		"ALL",
@@ -500,7 +507,7 @@ export function useAppointmentDetailEditForm() {
 		);
 
 	const handleAfterPickerServiceCreated = useCallback(
-		(created: ServiceCatalogItemDto) => {
+		(created: CreatedAppointmentServiceRef) => {
 			const current = form.state.values.selectedServiceIds;
 			const nextIds = current.includes(created.serviceCatalogId)
 				? current

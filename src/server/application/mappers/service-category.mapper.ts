@@ -8,7 +8,10 @@ import type {
 	CreateServiceCategoryInput,
 	UpdateServiceCategoryInput,
 } from "#/shared/schemas/core/core-inputs.schema";
-import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
+import type {
+	ServiceCategoryDto,
+	ServiceCategoryTreeNodeDto,
+} from "#/shared/schemas/core/core-responses.schema";
 
 export class ServiceCategoryMapper {
 	static toCreateParams(
@@ -18,7 +21,6 @@ export class ServiceCategoryMapper {
 			categoryName: payload.categoryName,
 			description: payload.description ?? null,
 			parentCategoryId: payload.parentCategoryId,
-			isActive: payload.isActive ?? true,
 		};
 	}
 
@@ -30,7 +32,6 @@ export class ServiceCategoryMapper {
 			categoryName: payload.categoryName,
 			description: payload.description,
 			parentCategoryId: payload.parentCategoryId,
-			isActive: payload.isActive,
 		};
 	}
 
@@ -52,14 +53,24 @@ export class ServiceCategoryMapper {
 			description: entity.description,
 			parentCategoryId: entity.parentCategoryId,
 			isCustom: entity.isCustom,
-			isActive: entity.isActive,
 			displayOrder: entity.displayOrder,
 			createdAt: entity.createdAt.toISOString(),
 			updatedAt: entity.updatedAt.toISOString(),
 		};
 	}
 
-	static toDtoList(entities: readonly ServiceCategory[]): ServiceCategoryDto[] {
-		return entities.map((entity) => ServiceCategoryMapper.toDto(entity));
+	static toTreeDto(entity: ServiceCategory): ServiceCategoryTreeNodeDto {
+		return {
+			...ServiceCategoryMapper.toDto(entity),
+			subcategories: entity.subcategories.map((child) =>
+				ServiceCategoryMapper.toDto(child),
+			),
+		};
+	}
+
+	static toTreeDtoList(
+		entities: readonly ServiceCategory[],
+	): ServiceCategoryTreeNodeDto[] {
+		return entities.map((entity) => ServiceCategoryMapper.toTreeDto(entity));
 	}
 }

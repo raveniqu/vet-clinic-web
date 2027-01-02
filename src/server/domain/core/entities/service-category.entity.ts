@@ -18,7 +18,6 @@ export interface ServiceCategoryProps {
 	readonly description: string | null;
 	readonly parentCategoryId: number | null;
 	readonly isCustom: boolean;
-	readonly isActive: boolean;
 	readonly displayOrder: number | null;
 	readonly createdAt: Date | null;
 	readonly updatedAt: Date | null;
@@ -30,17 +29,16 @@ export interface ReconstituteServiceCategoryProps {
 	readonly description: string | null;
 	readonly parentCategoryId: number | null;
 	readonly isCustom: boolean;
-	readonly isActive: boolean;
 	readonly displayOrder: number;
 	readonly createdAt: Date;
 	readonly updatedAt: Date;
+	readonly subcategories?: readonly ServiceCategory[];
 }
 
 export interface CreateServiceCategoryParams {
 	readonly categoryName: string;
 	readonly description: string | null;
 	readonly parentCategoryId: number;
-	readonly isActive: boolean;
 }
 
 export interface UpdateServiceCategoryParams {
@@ -48,7 +46,6 @@ export interface UpdateServiceCategoryParams {
 	readonly categoryName: string;
 	readonly description: string | null;
 	readonly parentCategoryId: number | null;
-	readonly isActive: boolean;
 }
 
 function assertPositiveId(id: number, label: string): void {
@@ -58,7 +55,11 @@ function assertPositiveId(id: number, label: string): void {
 }
 
 export class ServiceCategory extends Entity<ServiceCategoryProps, number> {
-	private constructor(serviceCategoryId: number, props: ServiceCategoryProps) {
+	private constructor(
+		serviceCategoryId: number,
+		props: ServiceCategoryProps,
+		private readonly _subcategories: readonly ServiceCategory[] = [],
+	) {
 		super(serviceCategoryId, props);
 	}
 
@@ -78,7 +79,6 @@ export class ServiceCategory extends Entity<ServiceCategoryProps, number> {
 			),
 			parentCategoryId: params.parentCategoryId,
 			isCustom: true,
-			isActive: params.isActive,
 			displayOrder: null,
 			createdAt: null,
 			updatedAt: null,
@@ -110,7 +110,6 @@ export class ServiceCategory extends Entity<ServiceCategoryProps, number> {
 			),
 			parentCategoryId: params.parentCategoryId,
 			isCustom: true,
-			isActive: params.isActive,
 			displayOrder: null,
 			createdAt: null,
 			updatedAt: null,
@@ -144,25 +143,28 @@ export class ServiceCategory extends Entity<ServiceCategoryProps, number> {
 			throw new ValidationDomainError("วันที่สร้างและแก้ไขหมวดบริการต้องถูกต้อง");
 		}
 
-		return new ServiceCategory(serviceCategoryId, {
-			categoryCode: props.categoryCode,
-			categoryName: normalizeRequiredString(
-				props.categoryName,
-				"categoryName",
-				SERVICE_CATEGORY_NAME_MAX_LENGTH,
-			),
-			description: normalizeOptionalString(
-				props.description,
-				"description",
-				SERVICE_DESCRIPTION_MAX_LENGTH,
-			),
-			parentCategoryId: props.parentCategoryId,
-			isCustom: props.isCustom,
-			isActive: props.isActive,
-			displayOrder: props.displayOrder,
-			createdAt: new Date(props.createdAt.getTime()),
-			updatedAt: new Date(props.updatedAt.getTime()),
-		});
+		return new ServiceCategory(
+			serviceCategoryId,
+			{
+				categoryCode: props.categoryCode,
+				categoryName: normalizeRequiredString(
+					props.categoryName,
+					"categoryName",
+					SERVICE_CATEGORY_NAME_MAX_LENGTH,
+				),
+				description: normalizeOptionalString(
+					props.description,
+					"description",
+					SERVICE_DESCRIPTION_MAX_LENGTH,
+				),
+				parentCategoryId: props.parentCategoryId,
+				isCustom: props.isCustom,
+				displayOrder: props.displayOrder,
+				createdAt: new Date(props.createdAt.getTime()),
+				updatedAt: new Date(props.updatedAt.getTime()),
+			},
+			props.subcategories ? [...props.subcategories] : [],
+		);
 	}
 
 	get categoryCode(): StandardServiceCategoryCodeDto | null {
@@ -185,10 +187,6 @@ export class ServiceCategory extends Entity<ServiceCategoryProps, number> {
 		return this.props.isCustom;
 	}
 
-	get isActive(): boolean {
-		return this.props.isActive;
-	}
-
 	get displayOrder(): number | null {
 		return this.props.displayOrder;
 	}
@@ -203,5 +201,9 @@ export class ServiceCategory extends Entity<ServiceCategoryProps, number> {
 		return this.props.updatedAt
 			? new Date(this.props.updatedAt.getTime())
 			: null;
+	}
+
+	get subcategories(): readonly ServiceCategory[] {
+		return [...this._subcategories];
 	}
 }

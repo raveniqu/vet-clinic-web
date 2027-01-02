@@ -61,12 +61,23 @@ export const serviceCategorySchema = z.object({
 	description: z.string().trim().max(SERVICE_DESCRIPTION_MAX_LENGTH).nullable(),
 	parentCategoryId: z.int().positive().nullable(),
 	isCustom: z.boolean(),
-	isActive: z.boolean(),
 	displayOrder: z.int().min(0).max(SERVICE_DISPLAY_ORDER_MAX),
 	createdAt: z.iso.datetime({ offset: true }),
 	updatedAt: z.iso.datetime({ offset: true }),
 });
 export type ServiceCategoryDto = z.infer<typeof serviceCategorySchema>;
+
+export const serviceCategoryTreeNodeSchema = serviceCategorySchema.extend({
+	subcategories: z.array(serviceCategorySchema),
+});
+export type ServiceCategoryTreeNodeDto = z.infer<
+	typeof serviceCategoryTreeNodeSchema
+>;
+
+export const createdIdResponseSchema = z.object({
+	id: z.int().positive(),
+});
+export type CreatedIdResponseDto = z.infer<typeof createdIdResponseSchema>;
 
 export const serviceCatalogItemSchema = z.object({
 	serviceCatalogId: z.int().positive(),
@@ -108,10 +119,10 @@ export const servicePriceSchema = z.object({
 });
 export type ServicePriceDto = z.infer<typeof servicePriceSchema>;
 
-export const createdServiceCatalogResponseSchema =
-	serviceCatalogItemSchema.extend({
-		initialPrice: servicePriceSchema,
-	});
+export const createdServiceCatalogResponseSchema = z.object({
+	id: z.int().positive(),
+	initialPriceId: z.int().positive(),
+});
 export type CreatedServiceCatalogResponseDto = z.infer<
 	typeof createdServiceCatalogResponseSchema
 >;

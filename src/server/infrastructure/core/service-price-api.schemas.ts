@@ -33,6 +33,13 @@ export type GetServicePricesApiResponse = z.infer<
 	typeof getServicePricesApiResponseSchema
 >;
 
+export const createdServicePriceApiResponseSchema = z.object({
+	id: z.int().positive(),
+});
+export type CreatedServicePriceApiResponse = z.infer<
+	typeof createdServicePriceApiResponseSchema
+>;
+
 export const createInitialServicePriceApiRequestSchema = z.strictObject({
 	unit_price: z
 		.number()

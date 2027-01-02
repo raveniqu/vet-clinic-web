@@ -10,6 +10,7 @@ import {
 import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-service-catalogs.query";
 import { listServiceCategoriesQuery } from "#/client/caches/core/queries/list-service-categories.query";
 import { listServicePricesQuery } from "#/client/caches/core/queries/list-service-prices.query";
+import { flattenServiceCategoryTree } from "#/client/shared/helpers/service-category-tree.helper";
 import { useDebouncedValue } from "#/client/shared/hooks/use-debounced-value";
 import type {
 	ServiceCatalogItemDto,
@@ -67,6 +68,10 @@ interface ClinicServicesBrowserContextValue {
 	editingPriceId: number | null;
 	openEditPriceDialog: (servicePriceId: number) => void;
 	closeEditPriceDialog: () => void;
+	deleteTargetCategoryId: number | null;
+	openDeleteCategoryDialog: (categoryId: number) => void;
+	closeDeleteCategoryDialog: () => void;
+	completeCategoryDelete: (deletedCategoryId: number) => void;
 	isDiscardDialogOpen: boolean;
 	openCategorySheet: (categoryId: number) => void;
 	drillIntoCategory: (categoryId: number) => void;
@@ -96,7 +101,11 @@ export function ClinicServicesBrowserProvider({
 }: {
 	children: ReactNode;
 }) {
-	const { data: categories } = useSuspenseQuery(listServiceCategoriesQuery());
+	const { data: categoryTree } = useSuspenseQuery(listServiceCategoriesQuery());
+	const categories = useMemo(
+		() => flattenServiceCategoryTree(categoryTree),
+		[categoryTree],
+	);
 	const { data: catalogs } = useSuspenseQuery(listServiceCatalogsQuery());
 	const { data: prices } = useSuspenseQuery(listServicePricesQuery());
 
@@ -120,6 +129,9 @@ export function ClinicServicesBrowserProvider({
 		number | null
 	>(null);
 	const [editingPriceId, setEditingPriceId] = useState<number | null>(null);
+	const [deleteTargetCategoryId, setDeleteTargetCategoryId] = useState<
+		number | null
+	>(null);
 	const [pendingGuardAction, setPendingGuardAction] =
 		useState<PendingGuardAction | null>(null);
 
@@ -137,6 +149,14 @@ export function ClinicServicesBrowserProvider({
 
 	const closeEditPriceDialog = useCallback(() => {
 		setEditingPriceId(null);
+	}, []);
+
+	const openDeleteCategoryDialog = useCallback((categoryId: number) => {
+		setDeleteTargetCategoryId(categoryId);
+	}, []);
+
+	const closeDeleteCategoryDialog = useCallback(() => {
+		setDeleteTargetCategoryId(null);
 	}, []);
 
 	const setActiveServiceTab = useCallback((tab: ClinicServiceDetailTab) => {
@@ -282,6 +302,7 @@ export function ClinicServicesBrowserProvider({
 		setIsPricingRevisionOpen(false);
 		setActivatePromptServiceId(null);
 		setEditingPriceId(null);
+		setDeleteTargetCategoryId(null);
 		setPendingGuardAction(null);
 		setSheetOpen(false);
 		setViewStack([]);
@@ -294,8 +315,34 @@ export function ClinicServicesBrowserProvider({
 		setIsPricingRevisionOpen(false);
 		setActivatePromptServiceId(null);
 		setEditingPriceId(null);
+		setDeleteTargetCategoryId(null);
 		setPendingGuardAction(null);
 		setViewStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+	}, []);
+
+	const completeCategoryDelete = useCallback((deletedCategoryId: number) => {
+		setIsDetailFormDirty(false);
+		setIsDetailFormPending(false);
+		setIsDetailFormEditing(false);
+		setIsPricingRevisionOpen(false);
+		setActivatePromptServiceId(null);
+		setEditingPriceId(null);
+		setDeleteTargetCategoryId(null);
+		setPendingGuardAction(null);
+		setViewStack((prev) => {
+			const remaining = prev.filter(
+				(view) =>
+					!(
+						(view.kind === "category-services" ||
+							view.kind === "category-edit") &&
+						view.categoryId === deletedCategoryId
+					),
+			);
+			if (remaining.length === 0) {
+				setSheetOpen(false);
+			}
+			return remaining;
+		});
 	}, []);
 
 	const requestNavigateBackInSheet = useCallback(() => {
@@ -419,6 +466,10 @@ export function ClinicServicesBrowserProvider({
 			editingPriceId,
 			openEditPriceDialog,
 			closeEditPriceDialog,
+			deleteTargetCategoryId,
+			openDeleteCategoryDialog,
+			closeDeleteCategoryDialog,
+			completeCategoryDelete,
 			isDiscardDialogOpen: pendingGuardAction !== null,
 			openCategorySheet,
 			drillIntoCategory,
@@ -465,6 +516,10 @@ export function ClinicServicesBrowserProvider({
 			editingPriceId,
 			openEditPriceDialog,
 			closeEditPriceDialog,
+			deleteTargetCategoryId,
+			openDeleteCategoryDialog,
+			closeDeleteCategoryDialog,
+			completeCategoryDelete,
 			pendingGuardAction,
 			openCategorySheet,
 			drillIntoCategory,

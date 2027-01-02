@@ -22,7 +22,7 @@ export interface TransitionServicePriceStatusCommand {
 
 export interface IServicePriceRepository {
 	findAll(filter?: ListServicePricesFilter): Promise<ServicePrice[]>;
-	create(command: CreateServicePriceCommand): Promise<ServicePrice>;
+	create(command: CreateServicePriceCommand): Promise<number>;
 	updateDraft(price: ServicePrice): Promise<void>;
 	transitionStatus(command: TransitionServicePriceStatusCommand): Promise<void>;
 }

@@ -42,6 +42,7 @@ import type {
 	AppointmentRecallVaccineCategoryFilter,
 } from "#/client/features/appointments/models/appointment/appointment-recall.model";
 import type { AppCollapsibleArchivedItem } from "#/client/shared/components/app-collapsible-archived-footer";
+import { flattenServiceCategoryTree } from "#/client/shared/helpers/service-category-tree.helper";
 import { useAppointmentOverlayContext } from "./appointment-overlay.context";
 
 interface AppointmentRecallContextValue {
@@ -122,6 +123,10 @@ export function AppointmentRecallProvider({
 
 	const serviceCatalogsQuery = useQuery(listServiceCatalogsQuery());
 	const serviceCategoriesQuery = useQuery(listServiceCategoriesQuery());
+	const serviceCategories = useMemo(
+		() => flattenServiceCategoryTree(serviceCategoriesQuery.data ?? []),
+		[serviceCategoriesQuery.data],
+	);
 
 	const searchInputRef = useRef<HTMLInputElement | null>(null);
 	const [searchQuery, setSearchQuery] = useState("");
@@ -370,14 +375,14 @@ export function AppointmentRecallProvider({
 				item,
 				todayIso,
 				services: serviceCatalogsQuery.data ?? [],
-				categories: serviceCategoriesQuery.data ?? [],
+				categories: serviceCategories,
 			});
 			openCreateBookingFromRecall(prefill);
 		},
 		[
 			todayIso,
 			serviceCatalogsQuery.data,
-			serviceCategoriesQuery.data,
+			serviceCategories,
 			openCreateBookingFromRecall,
 		],
 	);

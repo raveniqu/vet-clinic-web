@@ -20,7 +20,6 @@ import {
 	resolveFirstFailedWizardStep,
 	useMultiStepForm,
 } from "#/client/shared/hooks/use-multi-step-form";
-import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
 import { mapCreateFormValuesToInput } from "../helpers/clinic-services.helper";
 import type { ClinicServiceCreateFormValues } from "../models/clinic-services-create-form.model";
 import {
@@ -61,7 +60,7 @@ interface ClinicServicesCreateFormContextValue {
 	saveAsDraft: () => Promise<boolean>;
 	openInPlaceCategoryCreate: () => void;
 	cancelInPlaceCategoryCreate: () => void;
-	handleCategoryCreatedInPlace: (category: ServiceCategoryDto) => void;
+	handleCategoryCreatedInPlace: (categoryId: number) => void;
 }
 
 const ClinicServicesCreateFormContext =
@@ -290,8 +289,8 @@ export function ClinicServicesCreateFormProvider({
 	}, []);
 
 	const handleCategoryCreatedInPlace = useCallback(
-		(category: ServiceCategoryDto) => {
-			setFieldValue("serviceCategoryId", String(category.serviceCategoryId));
+		(categoryId: number) => {
+			setFieldValue("serviceCategoryId", String(categoryId));
 			setIsCreateCategoryMode(false);
 		},
 		[setFieldValue],

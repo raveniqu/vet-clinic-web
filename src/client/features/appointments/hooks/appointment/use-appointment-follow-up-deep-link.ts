@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-service-catalogs.query";
 import { listServiceCategoriesQuery } from "#/client/caches/core/queries/list-service-categories.query";
 import { useAppointmentOverlayContext } from "#/client/features/appointments/contexts/appointment/appointment-overlay.context";
@@ -9,6 +9,7 @@ import {
 	mapFollowUpToRecallItem,
 } from "#/client/features/appointments/helpers/appointment/appointment-recall.helper";
 import { useAppointmentsBoardData } from "#/client/features/appointments/hooks/appointment/use-appointments";
+import { flattenServiceCategoryTree } from "#/client/shared/helpers/service-category-tree.helper";
 
 export function useAppointmentFollowUpDeepLink() {
 	const { followUpId, appointmentId, date } = useSearch({
@@ -19,6 +20,10 @@ export function useAppointmentFollowUpDeepLink() {
 		useAppointmentsBoardData();
 	const serviceCatalogsQuery = useQuery(listServiceCatalogsQuery());
 	const serviceCategoriesQuery = useQuery(listServiceCategoriesQuery());
+	const serviceCategories = useMemo(
+		() => flattenServiceCategoryTree(serviceCategoriesQuery.data ?? []),
+		[serviceCategoriesQuery.data],
+	);
 	const { openCreateBooking, openAppointmentDetail } =
 		useAppointmentOverlayContext();
 
@@ -50,7 +55,7 @@ export function useAppointmentFollowUpDeepLink() {
 				item: recallView,
 				todayIso,
 				services: serviceCatalogsQuery.data ?? [],
-				categories: serviceCategoriesQuery.data ?? [],
+				categories: serviceCategories,
 			});
 			openCreateBooking(prefill);
 		}
@@ -69,7 +74,7 @@ export function useAppointmentFollowUpDeepLink() {
 		navigate,
 		openCreateBooking,
 		serviceCatalogsQuery.data,
-		serviceCategoriesQuery.data,
+		serviceCategories,
 		todayIso,
 	]);
 

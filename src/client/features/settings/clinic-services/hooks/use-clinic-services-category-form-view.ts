@@ -8,16 +8,12 @@ import {
 } from "#/shared/schemas/core/core-inputs.schema";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { isStandardSystemCategory } from "../helpers/clinic-services.helper";
-import {
-	CATEGORY_ACTIVE_OPTIONS,
-	CLINIC_SERVICE_CATEGORY_FORM_ID,
-} from "../models/clinic-services.model";
+import { CLINIC_SERVICE_CATEGORY_FORM_ID } from "../models/clinic-services.model";
 
 interface CategoryFormState {
 	readonly categoryName: string;
 	readonly parentCategoryId: string;
 	readonly description: string;
-	readonly isActive: boolean;
 }
 
 function buildBaselineState(params: {
@@ -47,7 +43,6 @@ function buildBaselineState(params: {
 						? String(target.parentCategoryId)
 						: "",
 				description: target.description ?? "",
-				isActive: target.isActive,
 			};
 		}
 	}
@@ -59,7 +54,6 @@ function buildBaselineState(params: {
 				? String(defaultParentCategoryId)
 				: firstRootOptionId,
 		description: "",
-		isActive: true,
 	};
 }
 
@@ -181,8 +175,7 @@ export function useClinicServicesCategoryFormView() {
 		() =>
 			formState.categoryName !== baseline.categoryName ||
 			formState.parentCategoryId !== baseline.parentCategoryId ||
-			formState.description !== baseline.description ||
-			formState.isActive !== baseline.isActive,
+			formState.description !== baseline.description,
 		[baseline, formState],
 	);
 
@@ -221,13 +214,6 @@ export function useClinicServicesCategoryFormView() {
 		[],
 	);
 
-	const handleActiveChange = useCallback((selected: string) => {
-		if (selected === "true" || selected === "false") {
-			setFormState((prev) => ({ ...prev, isActive: selected === "true" }));
-			setErrorMessage(null);
-		}
-	}, []);
-
 	const handleSubmit = useCallback(
 		async (event: FormEvent<HTMLFormElement>) => {
 			event.preventDefault();
@@ -242,7 +228,6 @@ export function useClinicServicesCategoryFormView() {
 					categoryName: formState.categoryName,
 					description: formState.description.trim() || null,
 					parentCategoryId: parsedParentId,
-					isActive: true,
 				});
 				if (!parsed.success) {
 					setErrorMessage(
@@ -252,10 +237,8 @@ export function useClinicServicesCategoryFormView() {
 				}
 				setErrorMessage(null);
 				try {
-					const createdCategory = await createMutation.mutateAsync(parsed.data);
-					if (createdCategory.parentCategoryId !== null) {
-						expandCategory(createdCategory.parentCategoryId);
-					}
+					await createMutation.mutateAsync(parsed.data);
+					expandCategory(parsed.data.parentCategoryId);
 					forcePopOrCloseAfterSave();
 				} catch (error) {
 					setErrorMessage(
@@ -278,9 +261,6 @@ export function useClinicServicesCategoryFormView() {
 				categoryName: formState.categoryName,
 				description: formState.description.trim() || null,
 				parentCategoryId: resolvedParentId,
-				isActive: isStandardRoot
-					? editingCategory.isActive
-					: formState.isActive,
 			});
 
 			if (!parsedUpdate.success) {
@@ -307,7 +287,6 @@ export function useClinicServicesCategoryFormView() {
 							? String(parsedUpdate.data.parentCategoryId)
 							: "",
 					description: parsedUpdate.data.description ?? "",
-					isActive: parsedUpdate.data.isActive,
 				};
 				setBaseline(nextBaseline);
 				setFormState(nextBaseline);
@@ -338,7 +317,6 @@ export function useClinicServicesCategoryFormView() {
 		editingCategory,
 		formState,
 		standardRootOptions,
-		activeOptions: CATEGORY_ACTIVE_OPTIONS,
 		errorMessage,
 		isDirty,
 		isPending,
@@ -346,7 +324,6 @@ export function useClinicServicesCategoryFormView() {
 		handleCategoryNameChange,
 		handleParentCategoryChange,
 		handleDescriptionChange,
-		handleActiveChange,
 		handleSubmit,
 		handleCancel: requestNavigateBackInSheet,
 	};

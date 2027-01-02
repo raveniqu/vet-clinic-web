@@ -47,14 +47,6 @@ export const SERVICE_STATUS_FILTER_OPTIONS: readonly {
 	{ value: "INACTIVE_OR_DRAFT", label: "ฉบับร่าง / ปิดใช้งาน" },
 ];
 
-export const CATEGORY_ACTIVE_OPTIONS: readonly {
-	readonly value: "true" | "false";
-	readonly label: string;
-}[] = [
-	{ value: "true", label: "เปิดใช้งาน" },
-	{ value: "false", label: "ปิดใช้งานชั่วคราว" },
-];
-
 export const SERVICE_CATALOG_STATUS_OPTIONS: readonly {
 	readonly value: ServiceCatalogStatusDto;
 	readonly label: string;

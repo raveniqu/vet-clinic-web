@@ -15,7 +15,10 @@ import { listServiceCatalogsQuery } from "#/client/caches/core/queries/list-serv
 import { listServiceCategoriesQuery } from "#/client/caches/core/queries/list-service-categories.query";
 import { useAppointmentClientRegistrationContext } from "#/client/features/appointments/contexts/appointment/appointment-client-registration.context";
 import { useAppointmentNewSheetContext } from "#/client/features/appointments/contexts/appointment/appointment-new-sheet.context";
-import type { AppointmentServicesPickerContextValue } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
+import type {
+	AppointmentServicesPickerContextValue,
+	CreatedAppointmentServiceRef,
+} from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import { AppointmentServicesPickerProvider } from "#/client/features/appointments/contexts/appointment/appointment-services-picker.context";
 import { useAppointmentsHeaderContext } from "#/client/features/appointments/contexts/appointments-header.context";
 import { buildTimeSlotMinutes } from "#/client/features/appointments/helpers/appointment/appointment-calendar.helper";
@@ -54,6 +57,7 @@ import {
 	buildBangkokIsoDateTime,
 	formatMinutesToHhMm,
 } from "#/client/shared/helpers/bangkok-time.helper";
+import { flattenServiceCategoryTree } from "#/client/shared/helpers/service-category-tree.helper";
 import type {
 	MultiStepFormApi,
 	WizardStepNumber,
@@ -154,7 +158,10 @@ export function AppointmentNewBookingProvider({
 	const serviceCatalogsQuery = useQuery(listServiceCatalogsQuery());
 	const serviceCategoriesQuery = useQuery(listServiceCategoriesQuery());
 	const serviceCatalogs = serviceCatalogsQuery.data ?? [];
-	const serviceCategories = serviceCategoriesQuery.data ?? [];
+	const serviceCategories = useMemo(
+		() => flattenServiceCategoryTree(serviceCategoriesQuery.data ?? []),
+		[serviceCategoriesQuery.data],
+	);
 
 	const [isDirty, setIsDirty] = useState(false);
 	const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
@@ -778,7 +785,7 @@ export function AppointmentNewBookingProvider({
 	);
 
 	const handleAfterPickerServiceCreated = useCallback(
-		(created: ServiceCatalogItemDto) => {
+		(created: CreatedAppointmentServiceRef) => {
 			multiStep.clearFieldError("selectedServiceIds");
 			const currentIds = form.state.values.selectedServiceIds;
 			const nextIds = currentIds.includes(created.serviceCatalogId)

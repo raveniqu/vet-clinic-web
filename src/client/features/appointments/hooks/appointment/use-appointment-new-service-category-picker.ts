@@ -57,9 +57,7 @@ export function useAppointmentNewServiceCategoryPicker() {
 
 	const activeCategories = useMemo(
 		() =>
-			serviceCategories
-				.filter((cat) => cat.isActive)
-				.sort((a, b) => a.displayOrder - b.displayOrder),
+			[...serviceCategories].sort((a, b) => a.displayOrder - b.displayOrder),
 		[serviceCategories],
 	);
 
@@ -231,7 +229,7 @@ export function useAppointmentNewServiceCategoryPicker() {
 		setInlineCategoryError(null);
 		const created = await createCategoryMutation.mutateAsync(parsed.data);
 		if (created) {
-			setSelectedCategoryId(created.serviceCategoryId);
+			setSelectedCategoryId(created.id);
 			setIsCreateMode(false);
 			setSearchQuery("");
 			setIsOpen(false);

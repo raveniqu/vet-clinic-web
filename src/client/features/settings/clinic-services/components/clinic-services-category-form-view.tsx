@@ -14,10 +14,6 @@ import {
 	AppSelectContent,
 	AppSelectTrigger,
 } from "#/client/shared/components/app-select";
-import {
-	AppToggleGroup,
-	AppToggleGroupItem,
-} from "#/client/shared/components/app-toggle-group";
 import { Field } from "#/client/shared/shadcn/components/ui/field";
 import {
 	Select,
@@ -38,13 +34,11 @@ export function ClinicServicesCategoryFormView() {
 		isStandardRoot,
 		formState,
 		standardRootOptions,
-		activeOptions,
 		errorMessage,
 		isFormDisabled,
 		handleCategoryNameChange,
 		handleParentCategoryChange,
 		handleDescriptionChange,
-		handleActiveChange,
 		handleSubmit,
 	} = useClinicServicesCategoryFormView();
 
@@ -122,23 +116,6 @@ export function ClinicServicesCategoryFormView() {
 						placeholder="อธิบายประเภทบริการในหมวดนี้..."
 					/>
 				</Field>
-
-				{isEdit && !isStandardRoot && (
-					<Field className="gap-2">
-						<AppFieldLabel>สถานะหมวดหมู่</AppFieldLabel>
-						<AppToggleGroup
-							value={formState.isActive ? "true" : "false"}
-							onValueChange={handleActiveChange}
-							disabled={isFormDisabled}
-						>
-							{activeOptions.map((opt) => (
-								<AppToggleGroupItem key={opt.value} value={opt.value}>
-									{opt.label}
-								</AppToggleGroupItem>
-							))}
-						</AppToggleGroup>
-					</Field>
-				)}
 			</AppFieldSet>
 
 			{errorMessage && (
