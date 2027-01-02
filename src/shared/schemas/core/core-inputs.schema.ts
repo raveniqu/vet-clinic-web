@@ -158,13 +158,6 @@ export type UpdateClinicProfileInput = z.infer<
 	typeof updateClinicProfileInputSchema
 >;
 
-export const listServiceCategoriesQueryInputSchema = z.object({
-	isActive: z.boolean().optional(),
-});
-export type ListServiceCategoriesQueryInput = z.infer<
-	typeof listServiceCategoriesQueryInputSchema
->;
-
 export const createServiceCategoryInputSchema = z.object({
 	categoryName: z
 		.string()
@@ -184,7 +177,6 @@ export const createServiceCategoryInputSchema = z.object({
 		.nullable()
 		.optional(),
 	parentCategoryId: z.int().positive("กรุณาเลือกหมวดหมู่หลักสำหรับแสดงสีบนปฏิทิน"),
-	isActive: z.boolean().optional(),
 });
 export type CreateServiceCategoryInput = z.infer<
 	typeof createServiceCategoryInputSchema
@@ -210,7 +202,6 @@ export const updateServiceCategoryInputSchema = z
 			)
 			.nullable(),
 		parentCategoryId: z.int().positive().nullable(),
-		isActive: z.boolean(),
 	})
 	.refine((value) => value.parentCategoryId !== value.serviceCategoryId, {
 		message: "หมวดหมู่ไม่สามารถสังกัดภายใต้ตนเองได้",
@@ -218,6 +209,13 @@ export const updateServiceCategoryInputSchema = z
 	});
 export type UpdateServiceCategoryInput = z.infer<
 	typeof updateServiceCategoryInputSchema
+>;
+
+export const deleteServiceCategoryInputSchema = z.object({
+	serviceCategoryId: z.int().positive("รหัสหมวดหมู่บริการไม่ถูกต้อง"),
+});
+export type DeleteServiceCategoryInput = z.infer<
+	typeof deleteServiceCategoryInputSchema
 >;
 
 export const reorderServiceCategoriesInputSchema = z.object({

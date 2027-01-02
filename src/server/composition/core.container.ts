@@ -2,6 +2,7 @@ import "@tanstack/react-start/server-only";
 import { CreateServiceCatalogUseCase } from "#/server/application/core/create-service-catalog.use-case";
 import { CreateServiceCategoryUseCase } from "#/server/application/core/create-service-category.use-case";
 import { CreateServicePriceUseCase } from "#/server/application/core/create-service-price.use-case";
+import { DeleteServiceCategoryUseCase } from "#/server/application/core/delete-service-category.use-case";
 import { GetClinicBusinessHoursUseCase } from "#/server/application/core/get-clinic-business-hours.use-case";
 import { GetClinicProfileUseCase } from "#/server/application/core/get-clinic-profile.use-case";
 import { GetServiceCatalogByIdUseCase } from "#/server/application/core/get-service-catalog-by-id.use-case";
@@ -51,6 +52,9 @@ export const updateServiceCategoryUseCase = new UpdateServiceCategoryUseCase(
 );
 export const reorderServiceCategoriesUseCase =
 	new ReorderServiceCategoriesUseCase(serviceCategoryRepository);
+export const deleteServiceCategoryUseCase = new DeleteServiceCategoryUseCase(
+	serviceCategoryRepository,
+);
 export const listServiceCatalogsUseCase = new ListServiceCatalogsUseCase(
 	serviceCatalogRepository,
 );

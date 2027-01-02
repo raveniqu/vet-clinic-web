@@ -9,27 +9,12 @@ import type { ApiClient } from "../http/api-client";
 import { assertPositiveIntId } from "../http/post-create-retry";
 import type { ServicePriceApiItem } from "./service-price-api.schemas";
 import {
+	createdServicePriceApiResponseSchema,
 	createServicePriceApiRequestSchema,
 	getServicePricesApiResponseSchema,
-	servicePriceApiItemSchema,
 	updateServicePriceApiRequestSchema,
 	updateServicePriceStatusApiRequestSchema,
 } from "./service-price-api.schemas";
-
-export function reconstituteServicePriceFromWire(
-	wire: ServicePriceApiItem,
-): ServicePrice {
-	return ServicePrice.reconstitute(wire.id, {
-		serviceCatalogId: wire.service_catalog_id,
-		unitPrice: wire.unit_price,
-		priceReason: wire.price_reason,
-		effectiveFrom: new Date(wire.effective_from),
-		effectiveTo: wire.effective_to ? new Date(wire.effective_to) : null,
-		status: wire.status,
-		createdAt: new Date(wire.created_at),
-		updatedAt: new Date(wire.updated_at),
-	});
-}
 
 export class ApiServicePriceRepository implements IServicePriceRepository {
 	constructor(private readonly apiClient: ApiClient) {}
@@ -45,12 +30,10 @@ export class ApiServicePriceRepository implements IServicePriceRepository {
 				},
 			},
 		);
-		return wire.service_prices.map((item) =>
-			reconstituteServicePriceFromWire(item),
-		);
+		return wire.service_prices.map((item) => this.toEntity(item));
 	}
 
-	async create(command: CreateServicePriceCommand): Promise<ServicePrice> {
+	async create(command: CreateServicePriceCommand): Promise<number> {
 		const { price } = command;
 		const requestBody = createServicePriceApiRequestSchema.parse({
 			service_catalog_id: price.serviceCatalogId,
@@ -64,10 +47,10 @@ export class ApiServicePriceRepository implements IServicePriceRepository {
 		const wire = await this.apiClient.postJson(
 			"/api/v1/clinic-settings/service-prices",
 			requestBody,
-			servicePriceApiItemSchema,
+			createdServicePriceApiResponseSchema,
 			{ includeOrigin: true },
 		);
-		return reconstituteServicePriceFromWire(wire);
+		return wire.id;
 	}
 
 	async updateDraft(price: ServicePrice): Promise<void> {
@@ -102,5 +85,18 @@ export class ApiServicePriceRepository implements IServicePriceRepository {
 			requestBody,
 			{ includeOrigin: true },
 		);
+	}
+
+	private toEntity(wire: ServicePriceApiItem): ServicePrice {
+		return ServicePrice.reconstitute(wire.id, {
+			serviceCatalogId: wire.service_catalog_id,
+			unitPrice: wire.unit_price,
+			priceReason: wire.price_reason,
+			effectiveFrom: new Date(wire.effective_from),
+			effectiveTo: wire.effective_to ? new Date(wire.effective_to) : null,
+			status: wire.status,
+			createdAt: new Date(wire.created_at),
+			updatedAt: new Date(wire.updated_at),
+		});
 	}
 }

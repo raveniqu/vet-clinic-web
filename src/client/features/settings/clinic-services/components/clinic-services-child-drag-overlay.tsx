@@ -1,5 +1,5 @@
 import { GripVertical } from "lucide-react";
-import { GhostBadge, WarningBadge } from "#/client/shared/components/app-badge";
+import { GhostBadge } from "#/client/shared/components/app-badge";
 import {
 	Item,
 	ItemActions,
@@ -28,9 +28,6 @@ export function ClinicServicesChildDragOverlay() {
 						<ItemTitle className="text-sm font-medium text-foreground">
 							{node.category.categoryName}
 						</ItemTitle>
-						{!node.category.isActive && (
-							<WarningBadge>ปิดใช้งานชั่วคราว</WarningBadge>
-						)}
 					</div>
 					<ItemDescription className="text-xs leading-relaxed">
 						หมวดย่อย

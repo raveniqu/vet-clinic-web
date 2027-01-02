@@ -2,17 +2,19 @@ import { ValidationDomainError } from "#/server/domain/common/errors";
 import { ServiceCategory } from "#/server/domain/core/entities/service-category.entity";
 import type {
 	IServiceCategoryRepository,
-	ListServiceCategoriesFilter,
 	ReorderServiceCategoriesCommand,
 } from "#/server/domain/core/interfaces/service-category.interface";
 import type { ApiClient } from "../http/api-client";
 import { assertPositiveIntId } from "../http/post-create-retry";
-import type { ServiceCategoryApiItem } from "./service-category-api.schemas";
+import type {
+	ServiceCategoryApiItem,
+	ServiceCategoryTreeNodeApi,
+} from "./service-category-api.schemas";
 import {
+	createdIdApiResponseSchema,
 	createServiceCategoryApiRequestSchema,
 	getServiceCategoriesApiResponseSchema,
 	reorderServiceCategoriesApiRequestSchema,
-	serviceCategoryApiItemSchema,
 	updateServiceCategoryApiRequestSchema,
 } from "./service-category-api.schemas";
 
@@ -21,23 +23,15 @@ export class ApiServiceCategoryRepository
 {
 	constructor(private readonly apiClient: ApiClient) {}
 
-	async findAll(
-		filter?: ListServiceCategoriesFilter,
-	): Promise<ServiceCategory[]> {
+	async findAll(): Promise<ServiceCategory[]> {
 		const wire = await this.apiClient.getJson(
 			"/api/v1/clinic-settings/service-categories",
 			getServiceCategoriesApiResponseSchema,
-			{
-				query:
-					filter?.isActive !== undefined
-						? { is_active: filter.isActive ? "true" : "false" }
-						: undefined,
-			},
 		);
-		return wire.service_categories.map((item) => this.toEntity(item));
+		return wire.service_categories.map((item) => this.toTreeEntity(item));
 	}
 
-	async create(category: ServiceCategory): Promise<ServiceCategory> {
+	async create(category: ServiceCategory): Promise<number> {
 		if (category.parentCategoryId === null) {
 			throw new ValidationDomainError("ต้องระบุหมวดหมู่หลักเมื่อสร้างหมวดบริการย่อย");
 		}
@@ -45,15 +39,14 @@ export class ApiServiceCategoryRepository
 			name: category.categoryName,
 			description: category.description,
 			parent_category_id: category.parentCategoryId,
-			is_active: category.isActive,
 		});
 		const wire = await this.apiClient.postJson(
 			"/api/v1/clinic-settings/service-categories",
 			requestBody,
-			serviceCategoryApiItemSchema,
+			createdIdApiResponseSchema,
 			{ includeOrigin: true },
 		);
-		return this.toEntity(wire);
+		return wire.id;
 	}
 
 	async update(category: ServiceCategory): Promise<void> {
@@ -62,7 +55,6 @@ export class ApiServiceCategoryRepository
 			name: category.categoryName,
 			description: category.description,
 			parent_category_id: category.parentCategoryId,
-			is_active: category.isActive,
 		});
 		await this.apiClient.putNoContent(
 			`/api/v1/clinic-settings/service-categories/${category.id}`,
@@ -86,17 +78,40 @@ export class ApiServiceCategoryRepository
 		);
 	}
 
-	private toEntity(wire: ServiceCategoryApiItem): ServiceCategory {
+	async delete(serviceCategoryId: number): Promise<void> {
+		assertPositiveIntId(serviceCategoryId, "serviceCategoryId");
+		await this.apiClient.deleteNoContent(
+			`/api/v1/clinic-settings/service-categories/${serviceCategoryId}`,
+			{ includeOrigin: true },
+		);
+	}
+
+	private toLeafEntity(wire: ServiceCategoryApiItem): ServiceCategory {
 		return ServiceCategory.reconstitute(wire.id, {
 			categoryCode: wire.code,
 			categoryName: wire.name,
 			description: wire.description,
 			parentCategoryId: wire.parent_category_id,
 			isCustom: wire.is_custom,
-			isActive: wire.is_active,
 			displayOrder: wire.display_order,
 			createdAt: new Date(wire.created_at),
 			updatedAt: new Date(wire.updated_at),
+		});
+	}
+
+	private toTreeEntity(wire: ServiceCategoryTreeNodeApi): ServiceCategory {
+		return ServiceCategory.reconstitute(wire.id, {
+			categoryCode: wire.code,
+			categoryName: wire.name,
+			description: wire.description,
+			parentCategoryId: wire.parent_category_id,
+			isCustom: wire.is_custom,
+			displayOrder: wire.display_order,
+			createdAt: new Date(wire.created_at),
+			updatedAt: new Date(wire.updated_at),
+			subcategories: wire.subcategories.map((child) =>
+				this.toLeafEntity(child),
+			),
 		});
 	}
 }

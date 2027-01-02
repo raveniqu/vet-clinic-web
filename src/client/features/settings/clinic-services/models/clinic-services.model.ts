@@ -19,10 +19,6 @@ export type ClinicServicesSheetView =
 	| {
 			readonly kind: "category-create";
 			readonly defaultParentCategoryId: number | null;
-	  }
-	| {
-			readonly kind: "category-edit";
-			readonly categoryId: number;
 	  };
 
 export const DURATION_PRESET_MINUTES = [15, 30, 45, 60, 90, 120] as const;
@@ -45,14 +41,6 @@ export const SERVICE_STATUS_FILTER_OPTIONS: readonly {
 	{ value: "ALL", label: "ทุกสถานะ" },
 	{ value: "ACTIVE", label: "เปิดใช้งาน" },
 	{ value: "INACTIVE_OR_DRAFT", label: "ฉบับร่าง / ปิดใช้งาน" },
-];
-
-export const CATEGORY_ACTIVE_OPTIONS: readonly {
-	readonly value: "true" | "false";
-	readonly label: string;
-}[] = [
-	{ value: "true", label: "เปิดใช้งาน" },
-	{ value: "false", label: "ปิดใช้งานชั่วคราว" },
 ];
 
 export const SERVICE_CATALOG_STATUS_OPTIONS: readonly {

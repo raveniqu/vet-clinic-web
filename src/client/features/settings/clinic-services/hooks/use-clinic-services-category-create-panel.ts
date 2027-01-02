@@ -29,10 +29,7 @@ export function useClinicServicesCategoryCreatePanel() {
 	const standardRootOptions = useMemo(
 		() =>
 			categories
-				.filter(
-					(cat) =>
-						cat.parentCategoryId === null && cat.isActive && !cat.isCustom,
-				)
+				.filter((cat) => cat.parentCategoryId === null && !cat.isCustom)
 				.sort((a, b) => a.displayOrder - b.displayOrder)
 				.map((cat) => ({
 					value: String(cat.serviceCategoryId),
@@ -89,10 +86,8 @@ export function useClinicServicesCategoryCreatePanel() {
 			setErrorMessage(null);
 			try {
 				const created = await createCategoryMutation.mutateAsync(parsed.data);
-				if (created.parentCategoryId !== null) {
-					expandCategory(created.parentCategoryId);
-				}
-				handleCategoryCreatedInPlace(created);
+				expandCategory(parsed.data.parentCategoryId);
+				handleCategoryCreatedInPlace(created.id);
 			} catch (error) {
 				setErrorMessage(
 					error instanceof Error ? error.message : "ไม่สามารถสร้างหมวดหมู่ได้",

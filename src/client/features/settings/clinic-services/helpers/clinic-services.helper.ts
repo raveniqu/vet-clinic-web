@@ -126,15 +126,6 @@ export function extractBangkokIsoDate(isoDateTime: string | null): string {
 	return isoDateTime.slice(0, 10);
 }
 
-export function matchesCategoryActiveFilter(
-	isActive: boolean,
-	filter: ClinicServiceStatusFilter,
-): boolean {
-	if (filter === "ALL") return true;
-	if (filter === "ACTIVE") return isActive;
-	return !isActive;
-}
-
 export function matchesCatalogStatusFilter(
 	status: ServiceCatalogItemDto["status"],
 	filter: ClinicServiceStatusFilter,
@@ -209,12 +200,6 @@ export function buildClinicServiceBrowserData(params: {
 
 		for (const child of childCats) {
 			const count = directCountsByCatId.get(child.serviceCategoryId) ?? 0;
-			const childStatusMatches =
-				statusFilter === "INACTIVE_OR_DRAFT"
-					? matchesCategoryActiveFilter(child.isActive, statusFilter) ||
-						count > 0
-					: matchesCategoryActiveFilter(child.isActive, statusFilter);
-			if (!childStatusMatches) continue;
 			if (
 				isSearching &&
 				!categoryMatchesText(child) &&
@@ -231,15 +216,10 @@ export function buildClinicServiceBrowserData(params: {
 		}
 
 		const directCount = directCountsByCatId.get(root.serviceCategoryId) ?? 0;
-		const rootStatusMatches =
-			statusFilter === "INACTIVE_OR_DRAFT"
-				? matchesCategoryActiveFilter(root.isActive, statusFilter) ||
-					directCount > 0
-				: matchesCategoryActiveFilter(root.isActive, statusFilter);
 		const rootTextMatches = categoryMatchesText(root);
 		const shouldIncludeRoot = isSearching
-			? (rootStatusMatches && rootTextMatches) || visibleChildren.length > 0
-			: rootStatusMatches || visibleChildren.length > 0;
+			? rootTextMatches || visibleChildren.length > 0
+			: true;
 
 		if (!shouldIncludeRoot) continue;
 

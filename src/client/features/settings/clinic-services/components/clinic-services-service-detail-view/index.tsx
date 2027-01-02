@@ -1,11 +1,12 @@
 import { FolderTree, HandCoins } from "lucide-react";
+import { ClinicServicesServiceEditFormProvider } from "#/client/features/settings/clinic-services/contexts/clinic-services-service-edit-form.context";
+import { useClinicServicesServiceDetailView } from "#/client/features/settings/clinic-services/hooks/use-clinic-services-service-detail-view";
 import { AppAlert } from "#/client/shared/components/app-alert";
 import {
 	AppTabsList,
 	AppTabsTrigger,
 } from "#/client/shared/components/app-tabs";
 import { Tabs, TabsContent } from "#/client/shared/shadcn/components/ui/tabs";
-import { useClinicServicesServiceDetailView } from "../hooks/use-clinic-services-service-detail-view";
 import { ClinicServicesServiceEditTab } from "./clinic-services-service-edit-tab";
 import { ClinicServicesServicePricingTab } from "./clinic-services-service-pricing-tab";
 
@@ -37,7 +38,9 @@ export function ClinicServicesServiceDetailView() {
 			</AppTabsList>
 
 			<TabsContent value="details" className="pt-4">
-				<ClinicServicesServiceEditTab />
+				<ClinicServicesServiceEditFormProvider>
+					<ClinicServicesServiceEditTab />
+				</ClinicServicesServiceEditFormProvider>
 			</TabsContent>
 
 			<TabsContent value="pricing" className="pt-4">

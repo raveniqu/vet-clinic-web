@@ -35,8 +35,8 @@ export function ClinicServicesFormActions() {
 			<div className="flex w-full flex-wrap items-center justify-between gap-2">
 				<Button
 					type="button"
-					variant="ghost"
-					size={buttonSize}
+					variant="outline"
+					size="sm"
 					disabled={isInlineCategoryPending}
 					onClick={onCancelInlineCategory}
 					className={BUTTON_TRANSLUCENT_HOVER}
@@ -73,8 +73,8 @@ export function ClinicServicesFormActions() {
 				{currentStep > 1 ? (
 					<Button
 						type="button"
-						variant="ghost"
-						size={buttonSize}
+						variant="outline"
+						size="sm"
 						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={onPrevStep}
 						disabled={isSubmitting}
@@ -85,7 +85,7 @@ export function ClinicServicesFormActions() {
 				) : (
 					<Button
 						type="button"
-						variant="ghost"
+						variant="outline"
 						size={buttonSize}
 						className={BUTTON_TRANSLUCENT_HOVER}
 						onClick={onCancel}
@@ -100,7 +100,7 @@ export function ClinicServicesFormActions() {
 				{currentStep >= 2 && (
 					<Button
 						type="button"
-						variant="ghost"
+						variant="outline"
 						size={buttonSize}
 						className={BUTTON_TRANSLUCENT_HOVER}
 						disabled={isSubmitting}

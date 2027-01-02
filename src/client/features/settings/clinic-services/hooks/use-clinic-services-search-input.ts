@@ -12,6 +12,8 @@ function isClinicServiceStatusFilter(
 
 export function useClinicServicesSearchInput() {
 	const {
+		categories,
+		catalogs,
 		searchQuery,
 		setSearchQuery,
 		statusFilter,
@@ -63,6 +65,8 @@ export function useClinicServicesSearchInput() {
 		isSearching: browserData.isSearching,
 		serviceHitsCount: browserData.serviceHits.length,
 		categoryHitsCount: browserData.rootNodes.length,
+		totalCategoriesCount: categories.length,
+		totalCatalogsCount: catalogs.length,
 		statusFilterOptions: SERVICE_STATUS_FILTER_OPTIONS,
 		handleSearchChange,
 		handleClearSearch,

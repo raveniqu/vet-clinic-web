@@ -44,7 +44,7 @@
 | Use Case | Endpoint | Input (Query) | Output หลัก (`200 OK`) | หมายเหตุ |
 | :--- | :--- | :--- | :--- | :--- |
 | **`UC-PRE-01`** | `GET /api/v1/clinic/schedule-config` | optional `date_from`, `date_to` | `{ business_hours: [...], closures: [...] }` | ดึงเฉพาะ `business_hours.status = 'ACTIVE'` และ `closures.status IN ('SCHEDULED', 'ACTIVE', 'COMPLETED', 'CANCELLED')` |
-| **`UC-PRE-02`** | `GET /api/v1/clinic-settings/service-categories` | optional `is_active` (`true`/`false`) | `{ service_categories: [...] }` (11 หมวดมาตรฐาน + หมวดย่อย) | เรียงตาม `display_order ASC, id ASC`; ใช้ `is_active` / `is_custom` / `code` (nullable) |
+| **`UC-PRE-02`** | `GET /api/v1/clinic-settings/service-categories` | None (ไม่มี `?is_active`) | `{ service_categories: [{ ...root, subcategories: [...] }] }` (2-level nested tree) | เรียงตาม `display_order ASC, id ASC` ทั้ง 2 ระดับ; ใช้ `is_custom` / `code` (nullable); ลบหมวดย่อยที่ไม่มีบริการผูกผ่าน `DELETE /{id}` |
 | **`UC-PRE-03`** | `GET /api/v1/clinic-settings/service-catalogs` | optional `category_id`, `status` (`DRAFT`/`ACTIVE`/`SUSPENDED`/`DISCONTINUED`) | `{ service_catalogs: [...] }` (พร้อม `category_code` nullable) | เรียงตาม `id ASC` (ไม่มี `display_order`); ใช้ `service_duration_minutes` (`1..480`) |
 | **`UC-PRE-04`** | `GET /api/v1/veterinarians/schedule-roster` | optional `date_from`, `date_to` | `{ veterinarians: [...], work_schedules: [...], approved_leaves: [...] }` | กรอง `employees` เฉพาะ `role IN ('VETERINARIAN', 'CLINIC_OWNER') AND status = 'ACTIVE' AND deleted_at IS NULL`; **ซ่อน `password_hash` เด็ดขาด**; คืน `staff_leaves` เฉพาะ `leave_status = 'APPROVED'` |
 

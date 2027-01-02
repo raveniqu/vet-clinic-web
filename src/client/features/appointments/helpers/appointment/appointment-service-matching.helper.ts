@@ -192,9 +192,7 @@ export function getParentCategoryIdForAppointmentType(
 	categories: readonly ServiceCategoryDto[],
 ): number {
 	const targetCode = APPOINTMENT_TYPE_TO_PARENT_CATEGORY_CODE[appointmentType];
-	const matched = categories.find(
-		(cat) => cat.categoryCode === targetCode && cat.isActive,
-	);
+	const matched = categories.find((cat) => cat.categoryCode === targetCode);
 	return matched?.serviceCategoryId ?? categories[0]?.serviceCategoryId ?? 1;
 }
 

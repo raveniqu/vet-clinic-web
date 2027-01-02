@@ -7,6 +7,13 @@ import type {
 	ServiceCategoryDto,
 } from "#/shared/schemas/core/core-responses.schema";
 
+export interface CreatedAppointmentServiceRef {
+	readonly serviceCatalogId: number;
+	readonly defaultDurationMinutes: number;
+	readonly preBufferMinutes: number;
+	readonly postBufferMinutes: number;
+}
+
 export interface AppointmentServicesPickerContextValue {
 	hasDraft: boolean;
 	appointmentType: AppointmentTypeDto;
@@ -17,7 +24,7 @@ export interface AppointmentServicesPickerContextValue {
 	selectedCategoryId: number | "ALL";
 	setSelectedCategoryId: (categoryId: number | "ALL") => void;
 	onToggleService: (serviceId: number) => void;
-	onAfterServiceCreated: (created: ServiceCatalogItemDto) => void;
+	onAfterServiceCreated: (created: CreatedAppointmentServiceRef) => void;
 }
 
 const AppointmentServicesPickerContext =

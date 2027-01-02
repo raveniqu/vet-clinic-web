@@ -13,7 +13,6 @@ import type {
 	CreatedServiceCatalogResponseDto,
 	ServiceCatalogItemDto,
 } from "#/shared/schemas/core/core-responses.schema";
-import { ServicePriceMapper } from "./service-price.mapper";
 
 export class ServiceCatalogMapper {
 	static toCreateParams(
@@ -95,8 +94,8 @@ export class ServiceCatalogMapper {
 		result: CreatedServiceCatalogResult,
 	): CreatedServiceCatalogResponseDto {
 		return {
-			...ServiceCatalogMapper.toDto(result.catalog),
-			initialPrice: ServicePriceMapper.toDto(result.initialPrice),
+			id: result.id,
+			initialPriceId: result.initialPriceId,
 		};
 	}
 }

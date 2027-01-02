@@ -24,7 +24,6 @@ export function ClinicServicesFieldCategory() {
 		isSubmitting,
 		searchQuery,
 		selectedCategoryId,
-		selectedCategory,
 		categoryError,
 		groupedCategories,
 		serviceCountByCategoryId,
@@ -39,7 +38,7 @@ export function ClinicServicesFieldCategory() {
 	}
 
 	return (
-		<AppFieldSet>
+		<AppFieldSet className="flex-1 overflow-y-auto">
 			<AppFieldLegend className="flex items-center gap-2">
 				<FolderOpenDot className="size-4" aria-hidden="true" />
 				<span>ขั้นตอนที่ 1: กำหนดหมวดหมู่บริการ</span>
@@ -49,18 +48,6 @@ export function ClinicServicesFieldCategory() {
 				<p className="text-sm leading-relaxed text-muted-foreground">
 					เลือกหมวดหมู่ที่เปิดใช้งานสำหรับบริการนี้ หรือสร้างหมวดย่อยใหม่ทันทีโดยไม่ต้องปิดหน้าต่างนี้
 				</p>
-
-				{selectedCategory && (
-					<AppAlert
-						alertType="info"
-						title={`หมวดหมู่ที่เลือก: ${selectedCategory.categoryName}`}
-						description={
-							selectedCategory.description ??
-							"พร้อมใช้งานสำหรับรายการบริการใหม่ในขั้นตอนถัดไป"
-						}
-					/>
-				)}
-
 				<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
 					<div className="flex-1">
 						<AppSearchInput
@@ -101,7 +88,7 @@ export function ClinicServicesFieldCategory() {
 						value={selectedCategoryId}
 						onValueChange={handleSelectCategoryId}
 						disabled={isSubmitting}
-						className="max-h-96 gap-2 overflow-y-auto p-1 pr-2"
+						className="gap-2 p-1 pr-2"
 					>
 						{groupedCategories.map((group) => {
 							const rootCount =

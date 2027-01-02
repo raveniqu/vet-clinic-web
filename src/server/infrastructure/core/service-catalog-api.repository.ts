@@ -15,7 +15,6 @@ import {
 	serviceCatalogApiItemSchema,
 	updateServiceCatalogApiRequestSchema,
 } from "./service-catalog-api.schemas";
-import { reconstituteServicePriceFromWire } from "./service-price-api.repository";
 
 export class ApiServiceCatalogRepository implements IServiceCatalogRepository {
 	constructor(private readonly apiClient: ApiClient) {}
@@ -78,8 +77,8 @@ export class ApiServiceCatalogRepository implements IServiceCatalogRepository {
 			{ includeOrigin: true },
 		);
 		return {
-			catalog: this.toEntity(wire),
-			initialPrice: reconstituteServicePriceFromWire(wire.initial_price),
+			id: wire.id,
+			initialPriceId: wire.initial_price_id,
 		};
 	}
 

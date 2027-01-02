@@ -8,7 +8,7 @@ export function ClinicServicesStepIndicator() {
 
 	return (
 		<div className="flex flex-col bg-background">
-			<div className="px-4 py-3 md:px-6">
+			<div className="px-4 py-6">
 				<AppStepIndicator
 					ariaLabel="ขั้นตอนการเพิ่มบริการใหม่"
 					steps={steps}

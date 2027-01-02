@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createServicePriceFn } from "#/server-functions/core/create-service-price.fn";
 import type { CreateServicePriceInput } from "#/shared/schemas/core/core-inputs.schema";
-import { servicePriceSchema } from "#/shared/schemas/core/core-responses.schema";
+import { createServicePriceInputSchema } from "#/shared/schemas/core/core-inputs.schema";
 import { coreKeys } from "../keys";
 
 export function useCreateServicePriceMutation() {
@@ -11,8 +11,8 @@ export function useCreateServicePriceMutation() {
 		mutationFn: (input: CreateServicePriceInput) =>
 			createServicePriceFn({ data: input }),
 		meta: {
-			successToast: (data) => {
-				const parsed = servicePriceSchema.safeParse(data);
+			successToast: (_data, variables) => {
+				const parsed = createServicePriceInputSchema.safeParse(variables);
 				if (!parsed.success) {
 					return "บันทึกราคาบริการเรียบร้อยแล้ว";
 				}

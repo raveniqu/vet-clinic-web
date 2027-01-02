@@ -14,7 +14,6 @@ import {
 	AppSearchInput,
 } from "#/client/shared/components/app-search-input";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { useClinicServicesListItems } from "../hooks/use-clinic-services-list-items";
 import { useClinicServicesSearchInput } from "../hooks/use-clinic-services-search-input";
 
 export function ClinicServicesSearchInput() {
@@ -24,15 +23,14 @@ export function ClinicServicesSearchInput() {
 		statusFilter,
 		hasSearchTerm,
 		hasActiveFilters,
+		totalCategoriesCount,
+		totalCatalogsCount,
 		statusFilterOptions,
 		handleSearchChange,
 		handleClearSearch,
 		handleStatusFilterChange,
 		handleResetAllFilters,
 	} = useClinicServicesSearchInput();
-
-	const { totalActiveCategoriesCount, totalCatalogsCount } =
-		useClinicServicesListItems();
 
 	return (
 		<AppCard className="h-fit w-full shrink-0">
@@ -58,7 +56,7 @@ export function ClinicServicesSearchInput() {
 						</Button>
 					)}
 					<InfoBadge className="flex min-h-6 items-center">
-						<span>{totalActiveCategoriesCount} หมวด</span>
+						<span>{totalCategoriesCount} หมวด</span>
 						<Dot />
 						<span>{totalCatalogsCount} บริการ</span>
 					</InfoBadge>
