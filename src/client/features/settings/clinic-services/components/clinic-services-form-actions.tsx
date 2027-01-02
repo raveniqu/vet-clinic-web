@@ -1,11 +1,4 @@
-import {
-	ArrowLeft,
-	ArrowRight,
-	Check,
-	FileEdit,
-	Loader2,
-	Save,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileEdit, Loader2 } from "lucide-react";
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
@@ -20,50 +13,11 @@ export function ClinicServicesFormActions() {
 		totalSteps,
 		isSubmitting,
 		isDraftSaving,
-		isCreateCategoryMode,
-		isInlineCategoryPending,
-		inlineCategoryFormId,
 		onPrevStep,
 		onNextStep,
 		onSaveDraft,
 		onCancel,
-		onCancelInlineCategory,
 	} = useClinicServicesFormActions();
-
-	if (isCreateCategoryMode) {
-		return (
-			<div className="flex w-full flex-wrap items-center justify-between gap-2">
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					disabled={isInlineCategoryPending}
-					onClick={onCancelInlineCategory}
-					className={BUTTON_TRANSLUCENT_HOVER}
-				>
-					<ArrowLeft data-icon="inline-start" aria-hidden="true" />
-					<span>กลับไปเลือกหมวดหมู่</span>
-				</Button>
-				<Button
-					type="submit"
-					form={inlineCategoryFormId}
-					size={buttonSize}
-					disabled={isInlineCategoryPending}
-				>
-					{isInlineCategoryPending ? (
-						<Loader2
-							className="animate-spin"
-							data-icon="inline-start"
-							aria-hidden="true"
-						/>
-					) : (
-						<Save data-icon="inline-start" aria-hidden="true" />
-					)}
-					<span>บันทึกและเลือกหมวดหมู่นี้</span>
-				</Button>
-			</div>
-		);
-	}
 
 	const isPrimarySubmitting = isSubmitting && !isDraftSaving;
 

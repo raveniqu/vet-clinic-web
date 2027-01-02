@@ -7,6 +7,7 @@ import {
 import type { ServiceCategoryDto } from "#/shared/schemas/core/core-responses.schema";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
+import { isStandardSystemCategory } from "../helpers/clinic-services.helper";
 
 export interface CategorySelectionGroup {
 	readonly root: ServiceCategoryDto;
@@ -15,14 +16,10 @@ export interface CategorySelectionGroup {
 }
 
 export function useClinicServicesFieldCategory() {
-	const { categories, catalogs } = useClinicServicesBrowserContext();
-	const {
-		form,
-		isSubmitting,
-		isCreateCategoryMode,
-		setFieldValue,
-		openInPlaceCategoryCreate,
-	} = useClinicServicesCreateFormContext();
+	const { categories, catalogs, openCreateCategoryDialog } =
+		useClinicServicesBrowserContext();
+	const { form, isSubmitting, setFieldValue } =
+		useClinicServicesCreateFormContext();
 
 	const inputRef = useRef<HTMLInputElement>(null);
 	const selectedCategoryId = useFormField(form, "serviceCategoryId");
@@ -116,9 +113,25 @@ export function useClinicServicesFieldCategory() {
 		[setFieldValue],
 	);
 
+	const handleOpenCreateCategoryDialog = useCallback(() => {
+		let defaultParentId: number | null = null;
+		if (selectedCategory) {
+			if (isStandardSystemCategory(selectedCategory)) {
+				defaultParentId = selectedCategory.serviceCategoryId;
+			} else if (selectedCategory.parentCategoryId !== null) {
+				const parentCategory = categories.find(
+					(cat) => cat.serviceCategoryId === selectedCategory.parentCategoryId,
+				);
+				if (parentCategory && isStandardSystemCategory(parentCategory)) {
+					defaultParentId = parentCategory.serviceCategoryId;
+				}
+			}
+		}
+		openCreateCategoryDialog("create-wizard", defaultParentId);
+	}, [categories, openCreateCategoryDialog, selectedCategory]);
+
 	return {
 		inputRef,
-		isCreateCategoryMode,
 		isSubmitting,
 		searchQuery,
 		selectedCategoryId,
@@ -129,6 +142,6 @@ export function useClinicServicesFieldCategory() {
 		handleSearchChange,
 		handleClearSearch,
 		handleSelectCategoryId,
-		openInPlaceCategoryCreate,
+		handleOpenCreateCategoryDialog,
 	};
 }

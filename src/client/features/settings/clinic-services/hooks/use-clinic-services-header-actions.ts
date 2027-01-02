@@ -1,11 +1,13 @@
 import type { FormEvent } from "react";
 import { useCallback } from "react";
+import { useIsMobile } from "#/client/shared/shadcn/hooks/use-mobile";
 import { useClinicServicesCreateFormContext } from "../contexts/clinic-services-create-form.context";
 
 export function useClinicServicesHeaderActions() {
+	const isMobile = useIsMobile();
 	const {
 		isOpen,
-		isCreateCategoryMode,
+		presentation,
 		openCreateSheet,
 		handleSheetOpenChange,
 		submitForm,
@@ -25,8 +27,7 @@ export function useClinicServicesHeaderActions() {
 	);
 
 	return {
-		isOpen,
-		isCreateCategoryMode,
+		isOpen: isOpen && (presentation === "sheet" || isMobile),
 		handleOpenCreate,
 		handleSheetOpenChange,
 		handleFormSubmit,

@@ -1,12 +1,16 @@
-import { ChevronRight, FolderTree } from "lucide-react";
+import { ChevronRight, FolderPlus, FolderTree } from "lucide-react";
 import { useClinicServicesCategorySheetView } from "#/client/features/settings/clinic-services/hooks/use-clinic-services-category-sheet-view";
+import { useClinicServicesDetailSheet } from "#/client/features/settings/clinic-services/hooks/use-clinic-services-detail-sheet";
 import { GhostBadge } from "#/client/shared/components/app-badge";
 import {
 	AppCard,
+	AppCardAction,
 	AppCardContent,
 	AppCardHeader,
 	AppCardTitle,
 } from "#/client/shared/components/app-card";
+import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
+import { Button } from "#/client/shared/shadcn/components/ui/button";
 import {
 	Item,
 	ItemActions,
@@ -20,6 +24,8 @@ export function ClinicServicesDetailSheetViewSubCategory() {
 	const { subcategories, handleOpenSubcategory } =
 		useClinicServicesCategorySheetView();
 
+	const { handleAddSubcategory } = useClinicServicesDetailSheet();
+
 	if (subcategories.length === 0) return null;
 
 	return (
@@ -32,6 +38,17 @@ export function ClinicServicesDetailSheetViewSubCategory() {
 					/>
 					<span>หมวดย่อยภายใต้หมวดนี้ ({subcategories.length})</span>
 				</AppCardTitle>
+				<AppCardAction>
+					<Button
+						size="sm"
+						variant="outline"
+						className={BUTTON_TRANSLUCENT_HOVER}
+						onClick={handleAddSubcategory}
+					>
+						<FolderPlus />
+						<span>เพิ่มหมวดย่อย</span>
+					</Button>
+				</AppCardAction>
 			</AppCardHeader>
 
 			<AppCardContent>

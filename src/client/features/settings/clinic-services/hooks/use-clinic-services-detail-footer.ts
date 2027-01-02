@@ -2,7 +2,6 @@ import { useCallback, useMemo } from "react";
 import { useClinicServicesBrowserContext } from "../contexts/clinic-services-browser.context";
 import { resolveEffectiveActivePrice } from "../helpers/clinic-services-price.helper";
 import {
-	CLINIC_SERVICE_CATEGORY_FORM_ID,
 	CLINIC_SERVICE_EDIT_FORM_ID,
 	CLINIC_SERVICE_PRICE_FORM_ID,
 } from "../models/clinic-services.model";
@@ -74,11 +73,9 @@ export function useClinicServicesDetailFooter() {
 		isPricingRevisionOpen,
 		canActivateService,
 		pricingSubmitLabel: hasPriceHistory ? "บันทึกราคาใหม่" : "บันทึกราคา",
-		categoryFormId: CLINIC_SERVICE_CATEGORY_FORM_ID,
 		editFormId,
 		servicePriceFormId: CLINIC_SERVICE_PRICE_FORM_ID,
 		handleBack: requestNavigateBackInSheet,
-		handleCancelCategoryForm: requestNavigateBackInSheet,
 		handleStartDetailEdit,
 		handleCancelDetailEdit: requestCancelDetailEdit,
 		handleCancelPricingRevision,

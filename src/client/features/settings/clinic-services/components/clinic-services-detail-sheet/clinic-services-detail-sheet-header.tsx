@@ -21,7 +21,6 @@ import {
 	TooltipTrigger,
 } from "#/client/shared/shadcn/components/ui/tooltip";
 import type { ServiceCatalogStatusDto } from "#/shared/schemas/core/core-enums.schema";
-import { ClinicServicesDetailSheetHeaderCategoryEdit } from "./clinic-services-detail-sheet-header-category-edit";
 import { ClinicServicesDetailSheetHeaderCategoryMenu } from "./clinic-services-detail-sheet-header-category-menu";
 
 function renderHeaderServiceStatusBadge(status: ServiceCatalogStatusDto) {
@@ -39,12 +38,8 @@ function renderHeaderServiceStatusBadge(status: ServiceCatalogStatusDto) {
 }
 
 export function ClinicServicesDetailSheetHeader() {
-	const {
-		sheetHeader,
-		isInlineCategoryEditing,
-		canShowCategoryActions,
-		onClose,
-	} = useClinicServicesDetailSheet();
+	const { sheetHeader, canShowCategoryActions, onClose } =
+		useClinicServicesDetailSheet();
 
 	const hasHeaderBadges =
 		Boolean(sheetHeader.serviceStatus) || Boolean(sheetHeader.kindBadgeLabel);
@@ -71,56 +66,50 @@ export function ClinicServicesDetailSheetHeader() {
 
 	return (
 		<AppSheetHeader className="bg-background">
-			{isInlineCategoryEditing ? (
-				<ClinicServicesDetailSheetHeaderCategoryEdit />
-			) : (
-				<>
-					<div className="flex items-start justify-between gap-4">
-						<div className="flex min-w-0 flex-1 flex-col gap-2">
-							<AppSheetTitle icon={FolderOpenDot}>
-								<span>{sheetHeader.title}</span>
-								{sheetHeader.isStandardRoot && (
-									<InfoBadge>หมวดมาตรฐานระบบ</InfoBadge>
-								)}
-								{sheetHeader.kindBadgeLabel && (
-									<GhostBadge>{sheetHeader.kindBadgeLabel}</GhostBadge>
-								)}
-								{hasHeaderBadges &&
-									sheetHeader.serviceStatus &&
-									renderHeaderServiceStatusBadge(sheetHeader.serviceStatus)}
-							</AppSheetTitle>
+			<div className="flex items-start justify-between gap-4">
+				<div className="flex min-w-0 flex-1 flex-col gap-2">
+					<AppSheetTitle icon={FolderOpenDot}>
+						<span>{sheetHeader.title}</span>
+						{sheetHeader.isStandardRoot && (
+							<InfoBadge>หมวดมาตรฐานระบบ</InfoBadge>
+						)}
+						{sheetHeader.kindBadgeLabel && (
+							<GhostBadge>{sheetHeader.kindBadgeLabel}</GhostBadge>
+						)}
+						{hasHeaderBadges &&
+							sheetHeader.serviceStatus &&
+							renderHeaderServiceStatusBadge(sheetHeader.serviceStatus)}
+					</AppSheetTitle>
 
-							<AppSheetDescription className="text-sm leading-relaxed">
-								{sheetHeader.description}
-							</AppSheetDescription>
-						</div>
+					<AppSheetDescription className="text-sm leading-relaxed">
+						{sheetHeader.description}
+					</AppSheetDescription>
+				</div>
 
-						<div className="flex shrink-0 items-center gap-2">
-							{canShowCategoryActions && (
-								<ClinicServicesDetailSheetHeaderCategoryMenu />
-							)}
-
-							{closeButton}
-						</div>
-					</div>
-
-					{(sheetHeader.activePriceText || sheetHeader.durationSummaryText) && (
-						<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-							{sheetHeader.durationSummaryText ? (
-								<span className="text-xs text-muted-foreground tabular-nums">
-									ระยะเวลา: {sheetHeader.durationSummaryText}
-								</span>
-							) : (
-								<span />
-							)}
-							{sheetHeader.activePriceText && (
-								<span className="text-base font-semibold text-foreground tabular-nums">
-									{sheetHeader.activePriceText}
-								</span>
-							)}
-						</div>
+				<div className="flex shrink-0 items-center gap-2">
+					{canShowCategoryActions && (
+						<ClinicServicesDetailSheetHeaderCategoryMenu />
 					)}
-				</>
+
+					{closeButton}
+				</div>
+			</div>
+
+			{(sheetHeader.activePriceText || sheetHeader.durationSummaryText) && (
+				<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+					{sheetHeader.durationSummaryText ? (
+						<span className="text-xs text-muted-foreground tabular-nums">
+							ระยะเวลา: {sheetHeader.durationSummaryText}
+						</span>
+					) : (
+						<span />
+					)}
+					{sheetHeader.activePriceText && (
+						<span className="text-base font-semibold text-foreground tabular-nums">
+							{sheetHeader.activePriceText}
+						</span>
+					)}
+				</div>
 			)}
 		</AppSheetHeader>
 	);

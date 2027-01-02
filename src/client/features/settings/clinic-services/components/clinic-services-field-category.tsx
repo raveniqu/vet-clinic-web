@@ -15,12 +15,10 @@ import { AppSearchInput } from "#/client/shared/components/app-search-input";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
 import { resolveServiceCategoryIcon } from "../helpers/clinic-services.helper";
 import { useClinicServicesFieldCategory } from "../hooks/use-clinic-services-field-category";
-import { ClinicServicesCategoryCreatePanel } from "./clinic-services-category-create-panel";
 
 export function ClinicServicesFieldCategory() {
 	const {
 		inputRef,
-		isCreateCategoryMode,
 		isSubmitting,
 		searchQuery,
 		selectedCategoryId,
@@ -30,12 +28,8 @@ export function ClinicServicesFieldCategory() {
 		handleSearchChange,
 		handleClearSearch,
 		handleSelectCategoryId,
-		openInPlaceCategoryCreate,
+		handleOpenCreateCategoryDialog,
 	} = useClinicServicesFieldCategory();
-
-	if (isCreateCategoryMode) {
-		return <ClinicServicesCategoryCreatePanel />;
-	}
 
 	return (
 		<AppFieldSet className="flex-1 overflow-y-auto">
@@ -66,10 +60,10 @@ export function ClinicServicesFieldCategory() {
 						variant="ghost"
 						className={BUTTON_TRANSLUCENT_HOVER}
 						disabled={isSubmitting}
-						onClick={openInPlaceCategoryCreate}
+						onClick={handleOpenCreateCategoryDialog}
 					>
 						<FolderPlus data-icon="inline-start" aria-hidden="true" />
-						<span>สร้างหมวดหมู่ใหม่</span>
+						<span>สร้างหมวดย่อยใหม่</span>
 					</Button>
 				</div>
 

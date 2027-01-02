@@ -22,6 +22,7 @@ import { useExpandedServiceCategories } from "../hooks/use-expanded-service-cate
 import type {
 	ClinicServiceDetailTab,
 	ClinicServiceStatusFilter,
+	ClinicServicesCategoryDialogState,
 	ClinicServicesSheetView,
 } from "../models/clinic-services.model";
 
@@ -72,6 +73,13 @@ interface ClinicServicesBrowserContextValue {
 	openDeleteCategoryDialog: (categoryId: number) => void;
 	closeDeleteCategoryDialog: () => void;
 	completeCategoryDelete: (deletedCategoryId: number) => void;
+	categoryDialog: ClinicServicesCategoryDialogState | null;
+	openCreateCategoryDialog: (
+		source: "detail-sheet" | "create-wizard",
+		defaultParentCategoryId?: number | null,
+	) => void;
+	openEditCategoryDialog: (categoryId: number) => void;
+	closeCategoryDialog: () => void;
 	isDiscardDialogOpen: boolean;
 	openCategorySheet: (categoryId: number) => void;
 	drillIntoCategory: (categoryId: number) => void;
@@ -83,7 +91,6 @@ interface ClinicServicesBrowserContextValue {
 		serviceCatalogId: number,
 		initialTab?: ClinicServiceDetailTab,
 	) => void;
-	openCreateCategorySheet: (defaultParentCategoryId?: number | null) => void;
 	requestNavigateBackInSheet: () => void;
 	handleSheetOpenChange: (nextOpen: boolean) => void;
 	forcePopOrCloseAfterSave: () => void;
@@ -131,6 +138,8 @@ export function ClinicServicesBrowserProvider({
 	const [deleteTargetCategoryId, setDeleteTargetCategoryId] = useState<
 		number | null
 	>(null);
+	const [categoryDialog, setCategoryDialog] =
+		useState<ClinicServicesCategoryDialogState | null>(null);
 	const [pendingGuardAction, setPendingGuardAction] =
 		useState<PendingGuardAction | null>(null);
 
@@ -156,6 +165,31 @@ export function ClinicServicesBrowserProvider({
 
 	const closeDeleteCategoryDialog = useCallback(() => {
 		setDeleteTargetCategoryId(null);
+	}, []);
+
+	const openCreateCategoryDialog = useCallback(
+		(
+			source: "detail-sheet" | "create-wizard",
+			defaultParentCategoryId: number | null = null,
+		) => {
+			setCategoryDialog({
+				mode: "create",
+				source,
+				defaultParentCategoryId,
+			});
+		},
+		[],
+	);
+
+	const openEditCategoryDialog = useCallback((categoryId: number) => {
+		setCategoryDialog({
+			mode: "edit",
+			categoryId,
+		});
+	}, []);
+
+	const closeCategoryDialog = useCallback(() => {
+		setCategoryDialog(null);
 	}, []);
 
 	const setActiveServiceTab = useCallback((tab: ClinicServiceDetailTab) => {
@@ -264,21 +298,6 @@ export function ClinicServicesBrowserProvider({
 		[],
 	);
 
-	const openCreateCategorySheet = useCallback(
-		(defaultParentCategoryId: number | null = null) => {
-			setIsDetailFormDirty(false);
-			setIsDetailFormEditing(false);
-			setPendingGuardAction(null);
-			setViewStack((prev) =>
-				sheetOpen
-					? [...prev, { kind: "category-create", defaultParentCategoryId }]
-					: [{ kind: "category-create", defaultParentCategoryId }],
-			);
-			setSheetOpen(true);
-		},
-		[sheetOpen],
-	);
-
 	const performClose = useCallback(() => {
 		setIsDetailFormDirty(false);
 		setIsDetailFormPending(false);
@@ -287,6 +306,9 @@ export function ClinicServicesBrowserProvider({
 		setActivatePromptServiceId(null);
 		setEditingPriceId(null);
 		setDeleteTargetCategoryId(null);
+		setCategoryDialog((prev) =>
+			prev?.mode === "create" && prev.source === "create-wizard" ? prev : null,
+		);
 		setPendingGuardAction(null);
 		setSheetOpen(false);
 		setViewStack([]);
@@ -300,6 +322,9 @@ export function ClinicServicesBrowserProvider({
 		setActivatePromptServiceId(null);
 		setEditingPriceId(null);
 		setDeleteTargetCategoryId(null);
+		setCategoryDialog((prev) =>
+			prev?.mode === "create" && prev.source === "create-wizard" ? prev : null,
+		);
 		setPendingGuardAction(null);
 		setViewStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
 	}, []);
@@ -312,6 +337,11 @@ export function ClinicServicesBrowserProvider({
 		setActivatePromptServiceId(null);
 		setEditingPriceId(null);
 		setDeleteTargetCategoryId(null);
+		setCategoryDialog((prev) =>
+			prev?.mode === "edit" && prev.categoryId === deletedCategoryId
+				? null
+				: prev,
+		);
 		setPendingGuardAction(null);
 		setViewStack((prev) => {
 			const remaining = prev.filter(
@@ -453,12 +483,15 @@ export function ClinicServicesBrowserProvider({
 			openDeleteCategoryDialog,
 			closeDeleteCategoryDialog,
 			completeCategoryDelete,
+			categoryDialog,
+			openCreateCategoryDialog,
+			openEditCategoryDialog,
+			closeCategoryDialog,
 			isDiscardDialogOpen: pendingGuardAction !== null,
 			openCategorySheet,
 			drillIntoCategory,
 			openServiceDirect,
 			drillIntoService,
-			openCreateCategorySheet,
 			requestNavigateBackInSheet,
 			handleSheetOpenChange,
 			forcePopOrCloseAfterSave,
@@ -502,12 +535,15 @@ export function ClinicServicesBrowserProvider({
 			openDeleteCategoryDialog,
 			closeDeleteCategoryDialog,
 			completeCategoryDelete,
+			categoryDialog,
+			openCreateCategoryDialog,
+			openEditCategoryDialog,
+			closeCategoryDialog,
 			pendingGuardAction,
 			openCategorySheet,
 			drillIntoCategory,
 			openServiceDirect,
 			drillIntoService,
-			openCreateCategorySheet,
 			requestNavigateBackInSheet,
 			handleSheetOpenChange,
 			forcePopOrCloseAfterSave,

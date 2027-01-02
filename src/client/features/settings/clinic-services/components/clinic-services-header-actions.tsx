@@ -18,13 +18,8 @@ import { ClinicServicesFormActions } from "./clinic-services-form-actions";
 import { ClinicServicesStepIndicator } from "./clinic-services-step-indicator";
 
 export function ClinicServicesHeaderActions() {
-	const {
-		isOpen,
-		isCreateCategoryMode,
-		handleOpenCreate,
-		handleSheetOpenChange,
-		handleFormSubmit,
-	} = useClinicServicesHeaderActions();
+	const { isOpen, handleOpenCreate, handleSheetOpenChange, handleFormSubmit } =
+		useClinicServicesHeaderActions();
 
 	return (
 		<>
@@ -43,37 +38,20 @@ export function ClinicServicesHeaderActions() {
 					<span>เพิ่มบริการ</span>
 				</AppSheetTrigger>
 				<AppSheetContent className="flex h-full flex-col gap-0 overflow-hidden p-0">
-					{isCreateCategoryMode ? (
-						<div className="contents">
-							<AppSheetHeader className="bg-background pr-12">
-								<AppSheetTitle icon={FolderPlus}>เพิ่มบริการใหม่</AppSheetTitle>
-								<AppSheetDescription className="text-sm leading-relaxed">
-									สร้างหมวดหมู่ย่อยใหม่เพื่อใช้จัดกลุ่มบริการในขั้นตอนที่ 1
-								</AppSheetDescription>
-							</AppSheetHeader>
-							<Separator />
-							<ClinicServicesForm />
-							<Separator />
-							<AppSheetFooter className="flex-row flex-wrap items-center justify-between gap-2 bg-background">
-								<ClinicServicesFormActions />
-							</AppSheetFooter>
-						</div>
-					) : (
-						<form onSubmit={handleFormSubmit} className="contents">
-							<AppSheetHeader className="bg-background pr-12">
-								<AppSheetTitle icon={FolderPlus}>เพิ่มบริการใหม่</AppSheetTitle>
-								<AppSheetDescription className="text-sm leading-relaxed">
-									กำหนดหมวดหมู่ เพิ่มบริการ และตั้งค่าราคาสำหรับใช้งานทั่วทั้งระบบ
-								</AppSheetDescription>
-							</AppSheetHeader>
-							<ClinicServicesStepIndicator />
-							<ClinicServicesForm />
-							<Separator />
-							<AppSheetFooter className="bg-background">
-								<ClinicServicesFormActions />
-							</AppSheetFooter>
-						</form>
-					)}
+					<form onSubmit={handleFormSubmit} className="contents">
+						<AppSheetHeader className="bg-background pr-12">
+							<AppSheetTitle icon={FolderPlus}>เพิ่มบริการใหม่</AppSheetTitle>
+							<AppSheetDescription className="text-sm leading-relaxed">
+								กำหนดหมวดหมู่ เพิ่มบริการ และตั้งค่าราคาสำหรับใช้งานทั่วทั้งระบบ
+							</AppSheetDescription>
+						</AppSheetHeader>
+						<ClinicServicesStepIndicator />
+						<ClinicServicesForm />
+						<Separator />
+						<AppSheetFooter className="bg-background">
+							<ClinicServicesFormActions />
+						</AppSheetFooter>
+					</form>
 				</AppSheetContent>
 			</Sheet>
 			<ClinicServicesCreateDiscardDialog />

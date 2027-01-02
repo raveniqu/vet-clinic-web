@@ -25,9 +25,8 @@ export function useClinicServicesDetailSheet() {
 		categories,
 		catalogs,
 		prices,
-		isDetailFormEditing,
-		setIsDetailFormEditing,
-		openCreateCategorySheet,
+		openCreateCategoryDialog,
+		openEditCategoryDialog,
 		openDeleteCategoryDialog,
 		handleSheetOpenChange,
 	} = useClinicServicesBrowserContext();
@@ -50,10 +49,6 @@ export function useClinicServicesDetailSheet() {
 			.length;
 	}, [catalogs, categoryViewId]);
 
-	const isInlineCategoryEditing =
-		currentView?.kind === "category-services" &&
-		currentCategory !== null &&
-		isDetailFormEditing;
 	const canShowCategoryActions =
 		currentView?.kind === "category-services" && currentCategory !== null;
 	const canAddSubcategory =
@@ -67,13 +62,13 @@ export function useClinicServicesDetailSheet() {
 
 	const handleStartCategoryEdit = useCallback(() => {
 		if (!currentCategory) return;
-		setIsDetailFormEditing(true);
-	}, [currentCategory, setIsDetailFormEditing]);
+		openEditCategoryDialog(currentCategory.serviceCategoryId);
+	}, [currentCategory, openEditCategoryDialog]);
 
 	const handleAddSubcategory = useCallback(() => {
 		if (!currentCategory || !isStandardSystemCategory(currentCategory)) return;
-		openCreateCategorySheet(currentCategory.serviceCategoryId);
-	}, [currentCategory, openCreateCategorySheet]);
+		openCreateCategoryDialog("detail-sheet", currentCategory.serviceCategoryId);
+	}, [currentCategory, openCreateCategoryDialog]);
 
 	const handleRequestDeleteCategory = useCallback(() => {
 		if (!currentCategory?.isCustom) return;
@@ -164,10 +159,9 @@ export function useClinicServicesDetailSheet() {
 		}
 
 		return {
-			title: "เพิ่มหมวดหมู่บริการใหม่",
-			description:
-				"สร้างหมวดย่อยภายใต้หมวดมาตรฐานคลินิกเพื่อจัดกลุ่มบริการให้ค้นหาได้สะดวกรวดเร็ว",
-			kindBadgeLabel: "หมวดย่อย",
+			title: "รายละเอียดบริการและหมวดหมู่",
+			description: "ดูและจัดการข้อมูลบริการหรือหมวดหมู่ของคลินิก",
+			kindBadgeLabel: null,
 			isStandardRoot: false,
 			serviceStatus: null,
 			activePriceText: null,
@@ -179,7 +173,6 @@ export function useClinicServicesDetailSheet() {
 		sheetOpen,
 		currentView,
 		sheetHeader,
-		isInlineCategoryEditing,
 		canShowCategoryActions,
 		canAddSubcategory,
 		canShowDeleteCategory,

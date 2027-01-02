@@ -3,7 +3,6 @@ import { useClinicServicesDetailFooter } from "#/client/features/settings/clinic
 import { BUTTON_TRANSLUCENT_HOVER } from "#/client/shared/components/app-link";
 import { AppSheetFooter } from "#/client/shared/components/app-sheet";
 import { Button } from "#/client/shared/shadcn/components/ui/button";
-import { ClinicServicesDetailSheetFooterCategoryCreate } from "./clinic-services-detail-sheet-footer-category-create";
 import { ClinicServicesDetailSheetFooterServiceDetail } from "./clinic-services-detail-sheet-footer-service-detail";
 import { ClinicServicesDetailSheetFooterServiceEdit } from "./clinic-services-detail-sheet-footer-service-edit";
 
@@ -44,10 +43,6 @@ export function ClinicServicesDetailSheetFooter() {
 					<ArrowLeft data-icon="inline-start" aria-hidden="true" />
 					<span>ย้อนกลับ</span>
 				</Button>
-			)}
-
-			{viewKind === "category-create" && (
-				<ClinicServicesDetailSheetFooterCategoryCreate />
 			)}
 
 			{editFormId && <ClinicServicesDetailSheetFooterServiceEdit />}

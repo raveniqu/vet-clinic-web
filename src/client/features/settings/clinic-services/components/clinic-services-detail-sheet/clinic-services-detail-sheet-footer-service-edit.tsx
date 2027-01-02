@@ -21,7 +21,7 @@ export function ClinicServicesDetailSheetFooterServiceEdit() {
 		<div className="flex w-full items-center justify-between gap-2">
 			<Button
 				type="button"
-				variant="ghost"
+				variant="outline"
 				size="sm"
 				disabled={isDetailFormPending}
 				onClick={handleCancelDetailEdit}

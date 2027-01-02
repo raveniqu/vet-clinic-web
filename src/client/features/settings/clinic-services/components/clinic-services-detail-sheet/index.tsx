@@ -2,7 +2,6 @@ import { useClinicServicesDetailSheet } from "#/client/features/settings/clinic-
 import { AppSheetContent } from "#/client/shared/components/app-sheet";
 import { Sheet } from "#/client/shared/shadcn/components/ui/sheet";
 import { ClinicServicesCategoryDeleteDialog } from "../clinic-services-category-delete-dialog";
-import { ClinicServicesCategoryFormView } from "../clinic-services-category-form-view";
 import { ClinicServicesDetailDiscardDialog } from "../clinic-services-detail-discard-dialog";
 import { ClinicServicesPriceEditDialog } from "../clinic-services-price-edit-dialog";
 import { ClinicServicesServiceActivateDialog } from "../clinic-services-service-activate-dialog";
@@ -12,7 +11,7 @@ import { ClinicServicesDetailSheetHeader } from "./clinic-services-detail-sheet-
 import { ClinicServicesCategorySheetView } from "./clinic-services-detail-sheet-view";
 
 export function ClinicServicesDetailSheet() {
-	const { sheetOpen, currentView, isInlineCategoryEditing, onOpenChange } =
+	const { sheetOpen, currentView, onOpenChange } =
 		useClinicServicesDetailSheet();
 
 	return (
@@ -24,22 +23,12 @@ export function ClinicServicesDetailSheet() {
 				>
 					<ClinicServicesDetailSheetHeader />
 
-					<div
-						inert={isInlineCategoryEditing}
-						className={
-							isInlineCategoryEditing
-								? "min-h-0 flex-1 overflow-y-auto p-4 opacity-50 transition-opacity md:p-6"
-								: "min-h-0 flex-1 overflow-y-auto p-4 transition-opacity md:p-6"
-						}
-					>
+					<div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
 						{currentView?.kind === "category-services" && (
 							<ClinicServicesCategorySheetView />
 						)}
 						{currentView?.kind === "service-detail" && (
 							<ClinicServicesServiceDetailView />
-						)}
-						{currentView?.kind === "category-create" && (
-							<ClinicServicesCategoryFormView />
 						)}
 					</div>
 

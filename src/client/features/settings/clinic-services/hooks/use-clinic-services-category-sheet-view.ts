@@ -29,7 +29,7 @@ export function useClinicServicesCategorySheetView() {
 		drillIntoService,
 		drillIntoCategory,
 	} = useClinicServicesBrowserContext();
-	const { openCreateSheet } = useClinicServicesCreateFormContext();
+	const { openCreateDialog } = useClinicServicesCreateFormContext();
 
 	const categoryId =
 		currentView?.kind === "category-services" ? currentView.categoryId : null;
@@ -103,8 +103,8 @@ export function useClinicServicesCategorySheetView() {
 
 	const handleAddServiceInCategory = useCallback(() => {
 		if (!category) return;
-		openCreateSheet(category.serviceCategoryId);
-	}, [category, openCreateSheet]);
+		openCreateDialog(category.serviceCategoryId);
+	}, [category, openCreateDialog]);
 
 	return {
 		category,
