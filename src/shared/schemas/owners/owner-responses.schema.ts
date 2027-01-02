@@ -74,7 +74,7 @@ export const ownerJuristicDetailsSchema = z.object({
 	dateOfBirth: z.null(),
 	gender: z.null(),
 	addresses: z.object({
-		residential: ownerAddressSchema,
+		residential: ownerAddressSchema.nullable(),
 		billing: ownerAddressSchema.nullable(),
 	}),
 });

@@ -1,5 +1,6 @@
 import { AlertTriangle, Phone } from "lucide-react";
 import { useOwnerIdentityContactForm } from "#/client/features/owners/hooks/use-owner-identity-contact-form";
+import { ACQUISITION_CHANNEL_SELECT_ITEMS } from "#/client/features/owners/models/owner-form.model";
 import {
 	AppFieldError,
 	AppFieldLabel,
@@ -7,6 +8,10 @@ import {
 	AppFieldSet,
 } from "#/client/shared/components/app-field";
 import { AppInput } from "#/client/shared/components/app-input-group";
+import {
+	AppSelectContent,
+	AppSelectTrigger,
+} from "#/client/shared/components/app-select";
 import { formatPhoneNumber } from "#/client/shared/helpers/formatters";
 import {
 	Alert,
@@ -18,6 +23,11 @@ import {
 	FieldContent,
 	FieldGroup,
 } from "#/client/shared/shadcn/components/ui/field";
+import {
+	Select,
+	SelectItem,
+	SelectValue,
+} from "#/client/shared/shadcn/components/ui/select";
 
 export function OwnerContactFieldset() {
 	const {
@@ -27,13 +37,14 @@ export function OwnerContactFieldset() {
 		handlePhoneNumberChange,
 		handleLineIdChange,
 		handleEmailChange,
+		handleAcquisitionChannelChange,
 	} = useOwnerIdentityContactForm();
 
 	return (
 		<AppFieldSet>
 			<AppFieldLegend>
 				<Phone aria-hidden="true" />
-				<span>ช่องทางการติดต่อ</span>
+				<span>ข้อมูลการติดต่อ</span>
 			</AppFieldLegend>
 			<FieldContent className="flex flex-col gap-4">
 				{duplicatePhoneOwner ? (
@@ -50,10 +61,7 @@ export function OwnerContactFieldset() {
 					</Alert>
 				) : null}
 				<FieldGroup className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-					<Field
-						data-invalid={Boolean(errors.phoneNumber)}
-						className="gap-2 sm:col-span-2"
-					>
+					<Field data-invalid={Boolean(errors.phoneNumber)} className="gap-2">
 						<AppFieldLabel htmlFor="owner-phone-number">
 							<span>เบอร์โทรศัพท์</span>
 							<span className="font-bold text-destructive">*</span>
@@ -70,11 +78,51 @@ export function OwnerContactFieldset() {
 							aria-describedby={
 								errors.phoneNumber ? "owner-phone-number-error" : undefined
 							}
-							className="tracking-wide sm:max-w-sm"
+							className="tracking-wide"
 						/>
 						{errors.phoneNumber ? (
 							<AppFieldError id="owner-phone-number-error">
 								{errors.phoneNumber}
+							</AppFieldError>
+						) : null}
+					</Field>
+
+					<Field
+						data-invalid={Boolean(errors.acquisitionChannel)}
+						className="gap-2"
+					>
+						<AppFieldLabel htmlFor="owner-acquisition-channel">
+							<span>รู้จักคลินิกจากช่องทางใด?</span>
+							<span className="font-bold text-destructive">*</span>
+						</AppFieldLabel>
+						<Select
+							value={values.acquisitionChannel}
+							items={ACQUISITION_CHANNEL_SELECT_ITEMS}
+							onValueChange={handleAcquisitionChannelChange}
+						>
+							<AppSelectTrigger
+								id="owner-acquisition-channel"
+								className="w-full gap-2"
+								aria-invalid={Boolean(errors.acquisitionChannel)}
+								aria-describedby={
+									errors.acquisitionChannel
+										? "owner-acquisition-channel-error"
+										: undefined
+								}
+							>
+								<SelectValue />
+							</AppSelectTrigger>
+							<AppSelectContent>
+								{ACQUISITION_CHANNEL_SELECT_ITEMS.map((item) => (
+									<SelectItem key={item.value} value={item.value}>
+										{item.label}
+									</SelectItem>
+								))}
+							</AppSelectContent>
+						</Select>
+						{errors.acquisitionChannel ? (
+							<AppFieldError id="owner-acquisition-channel-error">
+								{errors.acquisitionChannel}
 							</AppFieldError>
 						) : null}
 					</Field>

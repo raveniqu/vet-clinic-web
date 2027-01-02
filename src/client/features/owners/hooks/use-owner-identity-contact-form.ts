@@ -1,21 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ChangeEvent } from "react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { getOwnersQuery } from "#/client/caches/owners/queries/get-owners.query";
-import { formatThaiShortDate } from "#/client/shared/helpers/formatters";
 import { getOwnerDisplayName } from "#/client/shared/helpers/owner-display.helper";
 import { useDebouncedValue } from "#/client/shared/hooks/use-debounced-value";
 import {
 	useFormErrors,
 	useFormValues,
 } from "#/client/shared/hooks/use-multi-step-form";
-import { getTodayBangkokIsoDate } from "#/shared/helpers/bangkok-date.helper";
 import {
-	ownerGenderSchema,
+	acquisitionChannelSchema,
 	ownerPrefixSchema,
 	ownerTypeSchema,
 } from "#/shared/schemas/owners/owner-enums.schema";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
+import { useOwnerTaxIdDuplicateCheck } from "./use-owner-tax-id-duplicate-check";
 
 const OWNER_STEP_1_KEYS = [
 	"ownerType",
@@ -23,22 +22,11 @@ const OWNER_STEP_1_KEYS = [
 	"firstName",
 	"lastName",
 	"taxId",
-	"dateOfBirth",
-	"gender",
 	"phoneNumber",
 	"lineId",
 	"email",
+	"acquisitionChannel",
 ] as const;
-
-function parseLocalCalendarDate(isoDate: string): Date | undefined {
-	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
-	if (!match) return undefined;
-	const year = Number(match[1]);
-	const month = Number(match[2]);
-	const day = Number(match[3]);
-	const parsed = new Date(year, month - 1, day);
-	return Number.isNaN(parsed.getTime()) ? undefined : parsed;
-}
 
 export function useOwnerIdentityContactForm() {
 	const {
@@ -51,15 +39,12 @@ export function useOwnerIdentityContactForm() {
 	} = useOwnerFormContext();
 	const values = useFormValues(form, OWNER_STEP_1_KEYS);
 	const errors = useFormErrors(form, OWNER_STEP_1_KEYS);
-	const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+	const isJuristic = values.ownerType === "JURISTIC";
 
 	const trimmedPhone = values.phoneNumber.trim();
-	const trimmedTaxId = values.taxId.trim();
 	const debouncedPhone = useDebouncedValue(trimmedPhone, 400);
-	const debouncedTaxId = useDebouncedValue(trimmedTaxId, 400);
-
 	const isPhoneSearchEnabled = isOpen && /^[0-9]{9,10}$/.test(debouncedPhone);
-	const isTaxIdSearchEnabled = isOpen && /^[0-9]{13}$/.test(debouncedTaxId);
 
 	const phoneCheckQuery = useQuery({
 		...getOwnersQuery({
@@ -69,17 +54,6 @@ export function useOwnerIdentityContactForm() {
 			sort: "created_at:desc",
 		}),
 		enabled: isPhoneSearchEnabled,
-		staleTime: 10_000,
-	});
-
-	const taxIdCheckQuery = useQuery({
-		...getOwnersQuery({
-			page: 1,
-			limit: 5,
-			search: debouncedTaxId,
-			sort: "created_at:desc",
-		}),
-		enabled: isTaxIdSearchEnabled,
 		staleTime: 10_000,
 	});
 
@@ -103,63 +77,9 @@ export function useOwnerIdentityContactForm() {
 		editingOwnerId,
 	]);
 
-	const duplicateTaxIdOwner = useMemo(() => {
-		if (!isTaxIdSearchEnabled || !taxIdCheckQuery.data) return null;
-		const matched = taxIdCheckQuery.data.data.find((item) => {
-			if (isEdit && item.ownerId === editingOwnerId) return false;
-			if (!item.taxId) return false;
-			if (item.taxId === debouncedTaxId) return true;
-			// Handle INDIVIDUAL masked taxId (e.g. 106XXXXXX7296) matched via server HMAC-SHA256 blind index
-			return (
-				item.taxId.includes("X") &&
-				item.taxId.slice(0, 3) === debouncedTaxId.slice(0, 3) &&
-				item.taxId.slice(-4) === debouncedTaxId.slice(-4)
-			);
-		});
-		if (!matched) return null;
-		return {
-			displayName: getOwnerDisplayName(matched),
-			ownerCode: matched.ownerCode,
-		};
-	}, [
-		isTaxIdSearchEnabled,
-		taxIdCheckQuery.data,
-		debouncedTaxId,
-		isEdit,
-		editingOwnerId,
-	]);
-
-	const isJuristic = values.ownerType === "JURISTIC";
-
-	const selectedDobDate = useMemo(
-		() =>
-			values.dateOfBirth
-				? parseLocalCalendarDate(values.dateOfBirth)
-				: undefined,
-		[values.dateOfBirth],
-	);
-
-	const formattedDobLabel = useMemo(() => {
-		if (!values.dateOfBirth) return null;
-		return formatThaiShortDate(values.dateOfBirth, "");
-	}, [values.dateOfBirth]);
-
-	const calendarStartMonth = useMemo(() => new Date(1940, 0), []);
-	const bangkokToday = useMemo(
-		() => parseLocalCalendarDate(getTodayBangkokIsoDate()) ?? new Date(),
-		[],
-	);
-	const calendarEndMonth = useMemo(
-		() => new Date(bangkokToday.getFullYear(), bangkokToday.getMonth()),
-		[bangkokToday],
-	);
-	const calendarDisabledMatcher = useMemo(
-		() => ({ after: bangkokToday }),
-		[bangkokToday],
-	);
-	const defaultDobMonth = useMemo(
-		() => selectedDobDate ?? new Date(bangkokToday.getFullYear() - 25, 0),
-		[selectedDobDate, bangkokToday],
+	const duplicateTaxIdOwner = useOwnerTaxIdDuplicateCheck(
+		values.taxId,
+		isJuristic,
 	);
 
 	const handleOwnerTypeChange = useCallback(
@@ -207,31 +127,6 @@ export function useOwnerIdentityContactForm() {
 		[setFieldValue],
 	);
 
-	const handleDobSelect = useCallback(
-		(date: Date | undefined) => {
-			if (date) {
-				const year = date.getFullYear();
-				const month = String(date.getMonth() + 1).padStart(2, "0");
-				const day = String(date.getDate()).padStart(2, "0");
-				setFieldValue("dateOfBirth", `${year}-${month}-${day}`);
-			} else {
-				setFieldValue("dateOfBirth", "");
-			}
-			setIsCalendarOpen(false);
-		},
-		[setFieldValue],
-	);
-
-	const handleGenderChange = useCallback(
-		(nextValue: string | null) => {
-			const parsed = ownerGenderSchema.safeParse(nextValue);
-			if (parsed.success) {
-				setFieldValue("gender", parsed.data);
-			}
-		},
-		[setFieldValue],
-	);
-
 	const handlePhoneNumberChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
 			setFieldValue(
@@ -256,6 +151,16 @@ export function useOwnerIdentityContactForm() {
 		[setFieldValue],
 	);
 
+	const handleAcquisitionChannelChange = useCallback(
+		(nextValue: string | null) => {
+			const parsed = acquisitionChannelSchema.safeParse(nextValue);
+			if (parsed.success) {
+				setFieldValue("acquisitionChannel", parsed.data);
+			}
+		},
+		[setFieldValue],
+	);
+
 	return {
 		values,
 		errors,
@@ -264,23 +169,14 @@ export function useOwnerIdentityContactForm() {
 		conflictBanner,
 		duplicatePhoneOwner,
 		duplicateTaxIdOwner,
-		isCalendarOpen,
-		setIsCalendarOpen,
-		selectedDobDate,
-		formattedDobLabel,
-		calendarStartMonth,
-		calendarEndMonth,
-		calendarDisabledMatcher,
-		defaultDobMonth,
 		handleOwnerTypeChange,
 		handlePrefixChange,
 		handleFirstNameChange,
 		handleLastNameChange,
 		handleTaxIdChange,
-		handleDobSelect,
-		handleGenderChange,
 		handlePhoneNumberChange,
 		handleLineIdChange,
 		handleEmailChange,
+		handleAcquisitionChannelChange,
 	};
 }

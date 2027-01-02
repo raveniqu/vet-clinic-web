@@ -27,7 +27,7 @@ export function useOwnerFormShell() {
 			event.preventDefault();
 			event.stopPropagation();
 
-			if (!isEdit && currentStep < 3) {
+			if (!isEdit && currentStep < 2) {
 				nextStep();
 				return;
 			}

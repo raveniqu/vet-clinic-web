@@ -1,29 +1,22 @@
-import { MapPinIcon, ShieldCheckIcon, UserRoundIcon } from "lucide-react";
+import { MapPinIcon, UserRoundIcon } from "lucide-react";
 import { useOwnerFormShell } from "#/client/features/owners/hooks/use-owner-form-shell";
 import type { AppStepConfig } from "#/client/shared/components/app-step-indicator";
 import { AppStepIndicator } from "#/client/shared/components/app-step-indicator";
 
-const OWNER_FORM_STEPS: readonly AppStepConfig<1 | 2 | 3>[] = [
+const OWNER_FORM_STEPS: readonly AppStepConfig<1 | 2>[] = [
 	{
 		step: 1,
-		label: "ข้อมูลส่วนตัวและติดต่อ",
-		shortLabel: "ข้อมูลส่วนตัว",
-		description: "ชื่อ-สกุล เลขภาษี และเบอร์โทร",
+		label: "ข้อมูลเจ้าของ",
+		shortLabel: "ข้อมูลหลัก",
+		description: "ตัวตน การติดต่อ ความยินยอม",
 		icon: UserRoundIcon,
 	},
 	{
 		step: 2,
 		label: "ที่อยู่",
 		shortLabel: "ที่อยู่",
-		description: "ที่อยู่ปัจจุบันและใบเสร็จ",
+		description: "ที่อยู่ปัจจุบัน ใบเสร็จ เลขผู้เสียภาษี",
 		icon: MapPinIcon,
-	},
-	{
-		step: 3,
-		label: "ช่องทางรู้จักและความยินยอม",
-		shortLabel: "ความยินยอม",
-		description: "ช่องทางรับทราบและความยินยอม",
-		icon: ShieldCheckIcon,
 	},
 ];
 

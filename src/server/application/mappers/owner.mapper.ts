@@ -42,7 +42,9 @@ function mapWriteAddresses(
 	addresses: OwnerWritePayload["addresses"],
 ): OwnerWriteAddresses {
 	return {
-		residential: mapInputAddressToVo(addresses.residential),
+		residential: addresses.residential
+			? mapInputAddressToVo(addresses.residential)
+			: null,
 		billing: addresses.billing ? mapInputAddressToVo(addresses.billing) : null,
 	};
 }
@@ -55,7 +57,9 @@ function mapWriteClassification(
 			ownerType: "INDIVIDUAL",
 			prefix: payload.prefix,
 			lastName: payload.lastName,
-			dateOfBirth: CalendarDate.createPastOrToday(payload.dateOfBirth),
+			dateOfBirth: payload.dateOfBirth
+				? CalendarDate.createPastOrToday(payload.dateOfBirth)
+				: null,
 			gender: payload.gender,
 		};
 	}
@@ -73,7 +77,7 @@ function mapToWriteParams(payload: OwnerWritePayload): CreateOwnerParams {
 	return {
 		classification: mapWriteClassification(payload),
 		firstName: payload.firstName,
-		taxId: TaxId.create(payload.taxId),
+		taxId: payload.taxId ? TaxId.create(payload.taxId) : null,
 		phoneNumber: payload.phoneNumber,
 		lineId: payload.lineId,
 		email: payload.email,
@@ -134,11 +138,8 @@ export class OwnerMapper {
 			};
 		}
 
-		const residential = mapAddressToDto(owner.residentialAddress);
-		if (!owner.taxId || !residential) {
-			throw new ValidationDomainError(
-				"Juristic owner requires taxId and residential address.",
-			);
+		if (!owner.taxId) {
+			throw new ValidationDomainError("Juristic owner requires taxId.");
 		}
 
 		return {
@@ -150,7 +151,7 @@ export class OwnerMapper {
 			dateOfBirth: null,
 			gender: null,
 			addresses: {
-				residential,
+				residential: mapAddressToDto(owner.residentialAddress),
 				billing: mapAddressToDto(owner.billingAddress),
 			},
 		};

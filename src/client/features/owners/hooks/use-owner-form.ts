@@ -108,7 +108,7 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 	const multiStep = useMultiStepForm<OwnerFormValues>({
 		form,
 		resetValues: INITIAL_OWNER_FORM_VALUES,
-		totalSteps: 3,
+		totalSteps: 2,
 		stepSchemas: OWNER_STEP_SCHEMAS,
 		onFieldChangeSideEffects: applyOwnerFormFieldSideEffects,
 	});
@@ -128,7 +128,11 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 	invalidHandlerRef.current = (failedKeys) => {
 		if (failedKeys.length > 0) {
 			goToStep(
-				resolveFirstFailedWizardStep(failedKeys, resolveOwnerFieldStep, 3),
+				resolveFirstFailedWizardStep(
+					failedKeys,
+					(key) => resolveOwnerFieldStep(key, form.state.values.ownerType),
+					2,
+				),
 			);
 		}
 	};
@@ -224,6 +228,10 @@ export function useOwnerForm(options?: UseOwnerFormOptions) {
 				if (mapped) {
 					setFieldSubmitError(mapped.field, mapped.message);
 					setConflictBanner(mapped.message);
+					if (mapped.field === "taxId") {
+						goToStep(form.state.values.ownerType === "JURISTIC" ? 1 : 2);
+						return;
+					}
 					goToStep(1);
 					return;
 				}

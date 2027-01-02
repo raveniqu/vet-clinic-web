@@ -121,11 +121,9 @@ export function isIncompleteEmergencyOwner(owner: {
 	if (owner.ownerType !== "INDIVIDUAL") {
 		return false;
 	}
-	return (
-		owner.taxId === null ||
-		!owner.consents.privacyPolicy ||
-		(owner.addresses !== undefined && owner.addresses.residential === null)
-	);
+	// Normal 2-step registration sends privacyPolicy: true with optional taxId/address;
+	// emergency registration leaves privacyPolicy: false until Backend exposes registrationCompleteness.
+	return !owner.consents.privacyPolicy;
 }
 
 export function formatAcquisitionChannelLabel(

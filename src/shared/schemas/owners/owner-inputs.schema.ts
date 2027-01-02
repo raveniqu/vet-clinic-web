@@ -47,11 +47,11 @@ export type OwnerAddressInputDto = z.infer<typeof ownerAddressInputSchema>;
 
 export const ownerWriteAddressesSchema = z
 	.object({
-		residential: ownerAddressInputSchema,
+		residential: ownerAddressInputSchema.nullable().default(null),
 		billing: ownerAddressInputSchema.nullable().default(null),
 	})
 	.superRefine((addresses, ctx) => {
-		if (addresses.residential.isDefault && addresses.billing?.isDefault) {
+		if (addresses.residential?.isDefault && addresses.billing?.isDefault) {
 			ctx.addIssue({
 				code: "custom",
 				message: "Only one address may be marked as default.",
@@ -71,10 +71,6 @@ export type OwnerWriteConsentsDto = z.infer<typeof ownerWriteConsentsSchema>;
 
 const ownerWriteCommonFields = {
 	firstName: z.string().trim().min(1).max(255),
-	taxId: z
-		.string()
-		.trim()
-		.regex(/^[0-9]{13}$/),
 	phoneNumber: z.string().trim().min(1).max(30),
 	lineId: z.string().trim().max(100).nullable().default(null),
 	email: z.email().trim().max(255).nullable().default(null),
@@ -89,17 +85,29 @@ export const ownerWritePayloadSchema = z.discriminatedUnion("ownerType", [
 		ownerType: z.literal("INDIVIDUAL"),
 		prefix: ownerIndividualPrefixSchema,
 		lastName: z.string().trim().min(1).max(100),
+		taxId: z
+			.string()
+			.trim()
+			.regex(/^[0-9]{13}$/)
+			.nullable()
+			.default(null),
 		dateOfBirth: z.iso
 			.date()
 			.refine((value) => value <= getTodayBangkokIsoDate(), {
 				message: "Date of birth must not be in the future.",
-			}),
-		gender: ownerGenderSchema,
+			})
+			.nullable()
+			.default(null),
+		gender: ownerGenderSchema.nullable().default(null),
 	}),
 	z.object({
 		...ownerWriteCommonFields,
 		ownerType: z.literal("JURISTIC"),
 		prefix: ownerJuristicPrefixSchema,
+		taxId: z
+			.string()
+			.trim()
+			.regex(/^[0-9]{13}$/),
 	}),
 ]);
 export type OwnerWritePayload = z.infer<typeof ownerWritePayloadSchema>;

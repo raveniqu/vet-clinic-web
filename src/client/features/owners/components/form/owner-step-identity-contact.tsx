@@ -7,6 +7,7 @@ import {
 } from "#/client/shared/shadcn/components/ui/alert";
 import { OwnerContactFieldset } from "./owner-contact-fieldset";
 import { OwnerIdentityFieldset } from "./owner-identity-fieldset";
+import { OwnerPdpaFieldset } from "./owner-pdpa-fieldset";
 import { OwnerTypeFieldset } from "./owner-type-fieldset";
 
 export function OwnerStepIdentityContact() {
@@ -29,6 +30,7 @@ export function OwnerStepIdentityContact() {
 			<OwnerTypeFieldset />
 			<OwnerIdentityFieldset />
 			<OwnerContactFieldset />
+			<OwnerPdpaFieldset />
 		</div>
 	);
 }

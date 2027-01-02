@@ -1,3 +1,4 @@
+import type { ChangeEvent } from "react";
 import { useCallback, useMemo } from "react";
 import {
 	useFormErrors,
@@ -7,8 +8,11 @@ import type { ThaiAddressFieldValues } from "#/client/shared/hooks/use-thai-addr
 import { useThaiAddressFields } from "#/client/shared/hooks/use-thai-address-fields";
 import { useOwnerFormContext } from "../contexts/owner-form.context";
 import type { DefaultAddressType } from "../models/owner-form.model";
+import { useOwnerTaxIdDuplicateCheck } from "./use-owner-tax-id-duplicate-check";
 
 const OWNER_STEP_2_KEYS = [
+	"ownerType",
+	"taxId",
 	"residentialAddressLine",
 	"residentialSubdistrict",
 	"residentialDistrict",
@@ -25,7 +29,7 @@ const OWNER_STEP_2_KEYS = [
 
 type OwnerAddressFormFieldKey = Exclude<
 	(typeof OWNER_STEP_2_KEYS)[number],
-	"hasBillingAddress" | "defaultAddressType"
+	"ownerType" | "taxId" | "hasBillingAddress" | "defaultAddressType"
 >;
 
 const RESIDENTIAL_FIELD_MAP: Record<
@@ -239,11 +243,32 @@ export function useOwnerAddressForm() {
 		[setFieldValue],
 	);
 
+	const handleTaxIdChange = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) => {
+			setFieldValue(
+				"taxId",
+				event.target.value.replace(/\D/g, "").slice(0, 13),
+			);
+		},
+		[setFieldValue],
+	);
+
+	const isJuristic = values.ownerType === "JURISTIC";
+	const duplicateTaxIdOwner = useOwnerTaxIdDuplicateCheck(
+		values.taxId,
+		values.hasBillingAddress,
+	);
+
 	return {
+		isJuristic,
+		taxId: values.taxId,
+		taxIdError: errors.taxId,
+		duplicateTaxIdOwner,
 		hasBillingAddress: values.hasBillingAddress,
 		defaultAddressType: values.defaultAddressType,
 		residentialController,
 		billingController,
+		handleTaxIdChange,
 		handleHasBillingAddressChange,
 		handleCopyResidentialToBilling,
 		handleDefaultAddressTypeChange,
